@@ -1,0 +1,1826 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// test_git_engine_undo_fuzz: a differential, randomized property test of the
+// Git tool engine's Undo (src/git_engine*.cpp).
+//
+// Each seed builds a repository with branches, a bare "server" (plus a second
+// one), untracked, ignored and partially staged files, and names with spaces,
+// Hindi and glob characters. Then it runs a random sequence of engine actions,
+// mixed with "user edits" made behind the engine's back. Around every action
+// the full state is captured: every ref (symbolic or not), HEAD, the stash
+// list, the index with conflict stages, every file in the working tree
+// (untracked and ignored too) with its content hash, the operation in
+// progress, the local config and the servers' refs. Undo is then either run at
+// once and the state compared with what that undo promises, or left for later
+// (a deferred undo after other actions must refuse with a reason, changing
+// nothing, or succeed without losing anything).
+//
+// Invariants checked:
+//   * an immediate Undo puts the state back as promised (exact for most
+//     actions; documented approximations: a stash comes back at the top of
+//     the list, a pull keeps what it fetched, a terminal command's Undo
+//     restores refs only);
+//   * no file content is ever lost: every blob that was in the working tree
+//     (and the index, where the action promises it) is still in the working
+//     tree, the index, or reachable from a ref or a stash entry;
+//   * a refused or failed action or Undo changes nothing;
+//   * Undo applied twice is refused and changes nothing;
+//   * no lock file is left behind and `git fsck` stays clean.
+//
+// The fixed seeds always run; NOTEPATRA_FUZZ_SEEDS="7,8,9" adds more and
+// NOTEPATRA_FUZZ_STEPS sets the actions per seed. git runs with an isolated
+// config: GIT_CONFIG_GLOBAL is a temp file, GIT_CONFIG_NOSYSTEM=1, HOME is a
+// temp folder. No network.
+
+#include "src/git_engine.h"
+
+#include <QCoreApplication>
+#include <QCryptographicHash>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QMap>
+#include <QProcess>
+#include <QRandomGenerator>
+#include <QRegularExpression>
+#include <QSet>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTemporaryDir>
+#include <QVariant>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <functional>
+#include <memory>
+#include <type_traits>
+
+// ── Reporting ──────────────────────────────────────────────────────────
+
+static int g_pass = 0, g_fail = 0;
+static bool g_verbose = false;
+
+static void check(const QString &what, bool ok, const QString &detail = QString()) {
+    if (ok) {
+        ++g_pass;
+        if (g_verbose)
+            std::printf("  [PASS] %s\n", qPrintable(what));
+        return;
+    }
+    ++g_fail;
+    std::printf("  [FAIL] %s\n", qPrintable(what));
+    if (!detail.isEmpty())
+        std::printf("         %s\n", qPrintable(detail.left(4000)));
+    std::fflush(stdout);
+}
+
+static bool waitFor(const std::function<bool()> &cond, int ms = 120000) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms) {
+        if (cond())
+            return true;
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 10);
+    }
+    return cond();
+}
+
+// ── Raw git ────────────────────────────────────────────────────────────
+
+struct Sh {
+    bool ok = false;
+    int code = -1;
+    QByteArray raw;
+    QString out;
+    QString err;
+};
+
+static Sh git(const QString &dir, const QStringList &args, const QByteArray &input = {}) {
+    QProcess p;
+    p.setWorkingDirectory(dir);
+    p.start("git", QStringList{"-c", "core.quotePath=false"} + args);
+    Sh s;
+    if (!p.waitForStarted(10000))
+        return s;
+    if (!input.isEmpty())
+        p.write(input);
+    p.closeWriteChannel();
+    p.waitForFinished(120000);
+    s.raw = p.readAllStandardOutput();
+    s.out = QString::fromUtf8(s.raw).trimmed();
+    s.err = QString::fromUtf8(p.readAllStandardError()).trimmed();
+    s.code = p.exitCode();
+    s.ok = p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+    return s;
+}
+
+static QString rev(const QString &dir, const QString &r) {
+    const Sh s = git(dir, {"rev-parse", "-q", "--verify", "--end-of-options", r});
+    return s.ok ? s.out : QString();
+}
+
+static QStringList lines(const QString &s) {
+    return s.split('\n', Qt::SkipEmptyParts);
+}
+
+static void put(const QString &dir, const QString &rel, const QByteArray &bytes) {
+    const QString p = dir + "/" + rel;
+    QDir().mkpath(QFileInfo(p).absolutePath());
+    QFile f(p);
+    f.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    f.write(bytes);
+}
+
+static QByteArray blobId(const QByteArray &bytes) {
+    QCryptographicHash h(QCryptographicHash::Sha1);
+    h.addData("blob " + QByteArray::number(bytes.size()));
+    h.addData(QByteArray(1, '\0'));
+    h.addData(bytes);
+    return h.result().toHex();
+}
+
+// ── State capture ──────────────────────────────────────────────────────
+
+struct State {
+    QMap<QString, QString> refs; // refname -> oid, or "sym:<target>"
+    QString head;                // "ref:refs/heads/x" or "detached:<oid>"
+    QString headOid;
+    QStringList stash; // "%H %gs", newest first
+    QByteArray index;  // ls-files -s -z
+    QMap<QString, QString> files;
+    QMap<QString, QString> inprog;
+    QMap<QString, QStringList> config;
+    QMap<QString, QString> server;
+    QSet<QString> wtBlobs;
+    QSet<QString> idxBlobs;
+};
+
+static void walk(const QString &root, const QString &rel, State &s) {
+    const QDir d(rel.isEmpty() ? root : root + "/" + rel);
+    const QFileInfoList l = d.entryInfoList(
+        QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot, QDir::Name);
+    for (const QFileInfo &fi : l) {
+        const QString name = fi.fileName();
+        if (name == ".git")
+            continue;
+        const QString p = rel.isEmpty() ? name : rel + "/" + name;
+        if (fi.isSymLink()) {
+            s.files[p] = "l:" + fi.symLinkTarget();
+            continue;
+        }
+        if (fi.isDir()) {
+            walk(root, p, s);
+            continue;
+        }
+        QFile f(fi.absoluteFilePath());
+        if (!f.open(QIODevice::ReadOnly)) {
+            s.files[p] = "unreadable";
+            continue;
+        }
+        const QByteArray id = blobId(f.readAll());
+#ifdef Q_OS_WIN
+        const QString x = "-";
+#else
+        const QString x = (fi.permissions() & QFile::ExeOwner) ? "x" : "-";
+#endif
+        s.files[p] = "f:" + x + ":" + QString::fromLatin1(id);
+        s.wtBlobs.insert(QString::fromLatin1(id));
+    }
+}
+
+static const QString kEmptyBlob = "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391";
+
+static State capture(const QString &repo, const QStringList &servers) {
+    State s;
+    const Sh r = git(repo, {"for-each-ref", "--format=%(refname) %(objectname) %(symref)"});
+    for (const QString &line : lines(r.out)) {
+        const QStringList f = line.split(' ');
+        if (f.size() < 2 || f.at(0).startsWith("refs/notepatra/"))
+            continue;
+        const QString sym = f.value(2);
+        s.refs[f.at(0)] = sym.isEmpty() ? f.at(1) : "sym:" + sym;
+    }
+    s.headOid = rev(repo, "HEAD");
+    const Sh h = git(repo, {"symbolic-ref", "-q", "HEAD"});
+    s.head = h.ok ? "ref:" + h.out : "detached:" + s.headOid;
+    s.stash = lines(git(repo, {"stash", "list", "--format=%H %gs"}).out);
+    s.index = git(repo, {"ls-files", "-s", "-z"}).raw;
+    for (const QByteArray &rec : s.index.split('\0')) {
+        const QList<QByteArray> f = rec.split(' ');
+        if (f.size() >= 2 && f.at(0) != "160000")
+            s.idxBlobs.insert(QString::fromLatin1(f.at(1)));
+    }
+    walk(repo, QString(), s);
+    const QString gd = git(repo, {"rev-parse", "--absolute-git-dir"}).out;
+    for (const char *n : {"MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "MERGE_MODE"}) {
+        QFile f(gd + "/" + n);
+        if (f.open(QIODevice::ReadOnly))
+            s.inprog[n] = QString::fromUtf8(f.readAll()).trimmed();
+    }
+    for (const char *n : {"rebase-merge", "rebase-apply"})
+        if (QFileInfo(gd + "/" + n).isDir())
+            s.inprog[n] = "dir";
+    const Sh cfg = git(repo, {"config", "--local", "--list", "-z"});
+    for (const QByteArray &rec : cfg.raw.split('\0')) {
+        if (rec.isEmpty())
+            continue;
+        const int nl = rec.indexOf('\n');
+        const QString key = QString::fromUtf8(nl < 0 ? rec : rec.left(nl));
+        s.config[key] << (nl < 0 ? QString() : QString::fromUtf8(rec.mid(nl + 1)));
+    }
+    for (const QString &srv : servers) {
+        const Sh sr = git(srv, {"for-each-ref", "--format=%(refname) %(objectname)"});
+        for (const QString &line : lines(sr.out)) {
+            const int sp = line.indexOf(' ');
+            s.server[QFileInfo(srv).fileName() + ":" + line.left(sp)] = line.mid(sp + 1);
+        }
+    }
+    s.wtBlobs.remove(kEmptyBlob);
+    s.idxBlobs.remove(kEmptyBlob);
+    return s;
+}
+
+// What an Undo promises to put back.
+struct Promise {
+    bool refs = true;
+    bool remoteTracking = true; // refs/remotes/* (when refs)
+    bool stashOrder = true;     // false: the stash list as a set, refs/stash ignored
+    bool head = true;
+    bool index = true;
+    bool files = true;
+    bool inprog = true;
+    bool config = true;
+    bool server = true;
+    bool localRefsOnly = false; // only refs/heads, refs/tags and HEAD
+};
+
+template <typename K, typename V>
+static void diffMaps(const QString &what, const QMap<K, V> &a, const QMap<K, V> &b,
+                     QStringList &out, const std::function<bool(const K &)> &skip = {}) {
+    QSet<K> keys;
+    for (auto it = a.cbegin(); it != a.cend(); ++it)
+        keys.insert(it.key());
+    for (auto it = b.cbegin(); it != b.cend(); ++it)
+        keys.insert(it.key());
+    QList<K> sorted = keys.values();
+    std::sort(sorted.begin(), sorted.end());
+    for (const K &k : sorted) {
+        if (skip && skip(k))
+            continue;
+        const bool ina = a.contains(k), inb = b.contains(k);
+        if (ina && inb && a.value(k) == b.value(k))
+            continue;
+        QString va = ina ? QVariant::fromValue(a.value(k)).toString() : QString("<none>");
+        QString vb = inb ? QVariant::fromValue(b.value(k)).toString() : QString("<none>");
+        if constexpr (std::is_same<V, QStringList>::value) {
+            va = ina ? a.value(k).join("|") : QString("<none>");
+            vb = inb ? b.value(k).join("|") : QString("<none>");
+        }
+        out << QString("%1 %2: %3 -> %4").arg(what, k, va, vb);
+    }
+}
+
+static QStringList diffState(const State &a, const State &b, const Promise &p) {
+    QStringList out;
+    if (p.refs || p.localRefsOnly) {
+        diffMaps<QString, QString>("ref", a.refs, b.refs, out, [&p](const QString &k) {
+            if (p.localRefsOnly)
+                return !(k.startsWith("refs/heads/") || k.startsWith("refs/tags/"));
+            if (!p.remoteTracking && k.startsWith("refs/remotes/"))
+                return true;
+            if (!p.stashOrder && k == "refs/stash")
+                return true;
+            return false;
+        });
+    }
+    if (p.head && a.head != b.head)
+        out << QString("HEAD: %1 -> %2").arg(a.head, b.head);
+    if (p.refs && !p.localRefsOnly) {
+        if (p.stashOrder && a.stash != b.stash)
+            out << QString("stash list: [%1] -> [%2]").arg(a.stash.join("; "), b.stash.join("; "));
+        if (!p.stashOrder) {
+            QStringList x = a.stash, y = b.stash;
+            x.sort();
+            y.sort();
+            if (x != y)
+                out << QString("stash set: [%1] -> [%2]").arg(a.stash.join("; "),
+                                                              b.stash.join("; "));
+        }
+    }
+    if (p.index && a.index != b.index) {
+        QStringList x, y;
+        for (const QByteArray &r : a.index.split('\0'))
+            if (!r.isEmpty())
+                x << QString::fromUtf8(r);
+        for (const QByteArray &r : b.index.split('\0'))
+            if (!r.isEmpty())
+                y << QString::fromUtf8(r);
+        const QSet<QString> sx(x.begin(), x.end()), sy(y.begin(), y.end());
+        for (const QString &r : x)
+            if (!sy.contains(r))
+                out << "index lost: " + r;
+        for (const QString &r : y)
+            if (!sx.contains(r))
+                out << "index gained: " + r;
+    }
+    if (p.files)
+        diffMaps<QString, QString>("file", a.files, b.files, out);
+    if (p.inprog)
+        diffMaps<QString, QString>("in-progress", a.inprog, b.inprog, out);
+    if (p.config)
+        diffMaps<QString, QStringList>("config", a.config, b.config, out);
+    if (p.server)
+        diffMaps<QString, QString>("server", a.server, b.server, out);
+    return out;
+}
+
+// Every blob a repository can give back: working tree, index, any ref
+// (refs/notepatra included) and every stash entry.
+static QSet<QString> available(const QString &repo, const State &now) {
+    QSet<QString> out = now.wtBlobs;
+    out.unite(now.idxBlobs);
+    QStringList args{"rev-list", "--objects", "--all"};
+    for (const QString &st : now.stash)
+        args << st.section(' ', 0, 0);
+    // An autostash lives in a file while a rebase or merge is paused.
+    const QString gd = git(repo, {"rev-parse", "--absolute-git-dir"}).out;
+    for (const char *n : {"rebase-merge/autostash", "rebase-apply/autostash", "MERGE_AUTOSTASH"}) {
+        QFile f(gd + "/" + n);
+        if (f.open(QIODevice::ReadOnly))
+            args << QString::fromUtf8(f.readAll()).trimmed();
+    }
+    const Sh r = git(repo, args);
+    for (const QString &line : lines(r.out))
+        out.insert(line.section(' ', 0, 0));
+    return out;
+}
+
+static QStringList lostBlobs(const QSet<QString> &had, const QSet<QString> &avail) {
+    QStringList out;
+    for (const QString &b : had)
+        if (!avail.contains(b))
+            out << b;
+    return out;
+}
+
+// No lock files, status works, fsck clean (fsck only when asked: it is slow).
+static QStringList sanity(const QString &repo, bool fsck) {
+    QStringList out;
+    const QString gd = git(repo, {"rev-parse", "--absolute-git-dir"}).out;
+    for (const char *n : {"index.lock", "HEAD.lock", "config.lock", "packed-refs.lock"})
+        if (QFileInfo::exists(gd + "/" + n))
+            out << QString("lock file left: %1").arg(n);
+    if (!git(repo, {"status", "--porcelain"}).ok)
+        out << "git status fails";
+    if (fsck) {
+        const Sh f = git(repo, {"fsck", "--no-progress", "--no-dangling"});
+        if (!f.ok)
+            out << "fsck: " + f.err.left(500) + f.out.left(500);
+    }
+    return out;
+}
+
+// ── Engine wrappers ────────────────────────────────────────────────────
+
+static GitOutcome run(const std::function<void(GitEngine::Done)> &start) {
+    auto done = std::make_shared<bool>(false);
+    auto out = std::make_shared<GitOutcome>();
+    start([done, out](const GitOutcome &o) {
+        *out = o;
+        *done = true;
+    });
+    if (!waitFor([done] { return *done; }, 300000)) {
+        GitOutcome t;
+        t.errorKind = "test_timeout";
+        t.message = "TEST TIMEOUT (engine never answered)";
+        return t;
+    }
+    return *out;
+}
+
+static QString describe(const GitOutcome &o) {
+    return QString("ok=%1 kind=%2 msg=%3").arg(o.ok).arg(o.errorKind, o.message.left(400));
+}
+
+static void settle(GitEngine &e) {
+    waitFor([&e] { return e.pendingJobs() == 0; });
+    for (int i = 0; i < 5; ++i)
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 5);
+}
+
+// ── The fuzzer ─────────────────────────────────────────────────────────
+
+static QStringList namePool() {
+    QStringList n{"plain.txt",
+                  "a file with spaces.txt",
+                  QString::fromUtf8("नमस्ते दुनिया.txt"),
+                  "a[1].txt",
+                  "dir/x.txt",
+                  "dir/sub file.txt",
+                  QString::fromUtf8("dir/deep/ü.md"),
+                  "-dash.txt",
+                  "notes.md"};
+#ifndef Q_OS_WIN
+    n << "star*.txt"
+      << "q?.txt";
+#endif
+    return n;
+}
+
+struct Coverage {
+    int runs = 0;
+    int ok = 0;
+    int undoNow = 0;
+    int undoLater = 0;
+    int undoRefused = 0;
+};
+
+class Fuzzer {
+  public:
+    Fuzzer(const QString &base, quint32 seed, int steps)
+        : m_base(base), m_seed(seed), m_steps(steps), m_rng(seed) {}
+
+    void runSeed();
+    QMap<QString, Coverage> coverage;
+    int actions = 0;
+
+  private:
+    // setup
+    void makeRepos();
+    bool openEngine();
+    // helpers
+    int pick(int n) {
+        return n <= 0 ? 0 : int(m_rng.bounded(quint32(n)));
+    }
+    bool chance(int percent) {
+        return int(m_rng.bounded(100u)) < percent;
+    }
+    template <typename T> T any(const QList<T> &l) {
+        return l.at(pick(l.size()));
+    }
+    QString fresh(const QString &prefix) {
+        return QString("%1-%2-%3").arg(prefix).arg(m_seed).arg(++m_counter);
+    }
+    QByteArray content() {
+        QByteArray b;
+        const int n = 1 + pick(4);
+        for (int i = 0; i < n; ++i)
+            b += QByteArray("line ") + QByteArray::number(m_rng.bounded(1000u)) + '\n';
+        return b;
+    }
+    QStringList servers() const {
+        return {m_server, m_server2};
+    }
+    State snap() {
+        return capture(m_repo, servers());
+    }
+    QStringList localBranches() {
+        return lines(git(m_repo, {"for-each-ref", "--format=%(refname:short)", "refs/heads/"}).out);
+    }
+    QString currentBranch() {
+        const Sh s = git(m_repo, {"symbolic-ref", "--short", "-q", "HEAD"});
+        return s.ok ? s.out : QString();
+    }
+    QStringList tagsList() {
+        return lines(git(m_repo, {"tag", "--list"}).out);
+    }
+    QStringList remotesList() {
+        return lines(git(m_repo, {"remote"}).out);
+    }
+    QStringList recent(const QString &tip, int n) {
+        return lines(git(m_repo, {"rev-list", "--first-parent",
+                                  QString("--max-count=%1").arg(n), tip, "--"})
+                         .out);
+    }
+    QString inProgress(const State &s) {
+        if (s.inprog.contains("rebase-merge") || s.inprog.contains("rebase-apply"))
+            return "rebasing";
+        if (s.inprog.contains("MERGE_HEAD"))
+            return "merging";
+        if (s.inprog.contains("CHERRY_PICK_HEAD"))
+            return "cherry-picking";
+        if (s.inprog.contains("REVERT_HEAD"))
+            return "reverting";
+        return QString();
+    }
+    GitStatus rawStatus() {
+        return GitStatus::parsePorcelainV2(
+            git(m_repo, {"status", "--porcelain=v2", "--branch", "-z", "--untracked-files=all"})
+                .raw);
+    }
+
+    void userEdit();
+    void serverMoves();
+    void step(int n);
+    void deferredUndo();
+    // One action: fills name, runs it, returns the outcome.
+    GitOutcome act(QString &name, Promise &promise, QString &option);
+
+    void afterAction(const QString &name, const State &s0, const GitOutcome &o, const State &s1,
+                     const Promise &promise, const QString &option);
+
+    QString m_base, m_repo, m_server, m_server2, m_other;
+    quint32 m_seed;
+    int m_steps;
+    QRandomGenerator m_rng;
+    int m_counter = 0;
+    std::unique_ptr<GitEngine> m_eng;
+    struct Hist {
+        QString id;
+        QString name;
+    };
+    QVector<Hist> m_history;
+    QString m_tag;
+    int m_fsckEvery = qMax(1, qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_FSCK_EVERY") > 0
+                                  ? qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_FSCK_EVERY")
+                                  : 10);
+};
+
+void Fuzzer::makeRepos() {
+    const QString dir = QDir(m_base).filePath(QString("seed %1 ").arg(m_seed) +
+                                              QString::fromUtf8("भंडार"));
+    QDir(dir).removeRecursively();
+    QDir().mkpath(dir);
+    m_repo = dir + "/work tree";
+    m_server = dir + "/server.git";
+    m_server2 = dir + "/mirror.git";
+    m_other = dir + "/other clone";
+    git(dir, {"init", "-q", "--bare", m_server});
+    git(dir, {"init", "-q", "--bare", m_server2});
+    QDir().mkpath(m_repo);
+    git(m_repo, {"init", "-q"});
+    put(m_repo, ".gitignore", "*.log\nbuild/\n");
+    put(m_repo, "debug.log", "ignored content " + QByteArray::number(m_seed) + "\n");
+    put(m_repo, "build/out.bin", QByteArray(2048, 'b'));
+    const int variant = int(m_seed % 4);
+    m_tag = QString("v%1").arg(variant);
+    if (variant == 1) {
+        // Unborn: only untracked files to start with.
+        put(m_repo, "plain.txt", "first\n");
+        put(m_repo, "dir/x.txt", "x\n");
+        return;
+    }
+    const QStringList pool = namePool();
+    for (const QString &n : pool)
+        put(m_repo, n, "base of " + n.toUtf8() + "\nshared line\n");
+    git(m_repo, {"add", "-A"});
+    git(m_repo, {"commit", "-q", "-m", "initial"});
+    put(m_repo, "plain.txt", "base of plain.txt\nshared line\nmain 2\n");
+    git(m_repo, {"commit", "-q", "-am", "main 2"});
+    git(m_repo, {"branch", "feature"});
+    git(m_repo, {"branch", "conflict"});
+    git(m_repo, {"checkout", "-q", "feature"});
+    put(m_repo, "feature.txt", "feature work\n");
+    git(m_repo, {"add", "feature.txt"});
+    git(m_repo, {"commit", "-q", "-m", "feature 1"});
+    put(m_repo, "dir/x.txt", "x from feature\n");
+    git(m_repo, {"commit", "-q", "-am", "feature 2"});
+    git(m_repo, {"checkout", "-q", "conflict"});
+    put(m_repo, "plain.txt", "conflicting first line\nshared line\nmain 2\n");
+    git(m_repo, {"commit", "-q", "-am", "conflict side"});
+    git(m_repo, {"checkout", "-q", "main"});
+    put(m_repo, "plain.txt", "main changes the first line\nshared line\nmain 2\n");
+    git(m_repo, {"commit", "-q", "-am", "main 3"});
+    git(m_repo, {"tag", "-a", "-m", "release", "rel-1", "HEAD~1"});
+    git(m_repo, {"remote", "add", "origin", m_server});
+    git(m_repo, {"push", "-q", "-u", "origin", "main", "feature"});
+    git(m_base, {"clone", "-q", m_server, m_other});
+    if (variant == 2) {
+        // A pre-commit hook that fails while .git/fail-hook exists.
+        const QString hook = m_repo + "/.git/hooks/pre-commit";
+        put(m_repo, ".git/hooks/pre-commit",
+            "#!/bin/sh\nif [ -e \"$(git rev-parse --git-dir)/fail-hook\" ]; then\n"
+            "  echo 'pre-commit: refused by test hook' >&2\n  exit 1\nfi\nexit 0\n");
+        QFile::setPermissions(hook, QFile::permissions(hook) | QFile::ExeOwner | QFile::ExeUser);
+    }
+    if (variant == 3) {
+        // The engine works in a linked worktree of the repository.
+        const QString linked = QFileInfo(m_repo).absolutePath() + "/linked wt";
+        git(m_repo, {"worktree", "add", "-q", "-b", "wt-branch", linked, "main"});
+        m_repo = linked;
+    }
+    // Partially staged and untracked work to start with.
+    put(m_repo, "notes.md", "staged version\n");
+    git(m_repo, {"add", "notes.md"});
+    put(m_repo, "notes.md", "staged version\nplus unstaged\n");
+    put(m_repo, "untracked new.txt", "new\n");
+}
+
+bool Fuzzer::openEngine() {
+    m_eng.reset(new GitEngine(m_repo));
+    bool done = false, ok = false;
+    m_eng->whenOpen([&](bool o, const QString &) {
+        done = true;
+        ok = o;
+    });
+    waitFor([&] { return done; });
+    return ok;
+}
+
+void Fuzzer::userEdit() {
+    const QStringList pool = namePool();
+    const QString n = any(pool);
+    const int what = pick(10);
+    if (what <= 3) {
+        put(m_repo, n, content());
+    } else if (what == 4) {
+        QFile::remove(m_repo + "/" + n);
+    } else if (what == 5) {
+        put(m_repo, fresh("scratch") + ".log", "ignored " + content());
+    } else if (what == 6) {
+        // Partially staged: index and working tree differ.
+        put(m_repo, n, content());
+        git(m_repo, {"add", "--", n});
+        put(m_repo, n, content());
+    } else if (what == 7) {
+        put(m_repo, fresh("untracked") + ".txt", content());
+    } else if (what == 8) {
+        // Edit a conflicted file by hand (a half-done resolution).
+        const GitStatus st = rawStatus();
+        const QVector<GitStatusEntry> c = st.conflicts();
+        if (!c.isEmpty())
+            put(m_repo, c.at(pick(c.size())).path, "hand resolution " + content());
+        else
+            put(m_repo, n, content());
+    } else {
+#ifndef Q_OS_WIN
+        const QString p = m_repo + "/" + n;
+        if (QFileInfo::exists(p))
+            QFile::setPermissions(p, QFile::permissions(p) ^ (QFile::ExeOwner | QFile::ExeUser));
+#else
+        put(m_repo, n, content());
+#endif
+    }
+}
+
+void Fuzzer::serverMoves() {
+    git(m_other, {"fetch", "-q", "origin"});
+    git(m_other, {"checkout", "-q", "-B", "main", "origin/main"});
+    put(m_other, "server-side.txt", "from another computer " + content());
+    if (chance(30))
+        put(m_other, "plain.txt", "server edits the first line\nshared line\n");
+    git(m_other, {"add", "-A"});
+    git(m_other, {"commit", "-q", "-m", "server side change"});
+    git(m_other, {"push", "-q", "origin", "main"});
+}
+
+static QString optionFor(const GitActivityEntry &e, QRandomGenerator &rng) {
+    if (e.undoOptions.isEmpty())
+        return QString();
+    return e.undoOptions.at(int(rng.bounded(quint32(e.undoOptions.size())))).id;
+}
+
+GitOutcome Fuzzer::act(QString &name, Promise &promise, QString &option) {
+    GitEngine &e = *m_eng;
+    const GitSource src = chance(50) ? GitSource::Button : GitSource::Mcp;
+    const GitStatus st = rawStatus();
+    const State now = snap();
+    const QString state = inProgress(now);
+    QStringList changed, staged;
+    for (const GitStatusEntry &s : st.entries) {
+        if (s.ignored)
+            continue;
+        changed << s.path;
+        if (s.staged() || s.conflicted)
+            staged << s.path;
+    }
+    const QStringList branches = localBranches();
+    const QString cur = currentBranch();
+    const bool hasHead = !now.headOid.isEmpty();
+    QStringList others = branches;
+    others.removeAll(cur);
+
+    // In the middle of a merge, rebase or cherry-pick: mostly finish it.
+    if (!state.isEmpty() && chance(75)) {
+        const QVector<GitStatusEntry> conflicts = st.conflicts();
+        const int w = pick(10);
+        if (!conflicts.isEmpty() && w < 4) {
+            const QString p = conflicts.at(pick(conflicts.size())).path;
+            const QString side = chance(50) ? "ours" : "theirs";
+            name = "resolve";
+            return run([&](GitEngine::Done d) { e.resolveConflict(p, side, src, d); });
+        }
+        if (!conflicts.isEmpty() && w < 6) {
+            QStringList ps;
+            for (const GitStatusEntry &c : conflicts)
+                ps << c.path;
+            for (const QString &p : ps)
+                if (chance(70))
+                    put(m_repo, p, "resolved by hand " + content());
+            name = "mark_resolved";
+            return run([&](GitEngine::Done d) { e.markResolved(ps, src, d); });
+        }
+        if (w < 8) {
+            if (state == "rebasing" && conflicts.isEmpty() && !changed.isEmpty() && chance(50)) {
+                // A split stop: commit the parts first.
+                git(m_repo, {"add", "-A"});
+                git(m_repo, {"commit", "-q", "-m", "split part"});
+            }
+            name = "continue";
+            return run([&](GitEngine::Done d) { e.continueOperation(src, d); });
+        }
+        name = "abort";
+        return run([&](GitEngine::Done d) { e.abortOperation(src, d); });
+    }
+
+    struct Choice {
+        const char *name;
+        int weight;
+        bool ok;
+    };
+    const QVector<Choice> choices{
+        {"stage", 8, !changed.isEmpty()},
+        {"stage_folder", 2, true},
+        {"stage_all", 4, !changed.isEmpty()},
+        {"unstage", 5, !staged.isEmpty()},
+        {"unstage_all", 3, !staged.isEmpty()},
+        {"discard", 6, !changed.isEmpty()},
+        {"discard_folder", 2, true},
+        {"discard_all", 4, true},
+        {"commit", 8, !staged.isEmpty() || chance(10)},
+        {"amend", 3, hasHead},
+        {"checkout", 5, hasHead},
+        {"branch_create", 4, hasHead},
+        {"branch_rename", 3, !others.isEmpty() || !cur.isEmpty()},
+        {"branch_delete", 3, !others.isEmpty()},
+        {"merge", 5, hasHead && !others.isEmpty()},
+        {"revert", 3, hasHead},
+        {"cherry_pick", 3, hasHead && !others.isEmpty()},
+        {"reset", 5, hasHead},
+        {"stash_push", 4, true},
+        {"stash_pop", 3, !now.stash.isEmpty()},
+        {"stash_apply", 2, !now.stash.isEmpty()},
+        {"stash_drop", 2, !now.stash.isEmpty()},
+        {"tag_create", 3, hasHead},
+        {"tag_delete", 2, !tagsList().isEmpty()},
+        {"tag_push", 1, !tagsList().isEmpty()},
+        {"remote_add", 2, true},
+        {"remote_rename", 1, !remotesList().isEmpty()},
+        {"remote_remove", 1, !remotesList().isEmpty()},
+        {"remote_set_url", 1, !remotesList().isEmpty()},
+        {"set_upstream", 1, !cur.isEmpty()},
+        {"track", 1, true},
+        {"push", 4, hasHead && !cur.isEmpty()},
+        {"pull", 3, !cur.isEmpty()},
+        {"pull_ff", 2, !cur.isEmpty()},
+        {"fetch", 2, true},
+        {"delete_remote_branch", 1, true},
+        {"rewrite", 5, hasHead && !cur.isEmpty()},
+        {"restore_version", 3, hasHead},
+        {"terminal", 4, true},
+    };
+    int total = 0;
+    for (const Choice &c : choices)
+        if (c.ok)
+            total += c.weight;
+    int r = pick(total);
+    QString chosen;
+    for (const Choice &c : choices) {
+        if (!c.ok)
+            continue;
+        if (r < c.weight) {
+            chosen = c.name;
+            break;
+        }
+        r -= c.weight;
+    }
+    name = chosen;
+    auto subset = [&](const QStringList &from) {
+        QStringList out;
+        for (const QString &p : from)
+            if (chance(40))
+                out << p;
+        if (out.isEmpty() && !from.isEmpty())
+            out << any(from);
+        return out;
+    };
+    const QStringList recentHead = hasHead ? recent("HEAD", 6) : QStringList();
+
+    if (chosen == "stage") {
+        const QStringList ps = subset(changed);
+        return run([&](GitEngine::Done d) { e.stage(ps, src, d); });
+    }
+    if (chosen == "stage_folder")
+        return run([&](GitEngine::Done d) { e.stage({"dir"}, src, d); });
+    if (chosen == "stage_all")
+        return run([&](GitEngine::Done d) { e.stageAll(src, d); });
+    if (chosen == "unstage") {
+        const QStringList ps = chance(20) ? QStringList{"dir"} : subset(staged);
+        return run([&](GitEngine::Done d) { e.unstage(ps, src, d); });
+    }
+    if (chosen == "unstage_all")
+        return run([&](GitEngine::Done d) { e.unstageAll(src, d); });
+    if (chosen == "discard") {
+        const QStringList ps = subset(changed);
+        return run([&](GitEngine::Done d) { e.discard(ps, src, d); });
+    }
+    if (chosen == "discard_folder")
+        return run([&](GitEngine::Done d) { e.discard({"dir"}, src, d); });
+    if (chosen == "discard_all") {
+        const bool untracked = chance(50);
+        return run([&](GitEngine::Done d) { e.discardAll(untracked, src, d); });
+    }
+    if (chosen == "commit" || chosen == "amend") {
+        if (m_tag == "v2" && chance(30))
+            put(m_repo, ".git/fail-hook", "");
+        else
+            QFile::remove(m_repo + "/.git/fail-hook");
+        const bool amend = chosen == "amend";
+        const QString msg = QString::fromUtf8("message नमस्ते %1").arg(m_counter++);
+        return run([&](GitEngine::Done d) { e.commit(msg, amend, src, d); });
+    }
+    if (chosen == "checkout") {
+        QStringList targets = branches + tagsList();
+        if (recentHead.size() > 1)
+            targets << recentHead.at(1);
+        const QString t = any(targets);
+        const bool force = chance(40);
+        return run([&](GitEngine::Done d) { e.checkout(t, force, src, d); });
+    }
+    if (chosen == "branch_create") {
+        const QString n = fresh("br");
+        QStringList starts{QString(), "HEAD"};
+        if (recentHead.size() > 1)
+            starts << recentHead.at(1);
+        const QString start = any(starts);
+        const bool sw = chance(50);
+        return run([&](GitEngine::Done d) { e.createBranch(n, start, sw, src, d); });
+    }
+    if (chosen == "branch_rename") {
+        const QString from = (!others.isEmpty() && chance(70)) ? any(others) : cur;
+        const QString to = fresh("renamed");
+        return run([&](GitEngine::Done d) { e.renameBranch(from, to, src, d); });
+    }
+    if (chosen == "branch_delete") {
+        const QString b = any(others);
+        const bool force = chance(50);
+        return run([&](GitEngine::Done d) { e.deleteBranch(b, force, src, d); });
+    }
+    if (chosen == "merge") {
+        QStringList refs = others;
+        if (!remotesList().isEmpty())
+            refs << "origin/main";
+        const QString ref = any(refs);
+        const bool noff = chance(40);
+        return run([&](GitEngine::Done d) { e.merge(ref, noff, src, d); });
+    }
+    if (chosen == "revert") {
+        const QString oid = any(recentHead);
+        return run([&](GitEngine::Done d) { e.revert(oid, src, d); });
+    }
+    if (chosen == "cherry_pick") {
+        const QString other = any(others);
+        QStringList cands = lines(
+            git(m_repo, {"rev-list", "--max-count=4", other, "^HEAD", "--"}).out);
+        if (cands.isEmpty())
+            cands << rev(m_repo, other);
+        const QString oid = any(cands);
+        return run([&](GitEngine::Done d) { e.cherryPick(oid, src, d); });
+    }
+    if (chosen == "reset") {
+        QStringList targets = recentHead;
+        targets << others;
+        const QString t = any(targets);
+        const QString mode = any(QStringList{"soft", "mixed", "hard"});
+        return run([&](GitEngine::Done d) { e.resetTo(t, mode, src, d); });
+    }
+    if (chosen == "stash_push") {
+        const bool u = chance(50);
+        const QString msg = chance(50) ? QString() : fresh("stash msg");
+        return run([&](GitEngine::Done d) { e.stashPush(msg, u, src, d); });
+    }
+    if (chosen == "stash_pop" || chosen == "stash_apply" || chosen == "stash_drop") {
+        const int idx = pick(now.stash.size());
+        if (chosen == "stash_pop")
+            return run([&](GitEngine::Done d) { e.stashPop(idx, src, d); });
+        if (chosen == "stash_apply")
+            return run([&](GitEngine::Done d) { e.stashApply(idx, src, d); });
+        return run([&](GitEngine::Done d) { e.stashDrop(idx, src, d); });
+    }
+    if (chosen == "tag_create") {
+        const QString n = fresh("tag");
+        const QString target = chance(50) ? QString() : any(recentHead);
+        const QString msg = chance(50) ? QString() : QString("annotated");
+        return run([&](GitEngine::Done d) { e.tagCreate(n, target, msg, src, d); });
+    }
+    if (chosen == "tag_delete") {
+        const QString t = any(tagsList());
+        return run([&](GitEngine::Done d) { e.tagDelete(t, src, d); });
+    }
+    if (chosen == "tag_push") {
+        const QString t = any(tagsList());
+        const QStringList rs = remotesList();
+        const QString remote = rs.isEmpty() ? QString("origin") : any(rs);
+        return run([&](GitEngine::Done d) { e.tagPush(remote, t, src, d); });
+    }
+    if (chosen == "remote_add") {
+        const QString n = chance(50) ? QString("mirror") : QString("origin");
+        const QString url = n == "mirror" ? m_server2 : m_server;
+        return run([&](GitEngine::Done d) { e.remoteAdd(n, url, src, d); });
+    }
+    if (chosen == "remote_rename") {
+        const QString from = any(remotesList());
+        const QString to = fresh("srv");
+        return run([&](GitEngine::Done d) { e.remoteRename(from, to, src, d); });
+    }
+    if (chosen == "remote_remove") {
+        const QString n = any(remotesList());
+        return run([&](GitEngine::Done d) { e.remoteRemove(n, src, d); });
+    }
+    if (chosen == "remote_set_url") {
+        const QString n = any(remotesList());
+        const QString url = chance(50) ? m_server2 : m_server;
+        return run([&](GitEngine::Done d) { e.remoteSetUrl(n, url, src, d); });
+    }
+    if (chosen == "set_upstream") {
+        const QString up = chance(30) ? QString() : QString("origin/main");
+        return run([&](GitEngine::Done d) { e.setUpstream(cur, up, src, d); });
+    }
+    if (chosen == "track") {
+        const QString rb = chance(50) ? QString("origin/feature") : QString("origin/main");
+        const QString local = fresh("tracking");
+        const bool sw = chance(50);
+        return run([&](GitEngine::Done d) { e.trackRemoteBranch(rb, local, sw, src, d); });
+    }
+    if (chosen == "push") {
+        const QStringList rs = remotesList();
+        const QString remote = chance(50) || rs.isEmpty() ? QString() : any(rs);
+        const bool up = chance(50);
+        return run([&](GitEngine::Done d) { e.push(remote, QString(), up, src, d); });
+    }
+    if (chosen == "pull" || chosen == "pull_ff") {
+        const bool explicitRemote = chance(50) && remotesList().contains("origin");
+        const QString remote = explicitRemote ? QString("origin") : QString();
+        const QString branch = explicitRemote ? QString("main") : QString();
+        promise.remoteTracking = false; // what a pull fetched stays fetched
+        if (chosen == "pull")
+            return run([&](GitEngine::Done d) { e.pull(remote, branch, src, d); });
+        return run([&](GitEngine::Done d) { e.pullFastForwardOnly(remote, branch, src, d); });
+    }
+    if (chosen == "fetch") {
+        return run([&](GitEngine::Done d) { e.fetchAll(src, d); });
+    }
+    if (chosen == "delete_remote_branch") {
+        const QString b = chance(50) ? QString("feature") : fresh("nobranch");
+        return run([&](GitEngine::Done d) { e.deleteRemoteBranch("origin", b, src, d); });
+    }
+    if (chosen == "rewrite") {
+        const int n = 1 + pick(qMin(4, recentHead.size()));
+        QStringList oids = recentHead.mid(0, n);
+        std::reverse(oids.begin(), oids.end()); // oldest first
+        if (n > 1 && chance(30))
+            std::swap(oids[0], oids[n - 1]);
+        QVector<GitRewriteStep> steps;
+        for (int i = 0; i < oids.size(); ++i) {
+            GitRewriteStep s;
+            s.oid = oids.at(i);
+            const int w = pick(10);
+            if (w < 4)
+                s.op = GitRewriteStep::Pick;
+            else if (w < 6) {
+                s.op = GitRewriteStep::Reword;
+                s.message = QString::fromUtf8("reworded \"quotes\" $HOME `x` %1").arg(i);
+            } else if (w < 8 && i > 0)
+                s.op = GitRewriteStep::Squash;
+            else if (w < 9)
+                s.op = GitRewriteStep::Drop;
+            else
+                s.op = GitRewriteStep::Split;
+            steps << s;
+        }
+        const bool allow = chance(50);
+        return run([&](GitEngine::Done d) { e.rewrite(steps, allow, src, d); });
+    }
+    if (chosen == "restore_version") {
+        const QString oid = recentHead.size() > 1 ? recentHead.at(1 + pick(recentHead.size() - 1))
+                                                  : recentHead.value(0);
+        const QString msg = chance(50) ? QString() : QString("restored");
+        return run([&](GitEngine::Done d) { e.restoreVersion(oid, msg, src, d); });
+    }
+    if (chosen == "terminal") {
+        promise = Promise();
+        promise.refs = false;
+        promise.localRefsOnly = true;
+        promise.index = promise.files = promise.inprog = promise.config = promise.server = false;
+        QList<QStringList> cmds{{"commit", "-q", "--allow-empty", "-m", "typed in terminal"},
+                                {"tag", fresh("ttag")},
+                                {"status"}};
+        if (hasHead) {
+            cmds << QStringList{"checkout", "-q", "-b", fresh("tbranch")};
+            if (!others.isEmpty())
+                cmds << QStringList{"branch", "-f", any(others), "HEAD"};
+            if (!others.isEmpty())
+                cmds << QStringList{"switch", "-q", any(others)};
+        }
+        const QStringList c = any(cmds);
+        const Sh r = git(m_repo, c);
+        auto id = std::make_shared<QString>();
+        auto done = std::make_shared<bool>(false);
+        e.noteExternalCommand("git " + c.join(' '), r.code, r.out + r.err, GitSource::Terminal,
+                              [id, done](const QString &i) {
+                                  *id = i;
+                                  *done = true;
+                              });
+        waitFor([done] { return *done; });
+        GitOutcome o;
+        o.ok = r.ok;
+        o.entryId = *id;
+        if (const GitActivityEntry *en = e.activity().find(*id))
+            o.entry = *en;
+        return o;
+    }
+    name = "noop";
+    return GitOutcome();
+}
+
+void Fuzzer::afterAction(const QString &name, const State &s0, const GitOutcome &o,
+                         const State &s1, const Promise &promise, const QString &) {
+    const QString tag = QString("[seed %1 #%2 %3]").arg(m_seed).arg(actions).arg(name);
+    Coverage &cov = coverage[name];
+    ++cov.runs;
+    if (o.ok)
+        ++cov.ok;
+    if (g_verbose)
+        std::printf("  %s %s\n", qPrintable(tag), qPrintable(describe(o).left(200)));
+    check(tag + " engine answered", o.errorKind != "test_timeout", describe(o));
+    // 1. The action itself never loses file content.
+    const QSet<QString> avail1 = available(m_repo, s1);
+    static const QSet<QString> indexOverwriters{"stage",        "stage_folder", "stage_all",
+                                                "unstage",      "unstage_all",  "mark_resolved",
+                                                "resolve",      "terminal"};
+    QSet<QString> had = s0.wtBlobs;
+    if (!indexOverwriters.contains(name))
+        had.unite(s0.idxBlobs);
+    QStringList lost = lostBlobs(had, avail1);
+    check(tag + " no content lost by the action", lost.isEmpty(),
+          describe(o) + "\nlost: " + lost.join(", ") +
+              "\nchanged: " + diffState(s0, s1, Promise()).mid(0, 20).join("\n"));
+    // 2. A failed action with no undo changed nothing.
+    if (!o.ok && !o.entry.canUndo() && name != "terminal") {
+        const QStringList d = diffState(s0, s1, promise);
+        check(tag + " a failed action changes nothing", d.isEmpty(),
+              describe(o) + "\n" + d.mid(0, 20).join("\n"));
+    }
+    const QStringList sane = sanity(m_repo, actions % m_fsckEvery == 0);
+    check(tag + " repository sane after the action", sane.isEmpty(), sane.join("\n"));
+    if (!sane.isEmpty() && qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_STOP") > 0)
+        std::exit(3);
+
+    if (o.entryId.isEmpty() || !o.entry.canUndo())
+        return;
+    const QString entryId = o.entryId;
+    if (!chance(65)) {
+        m_history.append(Hist{entryId, name});
+        return;
+    }
+    // 3. Undo at once: back to the promise.
+    GitEngine &e = *m_eng;
+    // A copy: the log grows (and reallocates) when the undo is appended.
+    const GitActivityEntry *found = e.activity().find(entryId);
+    if (!found)
+        return;
+    const GitActivityEntry entryCopy = *found;
+    const GitActivityEntry *en = &entryCopy;
+    const QString opt = optionFor(*en, m_rng);
+    Promise p = promise;
+    const bool serverRevert = name == "push" && opt == "revert";
+    if (en->undoKind == "stash_pop")
+        p.stashOrder = false;
+    if (name == "stash_drop")
+        p.stashOrder = false;
+    if (name == "tag_push" || name == "push" || name == "delete_remote_branch")
+        p.remoteTracking = false; // fetch-side copies may lag
+    const bool serverMovedNow = (name == "push") && chance(20);
+    if (serverMovedNow)
+        serverMoves();
+    const State s1b = serverMovedNow ? snap() : s1;
+    const GitOutcome u =
+        run([&](GitEngine::Done d) { e.undo(entryId, opt, true, GitSource::Button, d); });
+    const State s2 = snap();
+    ++cov.undoNow;
+    const QString utag = tag + " undo" + (opt.isEmpty() ? QString() : "(" + opt + ")");
+    QSet<QString> had2 = s0.wtBlobs;
+    had2.unite(s1b.wtBlobs);
+    const QSet<QString> avail2 = available(m_repo, s2);
+    lost = lostBlobs(had2, avail2);
+    check(utag + " loses no content", lost.isEmpty(),
+          describe(u) + "\nlost: " + lost.join(", "));
+    const QStringList sane2 = sanity(m_repo, false);
+    check(utag + " repository sane", sane2.isEmpty(), sane2.join("\n"));
+    if (!u.ok) {
+        ++cov.undoRefused;
+        const QStringList d = diffState(s1b, s2, Promise());
+        // A refused undo changes nothing (a failed one may leave the safety
+        // snapshot only, which is not in the state).
+        check(utag + " refused undo changes nothing", d.isEmpty(),
+              describe(u) + "\n" + d.mid(0, 20).join("\n"));
+        const bool expected = serverMovedNow || u.errorKind == GitErrorKind::Refused;
+        check(utag + " immediate undo works (or refuses for a stated reason)",
+              expected && !u.message.isEmpty(), describe(u));
+        return;
+    }
+    if (serverRevert) {
+        // Revert-and-push: the server's branch has the old files again.
+        const QString rb = en->undoData.value("remote_branch").toString();
+        const QString old = en->undoData.value("old").toString();
+        const QString srvTip = rev(m_server, "refs/heads/" + rb);
+        check(utag + " server branch has the old files",
+              !srvTip.isEmpty() && rev(m_server, srvTip + "^{tree}") ==
+                                       rev(m_repo, old + "^{tree}"),
+              describe(u));
+    } else {
+        const QStringList d = diffState(s0, s2, p);
+        check(utag + " restores the state", d.isEmpty(),
+              describe(o) + "\nundo: " + describe(u) + "\n" + d.mid(0, 30).join("\n"));
+    }
+    // 4. Twice is refused and changes nothing.
+    const GitOutcome u2 =
+        run([&](GitEngine::Done d) { e.undo(entryId, opt, true, GitSource::Button, d); });
+    const State s3 = snap();
+    check(utag + " a second undo is refused", !u2.ok && u2.errorKind == GitErrorKind::Refused,
+          describe(u2));
+    const QStringList d3 = diffState(s2, s3, Promise());
+    check(utag + " a second undo changes nothing", d3.isEmpty(), d3.mid(0, 20).join("\n"));
+}
+
+void Fuzzer::deferredUndo() {
+    if (m_history.isEmpty())
+        return;
+    const int i = pick(m_history.size());
+    const Hist h = m_history.takeAt(i);
+    GitEngine &e = *m_eng;
+    const GitActivityEntry *found = e.activity().find(h.id);
+    if (!found || found->undone)
+        return;
+    const GitActivityEntry entryCopy = *found;
+    const GitActivityEntry *en = &entryCopy;
+    const QString opt = optionFor(*en, m_rng);
+    const QString tag =
+        QString("[seed %1 #%2 later undo of %3]").arg(m_seed).arg(actions).arg(h.name);
+    const State s0 = snap();
+    const GitOutcome u =
+        run([&](GitEngine::Done d) { e.undo(h.id, opt, true, GitSource::Button, d); });
+    const State s1 = snap();
+    Coverage &cov = coverage[h.name];
+    ++cov.undoLater;
+    const QSet<QString> avail = available(m_repo, s1);
+    const QStringList lost = lostBlobs(s0.wtBlobs, avail);
+    check(tag + " loses no content", lost.isEmpty(), describe(u) + "\nlost: " + lost.join(", "));
+    const QStringList sane = sanity(m_repo, false);
+    check(tag + " repository sane", sane.isEmpty(), sane.join("\n"));
+    if (!u.ok) {
+        ++cov.undoRefused;
+        check(tag + " refusal says why", !u.message.trimmed().isEmpty(), describe(u));
+        const QStringList d = diffState(s0, s1, Promise());
+        check(tag + " refused/failed undo changes nothing", d.isEmpty(),
+              describe(u) + "\n" + d.mid(0, 20).join("\n"));
+        return;
+    }
+    // Kind-specific promises that must hold however late the undo is.
+    const QJsonObject d = en->undoData;
+    const QString kind = en->undoKind;
+    if (kind == "tag_create")
+        check(tag + " tag is gone", rev(m_repo, "refs/tags/" + d.value("name").toString()).isEmpty());
+    else if (kind == "tag_delete")
+        check(tag + " tag is back",
+              rev(m_repo, "refs/tags/" + d.value("name").toString()) == d.value("oid").toString());
+    else if (kind == "branch_delete")
+        check(tag + " branch is back",
+              rev(m_repo, "refs/heads/" + d.value("name").toString()) == d.value("oid").toString());
+    else if (kind == "branch_create")
+        check(tag + " branch is gone",
+              rev(m_repo, "refs/heads/" + d.value("name").toString()).isEmpty());
+    else if (kind == "commit")
+        check(tag + " HEAD is the parent", s1.headOid == d.value("parent").toString(),
+              s1.headOid);
+    else if (kind == "reset")
+        check(tag + " HEAD is back", s1.headOid == d.value("prev").toString());
+    else if (kind == "reset_keep")
+        check(tag + " HEAD is back", s1.headOid == d.value("to").toString(),
+              s1.headOid + " vs " + d.value("to").toString());
+    else if (kind == "stash_drop")
+        check(tag + " stash is back",
+              s1.stash.join("\n").contains(d.value("oid").toString()));
+}
+
+void Fuzzer::runSeed() {
+    makeRepos();
+    if (!openEngine()) {
+        check(QString("[seed %1] engine opens").arg(m_seed), false, m_eng->openError());
+        return;
+    }
+    std::printf("== seed %u (variant %s): %d actions ==\n", m_seed, qPrintable(m_tag), m_steps);
+    for (int i = 0; i < m_steps; ++i) {
+        if (chance(35))
+            userEdit();
+        if (chance(10))
+            deferredUndo();
+        if (chance(15))
+            serverMoves();
+        QString name, option;
+        Promise promise;
+        const State s0 = snap();
+        const GitOutcome o = act(name, promise, option);
+        settle(*m_eng);
+        const State s1 = snap();
+        ++actions;
+        afterAction(name, s0, o, s1, promise, option);
+        settle(*m_eng);
+    }
+    // Every remaining entry, newest first: refuse cleanly or work.
+    while (!m_history.isEmpty()) {
+        deferredUndo();
+        settle(*m_eng);
+    }
+    const QStringList sane = sanity(m_repo, true);
+    check(QString("[seed %1] repository sane at the end (fsck)").arg(m_seed), sane.isEmpty(),
+          sane.join("\n"));
+    m_eng.reset();
+}
+
+// ── Fixed regressions ──────────────────────────────────────────────────
+// One deterministic scenario per bug the fuzz or the review found. Each is
+// the bug's real shape: it fails on the code before the fix.
+
+struct Lab {
+    QString dir, repo, server;
+    std::unique_ptr<GitEngine> eng;
+    Lab(const QString &base, const QString &name) {
+        dir = base + "/" + name;
+        QDir(dir).removeRecursively();
+        QDir().mkpath(dir);
+        repo = dir + "/repo " + QString::fromUtf8("ü");
+        server = dir + "/server.git";
+        git(dir, {"init", "-q", "--bare", server});
+        QDir().mkpath(repo);
+        git(repo, {"init", "-q"});
+        std::printf("== %s ==\n", qPrintable(name));
+    }
+    ~Lab() {
+        if (eng)
+            settle(*eng);
+    }
+    QString commitFile(const QString &path, const QByteArray &bytes, const QString &msg) {
+        put(repo, path, bytes);
+        git(repo, {"add", "--", path});
+        git(repo, {"commit", "-q", "-m", msg});
+        return rev(repo, "HEAD");
+    }
+    GitEngine &open() {
+        eng.reset(new GitEngine(repo));
+        bool done = false;
+        eng->whenOpen([&](bool, const QString &) { done = true; });
+        waitFor([&] { return done; });
+        return *eng;
+    }
+    GitOutcome undo(const GitOutcome &o, const QString &opt = {}) {
+        const QString id = o.entryId;
+        return run([&](GitEngine::Done d) { eng->undo(id, opt, true, GitSource::Button, d); });
+    }
+    State state() {
+        return capture(repo, {server});
+    }
+    QByteArray read(const QString &rel) {
+        QFile f(repo + "/" + rel);
+        return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("<missing>");
+    }
+    QStringList conflicted() {
+        QStringList out;
+        const GitStatus st = GitStatus::parsePorcelainV2(
+            git(repo, {"status", "--porcelain=v2", "-z", "--untracked-files=all"}).raw);
+        for (const GitStatusEntry &e : st.conflicts())
+            out << e.path;
+        return out;
+    }
+    bool reachable(const QByteArray &content) {
+        return available(repo, state()).contains(QString::fromLatin1(blobId(content)));
+    }
+    QString gitDir() {
+        return git(repo, {"rev-parse", "--absolute-git-dir"}).out;
+    }
+    // A command typed in the Git tool's terminal.
+    QString terminal(const QStringList &args) {
+        settle(*eng);
+        const Sh r = git(repo, args);
+        auto id = std::make_shared<QString>();
+        auto done = std::make_shared<bool>(false);
+        eng->noteExternalCommand("git " + args.join(' '), r.code, r.out + r.err,
+                                 GitSource::Terminal, [id, done](const QString &i) {
+                                     *id = i;
+                                     *done = true;
+                                 });
+        waitFor([done] { return *done; });
+        return *id;
+    }
+    // f.txt conflicts between main and `other` (and `other2`).
+    void conflictSetup() {
+        commitFile("f.txt", "base\n", "base");
+        commitFile("g.txt", "g base\n", "g");
+        git(repo, {"branch", "other"});
+        git(repo, {"branch", "other2"});
+        git(repo, {"checkout", "-q", "other"});
+        commitFile("f.txt", "theirs\n", "theirs");
+        git(repo, {"checkout", "-q", "other2"});
+        commitFile("f.txt", "theirs two\n", "theirs two");
+        git(repo, {"checkout", "-q", "main"});
+        commitFile("f.txt", "ours\n", "ours");
+    }
+};
+
+static void runRegressions(const QString &base) {
+    std::printf("\n==== fixed regressions ====\n");
+    const bool was = g_verbose;
+    g_verbose = true;
+
+    {
+        Lab L(base, "R1 undo of mark-resolved keeps the hand resolution");
+        L.conflictSetup();
+        GitEngine &e = L.open();
+        const GitOutcome m = run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        check("R1 setup: the merge stops on a conflict", !m.ok && m.errorKind == GitErrorKind::Conflict, describe(m));
+        put(L.repo, "f.txt", "my careful resolution\n");
+        const GitOutcome mr = run([&](GitEngine::Done d) { e.markResolved({"f.txt"}, GitSource::Button, d); });
+        check("R1 mark resolved", mr.ok && mr.entry.canUndo(), describe(mr));
+        const GitOutcome u = L.undo(mr);
+        check("R1 undo keeps the hand resolution in the file",
+              u.ok && L.read("f.txt") == "my careful resolution\n",
+              describe(u) + "\nfile: " + QString::fromUtf8(L.read("f.txt")));
+        check("R1 undo marks the file conflicted again", L.conflicted().contains("f.txt"));
+    }
+    {
+        Lab L(base, "R2 undo of keep-theirs brings the hand edits back");
+        L.conflictSetup();
+        GitEngine &e = L.open();
+        run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        put(L.repo, "f.txt", "half-done hand edit\n");
+        const GitOutcome rc = run([&](GitEngine::Done d) { e.resolveConflict("f.txt", "theirs", GitSource::Button, d); });
+        check("R2 keep theirs", rc.ok && L.read("f.txt") == "theirs\n", describe(rc));
+        const GitOutcome u = L.undo(rc);
+        check("R2 undo puts the hand edit back",
+              u.ok && L.read("f.txt") == "half-done hand edit\n",
+              describe(u) + "\nfile: " + QString::fromUtf8(L.read("f.txt")));
+        check("R2 undo marks the file conflicted again", L.conflicted().contains("f.txt"));
+    }
+    {
+        Lab L(base, "R3 undo of a conflicted merge keeps a copy of the resolution in progress");
+        L.conflictSetup();
+        GitEngine &e = L.open();
+        const GitOutcome m = run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        put(L.repo, "f.txt", "resolution in progress\n");
+        const GitOutcome u = L.undo(m);
+        check("R3 undo aborts the merge", u.ok && L.state().inprog.isEmpty(), describe(u));
+        check("R3 the half-done resolution is kept in a safety copy",
+              L.reachable("resolution in progress\n"));
+    }
+    {
+        Lab L(base, "R3b undo of an old merge never aborts a newer one");
+        L.conflictSetup();
+        GitEngine &e = L.open();
+        const GitOutcome m1 = run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        L.terminal({"merge", "--abort"});
+        L.terminal({"merge", "other2"});
+        put(L.repo, "f.txt", "work on the second merge\n");
+        const State s0 = L.state();
+        const GitOutcome u = L.undo(m1);
+        const State s1 = L.state();
+        const QStringList d = diffState(s0, s1, Promise());
+        check("R3b the newer merge and its work are left alone", !u.ok && d.isEmpty(),
+              describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        Lab L(base, "R4 undo of Continue goes back to the start of THIS operation");
+        L.conflictSetup();
+        git(L.repo, {"checkout", "-q", "-b", "picks", "main~1"});
+        const QString pick = L.commitFile("f.txt", "picked\n", "to pick");
+        git(L.repo, {"checkout", "-q", "main"});
+        GitEngine &e = L.open();
+        run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        L.terminal({"merge", "--abort"});
+        put(L.repo, "new.txt", "new\n");
+        run([&](GitEngine::Done d) { e.stage({"new.txt"}, GitSource::Button, d); });
+        const GitOutcome c1 = run([&](GitEngine::Done d) { e.commit("C1", false, GitSource::Button, d); });
+        const QString c1oid = rev(L.repo, "HEAD");
+        L.terminal({"cherry-pick", pick});
+        put(L.repo, "f.txt", "resolved pick\n");
+        run([&](GitEngine::Done d) { e.markResolved({"f.txt"}, GitSource::Button, d); });
+        const GitOutcome cont = run([&](GitEngine::Done d) { e.continueOperation(GitSource::Button, d); });
+        check("R4 setup: commit, cherry-pick resolved and continued", c1.ok && cont.ok, describe(cont));
+        const GitOutcome u = L.undo(cont);
+        check("R4 undo of Continue keeps the commit made before the cherry-pick",
+              rev(L.repo, "HEAD") == c1oid,
+              describe(u) + "\nHEAD " + rev(L.repo, "HEAD") + " expected " + c1oid);
+    }
+    {
+        Lab L(base, "R5 undo of a merge keeps unrelated staged changes");
+        L.commitFile("f.txt", "one\n", "1");
+        L.commitFile("s.txt", "s\n", "s");
+        git(L.repo, {"checkout", "-q", "-b", "feature"});
+        L.commitFile("f.txt", "two\n", "2");
+        git(L.repo, {"checkout", "-q", "main"});
+        put(L.repo, "s.txt", "staged\n");
+        git(L.repo, {"add", "s.txt"});
+        put(L.repo, "s.txt", "staged and more\n");
+        GitEngine &e = L.open();
+        const State s0 = L.state();
+        const GitOutcome m = run([&](GitEngine::Done d) { e.merge("feature", false, GitSource::Button, d); });
+        const GitOutcome u = L.undo(m);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R5 undo restores the index exactly", m.ok && u.ok && d.isEmpty(),
+              describe(m) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        Lab L(base, "R6 an undo that had nothing to do still counts");
+        L.commitFile("f.txt", "1\n", "1");
+        const QString a = L.commitFile("f.txt", "2\n", "2");
+        GitEngine &e = L.open();
+        QVector<GitRewriteStep> steps(1);
+        steps[0].oid = a;
+        const GitOutcome rw = run([&](GitEngine::Done d) { e.rewrite(steps, false, GitSource::Button, d); });
+        const GitOutcome u1 = L.undo(rw);
+        const GitOutcome u2 = L.undo(rw);
+        check("R6 a second undo is refused", rw.ok && u1.ok && !u2.ok, describe(u1) + "\n" + describe(u2));
+    }
+    {
+        Lab L(base, "R7 an undo of a stash that fails changes nothing");
+        L.commitFile("f.txt", "base\n", "base");
+        L.commitFile("g.txt", "g\n", "g");
+        GitEngine &e = L.open();
+        put(L.repo, "f.txt", "stashed change\n");
+        const GitOutcome sp = run([&](GitEngine::Done d) { e.stashPush(QString(), false, GitSource::Button, d); });
+        L.commitFile("f.txt", "committed since\n", "moved on");
+        put(L.repo, "g.txt", "staged g\n");
+        git(L.repo, {"add", "g.txt"});
+        const State s0 = L.state();
+        const GitOutcome u = L.undo(sp);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R7 the undo either works or leaves files, index and stash alone",
+              u.ok || d.isEmpty(), describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        Lab L(base, "R8 a split of a commit that adds a file can be undone");
+        L.commitFile("f.txt", "a\n", "1");
+        const QString b = L.commitFile("added.txt", "new\n", "adds a file");
+        GitEngine &e = L.open();
+        QVector<GitRewriteStep> steps(1);
+        steps[0].oid = b;
+        steps[0].op = GitRewriteStep::Split;
+        const GitOutcome rw = run([&](GitEngine::Done d) { e.rewrite(steps, false, GitSource::Button, d); });
+        check("R8 the rewrite stops for the split", rw.entry.leftState == "rebasing", describe(rw));
+        const GitOutcome u = L.undo(rw);
+        check("R8 undo goes back", u.ok && rev(L.repo, "HEAD") == b && L.state().inprog.isEmpty(),
+              describe(u));
+        const GitOutcome ab = run([&](GitEngine::Done d) { e.abortOperation(GitSource::Button, d); });
+        Q_UNUSED(ab)
+    }
+    {
+        Lab L(base, "R9 Restore version keeps staged-only content");
+        const QString v1 = L.commitFile("f.txt", "one\n", "v1");
+        L.commitFile("f.txt", "two\n", "v2");
+        put(L.repo, "s.txt", "staged only\n");
+        git(L.repo, {"add", "s.txt"});
+        put(L.repo, "s.txt", "worktree version\n");
+        GitEngine &e = L.open();
+        const GitOutcome rv = run([&](GitEngine::Done d) { e.restoreVersion(v1, QString(), GitSource::Button, d); });
+        check("R9 restore works", rv.ok, describe(rv));
+        check("R9 the staged-only version is kept", L.reachable("staged only\n"));
+    }
+#ifndef Q_OS_WIN
+    for (int which = 1; which <= 2; ++which) {
+        Lab L(base, QString("R9b Restore version with a commit hook failing on commit %1").arg(which));
+        const QString v1 = L.commitFile("f.txt", "one\n", "v1");
+        L.commitFile("f.txt", "two\n", "v2");
+        const QString hook = L.repo + "/.git/hooks/pre-commit";
+        put(L.repo, ".git/hooks/pre-commit",
+            which == 1 ? QByteArray("#!/bin/sh\necho 'hook says no' >&2\nexit 1\n")
+                       : QByteArray("#!/bin/sh\nm=\"$(git rev-parse --git-dir)/hook-ran\"\n"
+                                    "if [ -e \"$m\" ]; then echo 'hook says no' >&2; exit 1; fi\n"
+                                    "touch \"$m\"\nexit 0\n"));
+        QFile::setPermissions(hook, QFile::permissions(hook) | QFile::ExeOwner | QFile::ExeUser);
+        put(L.repo, "s.txt", "staged\n");
+        git(L.repo, {"add", "s.txt"});
+        put(L.repo, "s.txt", "staged plus more\n");
+        GitEngine &e = L.open();
+        const State s0 = L.state();
+        const GitOutcome rv = run([&](GitEngine::Done d) { e.restoreVersion(v1, QString(), GitSource::Button, d); });
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check(QString("R9b failing on commit %1: nothing changed").arg(which), !rv.ok && d.isEmpty(),
+              describe(rv) + "\n" + d.join("\n"));
+    }
+#endif
+    {
+        Lab L(base, "R10 undo of a push with -u takes the link back too");
+        L.commitFile("f.txt", "1\n", "1");
+        git(L.repo, {"remote", "add", "origin", L.server});
+        git(L.repo, {"push", "-q", "origin", "main"});
+        git(L.repo, {"checkout", "-q", "-b", "topic"});
+        L.commitFile("t.txt", "t\n", "t");
+        GitEngine &e = L.open();
+        const State s0 = L.state();
+        const GitOutcome p = run([&](GitEngine::Done d) { e.push("origin", "topic", true, GitSource::Button, d); });
+        const GitOutcome u = L.undo(p, "force_back");
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R10 undo restores server and config", p.ok && u.ok && d.isEmpty(),
+              describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        Lab L(base, "R11 a rewrite from the first commit keeps the repository fsck-clean");
+        const QString c1 = L.commitFile("f.txt", "1\n", "1");
+        const QString c2 = L.commitFile("g.txt", "2\n", "2");
+        GitEngine &e = L.open();
+        QVector<GitRewriteStep> steps(2);
+        steps[0].oid = c1;
+        steps[1].oid = c2;
+        steps[1].op = GitRewriteStep::Split;
+        const GitOutcome rw = run([&](GitEngine::Done d) { e.rewrite(steps, false, GitSource::Button, d); });
+        const QStringList sane = sanity(L.repo, true);
+        check("R11 fsck is clean while the rewrite is paused", rw.entry.leftState == "rebasing" && sane.isEmpty(),
+              describe(rw) + "\n" + sane.join("\n"));
+        L.undo(rw);
+    }
+    {
+        Lab L(base, "R12 sparse checkout: undo of discard all leaves no phantom deletions");
+        put(L.repo, "in/a.txt", "a\n");
+        put(L.repo, "out/b.txt", "b\n");
+        git(L.repo, {"add", "-A"});
+        git(L.repo, {"commit", "-q", "-m", "1"});
+        const Sh sp = git(L.repo, {"sparse-checkout", "set", "in"});
+        put(L.repo, "in/a.txt", "changed\n");
+        GitEngine &e = L.open();
+        const State s0 = L.state();
+        const GitOutcome da = run([&](GitEngine::Done d) { e.discardAll(false, GitSource::Button, d); });
+        const GitOutcome u = L.undo(da);
+        const QString st = git(L.repo, {"status", "--porcelain"}).out;
+        check("R12 status after undo shows only the restored change",
+              !sp.ok || (da.ok && u.ok && st == "M in/a.txt"), describe(u) + "\nstatus:\n" + st);
+        Q_UNUSED(s0)
+    }
+    {
+        Lab L(base, "R13 core.autocrlf: discard + undo gives back the exact bytes");
+        git(L.repo, {"config", "core.autocrlf", "true"});
+        L.commitFile("lf.txt", "one\ntwo\n", "1");
+        put(L.repo, "lf.txt", "one\ntwo\nthree\n");
+        GitEngine &e = L.open();
+        const GitOutcome dc = run([&](GitEngine::Done d) { e.discard({"lf.txt"}, GitSource::Button, d); });
+        const GitOutcome u = L.undo(dc);
+        check("R13 the file has its own line endings again", u.ok && L.read("lf.txt") == "one\ntwo\nthree\n",
+              describe(u) + "\nbytes: " + QString::fromLatin1(L.read("lf.txt").toPercentEncoding()));
+    }
+    {
+        Lab L(base, "R14 a rewrite keeps staged-only content");
+        L.commitFile("f.txt", "1\n", "1");
+        const QString c2 = L.commitFile("g.txt", "2\n", "2");
+        put(L.repo, "s.txt", "staged only\n");
+        git(L.repo, {"add", "s.txt"});
+        put(L.repo, "s.txt", "worktree version\n");
+        GitEngine &e = L.open();
+        QVector<GitRewriteStep> steps(1);
+        steps[0].oid = c2;
+        steps[0].op = GitRewriteStep::Reword;
+        steps[0].message = "reworded";
+        const GitOutcome rw = run([&](GitEngine::Done d) { e.rewrite(steps, false, GitSource::Button, d); });
+        check("R14 rewrite works", rw.ok, describe(rw));
+        check("R14 the staged-only version is kept", L.reachable("staged only\n"));
+    }
+    {
+        Lab L(base, "R15 discard of a conflicted file, then undo, brings the conflict back");
+        L.conflictSetup();
+        GitEngine &e = L.open();
+        run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        const State s0 = L.state();
+        const GitOutcome dc = run([&](GitEngine::Done d) { e.discard({"f.txt"}, GitSource::Button, d); });
+        const GitOutcome u = L.undo(dc);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R15 undo restores the conflict exactly", dc.ok && u.ok && d.isEmpty(),
+              describe(dc) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        Lab L(base, "R15b discard one of two conflicted files");
+        L.commitFile("f.txt", "base\n", "base");
+        L.commitFile("g.txt", "base g\n", "g");
+        git(L.repo, {"checkout", "-q", "-b", "other"});
+        put(L.repo, "f.txt", "theirs\n");
+        put(L.repo, "g.txt", "theirs g\n");
+        git(L.repo, {"commit", "-q", "-am", "theirs"});
+        git(L.repo, {"checkout", "-q", "main"});
+        put(L.repo, "f.txt", "ours\n");
+        put(L.repo, "g.txt", "ours g\n");
+        git(L.repo, {"commit", "-q", "-am", "ours"});
+        GitEngine &e = L.open();
+        run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        const State s0 = L.state();
+        const GitOutcome dc = run([&](GitEngine::Done d) { e.discard({"f.txt"}, GitSource::Button, d); });
+        const GitOutcome u = L.undo(dc);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R15b discard works mid-conflict and undo restores it", dc.ok && u.ok && d.isEmpty(),
+              describe(dc) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        Lab L(base, "R16 reset --hard never silently overwrites a big untracked file");
+        const QString c1 = L.commitFile("big.bin", "v1\n", "1");
+        git(L.repo, {"rm", "-q", "big.bin"});
+        git(L.repo, {"commit", "-q", "-m", "2"});
+        QByteArray big(65 * 1024 * 1024 + 17, 'B');
+        big.replace(0, 10, "BIG FILE\n\n");
+        put(L.repo, "big.bin", big);
+        GitEngine &e = L.open();
+        const GitOutcome r = run([&](GitEngine::Done d) { e.resetTo(c1, "hard", GitSource::Button, d); });
+        check("R16 the big untracked file is still there or kept",
+              L.read("big.bin") == big || L.reachable(big), describe(r));
+    }
+    {
+        Lab L(base, "R16b discard all (keep new files) never overwrites a big untracked file");
+        L.commitFile("big.bin", "v1\n", "1");
+        git(L.repo, {"rm", "-q", "--cached", "big.bin"});
+        QByteArray big(65 * 1024 * 1024 + 5, 'C');
+        put(L.repo, "big.bin", big);
+        put(L.repo, "other.txt", "x\n");
+        GitEngine &e = L.open();
+        const GitOutcome r = run([&](GitEngine::Done d) { e.discardAll(false, GitSource::Button, d); });
+        check("R16b the big untracked file is still there or kept",
+              L.read("big.bin") == big || L.reachable(big), describe(r));
+    }
+#ifndef Q_OS_WIN
+    {
+        Lab L(base, "R17 cancelling a commit leaves no index.lock behind");
+        L.commitFile("f.txt", "1\n", "1");
+        const QString hook = L.repo + "/.git/hooks/pre-commit";
+        put(L.repo, ".git/hooks/pre-commit", "#!/bin/sh\nsleep 8\nexit 0\n");
+        QFile::setPermissions(hook, QFile::permissions(hook) | QFile::ExeOwner | QFile::ExeUser);
+        put(L.repo, "f.txt", "2\n");
+        git(L.repo, {"add", "f.txt"});
+        GitEngine &e = L.open();
+        auto done = std::make_shared<bool>(false);
+        auto out = std::make_shared<GitOutcome>();
+        e.commit("slow", false, GitSource::Button, [done, out](const GitOutcome &o) {
+            *out = o;
+            *done = true;
+        });
+        const QString lock = L.gitDir() + "/index.lock";
+        waitFor([&] { return QFileInfo::exists(lock); }, 10000);
+        e.cancelRunning();
+        waitFor([done] { return *done; }, 30000);
+        check("R17 the commit reports cancelled", *done && out->errorKind == GitErrorKind::Cancelled,
+              describe(*out));
+        check("R17 no index.lock is left", !QFileInfo::exists(lock));
+        put(L.repo, ".git/hooks/pre-commit", "#!/bin/sh\nexit 0\n");
+        const GitOutcome c = run([&](GitEngine::Done d) { e.commit("again", false, GitSource::Button, d); });
+        check("R17 the next commit works", c.ok, describe(c));
+    }
+    {
+        Lab L(base, "R18 a sign-in request never runs an askpass program");
+        L.commitFile("f.txt", "1\n", "1");
+        QTcpServer srv;
+        srv.listen(QHostAddress::LocalHost);
+        QObject::connect(&srv, &QTcpServer::newConnection, [&srv]() {
+            while (QTcpSocket *s = srv.nextPendingConnection()) {
+                QObject::connect(s, &QTcpSocket::readyRead, s, [s]() {
+                    s->readAll();
+                    s->write("HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"x\"\r\n"
+                             "Content-Length: 0\r\nConnection: close\r\n\r\n");
+                    s->disconnectFromHost();
+                });
+            }
+        });
+        const QString marker = L.dir + "/askpass-ran";
+        const QString script = L.dir + "/askpass.sh";
+        put(L.dir, "askpass.sh", QString("#!/bin/sh\ntouch '%1'\nsleep 20\necho secret\n").arg(marker).toUtf8());
+        QFile::setPermissions(script, QFile::permissions(script) | QFile::ExeOwner | QFile::ExeUser);
+        const QByteArray oldAsk = qgetenv("SSH_ASKPASS");
+        qputenv("SSH_ASKPASS", script.toUtf8());
+        GitEngine &e = L.open();
+        QElapsedTimer t;
+        t.start();
+        const GitOutcome r = run([&](GitEngine::Done d) {
+            e.testRemote(QString("http://127.0.0.1:%1/repo.git").arg(srv.serverPort()), d);
+        });
+        const qint64 ms = t.elapsed();
+        if (oldAsk.isEmpty())
+            qunsetenv("SSH_ASKPASS");
+        else
+            qputenv("SSH_ASKPASS", oldAsk);
+        check("R18 needs_sign_in comes back fast, no askpass ran",
+              r.errorKind == GitErrorKind::NeedsSignIn && ms < 15000 && !QFileInfo::exists(marker),
+              describe(r) + QString(" after %1 ms, askpass ran: %2").arg(ms).arg(QFileInfo::exists(marker)));
+    }
+#endif
+    {
+        Lab L(base, "R19 a torn last line in the activity log does not swallow the next entry");
+        L.commitFile("f.txt", "1\n", "1");
+        GitEngine &e = L.open();
+        const QString log = L.gitDir() + "/notepatra/activity.jsonl";
+        QDir().mkpath(QFileInfo(log).absolutePath());
+        {
+            QFile f(log);
+            f.open(QIODevice::WriteOnly | QIODevice::Append);
+            f.write("{\"id\":\"20261224T000000000-dead\",\"time\":\"2026-12-24T00:00:00.000Z\",\"acti");
+        }
+        const GitOutcome t = run([&](GitEngine::Done d) { e.tagCreate("t1", QString(), QString(), GitSource::Button, d); });
+        settle(e);
+        L.eng.reset();
+        GitEngine &e2 = L.open();
+        check("R19 the entry after a torn line survives a reload",
+              t.ok && e2.activity().find(t.entryId) != nullptr, describe(t));
+    }
+    {
+        Lab L(base, "R20 pull never takes a refspec as a branch name");
+        L.commitFile("f.txt", "1\n", "1");
+        git(L.repo, {"remote", "add", "origin", L.server});
+        git(L.repo, {"push", "-q", "-u", "origin", "main"});
+        git(L.repo, {"branch", "feature"});
+        git(L.repo, {"checkout", "-q", "feature"});
+        const QString local = L.commitFile("g.txt", "local work\n", "local only");
+        git(L.repo, {"checkout", "-q", "main"});
+        GitEngine &e = L.open();
+        const GitOutcome p1 = run([&](GitEngine::Done d) { e.pull("origin", "+main:feature", GitSource::Mcp, d); });
+        const GitOutcome p2 = run([&](GitEngine::Done d) {
+            e.pullFastForwardOnly("origin", "+main:feature", GitSource::Mcp, d);
+        });
+        check("R20 both pulls refuse and feature keeps its commit",
+              !p1.ok && !p2.ok && rev(L.repo, "refs/heads/feature") == local,
+              describe(p1) + "\n" + describe(p2) + "\nfeature at " + rev(L.repo, "refs/heads/feature"));
+    }
+    g_verbose = was;
+}
+
+int main(int argc, char **argv) {
+    QCoreApplication app(argc, argv);
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    g_verbose = qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_VERBOSE") > 0;
+
+    QTemporaryDir tmp;
+    if (!tmp.isValid())
+        return 2;
+    if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_KEEP") > 0) {
+        tmp.setAutoRemove(false);
+        std::printf("keeping %s\n", qPrintable(tmp.path()));
+    }
+    const QString base = QDir(tmp.path()).filePath(QString::fromUtf8("fuzz base ü नमस्ते"));
+    QDir().mkpath(base + "/home");
+    const QString globalCfg = base + "/gitconfig";
+    {
+        QFile f(globalCfg);
+        f.open(QIODevice::WriteOnly);
+        f.write("[user]\n\tname = Fuzz User\n\temail = fuzz@example.invalid\n"
+                "[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n"
+                "[core]\n\tautocrlf = false\n[gc]\n\tauto = 0\n");
+    }
+    qputenv("HOME", (base + "/home").toUtf8());
+    qputenv("XDG_CONFIG_HOME", (base + "/home/.config").toUtf8());
+    qputenv("GIT_CONFIG_GLOBAL", globalCfg.toUtf8());
+    qputenv("GIT_CONFIG_NOSYSTEM", "1");
+    qputenv("GIT_TERMINAL_PROMPT", "0");
+    for (const char *v : {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_ASKPASS",
+                          "SSH_ASKPASS", "GIT_EDITOR", "GIT_SEQUENCE_EDITOR"})
+        qunsetenv(v);
+
+    QList<quint32> seeds{11, 22, 33, 44, 55, 66};
+    if (!qEnvironmentVariable("NOTEPATRA_FUZZ_ONLY").isEmpty()) {
+        seeds.clear();
+        for (const QString &s : qEnvironmentVariable("NOTEPATRA_FUZZ_ONLY")
+                                    .split(QRegularExpression("[,\\s]+"), Qt::SkipEmptyParts))
+            seeds << s.toUInt();
+    }
+    for (const QString &s : qEnvironmentVariable("NOTEPATRA_FUZZ_SEEDS")
+                                .split(QRegularExpression("[,\\s]+"), Qt::SkipEmptyParts))
+        seeds << s.toUInt();
+    int steps = qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_STEPS");
+    if (steps <= 0)
+        steps = 40;
+
+    if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SKIP_REGRESSIONS") <= 0)
+        runRegressions(base);
+    if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_REGRESSIONS_ONLY") > 0)
+        seeds.clear();
+
+    QElapsedTimer clock;
+    clock.start();
+    QMap<QString, Coverage> total;
+    int actions = 0;
+    for (quint32 seed : seeds) {
+        Fuzzer f(base, seed, steps);
+        f.runSeed();
+        actions += f.actions;
+        for (auto it = f.coverage.cbegin(); it != f.coverage.cend(); ++it) {
+            Coverage &c = total[it.key()];
+            c.runs += it.value().runs;
+            c.ok += it.value().ok;
+            c.undoNow += it.value().undoNow;
+            c.undoLater += it.value().undoLater;
+            c.undoRefused += it.value().undoRefused;
+        }
+    }
+    std::printf("\n== coverage: %d actions over %d seeds in %.1fs ==\n", actions,
+                int(seeds.size()), clock.elapsed() / 1000.0);
+    std::printf("  %-22s %5s %5s %9s %11s %8s\n", "action", "runs", "ok", "undo-now",
+                "undo-later", "refused");
+    for (auto it = total.cbegin(); it != total.cend(); ++it)
+        std::printf("  %-22s %5d %5d %9d %11d %8d\n", qPrintable(it.key()), it.value().runs,
+                    it.value().ok, it.value().undoNow, it.value().undoLater,
+                    it.value().undoRefused);
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

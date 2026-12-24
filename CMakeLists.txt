@@ -4229,6 +4229,27 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine.cpp")
     message(STATUS "Regression test enabled — target: test_git_engine")
 endif()
 
+# Git engine Undo, differential fuzz (v0.1.141): random action sequences on
+# temp repos with a bare "server"; every Undo is checked against a full state
+# capture (refs, index, files, in-progress state, config, server refs) and no
+# file content may ever be lost. Fixed seeds; NOTEPATRA_FUZZ_SEEDS adds more.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_undo_fuzz.cpp")
+    add_executable(test_git_engine_undo_fuzz
+        test_git_engine_undo_fuzz.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_undo_fuzz PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_undo_fuzz PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_undo_fuzz)
+    set_tests_properties(test_git_engine_undo_fuzz PROPERTIES LABELS "unit;git;engine;fuzz" TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_git_engine_undo_fuzz")
+endif()
+
 # Git tool tab (v0.1.141): Tools > Git in a real MainWindow on a temp repo and a
 # bare "server": guide identity, stage/commit, Undo from the activity log,
 # branches, a merge conflict, Add remote, Publish, Delete on server, squash +
