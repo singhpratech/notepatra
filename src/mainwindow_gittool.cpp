@@ -27,21 +27,41 @@ void MainWindow::openGitToolTab() {
     else if (m_explorer && !m_explorer->rootPath().isEmpty())
         dir = m_explorer->rootPath();
 
-    // One tab per repository: focus it if it is already open.
+    // One tab per repository: focus it if it is already open. A folder with
+    // its own .git below an open repository is a different repository.
+    auto insideRepo = [](const QString &folder, const QString &root) {
+        const QString r = QDir::cleanPath(root);
+        QString p = QDir::cleanPath(folder);
+        if (p == r)
+            return true;
+        if (!p.startsWith(r.endsWith(QLatin1Char('/')) ? r : r + QLatin1Char('/')))
+            return false;
+        for (; p.size() > r.size(); p = QFileInfo(p).path())
+            if (QFileInfo::exists(p + QStringLiteral("/.git")))
+                return false;
+        return true;
+    };
+    GitToolWidget *spare = nullptr; // a Git tab with no repository open
     for (int i = 0; i < m_tabs->count(); ++i) {
         auto *g = qobject_cast<GitToolWidget *>(m_tabs->widget(i));
         if (!g)
             continue;
-        const QString root = g->engine() ? g->engine()->root() : g->folder();
-        const bool same = dir.isEmpty() || root.isEmpty() ||
-                          QDir::cleanPath(dir + QLatin1Char('/')).startsWith(
-                              QDir::cleanPath(root) + QLatin1Char('/')) ||
-                          QDir::cleanPath(dir) == QDir::cleanPath(root);
+        const bool same = dir.isEmpty() ||
+                          (g->engine() ? insideRepo(dir, g->engine()->root())
+                                       : QDir::cleanPath(g->folder()) == QDir::cleanPath(dir));
         if (same) {
             m_tabs->setCurrentIndex(i);
             g->refreshAll();
             return;
         }
+        if (!g->engine() && !spare)
+            spare = g;
+    }
+    // A tab showing "no versions yet" (or no folder) moves to this folder.
+    if (spare) {
+        m_tabs->setCurrentWidget(spare);
+        spare->openFolder(dir);
+        return;
     }
 
     auto *git = new GitToolWidget;

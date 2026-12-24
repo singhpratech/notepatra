@@ -888,6 +888,46 @@ int main(int argc, char **argv) {
     check("Push on the guide says what to do first", !g2Msg->text().isEmpty());
     // ---- end section ----
 
+    // ---- section: open-right-repo ----
+    std::printf("== Tools > Git opens the repository of the file ==\n");
+    const QString inner = plain2 + "/inner";
+    QDir().mkpath(inner);
+    git(inner, {"init", "-q"});
+    put(inner, "x.txt", "x\n");
+    git(inner, {"add", "-A"});
+    git(inner, {"commit", "-q", "-m", "inner one"});
+    const QString outer = base + "/outer repo";
+    const QString nested = outer + "/nested repo";
+    QDir().mkpath(nested);
+    git(outer, {"init", "-q"});
+    put(outer, "o.txt", "o\n");
+    git(nested, {"init", "-q"});
+    put(nested, "n.txt", "n\n");
+    auto gitTabRoot = [tabs]() {
+        auto *g = qobject_cast<GitToolWidget *>(tabs->currentWidget());
+        if (!g || !waitFor([g]() { return g->engine() != nullptr; }, 10000))
+            return QString();
+        return QDir::cleanPath(g->engine()->root());
+    };
+    mw.openFile(inner + "/x.txt");
+    pump(50);
+    gitAct->trigger();
+    pump(50);
+    check("a repo inside a folder with a no-versions Git tab opens that repo",
+          gitTabRoot() == QDir::cleanPath(inner), gitTabRoot());
+    mw.openFile(outer + "/o.txt");
+    pump(50);
+    gitAct->trigger();
+    pump(50);
+    check("the outer repo opens", gitTabRoot() == QDir::cleanPath(outer), gitTabRoot());
+    mw.openFile(nested + "/n.txt");
+    pump(50);
+    gitAct->trigger();
+    pump(50);
+    check("a repo nested in an open one opens the nested repo, not the outer one",
+          gitTabRoot() == QDir::cleanPath(nested), gitTabRoot());
+    // ---- end section ----
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     GitEngineRegistry::instance()->closeAll();
     return g_fail == 0 ? 0 : 1;
