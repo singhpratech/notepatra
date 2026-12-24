@@ -25,6 +25,7 @@
 #include <QLineEdit>
 #include <QListView>
 #include <QLocale>
+#include <QTime>
 #include <QMenu>
 #include <QPainter>
 #include <QPainterPath>
@@ -1129,6 +1130,11 @@ QWidget *GitToolWidget::buildSimplePage() {
     connect(m_restoreBtn, &QPushButton::clicked, this,
             [this]() { restoreVersionAt(m_simpleOid); });
     connect(m_timeline, &QListView::doubleClicked, this, [this]() { m_seeChangesBtn->click(); });
+    // Start on the newest version, so its files show at once.
+    connect(m_timelineModel, &GitHistoryModel::pageLoaded, this, [this]() {
+        if (!m_timeline->currentIndex().isValid() && m_timelineModel->rowCount() > 0)
+            m_timeline->setCurrentIndex(m_timelineModel->index(0, GitHistoryModel::ColSubject));
+    });
 
     auto *right = new QVBoxLayout;
     m_simpleFilesTitle = heading(tr("Files in this version"));
@@ -1255,7 +1261,9 @@ QWidget *GitToolWidget::buildBottom() {
     m_activity->setHeaderLabels({tr("Time"), tr("What"), tr("From"), tr("Result"), tr("Undo")});
     m_activity->header()->setSectionResizeMode(1, QHeaderView::Stretch);
     m_activity->header()->setStretchLastSection(false);
-    m_activity->setColumnWidth(0, 70);
+    m_activity->setColumnWidth(
+        0, m_activity->fontMetrics().horizontalAdvance(QLocale().toString(
+               QTime(23, 59), QLocale::ShortFormat)) + 36);
     m_activity->setColumnWidth(2, 70);
     m_activity->setColumnWidth(3, 60);
     m_activity->setColumnWidth(4, 60);
@@ -1572,7 +1580,9 @@ void GitToolWidget::applyStatus() {
     else
         m_simpleState->setText(tr("%n file(s) changed since the last version.", nullptr, n));
     m_saveVersionBtn->setEnabled(n > 0 || m_status.unborn);
-    m_simpleTitle->setText(tr("Versions of %1").arg(QDir::toNativeSeparators(m_dir)));
+    const QString root = m_engine ? m_engine->root() : m_dir;
+    m_simpleTitle->setText(tr("Versions of %1").arg(QFileInfo(root).fileName()));
+    m_simpleTitle->setToolTip(QDir::toNativeSeparators(root));
 }
 
 void GitToolWidget::updateHeader() {
@@ -1743,7 +1753,17 @@ void GitToolWidget::fillConflicts() {
     const QString state = m_status.state;
     if (state.isEmpty() || !m_engine) {
         m_banner->hide();
+        // The guide stepped aside for the conflict; bring it back.
+        if (m_guideYielded) {
+            m_guideYielded = false;
+            setGuideVisible(true);
+        }
         return;
+    }
+    if (m_banner->isHidden() && !m_guide->isHidden()) {
+        // A conflict needs the room more than the first steps do.
+        m_guideYielded = true;
+        setGuideVisible(false);
     }
     const QVector<GitStatusEntry> conflicts = m_status.conflicts();
     QString what;
@@ -1868,6 +1888,10 @@ void GitToolWidget::updateGuide() {
         m_stepIcon[i]->setAccessibleName(done[i] ? tr("Step %1 done").arg(i + 1)
                                                  : tr("Step %1 to do").arg(i + 1));
     }
+    // Every step done: fold the guide away, unless the user has chosen for themselves.
+    if (done[0] && done[1] && done[2] && done[3] && !m_guide->isHidden() &&
+        !QSettings().contains(QStringLiteral("GitTool/guideHidden")))
+        setGuideVisible(false);
 }
 
 QStringList GitToolWidget::guideStepsDone() const {
@@ -2555,6 +2579,7 @@ QVector<GitCommitInfo> GitToolWidget::rewriteRange(QString *error) const {
     QSet<QString> want(sel.begin(), sel.end());
     // Walk from HEAD along first parents until every selected commit is seen.
     QString oid = m_status.headOid;
+    QString merge;
     while (!want.isEmpty()) {
         const int row = m_historyModel->rowOf(oid);
         if (oid.isEmpty() || row < 0) {
@@ -2564,14 +2589,16 @@ QVector<GitCommitInfo> GitToolWidget::rewriteRange(QString *error) const {
             return {};
         }
         const GitCommitInfo &c = m_historyModel->commitAt(row);
-        if (c.parents.size() > 1) {
-            *error = tr("The range includes a merge commit (%1); merges can't be rewritten here.")
-                         .arg(shortOid(c.oid));
-            return {};
-        }
+        if (c.parents.size() > 1 && merge.isEmpty())
+            merge = c.oid;
         out.append(c);
         want.remove(c.oid);
         oid = c.parents.value(0);
+    }
+    if (!merge.isEmpty()) {
+        *error = tr("The range includes a merge commit (%1); merges can't be rewritten here.")
+                     .arg(shortOid(merge));
+        return {};
     }
     return out;
 }

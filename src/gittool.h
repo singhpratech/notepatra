@@ -212,6 +212,7 @@ class GitToolWidget : public QWidget {
     int m_refreshPending = 0;
     bool m_busy = false;
     int m_running = 0; // engine actions started and not finished
+    bool m_guideYielded = false; // guide hidden while the conflict banner shows
     bool m_fillingChanges = false;
     QString m_lastMessage;
     int m_pageBeforeDiff = 0;

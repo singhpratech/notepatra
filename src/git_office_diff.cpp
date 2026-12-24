@@ -54,12 +54,13 @@ QString sheetHtml(const QJsonObject &sh, const Colors &c) {
     const QJsonArray changes = sh.value(QLatin1String("changes")).toArray();
     if (changes.isEmpty())
         return html;
-    html += QStringLiteral("<table width='100%' cellspacing='0' cellpadding='5' "
-                           "style='border-collapse:collapse; border:1px solid %1;'>"
-                           "<tr style='background:%2;'><th align='left'>%3</th>"
-                           "<th align='left'>%4</th><th align='left'>%5</th>"
-                           "<th align='left'>%6</th></tr>")
-                .arg(c.border, c.head, esc(tr("Cell")), esc(tr("Before")), esc(tr("After")),
+    // 99%: at 100% Qt rounds a four-column table 1px past odd view widths (a scrollbar).
+    html += QStringLiteral("<table width='99%' cellspacing='0' cellpadding='5' "
+                           "style='border-collapse:collapse;'>"
+                           "<tr style='background:%1;'><th align='left'>%2</th>"
+                           "<th align='left'>%3</th><th align='left'>%4</th>"
+                           "<th align='left'>%5</th></tr>")
+                .arg(c.head, esc(tr("Cell")), esc(tr("Before")), esc(tr("After")),
                      esc(tr("Change")));
     for (const QJsonValue &v : changes) {
         const QJsonObject ch = v.toObject();

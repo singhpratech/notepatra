@@ -167,6 +167,14 @@ QSplitter::handle { background: %BORDER%; }
 QSplitter::handle:horizontal { width: 1px; }
 QSplitter::handle:vertical { height: 1px; }
 QCheckBox, QRadioButton { background: transparent; color: %TEXT%; spacing: 6px; }
+QCheckBox::indicator, QTreeView::indicator, QListView::indicator { width: 13px; height: 13px;
+    border: 1px solid %MUTED%; border-radius: 3px; background: %INPUT%; }
+QCheckBox::indicator:checked, QTreeView::indicator:checked, QListView::indicator:checked {
+    background: %PRIMARY%; border-color: %PRIMARY%; }
+QCheckBox::indicator:disabled { border-color: %BORDER%; }
+QRadioButton::indicator { width: 12px; height: 12px; border: 1px solid %MUTED%;
+    border-radius: 7px; background: %INPUT%; }
+QRadioButton::indicator:checked { background: %PRIMARY%; border-color: %PRIMARY%; }
 QProgressBar { background: %INPUT%; border: 1px solid %BORDER%; border-radius: 4px; height: 8px; text-align: center; }
 QProgressBar::chunk { background: %PRIMARY%; border-radius: 3px; }
 QMenu { background: %CARD%; color: %TEXT%; border: 1px solid %BORDER%; padding: 4px; }
@@ -419,9 +427,13 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
     m_keyPageBtn->setObjectName(QStringLiteral("openSshKeyPage"));
     keyRow->addWidget(keyGen);
     keyRow->addWidget(m_copyKeyBtn);
-    keyRow->addWidget(m_keyPageBtn);
     keyRow->addStretch();
     sl->addLayout(keyRow);
+    // Its own row: the host name makes it the longest, more so once translated.
+    auto *pageRow = new QHBoxLayout;
+    pageRow->addWidget(m_keyPageBtn);
+    pageRow->addStretch();
+    sl->addLayout(pageRow);
     lay->addWidget(m_sshBox);
     connect(keyGen, &QPushButton::clicked, this, &GitConnectDialog::keyGenRequested);
     connect(m_copyKeyBtn, &QPushButton::clicked, this, [this]() {
@@ -483,6 +495,7 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
     buttons->addStretch();
     m_cancelBtn = makeButton(tr("Cancel"));
     m_cancelBtn->setObjectName(QStringLiteral("connectCancel"));
+    m_cancelBtn->setToolTip(tr("Close without changing anything."));
     m_okBtn = makeButton(mode == Clone ? tr("Clone") : tr("Connect"), QStringLiteral("primary"));
     m_okBtn->setObjectName(QStringLiteral("connectOk"));
     m_okBtn->setToolTip(mode == Clone ? tr("Copies the repository and opens the folder.")
@@ -634,6 +647,8 @@ void GitConnectDialog::setBusy(bool busy, const QString &text) {
     m_testBtn->setEnabled(!busy);
     m_url->setReadOnly(busy);
     m_cancelBtn->setText(busy ? tr("Stop") : tr("Cancel"));
+    m_cancelBtn->setToolTip(busy ? tr("Stop the check or the download now.")
+                                 : tr("Close without changing anything."));
     m_progress->setVisible(busy);
     if (busy) {
         m_progress->setRange(0, 0);
@@ -1095,15 +1110,16 @@ void GitRewriteDialog::rebuildPreview() {
 }
 
 void GitRewriteDialog::showPushedWarning(const QString &message) {
-    m_warning->setText(message.isEmpty()
+    bool anyDrop = false;
+    for (const Row &r : m_rows)
+        anyDrop = anyDrop || r.op == GitRewriteStep::Drop;
+    // Revert only stands in for a drop; for anything else the engine's "use Revert" misleads.
+    m_warning->setText(message.isEmpty() || !anyDrop
                            ? tr("Some of these commits are already on a server. Rewriting them "
                                 "means a force push, and anyone who has them must fetch again.")
                            : message);
     m_warning->show();
     m_force->show();
-    bool anyDrop = false;
-    for (const Row &r : m_rows)
-        anyDrop = anyDrop || r.op == GitRewriteStep::Drop;
     m_revert->setVisible(anyDrop);
     setBusy(false);
 }
