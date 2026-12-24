@@ -4191,6 +4191,59 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine.cpp")
     message(STATUS "Regression test enabled — target: test_git_engine")
 endif()
 
+# Git tool tab (v0.1.141): Tools > Git in a real MainWindow on a temp repo and a
+# bare "server": guide identity, stage/commit, Undo from the activity log,
+# branches, a merge conflict, Add remote, Publish, Delete on server, squash +
+# Undo, Simple mode save/restore, an .xlsx diff, terminal and MCP entries.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tool.cpp")
+    set(GIT_TOOL_TEST_SOURCES ${SOURCES})
+    list(FILTER GIT_TOOL_TEST_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_git_tool
+        test_git_tool.cpp
+        ${GIT_TOOL_TEST_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_git_tool rust_core)
+    target_compile_definitions(test_git_tool PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    )
+    target_include_directories(test_git_tool PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_git_tool PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_git_tool PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_git_tool PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_git_tool PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_git_tool PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_git_tool PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_git_tool PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_git_tool PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_git_tool PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_git_tool PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_git_tool COMMAND $<TARGET_FILE:test_git_tool>)
+    set_tests_properties(test_git_tool PROPERTIES
+        LABELS "integration;mainwindow;git" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_git_tool")
+endif()
+
 # ── MCP bridge protocol test (v0.1.118) ──
 # Offscreen-safe: fake editor host + real QLocalServer round-trip. Links
 # Widgets because the write tier's human-approval card is a real QFrame the

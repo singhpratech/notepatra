@@ -1,0 +1,821 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//
+// test_git_tool: the Git tool tab (src/gittool*.cpp) inside a real
+// MainWindow, on a temp repository with a `git init --bare` "server".
+// Drives the widgets a user would: the guide's identity step, ticking a
+// file, Commit, Undo from the activity log, branches, a merge conflict
+// resolved from the banner, Add remote, Publish, Delete on server, a squash
+// and its Undo, Simple mode's Save a version / Restore, an Excel diff, the
+// terminal hook and an MCP action showing up live. No network, no
+// QMessageBox: confirmations go through the tool's confirm hook.
+
+#include "mainwindow.h"
+#include "fileexplorer.h"
+#include "git_engine.h"
+#include "git_engine_registry.h"
+#include "git_history_model.h"
+#include "gittool.h"
+#include "gittool_dialogs.h"
+#include "tabmanager.h"
+#include "terminal.h"
+
+#include <QAction>
+#include <QApplication>
+#include <QCheckBox>
+#include <QDir>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QLabel>
+#include <QLineEdit>
+#include <QListView>
+#include <QListWidget>
+#include <QMenu>
+#include <QPlainTextEdit>
+#include <QProcess>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QSignalSpy>
+#include <QTemporaryDir>
+#include <QTextBrowser>
+#include <QTimer>
+#include <QTreeView>
+#include <QTreeWidget>
+
+#include <cstdio>
+#include <functional>
+#include <memory>
+#include <utility>
+
+static int g_pass = 0, g_fail = 0;
+static void check(const QString &what, bool ok, const QString &detail = QString()) {
+    if (ok) {
+        ++g_pass;
+        std::printf("  [PASS] %s\n", qPrintable(what));
+    } else {
+        ++g_fail;
+        std::printf("  [FAIL] %s\n", qPrintable(what));
+        if (!detail.isEmpty())
+            std::printf("         %s\n", qPrintable(detail.left(1500)));
+    }
+    std::fflush(stdout);
+}
+
+static bool waitFor(const std::function<bool()> &cond, int ms = 30000) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms) {
+        if (cond())
+            return true;
+        QApplication::processEvents(QEventLoop::AllEvents, 20);
+    }
+    return cond();
+}
+
+static void pump(int ms = 60) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms)
+        QApplication::processEvents(QEventLoop::AllEvents, 10);
+}
+
+struct Sh {
+    bool ok = false;
+    QString out;
+};
+
+static Sh git(const QString &dir, const QStringList &args) {
+    QProcess p;
+    p.setWorkingDirectory(dir);
+    p.start("git", args);
+    Sh s;
+    if (!p.waitForStarted(10000))
+        return s;
+    p.closeWriteChannel();
+    p.waitForFinished(60000);
+    s.out = QString::fromUtf8(p.readAllStandardOutput()).trimmed();
+    s.ok = p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+    return s;
+}
+
+static QString rev(const QString &dir, const QString &r) {
+    const Sh s = git(dir, {"rev-parse", "-q", "--verify", r});
+    return s.ok ? s.out : QString();
+}
+
+static void put(const QString &dir, const QString &rel, const QByteArray &bytes) {
+    QFile f(dir + "/" + rel);
+    f.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    f.write(bytes);
+}
+
+static QByteArray get(const QString &dir, const QString &rel) {
+    QFile f(dir + "/" + rel);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray("<missing>");
+}
+
+// ── A tiny stored-zip writer, for an .xlsx fixture ─────────────────────
+
+static quint32 crc32(const QByteArray &d) {
+    quint32 c = 0xFFFFFFFFu;
+    for (char ch : d) {
+        c ^= quint8(ch);
+        for (int k = 0; k < 8; ++k)
+            c = (c >> 1) ^ (0xEDB88320u & (0u - (c & 1u)));
+    }
+    return ~c;
+}
+static void put16(QByteArray &b, quint16 v) {
+    b.append(char(v & 0xFF));
+    b.append(char(v >> 8));
+}
+static void put32(QByteArray &b, quint32 v) {
+    put16(b, quint16(v & 0xFFFF));
+    put16(b, quint16(v >> 16));
+}
+static QByteArray zipOf(const QVector<std::pair<QString, QByteArray>> &entries) {
+    QByteArray out, central;
+    for (const auto &e : entries) {
+        const QByteArray name = e.first.toUtf8();
+        const quint32 crc = crc32(e.second), off = quint32(out.size());
+        put32(out, 0x04034b50u);
+        put16(out, 20);
+        put16(out, 0x0800);
+        put16(out, 0);
+        put16(out, 0);
+        put16(out, 0x21);
+        put32(out, crc);
+        put32(out, quint32(e.second.size()));
+        put32(out, quint32(e.second.size()));
+        put16(out, quint16(name.size()));
+        put16(out, 0);
+        out.append(name);
+        out.append(e.second);
+        put32(central, 0x02014b50u);
+        put16(central, 20);
+        put16(central, 20);
+        put16(central, 0x0800);
+        put16(central, 0);
+        put16(central, 0);
+        put16(central, 0x21);
+        put32(central, crc);
+        put32(central, quint32(e.second.size()));
+        put32(central, quint32(e.second.size()));
+        put16(central, quint16(name.size()));
+        for (int i = 0; i < 4; ++i)
+            put16(central, 0);
+        put32(central, 0);
+        put32(central, off);
+        central.append(name);
+    }
+    const quint32 cdOff = quint32(out.size());
+    out.append(central);
+    put32(out, 0x06054b50u);
+    put16(out, 0);
+    put16(out, 0);
+    put16(out, quint16(entries.size()));
+    put16(out, quint16(entries.size()));
+    put32(out, quint32(central.size()));
+    put32(out, cdOff);
+    put16(out, 0);
+    return out;
+}
+
+// One sheet "Data" whose A1 is the shared string `a1`.
+static QByteArray xlsxWith(const QString &a1) {
+    const char *rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const char *pkg = "http://schemas.openxmlformats.org/package/2006/relationships";
+    return zipOf({
+        {"_rels/.rels",
+         QString("<?xml version=\"1.0\"?><Relationships xmlns=\"%1\"><Relationship Id=\"rId1\" "
+                 "Type=\"%2/officeDocument\" Target=\"xl/workbook.xml\"/></Relationships>")
+             .arg(pkg, rel)
+             .toUtf8()},
+        {"xl/workbook.xml",
+         QString("<workbook xmlns:r=\"%1\"><sheets><sheet name=\"Data\" sheetId=\"1\" "
+                 "r:id=\"rId1\"/></sheets></workbook>")
+             .arg(rel)
+             .toUtf8()},
+        {"xl/_rels/workbook.xml.rels",
+         QString("<Relationships xmlns=\"%1\"><Relationship Id=\"rId1\" Type=\"%2/worksheet\" "
+                 "Target=\"worksheets/sheet1.xml\"/><Relationship Id=\"rIdS\" "
+                 "Type=\"%2/sharedStrings\" Target=\"sharedStrings.xml\"/></Relationships>")
+             .arg(pkg, rel)
+             .toUtf8()},
+        {"xl/worksheets/sheet1.xml",
+         QByteArray("<worksheet><sheetData><row r=\"1\"><c r=\"A1\" t=\"s\"><v>0</v></c>"
+                    "<c r=\"B1\"><v>7</v></c></row></sheetData></worksheet>")},
+        {"xl/sharedStrings.xml", QString("<sst><si><t>%1</t></si></sst>").arg(a1).toUtf8()},
+    });
+}
+
+// ── Driving the tool ───────────────────────────────────────────────────
+
+static GitToolWidget *g_tool = nullptr;
+
+template <typename T> static T *child(const QString &name) {
+    return g_tool->findChild<T *>(name);
+}
+
+static void settle() {
+    GitEngine *e = g_tool->engine();
+    waitFor([e]() { return !e || e->pendingJobs() == 0; }, 60000);
+    pump(80);
+    waitFor([e]() { return !e || e->pendingJobs() == 0; }, 60000);
+    pump(40);
+}
+
+// Runs `fn`, waits for the tool's own actionCompleted, then for the refresh.
+static GitOutcome act(const std::function<void()> &fn, int expected = 1) {
+    auto seen = std::make_shared<int>(0);
+    auto last = std::make_shared<GitOutcome>();
+    QObject ctx;
+    QObject::connect(g_tool, &GitToolWidget::actionCompleted, &ctx,
+                     [seen, last](const GitOutcome &o) {
+                         ++*seen;
+                         *last = o;
+                     });
+    fn();
+    waitFor([seen, expected]() { return *seen >= expected; }, 90000);
+    settle();
+    if (*seen == 0) {
+        GitOutcome t;
+        t.message = QStringLiteral("TEST TIMEOUT: no actionCompleted");
+        return t;
+    }
+    return *last;
+}
+
+// Counts actionCompleted while alive.
+struct Completed {
+    QObject ctx;
+    std::shared_ptr<int> n = std::make_shared<int>(0);
+    Completed() {
+        auto n2 = n;
+        QObject::connect(g_tool, &GitToolWidget::actionCompleted, &ctx,
+                         [n2](const GitOutcome &) { ++*n2; });
+    }
+    int count() const {
+        return *n;
+    }
+};
+
+static QTreeWidgetItem *sidebarItem(const QString &text) {
+    auto *tree = child<QTreeWidget>(QStringLiteral("gitSidebar"));
+    QTreeWidgetItemIterator it(tree);
+    for (; *it; ++it)
+        if ((*it)->text(0) == text || (*it)->text(0).startsWith(text + QStringLiteral("  ")))
+            return *it;
+    return nullptr;
+}
+
+// Opens a context menu and triggers the entry whose text starts with `text`.
+static bool contextMenu(QWidget *view, const QPoint &pos, const QString &text) {
+    auto hit = std::make_shared<bool>(false);
+    auto tries = std::make_shared<int>(0);
+    auto *timer = new QTimer;
+    timer->setInterval(40);
+    QObject::connect(timer, &QTimer::timeout, [timer, text, hit, tries]() {
+        auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+        if (!menu) {
+            if (++*tries > 100) {
+                timer->stop();
+                timer->deleteLater();
+            }
+            return;
+        }
+        timer->stop();
+        timer->deleteLater();
+        for (QAction *a : menu->actions())
+            if (QString(a->text()).remove('&').startsWith(text)) {
+                *hit = true;
+                menu->close();
+                a->trigger();
+                return;
+            }
+        menu->close();
+    });
+    timer->start();
+    QMetaObject::invokeMethod(view, "customContextMenuRequested", Qt::DirectConnection,
+                              Q_ARG(QPoint, pos));
+    pump(50);
+    return *hit;
+}
+
+static QTreeWidgetItem *topActivity() {
+    auto *tree = child<QTreeWidget>(QStringLiteral("activityList"));
+    return tree && tree->topLevelItemCount() > 0 ? tree->topLevelItem(0) : nullptr;
+}
+
+static QString head(const QString &repo, const QString &fmt = "%s") {
+    return git(repo, {"log", "-1", "--format=" + fmt}).out;
+}
+
+int main(int argc, char **argv) {
+    QTemporaryDir tmp;
+    if (!tmp.isValid())
+        return 2;
+    const QString base = QDir(tmp.path()).filePath("git tool ü");
+    QDir().mkpath(base + "/home/.config");
+    const QString globalCfg = base + "/gitconfig";
+    {
+        // No identity yet: the guide's first step sets it.
+        QFile f(globalCfg);
+        f.open(QIODevice::WriteOnly);
+        f.write("[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n");
+    }
+    qputenv("HOME", (base + "/home").toUtf8());
+    qputenv("XDG_CONFIG_HOME", (base + "/home/.config").toUtf8());
+    qputenv("XDG_DATA_HOME", (base + "/home/.local/share").toUtf8());
+#ifdef Q_OS_WIN
+    qputenv("APPDATA", (base + "/home").toUtf8());
+    qputenv("USERPROFILE", (base + "/home").toUtf8());
+#endif
+    qputenv("GIT_CONFIG_GLOBAL", globalCfg.toUtf8());
+    qputenv("GIT_CONFIG_NOSYSTEM", "1");
+    for (const char *v : {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_ASKPASS",
+                          "SSH_ASKPASS", "GIT_EDITOR", "GIT_SEQUENCE_EDITOR", "EMAIL",
+                          "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME",
+                          "GIT_COMMITTER_EMAIL"})
+        qunsetenv(v);
+    qputenv("QT_QPA_PLATFORM", "offscreen");
+    QApplication app(argc, argv);
+    QCoreApplication::setOrganizationName("NotepatraTest");
+    QCoreApplication::setApplicationName("test_git_tool");
+    std::setvbuf(stdout, nullptr, _IONBF, 0);
+    std::printf("=== test_git_tool ===\n");
+
+    const QString repo = base + "/my project";
+    const QString server = base + "/server.git";
+    QDir().mkpath(repo);
+    git(base, {"init", "-q", "--bare", server});
+    git(repo, {"init", "-q"});
+    put(repo, "a.txt", "one\n");
+
+    std::printf("== Tools > Git opens the tool ==\n");
+    MainWindow mw;
+    mw.resize(1400, 900);
+    mw.show();
+    pump(100);
+    QAction *gitAct = mw.findChild<QAction *>(QStringLiteral("actGitTool"));
+    check("Tools > Git action exists", gitAct != nullptr);
+    if (!gitAct)
+        return 1;
+    check("it carries the toolbar's \"Git\" feature key",
+          gitAct->property("npFeatureAction").toString() == QLatin1String("Git"));
+    int keyed = 0;
+    for (QAction *a : mw.findChildren<QAction *>())
+        keyed += a->property("npFeatureAction").toString() == QLatin1String("Git");
+    check("exactly one action has the \"Git\" key (the toolbar button opens the Git tool)",
+          keyed == 1, QString::number(keyed));
+    check("shortcut is Ctrl+Alt+G", gitAct->shortcut() == QKeySequence("Ctrl+Alt+G"));
+    if (auto *fx = mw.findChild<FileExplorer *>())
+        fx->setRoot(repo);
+    gitAct->trigger();
+    pump(100);
+    auto *tabs = mw.findChild<TabManager *>();
+    g_tool = tabs ? qobject_cast<GitToolWidget *>(tabs->currentWidget()) : nullptr;
+    check("a Git tab is current", g_tool != nullptr);
+    if (!g_tool)
+        return 1;
+    QStringList confirmed;
+    g_tool->setConfirmHook([&confirmed](const QString &title, const QString &, const QString &,
+                                        bool, std::function<void(bool)> done) {
+        confirmed << title;
+        done(true);
+    });
+    QList<QUrl> opened;
+    g_tool->setOpenUrlHook([&opened](const QUrl &u) { opened << u; });
+    check("the tool opens the repository",
+          waitFor([]() { return g_tool->engine() != nullptr; }));
+    settle();
+    gitAct->trigger();
+    pump(50);
+    int gitTabs = 0;
+    for (int i = 0; i < tabs->count(); ++i)
+        gitTabs += qobject_cast<GitToolWidget *>(tabs->widget(i)) != nullptr;
+    check("triggering again focuses the same tab", gitTabs == 1, QString::number(gitTabs));
+    GitEngine *eng = g_tool->engine();
+    if (!eng)
+        return 1;
+    GitEngine *shared = nullptr;
+    GitEngineRegistry::instance()->engineFor(repo, [&shared](GitEngine *e, const QString &) {
+        shared = e;
+    });
+    waitFor([&shared]() { return shared != nullptr; });
+    check("the tool uses the registry's shared engine", shared == eng);
+
+    std::printf("== guide: identity ==\n");
+    check("guide step 1 starts open", !g_tool->guideStepsDone().contains("1"),
+          g_tool->guideStepsDone().join(','));
+    child<QLineEdit>("identityName")->setText("Guide User");
+    child<QLineEdit>("identityEmail")->setText("guide@example.invalid");
+    GitOutcome o = act([]() { child<QPushButton>("identitySave")->click(); });
+    check("Save sets the identity", o.ok, o.message);
+    check("git config --global has the name",
+          git(repo, {"config", "--global", "user.name"}).out == "Guide User");
+    waitFor([]() { return g_tool->guideStepsDone().contains("1"); }, 5000);
+    check("guide step 1 is ticked", g_tool->guideStepsDone().contains("1"));
+
+    std::printf("== stage and commit ==\n");
+    auto *changes = child<QTreeWidget>("changesList");
+    check("a.txt is listed as a change",
+          changes->topLevelItemCount() == 1 && changes->topLevelItem(0)->text(0) == "a.txt");
+    o = act([changes]() { changes->topLevelItem(0)->setCheckState(0, Qt::Checked); });
+    check("ticking stages the file", o.ok && git(repo, {"diff", "--cached", "--name-only"}).out == "a.txt",
+          o.message);
+    child<QPlainTextEdit>("commitMessage")->setPlainText("first version");
+    o = act([]() { child<QPushButton>("commitBtn")->click(); });
+    check("Commit makes a commit", o.ok && head(repo) == "first version", o.message);
+    const QString c1 = rev(repo, "HEAD");
+    check("the changes list is empty after the commit",
+          waitFor([changes]() { return changes->topLevelItemCount() == 0; }, 5000));
+    check("guide step 3 is ticked", g_tool->guideStepsDone().contains("3"));
+
+    put(repo, "a.txt", "one\ntwo\n");
+    g_tool->refreshAll();
+    settle();
+    child<QPlainTextEdit>("commitMessage")->setPlainText("second version");
+    o = act([]() { child<QPushButton>("commitBtn")->click(); });
+    check("Commit with nothing ticked includes every change", o.ok && head(repo) == "second version",
+          o.message + " / " + head(repo));
+
+    std::printf("== Undo from the activity log ==\n");
+    QTreeWidgetItem *top = topActivity();
+    const GitActivityEntry *topEntry =
+        top ? eng->activity().find(top->data(0, Qt::UserRole + 8).toString()) : nullptr;
+    check("the newest activity row is the commit, with Undo",
+          topEntry && topEntry->action == "commit" &&
+              top->text(4) == QApplication::translate("GitToolWidget", "Undo"),
+          top ? top->text(1) + " | " + top->text(4) : QString("none"));
+    auto *activity = child<QTreeWidget>("activityList");
+    activity->setCurrentItem(top);
+    auto *undoBtn = child<QPushButton>("undoSelected");
+    check("Undo is enabled for it", undoBtn->isEnabled());
+    o = act([undoBtn]() { undoBtn->click(); });
+    check("Undo puts HEAD back on the first commit", o.ok && rev(repo, "HEAD") == c1,
+          o.message);
+    check("the undone commit's changes stay ticked (staged)",
+          git(repo, {"diff", "--cached", "--name-only"}).out == "a.txt");
+    QTreeWidgetItem *undone = nullptr;
+    for (int i = 0; i < activity->topLevelItemCount(); ++i)
+        if (activity->topLevelItem(i)->text(4) == QApplication::translate("GitToolWidget", "undone"))
+            undone = activity->topLevelItem(i);
+    check("the commit row now reads undone", undone != nullptr);
+    child<QPlainTextEdit>("commitMessage")->setPlainText("second version");
+    o = act([]() { child<QPushButton>("commitBtn")->click(); });
+    check("commit again", o.ok);
+
+    std::printf("== branches ==\n");
+    child<QLineEdit>("newBranchName")->setText("feature");
+    o = act([]() { child<QPushButton>("createBranch")->click(); });
+    check("Create makes and switches to the branch",
+          o.ok && git(repo, {"rev-parse", "--abbrev-ref", "HEAD"}).out == "feature", o.message);
+    put(repo, "a.txt", "FEATURE\ntwo\n");
+    g_tool->refreshAll();
+    settle();
+    child<QPlainTextEdit>("commitMessage")->setPlainText("feature edit");
+    o = act([]() { child<QPushButton>("commitBtn")->click(); });
+    check("commit on feature", o.ok);
+    QTreeWidgetItem *mainItem = sidebarItem("main");
+    check("main is in the sidebar", mainItem != nullptr);
+    if (mainItem) {
+        auto *sb = child<QTreeWidget>("gitSidebar");
+        o = act([sb, mainItem]() { emit sb->itemClicked(mainItem, 0); });
+        check("clicking main checks it out",
+              o.ok && git(repo, {"rev-parse", "--abbrev-ref", "HEAD"}).out == "main", o.message);
+    }
+    put(repo, "a.txt", "MAIN\ntwo\n");
+    g_tool->refreshAll();
+    settle();
+    child<QPlainTextEdit>("commitMessage")->setPlainText("main edit");
+    o = act([]() { child<QPushButton>("commitBtn")->click(); });
+    check("commit on main", o.ok);
+
+    std::printf("== merge with a conflict ==\n");
+    g_tool->showMergeDialog();
+    pump(50);
+    auto *md = g_tool->findChild<GitMergeDialog *>();
+    check("Merge... opens the merge dialog", md != nullptr);
+    if (md) {
+        const auto items = md->list()->findItems("feature", Qt::MatchExactly);
+        if (!items.isEmpty())
+            md->list()->setCurrentItem(items.first());
+        o = act([md]() { md->findChild<QPushButton *>("mergeOk")->click(); });
+        check("the merge stops on a conflict", !o.ok && o.errorKind == "conflict",
+              o.errorKind + ": " + o.message);
+    }
+    auto *banner = g_tool->findChild<QFrame *>("gitBanner");
+    check("the conflict banner shows", banner && banner->isVisible());
+    QWidget *row = nullptr;
+    for (QWidget *w : g_tool->findChildren<QWidget *>("conflictRow"))
+        if (w->property("path").toString() == "a.txt")
+            row = w;
+    check("a.txt has a conflict row", row != nullptr);
+    if (row) {
+        auto *mine = row->findChild<QPushButton *>("keepMine");
+        o = act([mine]() { mine->click(); });
+        check("Keep mine resolves it", o.ok && g_tool->status().conflicts().isEmpty(), o.message);
+    }
+    o = act([]() { child<QPushButton>("continueOperation")->click(); });
+    check("Continue finishes the merge",
+          o.ok && g_tool->status().state.isEmpty() &&
+              git(repo, {"rev-list", "--parents", "-n", "1", "HEAD"}).out.split(' ').size() == 3,
+          o.message);
+    check("my side was kept", get(repo, "a.txt") == "MAIN\ntwo\n");
+    check("the banner is gone", waitFor([banner]() { return !banner->isVisible(); }, 5000));
+
+    std::printf("== add a remote and publish ==\n");
+    g_tool->showConnectDialog();
+    pump(50);
+    auto *cd = g_tool->findChild<GitConnectDialog *>("gitConnectDialog");
+    check("Add remote opens the connect dialog", cd != nullptr);
+    if (cd) {
+        cd->findChild<QLineEdit *>("remoteUrl")->setText("https://gitlab.com/me/demo.git");
+        check("the host is detected live",
+              cd->findChild<QLabel *>("hostDetected")->text().contains("GitLab"));
+        check("the SSH key page button is for that host",
+              cd->findChild<QPushButton *>("openSshKeyPage")->toolTip().contains("gitlab.com"));
+        cd->findChild<QLineEdit *>("remoteUrl")->setText(server);
+        check("a local folder needs no sign-in",
+              !cd->findChild<QWidget *>("protoHttps")->isEnabled());
+        o = act([cd]() { cd->findChild<QPushButton *>("connectOk")->click(); });
+        check("Connect adds the remote",
+              o.ok && git(repo, {"remote", "get-url", "origin"}).out == server, o.message);
+    }
+    check("the remote shows in the sidebar", waitFor([]() { return sidebarItem("origin"); }, 5000));
+    auto *pushBtn = child<QPushButton>("pushBtn");
+    check("Push reads Publish branch while main has no upstream",
+          pushBtn->text() == QApplication::translate("GitToolWidget", "Publish branch"),
+          pushBtn->text());
+    o = act([pushBtn]() { pushBtn->click(); });
+    check("Publish uploads main", o.ok && rev(server, "refs/heads/main") == rev(repo, "HEAD"),
+          o.message);
+    check("main now has an upstream", g_tool->status().upstream == "origin/main",
+          g_tool->status().upstream);
+    check("guide steps 2 and 4 are ticked",
+          g_tool->guideStepsDone().contains("2") && g_tool->guideStepsDone().contains("4"),
+          g_tool->guideStepsDone().join(','));
+
+    std::printf("== publish and delete a branch on the server ==\n");
+    QTreeWidgetItem *feat = sidebarItem("feature");
+    auto *sb = child<QTreeWidget>("gitSidebar");
+    if (feat) {
+        const QPoint p = sb->visualItemRect(feat).center();
+        Completed spy;
+        const bool hit = contextMenu(sb, p, QApplication::translate("GitToolWidget", "Publish to %1")
+                                                .arg("origin"));
+        check("feature's menu has Publish", hit);
+        waitFor([&spy]() { return spy.count() >= 1; }, 60000);
+        settle();
+        check("feature is on the server", !rev(server, "refs/heads/feature").isEmpty());
+    }
+    g_tool->refreshAll();
+    settle();
+    QTreeWidgetItem *remoteFeat = nullptr;
+    if (QTreeWidgetItem *origin = sidebarItem("origin"))
+        for (int i = 0; i < origin->childCount(); ++i)
+            if (origin->child(i)->text(0) == "feature")
+                remoteFeat = origin->child(i);
+    check("origin/feature is listed under origin", remoteFeat != nullptr);
+    if (remoteFeat) {
+        sb->scrollToItem(remoteFeat);
+        const QPoint p = sb->visualItemRect(remoteFeat).center();
+        Completed spy;
+        confirmed.clear();
+        const bool hit = contextMenu(sb, p, QApplication::translate("GitToolWidget",
+                                                                    "Delete on server..."));
+        check("its menu has Delete on server", hit);
+        waitFor([&spy]() { return spy.count() >= 1; }, 60000);
+        settle();
+        check("Delete on server asked first", confirmed.size() == 1, confirmed.join(','));
+        check("feature is gone from the server", rev(server, "refs/heads/feature").isEmpty());
+    }
+
+    std::printf("== push new commits ==\n");
+    put(repo, "p.txt", "p\n");
+    g_tool->refreshAll();
+    settle();
+    child<QPlainTextEdit>("commitMessage")->setPlainText("pushed one");
+    act([]() { child<QPushButton>("commitBtn")->click(); });
+    check("Push reads Push (Upload) once main has an upstream",
+          pushBtn->text() == QApplication::translate("GitToolWidget", "Push (Upload)"),
+          pushBtn->text());
+    o = act([pushBtn]() { pushBtn->click(); });
+    check("Push uploads the new commit", o.ok && rev(server, "refs/heads/main") == rev(repo, "HEAD"),
+          o.message);
+    std::printf("== push undo offers a choice ==\n");
+    top = topActivity();
+    if (top && eng->activity().find(top->data(0, Qt::UserRole + 8).toString())) {
+        g_tool->undoEntry(top->data(0, Qt::UserRole + 8).toString());
+        pump(50);
+        auto *ud = g_tool->findChild<GitUndoDialog *>();
+        check("Undo of a push opens the two-option dialog", ud != nullptr);
+        if (ud) {
+            check("both options are offered",
+                  ud->findChild<QRadioButton *>("undoOption_revert") &&
+                      ud->findChild<QRadioButton *>("undoOption_force_back"));
+            auto *ok = ud->findChild<QPushButton *>("undoOk");
+            ud->choose("force_back");
+            check("moving the server back needs \"I understand\"", !ok->isEnabled());
+            ud->setUnderstood(true);
+            check("... and then can go ahead", ok->isEnabled());
+            ud->setUnderstood(false);
+            ud->choose("revert");
+            check("the safe option (Revert and push) needs no extra tick", ok->isEnabled());
+            ud->reject();
+            pump(30);
+        }
+    }
+
+    std::printf("== rewrite: squash and its Undo ==\n");
+    auto *hist = child<QTreeView>("historyView");
+    auto *model = qobject_cast<GitHistoryModel *>(hist->model());
+    put(repo, "b.txt", "b1\n");
+    g_tool->refreshAll();
+    settle();
+    child<QPlainTextEdit>("commitMessage")->setPlainText("squash me 1");
+    act([]() { child<QPushButton>("commitBtn")->click(); });
+    put(repo, "b.txt", "b1\nb2\n");
+    g_tool->refreshAll();
+    settle();
+    child<QPlainTextEdit>("commitMessage")->setPlainText("squash me 2");
+    act([]() { child<QPushButton>("commitBtn")->click(); });
+    const QString s1 = rev(repo, "HEAD~1"), s2 = rev(repo, "HEAD");
+    const QString base1 = rev(repo, "HEAD~2");
+    const int countBefore = git(repo, {"rev-list", "--count", "HEAD"}).out.toInt();
+    check("the history shows both new commits",
+          waitFor([model, s1, s2]() { return model->rowOf(s1) >= 0 && model->rowOf(s2) >= 0; },
+                  10000));
+    hist->selectionModel()->clearSelection();
+    hist->selectionModel()->select(model->index(model->rowOf(s1), 0),
+                                   QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    hist->selectionModel()->select(model->index(model->rowOf(s2), 0),
+                                   QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    child<QPushButton>("rewriteSquash")->click();
+    pump(50);
+    auto *rd = g_tool->findChild<GitRewriteDialog *>();
+    check("Squash... opens the rewrite dialog with a preview", rd != nullptr);
+    if (rd) {
+        const QStringList preview = rd->previewLines();
+        check("the preview shows one commit for the two (plus the unchanged base)",
+              preview.size() == 2 && preview.first().startsWith("squash me 1"),
+              preview.join(" | "));
+        o = act([rd]() { rd->findChild<QPushButton *>("rewriteRun")->click(); });
+        check("the squash runs", o.ok, o.message);
+        check("one commit fewer, same files",
+              git(repo, {"rev-list", "--count", "HEAD"}).out.toInt() == countBefore - 1 &&
+                  rev(repo, "HEAD~1") == base1 && get(repo, "b.txt") == "b1\nb2\n");
+    }
+    top = topActivity();
+    check("the rewrite is one Undo-able row", top && top->text(4) ==
+                                                         QApplication::translate("GitToolWidget",
+                                                                                 "Undo"));
+    if (top) {
+        o = act([top]() { g_tool->undoEntry(top->data(0, Qt::UserRole + 8).toString()); });
+        check("Undo brings both commits back", o.ok && rev(repo, "HEAD") == s2, o.message);
+    }
+    // A pushed commit: the dialog warns and offers Revert instead of running.
+    g_tool->refreshAll();
+    settle();
+    waitFor([model, base1]() { return model->rowOf(base1) >= 0; }, 10000);
+    hist->selectionModel()->clearSelection();
+    hist->selectionModel()->select(model->index(model->rowOf(base1), 0),
+                                   QItemSelectionModel::Select | QItemSelectionModel::Rows);
+    child<QPushButton>("rewriteDrop")->click();
+    pump(50);
+    rd = nullptr;
+    for (auto *d : g_tool->findChildren<GitRewriteDialog *>())
+        if (d->isVisible())
+            rd = d;
+    if (rd) {
+        o = act([rd]() { rd->findChild<QPushButton *>("rewriteRun")->click(); });
+        check("dropping a pushed commit asks first instead of rewriting",
+              o.errorKind == "needs_confirm" && rev(repo, "HEAD") == s2, o.errorKind);
+        check("... with the warning and the force box",
+              rd->findChild<QLabel *>("rewriteWarning")->isVisible() &&
+                  rd->findChild<QCheckBox *>("rewriteForce")->isVisible());
+        check("... and Revert instead offered",
+              rd->findChild<QPushButton *>("rewriteRevert")->isVisible());
+        rd->reject();
+        pump(30);
+    } else {
+        check("Drop... opens the rewrite dialog", false, g_tool->lastMessage());
+    }
+
+    std::printf("== Word / Excel compare ==\n");
+    put(repo, "book.xlsx", xlsxWith("before-value"));
+    g_tool->refreshAll();
+    settle();
+    child<QPlainTextEdit>("commitMessage")->setPlainText("add book");
+    act([]() { child<QPushButton>("commitBtn")->click(); });
+    put(repo, "book.xlsx", xlsxWith("after-value"));
+    g_tool->refreshAll();
+    settle();
+    child<QPlainTextEdit>("commitMessage")->setPlainText("edit book");
+    act([]() { child<QPushButton>("commitBtn")->click(); });
+    const QString bookOid = rev(repo, "HEAD");
+    waitFor([model, bookOid]() { return model->rowOf(bookOid) >= 0; }, 10000);
+    hist->setCurrentIndex(model->index(model->rowOf(bookOid), GitHistoryModel::ColSubject));
+    auto *files = child<QTreeWidget>("detailsFiles");
+    check("the commit's files are listed",
+          waitFor([files]() {
+              return files->topLevelItemCount() == 1 &&
+                     files->topLevelItem(0)->text(1) == "book.xlsx";
+          }, 10000));
+    if (files->topLevelItemCount() == 1) {
+        QSignalSpy shown(g_tool, &GitToolWidget::officeDiffShown);
+        emit files->itemClicked(files->topLevelItem(0), 1);
+        waitFor([&shown]() { return shown.count() >= 1; }, 30000);
+        const QString text = child<QTextBrowser>("diffView")->toPlainText();
+        check("an Office file opens in the tool, not as a text diff",
+              tabs->currentWidget() == g_tool);
+        check("the .xlsx diff shows cell A1 with the old and new values",
+              text.contains("A1") && text.contains("before-value") && text.contains("after-value"),
+              text.left(600));
+        child<QPushButton>("diffBack")->click();
+    }
+
+    std::printf("== terminal and MCP actions show up ==\n");
+    git(repo, {"tag", "from-terminal"});
+    auto *term = g_tool->findChild<TerminalWidget *>("gitTerminal");
+    check("the tool has its own terminal", term != nullptr);
+    if (term) {
+        QSignalSpy spy(eng, &GitEngine::activityChanged);
+        emit term->commandFinished("git tag from-terminal", 0, QString());
+        waitFor([&spy]() { return spy.count() >= 1; }, 10000);
+        settle();
+        top = topActivity();
+        check("a terminal git command lands in the activity log",
+              top && top->text(2) == QApplication::translate("GitToolWidget", "terminal"),
+              top ? top->text(1) + " | " + top->text(2) : QString());
+    }
+    put(repo, "mcp.txt", "x\n");
+    {
+        QSignalSpy spy(eng, &GitEngine::activityChanged);
+        eng->stageAll(GitSource::Mcp, [](const GitOutcome &) {});
+        waitFor([&spy]() { return spy.count() >= 1; }, 10000);
+        settle();
+        top = topActivity();
+        check("an MCP action appears live", top && top->text(2) == "MCP",
+              top ? top->text(2) : QString());
+    }
+    act([]() {
+        child<QPlainTextEdit>("commitMessage")->setPlainText("mcp file");
+        child<QPushButton>("commitBtn")->click();
+    });
+
+    std::printf("== Simple mode: save and restore a version ==\n");
+    g_tool->setMode(GitToolWidget::Simple);
+    pump(30);
+    auto *timeline = child<QListView>("versionsTimeline");
+    check("Simple mode shows the versions page", timeline && timeline->isVisible());
+    put(repo, "a.txt", "simple v1\n");
+    g_tool->refreshAll();
+    settle();
+    child<QLineEdit>("versionNote")->setText("v1");
+    o = act([]() { child<QPushButton>("saveVersion")->click(); });
+    check("Save a version commits everything", o.ok && head(repo) == "v1", o.message);
+    const QString v1 = rev(repo, "HEAD");
+    put(repo, "a.txt", "simple v2\n");
+    g_tool->refreshAll();
+    settle();
+    child<QLineEdit>("versionNote")->setText("v2");
+    act([]() { child<QPushButton>("saveVersion")->click(); });
+    const QString v2 = rev(repo, "HEAD");
+    auto *tmodel = qobject_cast<GitHistoryModel *>(timeline->model());
+    check("v1 is on the timeline",
+          waitFor([tmodel, v1]() { return tmodel->rowOf(v1) >= 0; }, 10000));
+    timeline->setCurrentIndex(tmodel->index(tmodel->rowOf(v1), GitHistoryModel::ColSubject));
+    pump(30);
+    confirmed.clear();
+    o = act([]() { child<QPushButton>("restoreVersion")->click(); });
+    check("Restore this version asks first", confirmed.size() == 1);
+    check("Restore brings the old files back", o.ok && get(repo, "a.txt") == "simple v1\n",
+          o.message + " / " + get(repo, "a.txt"));
+    check("... as a new version on top", rev(repo, "HEAD~1") == v2);
+    top = topActivity();
+    if (top) {
+        o = act([top]() { g_tool->undoEntry(top->data(0, Qt::UserRole + 8).toString()); });
+        check("Undo of the restore goes back to v2",
+              o.ok && rev(repo, "HEAD") == v2 && get(repo, "a.txt") == "simple v2\n", o.message);
+    }
+
+    std::printf("== a plain folder: turn on versions ==\n");
+    const QString plain = base + "/plain folder";
+    QDir().mkpath(plain);
+    put(plain, "notes.txt", "hello\n");
+    g_tool->openFolder(plain);
+    auto *turnOn = child<QPushButton>("turnOnVersions");
+    check("a plain folder offers Turn on versions",
+          waitFor([turnOn]() { return turnOn->isVisible(); }, 10000));
+    o = act([turnOn]() { turnOn->click(); });
+    check("it makes a repository", o.ok && QFileInfo::exists(plain + "/.git"), o.message);
+    check("and opens it in Simple mode",
+          waitFor([]() { return g_tool->engine() != nullptr; }, 10000) &&
+              g_tool->mode() == GitToolWidget::Simple);
+
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    GitEngineRegistry::instance()->closeAll();
+    return g_fail == 0 ? 0 : 1;
+}
