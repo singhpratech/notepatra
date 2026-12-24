@@ -34,7 +34,7 @@ cd "$(dirname "$0")/.."
 LEXER_COUNT=82
 FILE_EXT_COUNT=238
 BACKEND_COUNT=6
-MCP_TOOL_COUNT=119
+MCP_TOOL_COUNT=136
 # UI languages: English (the source language) + one per translations/notepatra_*.ts
 # (v0.1.139: zh_CN, ja, ko, hi, fr, es, de, pt_BR, ru). Derived below; no docs
 # surface quotes it yet, so a new docs mention gets an assert_contains next to

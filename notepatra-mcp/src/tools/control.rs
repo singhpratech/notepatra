@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-//! v0.1.133 Phase 3: git writes, Noter management, settings, data and REST.
+//! v0.1.133 Phase 3: git hunks and conflict regions, Noter management,
+//! settings, data and REST. (The engine-backed git tools live in git.rs.)
 //!
 //! Same contract as editing.rs: validate here (a malformed call is -32602
 //! before anything reaches the editor), then forward the same arguments to
@@ -15,7 +16,6 @@ use super::editing::{
 use super::{CallOutcome, APPROVAL_NOTE};
 use crate::transport::EditorTransport;
 
-const STASH_ACTIONS: &[&str] = &["push", "pop", "apply"];
 const HUNK_ACTIONS: &[&str] = &["stage", "revert"];
 const TAKES: &[&str] = &["ours", "theirs", "both"];
 const EXPORT_FORMATS: &[&str] = &["markdown", "pdf"];
@@ -24,17 +24,14 @@ pub(super) const METHODS: &[&str] = &["GET", "POST", "PUT", "PATCH", "DELETE", "
 const MAX_I32: i64 = i32::MAX as i64;
 
 const GIT_SCOPE: &str = "Runs in the git repository of the workspace folder only (set_workspace_folder or File > Open Folder sets it), with no terminal prompt and a timeout.";
-const PATHS_DESC: &str = "Repository-relative (or absolute, inside the repository) file paths, 1 to 100. A path starting with '-', escaping the repository, inside .git or on the credential deny-list is refused.";
 const NOTE_FILE_DESC: &str =
     "The note's file as list_notes / search_notes return it (absolute, or relative to the Noter folder)";
 
 /// The Phase 3 tool definitions, appended to the existing list.
 pub(super) fn definitions() -> Vec<Value> {
     let s = |d: &str| json!({ "type": "string", "description": d });
-    let b = |d: &str| json!({ "type": "boolean", "description": d });
     let e = |list: &[&str], d: &str| json!({ "type": "string", "enum": list, "description": d });
     let int = |lo: i64, hi: i64, d: &str| json!({ "type": "integer", "minimum": lo, "maximum": hi, "description": d });
-    let paths = json!({ "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 100, "description": PATHS_DESC });
     let none = Map::new;
     let one = |k: &str, v: Value| {
         let mut m = Map::new();
@@ -72,66 +69,6 @@ pub(super) fn definitions() -> Vec<Value> {
             "list_conflicts",
             format!("Merge conflicts. Without path: the conflicted files with how many <<<<<<< regions each has. With path: that file's regions, numbered from 0, with 1-based start/separator/end lines, the ours/theirs labels and both sides' text (read from the open tab when the file is open). Use before resolve_conflict. {GIT_SCOPE}"),
             one("path", s("File path, repository-relative or absolute (optional)")),
-            &[],
-        ),
-        tool(
-            "git_stage",
-            format!("Stage files (git add -- <paths>) for the next commit. Each path must have changes in the working tree; credential files (keys, .env, keystores) are refused before any card. Returns {{staged}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            one("paths", paths.clone()),
-            &["paths"],
-        ),
-        tool(
-            "git_unstage",
-            format!("Unstage files (git reset -- <paths>); the working copy keeps its changes. Each path must be staged. Returns {{unstaged}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            one("paths", paths.clone()),
-            &["paths"],
-        ),
-        tool(
-            "git_commit",
-            format!("Commit the files that are ALREADY staged (stage them with git_stage first) with this message; hooks run normally and git's own error is returned if one fails. Refused when nothing is staged: this tool never commits unstaged changes (no commit -a). The card lists the staged files and the message; if the staged set changes before approval, nothing is committed. Returns {{commit, branch, files}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            one("message", s("The commit message")),
-            &["message"],
-        ),
-        tool(
-            "git_branch_create",
-            format!("Create a local branch at the current commit; with switch:true also check it out (git checkout -b). The name must be a valid branch name not starting with '-' and must not exist yet. Returns {{branch, switched}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            add(one("name", s("New branch name")), "switch", b("Also switch to the new branch (default false)")),
-            &["name"],
-        ),
-        tool(
-            "git_checkout",
-            format!("Switch to an existing local branch (git checkout <name> --, never forced). If local changes would be overwritten git refuses and its message is returned. Open tabs whose files change on disk go through the editor's usual reload prompt, which never drops unsaved edits. Returns {{branch}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            one("name", s("Local branch name (git_branch lists them)")),
-            &["name"],
-        ),
-        tool(
-            "git_stash",
-            format!("Stash: push sets aside all changes including untracked files (git stash push -u, optional message); pop re-applies the latest stash and drops it if it applies cleanly; apply re-applies it and keeps it. Returns {{action, output}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            add(one("action", e(STASH_ACTIONS, "push, pop or apply")), "message", s("Stash message (push only)")),
-            &["action"],
-        ),
-        tool(
-            "git_discard",
-            format!("DISCARD the uncommitted working-tree changes of tracked files (git checkout -- <paths>); each file goes back to its staged or last committed content, staged changes are kept. This loses data and the card says so. Untracked files are refused, never deleted (there is no git clean). Returns {{discarded}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            one("paths", paths),
-            &["paths"],
-        ),
-        tool(
-            "git_fetch",
-            format!("Fetch from the remote of the current branch's configured upstream (network). No arguments: never another remote or refspec. git's error text is returned on failure; 60 s timeout. Returns {{ok, branch, output}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            none(),
-            &[],
-        ),
-        tool(
-            "git_pull",
-            format!("Pull the current branch's configured upstream with --ff-only (network): refused by git when the branches have diverged, never a merge or rebase. 60 s timeout. Returns {{ok, branch, output}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            none(),
-            &[],
-        ),
-        tool(
-            "git_push",
-            format!("Push the current branch to its configured upstream branch only (network); never forced, never another branch or remote. git's rejection (non-fast-forward, auth) is returned as the error; 60 s timeout. Returns {{ok, branch, output}}. {GIT_SCOPE} {APPROVAL_NOTE}"),
-            none(),
             &[],
         ),
         tool(
@@ -389,23 +326,6 @@ pub(super) fn call(t: &mut dyn EditorTransport, name: &str, a: &Map<String, Valu
     match name {
         "list_hunks" => fwd(t, name, a, &[req("path", Str)]),
         "list_conflicts" => fwd(t, name, a, &[opt("path", Str)]),
-        "git_stage" | "git_unstage" | "git_discard" => fwd(t, name, a, &[req("paths", StrArray)]),
-        "git_commit" => fwd(t, name, a, &[req("message", Str)]),
-        "git_branch_create" => fwd(t, name, a, &[req("name", Str), opt("switch", Bool)]),
-        "git_checkout" => fwd(t, name, a, &[req("name", Str)]),
-        "git_stash" => {
-            if a.contains_key("message") && a.get("action").and_then(Value::as_str) != Some("push")
-            {
-                return bad("message is only for action push".into());
-            }
-            fwd(
-                t,
-                name,
-                a,
-                &[req("action", Enum(STASH_ACTIONS)), opt("message", Str)],
-            )
-        }
-        "git_fetch" | "git_pull" | "git_push" => fwd(t, name, a, &[]),
         "git_hunk" => fwd(
             t,
             name,

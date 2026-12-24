@@ -1005,6 +1005,7 @@ void GitEngine::whenOpen(std::function<void(bool, const QString &)> done) {
 void GitEngine::enqueue(std::function<void()> job) {
     m_pending.ref();
     m_pool->start(new FnRunnable([this, job]() {
+        m_core->cancelJob.storeRelease(0);
         job();
         m_pending.deref();
     }));
@@ -1079,7 +1080,7 @@ void GitEngine::finishAction(GitOutcome o, const GitRefSnapshot &after, Done don
     // Logged when it ran a command; validation refusals are not.
     if (!o.entry.commands.isEmpty()) {
         o.entryId = o.entry.id;
-        if (o.entry.action == QLatin1String("clone")) {
+        if (o.entry.action == QLatin1String("clone") || o.entry.action == QLatin1String("init")) {
             if (o.ok) {
                 GitActivityLog other(GitActivityLog::pathForGitDir(
                     o.data.value(QLatin1String("git_dir")).toString()));
@@ -1119,6 +1120,10 @@ void GitEngine::finishAction(GitOutcome o, const GitRefSnapshot &after, Done don
     emit actionFinished(o);
     if (done)
         done(o);
+}
+
+void GitEngine::cancelRunning() {
+    m_core->cancelJob.storeRelease(1);
 }
 
 QString GitEngine::describeUndo(const QString &entryId) const {
@@ -1395,6 +1400,154 @@ void GitEngine::testRemote(const QString &urlOrRemote, Done done) {
             return o;
         },
         done);
+}
+
+void GitEngine::commitDetails(const QString &oid,
+                              std::function<void(const GitCommitDetails &)> done) {
+    runQuery<GitCommitDetails>(
+        [oid](GitJobContext &ctx) {
+            GitCommitDetails d;
+            if (ctx.root().isEmpty()) {
+                d.error = tr("This folder isn't a git repository.");
+                return d;
+            }
+            const QString full =
+                safeArg(oid) ? ctx.revParse(oid + QStringLiteral("^{commit}")) : QString();
+            if (full.isEmpty()) {
+                d.error = tr("Unknown commit %1.").arg(oid);
+                return d;
+            }
+            d.oid = full;
+            const GitRunResult info =
+                ctx.git({QStringLiteral("log"), QStringLiteral("-1"),
+                         QStringLiteral("--format=%P%x1f%an%x1f%ae%x1f%at%x1f%B"), full});
+            const QStringList f = QString::fromUtf8(info.out).split(QChar(0x1f));
+            if (f.size() >= 5) {
+                d.parents = f.at(0).split(QLatin1Char(' '), Qt::SkipEmptyParts);
+                d.authorName = f.at(1);
+                d.authorEmail = f.at(2);
+                d.authorTime = fromUnix(f.at(3));
+                d.message = f.mid(4).join(QChar(0x1f)).trimmed();
+            }
+            // Against the first parent (merges too); the root against nothing.
+            QStringList range;
+            if (d.parents.isEmpty())
+                range << QStringLiteral("diff-tree") << QStringLiteral("--root")
+                      << QStringLiteral("-r") << QStringLiteral("--no-commit-id") << full;
+            else
+                range << QStringLiteral("diff") << d.parents.first() << full;
+            GitRunOptions lit;
+            lit.literal = true;
+            const GitRunResult ns = ctx.git(
+                range + QStringList{QStringLiteral("-z"), QStringLiteral("-M"),
+                                    QStringLiteral("--name-status")},
+                lit);
+            const GitRunResult num = ctx.git(
+                range + QStringList{QStringLiteral("-z"), QStringLiteral("-M"),
+                                    QStringLiteral("--numstat")},
+                lit);
+            if (!ns.ok) {
+                d.error = ns.text();
+                return d;
+            }
+            // name-status -z: "R100\0old\0new\0" or "M\0path\0".
+            const QList<QByteArray> parts = ns.out.split('\0');
+            for (int i = 0; i < parts.size(); ++i) {
+                const QByteArray code = parts.at(i);
+                if (code.isEmpty())
+                    continue;
+                GitFileChange c;
+                c.status = QLatin1Char(code.at(0));
+                if ((c.status == QLatin1Char('R') || c.status == QLatin1Char('C')) &&
+                    i + 2 < parts.size()) {
+                    c.origPath = QString::fromUtf8(parts.at(i + 1));
+                    c.path = QString::fromUtf8(parts.at(i + 2));
+                    i += 2;
+                } else if (i + 1 < parts.size()) {
+                    c.path = QString::fromUtf8(parts.at(i + 1));
+                    i += 1;
+                }
+                d.files.append(c);
+            }
+            // numstat -z: "a\tb\tpath\0" or "a\tb\t\0old\0new\0" for renames.
+            const QList<QByteArray> nparts = num.out.split('\0');
+            int fileIdx = 0;
+            for (int i = 0; i < nparts.size() && fileIdx < d.files.size(); ++i) {
+                const QByteArray rec = nparts.at(i);
+                if (rec.isEmpty())
+                    continue;
+                const QList<QByteArray> cols = rec.split('\t');
+                if (cols.size() < 3)
+                    continue;
+                GitFileChange &c = d.files[fileIdx++];
+                c.binary = cols.at(0) == "-";
+                c.added = cols.at(0).toInt();
+                c.removed = cols.at(1).toInt();
+                if (cols.at(2).isEmpty())
+                    i += 2; // rename: the two paths follow
+            }
+            return d;
+        },
+        done);
+}
+
+void GitEngine::fileAt(const QString &rev, const QString &path,
+                       std::function<void(const QByteArray &, const QString &)> done) {
+    using R = QPair<QByteArray, QString>;
+    runQuery<R>(
+        [rev, path](GitJobContext &ctx) {
+            R res;
+            if (ctx.root().isEmpty()) {
+                res.second = tr("This folder isn't a git repository.");
+                return res;
+            }
+            const QString clean = QDir::cleanPath(QDir::fromNativeSeparators(path));
+            if (clean.isEmpty() || clean.startsWith(QLatin1String("../")) || clean == QLatin1String("..") ||
+                QDir::isAbsolutePath(clean)) {
+                res.second = tr("Choose a file inside the repository.");
+                return res;
+            }
+            if (rev.isEmpty()) {
+                QFile f(QDir(ctx.root()).filePath(clean));
+                if (!f.exists()) {
+                    res.second = tr("%1 doesn't exist in your files.").arg(clean);
+                    return res;
+                }
+                if (f.size() > kSnapshotMaxFile) {
+                    res.second = tr("%1 is too big to show here.").arg(clean);
+                    return res;
+                }
+                if (!f.open(QIODevice::ReadOnly)) {
+                    res.second = f.errorString();
+                    return res;
+                }
+                res.first = f.readAll();
+                return res;
+            }
+            if (rev.startsWith(QLatin1Char('-'))) {
+                res.second = tr("Unknown revision %1.").arg(rev);
+                return res;
+            }
+            const QString spec = (rev == QLatin1String(":") ? QStringLiteral(":0") : rev) +
+                                 QLatin1Char(':') + clean;
+            const GitRunResult sz = ctx.git({QStringLiteral("cat-file"), QStringLiteral("-s"), spec});
+            if (!sz.ok) {
+                res.second = tr("%1 isn't in that version.").arg(clean);
+                return res;
+            }
+            if (sz.outText().trimmed().toLongLong() > kSnapshotMaxFile) {
+                res.second = tr("%1 is too big to show here.").arg(clean);
+                return res;
+            }
+            const GitRunResult r =
+                ctx.git({QStringLiteral("cat-file"), QStringLiteral("blob"), spec});
+            if (!r.ok)
+                res.second = r.text();
+            else
+                res.first = r.out;
+            return res;
+        },
+        [done](const R &r) { done(r.first, r.second); });
 }
 
 // ── Branches ───────────────────────────────────────────────────────────
@@ -2105,6 +2258,99 @@ void GitEngine::commit(const QString &message, bool amend, GitSource src, Done d
                  amend ? tr("Put the commit back as it was before the amend; the amended "
                             "changes stay staged.")
                        : tr("Take the commit back; its changes stay staged, nothing is lost.")}};
+        },
+        done);
+}
+
+void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSource src,
+                               Done done) {
+    runAction(
+        QStringLiteral("restore_version"), tr("Restore version %1").arg(shortOid(oid)), src,
+        [oid, message](GitJobContext &ctx, GitOutcome &o) {
+            const QString target =
+                safeArg(oid) ? ctx.revParse(oid + QStringLiteral("^{commit}")) : QString();
+            if (target.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::NotFound), tr("Unknown version %1.").arg(oid));
+                return;
+            }
+            if (!ctx.state().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::InProgress),
+                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                return;
+            }
+            const QString branch = ctx.headBranch();
+            const QString start = ctx.revParse(QStringLiteral("HEAD"));
+            QString err;
+            auto commitAll = [&](const QString &msg) -> bool {
+                const QString file = ctx.writeTempFile(
+                    QStringLiteral("restore-%1.txt").arg(o.entry.id), msg, &err);
+                if (file.isEmpty()) {
+                    fail(o, QLatin1String(GitErrorKind::Failed),
+                         tr("Couldn't write the commit message: %1").arg(err));
+                    return false;
+                }
+                const GitRunResult c =
+                    ctx.act({QStringLiteral("commit"), QStringLiteral("-q"),
+                             QStringLiteral("--allow-empty"), QStringLiteral("-F"), file},
+                            GitRunOptions{120000});
+                QFile::remove(file);
+                if (!c.ok) {
+                    const QString t = c.text();
+                    if (t.contains(QLatin1String("Please tell me who you are")) ||
+                        t.contains(QLatin1String("empty ident")))
+                        fail(o, QLatin1String(GitErrorKind::Refused),
+                             tr("Git needs your name and email before the first commit. Set "
+                                "them in the Identity step."));
+                    else
+                        classify(c, tr("Saving a version"), o);
+                    return false;
+                }
+                return true;
+            };
+            // 1. The current state becomes a version, so nothing is lost.
+            if (ctx.hasLocalChanges()) {
+                const GitRunResult add = ctx.act({QStringLiteral("add"), QStringLiteral("-A")});
+                if (!add.ok) {
+                    classify(add, tr("Saving your current files"), o);
+                    return;
+                }
+                if (!commitAll(tr("Saved before restoring %1").arg(shortOid(target))))
+                    return;
+            }
+            const QString before = ctx.revParse(QStringLiteral("HEAD"));
+            // 2. Files exactly as they were. The tree is clean now, so this
+            // only swaps versions (files added since are removed).
+            const GitRunResult r = ctx.act({QStringLiteral("read-tree"), QStringLiteral("--reset"),
+                                            QStringLiteral("-u"), target});
+            if (!r.ok) {
+                classify(r, tr("Restoring"), o);
+                ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--hard"),
+                         before});
+                return;
+            }
+            const QString note = message.trimmed().isEmpty()
+                                     ? tr("Restored the version %1").arg(shortOid(target))
+                                     : message.trimmed();
+            if (!commitAll(note))
+                return;
+            const QString after = ctx.revParse(QStringLiteral("HEAD"));
+            if (!start.isEmpty())
+                ctx.protect(o.entry.id, QStringLiteral("start"), start);
+            o.data[QStringLiteral("oid")] = after;
+            o.data[QStringLiteral("saved_before")] = before != start ? before : QString();
+            o.entry.data = o.data;
+            o.entry.explanation =
+                tr("Your files are back as they were in %1, saved as a new version. The "
+                   "versions in between are kept.")
+                    .arg(shortOid(target));
+            o.entry.undoKind = QStringLiteral("reset_keep");
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("to"), before},
+                {QStringLiteral("expect"), after},
+                {QStringLiteral("branch"), branch},
+                {QStringLiteral("describe"),
+                 tr("Go back to your files as they were before the restore.")}};
+            o.entry.undoData[QStringLiteral("was_on_server")] = ctx.isPushed(after);
         },
         done);
 }
@@ -2967,6 +3213,48 @@ void GitEngine::clone(const QString &url, const QString &targetDir, GitSource sr
                 tr("Downloaded the repository into %1.").arg(fi.absoluteFilePath());
             o.entry.undoUnavailable =
                 tr("To undo a clone, delete the folder %1.").arg(fi.absoluteFilePath());
+        },
+        done, false);
+}
+
+void GitEngine::init(const QString &dir, GitSource src, Done done) {
+    runAction(
+        QStringLiteral("init"), tr("Turn on versions for this folder (git init)"), src,
+        [dir](GitJobContext &ctx, GitOutcome &o) {
+            const QFileInfo fi(dir);
+            if (dir.isEmpty() || !fi.isDir()) {
+                fail(o, QLatin1String(GitErrorKind::Refused), tr("Choose an existing folder."));
+                return;
+            }
+            GitRunOptions at;
+            at.cwd = fi.absoluteFilePath();
+            const GitRunResult inside = ctx.git(
+                {QStringLiteral("rev-parse"), QStringLiteral("--show-toplevel")}, at);
+            if (inside.ok && QFileInfo(inside.outText().trimmed()).canonicalFilePath() ==
+                                 fi.canonicalFilePath()) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Versions are already on for this folder."));
+                return;
+            }
+            const GitRunResult r = ctx.act({QStringLiteral("init"), QStringLiteral("-q")}, at);
+            if (!r.ok) {
+                classify(r, tr("Turning on versions"), o);
+                return;
+            }
+            const QStringList out =
+                lines(ctx.git({QStringLiteral("rev-parse"), QStringLiteral("--show-toplevel"),
+                               QStringLiteral("--absolute-git-dir")},
+                              at)
+                          .out);
+            o.data[QStringLiteral("root")] = QDir::fromNativeSeparators(out.value(0));
+            o.data[QStringLiteral("git_dir")] = QDir::fromNativeSeparators(out.value(1));
+            o.entry.data = o.data;
+            o.entry.explanation =
+                tr("This folder now keeps versions. Nothing is saved yet: save a version to "
+                   "start the timeline.");
+            o.entry.undoUnavailable =
+                tr("To turn versions off again, delete the hidden .git folder in %1.")
+                    .arg(QDir::toNativeSeparators(fi.absoluteFilePath()));
         },
         done, false);
 }

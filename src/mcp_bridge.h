@@ -228,8 +228,10 @@ struct McpEditorHost {
     using Op = std::function<QJsonObject(const QString &op, const QJsonObject &args,
                                          QString *err)>;
     using AsyncOp = std::function<void(const QString &op, const QJsonObject &args, Done done)>;
-    Op gitOp;           // context, list_hunks, list_conflicts, hunk_info and the git writes
-    AsyncOp gitAsync;   // git_fetch / git_pull / git_push (network, 60 s timeout)
+    // context, list_hunks, list_conflicts, git_hunk, resolve_conflict, and
+    // "refresh" (repaint gutters after a GitEngine change). The other git
+    // verbs run through the shared GitEngine (mcp_bridge_git.cpp).
+    Op gitOp;
     Op noterOp;         // search_notes, note_info and the Noter writes
     Op settingsOp;      // get_preferences, set_preference, set_workspace_folder
     Op dataOp;          // connection_info, describe_table, connection CRUD, dialogs
@@ -243,6 +245,7 @@ struct McpEditorHost {
 // the single-instance server. Newline-delimited JSON; greeting-before-payload.
 class McpBridge : public QObject {
     Q_OBJECT
+    friend class McpGitVerbs; // v0.1.141 git verbs (mcp_bridge_git.cpp)
 public:
     // Single-instance server name (SingleInstance::serverName()) + "-mcp".
     static QString defaultServerName();
@@ -302,6 +305,9 @@ private:
     void sendObject(QLocalSocket *client, const QJsonObject &obj);
     void sendResult(QLocalSocket *client, int id, const QJsonObject &result);
     void sendError(QLocalSocket *client, int id, const QString &message);
+    // An error that also carries machine-readable fields (error_kind, ...).
+    void sendErrorDetail(QLocalSocket *client, int id, const QString &message,
+                         const QJsonObject &detail);
 
     void verbOpenFile(QLocalSocket *client, int id, const QJsonObject &args);
     void verbListOpenTabs(QLocalSocket *client, int id);

@@ -23,6 +23,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QTimer>
 #include <QUrl>
 
 #include <cstdio>
@@ -1004,6 +1005,153 @@ int main(int argc, char **argv) {
                   .arg(capRe.entries().size())
                   .arg(capRe.entries().isEmpty() ? "" : capRe.entries().first().id));
         check("file is compacted (<= 1200 lines)", fileLines <= 1200, QString::number(fileLines));
+    }
+
+    std::printf("== init, restore a version, commit details, file at a revision, cancel ==\n");
+    {
+        const QString plainDir = base + "/plain folder ü";
+        QDir().mkpath(plainDir);
+        put(plainDir, "notes.txt", "one\n");
+        // An engine on a folder that isn't a repository can still init it.
+        GitEngine boot(plainDir);
+        bool bootDone = false, bootOk = true;
+        boot.whenOpen([&](bool ok, const QString &) {
+            bootDone = true;
+            bootOk = ok;
+        });
+        waitFor([&] { return bootDone; });
+        check("an engine on a plain folder does not open", !bootOk);
+        GitOutcome in = wait([&](GitEngine::Done d) { boot.init(plainDir, GitSource::Button, d); });
+        check("init turns versions on", in.ok && QFileInfo::exists(plainDir + "/.git"), describe(in));
+        check("init reports the new root",
+              QFileInfo(in.data.value("root").toString()).canonicalFilePath() ==
+                  QFileInfo(plainDir).canonicalFilePath(),
+              in.data.value("root").toString());
+        check("init is logged in the new repository",
+              get(plainDir, ".git/notepatra/activity.jsonl").contains("\"init\""));
+        check("init says how to turn it off (no silent undo)",
+              !in.entry.canUndo() && in.entry.undoUnavailable.contains(".git"));
+        GitOutcome again =
+            wait([&](GitEngine::Done d) { boot.init(plainDir, GitSource::Button, d); });
+        check("init twice is refused", !again.ok && again.errorKind == "refused", describe(again));
+
+        GitEngine pe(plainDir);
+        bool peOpen = false;
+        pe.whenOpen([&](bool, const QString &) { peOpen = true; });
+        waitFor([&] { return peOpen; });
+        check("the new repository opens", pe.isOpen(), pe.openError());
+        wait([&](GitEngine::Done d) { pe.stageAll(GitSource::Button, d); });
+        GitOutcome v1 = wait([&](GitEngine::Done d) { pe.commit("v1", false, GitSource::Button, d); });
+        const QString v1oid = v1.data.value("oid").toString();
+        put(plainDir, "notes.txt", "two\n");
+        put(plainDir, "added later.txt", "new\n");
+        wait([&](GitEngine::Done d) { pe.stageAll(GitSource::Button, d); });
+        GitOutcome v2 = wait([&](GitEngine::Done d) { pe.commit("v2", false, GitSource::Button, d); });
+        check("two versions saved", v1.ok && v2.ok, describe(v2));
+
+        // Commit details: message, files with +/- and status.
+        auto detailsDone = std::make_shared<bool>(false);
+        auto details = std::make_shared<GitCommitDetails>();
+        pe.commitDetails(v2.data.value("oid").toString(), [=](const GitCommitDetails &d) {
+            *details = d;
+            *detailsDone = true;
+        });
+        waitFor([&] { return *detailsDone; });
+        int added = -1, removed = -1;
+        QChar newStatus;
+        for (const GitFileChange &f : details->files) {
+            if (f.path == "notes.txt") {
+                added = f.added;
+                removed = f.removed;
+            }
+            if (f.path == "added later.txt")
+                newStatus = f.status;
+        }
+        check("commit details: message and parent", details->message == "v2" &&
+                                                        details->parents.size() == 1,
+              details->message + " " + details->error);
+        check("commit details: +1 -1 on the edited file, A on the new one",
+              details->files.size() == 2 && added == 1 && removed == 1 && newStatus == 'A',
+              QString("%1 files, +%2 -%3").arg(details->files.size()).arg(added).arg(removed));
+        auto rootDone = std::make_shared<bool>(false);
+        auto rootDetails = std::make_shared<GitCommitDetails>();
+        pe.commitDetails(v1oid, [=](const GitCommitDetails &d) {
+            *rootDetails = d;
+            *rootDone = true;
+        });
+        waitFor([&] { return *rootDone; });
+        check("commit details of the first commit list its files",
+              rootDetails->files.size() == 1 && rootDetails->files.first().status == 'A',
+              rootDetails->error);
+
+        // File bytes at a revision and in the working tree.
+        auto fileDone = std::make_shared<int>(0);
+        auto oldBytes = std::make_shared<QByteArray>();
+        auto workBytes = std::make_shared<QByteArray>();
+        auto missingErr = std::make_shared<QString>();
+        pe.fileAt(v1oid, "notes.txt", [=](const QByteArray &b, const QString &) {
+            *oldBytes = b;
+            ++*fileDone;
+        });
+        pe.fileAt(QString(), "notes.txt", [=](const QByteArray &b, const QString &) {
+            *workBytes = b;
+            ++*fileDone;
+        });
+        pe.fileAt(v1oid, "added later.txt", [=](const QByteArray &, const QString &e) {
+            *missingErr = e;
+            ++*fileDone;
+        });
+        waitFor([&] { return *fileDone == 3; });
+        check("fileAt reads an old version", *oldBytes == "one\n", QString::fromUtf8(*oldBytes));
+        check("fileAt with no revision reads the working tree", *workBytes == "two\n");
+        check("fileAt says when the file isn't in that version", !missingErr->isEmpty());
+
+        // Restore: uncommitted work is saved first, then v1's files come back.
+        put(plainDir, "notes.txt", "uncommitted three\n");
+        const QString tipBefore = rev(plainDir, "HEAD");
+        GitOutcome rs = wait([&](GitEngine::Done d) {
+            pe.restoreVersion(v1oid, "Restore v1", GitSource::Button, d);
+        });
+        check("restore a version", rs.ok, describe(rs));
+        check("restored files match the old version",
+              get(plainDir, "notes.txt") == "one\n" && !exists(plainDir, "added later.txt"));
+        check("restore is a new version on top (history kept)",
+              git(plainDir, {"log", "-1", "--format=%s"}).out == "Restore v1" &&
+                  git(plainDir, {"rev-list", "--count", "HEAD"}).out == "4",
+              git(plainDir, {"log", "--format=%s"}).out);
+        check("the uncommitted work was saved as a version first",
+              git(plainDir, {"show", "HEAD~1:notes.txt"}).out == "uncommitted three");
+        check("working tree is clean after restore", porcelain(plainDir).isEmpty(),
+              porcelain(plainDir));
+        GitOutcome ru = undo(pe, rs);
+        check("undo restore brings back the files as they were before",
+              ru.ok && get(plainDir, "notes.txt") == "uncommitted three\n" &&
+                  get(plainDir, "added later.txt") == "new\n",
+              describe(ru));
+        check("undo restore keeps the saved-before version",
+              git(plainDir, {"log", "-1", "--format=%s"}).out.startsWith("Saved before") &&
+                  rev(plainDir, "HEAD~1") == tipBefore);
+
+        // Cancel: a network command that would hang 30 s stops at once.
+        git(plainDir, {"remote", "add", "slow", "ssh://example.invalid/repo.git"});
+        git(plainDir, {"config", "core.sshCommand", "sleep 30 #"});
+        QElapsedTimer ct;
+        ct.start();
+        auto fetchDone = std::make_shared<bool>(false);
+        auto fetchOut = std::make_shared<GitOutcome>();
+        pe.fetchAll(GitSource::Button, [=](const GitOutcome &o) {
+            *fetchOut = o;
+            *fetchDone = true;
+        });
+        QTimer::singleShot(800, &pe, [&pe] { pe.cancelRunning(); });
+        waitFor([&] { return *fetchDone; }, 40000);
+        check("cancelRunning stops a hanging fetch quickly",
+              *fetchDone && fetchOut->errorKind == "cancelled" && ct.elapsed() < 15000,
+              describe(*fetchOut) + QString(" after %1 ms").arg(ct.elapsed()));
+        put(plainDir, "after cancel.txt", "x\n");
+        GitOutcome after = wait([&](GitEngine::Done d) { pe.stageAll(GitSource::Button, d); });
+        check("the next action is not cancelled", after.ok, describe(after));
+        git(plainDir, {"config", "--unset", "core.sshCommand"});
     }
 
     std::printf("== destroying an engine with queued work does not hang ==\n");
