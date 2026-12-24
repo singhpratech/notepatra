@@ -160,6 +160,27 @@ struct GitTagInfo {
     QJsonObject toJson() const;
 };
 
+// One file a commit changed (against its first parent).
+struct GitFileChange {
+    QString path;
+    QString origPath; // renames/copies
+    QChar status = QLatin1Char('M'); // A, M, D, R, C, T
+    int added = 0;
+    int removed = 0;
+    bool binary = false;
+};
+
+struct GitCommitDetails {
+    QString oid;
+    QStringList parents;
+    QString authorName;
+    QString authorEmail;
+    QDateTime authorTime;
+    QString message; // full message
+    QVector<GitFileChange> files;
+    QString error;
+};
+
 struct GitIdentity {
     QString name;
     QString email;
@@ -224,6 +245,12 @@ class GitEngine : public QObject {
     // `git ls-remote --heads` against a URL or remote name: reachable,
     // needs sign-in, or not found.
     void testRemote(const QString &urlOrRemote, Done done);
+    // The full message and the files a commit changed, with +/- counts.
+    void commitDetails(const QString &oid, std::function<void(const GitCommitDetails &)> done);
+    // A file's bytes at a revision ("HEAD", an oid, ":" = the index); an
+    // empty rev reads the working tree. Files over 64 MB are refused.
+    void fileAt(const QString &rev, const QString &path,
+                std::function<void(const QByteArray &bytes, const QString &err)> done);
 
     // ── Branches ───────────────────────────────────────────────────────
     // A branch name, tag or commit. discardLocalChanges = --force, after a
@@ -249,6 +276,10 @@ class GitEngine : public QObject {
     // mode: "soft", "mixed" or "hard".
     void resetTo(const QString &target, const QString &mode, GitSource src, Done done);
     void commit(const QString &message, bool amend, GitSource src, Done done);
+    // Simple mode "Restore this version": saves uncommitted work as a
+    // commit first, then commits the files exactly as they were at oid.
+    // History is kept; Undo goes back to the state before the restore.
+    void restoreVersion(const QString &oid, const QString &message, GitSource src, Done done);
 
     // ── Stash ──────────────────────────────────────────────────────────
     void stashPush(const QString &message, bool includeUntracked, GitSource src, Done done);
@@ -288,6 +319,9 @@ class GitEngine : public QObject {
     // Clones into targetDir (must not exist or be empty); progress() reports.
     // The outcome's data.root names the new repository.
     void clone(const QString &url, const QString &targetDir, GitSource src, Done done);
+    // `git init` in dir (no repository needed). data.root/git_dir name the
+    // new repository; the entry goes into its activity log.
+    void init(const QString &dir, GitSource src, Done done);
 
     // ── Identity and sign-in ───────────────────────────────────────────
     void setIdentity(const QString &name, const QString &email, bool global, GitSource src,
@@ -323,6 +357,10 @@ class GitEngine : public QObject {
                              GitSource src, std::function<void(const QString &entryId)> done = {});
     // Refreshes the baseline snapshot used by noteExternalCommand.
     void refresh();
+
+    // Stops the git command running now (network actions report
+    // ErrorKind::Cancelled). Queued jobs still run.
+    void cancelRunning();
 
     // Async jobs not yet finished (queued + running).
     int pendingJobs() const {
