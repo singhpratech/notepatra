@@ -1599,3 +1599,32 @@ fn docx_blank_paragraphs_in_cells_are_left_out() {
     ok(&d);
     assert_eq!(d["change_count"], 0, "{d}");
 }
+
+/// A text box sits inside a run of its anchor paragraph. Its own
+/// paragraphs' properties (tab stops <w:tabs><w:tab/>) are not text, even
+/// though a run is open further out.
+#[test]
+fn docx_text_box_tab_stops_are_not_tabs() {
+    let tb = |tabs: &str| {
+        format!(
+            r#"<w:p><w:r><w:t xml:space="preserve">Covers </w:t></w:r><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><a:graphic><a:graphicData><wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:txbx><w:txbxContent><w:p><w:pPr>{tabs}</w:pPr><w:r><w:t>Boxed</w:t></w:r><w:r><w:tab/><w:t>note</w:t></w:r></w:p></w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>the quarter.</w:t></w:r></w:p>"#
+        )
+    };
+    let plain = docx(&tb(""));
+    let stops = docx(&tb(
+        r#"<w:tabs><w:tab w:val="left" w:pos="720"/><w:tab w:val="right" w:pos="4320"/></w:tabs>"#,
+    ));
+    let v = read(&stops);
+    ok(&v);
+    assert_eq!(
+        items_of(&v),
+        [(
+            "p".to_string(),
+            "Covers Boxed\tnote the quarter.".to_string()
+        )],
+        "{v}"
+    );
+    let d = diff(&plain, &stops);
+    ok(&d);
+    assert_eq!(d["change_count"], 0, "{d}");
+}

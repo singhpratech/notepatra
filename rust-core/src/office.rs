@@ -1678,6 +1678,9 @@ fn parse_docx_body(
     let mut b = DocBuilder::new(lim);
     let mut in_t = false;
     let mut run_depth = 0usize;
+    // Runs never span paragraphs: a text box's paragraphs (inside a run of
+    // the anchor paragraph) start with no open run of their own.
+    let mut outer_runs: Vec<usize> = Vec::new();
     let mut skip: Option<usize> = None;
     loop {
         let (ev, d) = x.next()?;
@@ -1716,7 +1719,11 @@ fn parse_docx_body(
                     {
                         skip = Some(d)
                     }
-                    "p" if !empty => b.paras.push(Para::default()),
+                    "p" if !empty => {
+                        outer_runs.push(run_depth);
+                        run_depth = 0;
+                        b.paras.push(Para::default());
+                    }
                     "r" if !empty => run_depth += 1,
                     "t" if !empty && run_depth > 0 => in_t = true,
                     "tab" | "ptab" if run_depth > 0 => {
@@ -1774,6 +1781,7 @@ fn parse_docx_body(
                     "r" => run_depth = run_depth.saturating_sub(1),
                     "p" => {
                         in_t = false;
+                        run_depth = outer_runs.pop().unwrap_or(0);
                         b.end_para()?;
                     }
                     "tc" => b.end_cell(),
