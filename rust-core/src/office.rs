@@ -1574,10 +1574,14 @@ impl<'l> DocBuilder<'l> {
                 parent.need_space = true;
             }
         } else if let Some(t) = self.tables.last_mut() {
-            if !t.cell.is_empty() {
-                t.cell.push('\n');
+            // Blank paragraphs are left out in cells as in the body (Word
+            // ends a cell that holds a nested table with an empty one).
+            if !p.text.trim().is_empty() {
+                if !t.cell.is_empty() {
+                    t.cell.push('\n');
+                }
+                t.cell.push_str(&p.text);
             }
-            t.cell.push_str(&p.text);
         } else if !p.text.trim().is_empty() {
             let kind = p.kind();
             self.emit(kind, p.text)?;

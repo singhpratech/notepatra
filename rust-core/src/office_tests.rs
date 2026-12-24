@@ -1561,3 +1561,41 @@ fn docx_tracked_formatting_change_uses_current_properties() {
     assert_eq!(d["entries"][0]["old_type"], "h");
     assert_eq!(d["entries"][1]["old_type"], "li");
 }
+
+/// Word ends every cell that holds a nested table with an empty paragraph,
+/// and Enter in a cell leaves one: blank paragraphs are left out in cells
+/// too, as they are in the body.
+#[test]
+fn docx_blank_paragraphs_in_cells_are_left_out() {
+    let cell = |inner: &str| format!("<w:tc><w:tcPr/>{inner}</w:tc>");
+    let blank = r#"<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>"#;
+    let ws = r#"<w:p><w:r><w:t xml:space="preserve">   </w:t></w:r></w:p>"#;
+    let nested = format!(
+        "<w:tbl><w:tr>{}{}</w:tr></w:tbl>",
+        cell(&wp("in1")),
+        cell(&wp("in2"))
+    );
+    let with_blanks = format!(
+        "<w:tbl><w:tr>{}{}{}</w:tr></w:tbl>",
+        cell(&format!("{}{blank}", wp("a"))),
+        cell(&format!("{nested}{blank}")),
+        cell(&format!("{blank}{}{ws}{}", wp("b1"), wp("b2")))
+    );
+    let v = read(&docx(&with_blanks));
+    ok(&v);
+    assert_eq!(
+        items_of(&v),
+        [("row".to_string(), "a | in1 | in2 | b1 / b2".to_string())],
+        "{v}"
+    );
+    // Adding or removing a blank paragraph in a cell is not a change.
+    let without = format!(
+        "<w:tbl><w:tr>{}{}{}</w:tr></w:tbl>",
+        cell(&wp("a")),
+        cell(&nested),
+        cell(&format!("{}{}", wp("b1"), wp("b2")))
+    );
+    let d = diff(&docx(&without), &docx(&with_blanks));
+    ok(&d);
+    assert_eq!(d["change_count"], 0, "{d}");
+}
