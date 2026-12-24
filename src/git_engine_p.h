@@ -18,6 +18,7 @@ struct GitEngineCore {
     QString gitDir;
     bool open = false;
     QAtomicInt cancelled{0};
+    QAtomicInt cancelJob{0}; // GitEngine::cancelRunning(); cleared when the next job starts
 };
 
 struct GitRunOptions {
@@ -77,7 +78,7 @@ class GitJobContext {
         return m_core->gitDir;
     }
     bool cancelled() const {
-        return m_core->cancelled.loadAcquire() != 0;
+        return m_core->cancelled.loadAcquire() != 0 || m_core->cancelJob.loadAcquire() != 0;
     }
 
     QString revParse(const QString &rev); // full oid, or "" when it doesn't resolve
