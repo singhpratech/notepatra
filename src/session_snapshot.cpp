@@ -4,6 +4,7 @@
 
 #include "atomic_write.h"
 #include "editor.h"
+#include "large_doc.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -20,7 +21,9 @@ static const QRegularExpression &snapshotNameRe() {
     return re;
 }
 
-SessionSnapshots::SessionSnapshots(QObject *parent) : QObject(parent) {}
+SessionSnapshots::SessionSnapshots(QObject *parent)
+    : QObject(parent), m_quietMs(NpLargeDoc::kSnapshotQuietMs),
+      m_maxDelayMs(NpLargeDoc::kSnapshotMaxDelayMs) {}
 
 bool SessionSnapshots::isSnapshotName(const QString &name) {
     return snapshotNameRe().match(name).hasMatch();
@@ -63,8 +66,19 @@ QJsonObject SessionSnapshots::entryFor(Editor *e, bool wait, bool *failed) {
     State &st = stateFor(e);
     if (wait && st.running) waitForWrites();
     const qint64 stamp = e->editStamp();
-    if (st.committedStamp != stamp && !st.running && (wait || st.failedStamp != stamp))
-        startWrite(e, st, wait);
+    if (st.committedStamp != stamp && !st.running && (wait || st.failedStamp != stamp)) {
+        // Copying the buffer stalls the window (100 ms at 200 MB): with an
+        // older snapshot on disk, not between keys while the user types.
+        bool now = wait || st.committedStamp < 0;
+        if (!now) {
+            if (!st.waiting.isValid()) st.waiting.start();
+            now = e->msSinceEdit() >= m_quietMs || st.waiting.elapsed() >= m_maxDelayMs;
+        }
+        if (now) {
+            st.waiting.invalidate();
+            startWrite(e, st, wait);
+        }
+    }
     if (st.committedStamp >= 0) {
         out[QStringLiteral("unsavedFile")] = st.name;
         out[QStringLiteral("unsavedBytes")] = double(st.committedBytes);
@@ -75,10 +89,10 @@ QJsonObject SessionSnapshots::entryFor(Editor *e, bool wait, bool *failed) {
 }
 
 void SessionSnapshots::startWrite(Editor *e, State &st, bool wait) {
-    // One pass over Scintilla's buffer (SCI_GETTEXTRANGE: no gap move).
-    const int len = int(e->SendScintilla(QsciScintillaBase::SCI_GETLENGTH));
-    QByteArray bytes = e->bytes(0, len);
-    bytes.truncate(len);
+    // One pass over Scintilla's buffer (no gap move), and the file's own
+    // text: a long-line view's display cuts are left out.
+    const QByteArray bytes = e->documentBytes();
+    const qint64 len = bytes.size();
     const qint64 stamp = e->editStamp();
     const QString path = QDir(m_dir).filePath(st.name);
     QDir().mkpath(m_dir);

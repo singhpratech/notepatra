@@ -229,15 +229,73 @@ int main(int argc, char *argv[]) {
     for (int i = 0; i < 5; ++i) mw->saveSession();
     EXPECT("5 unchanged ticks: < 50 ms (" + QByteArray::number(t.elapsed()) + ")", t.elapsed() < 50);
     EXPECT("unchanged ticks do not rewrite session.json", readFile(sessionPath) == "SENTINEL");
+
+    // Typing: while keys keep coming, a tick does not copy the big buffer
+    // again (a stall between keys); the snapshot catches up at a pause, and
+    // after the longest wait even without one. Ticks are called directly,
+    // keys come every 100 ms, no events run in between.
+    SessionSnapshots *snaps = mw->sessionSnapshots();
+    snaps->setTiming(300, 2500);
+    QElapsedTimer typing;
+    typing.start();
+    int startedAt = -1;
+    qint64 worstHeldTick = 0;
+    while (typing.elapsed() < 4000 && startedAt < 0) {
+        bigEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 0UL);
+        bigEd->insert(QStringLiteral("k"));
+        QThread::msleep(100);
+        QElapsedTimer tick;
+        tick.start();
+        mw->saveSession();
+        if (snaps->inFlight() > 0) startedAt = int(typing.elapsed());
+        else worstHeldTick = qMax(worstHeldTick, tick.elapsed());
+    }
+    std::printf("     while typing: first snapshot after %d ms, held-back ticks <= %lld ms\n",
+                startedAt, (long long)worstHeldTick);
+    EXPECT("no snapshot copy while keys keep coming (the first after " +
+               QByteArray::number(startedAt) + " ms)",
+           startedAt >= 2500);
+    EXPECT("but one after the longest wait, while still typing",
+           startedAt >= 0 && startedAt < 4000);
+    EXPECT("a held-back tick costs < 50 ms of GUI time", worstHeldTick < 50);
+    snaps->waitForWrites();
+    pump(100);
+    // A pause: the next tick writes the text as it is now.
+    bigEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 0UL);
+    bigEd->insert(QStringLiteral("P"));
+    QThread::msleep(400);
+    mw->saveSession();
+    EXPECT("after a pause in typing the tick writes a snapshot", snaps->inFlight() > 0);
+    snaps->waitForWrites();
+    pump(200);
+    QByteArray onDisk;
+    for (const QJsonValue &v :
+         QJsonDocument::fromJson(readFile(sessionPath)).object().value("tabs").toArray())
+        if (v.toObject().value("path").toString() == bigPath)
+            SessionSnapshots::read(snaps->directory(), v.toObject().value("unsavedFile").toString(),
+                                   &onDisk);
+    EXPECT("the snapshot on disk is the text after the pause", onDisk == docBytes(bigEd));
+    // An unsaved buffer with one 3 MB line of JSON (it went in through
+    // setText, so it is not in long-line view yet).
+    Editor *oneLine = newTab(mw, tm);
+    if (!oneLine) return 1;
+    QByteArray oneLineJson = "[";
+    for (int i = 0; oneLineJson.size() < 3 * MiB; ++i)
+        oneLineJson += "{\"id\":" + QByteArray::number(i) + ",\"name\":\"row\"},";
+    oneLineJson.chop(1);
+    oneLineJson += "]";
+    oneLine->setText(QString::fromUtf8(oneLineJson));
+    EXPECT("one-line JSON buffer: unsaved", oneLine->isModified());
     // Typing in the big tab again, then the session catches up.
     bigEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 0UL);
     bigEd->insert(QStringLiteral("X"));
+    QThread::msleep(400);  // a pause after typing (setTiming above)
     mw->saveSession();
     mw->sessionSnapshots()->waitForWrites();
     pump(200);
     EXPECT("an edit rewrites session.json", readFile(sessionPath).startsWith("{"));
     const QByteArray bigExpected2 = docBytes(bigEd);
-    EXPECT("the edit is in the buffer", bigExpected2.startsWith("XEDITED,ROW\r\n"));
+    EXPECT("the edit is in the buffer", bigExpected2.startsWith("XPk"));
 
     // "Crash": the window goes away without closeEvent (no final save).
     delete mw;
@@ -264,13 +322,19 @@ int main(int argc, char *argv[]) {
         EXPECT("big tab: restored without wrap", rb->wrapMode() == QsciScintilla::WrapNone);
         EXPECT("big tab: undo history empty", !rb->isUndoAvailable());
     }
-    Editor *ru = nullptr, *rs = nullptr;
+    Editor *ru = nullptr, *rs = nullptr, *rj = nullptr;
     for (int i = 0; tm2 && i < tm2->count(); ++i) {
         Editor *e = tm2->editorAt(i);
         if (!e || !e->filePath().isEmpty()) continue;
-        if (e->length() > MiB) ru = e;
+        if (e->documentBytes().startsWith("[{\"id\":0,")) rj = e;
+        else if (e->length() > MiB) ru = e;
         else if (e->length() > 0) rs = e;
     }
+    EXPECT("one-line JSON buffer restored in long-line view (not one 3 MB line)",
+           rj && rj->isLongLineView());
+    EXPECT("one-line JSON buffer: its own text byte for byte",
+           rj && rj->documentBytes() == oneLineJson);
+    EXPECT("one-line JSON buffer: still unsaved", rj && rj->isModified());
     EXPECT("20 MB untitled buffer restored byte for byte", ru && docBytes(ru) == untitledExpected);
     EXPECT("20 MB untitled buffer: modified", ru && ru->isModified());
     EXPECT("small untitled buffer restored byte for byte", rs && docBytes(rs) == small2Expected);
@@ -320,6 +384,32 @@ int main(int argc, char *argv[]) {
         EXPECT("the 2 MB text is inside session.json instead", inlined);
     }
 #endif
+
+    std::printf("\n-- 6. a long-line view's snapshot is the file's own text\n");
+    {
+        // One 3 MB line of JSON: it opens in pieces, with cuts on screen.
+        QByteArray json = "[";
+        for (int i = 0; json.size() < 3 * MiB; ++i)
+            json += "{\"id\":" + QByteArray::number(i) + ",\"name\":\"row\"},";
+        json.chop(1);
+        json += "]\n";
+        const QString jsonPath = QFileInfo(files.filePath("one-line.json")).absoluteFilePath();
+        EXPECT("one-line JSON written", writeFile(jsonPath, json));
+        Editor view;
+        EXPECT("it opens", view.loadFile(jsonPath));
+        EXPECT("in long-line view, with cuts on screen (vacuity guard)",
+               view.isLongLineView() && view.length() > json.size());
+        SessionSnapshots s2;
+        QTemporaryDir snapDir;
+        s2.setDirectory(snapDir.path());
+        const QJsonObject entry = s2.entryFor(&view, true);
+        QByteArray snap;
+        EXPECT("snapshot written",
+               SessionSnapshots::read(snapDir.path(), entry.value("unsavedFile").toString(), &snap));
+        EXPECT("the snapshot has no display cuts: the file byte for byte", snap == json);
+        EXPECT("and its recorded size is the file's",
+               qint64(entry.value("unsavedBytes").toDouble()) == json.size());
+    }
     delete mw2;
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

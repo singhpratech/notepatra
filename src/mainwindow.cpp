@@ -7799,7 +7799,7 @@ void MainWindow::restoreSession() {
         auto fillUnsaved = [&](Editor *ed) {
             const QByteArray bytes = unsavedUtf8();
             Editor::ScopedBulkLoad bulk(ed);
-            ed->bulkLoad(bytes.constData(), bytes.size(), QString(), true);
+            ed->loadText(bytes.constData(), bytes.size(), QString(), true);
         };
 
         if (tab["kind"].toString() == QLatin1String("diagram")) {

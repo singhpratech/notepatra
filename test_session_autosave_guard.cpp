@@ -38,6 +38,7 @@
 #include "session_snapshot.h"
 
 #include <QApplication>
+#include <QThread>
 #include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
@@ -87,6 +88,15 @@ static void tick(MainWindow *mw) {
     mw->saveSession();
     if (auto *snaps = mw->sessionSnapshots()) snaps->waitForWrites();
     QApplication::processEvents();
+}
+
+// After an edit: a pause in typing, then a tick. A newer snapshot of a big
+// buffer waits for the pause (100 ms here; the snapshot store exists once
+// a tick has run).
+static void pauseThenTick(MainWindow *mw) {
+    if (auto *snaps = mw->sessionSnapshots()) snaps->setTiming(100, 60 * 1000);
+    QThread::msleep(150);
+    tick(mw);
 }
 
 // The first tab's unsaved text as the session keeps it: inline in
@@ -280,7 +290,7 @@ int main(int argc, char *argv[]) {
 
     // (6) Data-safety net intact: one real edit must force a full rewrite.
     ed->insertAt(QStringLiteral("x"), 0, 0);  // fires textChanged → dirty
-    tick(mw);
+    pauseThenTick(mw);
     {
         QJsonParseError perr;
         const QJsonDocument doc =
@@ -325,7 +335,7 @@ int main(int argc, char *argv[]) {
         EXPECT("(9) symlink planted at session.json.tmp",
                QFile::link(victim, planted) && QFileInfo(planted).isSymLink());
         ed->insertAt(QStringLiteral("D8_LINK_TOKEN\n"), 0, 0);
-        tick(mw);
+        pauseThenTick(mw);
         EXPECT("(9) the link's target is untouched",
                readFile(victim) == QByteArray("VICTIM_ORIGINAL\n"));
         EXPECT("(9) session.json still saved, with the new edit",
@@ -337,7 +347,7 @@ int main(int argc, char *argv[]) {
         QFile::remove(planted);
         EXPECT("(9) dangling symlink planted", QFile::link(dangling, planted));
         ed->insertAt(QStringLiteral("D8_DANGLING_TOKEN\n"), 0, 0);
-        tick(mw);
+        pauseThenTick(mw);
         EXPECT("(9) nothing created through the dangling link", !QFileInfo::exists(dangling));
         EXPECT("(9) session.json saved again",
                savedText(sessionPath).contains("D8_DANGLING_TOKEN"));
@@ -348,7 +358,7 @@ int main(int argc, char *argv[]) {
         EXPECT("(9) symlink planted at session.json itself",
                QFile::link(victim, sessionPath) && QFileInfo(sessionPath).isSymLink());
         ed->insertAt(QStringLiteral("D8_OWN_NAME_TOKEN\n"), 0, 0);
-        tick(mw);
+        pauseThenTick(mw);
         EXPECT("(9) the link's target is still untouched",
                readFile(victim) == QByteArray("VICTIM_ORIGINAL\n"));
         EXPECT("(9) session.json is a regular file again", !QFileInfo(sessionPath).isSymLink());

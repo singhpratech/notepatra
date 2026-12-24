@@ -8,6 +8,8 @@
 #include <QString>
 #include <QSet>
 #include <QVector>
+#include <QElapsedTimer>
+#include <limits>
 #include <QMap>
 #include <QPoint>
 #include <QVariant>
@@ -105,6 +107,11 @@ public:
     // modified flag is as the caller leaves it.
     void bulkLoad(const char *utf8, qint64 len, const QString &language = QString(),
                   bool markModified = false);
+    // bulkLoad(), but as loadFile() shows a file: in long-line view when a
+    // line is over NpLargeDoc::kLongLineBytes (an unsaved buffer restored
+    // from the session).
+    void loadText(const char *utf8, qint64 len, const QString &language = QString(),
+                  bool markModified = false);
     // A file-backed buffer whose text comes from elsewhere (an unsaved
     // buffer restored from the session): `path` with the encoding and line
     // endings it had, `utf8` as its text, counted as modified. The file is
@@ -114,6 +121,11 @@ public:
     // Counts inserts and deletes (undo, redo and bulkLoad too): equal
     // stamps mean the same text.
     qint64 editStamp() const { return m_editStamp; }
+    // Milliseconds since the last insert or delete; the largest qint64 when
+    // there has been none.
+    qint64 msSinceEdit() const {
+        return m_lastEdit.isValid() ? m_lastEdit.elapsed() : std::numeric_limits<qint64>::max();
+    }
     // Size class of the text now: 0 small, 1 over kWrapMaxBytes / the
     // completion limit, 2 over kLargeDocBytes (see large_doc.h).
     int sizeClass() const { return m_sizeClass; }
@@ -404,6 +416,7 @@ private:
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
     // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
     qint64 m_editStamp = 0;
+    QElapsedTimer m_lastEdit;  // restarted with each m_editStamp step
     qint64 m_altXStamp = -1;
     long m_altXPos = -1;
     long m_altXSelStart = -1;  // the made character is selected from here

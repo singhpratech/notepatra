@@ -396,6 +396,7 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
                 trackCompletionWords(pos, type, length);
                 if (type & (0x01 | 0x02)) {  // insert / delete
                     ++m_editStamp;  // undo and redo too: Alt+X remembers only its own last edit
+                    m_lastEdit.start();
                     // A paste, Replace All or undo can carry the document
                     // across a size limit; a key cannot, but it costs one
                     // length read to check.
@@ -2002,7 +2003,7 @@ void Editor::adoptFile(const QString &path, const QString &encoding, const QStri
     if (!encoding.isEmpty()) m_encoding = encoding;
     if (!eolName.isEmpty()) setEolModeByName(eolName, false);
     const QString head = QString::fromUtf8(utf8, int(qMin<qint64>(len, 64 * 1024)));
-    bulkLoad(utf8, len, detectLanguageFromPath(path, head), true);
+    loadText(utf8, len, detectLanguageFromPath(path, head), true);
 }
 
 // Encode without a byte-order mark. Qt's UTF-16LE/BE codecs emit their own
@@ -2107,6 +2108,7 @@ void Editor::endBulk(const BulkState &st, bool markModified) {
 
     // What the suppressed notifications would have done.
     ++m_editStamp;
+    m_lastEdit.start();
     m_unicodeWords.clear();
     m_unicodeWordsBuilt = false;
     m_wordEditFrom = m_wordEditTo = -1;
@@ -2201,7 +2203,10 @@ QByteArray Editor::documentBytes(qint64 from, qint64 to) const {
     const qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
     if (to < 0 || to > docLen) to = docLen;
     from = qBound<qint64>(0, from, to);
-    QByteArray b = bytes(int(from), int(to));
+    // One copy around Scintilla's gap (SCI_GETTEXTRANGE does not move it)
+    // into a buffer that is not cleared first; room for the NUL it adds.
+    QByteArray b(int(to - from) + 1, Qt::Uninitialized);
+    SendScintilla(SCI_GETTEXTRANGE, int(from), int(to), b.data());
     b.truncate(int(to - from));
     if (m_viewCuts.isEmpty()) return b;
     auto first = std::lower_bound(m_viewCuts.cbegin(), m_viewCuts.cend(), from);
@@ -2244,10 +2249,8 @@ struct JsonFormatOutcome {
     QString why;
     qint64 longestLine = 0;
 };
-qint64 longestLineOf(const QByteArray &b) {
+qint64 longestLineOf(const char *p, qint64 n) {
     qint64 best = 0, start = 0;
-    const char *p = b.constData();
-    const qint64 n = b.size();
     while (start < n) {
         const void *nl = std::memchr(p + start, '\n', size_t(n - start));
         const qint64 end = nl ? static_cast<const char *>(nl) - p : n;
@@ -2256,7 +2259,19 @@ qint64 longestLineOf(const QByteArray &b) {
     }
     return best;
 }
+qint64 longestLineOf(const QByteArray &b) { return longestLineOf(b.constData(), b.size()); }
 }  // namespace
+
+void Editor::loadText(const char *utf8, qint64 len, const QString &language, bool markModified) {
+    // One memchr per line, a small part of the load that follows.
+    const qint64 longest = longestLineOf(utf8, len);
+    m_longestLine = longest;
+    if (longest > NpLargeDoc::kLongLineBytes) {
+        loadLongLineView(utf8, len, language, markModified);
+    } else {
+        bulkLoad(utf8, len, language, markModified);
+    }
+}
 
 void Editor::formatLongLineJson() {
     if (m_viewCuts.isEmpty() || m_formattingJson) return;

@@ -40,6 +40,14 @@ constexpr qint64 kLargeDocBytes = 16 * kMiB;
 // writing), 2 s for 200 MB, on every autosave tick while typing.
 constexpr qint64 kSessionInlineMaxBytes = 1 * kMiB;
 
+// A snapshot file is the whole buffer, copied on the GUI thread (about 0.5
+// ms per MB: 100 ms at 200 MB). Once one exists, a newer one waits while the
+// user is typing (an edit in the last kSnapshotQuietMs), so a tick does not
+// stall between keys, but never longer than kSnapshotMaxDelayMs. The first
+// snapshot of a buffer, and the one at quit, are written at once.
+constexpr int kSnapshotQuietMs = 1000;
+constexpr int kSnapshotMaxDelayMs = 60 * 1000;
+
 // A line longer than this opens read-only in long-line view (shown in
 // pieces). QScintilla lays out a whole line to draw any part of it, at about
 // 0.4 us per byte: the first paint of a one-line JSON took 0.33 s at 1 MB,

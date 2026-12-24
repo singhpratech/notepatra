@@ -14,6 +14,7 @@
 //
 // The names never start with "recovery_" (startup deletes those).
 
+#include <QElapsedTimer>
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
@@ -37,7 +38,9 @@ public:
     // "unsavedBytes": size} of the newest snapshot on disk, or an empty
     // object when none has been written yet. Starts a background write when
     // the text changed since the last one and none is in flight; a text
-    // whose write failed is not retried until it changes again.
+    // whose write failed is not retried until it changes again. Once a
+    // snapshot exists, the next waits while `e` is being typed in (see
+    // NpLargeDoc::kSnapshotQuietMs), up to kSnapshotMaxDelayMs.
     // `wait`: write now on this thread (quit): the returned snapshot is the
     // current text. `failed`: set when the object is empty because writing
     // failed (the caller keeps the text some other way), not because the
@@ -50,6 +53,12 @@ public:
 
     // Writes still running.
     int inFlight() const { return m_running; }
+    // The pause after the last edit before a newer snapshot is written, and
+    // the longest it waits without one (tests shorten them).
+    void setTiming(int quietMs, int maxDelayMs) {
+        m_quietMs = quietMs;
+        m_maxDelayMs = maxDelayMs;
+    }
     // Blocks until every running write is done (quit, tests).
     void waitForWrites();
 
@@ -81,6 +90,7 @@ private:
         qint64 committedBytes = -1;
         qint64 failedStamp = -1;  // the text whose last write failed
         bool running = false;
+        QElapsedTimer waiting;  // since a newer snapshot was first held back
     };
     State &stateFor(Editor *e);
     void startWrite(Editor *e, State &st, bool wait);
@@ -90,6 +100,8 @@ private:
     QHash<Editor *, QPointer<Editor>> m_alive;
     QSet<QString> m_made;  // names written or adopted by this window
     int m_running = 0;
+    int m_quietMs;
+    int m_maxDelayMs;
 };
 
 #endif  // NOTEPATRA_SESSION_SNAPSHOT_H
