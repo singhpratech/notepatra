@@ -186,14 +186,14 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 
 | Editor | Download size | Native | Local AI | Built-in JSON fixer | 2 GB files | On-screen keyboard + phonetic typing | Linux | Win | Mac | Free |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **Notepatra** | **8.1 / 31.4 / 51.1 MB** | **✓ C++/Rust** | **✓ Ollama** | **✓ regex + AI** | **✓ Rust mmap** | **✓ built in** | **✓** | **✓** | **✓** | **✓ GPL-3** |
+| **Notepatra** | **8.1 MB**\* | **✓ C++/Rust** | **✓ Ollama** | **✓ regex + AI** | **✓ Rust mmap** | **✓ built in** | **✓** | **✓** | **✓** | **✓ GPL-3** |
 | Notepad++ | ~4 MB | ✓ | ✗ | plugin only | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
 | VS Code | ~300 MB | ✗ Electron | extension | extension | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
 | Vim / Neovim | ~3 MB | ✓ | ✗ | ✗ | ✓ | Keymaps only | ✓ | ✓ | ✓ | ✓ |
 | Sublime Text | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | $99 |
 | Kate | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓<sup>‡</sup> | Nightly | ✓ |
 
-> *Notepatra download sizes are Linux x64 tar.gz / macOS DMG / Windows MSI from v0.1.140. Linux is just the binary (Qt is system-installed). macOS and Windows include bundled Qt. The bare `notepatra` executable inside is ~18 MB on every platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
+> \* *Linux x64 download for v0.1.140 (Qt comes from the system). The macOS DMG (31.4 MB) and Windows MSI (51.1 MB) bundle Qt. The bare `notepatra` executable is ~18 MB on every platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
 
 ---
 
