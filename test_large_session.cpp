@@ -24,6 +24,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -285,11 +286,14 @@ int main(int argc, char *argv[]) {
     std::printf("\n-- 4. an idle window writes nothing\n");
     pump(2500);  // let the restore's own session write happen
     const QString cfgPath = cfgDir + "/config.json";
-    EXPECT("config sentinel planted", writeFile(cfgPath, "CONFIG_SENTINEL"));
-    EXPECT("session sentinel planted", writeFile(sessionPath, "SESSION_SENTINEL"));
+    const QDateTime cfgTime = QFileInfo(cfgPath).lastModified();
+    const QDateTime sessionTime = QFileInfo(sessionPath).lastModified();
+    EXPECT("config.json and session.json exist", cfgTime.isValid() && sessionTime.isValid());
     pump(3500);  // three autosave ticks
-    EXPECT("idle ticks left config.json alone", readFile(cfgPath) == "CONFIG_SENTINEL");
-    EXPECT("idle ticks left session.json alone", readFile(sessionPath) == "SESSION_SENTINEL");
+    EXPECT("idle ticks left config.json alone (same modification time)",
+           QFileInfo(cfgPath).lastModified() == cfgTime);
+    EXPECT("idle ticks left session.json alone (same modification time)",
+           QFileInfo(sessionPath).lastModified() == sessionTime);
 
 #ifndef Q_OS_WIN
     std::printf("\n-- 5. a snapshot that cannot be written goes inline\n");

@@ -539,9 +539,10 @@ public:
         // config.json symlinked into one, is reported, not silently ignored.
         const QString path = configPath();
         const QByteArray bytes = QJsonDocument(o).toJson();
-        // Nothing changed since the last write (the autosave tick asks every
-        // few seconds): no rewrite, no fsync.
-        if (bytes == m_lastSavedJson && m_lastSavedPath == path && QFileInfo::exists(path)) return;
+        // Nothing changed (the autosave tick asks every few seconds): no
+        // rewrite, no fsync. Compared with the file itself, so one changed or
+        // loosened behind the app's back is still rewritten (and tightened).
+        if (unchangedOnDisk(path, bytes)) return;
         QSaveFile f(path);
         if (!f.open(QIODevice::WriteOnly)) {
             qWarning("Notepatra: settings not saved: cannot write %s: %s",
@@ -557,13 +558,22 @@ public:
                      qPrintable(QDir::toNativeSeparators(path)));
             return;
         }
-        if (!f.commit()) {
+        if (!f.commit())
             qWarning("Notepatra: settings not saved: cannot replace %s: %s",
                      qPrintable(QDir::toNativeSeparators(path)), qPrintable(f.errorString()));
-            return;
-        }
-        m_lastSavedJson = bytes;
-        m_lastSavedPath = path;
+    }
+
+    // `path` holds exactly `bytes`, owner-only on Unix.
+    static bool unchangedOnDisk(const QString &path, const QByteArray &bytes) {
+        QFile cur(path);
+        if (cur.size() != bytes.size() || !cur.open(QIODevice::ReadOnly)) return false;
+#ifndef Q_OS_WIN
+        const QFileDevice::Permissions loose =
+            QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup |
+            QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther;
+        if (cur.permissions() & loose) return false;
+#endif
+        return cur.readAll() == bytes;
     }
 
     // Owner-only (0600) on Unix; Windows ACLs are left alone.
@@ -677,10 +687,6 @@ public:
     }
 
 private:
-    // What save() last wrote, and where (tests move the config folder).
-    QByteArray m_lastSavedJson;
-    QString m_lastSavedPath;
-
     // One-time migration: if the new platform-conventional dir is empty
     // and the legacy `~/.config/notepatra/` has content, recursively
     // copy. Runs at most once per launch — guard by static bool.
