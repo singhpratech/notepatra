@@ -54,6 +54,10 @@ pub struct FileLoadResult {
     pub error_msg: *mut c_char,
     /// 1 if file was truncated due to size
     pub truncated: c_int,
+    /// Length in bytes of the longest line of `text` (`\n`, `\r\n` and a lone
+    /// `\r` end a line; the break itself is not counted). The editor opens a
+    /// file with a very long line read-only, since drawing one is slow.
+    pub max_line_len: u64,
 }
 
 /// Result of a search operation.
@@ -523,6 +527,40 @@ pub unsafe extern "C" fn npc_format_json(
     text_to_result(json_fmt::format_json(input, indent.clamp(0, 16) as usize))
 }
 
+/// Format JSON for the editor's long-line view: no 50 MB input limit, the
+/// output capped at `max_out` bytes. On success `*ok` is 1 and the result is
+/// the formatted text; otherwise `*ok` is 0 and the result is why (parse
+/// error with line/column, or the size cap). Free with npc_free_text_result.
+#[no_mangle]
+pub unsafe extern "C" fn npc_format_json_capped(
+    text: *const c_char,
+    text_len: size_t,
+    indent: c_int,
+    max_out: u64,
+    ok: *mut c_int,
+) -> TextResult {
+    let bytes = if text.is_null() || text_len == 0 {
+        &[][..]
+    } else {
+        unsafe { slice::from_raw_parts(text as *const u8, text_len) }
+    };
+    let cap = usize::try_from(max_out).unwrap_or(usize::MAX);
+    // The editor's bytes are checked here, not assumed: a document can hold
+    // bytes that are not UTF-8.
+    let (done, out) = match std::str::from_utf8(bytes) {
+        Err(e) => (0, format!("not valid JSON: byte {} is not UTF-8", e.valid_up_to())),
+        Ok(input) => match json_fmt::pretty_capped(input, indent.clamp(0, 16) as usize, cap) {
+            Ok(s) => (1, s),
+            Err(e) if e.msg.starts_with("left unchanged") => (0, e.msg),
+            Err(e) => (0, format!("not valid JSON: {}", e.describe(input))),
+        },
+    };
+    if !ok.is_null() {
+        unsafe { *ok = done };
+    }
+    text_to_result(out)
+}
+
 /// Strict JSON validation. Returns an empty string when the input is valid
 /// JSON, otherwise a parse error with line/column. Unlike npc_format_json this
 /// NEVER repairs — see json_fmt::json_parse_error for why the MCP surface
@@ -852,6 +890,7 @@ fn error_result(msg: &str) -> FileLoadResult {
         status: 3,
         error_msg: CString::new(msg).unwrap_or_default().into_raw(),
         truncated: 0,
+        max_line_len: 0,
     }
 }
 
@@ -902,5 +941,37 @@ mod tests {
         let r = text_to_result(String::new());
         assert_eq!(r.text_len, 0);
         unsafe { npc_free_text_result(r) };
+    }
+
+    #[test]
+    fn format_json_capped_reports_success_and_refusals() {
+        let mut ok: c_int = -1;
+        let input = b"{\"a\":[1,2]}";
+        let r = unsafe {
+            npc_format_json_capped(input.as_ptr() as *const c_char, input.len(), 2, u64::MAX, &mut ok)
+        };
+        let out = unsafe { std::slice::from_raw_parts(r.text as *const u8, r.text_len) }.to_vec();
+        unsafe { npc_free_text_result(r) };
+        assert_eq!(ok, 1);
+        assert_eq!(String::from_utf8(out).unwrap(), "{\n  \"a\": [\n    1,\n    2\n  ]\n}");
+
+        let bad = b"{\"a\":}";
+        let r = unsafe {
+            npc_format_json_capped(bad.as_ptr() as *const c_char, bad.len(), 2, u64::MAX, &mut ok)
+        };
+        let msg = String::from_utf8(
+            unsafe { std::slice::from_raw_parts(r.text as *const u8, r.text_len) }.to_vec(),
+        )
+        .unwrap();
+        unsafe { npc_free_text_result(r) };
+        assert_eq!(ok, 0);
+        assert!(msg.starts_with("not valid JSON: line 1"), "{msg}");
+
+        let not_utf8 = b"[\"\xff\"]";
+        let r = unsafe {
+            npc_format_json_capped(not_utf8.as_ptr() as *const c_char, not_utf8.len(), 2, u64::MAX, &mut ok)
+        };
+        unsafe { npc_free_text_result(r) };
+        assert_eq!(ok, 0);
     }
 }
