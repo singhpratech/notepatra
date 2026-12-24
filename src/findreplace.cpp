@@ -163,14 +163,45 @@ static QString replaceSpans(const QString &text, const QVector<RustCore::Match> 
     return RustCore::replaceSpans(text, spec.pattern, cs, tmpl, spans);
 }
 
-// Replace the whole document with `bytes` as one undo step, caret at the end
-// (what selectAll + replaceSelectedText did, without two more copies of a
-// large document).
+// Replace the whole document with `bytes` as one undo step. The caret keeps
+// its line and column and the view its first line (within the new text).
+//
+// Both are for speed as much as for staying put. The lexer restyles from the
+// first changed byte, here the start, up to whatever is shown: a view sent to
+// the end, as Replace All did, restyled the whole document before it could
+// paint (about a second for 20 MB of C++). Undo puts the caret where its
+// last step happened, and replacing the text in one step left that, and the
+// view, at the end too. So the new text goes in as its first character at
+// the start, then the old text after it is deleted, then the rest of the
+// new text goes in: undone in reverse, the last step is at the start. The
+// old text is gone before the rest arrives, so the document never holds
+// both copies.
 static void replaceDocument(Editor *e, const QByteArray &bytes) {
+    const long caret = e->SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
+    const long line = e->SendScintilla(QsciScintilla::SCI_LINEFROMPOSITION, caret);
+    const long column = e->SendScintilla(QsciScintilla::SCI_GETCOLUMN, caret);
+    const long firstVisible = e->SendScintilla(QsciScintilla::SCI_GETFIRSTVISIBLELINE);
+    const long oldLen = e->SendScintilla(QsciScintilla::SCI_GETLENGTH);
+    long head = 1;  // the new text's first character (UTF-8 bytes)
+    while (head < bytes.size() && (uchar(bytes.at(int(head))) & 0xC0) == 0x80) ++head;
     e->SendScintilla(QsciScintilla::SCI_BEGINUNDOACTION);
-    e->SendScintilla(QsciScintilla::SCI_TARGETWHOLEDOCUMENT);
-    e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size()), bytes.constData());
-    e->SendScintilla(QsciScintilla::SCI_GOTOPOS, long(bytes.size()));
+    if (bytes.isEmpty()) {
+        e->SendScintilla(QsciScintilla::SCI_TARGETWHOLEDOCUMENT);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(0), "");
+    } else {
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, 0UL, 0L);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(head), bytes.constData());
+        e->SendScintilla(QsciScintilla::SCI_DELETERANGE, static_cast<unsigned long>(head), oldLen);
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, static_cast<unsigned long>(head), head);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size() - head),
+                         bytes.constData() + head);
+    }
+    const long lastLine = e->SendScintilla(QsciScintilla::SCI_GETLINECOUNT) - 1;
+    e->SendScintilla(QsciScintilla::SCI_GOTOPOS,
+                     e->SendScintilla(QsciScintilla::SCI_FINDCOLUMN,
+                                      static_cast<unsigned long>(qMin(line, lastLine)), column));
+    e->SendScintilla(QsciScintilla::SCI_SETFIRSTVISIBLELINE,
+                     static_cast<unsigned long>(firstVisible));
     e->SendScintilla(QsciScintilla::SCI_ENDUNDOACTION);
 }
 
@@ -1093,9 +1124,7 @@ void FindReplaceDialog::doReplaceAllOpened() {
         const int count = spans.size();
         if (count == 0) continue;
 
-        QString result = replaceSpans(doc, spans, spec, replText, dropped);
-        ed->selectAll();
-        ed->replaceSelectedText(result);
+        replaceDocument(ed, replaceSpans(doc, spans, spec, replText, dropped).toUtf8());
         totalReplaced += count;
         ++filesTouched;
     }
