@@ -237,6 +237,8 @@ private:
     QSet<QString> m_fileChangePromptOpen;
     QHash<QString, qint64> m_fileChangePromptClosedMs;
     QSet<QString> m_fileChangeRecheckPending;
+    // Paths seen missing once; looked at again before calling them deleted.
+    QSet<QString> m_fileGoneRechecked;
     QSet<QString> m_deferredFileChangePaths;
     // One watcher prompt at a time across ALL paths — a second fileChanged
     // delivered into the first prompt's nested event loop stacked another
@@ -430,6 +432,8 @@ private:
     void rememberPreviewPaneState();
     QPointer<Editor> m_lastEditor;     // last EDITOR tab; tool panels hand back to it
     int newPasswordTab();                                          // Tools->Password Generator
+    // Tools > Git: the Git tool tab for the current file's repository (mainwindow_gittool.cpp).
+    void openGitToolTab();
     void onNoterTrayMessageClicked();
 
     // Macro recording/playback

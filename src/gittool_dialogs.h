@@ -1,0 +1,230 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#ifndef NOTEPATRA_GITTOOL_DIALOGS_H
+#define NOTEPATRA_GITTOOL_DIALOGS_H
+
+// The Git tool's palette, stylesheet and dialogs. Every dialog is opened
+// with open() (window-modal, no nested event loop) and reports through
+// signals; none of them is a QMessageBox.
+
+#include "git_activity.h"
+#include "git_engine.h"
+
+#include <QDialog>
+#include <QPalette>
+#include <QUrl>
+
+class QButtonGroup;
+class QCheckBox;
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QListWidget;
+class QPlainTextEdit;
+class QProgressBar;
+class QPushButton;
+class QRadioButton;
+class QTreeWidget;
+class QTreeWidgetItem;
+
+struct GitUiPalette {
+    bool dark = true;
+    QString bg, panel, card, border, text, muted, input;
+    QString btnBg, btnHover, btnBorder;
+    QString primary, primaryFg, primaryHover, danger, dangerFg;
+    QString success, error, warning;
+    QString selection, selectionFg, hover, infoBg, conflictBg;
+    QString addBg, addFg, delBg, delFg, modBg, modFg, head;
+};
+
+GitUiPalette gitUiPalette();
+QString gitUiStyleSheet(const GitUiPalette &p);
+QPalette gitUiQPalette(const GitUiPalette &p, const QPalette &base);
+// Applies the stylesheet + palette to a dialog or panel.
+void gitUiStyle(QWidget *w);
+
+// Yes / No, optionally red for something that can lose work.
+class GitConfirmDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitConfirmDialog(QWidget *parent, const QString &title, const QString &text,
+                     const QString &okLabel, bool dangerous);
+};
+
+// One line of text (rename a branch, change a URL).
+class GitTextDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitTextDialog(QWidget *parent, const QString &title, const QString &label,
+                  const QString &initial);
+    QString value() const;
+
+  private:
+    QLineEdit *m_edit = nullptr;
+};
+
+// Connect a remote, or Clone a repository.
+class GitConnectDialog : public QDialog {
+    Q_OBJECT
+  public:
+    enum Mode { Remote, Clone };
+    GitConnectDialog(QWidget *parent, Mode mode, const QString &suggestedName,
+                     const QString &initialUrl, const QString &cloneParent);
+    Mode mode() const {
+        return m_mode;
+    }
+    QString remoteName() const;
+    QString url() const;          // as typed
+    QString effectiveUrl() const; // HTTPS with the username, if given
+    bool isHttps() const;
+    bool rememberMe() const;
+    QString cloneTarget() const;
+    // Shows the result of a connection test or an action.
+    void showResult(const QString &text, const QString &kind);
+    void setBusy(bool busy, const QString &text = QString());
+    void setProgress(const QString &text, int percent);
+
+  signals:
+    void testRequested(const QString &url);
+    void submitted();
+    void keyGenRequested();
+    void openUrlRequested(const QUrl &url);
+    void cancelRequested();
+
+  private:
+    void updateDetection();
+    void setHttps(bool https);
+    QString sshKeyPath() const;
+    Mode m_mode;
+    QLineEdit *m_name = nullptr;
+    QLineEdit *m_url = nullptr;
+    QLabel *m_detected = nullptr;
+    QPushButton *m_sshBtn = nullptr;
+    QPushButton *m_httpsBtn = nullptr;
+    QWidget *m_sshBox = nullptr;
+    QWidget *m_httpsBox = nullptr;
+    QLabel *m_keyLabel = nullptr;
+    QPushButton *m_keyPageBtn = nullptr;
+    QPushButton *m_copyKeyBtn = nullptr;
+    QLineEdit *m_user = nullptr;
+    QCheckBox *m_remember = nullptr;
+    QLineEdit *m_target = nullptr;
+    QLabel *m_result = nullptr;
+    QProgressBar *m_progress = nullptr;
+    QPushButton *m_testBtn = nullptr;
+    QPushButton *m_okBtn = nullptr;
+    QPushButton *m_cancelBtn = nullptr;
+    bool m_https = true;
+    bool m_busy = false;
+    bool m_targetEdited = false;
+};
+
+// Merge a branch into the current one.
+class GitMergeDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitMergeDialog(QWidget *parent, const QString &current, const QStringList &branches);
+    QListWidget *list() const {
+        return m_list;
+    }
+  signals:
+    void mergeRequested(const QString &ref);
+
+  private:
+    QListWidget *m_list = nullptr;
+};
+
+// Rewrite history: reword, squash, drop, reorder, split, with a preview.
+class GitRewriteDialog : public QDialog {
+    Q_OBJECT
+  public:
+    // commits: newest first, from HEAD down to the oldest one to change.
+    GitRewriteDialog(QWidget *parent, const QVector<GitCommitInfo> &commits,
+                     const QHash<QString, GitRewriteStep::Op> &preset);
+    // The steps in the engine's order (oldest first, new order).
+    QVector<GitRewriteStep> steps() const;
+    // The new history, newest first, as shown in the preview.
+    QStringList previewLines() const;
+    void setOp(int row, GitRewriteStep::Op op);
+    void setMessage(int row, const QString &message);
+    void moveRow(int row, int delta);
+    // The commits are on a server: warn and offer Revert or an explicit force.
+    void showPushedWarning(const QString &message);
+    void showError(const QString &message);
+    void setBusy(bool busy);
+
+  signals:
+    void rewriteRequested(const QVector<GitRewriteStep> &steps, bool allowPushed);
+    void revertRequested(const QStringList &oidsNewestFirst);
+
+  private:
+    struct Row {
+        GitCommitInfo commit;
+        GitRewriteStep::Op op = GitRewriteStep::Pick;
+        QString message; // edited message (reword / squash group)
+    };
+    void rebuildList();
+    void rebuildPreview();
+    void loadMessageEditor();
+    QVector<Row> m_rows; // newest first
+    QTreeWidget *m_list = nullptr;
+    QPlainTextEdit *m_message = nullptr;
+    QLabel *m_messageLabel = nullptr;
+    QListWidget *m_preview = nullptr;
+    QLabel *m_warning = nullptr;
+    QCheckBox *m_force = nullptr;
+    QPushButton *m_revert = nullptr;
+    QPushButton *m_run = nullptr;
+    bool m_loadingEditor = false;
+};
+
+// Reset the branch to a commit: soft / mixed / hard.
+class GitResetDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitResetDialog(QWidget *parent, const QString &shortOid, const QString &branch);
+    QString mode() const;
+    void setMode(const QString &mode);
+  signals:
+    void resetRequested(const QString &mode);
+
+  private:
+    QRadioButton *m_soft = nullptr;
+    QRadioButton *m_mixed = nullptr;
+    QRadioButton *m_hard = nullptr;
+    QLabel *m_warn = nullptr;
+};
+
+// Name a commit with a tag.
+class GitTagDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitTagDialog(QWidget *parent, const QString &shortOid);
+  signals:
+    void tagRequested(const QString &name, const QString &message);
+
+  private:
+    QLineEdit *m_name = nullptr;
+    QLineEdit *m_message = nullptr;
+};
+
+// Undo an entry that has a choice (a push): safe Revert, or move the
+// server back (red, needs an explicit "I understand").
+class GitUndoDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitUndoDialog(QWidget *parent, const GitActivityEntry &entry);
+    void choose(const QString &optionId);
+    void setUnderstood(bool on);
+  signals:
+    void undoRequested(const QString &optionId, bool confirm);
+
+  private:
+    void sync();
+    QVector<GitUndoOption> m_options;
+    QButtonGroup *m_group = nullptr;
+    QCheckBox *m_understood = nullptr;
+    QLabel *m_warn = nullptr;
+    QPushButton *m_ok = nullptr;
+};
+
+#endif
