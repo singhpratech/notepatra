@@ -3,6 +3,9 @@
 #include "editor.h"
 #include "typing_flush.h"
 #include <algorithm>
+#include <QAccessible>
+#include <QAccessibleWidget>
+#include <QApplication>
 #include <QFutureInterface>
 #include <QFutureWatcher>
 #include <QPointer>
@@ -350,7 +353,63 @@ static QList<Editor *> &liveEditors() {
     return list;
 }
 
+// ── The text views' accessible ─────────────────────────────────────────
+// QScintilla gives every text view an accessible (what a screen reader reads
+// the text through) as soon as it is shown, whether or not anything reads
+// it: Qt asks for one to announce the widget. From then on QScintilla tells
+// it where the caret is after every scroll, caret move and repaint, and
+// finds the caret's character offset by counting every character before
+// it: about 60 ms a step deep in a 20 MB file, on each wheel step, Page Down
+// or arrow key, with no screen reader anywhere.
+//
+// So while no assistive technology is active a text view gets a plain
+// accessible instead (its role, name and state, without the text), which
+// QScintilla does not report to. When one becomes active the plain ones are
+// dropped, and each view gets QScintilla's own the next time it is asked.
+namespace {
+bool g_assistiveTechActive = false;
+
+class PlainTextViewAccessible : public QAccessibleWidget {
+public:
+    explicit PlainTextViewAccessible(QWidget *w)
+        : QAccessibleWidget(w, QAccessible::EditableText) {}
+};
+
+QAccessibleInterface *textViewAccessible(const QString &className, QObject *object) {
+    // Asked for each class from the most derived up: Editor, then QsciScintilla
+    // (the compare and formatter panes start here).
+    if (className != QLatin1String("QsciScintilla") || !object || !object->isWidgetType())
+        return nullptr;
+    if (g_assistiveTechActive || QAccessible::isActive()) return nullptr;  // QScintilla's own
+    return new PlainTextViewAccessible(static_cast<QWidget *>(object));
+}
+
+struct AssistiveTechWatch : QAccessible::ActivationObserver {
+    void accessibilityActiveChanged(bool active) override {
+        g_assistiveTechActive = active;
+        if (!active) return;
+        for (QWidget *w : QApplication::allWidgets()) {
+            if (!qobject_cast<QsciScintilla *>(w)) continue;
+            QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(w);
+            if (dynamic_cast<PlainTextViewAccessible *>(iface))
+                QAccessible::deleteAccessibleInterface(QAccessible::uniqueId(iface));
+        }
+    }
+};
+}  // namespace
+
+static void installTextViewAccessible() {
+    static bool installed = false;
+    if (installed) return;
+    installed = true;
+    g_assistiveTechActive = QAccessible::isActive();
+    QAccessible::installFactory(textViewAccessible);
+    static AssistiveTechWatch watch;
+    QAccessible::installActivationObserver(&watch);
+}
+
 Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
+    installTextViewAccessible();
     liveEditors().append(this);
     connect(this, &QObject::destroyed, [self = this]() { liveEditors().removeAll(self); });
     setupEditor();
