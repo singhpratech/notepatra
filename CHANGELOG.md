@@ -29,7 +29,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 ### Known limits
 - The On-Screen Keyboard cannot type into native file dialogs or the Emoji & Symbols picker.
 - The Hindi word list is used only for Hindi; with another Devanagari typing language (Marathi) suggestions come from the document's words.
-- Noter is not translated. macOS builds are not notarized.
+- Noter is not translated.
 
 ---
 

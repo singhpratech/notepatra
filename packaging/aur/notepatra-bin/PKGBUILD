@@ -3,7 +3,7 @@
 
 pkgname=notepatra-bin
 _pkgname=notepatra
-pkgver=0.1.139
+pkgver=0.1.140
 pkgrel=1
 pkgdesc='Native Qt code editor with a Rust core and local AI assistance (prebuilt Lite build)'
 arch=('x86_64' 'aarch64')
@@ -23,8 +23,8 @@ source_x86_64=("${_pkgname}-${pkgver}-x86_64.tar.gz::${_rel}/notepatra-linux-x64
 source_aarch64=("${_pkgname}-${pkgver}-aarch64.tar.gz::${_rel}/notepatra-linux-arm64.tar.gz")
 sha256sums=('45afc5b1074be3ea0cb3a4bf0443bcf62c3bbd90535d14d41ba890346c8af88a'
             '9f520b706a1424518797c1c066bc0ea373242d9cfd0645591dd1e565f887579a')
-sha256sums_x86_64=('3332cb86e5f2f8d10618a7165c178063d7814d6ebd918119697e407a8b268fd5')
-sha256sums_aarch64=('a8ced268763e0c183b5aa5b78aeceab657af5f7ccc5bffdce7bacb77a749ffa6')
+sha256sums_x86_64=('552ff8390ca4d08882b3d9cf4093112e32389084c06f477d918af3774ada5ece')
+sha256sums_aarch64=('c6f5898d245ba5a175dcbf7dcf96304269285eeedcd08a6a18d677bf27f8d561')
 
 package() {
   install -Dm755 "${srcdir}/notepatra" "${pkgdir}/usr/bin/notepatra"
