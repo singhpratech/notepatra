@@ -3,6 +3,7 @@
 // drain, post-modal re-resolution) with no test driving its branches:
 //   §1 File Changed → Yes actually reloads, watcher stays armed after.
 //   §2 File Deleted → Yes keeps the tab; No removes it.
+//   §2b A file replaced by delete + create is offered as changed, not deleted.
 //   §3 Two DIFFERENT paths changing while one prompt is open: the second
 //      defers (never stacks) and still surfaces afterwards (never drops).
 //   §4 closeTab's Save/Discard/Cancel modal is covered by the same gate:
@@ -217,6 +218,48 @@ int main(int argc, char *argv[]) {
                tabForName(tm, "dropme.txt") == nullptr);
         EXPECT("the kept tab is untouched by the second prompt",
                tabForName(tm, "keepme.txt") != nullptr);
+        clicker.stop();
+    }
+
+    // ── §2b — replaced by delete + create (git checkout does this) ──
+    std::printf("\nSection 2b — a replaced file is not called deleted\n");
+    {
+        const QString repF = wd.path() + "/replaced.txt";
+        writeBytes(repF, "old content\n");
+        MainWindow mw;
+        mw.show();
+        pumpFor(100);
+        mw.openFile(repF);
+        pumpFor(100);
+        auto *tm = mw.findChild<TabManager *>();
+        EXPECT("the file is open", tabForName(tm, "replaced.txt") != nullptr);
+
+        int delPrompts = 0, chgPrompts = 0;
+        QTimer clicker;
+        clicker.setInterval(50);
+        QObject::connect(&clicker, &QTimer::timeout, [&delPrompts, &chgPrompts]() {
+            for (QMessageBox *mb : visibleMessageBoxes()) {
+                if (mb->windowTitle() == T("File Deleted"))
+                    ++delPrompts;
+                else if (mb->windowTitle() == T("File Changed"))
+                    ++chgPrompts;
+                else
+                    continue;
+                if (auto *b = mb->button(QMessageBox::Yes)) b->click();
+            }
+        });
+        clicker.start();
+
+        // The watcher sees the file gone before the new one lands.
+        QFile::remove(repF);
+        pumpFor(120);
+        writeBytes(repF, "new content\n");
+        pumpFor(1500);
+        EXPECT("no File Deleted prompt for a replaced file", delPrompts == 0);
+        EXPECT("it is offered as changed instead", chgPrompts == 1);
+        EXPECT("and reloads the new content",
+               tabForName(tm, "replaced.txt") &&
+               tabForName(tm, "replaced.txt")->text() == "new content\n");
         clicker.stop();
     }
 

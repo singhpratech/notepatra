@@ -8106,6 +8106,17 @@ void MainWindow::onWatchedFileChanged(const QString &path) {
         if (!e || e->filePath() != path) continue;
 
         QFileInfo fi(path);
+        if (!fi.exists() && !m_fileGoneRechecked.contains(path)) {
+            // git and many save tools replace a file by delete + create: look
+            // again shortly instead of calling it deleted mid-replace.
+            m_fileGoneRechecked.insert(path);
+            QTimer::singleShot(400, this, [this, path]() {
+                if (QFileInfo::exists(path)) m_fileWatcher->addPath(path);
+                onWatchedFileChanged(path);
+                m_fileGoneRechecked.remove(path);
+            });
+            return;
+        }
         if (!fi.exists()) {
             // File was deleted
             m_tabs->setCurrentIndex(i);

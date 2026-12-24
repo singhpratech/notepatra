@@ -237,6 +237,8 @@ private:
     QSet<QString> m_fileChangePromptOpen;
     QHash<QString, qint64> m_fileChangePromptClosedMs;
     QSet<QString> m_fileChangeRecheckPending;
+    // Paths seen missing once; looked at again before calling them deleted.
+    QSet<QString> m_fileGoneRechecked;
     QSet<QString> m_deferredFileChangePaths;
     // One watcher prompt at a time across ALL paths — a second fileChanged
     // delivered into the first prompt's nested event loop stacked another
