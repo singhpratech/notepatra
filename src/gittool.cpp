@@ -34,6 +34,7 @@
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QSettings>
 #include <QShowEvent>
 #include <QSignalBlocker>
@@ -50,6 +51,8 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
+
+#include <algorithm>
 
 namespace {
 
@@ -1744,12 +1747,25 @@ void GitToolWidget::fillSidebar() {
 }
 
 void GitToolWidget::fillChanges() {
+    // Keep the user's place: the current file and the scroll position.
+    const QTreeWidgetItem *was = m_changes->currentItem();
+    const QString currentPath = was ? was->data(0, RolePath).toString() : QString();
+    const int scroll = m_changes->verticalScrollBar()->value();
     m_fillingChanges = true;
     m_changes->clear();
     const GitUiPalette p = gitUiPalette();
-    for (const GitStatusEntry &e : m_status.entries) {
-        if (e.ignored)
-            continue;
+    // By path, so a file doesn't jump when it is ticked (git lists staged first).
+    QVector<const GitStatusEntry *> sorted;
+    for (const GitStatusEntry &e : m_status.entries)
+        if (!e.ignored)
+            sorted << &e;
+    std::stable_sort(sorted.begin(), sorted.end(), [](const GitStatusEntry *a,
+                                                      const GitStatusEntry *b) {
+        return a->path < b->path;
+    });
+    QTreeWidgetItem *current = nullptr;
+    for (const GitStatusEntry *ep : sorted) {
+        const GitStatusEntry &e = *ep;
         const QChar st = e.conflicted ? QLatin1Char('U')
                                       : (e.x != QLatin1Char('.') && e.x != QLatin1Char('?') ? e.x
                                                                                             : e.y);
@@ -1773,7 +1789,12 @@ void GitToolWidget::fillChanges() {
         it->setForeground(1, c);
         if (!e.origPath.isEmpty())
             it->setToolTip(0, tr("Renamed from %1").arg(e.origPath));
+        if (!currentPath.isEmpty() && e.path == currentPath)
+            current = it;
     }
+    if (current)
+        m_changes->setCurrentItem(current);
+    m_changes->verticalScrollBar()->setValue(scroll);
     const int n = m_changes->topLevelItemCount();
     m_changesTitle->setText(m_statusFailed ? tr("Changes: couldn't be read")
                             : n == 0       ? tr("Changes: none, everything is saved")

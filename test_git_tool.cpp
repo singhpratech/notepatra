@@ -1041,6 +1041,47 @@ int main(int argc, char **argv) {
     }
     // ---- end section ----
 
+    // ---- section: changes-place ----
+    std::printf("== the changes list keeps your place ==\n");
+    g_tool->setMode(GitToolWidget::Full);
+    QDir().mkpath(plain + "/many");
+    for (int i = 0; i < 60; ++i)
+        put(plain, QString("many/f%1.txt").arg(i, 2, 10, QLatin1Char('0')), "x\n");
+    g_tool->refreshAll();
+    settle();
+    auto *changes2 = child<QTreeWidget>("changesList");
+    auto findChange = [changes2](const QString &tail) -> QTreeWidgetItem * {
+        for (int i = 0; i < changes2->topLevelItemCount(); ++i)
+            if (changes2->topLevelItem(i)->text(0).endsWith(tail))
+                return changes2->topLevelItem(i);
+        return nullptr;
+    };
+    QTreeWidgetItem *f50 = findChange("f50.txt");
+    check("60 new files are listed", changes2->topLevelItemCount() == 60 && f50,
+          QString::number(changes2->topLevelItemCount()));
+    if (f50) {
+        changes2->setCurrentItem(f50);
+        const int rowBefore = changes2->indexOfTopLevelItem(f50);
+        o = act([f50]() { f50->setCheckState(0, Qt::Checked); });
+        QTreeWidgetItem *cur = changes2->currentItem();
+        check("the file just ticked is still the current row, in the same place",
+              cur && cur->text(0).endsWith("f50.txt") &&
+                  changes2->indexOfTopLevelItem(cur) == rowBefore,
+              cur ? cur->text(0) + " row " + QString::number(changes2->indexOfTopLevelItem(cur))
+                  : QString("no current row"));
+        QKeyEvent up(QEvent::KeyPress, Qt::Key_Up, Qt::NoModifier);
+        QApplication::sendEvent(changes2, &up);
+        pump(30);
+        o = act([changes2]() {
+            QKeyEvent space(QEvent::KeyPress, Qt::Key_Space, Qt::NoModifier, QStringLiteral(" "));
+            QApplication::sendEvent(changes2, &space);
+        });
+        const QString staged = git(plain, {"diff", "--cached", "--name-only"}).out;
+        check("Up then Space ticks the file above, not the one just ticked",
+              staged == "many/f49.txt\nmany/f50.txt", staged);
+    }
+    // ---- end section ----
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     GitEngineRegistry::instance()->closeAll();
     return g_fail == 0 ? 0 : 1;
