@@ -15,7 +15,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Notepatra MCP — Your editor, readable by your AI</title>
-<meta name="description" content="Notepatra's MCP server: 119 tools let Claude, Codex or any MCP client read tabs, search, run read-only SQL and inspect Git. Writes need your approval.">
+<meta name="description" content="Notepatra's MCP server: 136 tools let Claude, Codex or any MCP client read tabs, search, run read-only SQL and inspect Git. Writes need your approval.">
 <link rel="canonical" href="https://notepatra.org/mcp.html">
 <!-- Open Graph / Twitter. og:image is same-origin on purpose: an
      off-domain card is the same class of bug the favicon had. 1200x630
@@ -25,17 +25,17 @@
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://notepatra.org/mcp.html">
 <meta property="og:title" content="Notepatra MCP — Your editor, readable by your AI">
-<meta property="og:description" content="119 MCP tools that let Claude, Codex, and any spec-compliant client read your open tabs, search your workspace, run read-only SQL, and inspect Git — every write approved by you, in-window. Local by default: the server opens no network connections of its own.">
+<meta property="og:description" content="136 MCP tools that let Claude, Codex, and any spec-compliant client read your open tabs, search your workspace, run read-only SQL, and inspect Git — every write approved by you, in-window. Local by default: the server opens no network connections of its own.">
 <meta property="og:image" content="https://notepatra.org/og-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image:alt" content="Notepatra — the code editor built for the AI era. C++ and Rust, ~18 MB native, zero Electron, 119-tool MCP server.">
+<meta property="og:image:alt" content="Notepatra — the code editor built for the AI era. C++ and Rust, ~18 MB native, zero Electron, 136-tool MCP server.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Notepatra MCP — Your editor, readable by your AI">
-<meta name="twitter:description" content="119 MCP tools that let Claude, Codex, and any spec-compliant client read your open tabs, search your workspace, run read-only SQL, and inspect Git — every write approved by you, in-window. Local by default: the server opens no network connections of its own.">
+<meta name="twitter:description" content="136 MCP tools that let Claude, Codex, and any spec-compliant client read your open tabs, search your workspace, run read-only SQL, and inspect Git — every write approved by you, in-window. Local by default: the server opens no network connections of its own.">
 <meta name="twitter:image" content="https://notepatra.org/og-card.png">
-<meta name="twitter:image:alt" content="Notepatra — the code editor built for the AI era. C++ and Rust, ~18 MB native, zero Electron, 119-tool MCP server.">
+<meta name="twitter:image:alt" content="Notepatra — the code editor built for the AI era. C++ and Rust, ~18 MB native, zero Electron, 136-tool MCP server.">
 
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta http-equiv="X-Content-Type-Options" content="nosniff">
@@ -307,7 +307,7 @@
   <div class="topbar-left">
     <img src="/icon-192.png" alt="Notepatra" width="192" height="192">
     <a href="/" class="brand">Notepatra</a>
-    <span class="tag">MCP · v0.1.140 · 119 tools</span>
+    <span class="tag">MCP · v0.1.140 · 136 tools</span>
   </div>
   <nav class="topbar-right">
     <a href="/">Home</a>
@@ -326,7 +326,7 @@
   <p class="lead">From v0.1.118, Notepatra ships <code>notepatra-mcp</code> — a Model Context Protocol server that lets Claude Desktop, Claude Code, OpenAI Codex, the OpenAI Agents SDK, and any spec-compliant MCP client see what you have open, search your workspace, run read-only SQL (over data files in the Full edition), read your Git status and Noter notes, and — only with your explicit per-action approval — edit, save, and create notes. The server talks to your client over stdio and to the editor over a local socket, and opens no network connections of its own. Tools that use a saved database connection talk to that database, and the REST and git network tools run only after you approve them; see <a href="#faq">Is my data sent anywhere?</a></p>
 
   <div class="callout info">
-    <strong>Release status.</strong> MCP first shipped in v0.1.118; the current release is v0.1.140. The server provides <strong>119 tools</strong> (46 read, 22 act, 51 write; v0.1.133 added 70 of them: tab, line, case, comment, encoding and view control, pure text tools, Git writes, Noter management, preferences, data and REST) and supports Windows named-pipe transport, and v0.1.120 adds a prebuilt, cosign-signed Windows sidecar (<code>notepatra-mcp-windows-x64.zip</code>) plus a one-click <code>notepatra-mcp.mcpb</code> Claude Desktop bundle as release assets. Everything on this page describes v0.1.140.
+    <strong>Release status.</strong> MCP first shipped in v0.1.118; the current release is v0.1.140. The server provides <strong>136 tools</strong> (49 read, 22 act, 65 write; v0.1.141 added 17 git tools that run through the Git engine, with an activity log and undo; v0.1.133 added 70: tab, line, case, comment, encoding and view control, pure text tools, Git writes, Noter management, preferences, data and REST) and supports Windows named-pipe transport, and v0.1.120 adds a prebuilt, cosign-signed Windows sidecar (<code>notepatra-mcp-windows-x64.zip</code>) plus a one-click <code>notepatra-mcp.mcpb</code> Claude Desktop bundle as release assets. Everything on this page describes v0.1.140.
     <br><br>
     <strong>v0.1.125, v0.1.126 and v0.1.127 were all MCP-only releases</strong>, driven by testing this server against a real editor rather than by new features. v0.1.125 fixed a credential leak in <code>search_project</code>, a <code>goto_line</code> that reported success from the wrong line, and a sidecar that hung on every mistyped argument. A retest then found that the credential fix covered only one of four read paths — see <a href="#v127">what changed in v0.1.127</a> below.
   </div>
@@ -334,7 +334,7 @@
   <nav class="pagenav">
     On this page:
     <a href="#what-it-is">What it is</a> ·
-    <a href="#tools">The 119 tools</a> ·
+    <a href="#tools">The 136 tools</a> ·
     <a href="#v133">New in v0.1.133</a> ·
     <a href="#v127">New in v0.1.127</a> ·
     <a href="#approval">Write approval</a> ·
@@ -353,17 +353,17 @@
   <ul>
     <li><strong>Transport:</strong> a stdio JSON-RPC 2.0 MCP server. It speaks MCP protocol revision <code>2025-06-18</code> and also accepts <code>2025-03-26</code> and <code>2024-11-05</code> from older clients.</li>
     <li><strong>Editor connection:</strong> pass <code>--socket</code> and the server talks to the running editor over a dedicated per-user local socket (a Unix domain socket on Linux and macOS, a named pipe on Windows; the editor opens it on launch). Without <code>--socket</code>, the server runs against a built-in mock editor, so you can exercise the protocol without Notepatra running.</li>
-    <li><strong>Capabilities:</strong> tools (119 of them), resources (your open tabs and Noter notes), and prompts (three ready-made ones).</li>
+    <li><strong>Capabilities:</strong> tools (136 of them), resources (your open tabs and Noter notes), and prompts (three ready-made ones).</li>
     <li><strong>Safety:</strong> read and act tools need no permission; every write shows an approval card inside the editor window and does nothing until you click Approve. Details <a href="#approval">below</a>. The read tools <code>run_query</code>, <code>list_tables</code> and <code>describe_table</code>, and the act tool <code>test_connection</code>, connect to a database you saved, with its stored credentials, without a card.</li>
   </ul>
   <p>In practice: ask your assistant "what do I have open?", "find where the config is parsed", "diff these two tabs", "format this JSON and put it in a new tab" — and it drives the actual editor on your screen.</p>
 
-  <h2 id="tools" class="anchor-target">The tool surface — 119 tools, three tiers</h2>
-  <p><code>notepatra-mcp</code> exposes 119 tools, grouped in three tiers by what they can touch. Read tools observe; the ones that use a saved database connection query that database. Act tools drive visible, non-destructive editor actions (view and theme changes are saved as preferences, as the View menu does). Write tools change documents, files, settings, your repository, a database or a remote server — and every one of those is gated behind a human approval card.</p>
+  <h2 id="tools" class="anchor-target">The tool surface — 136 tools, three tiers</h2>
+  <p><code>notepatra-mcp</code> exposes 136 tools, grouped in three tiers by what they can touch. Read tools observe; the ones that use a saved database connection query that database. Act tools drive visible, non-destructive editor actions (view and theme changes are saved as preferences, as the View menu does). Write tools change documents, files, settings, your repository, a database or a remote server — and every one of those is gated behind a human approval card.</p>
 
   <p><strong>Positions.</strong> Every line and column on this interface is 1-based, and columns count UTF-16 code units (the LSP default): an emoji takes 2 columns, a Hindi letter or vowel sign takes 1. That holds for the columns <code>find_in_tab</code> and <code>search_project</code> report, the cursor and selection in <code>get_status</code>, and the positions <code>select_range</code> and <code>insert_text</code> take.</p>
 
-  <h3>Tier 1 — Read (46 tools, no approval needed)</h3>
+  <h3>Tier 1 — Read (49 tools, no approval needed)</h3>
   <div class="table-wrap"><table>
     <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
     <tbody>
@@ -383,6 +383,9 @@
       <tr><td><code>git_log</code></td><td>Read-only <code>git log</code> (recent commits; default 20, capped at 100).</td></tr>
       <tr><td><code>git_show</code></td><td>Read-only <code>git show</code> for a commit or ref.</td></tr>
       <tr><td><code>git_branch</code></td><td>Read-only list of branches in the workspace repository.</td></tr>
+      <tr><td><code>git_repo_info</code></td><td>Structured snapshot of the repository: branch, upstream and ahead/behind, any merge or rebase in progress, staged / unstaged / untracked / conflicted files, local and remote branches, remotes, tags, stashes and the commit identity. <code>section</code> limits it to one part.</td></tr>
+      <tr><td><code>git_history</code></td><td>Commits as data, newest first (full oid, parents, author, date, subject, branch and tag labels), paged with <code>cursor</code>; <code>commit</code> returns one commit with its message and changed files.</td></tr>
+      <tr><td><code>git_activity</code></td><td>The Git tool's activity log: every change made from its buttons, its terminal and MCP, each with an <code>activity_id</code>, whether it can be undone and what undo would do. <code>activity_id</code> returns one entry with the commands it ran.</td></tr>
       <tr><td><code>validate_npd</code></td><td>Validate a Notepatra diagram (<code>.npd</code>) — a tab or supplied source; returns parse errors with line numbers, and the column of an unclosed bracket or quote.</td></tr>
       <tr><td><code>run_sql</code></td><td>Run a read-only <code>SELECT</code> and return columns + rows — over a file in your open workspace folder (<code>csv_path</code>, as table <code>data</code>: CSV / Parquet / JSON in Full, CSV in Lite), or, with no <code>csv_path</code>, an empty in-memory SQLite scratch database. SELECT-only and sandboxed — see the note below.</td></tr>
       <tr><td><code>list_languages</code></td><td>List the canonical language names <code>set_language</code> accepts (as shown in the Language menu).</td></tr>
@@ -448,7 +451,7 @@
     </tbody>
   </table></div>
 
-  <h3>Tier 3 — Write, with approval (51 tools, human-gated)</h3>
+  <h3>Tier 3 — Write, with approval (65 tools, human-gated)</h3>
   <div class="table-wrap"><table>
     <thead><tr><th>Tool</th><th>What it does</th></tr></thead>
     <tbody>
@@ -475,12 +478,23 @@
       <tr><td><code>line_edit</code></td><td>Duplicate, delete, or move up/down one line.</td></tr>
       <tr><td><code>set_eol</code></td><td>Set CRLF / LF / CR line endings, converting existing ones by default.</td></tr>
       <tr><td><code>set_encoding</code></td><td>Convert to an encoding (text kept), or reinterpret the file from disk (refused over unsaved changes unless <code>discard_unsaved</code>).</td></tr>
-      <tr><td><code>git_stage</code> / <code>git_unstage</code></td><td>Stage or unstage files in the workspace repository. A path starting with <code>-</code>, outside the repository, inside <code>.git</code> or on the credential deny-list is refused before any card.</td></tr>
-      <tr><td><code>git_commit</code></td><td>Commit what is already staged; the card lists the files and the message. Refused when nothing is staged (no <code>commit -a</code>); hooks run normally.</td></tr>
+      <tr><td><code>git_stage</code> / <code>git_unstage</code></td><td>Stage or unstage files in the workspace repository, or everything with <code>all: true</code> (credential files are reported as skipped, never staged). A path starting with <code>-</code>, outside the repository, inside <code>.git</code> or on the credential deny-list is refused before any card.</td></tr>
+      <tr><td><code>git_commit</code></td><td>Commit what is already staged; the card lists the files and the message. Refused when nothing is staged (no <code>commit -a</code>); hooks run normally. <code>amend: true</code> replaces the last commit.</td></tr>
       <tr><td><code>git_branch_create</code> / <code>git_checkout</code></td><td>Create a local branch (optionally switching to it) or switch to one, never forced: git's own refusal to overwrite local changes is returned. Open files that change go through the usual reload prompt, which never drops unsaved edits.</td></tr>
-      <tr><td><code>git_stash</code></td><td>Stash push (untracked files included), pop or apply.</td></tr>
-      <tr><td><code>git_discard</code></td><td>Discard uncommitted changes to tracked files; the card warns of data loss. Untracked files are never deleted.</td></tr>
-      <tr><td><code>git_fetch</code> / <code>git_pull</code> / <code>git_push</code></td><td>Network operations on the current branch and its configured upstream only: pull is <code>--ff-only</code>, push is never forced; git's error is returned; 60 s timeout.</td></tr>
+      <tr><td><code>git_stash</code></td><td>Stash push (untracked files included unless <code>include_untracked: false</code>), pop, apply or drop, by <code>index</code>.</td></tr>
+      <tr><td><code>git_discard</code></td><td>Discard uncommitted changes to tracked files, after saving a safety copy that <code>git_undo</code> restores; the card warns of data loss. Untracked files are never deleted unless <code>include_untracked</code> is set; that and <code>all: true</code> need <code>confirm: true</code>.</td></tr>
+      <tr><td><code>git_fetch</code> / <code>git_pull</code> / <code>git_push</code></td><td>Network operations: pull is fast-forward only unless <code>mode: merge</code>, push is never forced and <code>set_upstream</code> publishes a new branch; git's error is returned; a network command that stays silent for 2 minutes is stopped.</td></tr>
+      <tr><td><code>git_undo</code></td><td>Undo an earlier git action by its <code>activity_id</code>, as the Git tool's Undo button does. A pushed change offers a revert or moving the server branch back (that one needs <code>confirm: true</code>); <code>dry_run</code> says what would happen.</td></tr>
+      <tr><td><code>git_rewrite_history</code></td><td>Reorder, reword, squash, drop or split the newest commits of the current branch. A dry run shows the new history first; it runs only with <code>confirm: true</code>, refuses commits already on the server unless <code>allow_pushed</code>, keeps a backup for <code>git_undo</code>, and never force-pushes.</td></tr>
+      <tr><td><code>git_merge</code> / <code>git_revert</code> / <code>git_cherry_pick</code></td><td>Merge a branch, reverse a commit with a new commit, or copy one commit onto the current branch. A conflict stops with <code>error_kind</code> <code>conflict</code> and the steps to resolve it.</td></tr>
+      <tr><td><code>git_conflict</code></td><td>Keep ours or theirs for whole files, mark files resolved, continue, or abort a merge, rebase, cherry-pick or revert (abort needs <code>confirm: true</code>).</td></tr>
+      <tr><td><code>git_tag</code></td><td>Create (annotated with a message), delete or push a tag.</td></tr>
+      <tr><td><code>git_remote</code></td><td>Add, remove, rename or re-point a remote; <code>test</code> checks that a remote answers with your credentials: no card for a remote you already have, a card for a new address.</td></tr>
+      <tr><td><code>git_remote_branch</code></td><td>Publish a local branch, track a remote branch locally, or delete a branch on the server (needs <code>confirm: true</code>; <code>dry_run</code> shows it first).</td></tr>
+      <tr><td><code>git_branch_manage</code></td><td>Rename or delete a local branch, or set its upstream. Deleting unmerged work needs <code>confirm: true</code>; <code>git_undo</code> brings the branch back.</td></tr>
+      <tr><td><code>git_reset</code></td><td>Move the current branch to another commit: <code>soft</code>, <code>mixed</code>, or <code>hard</code> (needs <code>confirm: true</code>; <code>dry_run</code> lists the commits and files affected). A safety copy is kept for <code>git_undo</code>.</td></tr>
+      <tr><td><code>git_set_identity</code></td><td>Set the commit name and email for this repository or for every repository of the user.</td></tr>
+      <tr><td><code>git_clone</code> / <code>git_init</code></td><td>Download a repository into a new or empty folder, or start version control in an existing folder. Transport helpers such as <code>ext::</code> are refused.</td></tr>
       <tr><td><code>git_hunk</code></td><td>Stage one hunk, or revert it in the working copy (data loss, said on the card).</td></tr>
       <tr><td><code>resolve_conflict</code></td><td>Keep ours, theirs or both for one conflict region and save the file in its own encoding; refused while the file has unsaved edits.</td></tr>
       <tr><td><code>rename_note</code> / <code>trash_note</code> / <code>restore_note</code></td><td>The Noter sidebar's Rename, Move to Trash and Restore. An open note follows a rename and leaves the editor on trash, so autosave never writes the old path.</td></tr>
@@ -495,6 +509,7 @@
       <tr><td><code>clear_recent_files</code></td><td>Clear File &gt; Recent Files.</td></tr>
     </tbody>
   </table></div>
+  <p><strong>Git results and errors.</strong> The git write tools run through the same engine as the Git tool's buttons, so every change is in the activity log and its result carries <code>activity_id</code> and <code>can_undo</code>. Destructive actions answer a preview (for <code>dry_run: true</code>, or as an error with <code>error_kind</code> <code>needs_confirm</code>) and change nothing until called again with <code>confirm: true</code>. Every git error, a bad argument included, is a JSON object with <code>error_kind</code> (for example <code>not_a_repo</code>, <code>conflict</code>, <code>needs_sign_in</code>, <code>denied</code>) and a plain-English <code>next_step</code>.</p>
 
   <h2 id="v133" class="anchor-target">What changed in v0.1.133</h2>
   <p>The goal of this release: an MCP client can drive the editor itself, not only read it. Seventy tools are new, and nine contract defects found by an audit are fixed.</p>
@@ -624,7 +639,7 @@ cargo build --release   # binary at target/release/notepatra-mcp</code></pre>
   <h3>Claude Code</h3>
   <p>One command:</p>
   <pre><code>claude mcp add notepatra -- notepatra-mcp --socket</code></pre>
-  <p>Then <code>/mcp</code> inside Claude Code shows the server and its 119 tools.</p>
+  <p>Then <code>/mcp</code> inside Claude Code shows the server and its 136 tools.</p>
 
   <h3>OpenAI Codex CLI</h3>
   <p>Add a block to <code>~/.codex/config.toml</code>:</p>
@@ -687,7 +702,7 @@ async with MCPServerStdio(
   <p>Not by the MCP server itself, and nothing by default. The <code>notepatra-mcp</code> binary opens no network connections: it talks to your AI client over stdio (pipes between two processes on your machine) and to the editor over a local per-user socket, and the shipped binary is compiled without networking at all (every CI job runs it and fails unless it reports <code>built without remote support</code>). Some tools do reach beyond your machine, through the editor:</p>
   <ul>
     <li><strong>Saved database connections.</strong> <code>run_query</code>, <code>list_tables</code> and <code>describe_table</code> (read tier) and <code>test_connection</code> (act tier) connect to a database you saved, with its stored credentials, without an approval card. <code>export_query_results</code> and <code>execute_sql</code> do so only after you approve. If that database is on another machine, these calls cross the network to it.</li>
-    <li><strong>REST and git.</strong> <code>rest_request</code>, <code>git_fetch</code>, <code>git_pull</code> and <code>git_push</code> are write-tier tools: they reach the server or remote only after you click Approve.</li>
+    <li><strong>REST and git.</strong> <code>rest_request</code> and the git tools that can reach a git server (<code>git_fetch</code>, <code>git_pull</code>, <code>git_push</code>, <code>git_clone</code>, <code>git_remote</code>, <code>git_remote_branch</code>, <code>git_tag</code>, <code>git_undo</code>) are write-tier tools: they reach the server or remote only after you click Approve. The exception is <code>git_remote</code> action <code>test</code> on a remote you already have, which only checks that it answers, with no card; testing a new address shows a card. Over the opt-in remote gateway all of them need the <code>write_external</code> scope.</li>
   </ul>
   <p>One caveat that applies to every MCP server: whatever your <em>assistant</em> reads through these tools becomes part of its conversation, and goes wherever that client sends its conversations — a local model stays local, a cloud model does not. Choose the client and model accordingly.</p>
   <h3>What is the remote gateway in v0.1.120, and does it weaken any of this?</h3>
@@ -704,7 +719,7 @@ async with MCPServerStdio(
   connection, and there is no headless bypass. The editor itself never listens on the network — only the opt-in sidecar gateway binds
   a socket. Until LAN support and TLS land, use an SSH tunnel rather than exposing the port.</p>
   <h3>Can the AI edit my files without me noticing?</h3>
-  <p>No. The only tools that can change a document or write a file are the 51 write tools, and each call requires you to click Approve on a card inside the editor within 120 seconds. No response means denied. (<code>close_tab</code> and <code>reload_tab</code> skip the card only when nothing unsaved would be lost.)</p>
+  <p>No. The only tools that can change a document or write a file are the 65 write tools, and each call requires you to click Approve on a card inside the editor within 120 seconds. No response means denied. (<code>close_tab</code> and <code>reload_tab</code> skip the card only when nothing unsaved would be lost.)</p>
   <h3>Is this the same as Notepatra's built-in AI Assistant?</h3>
   <p>No — they're complementary. The AI Assistant dock (Ctrl+Shift+A) is Notepatra talking to a model you configure. MCP is the reverse direction: an external assistant you already use (Claude, Codex, ...) talking to Notepatra. Neither requires the other.</p>
   <h3>Does it work with the Lite build?</h3>

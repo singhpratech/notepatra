@@ -57,14 +57,14 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:alt" content="Notepatra — 为 AI 时代打造的代码编辑器。C++ 与 Rust 编写，原生程序约 18 MB，不含 Electron，内置 119 个工具的 MCP 服务器。">
+    <meta property="og:image:alt" content="Notepatra — 为 AI 时代打造的代码编辑器。C++ 与 Rust 编写，原生程序约 18 MB，不含 Electron，内置 136 个工具的 MCP 服务器。">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Notepatra — AI 时代的代码编辑器">
     <meta name="twitter:description" content="小巧的原生 C++/Rust 程序（裸程序约 18 MB）。238 种文件类型 · 82 种语言词法分析器。AI 驱动的格式化工具。Linux · Windows · macOS。">
     <meta name="twitter:image" content="https://notepatra.org/og-card.png">
-    <meta name="twitter:image:alt" content="Notepatra — 为 AI 时代打造的代码编辑器。C++ 与 Rust 编写，原生程序约 18 MB，不含 Electron，内置 119 个工具的 MCP 服务器。">
+    <meta name="twitter:image:alt" content="Notepatra — 为 AI 时代打造的代码编辑器。C++ 与 Rust 编写，原生程序约 18 MB，不含 Electron，内置 136 个工具的 MCP 服务器。">
 
 
     <!-- Security headers (via meta tag — GitHub Pages doesn't allow custom HTTP headers) -->
@@ -278,7 +278,7 @@
     <div class="hero">
         <div class="hero-badge">v0.1.140 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>为 AI 时代打造的代码编辑器</h1>
-        <p>小巧的原生程序（裸程序约 18 MB，Linux 压缩包约 8.1 MB）。C++ 与 Rust 编写。238 种文件类型 · 82 种语言词法分析器。JSON / HTML / SQL 格式化；JSON 和括号只在修复方式明确无歧义时才自动修复，其余交给本地 AI 兜底。<strong>默认使用本地 AI，云端大模型需手动开启。</strong>也可以选择 <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI 版</a>，这个版本从程序层面就拒绝连接公共 AI 服务端点。<strong>v0.1.140 新功能：</strong>界面语言立即切换，无需重启；俄语音译输入；可用于每个输入框和对话框的屏幕键盘；以及自动开启的印地语输入和印地语词语建议。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP 服务器</a>提供 119 个工具（编辑、标签页、Git、SQL、Noter、REST；每次写入都需你批准），让 Claude、Codex 或任何 MCP 客户端直接连接你的编辑器。</p>
+        <p>小巧的原生程序（裸程序约 18 MB，Linux 压缩包约 8.1 MB）。C++ 与 Rust 编写。238 种文件类型 · 82 种语言词法分析器。JSON / HTML / SQL 格式化；JSON 和括号只在修复方式明确无歧义时才自动修复，其余交给本地 AI 兜底。<strong>默认使用本地 AI，云端大模型需手动开启。</strong>也可以选择 <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AI 版</a>，这个版本从程序层面就拒绝连接公共 AI 服务端点。<strong>v0.1.140 新功能：</strong>界面语言立即切换，无需重启；俄语音译输入；可用于每个输入框和对话框的屏幕键盘；以及自动开启的印地语输入和印地语词语建议。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP 服务器</a>提供 136 个工具（编辑、标签页、Git、SQL、Noter、REST；每次写入都需你批准），让 Claude、Codex 或任何 MCP 客户端直接连接你的编辑器。</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="按操作系统选择安装命令">
@@ -668,8 +668,8 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP——让你的 AI 读懂你的编辑器 <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 个工具 · v0.1.140</span></h3>
-                <p>内置的 <strong>Model Context Protocol 服务器</strong>（<code>notepatra-mcp</code>）把你已经在用的助手——<strong>Claude Desktop、Claude Code、OpenAI Codex</strong> 以及任何 MCP 客户端——连接到正在运行的编辑器。<strong>119 个工具分为三级</strong>：读取（标签页、搜索、Noter、Git、SQL、已保存的连接、纯文本工具）、操作（打开、跳转、标签页和视图控制、图示、图表）、写入（编辑、保存、Noter、git commit 和 push、SQL 更改、REST 请求）。<em>每一次</em>写入都会<strong>在编辑器内显示批准 / 拒绝卡片</strong>，在你点击“批准”之前什么也不会发生。默认仅限本地：服务器本身不建立任何网络连接；使用已保存数据库连接的工具只与该数据库通信。<a href="/mcp.html" style="color: var(--c-accent);">阅读 MCP 文档（英文）→</a></p>
+                <h3>MCP——让你的 AI 读懂你的编辑器 <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 个工具 · v0.1.140</span></h3>
+                <p>内置的 <strong>Model Context Protocol 服务器</strong>（<code>notepatra-mcp</code>）把你已经在用的助手——<strong>Claude Desktop、Claude Code、OpenAI Codex</strong> 以及任何 MCP 客户端——连接到正在运行的编辑器。<strong>136 个工具分为三级</strong>：读取（标签页、搜索、Noter、Git、SQL、已保存的连接、纯文本工具）、操作（打开、跳转、标签页和视图控制、图示、图表）、写入（编辑、保存、Noter、git commit 和 push、SQL 更改、REST 请求）。<em>每一次</em>写入都会<strong>在编辑器内显示批准 / 拒绝卡片</strong>，在你点击“批准”之前什么也不会发生。默认仅限本地：服务器本身不建立任何网络连接；使用已保存数据库连接的工具只与该数据库通信。<a href="/mcp.html" style="color: var(--c-accent);">阅读 MCP 文档（英文）→</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
                  border halo so it stays visually strong. -->
