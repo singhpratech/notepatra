@@ -769,24 +769,36 @@ static void drawNoterFeatureGlyph(QPainter &painter, const QRectF &rect) {
 }
 
 static void drawGitFeatureGlyph(QPainter &painter, const QRectF &rect) {
-    painter.setPen(QPen(Qt::white, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    // A Notepatra leaf whose midrib is the main line of commits, with one
+    // branch vein: the brand leaf, read as a version graph.
+    const qreal ox = rect.left() - 1.0, oy = rect.top() - 1.0;
+    auto at = [ox, oy](qreal x, qreal y) { return QPointF(ox + x, oy + y); };
+
+    QPainterPath leaf(at(16.0, 4.2));
+    leaf.cubicTo(at(18.2, 8.4), at(25.6, 10.0), at(25.6, 16.0));
+    leaf.cubicTo(at(25.6, 22.6), at(20.0, 24.2), at(16.0, 23.6));
+    leaf.cubicTo(at(12.0, 24.2), at(6.4, 22.6), at(6.4, 16.0));
+    leaf.cubicTo(at(6.4, 10.0), at(13.8, 8.4), at(16.0, 4.2));
+
     painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(Qt::white, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.drawPath(leaf);
+    painter.drawLine(at(16.0, 23.6), at(16.0, 28.0));  // stem
 
-    QPointF top(rect.left() + 10.0, rect.top() + 8.0);
-    QPointF mid(rect.center().x(), rect.center().y());
-    QPointF bottom(rect.left() + 10.0, rect.bottom() - 8.0);
-    QPointF right(rect.right() - 9.0, rect.top() + 11.0);
+    painter.setPen(QPen(Qt::white, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.drawLine(at(16.0, 23.6), at(16.0, 8.5));   // midrib: the main line
+    QPainterPath branch(at(16.0, 19.0));
+    branch.cubicTo(at(16.0, 16.5), at(20.5, 15.5), at(20.5, 12.5));
+    painter.drawPath(branch);
 
-    painter.drawLine(top, mid);
-    painter.drawLine(mid, bottom);
-    painter.drawLine(mid, right);
-
+    const QColor hole = notepatraToolAccent(QStringLiteral("Git")).darker(115);
     painter.setPen(Qt::NoPen);
-    painter.setBrush(QColor("#D6ECFF"));
-    painter.drawEllipse(top, 2.2, 2.2);
-    painter.drawEllipse(mid, 2.2, 2.2);
-    painter.drawEllipse(bottom, 2.2, 2.2);
-    painter.drawEllipse(right, 2.2, 2.2);
+    for (const QPointF &c : {at(16.0, 19.0), at(16.0, 13.5), at(20.5, 12.5)}) {
+        painter.setBrush(Qt::white);
+        painter.drawEllipse(c, 2.0, 2.0);
+        painter.setBrush(hole);
+        painter.drawEllipse(c, 0.9, 0.9);
+    }
 }
 
 static void drawDiagramFeatureGlyph(QPainter &painter, const QRectF &rect) {
