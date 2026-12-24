@@ -22,6 +22,7 @@
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QTemporaryDir>
+#include <QUrl>
 
 #include <cstdio>
 #include <functional>
@@ -348,6 +349,51 @@ int main(int argc, char **argv) {
     check("reset --mixed + undo", o.ok && u.ok && rev(repo, "HEAD") == tipBeforeReset, describe(u));
     git(repo, {"checkout", "-q", "--", spaced});
 
+    std::printf("== folder arguments and big files are never lost ==\n");
+    put(repo, "docs/keep.md", "tracked and unchanged\n");
+    put(repo, "docs/edit.md", "tracked\n");
+    git(repo, {"add", "docs"});
+    git(repo, {"commit", "-q", "-m", "docs"});
+    put(repo, "docs/edit.md", "edited\n");
+    put(repo, "docs/new ü.md", "untracked\n");
+    const QString docsBefore = porcelain(repo);
+    o = wait([&](GitEngine::Done d) { eng.discard({"docs"}, GitSource::Button, d); });
+    check("discard of a folder touches only its changed files",
+          o.ok && get(repo, "docs/keep.md") == "tracked and unchanged\n" &&
+              !git(repo, {"ls-files", "--error-unmatch", "docs/keep.md"}).out.isEmpty() &&
+              get(repo, "docs/edit.md") == "tracked\n" && !exists(repo, "docs/new ü.md"),
+          describe(o) + "\n" + porcelain(repo));
+    u = undo(eng, o);
+    check("undo folder discard", u.ok && porcelain(repo) == docsBefore, describe(u));
+    o = wait([&](GitEngine::Done d) { eng.stage({"docs"}, GitSource::Button, d); });
+    check("stage a folder", o.ok && git(repo, {"diff", "--name-only"}).out.isEmpty(), describe(o));
+    u = undo(eng, o);
+    check("undo folder stage unstages the new file too", u.ok && porcelain(repo) == docsBefore,
+          describe(u) + "\n" + porcelain(repo));
+    git(repo, {"checkout", "-q", "--", "docs"});
+    QFile::remove(repo + "/docs/new ü.md");
+    {
+        QFile big(repo + "/big data.csv");
+        big.open(QIODevice::WriteOnly);
+        big.write("id,value\n");
+        big.resize(65LL * 1024 * 1024);
+    }
+    put(repo, spaced, "small edit\n");
+    o = wait([&](GitEngine::Done d) { eng.discardAll(false, GitSource::Button, d); });
+    u = undo(eng, o);
+    check("a 65 MB untracked file survives discard-all (tracked only) + undo",
+          o.ok && u.ok && QFileInfo(repo + "/big data.csv").size() == 65LL * 1024 * 1024 &&
+              get(repo, spaced) == "small edit\n",
+          describe(u));
+    o = wait([&](GitEngine::Done d) { eng.discard({"big data.csv"}, GitSource::Button, d); });
+    check("discarding the big untracked file deletes it", o.ok && !exists(repo, "big data.csv"),
+          describe(o));
+    u = undo(eng, o);
+    check("undo brings the big file back",
+          u.ok && QFileInfo(repo + "/big data.csv").size() == 65LL * 1024 * 1024, describe(u));
+    QFile::remove(repo + "/big data.csv");
+    git(repo, {"checkout", "-q", "--", spaced});
+
     std::printf("== branches ==\n");
     o = wait([&](GitEngine::Done d) {
         eng.createBranch("feature/x", QString(), true, GitSource::Button, d);
@@ -548,7 +594,7 @@ int main(int argc, char **argv) {
     std::printf("== clone, fetch, pull, merge conflict, resolve, continue ==\n");
     const QString other = base + "/other clone ü";
     o = wait([&](GitEngine::Done d) {
-        eng.clone("file://" + QDir::fromNativeSeparators(remote), other, GitSource::Button, d);
+        eng.clone(QUrl::fromLocalFile(remote).toString(), other, GitSource::Button, d);
     });
     check("clone over file:// with progress", o.ok && exists(other, "readme.md"), describe(o));
     check("clone outcome names the new root", !o.data.value("root").toString().isEmpty(),
@@ -568,8 +614,10 @@ int main(int argc, char **argv) {
     o = wait([&](GitEngine::Done d) { eng.pull(QString(), QString(), GitSource::Button, d); });
     check("pull (fast-forward)", o.ok && rev(repo, "HEAD") == rev(other, "HEAD"), describe(o));
     u = undo(eng, o);
-    check("undo pull is refused: those commits are on the server",
-          !u.ok && rev(repo, "HEAD") != prePull, describe(u));
+    check("undo pull (fast-forward from the server) moves the branch back",
+          u.ok && rev(repo, "HEAD") == prePull, describe(u));
+    o = wait([&](GitEngine::Done d) { eng.pull(QString(), QString(), GitSource::Button, d); });
+    check("pull again", o.ok && rev(repo, "HEAD") == rev(other, "HEAD"), describe(o));
     // Local-only merge that can be undone: a local branch.
     git(repo, {"checkout", "-q", "-b", "side"});
     put(repo, "side.txt", "side\n");
