@@ -56,6 +56,7 @@ struct GitWorkSnapshot {
     QString indexTree;   // the index as it was
     QString head;        // HEAD at the time ("" unborn)
     QStringList skipped; // big untracked files left out
+    QStringList unmerged; // conflict stages ("mode oid stage\tpath") indexTree can't hold
     bool isNull() const {
         return commit.isEmpty();
     }

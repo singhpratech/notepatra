@@ -193,6 +193,8 @@ QJsonObject GitWorkSnapshot::toJson() const {
                   {QStringLiteral("head"), head}};
     if (!skipped.isEmpty())
         o[QStringLiteral("skipped")] = QJsonArray::fromStringList(skipped);
+    if (!unmerged.isEmpty())
+        o[QStringLiteral("unmerged")] = QJsonArray::fromStringList(unmerged);
     return o;
 }
 
@@ -203,6 +205,8 @@ GitWorkSnapshot GitWorkSnapshot::fromJson(const QJsonObject &o) {
     s.head = o.value(QLatin1String("head")).toString();
     for (const QJsonValue &v : o.value(QLatin1String("skipped")).toArray())
         s.skipped << v.toString();
+    for (const QJsonValue &v : o.value(QLatin1String("unmerged")).toArray())
+        s.unmerged << v.toString();
     return s;
 }
 
@@ -563,6 +567,13 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
                  QStringLiteral("-w"), QStringLiteral("--stdin")});
         s.indexTree =
             s.head.isEmpty() ? e.outText().trimmed() : revParse(s.head + QStringLiteral("^{tree}"));
+        // The conflict stages themselves, so a restore brings the conflict back.
+        GitRunOptions lit;
+        lit.literal = !paths.isEmpty();
+        QStringList lsU{QStringLiteral("ls-files"), QStringLiteral("-u"), QStringLiteral("-z")};
+        if (!paths.isEmpty())
+            lsU << QStringLiteral("--") << paths;
+        s.unmerged = nulSplit(git(lsU, lit).out);
     }
     // The files: a private copy of the index, then add every change.
     const QString tmpIndex =
@@ -579,6 +590,30 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     if (!paths.isEmpty())
         addArgs << QStringLiteral("--") << paths;
     git(addArgs, o);
+    // Conflicts in other files would stop write-tree; they are not part of
+    // this snapshot, so they leave the private index.
+    if (!paths.isEmpty()) {
+        GitRunOptions all = o;
+        all.literal = false;
+        const QStringList left = nulSplit(
+            git({QStringLiteral("ls-files"), QStringLiteral("-u"), QStringLiteral("-z")}, all).out);
+        QByteArray drop;
+        QSet<QString> seen;
+        for (const QString &rec : left) {
+            const QString p = rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+            if (seen.contains(p))
+                continue;
+            seen.insert(p);
+            drop += p.toUtf8();
+            drop += '\0';
+        }
+        if (!drop.isEmpty()) {
+            all.input = drop;
+            git({QStringLiteral("update-index"), QStringLiteral("--force-remove"),
+                 QStringLiteral("-z"), QStringLiteral("--stdin")},
+                all);
+        }
+    }
     // Untracked files (not ignored), skipping huge ones.
     QStringList lsArgs{QStringLiteral("ls-files"), QStringLiteral("-z"), QStringLiteral("-o"),
                        QStringLiteral("--exclude-standard")};
@@ -612,7 +647,7 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     }
     const QString wTree = w.outText().trimmed();
     if (!s.head.isEmpty() && wTree == revParse(s.head + QStringLiteral("^{tree}")) &&
-        s.indexTree == wTree)
+        s.indexTree == wTree && s.unmerged.isEmpty())
         return GitWorkSnapshot(); // nothing to save
     QStringList ci{QStringLiteral("commit-tree"), s.indexTree, QStringLiteral("-m"),
                    QStringLiteral("notepatra index %1").arg(id)};
@@ -695,7 +730,16 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
         if (fi.isFile() || fi.isSymLink())
             QFile::remove(abs);
     }
-    // Index: exactly as it was.
+    // Index: exactly as it was, conflict stages included.
+    QSet<QString> unmergedPaths;
+    QJsonArray unmergedEntries;
+    for (const QString &rec : s.unmerged) {
+        const QString p = rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+        if (!paths.isEmpty() && !paths.contains(p))
+            continue;
+        unmergedPaths.insert(p);
+        unmergedEntries.append(rec);
+    }
     if (paths.isEmpty()) {
         const GitRunResult r = act({QStringLiteral("read-tree"), s.indexTree});
         if (!r.ok) {
@@ -703,6 +747,10 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
                 *err = r.text();
             return false;
         }
+        if (!unmergedEntries.isEmpty() &&
+            !restoreIndexEntries(QStringList(unmergedPaths.begin(), unmergedPaths.end()),
+                                 unmergedEntries, err))
+            return false;
     } else {
         const GitRunResult ls =
             git(QStringList{QStringLiteral("ls-tree"), QStringLiteral("-r"), QStringLiteral("-z"),
@@ -714,10 +762,12 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
             // ls-tree: "mode type oid\tpath" -> index-info "mode oid 0\tpath"
             const int tab = rec.indexOf(QLatin1Char('\t'));
             const QStringList f = rec.left(tab).split(QLatin1Char(' '));
-            if (f.size() < 3)
+            if (f.size() < 3 || unmergedPaths.contains(rec.mid(tab + 1)))
                 continue;
             entries.append(QStringLiteral("%1 %2 0\t%3").arg(f.at(0), f.at(2), rec.mid(tab + 1)));
         }
+        for (const QJsonValue &v : unmergedEntries)
+            entries.append(v);
         if (!restoreIndexEntries(paths, entries, err))
             return false;
     }
