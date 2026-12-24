@@ -430,6 +430,8 @@ private:
     void rememberPreviewPaneState();
     QPointer<Editor> m_lastEditor;     // last EDITOR tab; tool panels hand back to it
     int newPasswordTab();                                          // Tools->Password Generator
+    // Tools > Git: the Git tool tab for the current file's repository (mainwindow_gittool.cpp).
+    void openGitToolTab();
     void onNoterTrayMessageClicked();
 
     // Macro recording/playback

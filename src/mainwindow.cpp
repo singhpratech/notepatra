@@ -5253,6 +5253,15 @@ void MainWindow::buildMenus() {
         m_tabs->setCurrentIndex(idx);
     });
 
+    // --- Git (the toolbar's Git button triggers this through the "Git" key) ---
+    auto *gitToolAct = feat->addAction(tr("Git"));
+    gitToolAct->setObjectName(QStringLiteral("actGitTool"));
+    gitToolAct->setProperty(kFeatureActionProp, QStringLiteral("Git"));
+    gitToolAct->setShortcut(Shortcuts::gitTool());
+    gitToolAct->setStatusTip(tr("Opens Git: save versions, branches, history, push and pull, "
+                                "with Undo for every action."));
+    connect(gitToolAct, &QAction::triggered, this, &MainWindow::openGitToolTab);
+
     // --- Markdown Converter ---
     auto *mdMenu = feat->addMenu(tr("Markdown Converter"));
     // Bodies live in MainWindow::markdownConvert (shared with MCP).
@@ -5988,7 +5997,6 @@ void MainWindow::buildMenus() {
         m_tabs->setCurrentIndex(idx);
     });
     gitAct->setObjectName(QStringLiteral("actGitIntegration"));
-    gitAct->setProperty(kFeatureActionProp, QStringLiteral("Git"));
 
     // JSON Tools (inbuilt) — opens as tab
     pluginsMenu->addAction(tr("JSON Tools (inbuilt)"), this, [this, E]() {
@@ -7013,7 +7021,9 @@ void MainWindow::buildMenus() {
             + tr("\n\nINSERT\n"
                  "  %1Emoji & Symbols\n"
                  "  %2Hex code <-> character (as in Word)")
-                  .arg(col(Shortcuts::emojiPicker()), col(Shortcuts::unicodeToggle())));
+                  .arg(col(Shortcuts::emojiPicker()), col(Shortcuts::unicodeToggle()))
+            //: Appended to the Keyboard Shortcuts list; %1 = the key, padded.
+            + tr("\n\nGIT\n  %1Git (versions, branches, Undo)").arg(col(Shortcuts::gitTool())));
     });
 
     help->addSeparator();
