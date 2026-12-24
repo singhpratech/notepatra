@@ -1518,3 +1518,46 @@ line2</v></c><c r="F1" t="s"><v>3</v></c><c r="G1" t="s"><v>4</v></c></row>"#;
     ok(&d);
     assert_eq!(d["change_count"], 0, "{d}");
 }
+
+const HEADING_STYLES: &str = r#"<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr></w:style>"#;
+
+/// With Track Changes on, Word keeps the paragraph's PREVIOUS properties
+/// inside w:pPrChange. They describe the old formatting, not the current.
+#[test]
+fn docx_tracked_formatting_change_uses_current_properties() {
+    let change = |old_ppr: &str| {
+        format!(
+            r#"<w:p><w:pPr><w:pPrChange w:id="1" w:author="R" w:date="2026-12-01T00:00:00Z"><w:pPr>{old_ppr}</w:pPr></w:pPrChange></w:pPr><w:r><w:t>Revenue</w:t></w:r></w:p>"#
+        )
+    };
+    // Heading 2 turned into body text, and a list item turned into body text.
+    let body = format!(
+        "{}{}",
+        change(r#"<w:pStyle w:val="Heading2"/>"#),
+        change(r#"<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>"#)
+    );
+    let v = read(&docx_with(&body, Some(HEADING_STYLES)));
+    ok(&v);
+    assert_eq!(
+        items_of(&v),
+        [
+            ("p".to_string(), "Revenue".to_string()),
+            ("p".to_string(), "Revenue".to_string())
+        ],
+        "{v}"
+    );
+    // So the type change shows up against the version before it.
+    let before = format!(
+        "{}{}",
+        r#"<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>Revenue</w:t></w:r></w:p>"#,
+        r#"<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>Revenue</w:t></w:r></w:p>"#
+    );
+    let d = diff(
+        &docx_with(&before, Some(HEADING_STYLES)),
+        &docx_with(&body, Some(HEADING_STYLES)),
+    );
+    ok(&d);
+    assert_eq!(d["modified"], 2, "{d}");
+    assert_eq!(d["entries"][0]["old_type"], "h");
+    assert_eq!(d["entries"][1]["old_type"], "li");
+}

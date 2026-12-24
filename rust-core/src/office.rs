@@ -1703,7 +1703,15 @@ fn parse_docx_body(
                     continue;
                 };
                 match n {
-                    "del" | "moveFrom" if !empty => skip = Some(d),
+                    // Tracked deletions, and the previous properties kept by
+                    // tracked formatting changes (w:pPrChange and friends).
+                    "del" | "moveFrom" | "pPrChange" | "rPrChange" | "sectPrChange"
+                    | "tblPrChange" | "tblPrExChange" | "tblGridChange" | "trPrChange"
+                    | "tcPrChange"
+                        if !empty =>
+                    {
+                        skip = Some(d)
+                    }
                     "p" if !empty => b.paras.push(Para::default()),
                     "r" if !empty => run_depth += 1,
                     "t" if !empty && run_depth > 0 => in_t = true,
