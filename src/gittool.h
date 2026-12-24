@@ -195,6 +195,7 @@ class GitToolWidget : public QWidget {
     QString currentRemote() const;
     void applyTheme();
     void applyIdentity(const GitIdentity &id);
+    void setSaving(bool on);
     // The helper engine for work outside a repository, made on first use.
     GitEngine *helperEngine();
 
@@ -204,6 +205,7 @@ class GitToolWidget : public QWidget {
     Mode m_mode = Full;
     GitStatus m_status;
     bool m_statusFailed = false; // the last status couldn't be read
+    bool m_saving = false;       // Commit or Save a version from this tab is running
     QVector<GitBranchInfo> m_branches;
     QVector<GitRemoteInfo> m_remotes;
     QVector<GitTagInfo> m_tags;

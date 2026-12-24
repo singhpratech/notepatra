@@ -727,8 +727,8 @@ QWidget *GitToolWidget::buildSidebar() {
             if (e)
                 e->stashPush(note, true, GitSource::Button, d);
         },
-            [this](const GitOutcome &o) {
-                if (o.ok)
+            [this, note](const GitOutcome &o) {
+                if (o.ok && m_stashNote->text().trimmed() == note)
                     m_stashNote->clear();
             });
     });
@@ -1451,6 +1451,7 @@ void GitToolWidget::detach() {
         disconnect(c);
     m_engineConns.clear();
     m_running = 0;
+    m_saving = false;
     m_engine = nullptr;
     if (m_historyModel)
         m_historyModel->setEngine(nullptr);
@@ -1616,7 +1617,7 @@ void GitToolWidget::applyStatus() {
         m_simpleState->setText(tr("Nothing changed since the last version."));
     else
         m_simpleState->setText(tr("%n file(s) changed since the last version.", nullptr, n));
-    m_saveVersionBtn->setEnabled(!m_statusFailed && (n > 0 || m_status.unborn));
+    m_saveVersionBtn->setEnabled(!m_statusFailed && !m_saving && (n > 0 || m_status.unborn));
     const QString root = m_engine ? m_engine->root() : m_dir;
     m_simpleTitle->setText(tr("Versions of %1").arg(QFileInfo(root).fileName()));
     m_simpleTitle->setToolTip(QDir::toNativeSeparators(root));
@@ -1778,8 +1779,8 @@ void GitToolWidget::fillChanges() {
                             : n == 0       ? tr("Changes: none, everything is saved")
                                            : tr("Changes (%1)").arg(n));
     m_fillingChanges = false;
-    m_commitBtn->setEnabled(n > 0 && m_status.state.isEmpty());
-    m_commitPushBtn->setEnabled(n > 0 && m_status.state.isEmpty());
+    m_commitBtn->setEnabled(n > 0 && m_status.state.isEmpty() && !m_saving);
+    m_commitPushBtn->setEnabled(n > 0 && m_status.state.isEmpty() && !m_saving);
 }
 
 void GitToolWidget::fillConflicts() {
@@ -2330,8 +2331,8 @@ void GitToolWidget::createBranch(const QString &nameIn) {
         if (e)
             e->createBranch(name, QString(), true, GitSource::Button, d);
     },
-        [this](const GitOutcome &o) {
-            if (o.ok)
+        [this, name](const GitOutcome &o) {
+            if (o.ok && m_newBranch->text().trimmed() == name)
                 m_newBranch->clear();
         });
 }
@@ -2508,7 +2509,7 @@ void GitToolWidget::turnOnVersions() {
 
 void GitToolWidget::commitNow(bool andPush) {
     QPointer<GitEngine> e = m_engine;
-    if (!e)
+    if (!e || m_saving) // a double-click commits once
         return;
     const QString msg = m_commitMsg->toPlainText().trimmed();
     if (msg.isEmpty()) {
@@ -2519,6 +2520,7 @@ void GitToolWidget::commitNow(bool andPush) {
     bool anyStaged = false;
     for (const GitStatusEntry &s : m_status.entries)
         anyStaged = anyStaged || s.staged();
+    setSaving(true);
     QPointer<GitToolWidget> self(this);
     run([e, msg, anyStaged](bool, GitEngine::Done d) {
         if (!e)
@@ -2535,10 +2537,15 @@ void GitToolWidget::commitNow(bool andPush) {
             e->commit(msg, false, GitSource::Button, d);
         });
     },
-        [self, andPush](const GitOutcome &o) {
-            if (!self || !o.ok)
+        [self, andPush, msg](const GitOutcome &o) {
+            if (!self)
                 return;
-            self->m_commitMsg->clear();
+            self->setSaving(false);
+            if (!o.ok)
+                return;
+            // Keep a next message typed while the commit ran.
+            if (self->m_commitMsg->toPlainText().trimmed() == msg)
+                self->m_commitMsg->clear();
             if (andPush)
                 self->push();
         });
@@ -2546,12 +2553,15 @@ void GitToolWidget::commitNow(bool andPush) {
 
 void GitToolWidget::saveVersion() {
     QPointer<GitEngine> e = m_engine;
-    if (!e)
+    // Enter in the note goes here too: not while saving, nor with nothing to save.
+    if (!e || m_saving || !m_saveVersionBtn->isEnabled())
         return;
-    QString note = m_versionNote->text().trimmed();
+    const QString typed = m_versionNote->text().trimmed();
+    QString note = typed;
     if (note.isEmpty())
         note = tr("Version of %1").arg(QLocale().toString(QDateTime::currentDateTime(),
                                                           QLocale::ShortFormat));
+    setSaving(true);
     QPointer<GitToolWidget> self(this);
     run([e, note](bool, GitEngine::Done d) {
         if (!e)
@@ -2564,10 +2574,22 @@ void GitToolWidget::saveVersion() {
             e->commit(note, false, GitSource::Button, d);
         });
     },
-        [self](const GitOutcome &o) {
-            if (self && o.ok)
+        [self, typed](const GitOutcome &o) {
+            if (!self)
+                return;
+            self->setSaving(false);
+            if (o.ok && self->m_versionNote->text().trimmed() == typed)
                 self->m_versionNote->clear();
         });
+}
+
+void GitToolWidget::setSaving(bool on) {
+    m_saving = on;
+    if (on) {
+        for (QPushButton *b : {m_commitBtn, m_commitPushBtn, m_saveVersionBtn})
+            b->setEnabled(false);
+    }
+    // Off: the refresh after the action sets them from the new status.
 }
 
 void GitToolWidget::restoreVersionAt(const QString &oid) {

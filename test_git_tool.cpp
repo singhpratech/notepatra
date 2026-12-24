@@ -960,6 +960,87 @@ int main(int argc, char **argv) {
     pump(100);
     // ---- end section ----
 
+    // ---- section: commit-typing ----
+    std::printf("== Commit runs once and keeps what you type meanwhile ==\n");
+    tabs->setCurrentWidget(g_tool);
+    g_tool->setMode(GitToolWidget::Full);
+    pump(30);
+    auto *msgEdit = child<QPlainTextEdit>("commitMessage");
+    auto *msgLabel = child<QLabel>("messageLabel");
+    put(plain, "notes.txt", "double\n");
+    g_tool->refreshAll();
+    settle();
+    const QString beforeDouble = rev(plain, "HEAD");
+    msgEdit->setPlainText("one commit");
+    {
+        Completed done;
+        child<QPushButton>("commitBtn")->click();
+        child<QPushButton>("commitBtn")->click(); // a double-click
+        waitFor([&done]() { return done.count() >= 1; }, 30000);
+        settle();
+        pump(300);
+        settle();
+        check("a double-click on Commit makes one commit",
+              rev(plain, "HEAD~1") == beforeDouble && head(plain) == "one commit",
+              head(plain));
+        check("... and no error after it", msgLabel->property("kind").toString() != "error",
+              g_tool->lastMessage());
+    }
+    put(plain, "notes.txt", "typing\n");
+    g_tool->refreshAll();
+    settle();
+    msgEdit->setPlainText("first idea");
+    o = act([msgEdit]() {
+        child<QPushButton>("commitBtn")->click();
+        msgEdit->setPlainText("second idea, half typed"); // typed while it runs
+    });
+    check("the commit uses the message it was started with", o.ok && head(plain) == "first idea",
+          o.message + " / " + head(plain));
+    check("text typed while the commit runs is kept",
+          msgEdit->toPlainText() == "second idea, half typed", msgEdit->toPlainText());
+    msgEdit->clear();
+    auto *branchEdit = child<QLineEdit>("newBranchName");
+    branchEdit->setText("typed-one");
+    o = act([branchEdit]() {
+        g_tool->createBranch(branchEdit->text());
+        branchEdit->setText("typed-two");
+    });
+    check("a branch name typed while Create runs is kept", branchEdit->text() == "typed-two",
+          branchEdit->text());
+    branchEdit->clear();
+    g_tool->setMode(GitToolWidget::Simple);
+    pump(30);
+    auto *noteEdit = child<QLineEdit>("versionNote");
+    put(plain, "notes.txt", "note\n");
+    g_tool->refreshAll();
+    settle();
+    noteEdit->setText("note one");
+    o = act([noteEdit]() {
+        child<QPushButton>("saveVersion")->click();
+        noteEdit->setText("note two");
+    });
+    check("a version note typed while Save runs is kept",
+          o.ok && head(plain) == "note one" && noteEdit->text() == "note two",
+          head(plain) + " / " + noteEdit->text());
+    noteEdit->clear();
+    put(plain, "notes.txt", "double save\n");
+    g_tool->refreshAll();
+    settle();
+    {
+        const QString before = rev(plain, "HEAD");
+        Completed done;
+        child<QPushButton>("saveVersion")->click();
+        child<QPushButton>("saveVersion")->click();
+        waitFor([&done]() { return done.count() >= 1; }, 30000);
+        settle();
+        pump(300);
+        settle();
+        check("a double-click on Save a version saves once, with no error",
+              rev(plain, "HEAD~1") == before && msgLabel->property("kind").toString() != "error",
+              g_tool->lastMessage());
+    }
+    // ---- end section ----
+
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     GitEngineRegistry::instance()->closeAll();
     return g_fail == 0 ? 0 : 1;
