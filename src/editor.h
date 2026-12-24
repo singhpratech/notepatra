@@ -104,6 +104,15 @@ public:
     // modified flag is as the caller leaves it.
     void bulkLoad(const char *utf8, qint64 len, const QString &language = QString(),
                   bool markModified = false);
+    // A file-backed buffer whose text comes from elsewhere (an unsaved
+    // buffer restored from the session): `path` with the encoding and line
+    // endings it had, `utf8` as its text, counted as modified. The file is
+    // not read.
+    void adoptFile(const QString &path, const QString &encoding, const QString &eolName,
+                   const char *utf8, qint64 len);
+    // Counts inserts and deletes (undo, redo and bulkLoad too): equal
+    // stamps mean the same text.
+    qint64 editStamp() const { return m_editStamp; }
     // Size class of the text now: 0 small, 1 over kWrapMaxBytes / the
     // completion limit, 2 over kLargeDocBytes (see large_doc.h).
     int sizeClass() const { return m_sizeClass; }

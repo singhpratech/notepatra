@@ -1955,6 +1955,16 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
     return true;
 }
 
+void Editor::adoptFile(const QString &path, const QString &encoding, const QString &eolName,
+                       const char *utf8, qint64 len) {
+    ScopedBulkLoad bulk(this);
+    m_filePath = path;
+    if (!encoding.isEmpty()) m_encoding = encoding;
+    if (!eolName.isEmpty()) setEolModeByName(eolName, false);
+    const QString head = QString::fromUtf8(utf8, int(qMin<qint64>(len, 64 * 1024)));
+    bulkLoad(utf8, len, detectLanguageFromPath(path, head), true);
+}
+
 // Encode without a byte-order mark. Qt's UTF-16LE/BE codecs emit their own
 // BOM from fromUnicode(), so the BOM saveFile writes itself came out twice
 // (FF FE FF FE ...), and a "UTF-16 LE" (no BOM) file gained one on save.

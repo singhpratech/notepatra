@@ -5,6 +5,7 @@
 #include "save_report.h"
 #include "editor.h"
 #include "large_doc.h"
+#include "session_snapshot.h"
 #include "emoji_data.h"
 #include "emoji_picker.h"
 #include "text_field.h"
@@ -3711,6 +3712,24 @@ void MainWindow::openFile(const QString &path) {
         if (!loadErr.isEmpty()) queueStartupNotice(loadErr);
         return;
     }
+    addFileTab(editor, path);
+}
+
+Editor *MainWindow::openFileWithText(const QString &path, const QByteArray &utf8,
+                                     const QString &encoding, const QString &eolName) {
+    if (!QFileInfo(path).isFile()) return nullptr;
+    const QString abs = QFileInfo(path).absoluteFilePath();
+    for (int i = 0; i < m_tabs->count(); i++) {
+        auto *ed = m_tabs->editorAt(i);
+        if (ed && ed->filePath() == abs) return nullptr;  // already open
+    }
+    auto *editor = new Editor(this);
+    editor->adoptFile(abs, encoding, eolName, utf8.constData(), utf8.size());
+    addFileTab(editor, abs);
+    return editor;
+}
+
+void MainWindow::addFileTab(Editor *editor, const QString &path) {
     editor->applyTheme(Config::instance().theme);
 
     int idx = m_tabs->addTab(editor, QFileInfo(path).fileName());
@@ -3743,6 +3762,7 @@ void MainWindow::openFile(const QString &path) {
     // setLastDir() only mutates the member; the save() below persists both.
     Config::instance().addRecent(absPath);
     Config::instance().setLastDir(absPath);
+    if (m_restoringSession) return;  // restoreSession() saves once at the end
     Config::instance().save();
     updateRecentMenu();
 }
@@ -7473,10 +7493,10 @@ QString MainWindow::recoveryDir() {
 
 void MainWindow::saveSessionOnAboutToQuit() {
     if (QCoreApplication *app = QCoreApplication::instance())
-        connect(app, &QCoreApplication::aboutToQuit, this, [this]() { saveSession(); });
+        connect(app, &QCoreApplication::aboutToQuit, this, [this]() { saveSession(true); });
 }
 
-void MainWindow::saveSession() {
+void MainWindow::saveSession(bool closing) {
     if (m_standaloneNoSession) return;  // never clobber the primary's session.json
     // Never overwrite session.json before the deferred restore has run.
     if (!m_startupDone) return;
@@ -7487,7 +7507,17 @@ void MainWindow::saveSession() {
 
     QJsonArray tabs;
     bool anyTextDirty = false;
+    // A big buffer's first snapshot is still being written: session.json
+    // waits for it (SessionSnapshots::committed() calls back here).
+    bool snapshotPending = false;
     QVector<QPair<int, Editor*>> contentTabs;  // tabs[] index -> editor
+    if (!m_snapshots) {
+        m_snapshots = new SessionSnapshots(this);
+        // Queued: never re-entered from inside saveSession(true).
+        connect(m_snapshots, &SessionSnapshots::committed, this, [this]() { saveSession(); },
+                Qt::QueuedConnection);
+    }
+    m_snapshots->setDirectory(recoveryDir());
 
     for (int i = 0; i < m_tabs->count(); i++) {
         auto *e = m_tabs->editorAt(i);
@@ -7536,11 +7566,32 @@ void MainWindow::saveSession() {
         // store text; pristine file-backed tabs re-read from disk on restore.
         // Extraction is deferred until we know a write will happen.
         if (path.isEmpty() || modified) {
-            anyTextDirty = anyTextDirty || e->sessionTextDirty();
-            contentTabs.append(qMakePair(tabs.size(), e));
+            // How to write the text back on restore without reading the
+            // file first (it is replaced by the unsaved text anyway).
+            tab["encoding"] = e->encoding();
+            tab["eol"] = e->eolModeName();
+            if (e->length() > NpLargeDoc::kSessionInlineMaxBytes) {
+                // Too big for JSON: a raw snapshot file, written off the GUI
+                // thread when the text changed. The entry names the newest
+                // one on disk.
+                bool failed = false;
+                const QJsonObject snap = m_snapshots->entryFor(e, closing, &failed);
+                for (auto it = snap.begin(); it != snap.end(); ++it) tab[it.key()] = it.value();
+                if (snap.isEmpty() && !failed) {
+                    snapshotPending = true;
+                } else if (snap.isEmpty()) {
+                    // The snapshot could not be written: inline, as before.
+                    anyTextDirty = anyTextDirty || e->sessionTextDirty();
+                    contentTabs.append(qMakePair(tabs.size(), e));
+                }
+            } else {
+                anyTextDirty = anyTextDirty || e->sessionTextDirty();
+                contentTabs.append(qMakePair(tabs.size(), e));
+            }
         }
         tabs.append(tab);
     }
+    if (snapshotPending && !closing) return;
 
     QJsonObject session;
     session["tabs"] = tabs;
@@ -7585,6 +7636,9 @@ void MainWindow::saveSession() {
     m_lastSessionMeta = metaBytes;
     for (int i = 0; i < m_tabs->count(); i++)
         if (auto *e = m_tabs->editorAt(i)) e->clearSessionTextDirty();
+    // Snapshots the session no longer names (tab closed or saved) go now
+    // that session.json no longer points at them.
+    m_snapshots->dropUnreferenced(SessionSnapshots::namesIn(session));
 }
 
 void MainWindow::restoreSession() {
@@ -7710,14 +7764,43 @@ void MainWindow::restoreSession() {
     // Restore tabs
     QJsonArray tabs = session["tabs"].toArray();
     int activeIdx = 0;
+    if (!m_snapshots) {
+        m_snapshots = new SessionSnapshots(this);
+        // Queued: never re-entered from inside saveSession(true).
+        connect(m_snapshots, &SessionSnapshots::committed, this, [this]() { saveSession(); },
+                Qt::QueuedConnection);
+    }
+    m_snapshots->setDirectory(recoveryDir());
+    m_restoringSession = true;
 
     for (int i = 0; i < tabs.size(); i++) {
         QJsonObject tab = tabs[i].toObject();
         QString path = tab["path"].toString();
-        const bool hasUnsaved = tab.contains("unsavedContent");
+        // Unsaved text: in the entry itself, or (a big buffer) in a raw
+        // snapshot file it names (session_snapshot.h).
+        const QString snapName = tab["unsavedFile"].toString();
+        QByteArray snapBytes;
+        const bool hasSnapshot =
+            !snapName.isEmpty() && SessionSnapshots::read(recoveryDir(), snapName, &snapBytes);
+        if (!snapName.isEmpty() && !hasSnapshot)
+            queueStartupNotice(tr("The unsaved text of tab \"%1\" could not be restored: its "
+                                  "recovery file is missing.")
+                                   .arg(tab["tabName"].toString()));
+        const bool hasUnsaved = tab.contains("unsavedContent") || hasSnapshot;
         const QString unsavedContent = tab["unsavedContent"].toString();
         const bool wasModified = tab["modified"].toBool();
         const QString tabName = tab["tabName"].toString();
+        const QString encoding = tab["encoding"].toString();
+        const QString eolName = tab["eol"].toString();
+        // The unsaved text as UTF-8 bytes, into a tab, counted as modified.
+        auto unsavedUtf8 = [&]() {
+            return hasSnapshot ? snapBytes : unsavedContent.toUtf8();
+        };
+        auto fillUnsaved = [&](Editor *ed) {
+            const QByteArray bytes = unsavedUtf8();
+            Editor::ScopedBulkLoad bulk(ed);
+            ed->bulkLoad(bytes.constData(), bytes.size(), QString(), true);
+        };
 
         if (tab["kind"].toString() == QLatin1String("diagram")) {
             // Same rules as an editor tab: unsaved text comes back as it was
@@ -7764,17 +7847,23 @@ void MainWindow::restoreSession() {
             if (m_tabs->count() > before)
                 e = m_tabs->editorAt(m_tabs->count() - 1);
         } else if (!path.isEmpty() && QFileInfo(path).exists() && wasModified && hasUnsaved) {
-            // Modified file-backed tab — open the file first (for path
-            // association + watcher + syntax), then overlay the unsaved
-            // buffer content and mark as modified.
+            // Modified file-backed tab. With the encoding and line endings
+            // saved alongside, the unsaved text goes straight into a tab
+            // bound to the file, which is never read (it used to be loaded
+            // and then replaced: twice the work). An older session.json
+            // without them still opens the file first for that.
             const int before = m_tabs->count();
-            openFile(path);
-            if (m_tabs->count() > before) {
-                e = m_tabs->editorAt(m_tabs->count() - 1);
-                if (e) {
-                    { Editor::ScopedBulkLoad bulk(e); e->setText(unsavedContent); }
-                    e->setModified(true);
+            if (!encoding.isEmpty() && !eolName.isEmpty()) {
+                e = openFileWithText(path, unsavedUtf8(), encoding, eolName);
+            } else {
+                openFile(path);
+                if (m_tabs->count() > before) {
+                    e = m_tabs->editorAt(m_tabs->count() - 1);
+                    if (e) fillUnsaved(e);
                 }
+            }
+            if (e) {
+                if (hasSnapshot) m_snapshots->adopt(e, snapName, snapBytes.size());
             } else {
                 // openFile() appended nothing (unreadable file, or already
                 // open). Do NOT touch any existing tab — preserve the unsaved
@@ -7782,8 +7871,8 @@ void MainWindow::restoreSession() {
                 // clobber the wrong file.
                 e = newFile();
                 if (e) {
-                    { Editor::ScopedBulkLoad bulk(e); e->setText(unsavedContent); }
-                    e->setModified(true);
+                    fillUnsaved(e);
+                    if (hasSnapshot) m_snapshots->adopt(e, snapName, snapBytes.size());
                     if (!tabName.isEmpty()) {
                         int idx = m_tabs->indexOf(e);
                         if (idx >= 0) m_tabs->setTabText(idx, tabName);
@@ -7794,13 +7883,21 @@ void MainWindow::restoreSession() {
             // Untitled tab or file-no-longer-exists — recreate as new buffer.
             e = newFile();
             if (e) {
-                { Editor::ScopedBulkLoad bulk(e); e->setText(unsavedContent); }
-                e->setModified(true);
+                if (!eolName.isEmpty()) e->setEolModeByName(eolName, false);
+                fillUnsaved(e);
+                if (!encoding.isEmpty()) e->setEncoding(encoding);
+                if (hasSnapshot) m_snapshots->adopt(e, snapName, snapBytes.size());
                 if (!tabName.isEmpty()) {
                     int idx = m_tabs->indexOf(e);
                     if (idx >= 0) m_tabs->setTabText(idx, tabName);
                 }
             }
+        } else if (!path.isEmpty() && QFileInfo(path).exists() && wasModified) {
+            // Its unsaved text is gone (notice queued above): the file as
+            // it is on disk, rather than nothing.
+            const int before = m_tabs->count();
+            openFile(path);
+            if (m_tabs->count() > before) e = m_tabs->editorAt(m_tabs->count() - 1);
         } else {
             // Pristine tab whose file vanished since the session was saved —
             // surface it instead of silently dropping the tab.
@@ -7823,11 +7920,28 @@ void MainWindow::restoreSession() {
         }
     }
 
+    m_restoringSession = false;
+    // openFile() left the recent-files list unsaved during the restore.
+    Config::instance().save();
+    updateRecentMenu();
+
+    // Snapshot files no session refers to (a crash after their tab closed)
+    // go; those of a session moved aside as .failed-* stay with it.
+    QSet<QString> keep = SessionSnapshots::namesIn(session);
+    const QFileInfo sessionInfo(sessionPath);
+    for (const QFileInfo &aside : sessionInfo.dir().entryInfoList(
+             {sessionInfo.fileName() + QStringLiteral(".failed-*")}, QDir::Files)) {
+        QFile af(aside.absoluteFilePath());
+        if (af.open(QIODevice::ReadOnly))
+            keep += SessionSnapshots::namesIn(QJsonDocument::fromJson(af.readAll()).object());
+    }
+    SessionSnapshots::sweepOrphans(recoveryDir(), keep);
+
     if (m_tabs->count() > 1) {
         // Remove the initial empty "new 1" tab if we restored files
         auto *first = m_tabs->editorAt(0);
         if (first && first->filePath().isEmpty() && !first->isModified()
-            && first->text().isEmpty()) {
+            && first->length() == 0) {
             m_tabs->removeTab(0);
             if (activeIdx > 0) activeIdx--;
         }
@@ -8247,8 +8361,9 @@ void MainWindow::closeEvent(QCloseEvent *event) {
         }
     }
 
-    // Save session including unsaved buffers and untitled tabs.
-    saveSession();   // no-ops in both session-less modes
+    // Save session including unsaved buffers and untitled tabs (big ones
+    // written now, not by the background writer).
+    saveSession(true);   // no-ops in both session-less modes
     if (m_vkb && m_vkb->isOpen()) m_vkb->saveState();
     if (!m_standaloneNoSession) {
         rememberPreviewPaneState();

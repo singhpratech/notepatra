@@ -538,6 +538,10 @@ public:
         // that loses every setting and key. A read-only directory, or a
         // config.json symlinked into one, is reported, not silently ignored.
         const QString path = configPath();
+        const QByteArray bytes = QJsonDocument(o).toJson();
+        // Nothing changed since the last write (the autosave tick asks every
+        // few seconds): no rewrite, no fsync.
+        if (bytes == m_lastSavedJson && m_lastSavedPath == path && QFileInfo::exists(path)) return;
         QSaveFile f(path);
         if (!f.open(QIODevice::WriteOnly)) {
             qWarning("Notepatra: settings not saved: cannot write %s: %s",
@@ -547,16 +551,19 @@ public:
 #ifndef Q_OS_WIN
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);  // holds API keys
 #endif
-        const QByteArray bytes = QJsonDocument(o).toJson();
         if (f.write(bytes) != bytes.size()) {
             f.cancelWriting();
             qWarning("Notepatra: settings not saved: short write to %s",
                      qPrintable(QDir::toNativeSeparators(path)));
             return;
         }
-        if (!f.commit())
+        if (!f.commit()) {
             qWarning("Notepatra: settings not saved: cannot replace %s: %s",
                      qPrintable(QDir::toNativeSeparators(path)), qPrintable(f.errorString()));
+            return;
+        }
+        m_lastSavedJson = bytes;
+        m_lastSavedPath = path;
     }
 
     // Owner-only (0600) on Unix; Windows ACLs are left alone.
@@ -670,6 +677,10 @@ public:
     }
 
 private:
+    // What save() last wrote, and where (tests move the config folder).
+    QByteArray m_lastSavedJson;
+    QString m_lastSavedPath;
+
     // One-time migration: if the new platform-conventional dir is empty
     // and the legacy `~/.config/notepatra/` has content, recursively
     // copy. Runs at most once per launch — guard by static bool.
