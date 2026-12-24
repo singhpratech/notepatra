@@ -386,6 +386,29 @@ int main(int argc, char *argv[]) {
     EXPECT("one entry in detail: the git commands it ran",
            ok(r) && res(r).value("entry").toObject().value("commands").toArray().size() >= 1);
 
+    // A refspec is not a branch name: "+main:keep" would force-move the
+    // local branch keep (its commit lost) behind a card about pulling.
+    {
+        gitIn(repo, {"branch", "keep", "HEAD~1"});
+        const QString keepTip = gitIn(repo, {"rev-parse", "keep"});
+        for (const QString &bad : {QStringLiteral("+main:keep"), QStringLiteral("main:keep"),
+                                   QStringLiteral(":keep")}) {
+            for (const QString &mode : {QStringLiteral("ff_only"), QStringLiteral("merge")}) {
+                send("git_pull", {{"remote", "origin"}, {"branch", bad}, {"mode", mode}});
+                QFrame *card = liveCard(3000);
+                if (card)
+                    card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+                const QJsonObject pr = readObj(60000);
+                EXPECT(qPrintable(QStringLiteral("git_pull branch '%1' (%2) is refused before a "
+                                                 "card, keep is untouched")
+                                      .arg(bad, mode)),
+                       !card && !ok(pr) && kindOf(pr) == "invalid_arguments" &&
+                           gitIn(repo, {"rev-parse", "keep"}) == keepTip);
+            }
+        }
+        gitIn(repo, {"branch", "-D", "keep"});
+    }
+
     // ── history ──
     r = call("git_history", {{"limit", 1}});
     EXPECT("git_history pages too", ok(r) && res(r).value("commits").toArray().size() == 1 &&

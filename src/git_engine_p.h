@@ -133,6 +133,9 @@ namespace GitEngineDetail {
 void classify(const GitRunResult &r, const QString &what, GitOutcome &o);
 void fail(GitOutcome &o, const QString &kind, const QString &message);
 QString shortOid(const QString &oid);
+// A branch name as one plain argument of pull: a valid ref name that git
+// can't read as a refspec ("+a:b" force-moves a local branch, ":x" too).
+bool plainBranchArg(GitJobContext &ctx, const QString &branch);
 } // namespace GitEngineDetail
 
 #endif

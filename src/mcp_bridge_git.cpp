@@ -1248,6 +1248,15 @@ void verbPull(const R &r) {
         err = argRef(r->a, "branch", false, &branch);
     if (err.isEmpty() && !branch.isEmpty() && remote.isEmpty())
         err = QStringLiteral("branch needs remote (the server the branch is on)");
+    // One branch name, never a refspec: "+main:other" would force-move the
+    // local branch "other".
+    if (err.isEmpty() && !branch.isEmpty() &&
+        (branch.startsWith(QLatin1Char('+')) || branch.contains(QLatin1Char(':')) ||
+         branch.contains(QLatin1Char('*')) || branch.contains(QLatin1Char('^')) ||
+         branch.contains(QLatin1Char('~')) || branch.contains(QLatin1Char('?')) ||
+         branch.contains(QLatin1Char('[')) || branch.contains(QLatin1Char('\\')) ||
+         branch.contains(QLatin1String("..")) || branch.contains(QLatin1String("@{"))))
+        err = QStringLiteral("branch must be a plain branch name on the server, not a refspec");
     if (err.isEmpty() && !remote.isEmpty() && !validRemoteName(remote))
         err = QStringLiteral("invalid remote name: %1").arg(Card::sanitize(remote));
     if (!err.isEmpty())

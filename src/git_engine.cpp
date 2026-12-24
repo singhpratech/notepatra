@@ -90,6 +90,11 @@ QString GitEngineDetail::shortOid(const QString &oid) {
     return oid.left(7);
 }
 
+bool GitEngineDetail::plainBranchArg(GitJobContext &ctx, const QString &branch) {
+    return safeArg(branch) && !branch.startsWith(QLatin1Char('+')) &&
+           ctx.git({QStringLiteral("check-ref-format"), QStringLiteral("refs/heads/") + branch}).ok;
+}
+
 void GitEngineDetail::fail(GitOutcome &o, const QString &kind, const QString &message) {
     o.ok = false;
     o.errorKind = kind;
@@ -2970,7 +2975,7 @@ void GitEngine::pull(const QString &remote, const QString &branch, GitSource src
         QStringLiteral("pull"), tr("Pull (Get latest)"), src,
         [remote, branch](GitJobContext &ctx, GitOutcome &o) {
             if ((!remote.isEmpty() && !validRemoteName(remote)) ||
-                (!branch.isEmpty() && !safeArg(branch)) ||
+                (!branch.isEmpty() && !plainBranchArg(ctx, branch)) ||
                 (remote.isEmpty() && !branch.isEmpty())) {
                 fail(o, QLatin1String(GitErrorKind::Refused), tr("Unknown server or branch."));
                 return;
