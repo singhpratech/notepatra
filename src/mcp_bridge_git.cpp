@@ -1371,9 +1371,12 @@ void verbPush(const R &r) {
                                     QStringLiteral("there are several remotes; name the one to "
                                                    "push to"),
                                     QStringLiteral("Call git_push again with remote set."));
-                    const QString dest = (remote.isEmpty() && !upstream.isEmpty())
-                                             ? upstream
-                                             : target + QLatin1Char('/') + local;
+                    // As the engine decides: the upstream's branch when the push
+                    // goes to the upstream's remote, else the same name.
+                    const QString dest =
+                        (!upstream.isEmpty() && upstream.startsWith(target + QLatin1Char('/')))
+                            ? upstream
+                            : target + QLatin1Char('/') + local;
                     const QString desc =
                         setUp ? McpBridge::tr("git push -u: send '%1' to '%2' in %3 and link "
                                               "them (network; never forced)")

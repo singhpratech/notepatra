@@ -409,6 +409,25 @@ int main(int argc, char *argv[]) {
         gitIn(repo, {"branch", "-D", "keep"});
     }
 
+    // The push card names the branch the push really updates. With an
+    // upstream of a different name on the same remote, git_push with
+    // remote set pushes to the upstream, so the card must say so.
+    {
+        gitIn(repo, {"checkout", "-q", "-b", "local-name"});
+        gitIn(repo, {"push", "-q", "-u", "origin", "local-name:server-name"});
+        writeFile(repo + "/push-card.txt", "x\n");
+        gitIn(repo, {"add", "push-card.txt"});
+        gitIn(repo, {"commit", "-q", "-m", "push card"});
+        const QString tip = gitIn(repo, {"rev-parse", "HEAD"});
+        r = approve("git_push", {{"remote", "origin"}});
+        const bool wentToUpstream =
+            gitIn(base, {"--git-dir", bare, "rev-parse", "server-name"}) == tip;
+        EXPECT("git_push with remote set: the card names the branch that was updated",
+               ok(r) && wentToUpstream && g_cardDesc.contains("origin/server-name") &&
+                   !g_cardDesc.contains("origin/local-name"));
+        gitIn(repo, {"checkout", "-q", "main"});
+    }
+
     // ── history ──
     r = call("git_history", {{"limit", 1}});
     EXPECT("git_history pages too", ok(r) && res(r).value("commits").toArray().size() == 1 &&
