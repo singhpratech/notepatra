@@ -144,6 +144,20 @@ Flow charts, ER diagrams and system designs from a tiny `.npd` text format that 
 Rust memory-mapped loading opens files up to **~1.86 GB** fully; anything larger opens truncated and read-only instead of hanging. Past 50 MB, Notepatra turns off the heavy features automatically so the file stays editable. Project Search streams line by line, so a 2 GB log searches like a 2 KB script.
 [Read more →](https://notepatra.org/docs.html#editor-basics)
 
+### Search that finds anything
+
+**Find & Replace** in normal, extended (`\n`, `\t`, `\xNN`) or regex mode, in one document or every open tab, or across folders with Find in Files. **Project Search** (`Ctrl+Shift+G`) streams file names and contents across a whole folder live, with the exact `line:col` of every hit; double-click to land on the character. Literal search runs on Aho-Corasick in the Rust core, so a 2 GB log searches like a 2 KB script.
+[Read more →](guide/FEATURES.md#search--find-anything-anywhere)
+
+### A full toolbox, no plugins needed
+
+- **Password Generator and Key Gen:** passwords, passphrases from a built-in 2,048-word list, and real OpenSSH key pairs (Ed25519, ECDSA, RSA) from the operating system's random source. Nothing is kept unless you save it, and nothing reaches AI or MCP.
+- **Fixers and formatters:** JSON Fix + Format, HTML and SQL formatters and the Bracket fixer, each listing every change with line and column.
+- **Encode, hash, convert:** Base64 and URL encode/decode; MD5, SHA-1, SHA-256 and SHA-512; case conversion; sort and de-duplicate lines; ISO 8601 timestamps.
+- **And more:** side-by-side Compare, a REST client for `.http` files, a Hex editor, Markdown tools and a crosshair pixel measure.
+
+[Read more →](guide/FEATURES.md#password-generator-and-key-gen--passwords-passphrases-and-ssh-keys)
+
 ### Signed, verified, and private
 
 Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SLSA build provenance**, and the install scripts refuse a download that does not match. No telemetry, no analytics. Need a hard guarantee? The **Local AI build** physically cannot reach a public AI endpoint.
@@ -155,8 +169,6 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 
 <table>
 <tr><th>Feature</th><th>What you get</th></tr>
-<tr><td><b>Find &amp; Replace</b></td><td>Normal, extended (<code>\n</code>, <code>\t</code>, <code>\xNN</code>) and regex modes; find, replace or mark in one document or every open tab, or across folders with Find in Files.</td></tr>
-<tr><td><b>Project Search</b> (<code>Ctrl+Shift+G</code>)</td><td>File names and contents across a whole folder, streamed live, with exact <code>line:col</code> for every hit; double-click to land on the character. <a href="guide/FEATURES.md#search--find-anything-anywhere">More →</a></td></tr>
 <tr><td><b>JSON tools</b></td><td>Format and Minify change whitespace only. <b>Fix + Format</b> repairs trailing commas, comments, single quotes and unquoted keys, lists every change with line and column, and refuses to guess. <b>AI Fix</b> for the rest. <a href="guide/FEATURES.md#json-tools-inbuilt">More →</a></td></tr>
 <tr><td><b>HTML tools</b></td><td>Re-indent or minify without touching anything a browser renders; mis-nested or stray tags are reported with line and column, never rewritten.</td></tr>
 <tr><td><b>SQL formatter</b></td><td>UPPERCASE or lowercase keywords and your indent width, for T-SQL, PL/SQL, MySQL, PostgreSQL and SQLite. If formatting would change a word, you get your input back unchanged.</td></tr>
@@ -166,7 +178,6 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 <tr><td><b>Database connections</b></td><td>Saved connections with presets for SQL Server, Azure SQL, PostgreSQL, MySQL / MariaDB, SQLite and DuckDB (Full), a Test button and a schema browser. <a href="guide/DATA.md#database-connections">More →</a></td></tr>
 <tr><td><b>Noter</b> (<code>Ctrl+Alt+N</code>)</td><td>Meeting notes that turn into reminders: AI Extract pulls the summary, action items, decisions and risks, and due tasks pop up as desktop notifications while Notepatra runs. Plain local files, no account. <a href="guide/FEATURES.md#noter--meeting-notes-that-turn-into-reminders-ctrlaltn">More →</a></td></tr>
 <tr><td><b>REST client</b> (<code>Ctrl+Shift+R</code>)</td><td>Run <code>.http</code> / <code>.rest</code> files with <code>{{variables}}</code> and environments, import and copy cURL, pretty JSON responses, and a history that redacts secrets.</td></tr>
-<tr><td><b>Key Gen and Password Generator</b></td><td>Passwords, passphrases from a built-in 2,048-word list, and real OpenSSH key pairs (Ed25519, ECDSA, RSA) from the OS random source. The bits figure is an exact count; nothing is kept unless you save it, and nothing reaches AI or MCP. <a href="guide/FEATURES.md#password-generator-and-key-gen--passwords-passphrases-and-ssh-keys">More →</a></td></tr>
 <tr><td><b>Preview pane</b> (<code>Ctrl+Shift+V</code>)</td><td>Live Markdown and HTML, Jupyter notebooks, and <code>.sql</code> files run as cells against a scratch database or a saved connection.</td></tr>
 <tr><td><b>Markdown tools and Hex editor</b></td><td>Turn a selection into a table, list or code block, or HTML into Markdown; view any binary file as a colour-coded hex dump.</td></tr>
 <tr><td><b>Emoji &amp; Symbols</b> (<code>Ctrl+Shift+;</code>)</td><td>Search emoji and symbols by name, pick a skin tone, insert at every caret. Type <code>20B9</code>, press <code>Alt+X</code>, get ₹. <a href="guide/LANGUAGES.md#emoji--symbols-and-altx">More →</a></td></tr>
