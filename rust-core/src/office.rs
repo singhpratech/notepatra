@@ -1456,12 +1456,64 @@ fn shift_cell_token(tok: &str, dr: i64, dc: i64) -> Option<String> {
 // DOCX
 // ═══════════════════════════════════════════════════════════
 
-/// styleId → heading level, from word/styles.xml (built-in heading styles
-/// keep the English name "heading N" even in localised Word, and carry an
-/// outline level).
-fn parse_docx_styles(x: &mut XmlIn<'_>) -> Result<HashMap<String, u8>, OfficeError> {
-    let mut map = HashMap::new();
-    let mut cur: Option<(String, Option<u8>, Option<u8>)> = None;
+/// What one paragraph style sets itself, before inheritance.
+#[derive(Default)]
+struct StyleDef {
+    based_on: Option<String>,
+    /// Built-in "heading N" (the English name stays in localised Word).
+    by_name: Option<u8>,
+    /// Outline level: Some(None) is level 9, explicitly body text.
+    outline: Option<Option<u8>>,
+    /// Numbering: Some(false) is numId 0, numbering explicitly removed.
+    numbered: Option<bool>,
+}
+
+/// Paragraph styles from word/styles.xml, resolved through w:basedOn:
+/// styleId → heading level, and the styles that number their paragraphs
+/// ("List Bullet").
+#[derive(Default)]
+struct DocxStyles {
+    heading: HashMap<String, u8>,
+    list: HashMap<String, bool>,
+}
+
+impl DocxStyles {
+    fn resolve(defs: HashMap<String, StyleDef>) -> Self {
+        let mut out = DocxStyles::default();
+        for id in defs.keys() {
+            let mut heading = None;
+            let mut list = None;
+            let mut cur = Some(id);
+            // Bounded walk: Word stops at a cycle too.
+            for _ in 0..16 {
+                let Some(d) = cur.and_then(|c| defs.get(c)) else {
+                    break;
+                };
+                if heading.is_none() {
+                    heading = d.outline.or(d.by_name.map(Some));
+                }
+                if list.is_none() {
+                    list = d.numbered;
+                }
+                if heading.is_some() && list.is_some() {
+                    break;
+                }
+                cur = d.based_on.as_ref();
+            }
+            if let Some(Some(l)) = heading {
+                out.heading.insert(id.clone(), l);
+            }
+            if list == Some(true) {
+                out.list.insert(id.clone(), true);
+            }
+        }
+        out
+    }
+}
+
+fn parse_docx_styles(x: &mut XmlIn<'_>) -> Result<DocxStyles, OfficeError> {
+    let mut defs: HashMap<String, StyleDef> = HashMap::new();
+    let mut cur: Option<(String, StyleDef)> = None;
     let mut wp: Option<String> = None;
     loop {
         let (ev, _) = x.next()?;
@@ -1472,29 +1524,29 @@ fn parse_docx_styles(x: &mut XmlIn<'_>) -> Result<HashMap<String, u8>, OfficeErr
                 let Some(n) = local_if(qn.as_ref(), w) else {
                     continue;
                 };
+                if n == "style" {
+                    if matches!(ev, Event::Start(_)) {
+                        let id = attr(e, "styleId").unwrap_or_default();
+                        cur = Some((id, StyleDef::default()));
+                    }
+                    continue;
+                }
+                let Some((_, d)) = cur.as_mut() else {
+                    continue;
+                };
                 match n {
-                    "style" if matches!(ev, Event::Start(_)) => {
-                        cur = Some((attr(e, "styleId").unwrap_or_default(), None, None));
-                    }
-                    "name" => {
-                        if let Some(c) = cur.as_mut() {
-                            c.1 = heading_from_name(&attr(e, "val").unwrap_or_default());
-                        }
-                    }
-                    "outlineLvl" => {
-                        if let Some(c) = cur.as_mut() {
-                            c.2 = outline_level(e);
-                        }
-                    }
+                    "name" => d.by_name = heading_from_name(&attr(e, "val").unwrap_or_default()),
+                    "basedOn" => d.based_on = attr(e, "val"),
+                    "outlineLvl" => d.outline = outline_setting(e).or(d.outline),
+                    "numPr" => d.numbered = d.numbered.or(Some(true)),
+                    "numId" => d.numbered = Some(!num_id_is_zero(e)),
                     _ => {}
                 }
             }
             Event::End(ref e) => {
                 if local_if(e.name().as_ref(), wp.as_deref().unwrap_or("w")) == Some("style") {
-                    if let Some((id, by_name, by_outline)) = cur.take() {
-                        if let Some(l) = by_outline.or(by_name) {
-                            map.insert(id, l);
-                        }
+                    if let Some((id, d)) = cur.take() {
+                        defs.insert(id, d);
                     }
                 }
             }
@@ -1502,7 +1554,12 @@ fn parse_docx_styles(x: &mut XmlIn<'_>) -> Result<HashMap<String, u8>, OfficeErr
             _ => {}
         }
     }
-    Ok(map)
+    Ok(DocxStyles::resolve(defs))
+}
+
+/// `<w:numId w:val="0"/>`: numbering removed (from the style, say).
+fn num_id_is_zero(e: &BytesStart<'_>) -> bool {
+    attr(e, "val").is_some_and(|v| v.trim() == "0")
 }
 
 fn heading_from_name(name: &str) -> Option<u8> {
@@ -1517,11 +1574,11 @@ fn heading_from_name(name: &str) -> Option<u8> {
     }
 }
 
-fn outline_level(e: &BytesStart<'_>) -> Option<u8> {
-    match attr(e, "val")?.trim().parse::<u8>() {
-        Ok(n) if n < 9 => Some(n + 1),
-        _ => None,
-    }
+/// `<w:outlineLvl>` as a setting: Some(Some(level)) for 0..8, Some(None)
+/// for 9 and above (body text), None when the value is unreadable.
+fn outline_setting(e: &BytesStart<'_>) -> Option<Option<u8>> {
+    let n = attr(e, "val")?.trim().parse::<u8>().ok()?;
+    Some((n < 9).then_some(n + 1))
 }
 
 #[derive(Default)]
@@ -1715,7 +1772,7 @@ fn parse_docx(
 
 fn parse_docx_body(
     x: &mut XmlIn<'_>,
-    styles: &HashMap<String, u8>,
+    styles: &DocxStyles,
     lim: &Limits,
 ) -> Result<Vec<Item>, OfficeError> {
     let mut b = DocBuilder::new(lim);
@@ -1787,22 +1844,27 @@ fn parse_docx_body(
                         }
                     }
                     "pStyle" => {
-                        if let Some(p) = b.paras.last_mut() {
-                            if let Some(l) = attr(e, "val").and_then(|v| styles.get(&v).copied()) {
+                        if let (Some(p), Some(v)) = (b.paras.last_mut(), attr(e, "val")) {
+                            if let Some(&l) = styles.heading.get(&v) {
                                 p.heading = p.heading.or(Some(l));
                             }
+                            p.list |= styles.list.contains_key(&v);
                         }
                     }
+                    // Direct formatting wins over the style; level 9 is body text.
                     "outlineLvl" => {
-                        if let Some(p) = b.paras.last_mut() {
-                            if let Some(l) = outline_level(e) {
-                                p.heading = Some(l);
-                            }
+                        if let (Some(p), Some(l)) = (b.paras.last_mut(), outline_setting(e)) {
+                            p.heading = l;
                         }
                     }
                     "numPr" => {
                         if let Some(p) = b.paras.last_mut() {
                             p.list = true;
+                        }
+                    }
+                    "numId" if num_id_is_zero(e) => {
+                        if let Some(p) = b.paras.last_mut() {
+                            p.list = false;
                         }
                     }
                     "tbl" if !empty => b.tables.push(TableState::default()),

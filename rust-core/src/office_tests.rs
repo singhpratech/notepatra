@@ -1754,3 +1754,100 @@ fn docx_trailing_space_after_text_box_is_kept() {
     ok(&v);
     assert_eq!(v["items"][0]["text"], "Covers Box end ", "{v}");
 }
+
+/// Paragraph type through style inheritance: a style based on a heading
+/// style is a heading (Word inherits the outline level), and numbering
+/// defined in a style ("List Bullet") makes a list item. Re-saving with
+/// the numbering written on the paragraph instead is not a change.
+#[test]
+fn docx_heading_and_list_types_follow_style_inheritance() {
+    let styles = r#"<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="MyHeading"><w:name w:val="My Heading"/><w:basedOn w:val="Heading1"/></w:style>
+<w:style w:type="paragraph" w:styleId="NotHeading"><w:name w:val="Not Heading"/><w:basedOn w:val="Heading1"/><w:pPr><w:outlineLvl w:val="9"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="ListBullet"><w:name w:val="List Bullet"/><w:pPr><w:numPr><w:numId w:val="3"/></w:numPr></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="ListBullet2"><w:name w:val="List Bullet 2"/><w:basedOn w:val="ListBullet"/></w:style>
+<w:style w:type="paragraph" w:styleId="Loop1"><w:name w:val="Loop"/><w:basedOn w:val="Loop2"/></w:style>
+<w:style w:type="paragraph" w:styleId="Loop2"><w:name w:val="Loop"/><w:basedOn w:val="Loop1"/></w:style>"#;
+    let styled = |id: &str, extra: &str, text: &str| {
+        format!(
+            r#"<w:p><w:pPr><w:pStyle w:val="{id}"/>{extra}</w:pPr><w:r><w:t>{text}</w:t></w:r></w:p>"#
+        )
+    };
+    let body = [
+        styled("MyHeading", "", "Custom heading"),
+        styled("NotHeading", "", "Body via outline 9"),
+        styled("ListBullet", "", "Bullet"),
+        styled("ListBullet2", "", "Bullet two"),
+        styled(
+            "ListBullet",
+            r#"<w:numPr><w:numId w:val="0"/></w:numPr>"#,
+            "Numbering off",
+        ),
+        styled("Loop1", "", "Cycle"),
+    ]
+    .concat();
+    let v = read(&docx_with(&body, Some(styles)));
+    ok(&v);
+    let got = items_of(&v);
+    let got: Vec<(&str, &str)> = got.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+    assert_eq!(
+        got,
+        [
+            ("h", "Custom heading"),
+            ("p", "Body via outline 9"),
+            ("li", "Bullet"),
+            ("li", "Bullet two"),
+            ("p", "Numbering off"),
+            ("p", "Cycle"),
+        ],
+        "{v}"
+    );
+    assert_eq!(v["items"][0]["level"], 1);
+
+    // The way LibreOffice re-saves a style-based list: numbering on the
+    // paragraph itself.
+    let resaved = styled(
+        "ListBullet",
+        r#"<w:numPr><w:ilvl w:val="0"/><w:numId w:val="3"/></w:numPr>"#,
+        "Bullet",
+    );
+    let d = diff(
+        &docx_with(&styled("ListBullet", "", "Bullet"), Some(styles)),
+        &docx_with(&resaved, Some(styles)),
+    );
+    assert_eq!(d["change_count"], 0, "{d}");
+}
+
+/// Direct paragraph formatting: outline level 9 is body text even in a
+/// heading style; an unreadable level changes nothing.
+#[test]
+fn docx_direct_outline_level_overrides_the_style() {
+    let p = |extra: &str| {
+        format!(
+            r#"<w:p><w:pPr><w:pStyle w:val="Heading2"/>{extra}</w:pPr><w:r><w:t>T</w:t></w:r></w:p>"#
+        )
+    };
+    let body = [
+        p(r#"<w:outlineLvl w:val="9"/>"#),
+        p(r#"<w:outlineLvl w:val="x"/>"#),
+        p(r#"<w:outlineLvl w:val="0"/>"#),
+    ]
+    .concat();
+    let v = read(&docx_with(&body, Some(HEADING_STYLES)));
+    ok(&v);
+    let kinds: Vec<(String, Value)> = v["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| (i["type"].as_str().unwrap().to_string(), i["level"].clone()))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            ("p".to_string(), Value::Null),
+            ("h".to_string(), Value::from(2)),
+            ("h".to_string(), Value::from(1)),
+        ],
+        "{v}"
+    );
+}
