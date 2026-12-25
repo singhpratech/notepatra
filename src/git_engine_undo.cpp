@@ -188,7 +188,10 @@ void afterRebaseStep(GitJobContext &ctx, GitOutcome &o) {
         already = QString::fromUtf8(marker.readAll()).trimmed();
     marker.close();
     if (last.startsWith(QLatin1String("edit ")) && already != stopped) {
-        ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("HEAD~1")});
+        // -N: files the commit added stay known to the index (intent to add),
+        // so Abort and Undo can still reset over them.
+        ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("-N"),
+                 QStringLiteral("HEAD~1")});
         NpAtomic::writeFileNoFollow(marker.fileName(), stopped.toUtf8());
         o.message = GitEngine::tr("Stopped at %1 so you can split it: its changes are now "
                                   "unstaged. Stage and commit them in parts, then Continue.")

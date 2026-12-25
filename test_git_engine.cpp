@@ -769,7 +769,7 @@ int main(int argc, char **argv) {
     st = statusOf(eng);
     check("split stops with the commit's changes unstaged",
           rw.ok && st.state == "rebasing" && entryFor(st, "split a.txt") &&
-              entryFor(st, "split a.txt")->untracked,
+              entryFor(st, "split a.txt")->unstaged() && !entryFor(st, "split a.txt")->staged(),
           describe(rw) + "\n" + porcelain(repo));
     git(repo, {"add", "split a.txt"});
     git(repo, {"commit", "-q", "-m", "thing a"});
