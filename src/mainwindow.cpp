@@ -6,6 +6,7 @@
 #include "editor.h"
 #include "large_doc.h"
 #include "session_snapshot.h"
+#include "edit_journal.h"
 #include "emoji_data.h"
 #include "emoji_picker.h"
 #include "text_field.h"
@@ -3693,6 +3694,7 @@ Editor *MainWindow::newFile() {
         if (currentEditor() == editor)
             m_statusBar->updateChangeHistory(editor->modifiedLineCount(), editor->savedLineCount());
     });
+    attachJournal(editor);
 
     return editor;
 }
@@ -3759,6 +3761,7 @@ void MainWindow::addFileTab(Editor *editor, const QString &path) {
         if (currentEditor() == editor)
             m_statusBar->updateChangeHistory(editor->modifiedLineCount(), editor->savedLineCount());
     });
+    attachJournal(editor);
 
     updateTitle();
     updateStatusBar();
@@ -4220,6 +4223,8 @@ void MainWindow::closeTab(int index) {
         m_fileWatcher->removePath(editor->filePath());
         m_fileTimestamps.remove(editor->filePath());
     }
+    // Saved or discarded: its unsaved edits are not to come back.
+    if (editor && m_journals) m_journals->discard(editor);
 
     m_tabs->removeTab(index);
     delete widget;
@@ -7513,6 +7518,89 @@ QString MainWindow::recoveryDir() {
     return Config::appConfigDir() + QStringLiteral("/recovery");
 }
 
+void MainWindow::ensureJournals() {
+    if (m_journals || m_standaloneNoSession || m_restoreSkippedLiveOwner) return;
+    m_journals = new EditJournals(recoveryDir(), this);
+    // What a journal restored without its session entry needs.
+    m_journals->setMetaProvider([this](Editor *e) {
+        QJsonObject meta;
+        meta[QStringLiteral("path")] = e->filePath();
+        const int i = m_tabs->indexOf(e);
+        meta[QStringLiteral("tab")] =
+            i >= 0 ? m_tabs->tabText(i).remove(QStringLiteral(" *")).remove(QStringLiteral(" [recovered]"))
+                   : QString();
+        meta[QStringLiteral("enc")] = e->encoding();
+        meta[QStringLiteral("eol")] = e->eolModeName();
+        return meta;
+    });
+    for (int i = 0; i < m_tabs->count(); ++i)
+        if (Editor *e = m_tabs->editorAt(i)) attachJournal(e);
+}
+
+void MainWindow::attachJournal(Editor *e) {
+    const JournalIdentity next = m_nextJournal;
+    m_nextJournal = JournalIdentity();
+    if (m_journals && e) m_journals->attach(e, next.id, next.generation, next.seq);
+}
+
+void MainWindow::restoreOrphanJournals(const QSet<QString> &claimed, qint64 sessionWriteMs) {
+    if (!m_journals) return;
+    const QString dir = recoveryDir();
+    for (const QString &id : NpJournal::ids(dir)) {
+        if (claimed.contains(id)) continue;
+        // Not written since session.json was: a tab closed before that.
+        if (sessionWriteMs >= 0 && NpJournal::newestWriteMs(dir, id) <= sessionWriteMs) {
+            NpJournal::removeAll(dir, id);
+            continue;
+        }
+        NpJournal::Recovered rec;
+        if (!NpJournal::recover(dir, id, &rec)) {
+            if (!rec.note.isEmpty())
+                queueStartupNotice(
+                    tr("Unsaved edits from the last session were not replayed: %1.").arg(rec.note));
+            // Kept for a look by hand, never offered again.
+            NpJournal::markAside(dir, QDateTime::currentMSecsSinceEpoch(), id);
+            continue;
+        }
+        const QJsonObject meta = rec.header.meta;
+        const QString path = meta.value(QStringLiteral("path")).toString();
+        const QString tabName = meta.value(QStringLiteral("tab")).toString();
+        const QString encoding = meta.value(QStringLiteral("enc")).toString();
+        const QString eolName = meta.value(QStringLiteral("eol")).toString();
+        const int open = path.isEmpty() ? -1 : tabIndexForPath(path);
+        if (open >= 0) {
+            // Restored as the file itself: the session was written before
+            // its first edit. The edits go into that tab.
+            Editor *ed = m_tabs->editorAt(open);
+            if (ed && !ed->isModified()) {
+                m_journals->reattach(ed, id, rec.maxGeneration + 1, rec.maxSeq + 1);
+                Editor::ScopedBulkLoad bulk(ed);
+                ed->loadText(rec.doc.constData(), rec.doc.size(), QString(), true);
+            }
+            continue;
+        }
+        m_nextJournal = {id, rec.maxGeneration + 1, rec.maxSeq + 1};
+        Editor *e = nullptr;
+        if (!path.isEmpty() && QFileInfo(path).isFile() && !encoding.isEmpty() &&
+            !eolName.isEmpty())
+            e = openFileWithText(path, rec.doc, encoding, eolName);
+        if (!e) {
+            e = newFile();
+            if (e) {
+                if (!eolName.isEmpty()) e->setEolModeByName(eolName, false);
+                {
+                    Editor::ScopedBulkLoad bulk(e);
+                    e->loadText(rec.doc.constData(), rec.doc.size(), QString(), true);
+                }
+                if (!encoding.isEmpty()) e->setEncoding(encoding);
+                const int idx = m_tabs->indexOf(e);
+                if (idx >= 0 && !tabName.isEmpty()) m_tabs->setTabText(idx, tabName);
+            }
+        }
+        m_nextJournal = JournalIdentity();
+    }
+}
+
 void MainWindow::saveSessionOnAboutToQuit() {
     if (QCoreApplication *app = QCoreApplication::instance())
         connect(app, &QCoreApplication::aboutToQuit, this, [this]() { saveSession(true); });
@@ -7526,6 +7614,12 @@ void MainWindow::saveSession(bool closing) {
     // session.json — writing here (autosave fires within ~5 s) clobbers the
     // very session it is restoring. Stay session-passive for our lifetime.
     if (m_restoreSkippedLiveOwner) return;
+    if (m_journals) {
+        m_journals->flush();
+        // Quitting: every record on disk and synced before session.json
+        // names the journals.
+        if (closing) m_journals->waitForWriter(5000, false);
+    }
 
     QJsonArray tabs;
     bool anyTextDirty = false;
@@ -7592,7 +7686,13 @@ void MainWindow::saveSession(bool closing) {
             // file first (it is replaced by the unsaved text anyway).
             tab["encoding"] = e->encoding();
             tab["eol"] = e->eolModeName();
-            if (e->length() > NpLargeDoc::kSessionInlineMaxBytes) {
+            // The edit journal holds the text as it was a moment ago
+            // (edit_journal.h); the copies below are the fallback.
+            const QString journal = m_journals ? m_journals->idFor(e) : QString();
+            if (!journal.isEmpty()) tab["journal"] = journal;
+            if (e->length() > NpLargeDoc::kSessionInlineMaxBytes && !journal.isEmpty()) {
+                // A big buffer: its journal alone (no copy of it here).
+            } else if (e->length() > NpLargeDoc::kSessionInlineMaxBytes) {
                 // Too big for JSON: a raw snapshot file, written off the GUI
                 // thread when the text changed. The entry names the newest
                 // one on disk.
@@ -7732,6 +7832,8 @@ void MainWindow::restoreSession() {
         const QString failedAside = sessionPath + QStringLiteral(".failed-%1")
                                         .arg(QDateTime::currentMSecsSinceEpoch());
         QFile::rename(sessionPath, failedAside);
+        // Its tabs' edit journals stay beside it, but are not replayed.
+        NpJournal::markAside(recoveryDir(), QDateTime::currentMSecsSinceEpoch());
         QFile::remove(marker);
         // D5 — joins the startup-notice queue: surfaces non-modally after
         // first show instead of racing show() with a deferred exec().
@@ -7744,12 +7846,22 @@ void MainWindow::restoreSession() {
     }
 
     QFile f(sessionPath);
-    if (!f.open(QIODevice::ReadOnly)) return;
-
-    QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
-    f.close();
-    if (doc.isNull()) return;
+    QJsonDocument doc;
+    if (f.open(QIODevice::ReadOnly)) {
+        doc = QJsonDocument::fromJson(f.readAll());
+        f.close();
+    }
+    if (doc.isNull()) {
+        // No session to restore, but edit journals of tabs made before the
+        // first one was written (a crash in the first seconds) come back.
+        ensureJournals();
+        m_restoringSession = true;
+        restoreOrphanJournals(QSet<QString>(), -1);
+        m_restoringSession = false;
+        return;
+    }
     QJsonObject session = doc.object();
+    const qint64 sessionWriteMs = QFileInfo(sessionPath).lastModified().toMSecsSinceEpoch();
 
     // Drop the marker — if the restore loop below hangs, this file
     // persists and the next launch will hit the bail-out path above.
@@ -7793,14 +7905,31 @@ void MainWindow::restoreSession() {
                 Qt::QueuedConnection);
     }
     m_snapshots->setDirectory(recoveryDir());
+    ensureJournals();
     m_restoringSession = true;
+    QSet<QString> claimedJournals;
 
     for (int i = 0; i < tabs.size(); i++) {
+        m_nextJournal = JournalIdentity();
         QJsonObject tab = tabs[i].toObject();
         QString path = tab["path"].toString();
-        // Unsaved text: in the entry itself, or (a big buffer) in a raw
-        // snapshot file it names (session_snapshot.h).
-        const QString snapName = tab["unsavedFile"].toString();
+        // Unsaved text: its edit journal (the newest), else in the entry
+        // itself, or (a big buffer) in a raw snapshot file it names
+        // (session_snapshot.h).
+        const QString journalId = tab["journal"].toString();
+        NpJournal::Recovered recovered;
+        const bool hasJournal = !journalId.isEmpty() && m_journals &&
+                                NpJournal::recover(recoveryDir(), journalId, &recovered);
+        if (!journalId.isEmpty()) claimedJournals.insert(journalId);
+        if (hasJournal)
+            m_nextJournal = {journalId, recovered.maxGeneration + 1, recovered.maxSeq + 1};
+        else if (!journalId.isEmpty() && m_journals) {
+            if (!recovered.note.isEmpty())
+                queueStartupNotice(tr("The latest edits of tab \"%1\" were not replayed: %2.")
+                                       .arg(tab["tabName"].toString(), recovered.note));
+            NpJournal::markAside(recoveryDir(), QDateTime::currentMSecsSinceEpoch(), journalId);
+        }
+        const QString snapName = hasJournal ? QString() : tab["unsavedFile"].toString();
         QByteArray snapBytes;
         const bool hasSnapshot =
             !snapName.isEmpty() && SessionSnapshots::read(recoveryDir(), snapName, &snapBytes);
@@ -7808,7 +7937,7 @@ void MainWindow::restoreSession() {
             queueStartupNotice(tr("The unsaved text of tab \"%1\" could not be restored: its "
                                   "recovery file is missing.")
                                    .arg(tab["tabName"].toString()));
-        const bool hasUnsaved = tab.contains("unsavedContent") || hasSnapshot;
+        const bool hasUnsaved = hasJournal || tab.contains("unsavedContent") || hasSnapshot;
         const QString unsavedContent = tab["unsavedContent"].toString();
         const bool wasModified = tab["modified"].toBool();
         const QString tabName = tab["tabName"].toString();
@@ -7816,6 +7945,7 @@ void MainWindow::restoreSession() {
         const QString eolName = tab["eol"].toString();
         // The unsaved text as UTF-8 bytes, into a tab, counted as modified.
         auto unsavedUtf8 = [&]() {
+            if (hasJournal) return recovered.doc;
             return hasSnapshot ? snapBytes : unsavedContent.toUtf8();
         };
         auto fillUnsaved = [&](Editor *ed) {
@@ -7942,6 +8072,8 @@ void MainWindow::restoreSession() {
         }
     }
 
+    m_nextJournal = JournalIdentity();
+    restoreOrphanJournals(claimedJournals, sessionWriteMs);
     m_restoringSession = false;
     // openFile() left the recent-files list unsaved during the restore.
     Config::instance().save();
@@ -7985,6 +8117,7 @@ void MainWindow::runStartupNow() {
         // session.json IS the recovery mechanism (full unsaved-buffer
         // content on every autosave tick); restoring it needs no prompt.
         restoreSession();
+        ensureJournals();  // also when there was no session to restore
         // Legacy recovery_*.txt residue from pre-v0.1.96 builds — nothing
         // writes these anymore (autoSaveRecovery is gone). .crash_flag is
         // owned by main(): surfaced on the statusbar post-show, THEN
@@ -8273,6 +8406,7 @@ void MainWindow::onWatchedFileChanged(const QString &path) {
                 const int idx = tabIndexForPath(path);
                 if (idx >= 0) {
                     auto *cur = m_tabs->editorAt(idx);
+                    if (cur && m_journals) m_journals->discard(cur);
                     m_tabs->removeTab(idx);
                     delete cur;
                     if (m_tabs->count() == 0) newFile();

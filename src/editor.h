@@ -15,6 +15,7 @@
 #include <QVariant>
 
 #include "editor_symbols.h"
+#include "edit_journal_hook.h"
 #include "unicode_hex.h"
 
 class QContextMenuEvent;
@@ -173,6 +174,14 @@ public:
     void zoomInPersistent();
     void zoomOutPersistent();
     void zoomResetPersistent();
+
+    // The edit journal (edit_journal.h) this document reports its changes
+    // to; none by default. The hook must outlive the editor or be cleared.
+    void setJournalHook(EditJournalHook *hook) { m_journal = hook; }
+    EditJournalHook *journalHook() const { return m_journal; }
+    // The document at its last save point, as far as anything outside the
+    // buffer holds it (opened from or saved to a file, or empty).
+    const JournalBase &journalBase() const { return m_journalBase; }
 
     // RAII guard for wholesale programmatic setText() outside loadFile().
     // Suppresses per-line change-history churn; on scope exit resets the
@@ -432,6 +441,12 @@ private:
     // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
     qint64 m_editStamp = 0;
     QElapsedTimer m_lastEdit;  // restarted with each m_editStamp step
+    EditJournalHook *m_journal = nullptr;
+    JournalBase m_journalBase;
+    qint64 m_journalBaseStamp = 0;  // m_editStamp when m_journalBase was set
+    bool m_lastChangeUndoRedo = false;
+    void setJournalBase(const JournalBase &base);
+    void notifyJournalReplaced(const char *utf8, qint64 len, bool modified);
     qint64 m_altXStamp = -1;
     long m_altXPos = -1;
     long m_altXSelStart = -1;  // the made character is selected from here

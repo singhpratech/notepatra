@@ -21,6 +21,7 @@
 #include "config.h"
 #include "large_doc.h"
 #include "session_snapshot.h"
+#include "edit_journal.h"
 
 #include <QAction>
 #include <QApplication>
@@ -207,7 +208,7 @@ int main(int argc, char *argv[]) {
     t.start();
     mw->saveSession();
     const qint64 tickMs = t.elapsed();
-    std::printf("     GUI time of the tick that snapshots 37 MB: %lld ms\n", (long long)tickMs);
+    std::printf("     GUI time of the tick with 37 MB of unsaved text: %lld ms\n", (long long)tickMs);
     EXPECT("an autosave tick with 37 MB of unsaved text takes < 400 ms of GUI time",
            tickMs < 400);
     mw->sessionSnapshots()->waitForWrites();
@@ -218,10 +219,25 @@ int main(int argc, char *argv[]) {
            sessionSize > 0 && sessionSize < MiB);
     const QJsonArray tabs =
         QJsonDocument::fromJson(readFile(sessionPath)).object().value("tabs").toArray();
-    int snapshots = 0;
-    for (const QJsonValue &v : tabs)
+    // The edit journals hold the unsaved text (edit_journal.h): session.json
+    // names them, and no snapshot copy of a big buffer is made.
+    int snapshots = 0, journaled = 0;
+    for (const QJsonValue &v : tabs) {
         if (v.toObject().contains("unsavedFile")) ++snapshots;
-    EXPECT("two snapshot files named (" + QByteArray::number(snapshots) + ")", snapshots == 2);
+        if (!v.toObject().value("journal").toString().isEmpty()) ++journaled;
+    }
+    EXPECT("the three unsaved buffers are named by their journals (" +
+               QByteArray::number(journaled) + "), no snapshot copies (" +
+               QByteArray::number(snapshots) + ")",
+           journaled == 3 && snapshots == 0);
+    EditJournals *journals = mw->editJournals();
+    if (!journals) return 1;
+    const QString journalDir = journals->directory();
+    auto journalText = [&](Editor *e) {
+        journals->waitForWriter();
+        NpJournal::Recovered rec;
+        return NpJournal::recover(journalDir, journals->idFor(e), &rec) ? rec.doc : QByteArray();
+    };
 
     // A second tick with nothing changed writes nothing.
     EXPECT("sentinel planted", writeFile(sessionPath, "SENTINEL"));
@@ -230,51 +246,39 @@ int main(int argc, char *argv[]) {
     EXPECT("5 unchanged ticks: < 50 ms (" + QByteArray::number(t.elapsed()) + ")", t.elapsed() < 50);
     EXPECT("unchanged ticks do not rewrite session.json", readFile(sessionPath) == "SENTINEL");
 
-    // Typing: while keys keep coming, a tick does not copy the big buffer
-    // again (a stall between keys); the snapshot catches up at a pause, and
-    // after the longest wait even without one. Ticks are called directly,
-    // keys come every 100 ms, no events run in between.
+    // Typing: every key is in the journal a moment later, and a tick never
+    // copies the big buffer. Ticks are called directly, keys come every
+    // 100 ms, no events run in between.
     SessionSnapshots *snaps = mw->sessionSnapshots();
-    snaps->setTiming(300, 2500);
-    QElapsedTimer typing;
-    typing.start();
-    int startedAt = -1;
-    qint64 worstHeldTick = 0;
-    while (typing.elapsed() < 4000 && startedAt < 0) {
+    journals->setQuietMs(300);
+    qint64 worstTick = 0;
+    bool copied = false;
+    for (int i = 0; i < 25; ++i) {
         bigEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 0UL);
         bigEd->insert(QStringLiteral("k"));
         QThread::msleep(100);
         QElapsedTimer tick;
         tick.start();
         mw->saveSession();
-        if (snaps->inFlight() > 0) startedAt = int(typing.elapsed());
-        else worstHeldTick = qMax(worstHeldTick, tick.elapsed());
+        worstTick = qMax(worstTick, tick.elapsed());
+        copied = copied || snaps->inFlight() > 0;
     }
-    std::printf("     while typing: first snapshot after %d ms, held-back ticks <= %lld ms\n",
-                startedAt, (long long)worstHeldTick);
-    EXPECT("no snapshot copy while keys keep coming (the first after " +
-               QByteArray::number(startedAt) + " ms)",
-           startedAt >= 2500);
-    EXPECT("but one after the longest wait, while still typing",
-           startedAt >= 0 && startedAt < 4000);
-    EXPECT("a held-back tick costs < 50 ms of GUI time", worstHeldTick < 50);
-    snaps->waitForWrites();
-    pump(100);
-    // A pause: the next tick writes the text as it is now.
+    std::printf("     while typing: ticks <= %lld ms\n", (long long)worstTick);
+    EXPECT("no snapshot copy while keys keep coming", !copied);
+    EXPECT("a tick while typing costs < 50 ms of GUI time", worstTick < 50);
+    EXPECT("every key is in the journal", journalText(bigEd) == docBytes(bigEd));
+    // A pause: the journal takes its own copy (no longer needs the file).
     bigEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 0UL);
     bigEd->insert(QStringLiteral("P"));
-    QThread::msleep(400);
+    QElapsedTimer pause;
+    pause.start();
+    while (journals->statsFor(bigEd).copies == 0 && pause.elapsed() < 5000) pump(20);
+    EXPECT("after a pause in typing the journal holds its own copy",
+           journals->statsFor(bigEd).copies == 1 && !journals->statsFor(bigEd).fileBase);
     mw->saveSession();
-    EXPECT("after a pause in typing the tick writes a snapshot", snaps->inFlight() > 0);
-    snaps->waitForWrites();
-    pump(200);
-    QByteArray onDisk;
-    for (const QJsonValue &v :
-         QJsonDocument::fromJson(readFile(sessionPath)).object().value("tabs").toArray())
-        if (v.toObject().value("path").toString() == bigPath)
-            SessionSnapshots::read(snaps->directory(), v.toObject().value("unsavedFile").toString(),
-                                   &onDisk);
-    EXPECT("the snapshot on disk is the text after the pause", onDisk == docBytes(bigEd));
+    EXPECT("still no snapshot copy", snaps->inFlight() == 0);
+    EXPECT("the journal on disk is the text after the pause",
+           journalText(bigEd) == docBytes(bigEd));
     // An unsaved buffer with one 3 MB line of JSON (it went in through
     // setText, so it is not in long-line view yet).
     Editor *oneLine = newTab(mw, tm);
@@ -289,7 +293,7 @@ int main(int argc, char *argv[]) {
     // Typing in the big tab again, then the session catches up.
     bigEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 0UL);
     bigEd->insert(QStringLiteral("X"));
-    QThread::msleep(400);  // a pause after typing (setTiming above)
+    QThread::msleep(400);
     mw->saveSession();
     mw->sessionSnapshots()->waitForWrites();
     pump(200);
@@ -360,16 +364,20 @@ int main(int argc, char *argv[]) {
            QFileInfo(sessionPath).lastModified() == sessionTime);
 
 #ifndef Q_OS_WIN
-    std::printf("\n-- 5. a snapshot that cannot be written goes inline\n");
+    std::printf("\n-- 5. a journal or snapshot that cannot be written goes inline\n");
     const QString recDir = mw2->sessionSnapshots()->directory();
     EXPECT("recovery folder known", !recDir.isEmpty() && QFileInfo(recDir).isDir());
     Editor *odd = newTab(mw2, tm2);
     if (odd && !recDir.isEmpty()) {
         QString t2;
         for (int i = 0; t2.size() < 2 * MiB; ++i) t2 += QStringLiteral("unsaved line %1\n").arg(i);
+        QFile::setPermissions(recDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner);
         odd->setText(t2);
         const QByteArray oddExpected = docBytes(odd);
-        QFile::setPermissions(recDir, QFileDevice::ReadOwner | QFileDevice::ExeOwner);
+        if (EditJournals *j2 = mw2->editJournals()) j2->waitForWriter();
+        pump(100);
+        EXPECT("its journal could not be written (vacuity guard)",
+               mw2->editJournals() && mw2->editJournals()->idFor(odd).isEmpty());
         mw2->saveSession();
         mw2->sessionSnapshots()->waitForWrites();
         pump(300);
