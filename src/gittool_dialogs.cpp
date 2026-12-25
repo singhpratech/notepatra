@@ -5,6 +5,10 @@
 #include "theme_detect.h"
 
 #include <QApplication>
+#include <QAbstractScrollArea>
+#include <QPointer>
+#include <QTimer>
+#include <QMenu>
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QClipboard>
@@ -227,6 +231,271 @@ void gitUiStyle(QWidget *w) {
     w->setStyleSheet(gitUiStyleSheet(p));
 }
 
+// ── Rows and dialogs that keep their texts whole ───────────────────────
+
+GitFlowLayout::GitFlowLayout(QWidget *parent, int hSpacing, int vSpacing)
+    : QLayout(parent), m_h(hSpacing), m_v(vSpacing) {
+    setContentsMargins(0, 0, 0, 0);
+}
+
+GitFlowLayout::~GitFlowLayout() {
+    while (QLayoutItem *it = takeAt(0))
+        delete it;
+}
+
+void GitFlowLayout::addItem(QLayoutItem *item) {
+    m_items.append(item);
+}
+
+int GitFlowLayout::count() const {
+    return m_items.size();
+}
+
+QLayoutItem *GitFlowLayout::itemAt(int index) const {
+    return m_items.value(index);
+}
+
+QLayoutItem *GitFlowLayout::takeAt(int index) {
+    return index >= 0 && index < m_items.size() ? m_items.takeAt(index) : nullptr;
+}
+
+Qt::Orientations GitFlowLayout::expandingDirections() const {
+    return {};
+}
+
+bool GitFlowLayout::hasHeightForWidth() const {
+    return true;
+}
+
+int GitFlowLayout::heightForWidth(int width) const {
+    return arrange(QRect(0, 0, width, 0), false);
+}
+
+QSize GitFlowLayout::minimumSize() const {
+    QSize s;
+    for (QLayoutItem *it : m_items)
+        if (!it->isEmpty()) // items keep their size hint; lines wrap instead
+            s = s.expandedTo(it->sizeHint().expandedTo(it->minimumSize()));
+    const QMargins m = contentsMargins();
+    return s + QSize(m.left() + m.right(), m.top() + m.bottom());
+}
+
+QSize GitFlowLayout::sizeHint() const {
+    int w = 0, h = 0;
+    for (QLayoutItem *it : m_items) {
+        if (it->isEmpty())
+            continue;
+        w += (w ? m_h : 0) + it->sizeHint().width();
+        h = qMax(h, it->sizeHint().height());
+    }
+    const QMargins m = contentsMargins();
+    return QSize(w + m.left() + m.right(), h + m.top() + m.bottom());
+}
+
+void GitFlowLayout::setGeometry(const QRect &rect) {
+    QLayout::setGeometry(rect);
+    arrange(rect, true);
+}
+
+int GitFlowLayout::arrange(const QRect &rect, bool apply) const {
+    const QRect r = rect.marginsRemoved(contentsMargins());
+    QList<QLayoutItem *> shown;
+    for (QLayoutItem *it : m_items)
+        if (!it->isEmpty())
+            shown << it;
+    int y = r.y(), i = 0;
+    while (i < shown.size()) {
+        // One line: as many as fit (at least one).
+        int used = shown.at(i)->sizeHint().width(), j = i + 1;
+        while (j < shown.size() && used + m_h + shown.at(j)->sizeHint().width() <= r.width())
+            used += m_h + shown.at(j++)->sizeHint().width();
+        int lineH = 0, grow = 0;
+        for (int k = i; k < j; ++k) {
+            lineH = qMax(lineH, shown.at(k)->sizeHint().height());
+            if (shown.at(k)->expandingDirections() & Qt::Horizontal)
+                ++grow;
+        }
+        if (apply) {
+            const int spare = qMax(0, r.width() - used);
+            int x = r.x(), given = 0;
+            for (int k = i; k < j; ++k) {
+                QLayoutItem *it = shown.at(k);
+                int w = it->sizeHint().width();
+                if (grow && (it->expandingDirections() & Qt::Horizontal)) {
+                    const int extra = spare / grow + (given < spare % grow ? 1 : 0);
+                    ++given;
+                    w += extra;
+                }
+                w = qMin(w, r.width());
+                it->setGeometry(QRect(x, y + (lineH - it->sizeHint().height()) / 2, w,
+                                      it->sizeHint().height()));
+                x += w + m_h;
+            }
+        }
+        y += lineH + m_v;
+        i = j;
+    }
+    return shown.isEmpty() ? 0 : y - m_v - r.y() + contentsMargins().top() +
+                                     contentsMargins().bottom();
+}
+
+GitOverflowRow::GitOverflowRow(QWidget *row, QList<QWidget *> optional,
+                               QList<QAbstractButton *> fold, QToolButton *more)
+    : QObject(row), m_row(row), m_optional(std::move(optional)), m_fold(std::move(fold)),
+      m_more(more) {
+    if (m_more) {
+        m_more->setPopupMode(QToolButton::InstantPopup);
+        auto *menu = new QMenu(m_more);
+        m_more->setMenu(menu);
+        m_more->hide();
+        connect(menu, &QMenu::aboutToShow, this, [this, menu]() {
+            menu->clear();
+            for (QAbstractButton *b : folded()) {
+                QAction *a = menu->addAction(b->text());
+                a->setToolTip(b->toolTip());
+                a->setEnabled(b->isEnabled());
+                a->setCheckable(b->isCheckable());
+                a->setChecked(b->isChecked());
+                QPointer<QAbstractButton> pb(b);
+                connect(a, &QAction::triggered, b, [pb]() {
+                    if (pb)
+                        pb->click();
+                });
+            }
+        });
+        menu->setToolTipsVisible(true);
+    }
+    row->installEventFilter(this);
+}
+
+QList<QAbstractButton *> GitOverflowRow::folded() const {
+    QList<QAbstractButton *> out;
+    for (QAbstractButton *b : m_fold)
+        if (m_hidden.contains(b))
+            out << b;
+    return out;
+}
+
+bool GitOverflowRow::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == m_row && !m_busy &&
+        (event->type() == QEvent::Resize || event->type() == QEvent::LayoutRequest ||
+         event->type() == QEvent::Show))
+        refit();
+    return QObject::eventFilter(watched, event);
+}
+
+void GitOverflowRow::refit() {
+    auto *l = qobject_cast<QBoxLayout *>(m_row->layout());
+    if (!l || m_busy || !m_row->isVisible())
+        return;
+    m_busy = true;
+    const int spacing = qMax(0, l->spacing());
+    const QMargins mg = l->contentsMargins();
+    const int room = m_row->width() - mg.left() - mg.right();
+    QSet<QWidget *> hide;
+    bool foldsAny = false;
+    // The width the row needs with `hide` hidden. Size hints do not depend
+    // on whether a widget is shown.
+    auto need = [&]() {
+        int w = 0, n = 0;
+        for (int i = 0; i < l->count(); ++i) {
+            QLayoutItem *it = l->itemAt(i);
+            QWidget *wd = it->widget();
+            if (!wd) {
+                if (it->spacerItem())
+                    w += it->spacerItem()->sizeHint().width();
+                continue;
+            }
+            const bool mine = m_optional.contains(wd) ||
+                              m_fold.contains(qobject_cast<QAbstractButton *>(wd));
+            if (wd == m_more ? !foldsAny : (mine ? hide.contains(wd) : wd->isHidden()))
+                continue;
+            w += qMax(wd->sizeHint().width(), wd->minimumSizeHint().width());
+            ++n;
+        }
+        return w + spacing * qMax(0, n - 1);
+    };
+    for (int i = m_fold.size() - 1; i >= 0 && need() > room; --i) {
+        hide.insert(m_fold.at(i));
+        foldsAny = true;
+    }
+    for (QWidget *w : qAsConst(m_optional))
+        if (need() > room)
+            hide.insert(w);
+    for (QWidget *w : qAsConst(m_optional))
+        w->setVisible(!hide.contains(w));
+    m_hidden.clear();
+    for (QAbstractButton *b : qAsConst(m_fold)) {
+        b->setVisible(!hide.contains(b));
+        if (hide.contains(b))
+            m_hidden.insert(b);
+    }
+    if (m_more)
+        m_more->setVisible(foldsAny);
+    m_busy = false;
+}
+
+namespace {
+
+class DialogFitter : public QObject {
+  public:
+    explicit DialogFitter(QDialog *d) : QObject(d), m_d(d) {
+        d->installEventFilter(this);
+    }
+
+  protected:
+    bool eventFilter(QObject *watched, QEvent *event) override {
+        if (watched == m_d && (event->type() == QEvent::LayoutRequest ||
+                               event->type() == QEvent::Show || event->type() == QEvent::Resize))
+            schedule();
+        return QObject::eventFilter(watched, event);
+    }
+
+  private:
+    void schedule() {
+        if (m_queued)
+            return;
+        m_queued = true;
+        QTimer::singleShot(0, this, [this]() {
+            m_queued = false;
+            fit();
+        });
+    }
+    void fit() {
+        QLayout *l = m_d->layout();
+        if (!l || !m_d->isVisible())
+            return;
+        l->activate();
+        const int w = m_d->width();
+        int want = l->hasHeightForWidth() ? l->totalHeightForWidth(w) : l->totalSizeHint().height();
+        want = qMax(want, l->totalMinimumSize().height());
+        // A list or text box takes any extra height; only grow then.
+        bool stretches = false;
+        for (QAbstractScrollArea *a : m_d->findChildren<QAbstractScrollArea *>())
+            stretches = stretches || a->isVisible();
+        // A minimum above the layout's own is the dialog's choice (a list
+        // that wants room); keep it. The layout's own follows the contents.
+        if (m_baseMin < 0)
+            m_baseMin = m_d->minimumHeight() > l->totalMinimumSize().height() + 1
+                            ? m_d->minimumHeight()
+                            : 0;
+        want = qMax(want, m_baseMin);
+        m_d->setMinimumHeight(want);
+        if (m_d->height() < want || (!stretches && m_d->height() > want))
+            m_d->resize(w, want);
+    }
+    QDialog *m_d;
+    bool m_queued = false;
+    int m_baseMin = -1; // the dialog's own minimum height, if it set one
+};
+
+} // namespace
+
+void gitKeepFitted(QDialog *d) {
+    if (d && !d->findChild<DialogFitter *>(QString(), Qt::FindDirectChildrenOnly))
+        new DialogFitter(d);
+}
+
 namespace {
 
 QPushButton *makeButton(const QString &text, const QString &role = QString()) {
@@ -249,6 +518,7 @@ void prepare(QDialog *d, const QString &title) {
     d->setAttribute(Qt::WA_DeleteOnClose);
     d->setWindowModality(Qt::WindowModal);
     gitUiStyle(d);
+    gitKeepFitted(d);
 }
 
 void repolish(QWidget *w) {
@@ -378,8 +648,11 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
     m_detected = new QLabel;
     m_detected->setObjectName(QStringLiteral("hostDetected"));
     m_detected->setProperty("muted", true);
-    form->addRow(QString(), m_detected);
+    // Below the form, not in it: a form row keeps a wrapping label's tallest
+    // height and leaves a gap around one line.
+    m_detected->setWordWrap(true);
     lay->addLayout(form);
+    lay->addWidget(m_detected);
 
     auto *protoRow = new QHBoxLayout;
     protoRow->addWidget(new QLabel(tr("Sign in with:")));

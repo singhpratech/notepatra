@@ -23,6 +23,11 @@
 #include "ui_language.h"
 
 #include <QAction>
+#include <QAbstractItemView>
+#include <QTranslator>
+#include <QComboBox>
+#include <QHeaderView>
+#include <QStyleOption>
 #include <QApplication>
 #include <QCheckBox>
 #include <QDir>
@@ -31,6 +36,7 @@
 #include <QFileInfo>
 #include <QKeyEvent>
 #include <QLabel>
+#include <QLayout>
 #include <QLineEdit>
 #include <QListView>
 #include <QListWidget>
@@ -40,11 +46,15 @@
 #include <QProcess>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScrollArea>
 #include <QScrollBar>
+#include <QSet>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTextBrowser>
+#include <QTextBlock>
+#include <QTextEdit>
 #include <QTimer>
 #include <QToolButton>
 #include <QTreeView>
@@ -340,6 +350,285 @@ static QStringList unexplainedButtons(QWidget *root) {
 static QString head(const QString &repo, const QString &fmt = "%s") {
     return git(repo, {"log", "-1", "--format=" + fmt}).out;
 }
+
+
+// ---- no clipped text: the gate ------------------------------------------
+// A text that does not fit is a bug in every language. clippedTexts() walks
+// the visible widgets under `root` and reports every label, button, combo
+// box, placeholder and header section whose text is cut, elided, or wider
+// than the room inside the widget, and every widget lying partly outside
+// what its parents show (or squeezed to nothing).
+static QString describe(QWidget *w, const QString &text) {
+    QString id = QString::fromLatin1(w->metaObject()->className());
+    if (!w->objectName().isEmpty())
+        id += "#" + w->objectName();
+    return QString("%1 \"%2\"").arg(id, text.left(48).simplified());
+}
+
+static QString plainOf(const QString &t) {
+    QString s = t;
+    s.replace("&&", QString(QChar(0x1)));
+    s.remove('&');
+    s.replace(QChar(0x1), "&");
+    return s;
+}
+
+static bool insideItemView(QWidget *w) {
+    for (QWidget *p = w->parentWidget(); p; p = p->parentWidget())
+        if (qobject_cast<QAbstractItemView *>(p))
+            return true;
+    return false;
+}
+
+// What part of `w` its ancestors show (window coordinates). A pane that
+// scrolls up and down, with its scroll bar showing, may hold more than it
+// shows in height; nothing may stick out sideways, and the guide must show
+// all of it.
+static QRect shownPart(QWidget *w, QString *cutBy = nullptr) {
+    QWidget *win = w->window();
+    const QRect r(w->mapTo(win, QPoint(0, 0)), w->size());
+    QRect clip = r;
+    bool scrolls = false; // inside a pane that scrolls up and down
+    for (QWidget *p = w->parentWidget(); p && p != win; p = p->parentWidget()) {
+        QRect pr(p->mapTo(win, QPoint(0, 0)), p->size());
+        auto *sa = qobject_cast<QAbstractScrollArea *>(p->parentWidget());
+        if (sa && p == sa->viewport() && sa->verticalScrollBar()->isVisible() &&
+            sa->objectName() != "guideScroll")
+            scrolls = true;
+        if (scrolls) {
+            pr.setTop(qMin(pr.top(), clip.top()));
+            pr.setBottom(qMax(pr.bottom(), clip.bottom()));
+        }
+        if (cutBy && cutBy->isEmpty() && (clip & pr) != clip)
+            *cutBy = QString::fromLatin1(p->metaObject()->className()) +
+                     (p->objectName().isEmpty() ? QString() : "#" + p->objectName());
+        clip &= pr;
+    }
+    clip &= QRect(QPoint(0, 0), win->size());
+    return clip;
+}
+
+// The width a column heading needs for its whole text.
+static int headingNeeds(QHeaderView *h, int section) {
+    QStyleOptionHeader opt;
+    opt.initFrom(h);
+    opt.section = section;
+    opt.text = h->model()->headerData(section, h->orientation()).toString();
+    opt.orientation = h->orientation();
+    opt.fontMetrics = h->fontMetrics();
+    if (h->isSortIndicatorShown() && h->sortIndicatorSection() == section)
+        opt.sortIndicator = QStyleOptionHeader::SortDown;
+    return h->style()->sizeFromContents(QStyle::CT_HeaderSection, &opt, QSize(), h).width();
+}
+
+static int g_textsChecked = 0, g_pseudoTexts = 0;
+
+static QStringList clippedTexts(QWidget *root) {
+    QStringList bad;
+    QList<QWidget *> all = root->findChildren<QWidget *>();
+    all.prepend(root);
+    for (QWidget *w : all) {
+        if (!w->isVisible() || w->window() != root->window())
+            continue;
+        QString text;
+        int need = -1, room = -1;
+        int needH = -1, roomH = -1;
+        const QFontMetrics fm = w->fontMetrics();
+        if (auto *l = qobject_cast<QLabel *>(w)) {
+            if (l->text().isEmpty())
+                continue;
+            text = l->text();
+            if (l->wordWrap()) {
+                needH = l->heightForWidth(l->width());
+                roomH = l->height();
+            } else {
+                need = l->sizeHint().width();
+                room = l->width();
+                needH = l->sizeHint().height();
+                roomH = l->height();
+            }
+            if (text.endsWith(QChar(0x2026)) && l->toolTip().isEmpty())
+                bad << describe(w, text) + " is elided without its full text";
+        } else if (auto *b = qobject_cast<QPushButton *>(w)) {
+            if (b->text().isEmpty())
+                continue;
+            text = plainOf(b->text());
+            QStyleOptionButton opt;
+            opt.initFrom(b);
+            opt.text = b->text();
+            opt.icon = b->icon();
+            opt.iconSize = b->iconSize();
+            if (b->isFlat())
+                opt.features |= QStyleOptionButton::Flat;
+            if (b->menu())
+                opt.features |= QStyleOptionButton::HasMenu;
+            if (b->autoDefault() || b->isDefault())
+                opt.features |= QStyleOptionButton::AutoDefaultButton;
+            if (b->isDefault())
+                opt.features |= QStyleOptionButton::DefaultButton;
+            const QRect cr = b->style()->subElementRect(QStyle::SE_PushButtonContents, &opt, b);
+            need = fm.horizontalAdvance(text) +
+                   (b->icon().isNull() ? 0 : b->iconSize().width() + 4) + (b->menu() ? 12 : 0);
+            room = cr.width();
+            needH = fm.height();
+            roomH = cr.height();
+        } else if (auto *tb = qobject_cast<QToolButton *>(w)) {
+            if (tb->text().isEmpty() || tb->toolButtonStyle() == Qt::ToolButtonIconOnly)
+                continue;
+            text = plainOf(tb->text());
+            need = tb->sizeHint().width();
+            room = tb->width();
+        } else if (auto *ab = qobject_cast<QAbstractButton *>(w)) { // check and radio boxes
+            if (ab->text().isEmpty())
+                continue;
+            text = plainOf(ab->text());
+            need = ab->sizeHint().width();
+            room = ab->width();
+            needH = ab->sizeHint().height();
+            roomH = ab->height();
+        } else if (auto *c = qobject_cast<QComboBox *>(w)) {
+            text = c->currentText();
+            if (text.isEmpty())
+                continue;
+            QStyleOptionComboBox opt;
+            opt.initFrom(c);
+            opt.editable = c->isEditable();
+            opt.currentText = text;
+            opt.frame = c->hasFrame();
+            const QRect f = c->style()->subControlRect(QStyle::CC_ComboBox, &opt,
+                                                       QStyle::SC_ComboBoxEditField, c);
+            need = fm.horizontalAdvance(text) +
+                   (c->itemIcon(c->currentIndex()).isNull() ? 0 : c->iconSize().width() + 4);
+            room = f.width();
+        } else if (auto *le = qobject_cast<QLineEdit *>(w)) {
+            if (!le->text().isEmpty() || le->placeholderText().isEmpty() ||
+                qobject_cast<QComboBox *>(le->parentWidget()))
+                continue;
+            text = le->placeholderText();
+            QStyleOptionFrame opt;
+            opt.initFrom(le);
+            opt.rect = le->rect();
+            opt.lineWidth = le->hasFrame()
+                                ? le->style()->pixelMetric(QStyle::PM_DefaultFrameWidth, &opt, le)
+                                : 0;
+            QRect r = le->style()->subElementRect(QStyle::SE_LineEditContents, &opt, le);
+            r = r.marginsRemoved(le->textMargins());
+            need = fm.horizontalAdvance(text);
+            room = r.width() - 4; // QLineEdit keeps 2 px each side
+        } else if (auto *te = qobject_cast<QTextEdit *>(w)) {
+            // A view that follows its newest line shows its top line whole.
+            QScrollBar *sb = te->verticalScrollBar();
+            if (!te->isReadOnly() || te->document()->isEmpty() || sb->maximum() == 0 ||
+                sb->value() != sb->maximum())
+                continue;
+            const QTextCursor at = te->cursorForPosition(QPoint(4, 0));
+            const QRect top = te->cursorRect(at);
+            if (top.top() < -1 && top.bottom() > 1) // across the edge, not wholly above
+                bad << QString("%1 shows its top line cut (%2 px above the view)")
+                           .arg(describe(w, at.block().text()))
+                           .arg(-top.top());
+            continue;
+        } else if (auto *pe = qobject_cast<QPlainTextEdit *>(w)) {
+            if (!pe->toPlainText().isEmpty() || pe->placeholderText().isEmpty())
+                continue;
+            text = pe->placeholderText();
+            const int m = int(pe->document()->documentMargin());
+            const QRect vr = pe->viewport()->rect().adjusted(m, m, -m, -m);
+            needH = fm.boundingRect(vr, Qt::TextWordWrap, text).height();
+            roomH = vr.height();
+        } else if (auto *h = qobject_cast<QHeaderView *>(w)) {
+            if (h->orientation() != Qt::Horizontal || !h->model())
+                continue;
+            for (int i = 0; i < h->count(); ++i) {
+                if (h->isSectionHidden(i))
+                    continue;
+                const QString t = h->model()->headerData(i, Qt::Horizontal).toString();
+                if (t.isEmpty())
+                    continue;
+                const int n = headingNeeds(h, i);
+                const int pos = h->sectionViewportPosition(i);
+                if (n > h->sectionSize(i) + 1 || pos < 0 || pos + h->sectionSize(i) > h->width() + 1)
+                    bad << QString("%1 needs %2 px, has %3 (at %4 of %5)")
+                               .arg(describe(w, t))
+                               .arg(n)
+                               .arg(h->sectionSize(i))
+                               .arg(pos)
+                               .arg(h->width());
+            }
+            continue;
+        } else {
+            continue;
+        }
+        ++g_textsChecked;
+        if (text.contains(QChar(0x27E6)))
+            ++g_pseudoTexts;
+        if (need > room + 1 && room >= 0)
+            bad << QString("%1 needs %2 px wide, has %3").arg(describe(w, text)).arg(need).arg(room);
+        if (needH > roomH + 1 && roomH >= 0)
+            bad << QString("%1 needs %2 px high, has %3").arg(describe(w, text)).arg(needH).arg(roomH);
+        if (insideItemView(w))
+            continue;
+        QString by;
+        const QRect shown = shownPart(w, &by);
+        if (w->width() <= 1 || w->height() <= 1 || shown.size() != w->size())
+            bad << QString("%1 shows %2x%3 of %4x%5 (cut by %6)")
+                       .arg(describe(w, text))
+                       .arg(shown.width())
+                       .arg(shown.height())
+                       .arg(w->width())
+                       .arg(w->height())
+                       .arg(by.isEmpty() ? QStringLiteral("the window") : by);
+    }
+    return bad;
+}
+
+// About 40% longer than English, accented, in ⟦ ⟧: covers German, French
+// and Russian lengths until the catalogues carry the Git tool's strings.
+class PseudoLong : public QTranslator {
+  public:
+    bool isEmpty() const override {
+        return false;
+    }
+    QString translate(const char *, const char *source, const char *, int) const override {
+        const QString s = QString::fromUtf8(source);
+        if (s.trimmed().isEmpty())
+            return QString();
+        static const QString from = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        static const QString to = QString::fromUtf8(
+            "àƀçðéƒĝĥîĵķļɱñôþǫŕšţûṽŵẋýžÀƁÇÐÉƑĜĤÎĴĶĻṀÑÔÞǪŔŠŢÛṼŴẊÝŽ");
+        QString out;
+        int letters = 0;
+        for (int i = 0; i < s.size(); ++i) {
+            const QChar c = s.at(i);
+            if (c == '<') { // tags and entities stay as they are
+                const int e = s.indexOf('>', i);
+                if (e > i) {
+                    out += s.mid(i, e - i + 1);
+                    i = e;
+                    continue;
+                }
+            }
+            if (c == '%' && i + 1 < s.size() &&
+                (s.at(i + 1).isDigit() || s.at(i + 1) == 'n' || s.at(i + 1) == 'L')) {
+                int e = i + 1;
+                while (e < s.size() && (s.at(e).isDigit() || s.at(e) == 'n' || s.at(e) == 'L'))
+                    ++e;
+                out += s.mid(i, e - i);
+                i = e - 1;
+                continue;
+            }
+            const int k = from.indexOf(c);
+            out += k >= 0 ? to.at(k) : c;
+            if (c.isLetter())
+                ++letters;
+        }
+        const int lead = s.size() - s.trimmed().size() == 0 ? 0 : s.indexOf(s.trimmed().at(0));
+        const QString pad = QString(qMax(1, (letters * 2 + 4) / 5), QChar(0xB7));
+        QString core = out.trimmed();
+        return out.left(lead) + QChar(0x27E6) + core + " " + pad + QChar(0x27E7) +
+               out.mid(lead + core.size());
+    }
+};
 
 int main(int argc, char **argv) {
     QTemporaryDir tmp;
@@ -1679,6 +1968,205 @@ int main(int argc, char **argv) {
                       !child<QLabel>("guideTitle1")->text().contains(QChar(0x27e6)),
                   child<QLabel>("historyCount")->text());
         }
+    }
+    // ---- end section ----
+
+    // ---- section: no-clipped-text ----
+    // No text cut off in the Git tab or its dialogs: 1024x768 to 4K, Simple
+    // and Full, guide shown and hidden, a conflicted repository's banner, in
+    // English, German, Hindi, Japanese and a 40% longer pseudo-translation.
+    std::printf("== no text is cut off, at any size, in any language ==\n");
+    {
+        if (qEnvironmentVariable("NOTEPATRA_I18N_DIR").isEmpty())
+            qputenv("NOTEPATRA_I18N_DIR",
+                    QFile::encodeName(QCoreApplication::applicationDirPath() + "/i18n"));
+        const QString cdir = base + "/gate conflict";
+        QDir().mkpath(cdir);
+        git(cdir, {"init", "-q", "-b", "main"});
+        put(cdir, "c.txt", "base\n");
+        git(cdir, {"add", "-A"});
+        git(cdir, {"commit", "-q", "-m", "base"});
+        git(cdir, {"checkout", "-q", "-b", "feature"});
+        put(cdir, "c.txt", "feature side\n");
+        git(cdir, {"commit", "-q", "-am", "feature edit"});
+        git(cdir, {"checkout", "-q", "main"});
+        put(cdir, "c.txt", "main side\n");
+        git(cdir, {"commit", "-q", "-am", "main edit"});
+        git(cdir, {"merge", "feature"});
+
+        const QList<QSize> sizes = {{1024, 768}, {1366, 768}, {1920, 1080}, {3840, 2160}};
+        const QString start = UiLanguage::inEffect();
+        QStringList lines;
+        QSet<QString> kinds;
+        QStringList skipped;
+        auto record = [&](const QString &where, const QStringList &bad) {
+            for (const QString &b : bad) {
+                QString kind = b;
+                for (const char *cut : {" needs ", " shows ", " is elided", " is taller",
+                                        " scrolls"})
+                    if (kind.contains(QLatin1String(cut)))
+                        kind = kind.left(kind.indexOf(QLatin1String(cut)) + int(strlen(cut)));
+                if (!kinds.contains(kind))
+                    lines << where + ": " + b;
+                kinds.insert(kind);
+            }
+        };
+        auto sweep = [&](const QString &lang, const QString &repoDir, bool fullOnly) {
+            auto *t = new GitToolWidget;
+            const int at = tabs->addTab(t, "gate");
+            tabs->setCurrentIndex(at);
+            t->openFolder(repoDir);
+            waitFor([t]() { return t->engine() != nullptr; }, 10000);
+            GitEngine *e = t->engine();
+            waitFor([e]() { return !e || e->pendingJobs() == 0; }, 30000);
+            // Some output in the terminal, so it scrolls to follow it.
+            if (auto *term = t->findChild<TerminalWidget *>()) {
+                QSignalSpy done(term, &TerminalWidget::commandFinished);
+                term->runCommand("git log --oneline -n 30");
+                waitFor([&done]() { return done.count() > 0; }, 15000);
+            }
+            pump(150);
+            auto *guide = t->findChild<QPushButton *>("guideBtn");
+            for (const QSize &sz : sizes) {
+                mw.resize(sz);
+                pump(60);
+                for (GitToolWidget::Mode m : {GitToolWidget::Simple, GitToolWidget::Full}) {
+                    if (fullOnly && m == GitToolWidget::Simple)
+                        continue;
+                    t->setMode(m);
+                    for (bool on : {false, true}) {
+                        if (guide->isChecked() != on)
+                            guide->click();
+                        pump(60);
+                        // Where a terminal stands after new output: at the end.
+                        for (QTextEdit *te : t->findChildren<QTextEdit *>())
+                            if (te->isVisible() && te->isReadOnly())
+                                te->verticalScrollBar()->setValue(
+                                    te->verticalScrollBar()->maximum());
+                        pump(60);
+                        QStringList bad = clippedTexts(t);
+                        auto *gs = t->findChild<QScrollArea *>("guideScroll");
+                        if (on && gs && gs->verticalScrollBar()->isVisible())
+                            bad << "the guide scrolls: part of it is cut off";
+                        record(QString("%1 %2x%3 %4 guide %5%6")
+                                   .arg(lang)
+                                   .arg(sz.width())
+                                   .arg(sz.height())
+                                   .arg(m == GitToolWidget::Simple ? "Simple" : "Full")
+                                   .arg(on ? "on" : "off")
+                                   .arg(fullOnly ? " conflict" : ""),
+                               bad);
+                    }
+                }
+            }
+            tabs->removeTab(tabs->indexOf(t));
+            delete t;
+            pump(50);
+        };
+        auto dialogs = [&](const QString &lang) {
+            QList<QDialog *> ds;
+            ds << new GitTagDialog(g_tool, "abc1234")
+               << new GitMergeDialog(g_tool, "main", {"feature", "release/2027-spring"})
+               << new GitTextDialog(g_tool, QApplication::translate("GitToolWidget", "Rename branch"),
+                                    QApplication::translate("GitToolWidget", "New name:"), "x")
+               << new GitResetDialog(g_tool, "abc1234", "main")
+               << new GitConfirmDialog(g_tool, QApplication::translate("GitToolWidget", "Are you sure?"),
+                                       "Delete the branch feature? Its commits stay in the "
+                                       "activity log for a while.",
+                                       QApplication::translate("GitToolWidget", "Go ahead"), true)
+               << new GitConnectDialog(g_tool, GitConnectDialog::Remote, "origin", QString(), base)
+               << new GitConnectDialog(g_tool, GitConnectDialog::Clone, QString(), QString(), base);
+            auto *local = new GitConnectDialog(g_tool, GitConnectDialog::Clone, QString(), server, base);
+            ds << local;
+            auto *hm = qobject_cast<GitHistoryModel *>(child<QTreeView>("historyView")->model());
+            QVector<GitCommitInfo> commits;
+            for (int i = 0; hm && i < qMin(3, hm->rowCount()); ++i)
+                commits << hm->commitAt(i);
+            if (!commits.isEmpty())
+                ds << new GitRewriteDialog(g_tool, commits, {});
+            for (const GitActivityEntry &en : g_tool->engine()->activity().entries())
+                if (en.action == "push") {
+                    ds << new GitUndoDialog(g_tool, en);
+                    break;
+                }
+            auto checkDialog = [&](QDialog *d, const QString &where) {
+                QStringList bad = clippedTexts(d);
+                // No gap: a wrapped label is as tall as its lines.
+                for (QLabel *l : d->findChildren<QLabel *>())
+                    if (l->isVisible() && l->wordWrap() && !l->text().isEmpty() &&
+                        l->height() > l->heightForWidth(l->width()) + l->fontMetrics().height())
+                        bad << QString("%1 is taller than its text (%2 px for %3)")
+                                   .arg(describe(l, l->text()))
+                                   .arg(l->height())
+                                   .arg(l->heightForWidth(l->width()));
+                // Without a list to take the room, a dialog is as tall as
+                // what it shows: no empty gap where a part went away.
+                bool stretches = false;
+                for (QAbstractScrollArea *a : d->findChildren<QAbstractScrollArea *>())
+                    stretches = stretches || a->isVisible();
+                QLayout *l = d->layout();
+                const int want = l->hasHeightForWidth() ? l->totalHeightForWidth(d->width())
+                                                        : l->totalSizeHint().height();
+                if (!stretches && d->height() > want + 16)
+                    bad << QString("%1 is taller than what it shows (%2 px for %3)")
+                               .arg(describe(d, d->windowTitle()))
+                               .arg(d->height())
+                               .arg(want);
+                record(where, bad);
+            };
+            for (QDialog *d : ds) {
+                d->show();
+                pump(60);
+                checkDialog(d, lang + " dialog");
+                // Clone: a folder on this computer needs no sign-in, and its
+                // box goes away.
+                auto *url = d->findChild<QLineEdit *>("remoteUrl");
+                if (url && url->text().isEmpty() && d->findChild<QLineEdit *>("cloneTarget")) {
+                    url->setText(server);
+                    pump(120);
+                    checkDialog(d, lang + " dialog, local address typed");
+                }
+                d->reject();
+                delete d;
+            }
+        };
+        QStringList langs = {"en", "de", "hi", "ja", "pseudo"};
+        if (!qEnvironmentVariable("NP_GATE_LANGS").isEmpty()) // a quicker local round
+            langs = qEnvironmentVariable("NP_GATE_LANGS").split(' ', Qt::SkipEmptyParts);
+        for (const QString &lang : qAsConst(langs)) {
+            PseudoLong pseudo;
+            if (lang == "pseudo") {
+                UiRetranslate::switchTo("en", "native");
+                QCoreApplication::installTranslator(&pseudo);
+            } else if (lang != "en" && UiRetranslate::switchTo(lang, "native") != lang) {
+                skipped << lang;
+                continue;
+            }
+            pump(50);
+            sweep(lang, repo, false);
+            sweep(lang, cdir, true);
+            dialogs(lang);
+            if (lang == "pseudo")
+                QCoreApplication::removeTranslator(&pseudo);
+        }
+        UiRetranslate::switchTo(start.isEmpty() ? "en" : start, "native");
+        mw.resize(1400, 900);
+        pump(100);
+        if (!skipped.isEmpty())
+            std::printf("  SKIP languages with no catalogue: %s\n", qPrintable(skipped.join(' ')));
+        std::printf("  %d texts checked (%d in the long pseudo-translation), %d distinct clipped\n",
+                    g_textsChecked, g_pseudoTexts, int(kinds.size()));
+        // Not vacuous: the walk saw the tab and dialogs, and the pseudo
+        // language really reached them.
+        check("the clipping walk saw the Git tab and its dialogs in every language",
+              g_textsChecked > 400 * langs.size() &&
+                  (langs.contains("pseudo") ? g_pseudoTexts > 200 : true),
+              QString("%1 texts, %2 pseudo").arg(g_textsChecked).arg(g_pseudoTexts));
+        for (const QString &l : lines.mid(0, 80))
+            std::printf("    %s\n", qPrintable(l));
+        check("no text is cut off or outside its widget, in the tab or its dialogs (1024x768 to "
+              "4K, Simple and Full, guide on and off, en de hi ja and pseudo)",
+              kinds.isEmpty(), QString("%1 distinct").arg(kinds.size()));
     }
     // ---- end section ----
 
