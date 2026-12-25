@@ -2374,32 +2374,83 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
                 }
                 return true;
             };
-            // 1. The current state becomes a version, so nothing is lost.
+            // The staging area as it is: "add -A" below replaces it, and a
+            // failure part-way (a commit hook saying no) puts it back.
+            const GitRunResult indexNow = ctx.git({QStringLiteral("write-tree")});
+            const QString indexBefore = indexNow.ok ? indexNow.outText().trimmed() : QString();
+            QString before = start;
+            bool swapped = false; // step 2 touched the files
+            auto rollBack = [&]() {
+                if (swapped && !before.isEmpty()) {
+                    ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--hard"),
+                             before});
+                } else if (swapped) { // unborn and clean: there were no files
+                    GitRunOptions none;
+                    const QString empty =
+                        ctx.git({QStringLiteral("hash-object"), QStringLiteral("-t"),
+                                 QStringLiteral("tree"), QStringLiteral("-w"),
+                                 QStringLiteral("--stdin")},
+                                none)
+                            .outText()
+                            .trimmed();
+                    ctx.act({QStringLiteral("read-tree"), QStringLiteral("--reset"),
+                             QStringLiteral("-u"), empty});
+                }
+                if (before != start) {
+                    if (start.isEmpty())
+                        ctx.act({QStringLiteral("update-ref"), QStringLiteral("-d"),
+                                 QStringLiteral("refs/heads/") + branch});
+                    else
+                        ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
+                                 QStringLiteral("--soft"), start});
+                }
+                if (!indexBefore.isEmpty())
+                    ctx.act({QStringLiteral("read-tree"), indexBefore});
+                o.message += QLatin1Char('\n') + tr("Nothing was changed.");
+            };
+            // 1. The current state becomes a version, so nothing is lost. The
+            // version keeps the files; a safety copy keeps what was staged.
             if (ctx.hasLocalChanges()) {
+                QString snapErr;
+                const GitWorkSnapshot snap =
+                    ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &snapErr);
+                if (snap.isNull() && !snapErr.isEmpty()) {
+                    fail(o, QLatin1String(GitErrorKind::Failed),
+                         tr("Couldn't save a safety copy first, so nothing changed: %1")
+                             .arg(snapErr));
+                    return;
+                }
+                if (!snap.isNull())
+                    o.data[QStringLiteral("safety_snapshot")] = snap.commit;
                 const GitRunResult add = ctx.act({QStringLiteral("add"), QStringLiteral("-A")});
                 if (!add.ok) {
                     classify(add, tr("Saving your current files"), o);
+                    rollBack();
                     return;
                 }
-                if (!commitAll(tr("Saved before restoring %1").arg(shortOid(target))))
+                if (!commitAll(tr("Saved before restoring %1").arg(shortOid(target)))) {
+                    rollBack();
                     return;
+                }
             }
-            const QString before = ctx.revParse(QStringLiteral("HEAD"));
+            before = ctx.revParse(QStringLiteral("HEAD"));
             // 2. Files exactly as they were. The tree is clean now, so this
             // only swaps versions (files added since are removed).
+            swapped = true;
             const GitRunResult r = ctx.act({QStringLiteral("read-tree"), QStringLiteral("--reset"),
                                             QStringLiteral("-u"), target});
             if (!r.ok) {
                 classify(r, tr("Restoring"), o);
-                ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--hard"),
-                         before});
+                rollBack();
                 return;
             }
             const QString note = message.trimmed().isEmpty()
                                      ? tr("Restored the version %1").arg(shortOid(target))
                                      : message.trimmed();
-            if (!commitAll(note))
+            if (!commitAll(note)) {
+                rollBack();
                 return;
+            }
             const QString after = ctx.revParse(QStringLiteral("HEAD"));
             if (!start.isEmpty())
                 ctx.protect(o.entry.id, QStringLiteral("start"), start);
