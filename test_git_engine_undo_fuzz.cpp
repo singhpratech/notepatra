@@ -2084,6 +2084,21 @@ static void runRegressions(const QString &base) {
               sp.ok && !u.ok && d.isEmpty(), describe(sp) + "\n" + describe(u) + "\n" + d.join("\n"));
     }
     {
+        // reset --hard would end the merge, and no undo brings it back.
+        Lab L(base, "R30b discard all during a paused merge is refused");
+        L.conflictSetup();
+        GitEngine &e = L.open();
+        run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        put(L.repo, "g.txt", "g staged only\n");
+        git(L.repo, {"add", "g.txt"});
+        const State s0 = L.state();
+        const GitOutcome dc = run([&](GitEngine::Done d) { e.discardAll(false, GitSource::Button, d); });
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R30b discard all refuses and changes nothing (the merge stays)",
+              !dc.ok && dc.errorKind == GitErrorKind::InProgress && d.isEmpty(),
+              describe(dc) + "\n" + d.join("\n"));
+    }
+    {
         // A snapshot taken during a conflict keeps the other staged files.
         Lab L(base, "R30c a stash undo during a conflict keeps other staged work");
         L.conflictSetup();

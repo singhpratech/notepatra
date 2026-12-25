@@ -2508,6 +2508,13 @@ void GitEngine::discardAll(bool includeUntracked, GitSource src, Done done) {
     runAction(
         QStringLiteral("discard_all"), tr("Discard all changes"), src,
         [includeUntracked](GitJobContext &ctx, GitOutcome &o) {
+            // reset --hard would end the merge (or pick, revert, rebase) and
+            // no undo brings it back; Abort is the way out of those.
+            if (!ctx.state().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::InProgress),
+                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                return;
+            }
             QString err;
             const GitWorkSnapshot snap =
                 includeUntracked
