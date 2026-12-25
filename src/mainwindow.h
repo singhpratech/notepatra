@@ -253,6 +253,20 @@ private:
     bool m_anyFileChangePromptOpen = false;
     void drainDeferredFileChanges();
     int tabIndexForPath(const QString &path) const;
+    // Changes made by the Git tool's own actions (buttons, MCP; not the
+    // terminal): an unmodified tab reloads quietly, keeping its place, and a
+    // modified one asks without leaving the tab the user is on.
+    struct GitChangeSeen {
+        QDateTime at;  // when the watcher saw the change
+        QString lastEntry;  // the id of the newest activity entry then (ids sort by time)
+        QDateTime since;  // gives up waiting two minutes after this
+        bool settled = false;  // the repository was idle at the last look
+        bool polling = false;  // a look again is scheduled
+    };
+    QHash<QString, GitChangeSeen> m_gitChangeSeen;
+    bool waitForGitAction(const QString &path);
+    bool changedByOwnGitAction(const QString &path);
+    bool reloadKeepingPlace(Editor *editor, const QString &path);
 
     TabManager *m_tabs;
     NppStatusBar *m_statusBar;

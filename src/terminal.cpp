@@ -21,6 +21,13 @@
 #include <QClipboard>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QAbstractTextDocumentLayout>
+#include <cmath>
+#include <QResizeEvent>
+#include <QTextLayout>
+#include <QTextBlock>
+#include <QStyleOptionFrame>
+#include <QStyle>
 
 namespace {
 
@@ -258,6 +265,67 @@ static QString ansiToHtml(const QString &raw) {
 
 } // namespace
 
+// The output view shows whole lines: when it follows the newest output (at
+// the end), a band above the text takes up the part of a line that would
+// show cut in half at the top.
+class TerminalOutputView : public QTextEdit {
+public:
+    explicit TerminalOutputView(QWidget *parent = nullptr) : QTextEdit(parent) {
+        connect(document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged,
+                this, [this]() { queueSnap(); });
+    }
+
+protected:
+    void resizeEvent(QResizeEvent *e) override {
+        QTextEdit::resizeEvent(e);
+        queueSnap();
+    }
+
+private:
+    void queueSnap() {
+        if (m_queued)
+            return;
+        m_queued = true;
+        QTimer::singleShot(0, this, [this]() {
+            m_queued = false;
+            snap();
+        });
+    }
+    void snap() {
+        QScrollBar *sb = verticalScrollBar();
+        const bool atEnd = sb->value() >= sb->maximum();
+        const int raw = viewport()->height() + m_extra; // the view without the band
+        const qreal docH = document()->size().height();
+        int extra = 0;
+        if (docH > raw) {
+            // The top of the view at the end, without the band, and the line there.
+            const qreal top = docH - raw;
+            QAbstractTextDocumentLayout *dl = document()->documentLayout();
+            const QTextBlock b = document()->findBlock(dl->hitTest(QPointF(2, top), Qt::FuzzyHit));
+            if (b.isValid() && b.layout()) {
+                const qreal y0 = dl->blockBoundingRect(b).top();
+                for (int i = 0; i < b.layout()->lineCount(); ++i) {
+                    const QTextLine l = b.layout()->lineAt(i);
+                    const qreal lt = y0 + l.y(), lb = lt + l.height();
+                    if (top < lb) {
+                        if (top > lt + 0.5)
+                            extra = qMax(0, int(std::ceil(lb - top)));
+                        break;
+                    }
+                }
+            }
+        }
+        if (extra != m_extra) {
+            m_extra = extra;
+            setViewportMargins(0, extra, 0, 0);
+        }
+        if (atEnd)
+            sb->setValue(sb->maximum());
+    }
+    int m_extra = 0;
+    bool m_queued = false;
+};
+
 TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     m_cwd = QDir::homePath();
 
@@ -276,43 +344,52 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     m_header->setStyleSheet("QLabel { font-weight: 600; padding: 4px 6px; }");
     layout->addWidget(m_header);
 
-    m_output = new QTextEdit;
+    m_output = new TerminalOutputView;
     m_output->setReadOnly(true);
     QFont mono = notepatraCodeFont();
     m_output->setFont(mono);
-    // Two lines at least, so a terminal fits in a short panel too.
-    m_output->setMinimumHeight(QFontMetrics(mono).lineSpacing() * 2 + 12);
+    // Two whole lines at least, so a terminal fits in a short panel too:
+    // the lines, the document's margin above and below them, and the style
+    // sheet's padding (8 px above and below, see applyPalette).
+    m_output->setMinimumHeight(QFontMetrics(mono).lineSpacing() * 2 +
+                               2 * int(m_output->document()->documentMargin()) + 16 + 2);
     layout->addWidget(m_output, 1);
 
     // Colourful zsh-ish prompt: ❯ in accent, directory name in warm tone,
     // inside a rounded pill that spans the full terminal width. Chrome
     // colours come from the shared palette so Light theme gets a pale pill.
-    auto *inputRow = new QHBoxLayout;
-    inputRow->setContentsMargins(8, 6, 8, 8);
-    inputRow->setSpacing(0);
+    // Stop and Copy Output move to a second row only when a short command
+    // would not fit beside them (relayoutInput).
+    auto *inputBox = new QVBoxLayout;
+    inputBox->setContentsMargins(8, 6, 8, 8);
+    inputBox->setSpacing(6);
+    m_inputRow = new QHBoxLayout;
+    m_inputRow->setSpacing(0);
+    m_buttonRow = new QHBoxLayout;
+    m_buttonRow->setSpacing(6);
+    m_buttonRow->addStretch(1);
 
     m_promptLabel = new QLabel();
     m_promptLabel->setFont(mono);
-    inputRow->addWidget(m_promptLabel);
+    m_inputRow->addWidget(m_promptLabel);
 
     m_input = new QLineEdit;
     m_input->setFont(mono);
-    m_input->setPlaceholderText(tr("Type a command and press Enter…"));
-    inputRow->addWidget(m_input, 1);
+    m_input->setPlaceholderText(inputHint());
+    m_inputRow->addWidget(m_input, 1);
     updatePrompt();
     m_stopBtn = new QPushButton(tr("Stop"));
-    m_stopBtn->setFixedHeight(26);
-    // A minimum, not a fixed width: the style sheet's margin and padding,
-    // and longer translations, need more than the bare text.
-    m_stopBtn->setMinimumWidth(50);
+    // No set sizes: an explicit minimum lets a layout squeeze a button below
+    // its text (longer translations, taller scripts, the style sheet's
+    // padding); the size hint already covers all of them.
     m_stopBtn->setEnabled(false);
     m_stopBtn->setToolTip(tr("Terminate the running command"));
-    inputRow->addWidget(m_stopBtn);
+    m_inputRow->addWidget(m_stopBtn);
     m_copyBtn = new QPushButton(tr("Copy Output"));
-    m_copyBtn->setFixedHeight(26);
-    m_copyBtn->setMinimumWidth(90);
-    inputRow->addWidget(m_copyBtn);
-    layout->addLayout(inputRow);
+    m_inputRow->addWidget(m_copyBtn);
+    inputBox->addLayout(m_inputRow);
+    inputBox->addLayout(m_buttonRow);
+    layout->addLayout(inputBox);
 
     applyPalette();
 
@@ -619,7 +696,9 @@ void TerminalWidget::updatePrompt() {
     QString tail = parts.size() > 2 ? ".../" + parts.mid(parts.size() - 2).join('/')
                                      : path;
     if (tail.isEmpty()) tail = "/";
-    m_promptLabel->setText(QString("%1 ❯ ").arg(tail));
+    m_promptFull = QString("%1 ❯ ").arg(tail);
+    m_promptLabel->setText(m_promptFull);
+    relayoutInput();
 }
 
 void TerminalWidget::onReadyRead() {
@@ -720,6 +799,78 @@ void TerminalWidget::applyPalette() {
         .arg(pal.btnBg, pal.btnFg, pal.btnBorder, pal.btnHover);
     if (m_copyBtn) m_copyBtn->setStyleSheet(btnQss);
     if (m_stopBtn) m_stopBtn->setStyleSheet(btnQss);
+    relayoutInput(); // the new padding
+}
+
+QString TerminalWidget::inputHint() const {
+    return tr("Type a command and press Enter…");
+}
+
+void TerminalWidget::resizeEvent(QResizeEvent *e) {
+    QWidget::resizeEvent(e);
+    relayoutInput();
+}
+
+void TerminalWidget::changeEvent(QEvent *e) {
+    QWidget::changeEvent(e);
+    if (e->type() == QEvent::LanguageChange || e->type() == QEvent::FontChange ||
+        e->type() == QEvent::StyleChange)
+        QTimer::singleShot(0, this, [this]() { relayoutInput(); });
+}
+
+// Stop and Copy Output sit beside the command line, below it only when
+// even a short command would not fit there. The hint shows only whole: when
+// the line is too short for it, it moves to the tooltip. A long folder in
+// the prompt keeps its end ("…/repo ❯"), the whole path in the tooltip.
+void TerminalWidget::relayoutInput() {
+    if (!m_input || !m_inputRow || !m_stopBtn || !m_copyBtn)
+        return;
+    const QString hint = inputHint();
+    const int room = width() - 16;
+    QStyleOptionFrame opt;
+    opt.initFrom(m_input);
+    opt.rect = QRect(0, 0, 400, m_input->height());
+    opt.lineWidth = m_input->style()->pixelMetric(QStyle::PM_DefaultFrameWidth, &opt, m_input);
+    const QRect inner = m_input->style()->subElementRect(QStyle::SE_LineEditContents, &opt,
+                                                         m_input);
+    const int chrome = 400 - inner.width() + 4 + m_input->textMargins().left() +
+                       m_input->textMargins().right();
+    const QFontMetrics fm = m_input->fontMetrics();
+    const int hintW = fm.horizontalAdvance(hint) + chrome + 2;
+    const int shortest = fm.horizontalAdvance(QLatin1Char('x')) * 8 + chrome;
+    const int buttons = m_stopBtn->sizeHint().width() + m_copyBtn->sizeHint().width();
+    const QFontMetrics pfm(m_promptLabel->font());
+    const int pchrome = qMax(0, m_promptLabel->sizeHint().width() -
+                                    pfm.horizontalAdvance(m_promptLabel->text()));
+    const int promptFull = pchrome + pfm.horizontalAdvance(m_promptFull);
+    const int promptMin =
+        qMin(promptFull, pchrome + pfm.horizontalAdvance(QLatin1Char('x')) * 10);
+    const bool oneRow = promptMin + shortest + buttons <= room;
+    if (m_inputRow->indexOf(m_stopBtn) >= 0 && !oneRow) {
+        m_inputRow->removeWidget(m_stopBtn);
+        m_inputRow->removeWidget(m_copyBtn);
+        m_buttonRow->addWidget(m_stopBtn);
+        m_buttonRow->addWidget(m_copyBtn);
+    } else if (m_buttonRow->indexOf(m_stopBtn) >= 0 && oneRow) {
+        m_buttonRow->removeWidget(m_stopBtn);
+        m_buttonRow->removeWidget(m_copyBtn);
+        m_inputRow->addWidget(m_stopBtn);
+        m_inputRow->addWidget(m_copyBtn);
+    }
+    const int promptRoom = room - shortest - (oneRow ? buttons : 0);
+    QString shown = m_promptFull;
+    if (promptFull > promptRoom)
+        shown = pfm.elidedText(m_promptFull, Qt::ElideLeft,
+                               qMax(promptRoom - pchrome,
+                                    pfm.horizontalAdvance(QLatin1Char('x')) * 6));
+    if (m_promptLabel->text() != shown)
+        m_promptLabel->setText(shown);
+    m_promptLabel->setToolTip(shown == m_promptFull ? QString()
+                                                    : QDir::toNativeSeparators(m_cwd));
+    const int prompt = pchrome + pfm.horizontalAdvance(shown);
+    const bool hintFits = prompt + hintW + (oneRow ? buttons : 0) <= room;
+    m_input->setPlaceholderText(hintFits ? hint : QString());
+    m_input->setToolTip(hintFits ? QString() : hint);
 }
 
 void TerminalWidget::onThemeChanged() {

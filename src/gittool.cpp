@@ -15,6 +15,7 @@
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFontDatabase>
@@ -44,6 +45,7 @@
 #include <QStackedWidget>
 #include <QStandardPaths>
 #include <QStyle>
+#include <QStyleOption>
 #include <QStyledItemDelegate>
 #include <QTabWidget>
 #include <QTextBrowser>
@@ -103,6 +105,99 @@ QLabel *heading(const QString &text) {
 
 QString shortOid(const QString &oid) {
     return oid.left(7);
+}
+
+// What a merge in progress brings in, read from what git wrote for it (a
+// merge typed in a terminal has no Git tool entry to name it): the names in
+// MERGE_MSG ("Merge branch 'x'", "Merge remote-tracking branch 'origin/x'",
+// "Merge tag 'v1'", "Merge branches 'a' and 'b'"), else the branch at
+// MERGE_HEAD, else its short id. Empty when git wrote neither.
+QString mergeSourceOnDisk(const QString &gitDir, const QVector<GitBranchInfo> &branches) {
+    if (gitDir.isEmpty())
+        return QString();
+    const QDir g(gitDir);
+    QFile msg(g.filePath(QStringLiteral("MERGE_MSG")));
+    if (msg.open(QIODevice::ReadOnly)) {
+        const QString first = QString::fromUtf8(msg.readLine(4096)).trimmed();
+        static const QRegularExpression head(QStringLiteral(
+            "^Merge (?:remote-tracking )?(?:branch|branches|tag|tags|commit|commits) '"));
+        if (head.match(first).hasMatch()) {
+            QString names = first;
+            const int into = names.lastIndexOf(QLatin1String("' into "));
+            if (into > 0)
+                names.truncate(into + 1);
+            static const QRegularExpression quoted(QStringLiteral("'([^']+)'"));
+            QStringList found;
+            auto it = quoted.globalMatch(names);
+            while (it.hasNext())
+                found << it.next().captured(1);
+            if (!found.isEmpty())
+                return found.join(QStringLiteral(", "));
+        }
+    }
+    QFile mh(g.filePath(QStringLiteral("MERGE_HEAD")));
+    if (!mh.open(QIODevice::ReadOnly))
+        return QString();
+    const QString oid = QString::fromLatin1(mh.readLine(256)).trimmed();
+    if (oid.isEmpty())
+        return QString();
+    QString remote;
+    for (const GitBranchInfo &b : branches) {
+        if (b.oid != oid || b.isHead)
+            continue;
+        if (!b.isRemote)
+            return b.name;
+        if (remote.isEmpty())
+            remote = b.name;
+    }
+    return remote.isEmpty() ? shortOid(oid) : remote;
+}
+
+// What a column heading needs to show its whole text (padding, sort arrow).
+int headingWidth(QHeaderView *h, int section) {
+    if (!h->model())
+        return 0;
+    const QString t = h->model()->headerData(section, h->orientation()).toString();
+    if (t.isEmpty())
+        return 0;
+    QStyleOptionHeader opt;
+    opt.initFrom(h);
+    opt.section = section;
+    opt.text = t;
+    opt.orientation = h->orientation();
+    opt.fontMetrics = h->fontMetrics();
+    if (h->isSortIndicatorShown() && h->sortIndicatorSection() == section)
+        opt.sortIndicator = h->sortIndicatorOrder() == Qt::AscendingOrder
+                                ? QStyleOptionHeader::SortDown
+                                : QStyleOptionHeader::SortUp;
+    return h->style()->sizeFromContents(QStyle::CT_HeaderSection, &opt, QSize(), h).width();
+}
+
+// Columns of a set width are never narrower than their heading.
+void fitHeadings(QTreeView *v) {
+    QHeaderView *h = v->header();
+    if (!h || v->isHeaderHidden() || !v->model())
+        return;
+    for (int i = 0; i < h->count(); ++i) {
+        if (h->isSectionHidden(i) || h->sectionResizeMode(i) != QHeaderView::Interactive)
+            continue;
+        const int need = headingWidth(h, i);
+        if (h->sectionSize(i) < need)
+            h->resizeSection(i, need);
+    }
+}
+
+// A box is never narrower than its hint (the grey text shown while empty).
+void keepHintWhole(QLineEdit *e) {
+    const QString hint = e->placeholderText();
+    QStyleOptionFrame opt;
+    opt.initFrom(e);
+    opt.rect = QRect(0, 0, 400, qMax(e->height(), e->sizeHint().height()));
+    opt.lineWidth = e->hasFrame() ? e->style()->pixelMetric(QStyle::PM_DefaultFrameWidth, &opt, e)
+                                  : 0;
+    const QRect inner = e->style()->subElementRect(QStyle::SE_LineEditContents, &opt, e);
+    const int chrome = 400 - inner.width() + 4 + e->textMargins().left() + e->textMargins().right();
+    e->setMinimumWidth(hint.isEmpty() ? 0 : e->fontMetrics().horizontalAdvance(hint) + chrome + 2);
 }
 
 QString relativeTime(const QDateTime &t) {
@@ -289,6 +384,9 @@ GitToolWidget::GitToolWidget(QWidget *parent) : QWidget(parent) {
     applyTheme();
     setMode(m_mode);
     setGuideVisible(!s.value(QStringLiteral("GitTool/guideHidden"), false).toBool());
+    m_activity->viewport()->installEventFilter(this);
+    m_bottomSplit->installEventFilter(this);
+    fitTexts();
 }
 
 GitToolWidget::~GitToolWidget() {
@@ -456,6 +554,14 @@ QWidget *GitToolWidget::buildHeader() {
     m_termBtn->setChecked(true);
     l->addWidget(m_guideBtn);
     l->addWidget(m_termBtn);
+    // A narrow window: the buttons that do not fit go into More, the least
+    // used first; no text is ever cut.
+    auto *more = new QToolButton;
+    more->setObjectName(QStringLiteral("headerMore"));
+    more->setText(tr("More"));
+    more->setToolTip(tr("The buttons that do not fit in this window"));
+    more->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    l->addWidget(more);
     m_refreshBtn = new QToolButton;
     m_refreshBtn->setObjectName(QStringLiteral("refreshBtn"));
     m_refreshBtn->setIcon(style()->standardIcon(QStyle::SP_BrowserReload));
@@ -463,6 +569,10 @@ QWidget *GitToolWidget::buildHeader() {
     m_refreshBtn->setAccessibleName(tr("Refresh"));
     m_refreshBtn->setAutoRaise(true);
     l->addWidget(m_refreshBtn);
+    m_rows << new GitOverflowRow(h, {},
+                                 {m_pullBtn, m_pushBtn, m_fetchBtn, m_guideBtn, m_termBtn,
+                                  m_mergeBtn, m_cloneBtn},
+                                 more);
 
     connect(m_fetchBtn, &QPushButton::clicked, this, &GitToolWidget::fetch);
     connect(m_pullBtn, &QPushButton::clicked, this, &GitToolWidget::pull);
@@ -512,6 +622,7 @@ QWidget *GitToolWidget::buildGuide() {
         auto *t = new QLabel(title);
         t->setObjectName(QStringLiteral("guideTitle%1").arg(i + 1));
         t->setTextFormat(Qt::PlainText);
+        t->setWordWrap(true); // a long title takes two lines, not more room
         QFont bold = t->font();
         bold.setBold(true);
         t->setFont(bold);
@@ -539,10 +650,13 @@ QWidget *GitToolWidget::buildGuide() {
                                      "(git config --global)."),
                       QStringLiteral("identitySave"));
     s1->addWidget(m_idName);
-    auto *er = new QHBoxLayout;
-    er->addWidget(m_idEmail, 1);
+    // Save goes below the email when the step is too narrow for both.
+    auto *erw = new QWidget;
+    auto *er = new GitFlowLayout(erw);
+    er->addWidget(m_idEmail);
     er->addWidget(m_idSave);
-    s1->addLayout(er);
+    s1->addWidget(erw);
+    m_guideBodies << m_idName << erw;
     s1->addStretch();
     connect(m_idSave, &QPushButton::clicked, this, [this]() {
         // The name and email are global: a folder without versions can set them too.
@@ -574,7 +688,8 @@ QWidget *GitToolWidget::buildGuide() {
                                                        : GitHost::kindName(k),
                              int(k));
     s2->addWidget(m_hostCombo);
-    auto *hr = new QHBoxLayout;
+    auto *hrw = new QWidget;
+    auto *hr = new GitFlowLayout(hrw);
     auto *newRepo = button(tr("Create repository"),
                            tr("Opens the host's \"new repository\" page in your browser."),
                            QStringLiteral("guideNewRepo"));
@@ -582,7 +697,8 @@ QWidget *GitToolWidget::buildGuide() {
                               QStringLiteral("guideConnect"));
     hr->addWidget(newRepo);
     hr->addWidget(connectBtn);
-    s2->addLayout(hr);
+    s2->addWidget(hrw);
+    m_guideBodies << m_hostCombo << hrw;
     s2->addStretch();
     connect(newRepo, &QPushButton::clicked, this, [this]() {
         const auto k = GitHost::Kind(m_hostCombo->currentData().toInt());
@@ -596,6 +712,7 @@ QWidget *GitToolWidget::buildGuide() {
                             QStringLiteral("guideGoCommit"));
     s3->addWidget(goCommit);
     s3->addStretch();
+    m_guideBodies << goCommit;
     connect(goCommit, &QPushButton::clicked, this, [this]() {
         if (!m_engine) {
             setMessage(tr("Turn on versions for this folder first."), QStringLiteral("warn"));
@@ -611,6 +728,7 @@ QWidget *GitToolWidget::buildGuide() {
                           QStringLiteral("guidePush"));
     s4->addWidget(goPush);
     s4->addStretch();
+    m_guideBodies << goPush;
     connect(goPush, &QPushButton::clicked, this, &GitToolWidget::push);
     outer->addWidget(wrap);
     m_guideNotes << muted(
@@ -722,7 +840,8 @@ QWidget *GitToolWidget::buildSidebar() {
         }
     });
 
-    auto *nb = new QHBoxLayout;
+    auto *nbw = new QWidget;
+    auto *nb = new GitFlowLayout(nbw);
     m_newBranch = new QLineEdit;
     m_newBranch->setObjectName(QStringLiteral("newBranchName"));
     m_newBranch->setPlaceholderText(tr("New branch name"));
@@ -730,9 +849,9 @@ QWidget *GitToolWidget::buildSidebar() {
     auto *create = button(tr("Create"),
                           tr("Make a new branch from where you are now and switch to it."),
                           QStringLiteral("createBranch"));
-    nb->addWidget(m_newBranch, 1);
+    nb->addWidget(m_newBranch);
     nb->addWidget(create);
-    v->addLayout(nb);
+    v->addWidget(nbw);
     connect(create, &QPushButton::clicked, this, [this]() { createBranch(m_newBranch->text()); });
     connect(m_newBranch, &QLineEdit::returnPressed, this,
             [this]() { createBranch(m_newBranch->text()); });
@@ -743,7 +862,8 @@ QWidget *GitToolWidget::buildSidebar() {
     v->addWidget(addRemote);
     connect(addRemote, &QPushButton::clicked, this, [this]() { showConnectDialog(); });
 
-    auto *sr = new QHBoxLayout;
+    auto *srw = new QWidget;
+    auto *sr = new GitFlowLayout(srw);
     m_stashNote = new QLineEdit;
     m_stashNote->setObjectName(QStringLiteral("stashNote"));
     m_stashNote->setPlaceholderText(tr("Stash note"));
@@ -752,9 +872,9 @@ QWidget *GitToolWidget::buildSidebar() {
                          tr("Put your uncommitted changes aside so the files are clean; Pop "
                             "brings them back (git stash)."),
                          QStringLiteral("stashPush"));
-    sr->addWidget(m_stashNote, 1);
+    sr->addWidget(m_stashNote);
     sr->addWidget(stash);
-    v->addLayout(sr);
+    v->addWidget(srw);
     connect(stash, &QPushButton::clicked, this, [this]() {
         if (!m_engine)
             return;
@@ -784,7 +904,9 @@ QWidget *GitToolWidget::buildCenter() {
     auto *hv = new QVBoxLayout(hist);
     hv->setContentsMargins(4, 8, 4, 4);
     hv->setSpacing(4);
-    auto *hh = new QHBoxLayout;
+    auto *histHead = new QWidget;
+    auto *hh = new QHBoxLayout(histHead);
+    hh->setContentsMargins(0, 0, 0, 0);
     hh->addWidget(heading(tr("History")));
     m_historyInfo = new QLabel;
     m_historyInfo->setObjectName(QStringLiteral("historyCount"));
@@ -807,13 +929,22 @@ QWidget *GitToolWidget::buildCenter() {
             "before anything changes."),
          QStringLiteral("rewriteReorder"), GitRewriteStep::Pick},
     };
+    QList<QAbstractButton *> rewrite;
     for (const RewriteBtn &r : rb) {
         auto *b = button(r.text, r.tip, r.name);
         const int op = r.op;
         connect(b, &QPushButton::clicked, this, [this, op]() { openRewrite(op); });
         hh->addWidget(b);
+        rewrite << b;
     }
-    hv->addLayout(hh);
+    auto *histMore = new QToolButton;
+    histMore->setObjectName(QStringLiteral("historyMore"));
+    histMore->setText(tr("More"));
+    histMore->setToolTip(tr("The buttons that do not fit in this window"));
+    histMore->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    hh->addWidget(histMore);
+    m_rows << new GitOverflowRow(histHead, {m_historyInfo}, rewrite, histMore);
+    hv->addWidget(histHead);
     m_history = new QTreeView;
     m_history->setObjectName(QStringLiteral("historyView"));
     m_history->setAccessibleName(tr("History"));
@@ -838,8 +969,11 @@ QWidget *GitToolWidget::buildCenter() {
         m_history->setColumnWidth(GitHistoryModel::ColGraph, m_historyModel->graphWidth());
         updateHistoryCount();
         if (m_keepArmed) {
-            // The first page after a reload: select the commit shown before
-            // (or the one just made), if it is still there.
+            // The rows loaded before the reload are back: select the commit
+            // shown before (or the one just made), if it is still there, and
+            // show the same rows as before.
+            if (m_historyModel->isRefilling())
+                return;
             m_keepArmed = false;
             const QString keep = m_keepOid;
             m_keepOid.clear();
@@ -847,8 +981,35 @@ QWidget *GitToolWidget::buildCenter() {
             if (row >= 0) {
                 m_history->setCurrentIndex(
                     m_historyModel->index(row, GitHistoryModel::ColSubject));
+                QItemSelection sel;
+                for (const QString &oid : qAsConst(m_keepSelected)) {
+                    const int r = m_historyModel->rowOf(oid);
+                    if (r >= 0 && r != row)
+                        sel.select(m_historyModel->index(r, 0),
+                                   m_historyModel->index(r, GitHistoryModel::ColCount - 1));
+                }
+                if (!sel.isEmpty())
+                    m_history->selectionModel()->select(sel, QItemSelectionModel::Select);
+                const int top = m_historyModel->rowOf(m_keepTopOid);
+                if (m_keepAtTop) {
+                    m_history->scrollToTop();
+                } else if (top >= 0) {
+                    const QModelIndex at = m_historyModel->index(top, GitHistoryModel::ColSubject);
+                    m_history->scrollTo(at, QAbstractItemView::PositionAtTop);
+                    if (m_history->verticalScrollMode() == QAbstractItemView::ScrollPerPixel) {
+                        QScrollBar *vs = m_history->verticalScrollBar();
+                        vs->setValue(vs->value() + m_history->visualRect(at).top() -
+                                     m_keepTopDy);
+                    }
+                }
+                m_keepSelected.clear();
+                m_keepTopOid.clear();
+                m_keepAtTop = false;
                 return;
             }
+            m_keepSelected.clear();
+            m_keepTopOid.clear();
+            m_keepAtTop = false;
             if (!keep.isEmpty() && keep == m_detailsOid)
                 showCommitDetails(QString());
         }
@@ -915,6 +1076,7 @@ QWidget *GitToolWidget::buildCenter() {
                 });
     });
     m_changes = new QTreeWidget;
+    m_changes->setTextElideMode(Qt::ElideMiddle); // keep the file name
     m_changes->setObjectName(QStringLiteral("changesList"));
     m_changes->setAccessibleName(tr("Changed files"));
     m_changes->setRootIsDecorated(false);
@@ -1012,6 +1174,7 @@ QWidget *GitToolWidget::buildDetails() {
     v->addWidget(m_detSubject);
     m_detMeta = muted(QString());
     m_detMeta->setObjectName(QStringLiteral("detailsMeta"));
+    m_detMeta->setWordWrap(true);
     m_detMeta->setTextInteractionFlags(Qt::TextSelectableByMouse);
     v->addWidget(m_detMeta);
     m_detBody = new QLabel;
@@ -1022,6 +1185,7 @@ QWidget *GitToolWidget::buildDetails() {
     m_detFiles->setObjectName(QStringLiteral("detailsFiles"));
     m_detFiles->setAccessibleName(tr("Files in this commit"));
     m_detFiles->setRootIsDecorated(false);
+    m_detFiles->setTextElideMode(Qt::ElideMiddle); // keep the file name
     m_detFiles->setHeaderLabels({QString(), tr("File"), QStringLiteral("+"),
                                  QStringLiteral("\u2212")});
     m_detFiles->header()->setSectionResizeMode(1, QHeaderView::Stretch);
@@ -1030,7 +1194,9 @@ QWidget *GitToolWidget::buildDetails() {
     m_detFiles->setColumnWidth(2, 44);
     m_detFiles->setColumnWidth(3, 44);
     m_detFiles->setToolTip(tr("Click a file to compare it with the version before."));
-    m_detFiles->setMinimumHeight(120);
+    // Three files at least; a short pane keeps room for the buttons below.
+    m_detFiles->setMinimumHeight(m_detFiles->header()->sizeHint().height() +
+                                 3 * (m_detFiles->fontMetrics().height() + 2) + 4);
     v->addWidget(m_detFiles, 1);
     connect(m_detFiles, &QTreeWidget::itemClicked, this, [this](QTreeWidgetItem *it) {
         if (!it)
@@ -1040,10 +1206,8 @@ QWidget *GitToolWidget::buildDetails() {
                            it->data(0, RoleStatus).toChar());
     });
     m_detButtons = new QWidget;
-    auto *g = new QVBoxLayout(m_detButtons);
-    g->setContentsMargins(0, 0, 0, 0);
-    auto *r1 = new QHBoxLayout;
-    auto *r2 = new QHBoxLayout;
+    // As many buttons on a line as fit, never wider than the pane.
+    auto *g = new GitFlowLayout(m_detButtons);
     auto *checkout = button(tr("Checkout"),
                             tr("Look at the files exactly as they were in this commit."),
                             QStringLiteral("detailsCheckout"));
@@ -1058,14 +1222,8 @@ QWidget *GitToolWidget::buildDetails() {
     auto *reset = button(tr("Reset here..."),
                          tr("Move your branch back to this commit (soft, mixed or hard)."),
                          QStringLiteral("detailsReset"));
-    r1->addWidget(checkout);
-    r1->addWidget(revert);
-    r1->addWidget(pick);
-    r2->addWidget(tag);
-    r2->addWidget(reset);
-    r2->addStretch();
-    g->addLayout(r1);
-    g->addLayout(r2);
+    for (QPushButton *b : {checkout, revert, pick, tag, reset})
+        g->addWidget(b);
     v->addWidget(m_detButtons);
     connect(checkout, &QPushButton::clicked, this, [this]() {
         QPointer<GitEngine> e = m_engine;
@@ -1217,6 +1375,7 @@ QWidget *GitToolWidget::buildSimplePage() {
     m_simpleFilesTitle = heading(tr("Files in this version"));
     right->addWidget(m_simpleFilesTitle);
     m_simpleFiles = new QTreeWidget;
+    m_simpleFiles->setTextElideMode(Qt::ElideMiddle); // keep the file name
     m_simpleFiles->setObjectName(QStringLiteral("versionFiles"));
     m_simpleFiles->setAccessibleName(tr("Files in this version"));
     m_simpleFiles->setRootIsDecorated(false);
@@ -1314,8 +1473,12 @@ QWidget *GitToolWidget::buildBottom() {
     auto *av = new QVBoxLayout(act);
     av->setContentsMargins(6, 6, 4, 4);
     av->setSpacing(4);
-    auto *ah = new QHBoxLayout;
-    ah->addWidget(heading(tr("Git activity")));
+    m_actHead = new QWidget;
+    auto *ah = new QHBoxLayout(m_actHead);
+    ah->setContentsMargins(0, 0, 0, 0);
+    auto *actTitle = heading(tr("Git activity"));
+    actTitle->setToolTip(tr("what the buttons ran, and what it did"));
+    ah->addWidget(actTitle);
     auto *sub = new QLabel(tr("what the buttons ran, and what it did"));
     sub->setProperty("muted", true);
     ah->addWidget(sub);
@@ -1323,7 +1486,6 @@ QWidget *GitToolWidget::buildBottom() {
     m_undoWhy = new QLabel;
     m_undoWhy->setObjectName(QStringLiteral("undoWhy"));
     m_undoWhy->setProperty("muted", true);
-    m_undoWhy->setMaximumWidth(380);
     ah->addWidget(m_undoWhy);
     m_undoBtn = button(tr("Undo"), tr("Put things back as they were before the selected action."),
                        QStringLiteral("undoSelected"));
@@ -1345,7 +1507,9 @@ QWidget *GitToolWidget::buildBottom() {
         const int bottom = qMax(m_bottomFullMin, total / 4);
         m_vsplit->setSizes({total - bottom, bottom});
     });
-    av->addLayout(ah);
+    // Narrow: the subtitle and the reason go (Undo's tooltip has the reason).
+    m_rows << new GitOverflowRow(m_actHead, {sub, m_undoWhy}, {}, nullptr);
+    av->addWidget(m_actHead);
     auto *as = new QSplitter(Qt::Horizontal);
     as->setChildrenCollapsible(false);
     m_activity = new QTreeWidget;
@@ -1396,13 +1560,18 @@ QWidget *GitToolWidget::buildBottom() {
     auto *tv = new QVBoxLayout(m_termBox);
     tv->setContentsMargins(4, 6, 6, 4);
     tv->setSpacing(4);
-    auto *th = new QHBoxLayout;
-    th->addWidget(heading(tr("Your terminal")));
+    m_termHead = new QWidget;
+    auto *th = new QHBoxLayout(m_termHead);
+    th->setContentsMargins(0, 0, 0, 0);
+    auto *termTitle = heading(tr("Your terminal"));
+    termTitle->setToolTip(tr("type any command; the panels above follow along"));
+    th->addWidget(termTitle);
     auto *tsub = new QLabel(tr("type any command; the panels above follow along"));
     tsub->setProperty("muted", true);
     th->addWidget(tsub);
     th->addStretch();
-    tv->addLayout(th);
+    m_rows << new GitOverflowRow(m_termHead, {tsub}, {}, nullptr);
+    tv->addWidget(m_termHead);
     m_terminal = new TerminalWidget;
     m_terminal->setObjectName(QStringLiteral("gitTerminal"));
     // "Your terminal" above says it; the room goes to the output.
@@ -1429,6 +1598,9 @@ void GitToolWidget::openFolder(const QString &dirIn) {
     m_detailsOid.clear();
     m_keepOid.clear(); // nothing of the last repository to select here
     m_keepArmed = false;
+    m_keepSelected.clear();
+    m_keepTopOid.clear();
+    m_keepAtTop = false;
     m_simpleOid.clear();
     if (dir.isEmpty()) {
         showNotRepo(QString());
@@ -1565,8 +1737,13 @@ void GitToolWidget::updateHistoryCount() {
 // the conflict banner, the Undo tip) is computed again here, before it walks.
 void GitToolWidget::changeEvent(QEvent *e) {
     QWidget::changeEvent(e);
+    if ((e->type() == QEvent::FontChange || e->type() == QEvent::StyleChange) && m_historyModel)
+        scheduleTextFit();
     if (e->type() != QEvent::LanguageChange || !m_historyModel)
         return;
+    // After the texts are swapped (the language switch walks the widgets
+    // once this event is handled).
+    scheduleTextFit();
     updateHistoryCount();
     if (m_engine)
         applyStatus();
@@ -1581,7 +1758,73 @@ void GitToolWidget::resizeEvent(QResizeEvent *e) {
 bool GitToolWidget::eventFilter(QObject *watched, QEvent *event) {
     if (watched == m_vsplit && event->type() == QEvent::Resize)
         scheduleFit();
+    // The log or terminal needs another height (the terminal put its
+    // buttons on a second row): share the room out again.
+    if (watched == m_bottomSplit && event->type() == QEvent::LayoutRequest &&
+        !m_bottomRolled && m_bottomSplit->minimumSizeHint().height() != m_bottomFullMin)
+        scheduleFit();
+    if (m_activity && watched == m_activity->viewport() && event->type() == QEvent::Resize)
+        fitActivityColumns();
     return QWidget::eventFilter(watched, event);
+}
+
+void GitToolWidget::scheduleTextFit() {
+    if (m_textFitQueued)
+        return;
+    m_textFitQueued = true;
+    QTimer::singleShot(0, this, &GitToolWidget::fitTexts);
+}
+
+// No text cut off: hints, column headings and the narrow rows follow the
+// language, the font and the theme's padding.
+void GitToolWidget::fitTexts() {
+    m_textFitQueued = false;
+    for (QLineEdit *e : findChildren<QLineEdit *>()) {
+        if (qobject_cast<QComboBox *>(e->parentWidget()) ||
+            (m_terminal && e == m_terminal->inputField())) // the terminal fits its own
+            continue;
+        keepHintWhole(e);
+    }
+    for (QTreeView *v : findChildren<QTreeView *>())
+        fitHeadings(v);
+    fitActivityColumns();
+    for (GitOverflowRow *r : qAsConst(m_rows))
+        r->refit();
+    scheduleFit();
+}
+
+// A narrow log drops From, then Undo, then Result, then Time (the detail
+// beside it has them all); What keeps room for a few words.
+void GitToolWidget::fitActivityColumns() {
+    if (!m_activity)
+        return;
+    QHeaderView *h = m_activity->header();
+    const int room = m_activity->viewport()->width();
+    if (room <= 0 || h->count() < 5)
+        return;
+    for (int c : {0, 2, 3, 4})
+        if (!h->isSectionHidden(c))
+            m_actColW[c] = h->sectionSize(c);
+    const int whatMin = qMax(headingWidth(h, 1),
+                             m_activity->fontMetrics().horizontalAdvance(QLatin1Char('x')) * 14);
+    int need = whatMin;
+    for (int c : {0, 2, 3, 4})
+        need += m_actColW[c];
+    QSet<int> drop;
+    for (int c : {2, 4, 3, 0}) {
+        if (need <= room)
+            break;
+        drop.insert(c);
+        need -= m_actColW[c];
+    }
+    for (int c : {0, 2, 3, 4}) {
+        const bool hide = drop.contains(c);
+        if (m_activity->isColumnHidden(c) == hide)
+            continue;
+        m_activity->setColumnHidden(c, hide);
+        if (!hide && m_actColW[c] > 0)
+            h->resizeSection(c, m_actColW[c]);
+    }
 }
 
 void GitToolWidget::scheduleFit() {
@@ -1641,24 +1884,48 @@ void GitToolWidget::fitPanes() {
             return g->hasHeightForWidth() ? g->heightForWidth(w) : g->sizeHint().height();
         };
         const int room = avail - stackWant - m_vsplit->handleWidth() - bottomMin;
+        // The log and terminal fold to their headings, and History gives up
+        // two rows, before the guide is cut: its steps and buttons stay whole.
+        const int bottomFold =
+            10 + qMax(m_actHead->sizeHint().height(), m_termHead->sizeHint().height());
+        const int roomFolded = avail - stackMust - m_vsplit->handleWidth() - bottomFold;
         // Short of room: the explanations move to tooltips, the steps and
         // their buttons stay.
         bool notes = true;
         for (QLabel *l : qAsConst(m_guideNotes))
             l->setVisible(true);
+        m_guide->layout()->setContentsMargins(14, 10, 14, 10);
+        for (QWidget *b : qAsConst(m_guideBodies))
+            b->setVisible(true);
         int full = natural();
         if (full > room) {
             notes = false;
             for (QLabel *l : qAsConst(m_guideNotes))
                 l->setVisible(false);
+            m_guide->layout()->setContentsMargins(14, 6, 14, 6); // tighter too
             full = natural();
         }
-        for (int i = 0; i < m_guideTitles.size() && i < m_guideNotes.size(); ++i)
-            m_guideTitles.at(i)->setToolTip(notes ? QString() : m_guideNotes.at(i)->text());
-        // At least the step titles and their first button, scrolling for the rest.
+        // Shorter still (a conflict banner on a small screen): only the step
+        // names stay, in one row; a taller window brings their buttons back.
+        bool slim = false;
+        if (full > qMax(room, roomFolded)) {
+            slim = true;
+            for (QWidget *b : qAsConst(m_guideBodies))
+                b->setVisible(false);
+            full = natural();
+        }
+        for (int i = 0; i < m_guideTitles.size() && i < m_guideNotes.size(); ++i) {
+            QString tip = notes ? QString() : m_guideNotes.at(i)->text();
+            if (slim)
+                tip += QStringLiteral("\n") + tr("Make the window taller to see this step's "
+                                                  "buttons.");
+            m_guideTitles.at(i)->setToolTip(tip);
+        }
+        // At least the step titles and their first button, scrolling for the
+        // rest, when even that is too tall.
         const int guideFloor =
             qMin(full, fontMetrics().height() * 2 + m_idSave->sizeHint().height() + 24);
-        guideH = qBound(guideFloor, room, full);
+        guideH = qBound(guideFloor, qMax(room, roomFolded), full);
         if (m_guideScroll->height() != guideH)
             m_guideScroll->setFixedHeight(guideH);
     }
@@ -1806,10 +2073,31 @@ void GitToolWidget::reloadHistory() {
         return;
     // Keep showing the selected commit if it is still there (a commit just
     // made, waiting to be selected, goes first).
+    const bool samePlace = m_keepOid.isEmpty() || m_keepOid == m_detailsOid;
     if (m_keepOid.isEmpty())
         m_keepOid = m_detailsOid;
+    // A reload armed earlier and not landed yet already holds the place.
+    if (!m_keepArmed) {
+        m_keepSelected.clear();
+        m_keepTopOid.clear();
+        m_keepTopDy = 0;
+        m_keepAtTop = false;
+        if (samePlace) {
+            for (const QModelIndex &i : m_history->selectionModel()->selectedRows())
+                m_keepSelected << i.data(GitHistoryModel::OidRole).toString();
+            // At the very top, stay there: a new commit shows up above.
+            m_keepAtTop = m_history->verticalScrollBar()->value() == 0;
+            const QModelIndex top =
+                m_keepAtTop ? QModelIndex() : m_history->indexAt(QPoint(1, 1));
+            if (top.isValid()) {
+                m_keepTopOid = top.data(GitHistoryModel::OidRole).toString();
+                m_keepTopDy = m_history->visualRect(top).top();
+            }
+        }
+    }
     m_keepArmed = true;
-    m_historyModel->reload();
+    // As many rows as are loaded now, so a commit far down is found again.
+    m_historyModel->reload(qMax(m_historyModel->rowCount(), m_historyModel->rowOf(m_keepOid) + 1));
     m_timelineModel->reload();
 }
 
@@ -2014,8 +2302,11 @@ void GitToolWidget::fillChanges() {
         else
             c = QColor(p.warning);
         it->setForeground(1, c);
-        if (!e.origPath.isEmpty())
-            it->setToolTip(0, tr("Renamed from %1").arg(e.origPath));
+        // A narrow list shortens the path in the middle; the tooltip has it all.
+        it->setToolTip(0, e.origPath.isEmpty()
+                              ? QDir::toNativeSeparators(e.path)
+                              : QDir::toNativeSeparators(e.path) + QLatin1Char('\n') +
+                                    tr("Renamed from %1").arg(e.origPath));
         if (!currentPath.isEmpty() && e.path == currentPath)
             current = it;
     }
@@ -2061,6 +2352,8 @@ void GitToolWidget::fillConflicts() {
             for (const GitCommandRecord &c : e->commands)
                 if (c.args.value(0) == QLatin1String("merge") && !c.args.isEmpty())
                     from = c.args.last();
+        if (from.isEmpty())  // started elsewhere: a terminal, another program
+            from = mergeSourceOnDisk(m_engine->gitDir(), m_branches);
         what = from.isEmpty()
                    ? tr("Merging into %1").arg(m_status.branch)
                    : tr("Merging %1 into %2").arg(from, m_status.branch);
@@ -2220,8 +2513,12 @@ static void fillFileList(QTreeWidget *list, const GitCommitDetails &d, bool simp
         it->setData(0, RoleOrig, f.origPath);
         it->setData(0, RoleStatus, f.status);
         it->setData(0, RoleExtra, parent);
-        if (!f.origPath.isEmpty())
-            it->setToolTip(simple ? 0 : 1, GitToolWidget::tr("Renamed from %1").arg(f.origPath));
+        // A narrow list shortens the path in the middle; the tooltip has it all.
+        it->setToolTip(simple ? 0 : 1,
+                       f.origPath.isEmpty()
+                           ? QDir::toNativeSeparators(f.path)
+                           : QDir::toNativeSeparators(f.path) + QLatin1Char('\n') +
+                                 GitToolWidget::tr("Renamed from %1").arg(f.origPath));
     }
     if (!simple)
         colourCounts(list, p);
@@ -3573,6 +3870,7 @@ void GitToolWidget::applyTheme() {
 
 void GitToolWidget::onThemeChanged() {
     applyTheme();
+    scheduleTextFit(); // the new style sheet's padding
     if (m_terminal)
         m_terminal->onThemeChanged();
     fillSidebar();

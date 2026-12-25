@@ -10,6 +10,7 @@
 #include <QLabel>
 #include "terminal_stream.h"
 
+class QHBoxLayout;
 class QPushButton;
 
 class TerminalWidget : public QWidget {
@@ -43,8 +44,17 @@ private slots:
     void onReadyRead();
     void onCommandEntered();
 
+protected:
+    void resizeEvent(QResizeEvent *e) override;
+    void changeEvent(QEvent *e) override;
+
 private:
     void applyPalette();
+    void relayoutInput();
+    QString inputHint() const;
+    QHBoxLayout *m_inputRow = nullptr;
+    QString m_promptFull; // the prompt before it is shortened to fit
+    QHBoxLayout *m_buttonRow = nullptr;
     QTextEdit *m_output;
     QLineEdit *m_input;
     QLabel *m_header = nullptr;

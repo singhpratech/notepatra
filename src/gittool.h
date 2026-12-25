@@ -229,6 +229,12 @@ class GitToolWidget : public QWidget {
     // (the one shown before, or a new commit); armed by reloadHistory.
     QString m_keepOid;
     bool m_keepArmed = false;
+    // Where History was when it reloaded: the commits selected and the one
+    // at the top of the view (empty when a new commit is to be shown).
+    QStringList m_keepSelected;
+    QString m_keepTopOid;
+    int m_keepTopDy = 0;
+    bool m_keepAtTop = false;  // scrolled to the very top: stays there
     QString m_simpleOid;
     int m_refreshGen = 0;
     int m_refreshPending = 0;
@@ -269,6 +275,7 @@ class GitToolWidget : public QWidget {
     class QScrollArea *m_guideScroll = nullptr;
     QList<QLabel *> m_guideNotes; // step descriptions + "Words you will see"
     QList<QLabel *> m_guideTitles;
+    QList<QWidget *> m_guideBodies; // each step's boxes and buttons
     QLabel *m_stepIcon[4] = {nullptr, nullptr, nullptr, nullptr};
     QLineEdit *m_idName = nullptr;
     QLineEdit *m_idEmail = nullptr;
@@ -342,7 +349,16 @@ class GitToolWidget : public QWidget {
     QPlainTextEdit *m_activityDetail = nullptr;
     QPushButton *m_undoBtn = nullptr;
     QLabel *m_undoWhy = nullptr;
+    QWidget *m_actHead = nullptr;  // "Git activity" and its buttons
+    QWidget *m_termHead = nullptr; // "Your terminal"
     QWidget *m_termBox = nullptr;
+    // Rows that fold buttons into More, or drop a subtitle, when narrow.
+    QList<class GitOverflowRow *> m_rows;
+    bool m_textFitQueued = false;
+    int m_actColW[5] = {0, 0, 0, 0, 0}; // activity column widths, hidden ones too
+    void fitTexts();
+    void scheduleTextFit();
+    void fitActivityColumns();
     TerminalWidget *m_terminal = nullptr;
 };
 

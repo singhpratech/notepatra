@@ -8365,6 +8365,12 @@ void MainWindow::onWatchedFileChanged(const QString &path) {
         }
         return;
     }
+    // The Git tool may be writing this file right now: decide once it is done.
+    if (tabIndexForPath(path) < 0)
+        m_gitChangeSeen.remove(path);
+    else if (waitForGitAction(path))
+        return;
+    const bool ownGit = changedByOwnGitAction(path);
     for (int i = 0; i < m_tabs->count(); i++) {
         auto *e = m_tabs->editorAt(i);
         if (!e || e->filePath() != path) continue;
@@ -8382,14 +8388,17 @@ void MainWindow::onWatchedFileChanged(const QString &path) {
             return;
         }
         if (!fi.exists()) {
-            // File was deleted
-            m_tabs->setCurrentIndex(i);
+            // File was deleted; by the Git tool's own action, the user stays
+            // in the Git tab while answering.
+            if (!ownGit) m_tabs->setCurrentIndex(i);
             m_fileChangePromptOpen.insert(path);
             m_anyFileChangePromptOpen = true;
+            const QString name = QFileInfo(path).fileName();
             auto result = QMessageBox::warning(this, tr("File Deleted"),
-                tr("The file \"%1\" has been deleted by another program.\n\n"
-                        "Keep this file in editor?")
-                .arg(QFileInfo(path).fileName()),
+                ownGit ? tr("The Git action took \"%1\" out of the folder.\n\n"
+                            "Keep this file in editor?").arg(name)
+                       : tr("The file \"%1\" has been deleted by another program.\n\n"
+                            "Keep this file in editor?").arg(name),
                 QMessageBox::Yes | QMessageBox::No);
             m_fileChangePromptOpen.remove(path);
             m_fileChangePromptClosedMs[path] = QDateTime::currentMSecsSinceEpoch();
@@ -8418,15 +8427,35 @@ void MainWindow::onWatchedFileChanged(const QString &path) {
         if (m_fileTimestamps.contains(path) && newTime == m_fileTimestamps[path])
             return;  // same timestamp, ignore
 
-        m_tabs->setCurrentIndex(i);
+        if (ownGit && !e->isModified()) {
+            // The Git tool changed a file the user has not edited: show the
+            // new text, no question, cursor and bookmarks where they were.
+            m_fileTimestamps[path] = newTime;
+            m_fileWatcher->addPath(path);
+            m_anyFileChangePromptOpen = true;  // loadFile can ask (large file)
+            if (reloadKeepingPlace(e, path)) {
+                const int idx = tabIndexForPath(path);
+                if (idx >= 0) updateTabTitle(idx);
+            }
+            m_fileTimestamps[path] = QFileInfo(path).lastModified();
+            m_anyFileChangePromptOpen = false;
+            drainDeferredFileChanges();
+            return;
+        }
+        if (!ownGit) m_tabs->setCurrentIndex(i);
         m_fileChangePromptOpen.insert(path);
         m_anyFileChangePromptOpen = true;
+        const QString name = QFileInfo(path).fileName();
         auto result = QMessageBox::question(this, tr("File Changed"),
-            tr("The file \"%1\" has been modified by another program.\n\n"
-                    "Do you want to reload it?\n\n"
-                    "  Yes = Reload from disk (lose your changes)\n"
-                    "  No = Keep your version")
-            .arg(QFileInfo(path).fileName()),
+            ownGit ? tr("The Git action changed \"%1\", and its tab has changes you have "
+                        "not saved.\n\n"
+                        "Do you want to reload it?\n\n"
+                        "  Yes = Reload from disk (lose your changes)\n"
+                        "  No = Keep your version").arg(name)
+                   : tr("The file \"%1\" has been modified by another program.\n\n"
+                        "Do you want to reload it?\n\n"
+                        "  Yes = Reload from disk (lose your changes)\n"
+                        "  No = Keep your version").arg(name),
             QMessageBox::Yes | QMessageBox::No);
         m_fileChangePromptOpen.remove(path);
         m_fileChangePromptClosedMs[path] = QDateTime::currentMSecsSinceEpoch();

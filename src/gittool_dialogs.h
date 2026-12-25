@@ -10,9 +10,12 @@
 #include "git_engine.h"
 
 #include <QDialog>
+#include <QLayout>
+#include <QSet>
 #include <QPalette>
 #include <QUrl>
 
+class QAbstractButton;
 class QButtonGroup;
 class QCheckBox;
 class QComboBox;
@@ -23,6 +26,7 @@ class QPlainTextEdit;
 class QProgressBar;
 class QPushButton;
 class QRadioButton;
+class QToolButton;
 class QTreeWidget;
 class QTreeWidgetItem;
 
@@ -41,6 +45,62 @@ QString gitUiStyleSheet(const GitUiPalette &p);
 QPalette gitUiQPalette(const GitUiPalette &p, const QPalette &base);
 // Applies the stylesheet + palette to a dialog or panel.
 void gitUiStyle(QWidget *w);
+
+// No text may be cut off, in any language, at any window size. These keep
+// rows and dialogs fitting their texts.
+
+// Lays its items out left to right and wraps to the next line when the next
+// one does not fit. Items that expand horizontally share a line's spare
+// room; the others keep their size hint.
+class GitFlowLayout : public QLayout {
+  public:
+    explicit GitFlowLayout(QWidget *parent = nullptr, int hSpacing = 6, int vSpacing = 6);
+    ~GitFlowLayout() override;
+    void addItem(QLayoutItem *item) override;
+    int count() const override;
+    QLayoutItem *itemAt(int index) const override;
+    QLayoutItem *takeAt(int index) override;
+    Qt::Orientations expandingDirections() const override;
+    bool hasHeightForWidth() const override;
+    int heightForWidth(int width) const override;
+    QSize minimumSize() const override;
+    QSize sizeHint() const override;
+    void setGeometry(const QRect &rect) override;
+
+  private:
+    int arrange(const QRect &rect, bool apply) const;
+    QList<QLayoutItem *> m_items;
+    int m_h, m_v;
+};
+
+// A one-line row (a QHBoxLayout on `row`) that keeps its texts whole when it
+// is narrow: first the `fold` buttons move, last first, into the `more`
+// button's menu, then the `optional` widgets hide (each says nothing that
+// is not also in a tooltip nearby). The row owns their visibility: callers must not
+// show or hide them.
+class GitOverflowRow : public QObject {
+  public:
+    GitOverflowRow(QWidget *row, QList<QWidget *> optional, QList<QAbstractButton *> fold,
+                   QToolButton *more);
+    void refit();
+    // The buttons now in the More menu.
+    QList<QAbstractButton *> folded() const;
+
+  protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
+  private:
+    QWidget *m_row;
+    QList<QWidget *> m_optional;
+    QList<QAbstractButton *> m_fold;
+    QToolButton *m_more;
+    QSet<QWidget *> m_hidden;
+    bool m_busy = false;
+};
+
+// Keeps a dialog as tall as its contents at its width: wrapped text gets
+// the lines it needs, and a part that hides gives its room back.
+void gitKeepFitted(QDialog *d);
 
 // Yes / No, optionally red for something that can lose work.
 class GitConfirmDialog : public QDialog {

@@ -67,8 +67,15 @@ class GitHistoryModel : public QAbstractTableModel {
     // false: only the current branch (Simple mode's timeline).
     void setAllRefs(bool all);
     void setPageSize(int n);
-    // Drops what is loaded and loads the first page again.
-    void reload();
+    // Drops what is loaded and loads it again: the first page, or at least
+    // `atLeast` rows (the rows loaded before, so a place far down the list
+    // can be found again), in pages of up to kRefillPage rows.
+    void reload(int atLeast = 0);
+    // A reload is still bringing back the rows it was asked for.
+    bool isRefilling() const {
+        return m_hasMore && m_refillTo > m_commits.size();
+    }
+    static constexpr int kRefillPage = 5000;
     // Loads the next page while fewer than a screenful of rows are left
     // below what `view` shows. Hidden views load nothing.
     void followView(QAbstractItemView *view);
@@ -117,6 +124,7 @@ class GitHistoryModel : public QAbstractTableModel {
     bool m_loading = false;
     bool m_hasMore = false;
     int m_pageSize = 400;
+    int m_refillTo = 0;
     int m_generation = 0;
 };
 
