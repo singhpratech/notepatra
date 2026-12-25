@@ -140,16 +140,16 @@ public:
     // True when Config wants word wrap but this document is too big for it.
     bool wrapHeldOff() const;
 
-    // Over NpLargeDoc::kQuietChangesBytes, while no assistive technology is
-    // active, Scintilla's insert and delete notifications are masked (see
-    // large_doc.h). The editor takes each change from its before-change
+    // Over NpLargeDoc::kQuietChangesBytes, unless assistive technology needs
+    // them (NpA11y::fullSupportWanted()), Scintilla's insert and delete
+    // notifications are masked (see large_doc.h). The editor takes each change from its before-change
     // notice and finishes it once the change is in: at the next change, at
     // the end of the key or input-method event, at a save point, before a
     // journal flush or bulk load, and from the event loop. What an insert or
     // delete feeds (journal, change history, word completion, textChanged,
     // linesChanged, size limits) gets it there.
     Q_INVOKABLE void settleChange();
-    // The mask for the document's size and the assistive technology now.
+    // The mask for the document's size and NpA11y::fullSupportWanted() now.
     void applyChangeMask();
     bool changesMasked() const { return m_changesMasked; }
 

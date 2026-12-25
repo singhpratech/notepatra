@@ -32,6 +32,16 @@
 //                    word completion, textChanged and linesChanged still get
 //                    every change; a screen reader gets the changes (and their
 //                    text events) again the moment it starts, and stops.
+//   a11y_status      Whether a screen reader runs comes from the platform, not
+//                    from Qt's "accessibility active" (on for any desktop with
+//                    an AT-SPI bus). Linux: a private D-Bus session bus with a
+//                    stand-in org.a11y.Bus: both flags false is fast with Qt
+//                    active; ScreenReaderEnabled or IsEnabled on gives the
+//                    standard path at once and off again fast; with the
+//                    launcher gone (nothing to ask) Qt's own state decides,
+//                    and back it is read again; QT_LINUX_ACCESSIBILITY_ALWAYS_ON
+//                    (a child process); Preferences "Always on" on every
+//                    platform. (a11y_env is that child.)
 //
 // Operation counts, and ratios of times measured in the same run, rather
 // than absolute times (find_all adds a generous 3 s ceiling). Fixtures are
@@ -51,6 +61,9 @@
 #include "tabmanager.h"
 #include "text_search.h"
 #include "text_commit.h"
+#include "np_a11y.h"
+#include "a11y_watch/a11y_watch.h"
+#include "preferences.h"
 
 #include <QAbstractItemModel>
 #include <QAccessible>
@@ -88,8 +101,21 @@
 #include <functional>
 #include <thread>
 
+#include <QDialogButtonBox>
+#include <QProcess>
+
 #if defined(Q_OS_LINUX)
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusVariant>
+#include <QDBusVirtualObject>
 #include <dlfcn.h>
+#include <poll.h>
+#include <signal.h>
+#include <sys/prctl.h>
+#include <sys/wait.h>
+#include <unistd.h>
 #endif
 
 static int g_pass = 0, g_fail = 0;
@@ -160,6 +186,23 @@ static Editor *freshTab(MainWindow &mw) {
 static void setBytes(Editor *ed, const QByteArray &bytes) {
     ed->SendScintilla(QsciScintillaBase::SCI_SETTEXT, bytes.constData());
     ed->SendScintilla(QsciScintillaBase::SCI_EMPTYUNDOBUFFER);
+}
+
+// A screen reader starts or stops, as this platform reports it (np_a11y.h),
+// with Qt's accessibility turning on and off alongside, as it does then.
+static NpA11y::PlatformAnswer readerAnswer(bool on) {
+    NpA11y::PlatformAnswer a = NpA11y::platformAnswer();
+    switch (NpA11y::currentPlatform()) {
+    case NpA11y::Platform::Linux: a.screenReaderEnabled = on; break;
+    case NpA11y::Platform::Windows: a.screenReaderFlag = on; break;
+    case NpA11y::Platform::MacOS: a.voiceOver = on; break;
+    }
+    return a;
+}
+static void screenReader(bool on) {
+    QAccessible::setActive(on);
+    NpA11y::setPlatformAnswer(readerAnswer(on));
+    settle();
 }
 
 // ═══════════════════════════════════════════════════════════════════════
@@ -1037,7 +1080,7 @@ static int runAccessibility() {
     setBytes(small, u("नमस्ते ab\ncd \xF0\x9F\x98\x80 ef").toUtf8());
     small->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, long(u("नमस्ते ").toUtf8().size()));
     settle();
-    QAccessible::setActive(true);
+    screenReader(true);
     QAccessibleInterface *read = QAccessible::queryAccessibleInterface(small);
     QAccessibleTextInterface *ti = read ? read->textInterface() : nullptr;
     EXPECT("the editor's accessible reads its text", ti != nullptr);
@@ -1059,7 +1102,7 @@ static int runAccessibility() {
            bigRead && bigRead->textInterface());
 
     std::printf("-- and stops\n");
-    QAccessible::setActive(false);
+    screenReader(false);
     if (TabManager *tabs = mw.findChild<TabManager *>())
         tabs->setCurrentWidget(big); // shown, so its caret is reported
     settle();
@@ -1389,7 +1432,7 @@ static int runTypingEnd() {
 
     std::printf("-- a screen reader starts\n");
     n = ChangeCounts();
-    QAccessible::setActive(true);
+    screenReader(true);
     EXPECT("its notifications come back at once", !e->changesMasked());
     e->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
     for (int i = 0; i < 3; ++i)
@@ -1409,7 +1452,7 @@ static int runTypingEnd() {
     EXPECT("the journal has them", journalHasText());
 
     std::printf("-- and stops\n");
-    QAccessible::setActive(false);
+    screenReader(false);
     n = ChangeCounts();
     EXPECT("masked again", e->changesMasked());
     const double endAfter =
@@ -1445,6 +1488,420 @@ static int runTypingEnd() {
     return 0;
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// a11y_status
+// ═══════════════════════════════════════════════════════════════════════
+
+static bool until(const std::function<bool()> &cond, int ms) {
+    QElapsedTimer t;
+    t.start();
+    while (!cond()) {
+        if (t.elapsed() > ms)
+            return false;
+        QApplication::processEvents(QEventLoop::AllEvents, 20);
+        QThread::msleep(2);
+    }
+    return true;
+}
+
+// Plain (no text, the fast path) or QScintilla's (reads the text).
+static bool readsText(QWidget *w) {
+    QAccessibleInterface *ai = QAccessible::queryAccessibleInterface(w);
+    return ai && ai->textInterface();
+}
+
+#if defined(Q_OS_LINUX)
+// A private session bus (dbus-daemon with a config of its own: no services
+// to start, nothing of the desktop's) and on it a stand-in for the AT-SPI bus
+// launcher (this binary, section a11y_launcher, in a process of its own like
+// the real one), both started before the QApplication: every connection in
+// this process, Qt's own AT-SPI bridge's included, is to that bus, and finds
+// the launcher already there, as on a desktop.
+static pid_t g_busPid = 0, g_launcherPid = 0;
+static QString g_busDir;
+
+static void stopPrivateBus() {
+    for (pid_t *pid : {&g_launcherPid, &g_busPid})
+        if (*pid > 0) {
+            kill(*pid, SIGTERM);
+            waitpid(*pid, nullptr, 0);
+            *pid = 0;
+        }
+    if (!g_busDir.isEmpty())
+        QDir(g_busDir).removeRecursively();
+}
+
+// Runs argv with its stdout on a pipe; the first line it prints, within 10 s.
+static QByteArray spawnUntilFirstLine(const QList<QByteArray> &argv, pid_t *pidOut) {
+    int fds[2];
+    if (pipe(fds) != 0)
+        return QByteArray();
+    const pid_t pid = fork();
+    if (pid == 0) {
+        prctl(PR_SET_PDEATHSIG, SIGTERM);  // never outlives the test
+        close(fds[0]);
+        dup2(fds[1], 1);
+        close(fds[1]);
+        QVector<char *> args;
+        for (const QByteArray &a : argv)
+            args.append(const_cast<char *>(a.constData()));
+        args.append(nullptr);
+        execvp(args[0], args.data());
+        _exit(127);
+    }
+    close(fds[1]);
+    if (pid < 0) {
+        close(fds[0]);
+        return QByteArray();
+    }
+    *pidOut = pid;
+    QByteArray line;
+    pollfd p{fds[0], POLLIN, 0};
+    while (!line.contains('\n') && poll(&p, 1, 10000) > 0) {
+        char buf[256];
+        const ssize_t n = read(fds[0], buf, sizeof buf);
+        if (n <= 0)
+            break;
+        line.append(buf, int(n));
+    }
+    close(fds[0]);
+    return line.left(line.indexOf('\n')).trimmed();
+}
+
+static bool startPrivateBus(const char *self) {
+    const QByteArray base = qgetenv("TMPDIR");
+    QByteArray dir = (base.isEmpty() ? QByteArray("/tmp") : base) + "/np-a11y-bus-XXXXXX";
+    if (dir.size() > 80)
+        dir = "/tmp/np-a11y-bus-XXXXXX";  // a socket path has room for about 100 bytes
+    if (!mkdtemp(dir.data()))
+        return false;
+    g_busDir = QString::fromLocal8Bit(dir);
+    std::atexit(stopPrivateBus);
+    const QString conf = g_busDir + QStringLiteral("/bus.conf");
+    {
+        QFile f(conf);
+        if (!f.open(QIODevice::WriteOnly))
+            return false;
+        f.write("<!DOCTYPE busconfig PUBLIC \"-//freedesktop//DTD D-BUS Bus Configuration 1.0//EN\"\n"
+                " \"http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd\">\n"
+                "<busconfig>\n  <type>session</type>\n  <listen>unix:path=" +
+                dir + "/bus</listen>\n  <auth>EXTERNAL</auth>\n"
+                "  <policy context=\"default\">\n"
+                "    <allow send_destination=\"*\" eavesdrop=\"true\"/>\n"
+                "    <allow eavesdrop=\"true\"/>\n    <allow own=\"*\"/>\n"
+                "  </policy>\n</busconfig>\n");
+    }
+    const QByteArray address = spawnUntilFirstLine(
+        {"dbus-daemon", "--nofork", "--nosyslog", "--config-file=" + conf.toLocal8Bit(),
+         "--print-address=1"},
+        &g_busPid);
+    if (address.isEmpty())
+        return false;
+    qputenv("DBUS_SESSION_BUS_ADDRESS", address);
+    return spawnUntilFirstLine({self, "a11y_launcher"}, &g_launcherPid) == "ready";
+}
+
+// The stand-in launcher: org.a11y.Bus at /org/a11y/bus with org.a11y.Status
+// (ScreenReaderEnabled, IsEnabled) and PropertiesChanged, as at-spi-bus-
+// launcher has them. The test drives it through org.notepatra.TestLauncher
+// /np/test: Set(name, on), Leave() and ComeBack() (org.a11y.Bus released and
+// taken again), Reads() (the GetAll calls so far).
+class FakeA11yBus : public QDBusVirtualObject {
+public:
+    explicit FakeA11yBus(const QDBusConnection &c) : m_conn(c) {}
+    bool up() {
+        return m_conn.registerVirtualObject(QStringLiteral("/org/a11y/bus"), this) &&
+               m_conn.registerVirtualObject(QStringLiteral("/np/test"), this) &&
+               m_conn.registerService(QStringLiteral("org.notepatra.TestLauncher")) &&
+               m_conn.registerService(QStringLiteral("org.a11y.Bus"));
+    }
+    QString introspect(const QString &) const override { return QString(); }
+    bool handleMessage(const QDBusMessage &m, const QDBusConnection &c) override {
+        const QVariantList args = m.arguments();
+        if (m.path() == QLatin1String("/np/test")) {
+            if (m.member() == QLatin1String("Set"))
+                set(args.value(0).toString(), args.value(1).toBool());
+            else if (m.member() == QLatin1String("Leave"))
+                m_conn.unregisterService(QStringLiteral("org.a11y.Bus"));
+            else if (m.member() == QLatin1String("ComeBack"))
+                m_conn.registerService(QStringLiteral("org.a11y.Bus"));
+            c.send(m.member() == QLatin1String("Reads") ? m.createReply(m_reads) : m.createReply());
+            return true;
+        }
+        if (m.interface() != QLatin1String("org.freedesktop.DBus.Properties") ||
+            args.value(0).toString() != QLatin1String("org.a11y.Status"))
+            return false;
+        if (m.member() == QLatin1String("GetAll")) {
+            ++m_reads;
+            const QVariantMap props{{QStringLiteral("ScreenReaderEnabled"), m_screenReader},
+                                    {QStringLiteral("IsEnabled"), m_enabled}};
+            c.send(m.createReply(QVariant(props)));
+            return true;
+        }
+        if (m.member() == QLatin1String("Get")) {
+            const bool v = args.value(1).toString() == QLatin1String("IsEnabled") ? m_enabled
+                                                                                   : m_screenReader;
+            c.send(m.createReply(QVariant::fromValue(QDBusVariant(v))));
+            return true;
+        }
+        return false;
+    }
+
+private:
+    void set(const QString &name, bool on) {
+        (name == QLatin1String("IsEnabled") ? m_enabled : m_screenReader) = on;
+        QDBusMessage sig = QDBusMessage::createSignal(QStringLiteral("/org/a11y/bus"),
+                                                      QStringLiteral("org.freedesktop.DBus.Properties"),
+                                                      QStringLiteral("PropertiesChanged"));
+        sig << QStringLiteral("org.a11y.Status") << QVariantMap{{name, on}} << QStringList();
+        m_conn.send(sig);
+    }
+    QDBusConnection m_conn;
+    bool m_screenReader = false, m_enabled = false;
+    int m_reads = 0;
+};
+
+static int runA11yLauncher() {
+    FakeA11yBus fake(QDBusConnection::sessionBus());
+    if (!fake.up())
+        return 1;
+    std::printf("ready\n");
+    return QCoreApplication::exec();
+}
+
+// A call to the stand-in launcher's test interface; its int answer, if any.
+static int launcher(const char *method, const QVariantList &args = {}) {
+    QDBusMessage call = QDBusMessage::createMethodCall(
+        QStringLiteral("org.notepatra.TestLauncher"), QStringLiteral("/np/test"),
+        QStringLiteral("org.notepatra.TestLauncher"), QString::fromLatin1(method));
+    call.setArguments(args);
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(call, QDBus::Block, 5000);
+    return reply.arguments().value(0).toInt();
+}
+#endif
+
+// The Preferences dialog through Settings > Preferences..., the choice made,
+// OK clicked.
+static bool choosePreference(MainWindow &mw, const QString &value) {
+    QAction *prefs = nullptr;
+    const QString text = QCoreApplication::translate("MainWindow", "&Preferences...");
+    for (QAction *top : mw.menuBar()->actions())
+        if (top->menu() && !prefs)
+            prefs = actionNamed(top->menu(), text);
+    if (!prefs)
+        return false;
+    bool chosen = false;
+    QTimer poll;
+    poll.setInterval(20);
+    QObject::connect(&poll, &QTimer::timeout, &poll, [&]() {
+        auto *dlg = qobject_cast<PreferencesDialog *>(QApplication::activeModalWidget());
+        if (!dlg)
+            return;
+        poll.stop();
+        auto *combo = dlg->findChild<QComboBox *>(QStringLiteral("screenReaderSupportCombo"));
+        const int idx = combo ? combo->findData(value) : -1;
+        if (idx >= 0) {
+            combo->setCurrentIndex(idx);
+            chosen = true;
+        }
+        auto *box = dlg->findChild<QDialogButtonBox *>();
+        if (chosen && box && box->button(QDialogButtonBox::Ok))
+            box->button(QDialogButtonBox::Ok)->click();
+        else
+            dlg->reject();
+    });
+    poll.start();
+    prefs->trigger();
+    settle();
+    return chosen;
+}
+
+static int runA11yEnvChild() {
+    // QT_LINUX_ACCESSIBILITY_ALWAYS_ON is set, the bus's flags are false.
+    NpA11yWatch::start();
+    Editor e;
+    e.resize(600, 400);
+    e.show();
+    setBytes(&e, QByteArray(3 * 1024 * 1024, 'x'));
+    settle();
+    until([]() { return false; }, 300);  // the bus's answer, if any, is in
+    std::printf("wanted %d masked %d reads %d\n", int(NpA11y::fullSupportWanted()),
+                int(e.changesMasked()), int(readsText(&e)));
+    return 0;
+}
+
+static int runA11yStatus() {
+    watchdog(280, "a11y_status");
+    MainWindow mw;
+    mw.resize(1000, 700);
+    mw.show();
+    settle();
+    Editor *e = freshTab(mw);
+    {
+        QByteArray text;
+        text.reserve(25 * 1024 * 1024);
+        for (int i = 0; text.size() < 24 * 1024 * 1024; ++i)
+            text += QByteArray::number(i) + ",alpha,beta," + QByteArray::number(i * 3) + "\n";
+        setBytes(e, text);
+    }
+    e->setFocus();
+    settle();
+    int notices = 0;
+    QObject::connect(e, &QsciScintillaBase::SCN_MODIFIED, e, [&notices](int, int type) {
+        if (type & (QsciScintillaBase::SC_MOD_INSERTTEXT | QsciScintillaBase::SC_MOD_DELETETEXT))
+            ++notices;
+    });
+    const auto endPos = [e]() { return long(e->SendScintilla(QsciScintillaBase::SCI_GETLENGTH)); };
+    const double top = keyCost(e, 0, 9);
+    // Fast: masked, the plain accessible, no notification reaches
+    // QScintilla's accessible, and a key at the end costs about what one at
+    // the top does (under 3x, with a 4 ms floor for a busy machine; the
+    // standard path costs over 100 ms a key at the end of 24 MB).
+    const auto expectFast = [&](const char *what) {
+        notices = 0;
+        const double end = keyCost(e, endPos(), 9);
+        std::printf("     %s: Qt active %d, wanted %d, masked %d, reads text %d; a key %.2f ms "
+                    "at the end, %.2f at the top\n",
+                    what, int(QAccessible::isActive()), int(NpA11y::fullSupportWanted()),
+                    int(e->changesMasked()), int(readsText(e)), end, top);
+        EXPECT(said("fast: masked, plain accessible, no notifications, a key at the end about "
+                    "what one at the top costs",
+                    QStringLiteral("%1 ms, %2 notifications").arg(end, 0, 'f', 2).arg(notices)),
+               !NpA11y::fullSupportWanted() && e->changesMasked() && !readsText(e) &&
+                   end < 3 * qMax(top, 4.0) && notices == 0);
+    };
+    // Standard: QScintilla's accessible reads the text, every insert and
+    // delete notification flows.
+    const auto expectStandard = [&](const char *what) {
+        notices = 0;
+        const double end = keyCost(e, endPos(), 3, Qt::Key_Z);
+        QTest::keyClick(e, Qt::Key_Backspace);
+        settle();
+        QAccessibleInterface *ai = QAccessible::queryAccessibleInterface(e);
+        QAccessibleTextInterface *ti = ai ? ai->textInterface() : nullptr;
+        const int count = ti ? ti->characterCount() : 0;
+        std::printf("     %s: wanted %d, masked %d; a key %.2f ms at the end (QScintilla's "
+                    "accessible path), %d notifications\n",
+                    what, int(NpA11y::fullSupportWanted()), int(e->changesMasked()), end, notices);
+        EXPECT(said("standard: not masked, 4 notifications for 3 keys and a Backspace, the "
+                    "reader reads the text up to the last key",
+                    QStringLiteral("%1 notifications").arg(notices)),
+               NpA11y::fullSupportWanted() && !e->changesMasked() && notices == 4 && ti &&
+                   ti->text(count - 2, count) == QStringLiteral("zz"));
+    };
+
+#if defined(Q_OS_LINUX)
+    EXPECT("a private session bus, the stand-in launcher on it",
+           g_busPid > 0 && g_launcherPid > 0 &&
+               QDBusConnection::sessionBus().interface()->isServiceRegistered(
+                   QStringLiteral("org.a11y.Bus")));
+    const auto setFlag = [](const char *name, bool on) {
+        launcher("Set", {QString::fromLatin1(name), on});
+    };
+    std::printf("-- 1. the AT-SPI bus is there, both flags false, Qt's accessibility on\n");
+    NpA11yWatch::start();
+    std::printf("     QAccessible::isActive() = %d (the platform's own: 1 under xcb with "
+                "AT_SPI_BUS on the root window, 0 offscreen)\n",
+                int(QAccessible::isActive()));
+    QAccessible::setActive(true);  // what Qt's bridge says when the bus is there
+    EXPECT("the watcher read the status", until([]() { return launcher("Reads") >= 1; }, 5000));
+    settle();
+    expectFast("flags false");
+
+    std::printf("-- 2. ScreenReaderEnabled on (Orca starts), then off\n");
+    setFlag("ScreenReaderEnabled", true);
+    EXPECT("followed at once (PropertiesChanged)",
+           until([]() { return NpA11y::fullSupportWanted(); }, 5000));
+    expectStandard("screen reader on");
+    setFlag("ScreenReaderEnabled", false);
+    EXPECT("followed back", until([]() { return !NpA11y::fullSupportWanted(); }, 5000));
+    expectFast("screen reader off");
+
+    std::printf("-- 3. IsEnabled on, then off\n");
+    setFlag("IsEnabled", true);
+    EXPECT("followed", until([]() { return NpA11y::fullSupportWanted(); }, 5000));
+    expectStandard("IsEnabled on");
+    setFlag("IsEnabled", false);
+    EXPECT("followed back", until([]() { return !NpA11y::fullSupportWanted(); }, 5000));
+
+    std::printf("-- the launcher leaves (no status to read: Qt's own state decides), and comes "
+                "back\n");
+    launcher("Leave");
+    EXPECT("gone: unreachable, Qt active, so full support",
+           until([]() { return NpA11y::platformAnswer().statusUnreachable; }, 5000) &&
+               until([]() { return NpA11y::fullSupportWanted(); }, 5000));
+    QAccessible::setActive(false);
+    EXPECT("and Qt inactive: fast",
+           until([]() { return !NpA11y::fullSupportWanted(); }, 5000));
+    QAccessible::setActive(true);
+    until([]() { return NpA11y::fullSupportWanted(); }, 5000);
+    const int readsBefore = launcher("Reads");
+    launcher("ComeBack");
+    EXPECT("back: read again, both flags false, so fast with Qt active",
+           until([&]() { return launcher("Reads") > readsBefore; }, 5000) &&
+               until([]() { return !NpA11y::platformAnswer().statusUnreachable &&
+                                   !NpA11y::fullSupportWanted(); }, 5000));
+    expectFast("launcher back");
+
+    std::printf("-- 4. QT_LINUX_ACCESSIBILITY_ALWAYS_ON (a fresh process)\n");
+    {
+        QProcess child;
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        env.insert(QStringLiteral("QT_LINUX_ACCESSIBILITY_ALWAYS_ON"), QStringLiteral("1"));
+        child.setProcessEnvironment(env);
+        QEventLoop loop;
+        QObject::connect(&child, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+                         &loop, &QEventLoop::quit);
+        QTimer::singleShot(60000, &loop, &QEventLoop::quit);
+        child.start(QCoreApplication::applicationFilePath(), {QStringLiteral("a11y_env")});
+        loop.exec();
+        const QByteArray out = child.readAllStandardOutput();
+        QByteArray line = out.mid(out.indexOf("wanted "));
+        line = line.left(line.indexOf('\n')).trimmed();
+        std::printf("     child: %s\n", line.constData());
+        EXPECT("wanted with both flags false: not masked, reads the text",
+               line == QByteArray("wanted 1 masked 0 reads 1"));
+    }
+#else
+    std::printf("-- the platform's own answer\n");
+    NpA11yWatch::start();
+    settle();
+    const NpA11y::PlatformAnswer real = NpA11y::platformAnswer();
+    std::printf("     screen reader flag %d, VoiceOver %d, Switch Control %d\n",
+                int(real.screenReaderFlag), int(real.voiceOver), int(real.switchControl));
+    if (NpA11y::fullSupportWanted()) {
+        std::printf("  [SKIP] a screen reader runs on this machine; the fast checks need none\n");
+        mw.close();
+        return 0;
+    }
+    std::printf("-- a screen reader starts (as this platform reports it), then stops\n");
+    QAccessible::setActive(true);
+    expectFast("Qt's accessibility on, no reader");
+    screenReader(true);
+    expectStandard("screen reader on");
+    screenReader(false);
+    QAccessible::setActive(true);
+    expectFast("screen reader off");
+#endif
+
+    std::printf("-- 5. Preferences > General > Accessibility: Always on, then Automatic\n");
+    EXPECT("Always on chosen and OK clicked",
+           choosePreference(mw, QStringLiteral("always")));
+    EXPECT("saved, and in effect",
+           Config::instance().screenReaderSupport == QLatin1String("always") &&
+               NpA11y::mode() == NpA11y::Mode::AlwaysOn);
+    expectStandard("Always on");
+    EXPECT("Automatic chosen and OK clicked",
+           choosePreference(mw, QStringLiteral("automatic")));
+    EXPECT("saved, and in effect",
+           Config::instance().screenReaderSupport == QLatin1String("automatic") &&
+               NpA11y::mode() == NpA11y::Mode::Automatic);
+    expectFast("Automatic, nothing running");
+    QAccessible::setActive(false);
+    mw.close();
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("HOME", cfg.path().toUtf8());
@@ -1460,6 +1917,24 @@ int main(int argc, char *argv[]) {
     qputenv("NOTEPATRA_NO_UPDATE_CHECK", "1");
     qunsetenv("NOTEPATRA_UI_LANGUAGE");
     setvbuf(stdout, nullptr, _IONBF, 0);
+#if defined(Q_OS_LINUX)
+    // Never the desktop's session bus. a11y_status brings its own; its
+    // children (a11y_launcher, a11y_env) use that one; the others get none.
+    const auto isSection = [argc, argv](const char *name) {
+        return argc > 1 && qstrcmp(argv[1], name) == 0;
+    };
+    if (isSection("a11y_launcher")) {
+        QCoreApplication app(argc, argv);
+        return runA11yLauncher();
+    }
+    if (!isSection("a11y_status") && !isSection("a11y_env"))
+        qputenv("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent/np-no-bus");
+    if (isSection("a11y_status") && !startPrivateBus("/proc/self/exe")) {
+        std::printf("  [FAIL] could not start a private dbus-daemon and the stand-in launcher "
+                    "(is dbus-daemon installed?)\n");
+        return 1;
+    }
+#endif
     QApplication app(argc, argv);
     Config::instance().aiBaseUrl = QStringLiteral("http://127.0.0.1:9"); // never a real model
     Config::instance().autoComplete = true;
@@ -1473,7 +1948,9 @@ int main(int argc, char *argv[]) {
         {QStringLiteral("hindi"), runHindi},
         {QStringLiteral("fonts"), runFonts},
         {QStringLiteral("emoji"), runEmoji},
-        {QStringLiteral("typing_end"), runTypingEnd}};
+        {QStringLiteral("typing_end"), runTypingEnd},
+        {QStringLiteral("a11y_status"), runA11yStatus},
+        {QStringLiteral("a11y_env"), runA11yEnvChild}};
     if (!sections.contains(section)) {
         std::printf("usage: test_perf_v0141 <%s>\n",
                     qPrintable(QStringList(sections.keys()).join('|')));

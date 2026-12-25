@@ -25,6 +25,7 @@
 #include "config.h"
 #include "hindi_words.h"
 #include "large_doc.h"
+#include "np_a11y.h"
 
 // ALL 45 QScintilla lexers
 #include <Qsci/qscilexerpython.h>
@@ -371,14 +372,13 @@ static QList<Editor *> &liveEditors() {
 // it: about 60 ms a step deep in a 20 MB file, on each wheel step, Page Down
 // or arrow key, with no screen reader anywhere.
 //
-// So while no assistive technology is active a text view gets a plain
+// So unless assistive technology needs it (NpA11y::fullSupportWanted(), which
+// is not Qt's "accessibility active": see np_a11y.h) a text view gets a plain
 // accessible instead (its role, name and state, without the text), which
-// QScintilla does not report to. When one becomes active the plain ones are
+// QScintilla does not report to. When it becomes needed the plain ones are
 // dropped, and each view gets QScintilla's own the next time it is asked;
-// when it stops, QScintilla's go and the plain ones come back.
+// when it stops being needed, QScintilla's go and the plain ones come back.
 namespace {
-bool g_assistiveTechActive = false;
-
 class PlainTextViewAccessible : public QAccessibleWidget {
 public:
     explicit PlainTextViewAccessible(QWidget *w)
@@ -390,37 +390,41 @@ QAccessibleInterface *textViewAccessible(const QString &className, QObject *obje
     // (the compare and formatter panes start here).
     if (className != QLatin1String("QsciScintilla") || !object || !object->isWidgetType())
         return nullptr;
-    if (g_assistiveTechActive || QAccessible::isActive()) return nullptr;  // QScintilla's own
+    if (NpA11y::fullSupportWanted()) return nullptr;  // QScintilla's own
     return new PlainTextViewAccessible(static_cast<QWidget *>(object));
 }
 
-struct AssistiveTechWatch : QAccessible::ActivationObserver {
-    void accessibilityActiveChanged(bool active) override {
-        g_assistiveTechActive = active;
-        // A screen reader gets every insert and delete again at once.
-        for (Editor *e : liveEditors()) e->applyChangeMask();
-        // Each view's accessible of the other kind goes: the plain ones when
-        // one starts, QScintilla's when it stops (they would go on counting
-        // characters at every caret move). The next query makes the right one.
-        for (QWidget *w : QApplication::allWidgets()) {
-            if (!qobject_cast<QsciScintilla *>(w)) continue;
-            QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(w);
-            const bool plain = dynamic_cast<PlainTextViewAccessible *>(iface) != nullptr;
-            if (iface && plain == active)
-                QAccessible::deleteAccessibleInterface(QAccessible::uniqueId(iface));
-        }
+void fullSupportChanged(bool wanted) {
+    // A screen reader gets every insert and delete again at once.
+    for (Editor *e : liveEditors()) e->applyChangeMask();
+    // Each view's accessible of the other kind goes: the plain ones when
+    // full support starts, QScintilla's when it stops (they would go on
+    // counting characters at every caret move). The next query makes the
+    // right one.
+    for (QWidget *w : QApplication::allWidgets()) {
+        if (!qobject_cast<QsciScintilla *>(w)) continue;
+        QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(w);
+        const bool plain = dynamic_cast<PlainTextViewAccessible *>(iface) != nullptr;
+        if (iface && plain == wanted)
+            QAccessible::deleteAccessibleInterface(QAccessible::uniqueId(iface));
     }
-};
+    // A reader that started with the window open is told where the focus
+    // is, through the view's new accessible.
+    QWidget *focus = QApplication::focusWidget();
+    if (wanted && qobject_cast<QsciScintilla *>(focus)) {
+        QAccessibleEvent ev(focus, QAccessible::Focus);
+        QAccessible::updateAccessibility(&ev);
+    }
+}
 }  // namespace
 
 static void installTextViewAccessible() {
     static bool installed = false;
     if (installed) return;
     installed = true;
-    g_assistiveTechActive = QAccessible::isActive();
     QAccessible::installFactory(textViewAccessible);
-    static AssistiveTechWatch watch;
-    QAccessible::installActivationObserver(&watch);
+    QObject::connect(NpA11y::notifier(), &NpA11y::Notifier::changed, NpA11y::notifier(),
+                     &fullSupportChanged);
 }
 
 Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
@@ -723,7 +727,7 @@ void Editor::settleChange() {
 
 void Editor::applyChangeMask() {
     if (m_bulkDepth > 0) return;  // endBulk() sets it
-    const bool masked = m_overQuietSize && !g_assistiveTechActive && !QAccessible::isActive();
+    const bool masked = m_overQuietSize && !NpA11y::fullSupportWanted();
     if (!masked) settleChange();
     m_changesMasked = masked;
     SendScintilla(SCI_SETMODEVENTMASK,

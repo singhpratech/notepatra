@@ -31,9 +31,10 @@ constexpr qint64 kAutoCompleteMaxBytes = 2 * kMiB;
 // QScintilla answers every insert and delete notification by counting each
 // character before the change (for its accessible, read by nothing unless a
 // screen reader runs): about 4.6 ms per MB before the caret, 23 ms a key at
-// the end of 5 MB, 1 s at the end of 200 MB. Above this, while no assistive
-// technology is active, those notifications are masked and the editor
-// finishes each change itself (Editor::settleChange()).
+// the end of 5 MB, 1 s at the end of 200 MB. Above this, unless assistive
+// technology needs them (NpA11y::fullSupportWanted()), those notifications
+// are masked and the editor finishes each change itself
+// (Editor::settleChange()).
 constexpr qint64 kQuietChangesBytes = 2 * kMiB;
 
 // Above this a document is "large": plain text (no lexer), no brace

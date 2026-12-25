@@ -5790,13 +5790,16 @@ endif()
 # the top), project search columns continue along a line, scrolling deep in
 # a big file no longer counts its characters (no screen reader), other
 # tabs' Hindi words are counted off the GUI thread, the font family list is
-# read once per process, emoji search waits for typing to pause. One binary,
+# read once per process, emoji search waits for typing to pause, and whether
+# a screen reader runs comes from the platform (a private D-Bus session bus
+# with a stand-in AT-SPI launcher on Linux), not Qt's own state. One binary,
 # one ctest test per section (argv[1]); real MainWindows. RUN_SERIAL: the
 # sections compare timings measured in the same run.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
     set(PERF_V0141_SOURCES ${SOURCES})
     list(FILTER PERF_V0141_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
-    add_executable(test_perf_v0141 test_perf_v0141.cpp ${PERF_V0141_SOURCES} ${HEADERS})
+    add_executable(test_perf_v0141 test_perf_v0141.cpp ${PERF_V0141_SOURCES} ${HEADERS}
+                   ${NP_A11Y_WATCH_SOURCES})
     add_dependencies(test_perf_v0141 rust_core)
     target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
     target_include_directories(test_perf_v0141 PRIVATE
@@ -5804,7 +5807,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
         ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
     target_link_libraries(test_perf_v0141 PRIVATE notepatra_i18n
         Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
-        ${QSCINTILLA_LIB} ${RUST_LIB})
+        ${QSCINTILLA_LIB} ${RUST_LIB} ${NP_A11Y_WATCH_LIBS})
     if(NOTEPATRA_WITH_WEBENGINE)
         target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
         target_link_libraries(test_perf_v0141 PRIVATE Qt5::WebEngineWidgets)
@@ -5826,7 +5829,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
         target_link_libraries(test_perf_v0141 PRIVATE ${DUCKDB_LIBRARY})
     endif()
     foreach(_section find_all replace_all project_columns hindi accessibility fonts emoji
-                     typing_end)
+                     typing_end a11y_status)
         add_test(NAME test_perf_${_section}
             COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen
                     $<TARGET_FILE:test_perf_v0141> ${_section})
