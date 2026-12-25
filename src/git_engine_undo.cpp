@@ -161,6 +161,22 @@ void configRestore(GitJobContext &ctx, GitOutcome &o, const QJsonObject &d) {
     o.entry.explanation = GitEngine::tr("Put the previous settings back.");
 }
 
+// After undoing a rewrite: --autostash gave the uncommitted work back
+// unstaged; the staging area before the rewrite comes back from its
+// snapshot, unless something was staged since (that stays).
+void restoreStaging(GitJobContext &ctx, GitOutcome &o, const QJsonObject &d) {
+    const GitWorkSnapshot snap =
+        GitWorkSnapshot::fromJson(d.value(QLatin1String("snapshot")).toObject());
+    if (snap.isNull() || snap.indexTree.isEmpty() ||
+        ctx.revParse(QStringLiteral("HEAD")) != snap.head ||
+        !ctx.git({QStringLiteral("diff"), QStringLiteral("--cached"), QStringLiteral("--quiet")})
+             .ok)
+        return;
+    const GitRunResult r = ctx.act({QStringLiteral("read-tree"), snap.indexTree});
+    if (!r.ok)
+        classify(r, GitEngine::tr("Putting the staged changes back"), o);
+}
+
 // After a rebase step: an "edit" stop that is a split unstages the commit.
 void afterRebaseStep(GitJobContext &ctx, GitOutcome &o) {
     if (ctx.state() != QLatin1String("rebasing"))
@@ -360,12 +376,16 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                         return;
                     }
                     if (ctx.revParse(QStringLiteral("HEAD")) == backup) {
-                        o.entry.explanation = tr("Stopped the rewrite; history is as before.");
+                        restoreStaging(ctx, o, d);
+                        if (o.ok)
+                            o.entry.explanation = tr("Stopped the rewrite; history is as before.");
                         return;
                     }
                 }
                 resetKeepBack(ctx, o, backup, s("new_tip"), s("branch"),
                               d.value(QLatin1String("was_on_server")).toBool());
+                if (o.ok)
+                    restoreStaging(ctx, o, d);
                 if (o.ok)
                     o.entry.explanation = tr("History is back as it was before the rewrite (%1).")
                                               .arg(shortOid(backup));
@@ -971,6 +991,7 @@ void GitEngine::continueOperation(GitSource src, Done done) {
                     {QStringLiteral("abort"), now},
                     {QStringLiteral("op_head"), ctx.operationHead()},
                     {QStringLiteral("branch"), branch},
+                    {QStringLiteral("snapshot"), originData.value(QLatin1String("snapshot"))},
                     {QStringLiteral("describe"), tr("Abort and go back to how things were.")}};
                 return;
             }
@@ -994,6 +1015,7 @@ void GitEngine::continueOperation(GitSource src, Done done) {
                             {QStringLiteral("new_tip"), head},
                             {QStringLiteral("was_on_server"), ctx.isPushed(head)},
                             {QStringLiteral("branch"), cur},
+                            {QStringLiteral("snapshot"), originData.value(QLatin1String("snapshot"))},
                             {QStringLiteral("describe"),
                              tr("Go back to %1, before it all started.").arg(shortOid(backTo))}};
         },
@@ -1200,10 +1222,10 @@ void GitEngine::rewrite(const QVector<GitRewriteStep> &steps, bool allowPushed, 
             o.data[QStringLiteral("backup")] = head;
             // --autostash puts uncommitted work back without what was staged
             // and then drops its stash; a safety copy keeps the staged versions.
+            GitWorkSnapshot snap;
             if (ctx.hasLocalChanges()) {
                 QString snapErr;
-                const GitWorkSnapshot snap =
-                    ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &snapErr);
+                snap = ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &snapErr);
                 if (snap.isNull() && !snapErr.isEmpty()) {
                     fail(o, QLatin1String(GitErrorKind::Failed),
                          tr("Couldn't save a safety copy first, so nothing changed: %1")
@@ -1239,6 +1261,9 @@ void GitEngine::rewrite(const QVector<GitRewriteStep> &steps, bool allowPushed, 
             o.entry.undoData = QJsonObject{
                 {QStringLiteral("backup"), head},
                 {QStringLiteral("branch"), branch},
+                // The staging area before; --autostash gives the work back
+                // unstaged, so Undo puts the staging back from this.
+                {QStringLiteral("snapshot"), snap.toJson()},
                 {QStringLiteral("describe"), tr("Put history back as it was before the rewrite "
                                                 "(%1).")
                                                  .arg(shortOid(head))}};

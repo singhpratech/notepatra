@@ -1900,6 +1900,27 @@ static void runRegressions(const QString &base) {
         check("R23 reset works and the staged-only version is kept",
               r.ok && L.reachable("staged only\n"), describe(r));
     }
+    {
+        Lab L(base, "R24 undo of a rewrite puts the staging back");
+        L.commitFile("f.txt", "1\n", "1");
+        const QString c2 = L.commitFile("g.txt", "2\n", "2");
+        put(L.repo, "f.txt", "staged edit\n");
+        git(L.repo, {"add", "f.txt"});
+        put(L.repo, "g.txt", "unstaged edit\n");
+        const State s0 = L.state();
+        GitEngine &e = L.open();
+        QVector<GitRewriteStep> steps(1);
+        steps[0].oid = c2;
+        steps[0].op = GitRewriteStep::Reword;
+        steps[0].message = "reworded";
+        const GitOutcome rw = run([&](GitEngine::Done d) { e.rewrite(steps, false, GitSource::Button, d); });
+        const GitOutcome u = L.undo(rw);
+        Promise p;
+        p.remoteTracking = false;
+        const QStringList d = diffState(s0, L.state(), p);
+        check("R24 rewrite then undo leaves history, files and staging as before",
+              rw.ok && u.ok && d.isEmpty(), describe(rw) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
     g_verbose = was;
 }
 
