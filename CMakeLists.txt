@@ -5099,6 +5099,7 @@ endif()
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_office_diff.cpp")
     add_executable(test_office_diff
         test_office_diff.cpp
+        src/git_office_diff.cpp
         src/rustbridge.cpp
     )
     add_dependencies(test_office_diff rust_core)
