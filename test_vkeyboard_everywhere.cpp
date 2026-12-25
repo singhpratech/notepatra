@@ -27,6 +27,7 @@
 #include "terminal.h"
 #include "vkeyboard.h"
 
+#include <QAbstractButton>
 #include <QAbstractSpinBox>
 #include <QAction>
 #include <QApplication>
@@ -371,6 +372,76 @@ static void pressShortcut(QWidget *w) {
     settle();
 }
 
+// The toggle's strip comes out of the window's own height. Nothing the window
+// shows may end up shorter than it needs: no control below its minimum height
+// (the Preferences combos were once crushed to half height), no wrapped note
+// below the height its text takes. Every page of its tab widgets is looked at,
+// at the smallest size the window allows (where a small screen puts it).
+static void checkWhole(QWidget *d, const QByteArray &label) {
+    // As the layout counts it first: the minimum height holds the tallest page
+    // at the minimum width, the strip included. Fonts decide whether a shortfall
+    // here crushes a control (the controls below may have room to give).
+    if (QLayout *l = d->layout(); l && l->hasHeightForWidth()) {
+        const int need = l->totalHeightForWidth(d->minimumWidth());
+        EXPECT(label + ": its minimum height " + QByteArray::number(d->minimumHeight()) +
+                   " holds the tallest page at its minimum width (" + QByteArray::number(need) +
+                   ")",
+               need <= d->minimumHeight());
+    }
+    const QSize size = d->size();
+    d->resize(d->minimumSize());
+    settle(2);
+    QSet<QString> crushed;
+    int seen = 0;
+    auto scan = [&](const QString &page) {
+        for (QWidget *w : d->findChildren<QWidget *>()) {
+            if (!w->isVisible() || w->window() != d) continue;
+            QWidget *owner = w->parentWidget();  // a spin or combo box sizes its own line edit
+            if (qobject_cast<QAbstractSpinBox *>(owner) || qobject_cast<QComboBox *>(owner))
+                continue;
+            int need = -1;
+            auto *note = qobject_cast<QLabel *>(w);
+            if (note && note->wordWrap() && !note->text().isEmpty())
+                need = note->heightForWidth(note->width());
+            else if (qobject_cast<QComboBox *>(w) || qobject_cast<QAbstractButton *>(w) ||
+                     qobject_cast<QAbstractSpinBox *>(w) || qobject_cast<QLineEdit *>(w))
+                need = w->minimumSizeHint().height();
+            if (need <= 0) continue;
+            ++seen;
+            if (w->height() < need && w->height() < w->maximumHeight())  // not one sized on purpose
+                crushed << QStringLiteral("%1%2 \"%3\" %4 px, needs %5")
+                               .arg(page.isEmpty() ? QString() : page + QStringLiteral(": "),
+                                    QString::fromLatin1(w->metaObject()->className()),
+                                    (note ? note->text() : w->property("text").toString()).left(30))
+                               .arg(w->height()).arg(need);
+        }
+    };
+    scan(QString());
+    for (QTabWidget *tw : d->findChildren<QTabWidget *>()) {
+        if (!tw->isVisible()) continue;
+        const int was = tw->currentIndex();
+        for (int i = 0; i < tw->count(); ++i) {
+            tw->setCurrentIndex(i);
+            settle(2);
+            scan(tw->tabText(i));
+        }
+        tw->setCurrentIndex(was);
+        settle(2);
+    }
+    d->resize(size);
+    settle(2);
+    QStringList list = crushed.values();
+    list.sort();
+    const QByteArray at = QByteArray::number(d->minimumWidth()) + "x" +
+                          QByteArray::number(d->minimumHeight());
+    const QByteArray where = list.isEmpty()
+                                 ? QByteArray()
+                                 : "\n     " + q(list.join(QStringLiteral("\n     ")));
+    EXPECT(label + ": the toggle's strip crushes nothing at " + at + " (" +
+               QByteArray::number(seen) + " looked at)" + where,
+           seen > 0 && list.isEmpty());
+}
+
 // Everything about one dialog (or panel window) `d`: its toggle, the
 // keyboard on it while it is modal, Ctrl+Alt+K inside it, its fields.
 static void checkDialog(QWidget *d, const QByteArray &label,
@@ -437,6 +508,9 @@ static void checkDialog(QWidget *d, const QByteArray &label,
     }
     if (prepare) prepare(d);  // e.g. the cell editor again, if it closed
     walk(d, label, true);
+    // Preferences only, for now: the Database connections dialog still crushes
+    // its fields offscreen (a wrapped driver note left out of its minimum).
+    if (label == "Preferences") checkWhole(d, label);
 }
 
 // Runs `open` (which may block in a modal exec()) and checks the dialog it

@@ -715,4 +715,27 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     for (QGroupBox *box : findChildren<QGroupBox *>()) box->setStyle(titleStyle);
     ensurePolished();
     setMinimumSize(minimumSize().expandedTo(layout->totalMinimumSize()));
+    keepPagesWhole();
+}
+
+// A wrapped note counts only through height-for-width, which the minimum set
+// in the constructor leaves out, and the explicit minimum also stops the layout
+// from raising it when the window gains a strip later (the on-screen keyboard
+// toggle adds one under the content when the dialog is shown). The tallest
+// page then got less height than it needs and the layout crushed the controls
+// above its notes (combos at half height). The minimum height covers the
+// tallest page at the minimum width; any wider, the notes wrap into fewer lines.
+void PreferencesDialog::keepPagesWhole() {
+    QLayout *l = layout();
+    if (!l || !l->hasHeightForWidth()) return;
+    const int need = l->totalHeightForWidth(minimumWidth());
+    if (need > minimumHeight()) setMinimumHeight(need);
+}
+
+bool PreferencesDialog::event(QEvent *e) {
+    const bool done = QDialog::event(e);
+    // Show: after the keyboard toggle took its strip. LayoutRequest: margins
+    // or text (a live language switch) changed.
+    if (e->type() == QEvent::Show || e->type() == QEvent::LayoutRequest) keepPagesWhole();
+    return done;
 }
