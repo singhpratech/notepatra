@@ -458,6 +458,9 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                 configRestore(ctx, o, d);
             } else if (kind == QLatin1String("index_restore")) {
                 QString err;
+                // What was staged since stays recoverable too.
+                ctx.keepEntries(o.entry.id, QStringLiteral("index"),
+                                ctx.indexEntries(toStrings(d.value(QLatin1String("paths")))));
                 if (!ctx.restoreIndexEntries(toStrings(d.value(QLatin1String("paths"))),
                                              d.value(QLatin1String("entries")).toArray(), &err)) {
                     fail(o, QLatin1String(GitErrorKind::Failed),

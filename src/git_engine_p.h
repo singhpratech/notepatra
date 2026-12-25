@@ -122,6 +122,8 @@ class GitJobContext {
     // everything (untracked files the snapshot didn't have are deleted,
     // except big ones it skipped or couldn't have held).
     bool restoreSnapshot(const GitWorkSnapshot &s, const QStringList &paths, QString *err);
+    // Keeps the blobs of index entries reachable under the undo refs.
+    bool keepEntries(const QString &id, const QString &name, const QJsonArray &entries);
     // Index entries ("mode oid stage\tpath") for paths, for an exact restore.
     QJsonArray indexEntries(const QStringList &paths);
     bool restoreIndexEntries(const QStringList &paths, const QJsonArray &entries, QString *err);

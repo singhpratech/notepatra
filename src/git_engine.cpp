@@ -541,6 +541,27 @@ void GitJobContext::protectMany(const QString &id, const QString &prefix, const 
     git({QStringLiteral("update-ref"), QStringLiteral("--stdin")}, o);
 }
 
+bool GitJobContext::keepEntries(const QString &id, const QString &name, const QJsonArray &entries) {
+    // A flat tree of the blobs ("mode oid stage\tpath"), one per name: the
+    // paths may repeat (conflict stages) and are kept in the undo data.
+    QByteArray in;
+    QSet<QString> seen;
+    for (const QJsonValue &v : entries) {
+        const QStringList f = v.toString().section(QLatin1Char('\t'), 0, 0).split(QLatin1Char(' '));
+        if (f.size() != 3 || f.at(0) == QLatin1String("160000") || seen.contains(f.at(1)))
+            continue;
+        seen.insert(f.at(1));
+        in += QStringLiteral("100644 blob %1\t%2").arg(f.at(1)).arg(seen.size()).toUtf8();
+        in += '\0';
+    }
+    if (in.isEmpty())
+        return true;
+    GitRunOptions o;
+    o.input = in;
+    const GitRunResult t = git({QStringLiteral("mktree"), QStringLiteral("-z")}, o);
+    return t.ok && keepTree(id, name, t.outText().trimmed());
+}
+
 QJsonArray GitJobContext::indexEntries(const QStringList &paths) {
     QJsonArray out;
     GitRunOptions o;
@@ -556,6 +577,27 @@ QJsonArray GitJobContext::indexEntries(const QStringList &paths) {
 
 bool GitJobContext::restoreIndexEntries(const QStringList &paths, const QJsonArray &entries,
                                         QString *err) {
+    // An entry for an object that is gone (git gc pruned it) would leave a
+    // broken index: check them all first.
+    QByteArray want;
+    for (const QJsonValue &v : entries) {
+        const QStringList f = v.toString().section(QLatin1Char('\t'), 0, 0).split(QLatin1Char(' '));
+        if (f.size() == 3 && f.at(0) != QLatin1String("160000"))
+            want += f.at(1).toLatin1() + '\n';
+    }
+    if (!want.isEmpty()) {
+        GitRunOptions bo;
+        bo.input = want;
+        const GitRunResult b =
+            git({QStringLiteral("cat-file"), QStringLiteral("--batch-check=%(objectname)")}, bo);
+        if (!b.ok || b.out.contains(" missing")) {
+            if (err)
+                *err = GitEngine::tr("the saved versions are no longer in the repository (a "
+                                     "clean-up such as git gc removed them), so nothing was "
+                                     "changed");
+            return false;
+        }
+    }
     // "mode oid stage\tpath": drop every path first (mode 0), then put back
     // what the index had, unmerged stages included.
     QString zero = revParse(QStringLiteral("HEAD"));
@@ -2398,6 +2440,8 @@ void GitEngine::stage(const QStringList &paths, GitSource src, Done done) {
                 return;
             }
             const QJsonArray before = ctx.indexEntries(paths);
+            // What is staged now stays recoverable (its blobs may be nowhere else).
+            ctx.keepEntries(o.entry.id, QStringLiteral("index"), before);
             GitRunOptions lit;
             lit.literal = true;
             const GitRunResult r = ctx.act(
@@ -2429,6 +2473,8 @@ void GitEngine::stageAll(GitSource src, Done done) {
                 return;
             }
             const QJsonArray before = ctx.indexEntries(paths);
+            // What is staged now stays recoverable (its blobs may be nowhere else).
+            ctx.keepEntries(o.entry.id, QStringLiteral("index"), before);
             const GitRunResult r = ctx.act({QStringLiteral("add"), QStringLiteral("-A")});
             if (!r.ok) {
                 classify(r, tr("Staging"), o);
@@ -2457,6 +2503,8 @@ void GitEngine::unstage(const QStringList &paths, GitSource src, Done done) {
                 return;
             }
             const QJsonArray before = ctx.indexEntries(paths);
+            // What is staged now stays recoverable (its blobs may be nowhere else).
+            ctx.keepEntries(o.entry.id, QStringLiteral("index"), before);
             GitRunOptions lit;
             lit.literal = true;
             const bool hasHead = !ctx.revParse(QStringLiteral("HEAD")).isEmpty();
@@ -2496,6 +2544,8 @@ void GitEngine::unstageAll(GitSource src, Done done) {
                 return;
             }
             const QJsonArray before = ctx.indexEntries(paths);
+            // What is staged now stays recoverable (its blobs may be nowhere else).
+            ctx.keepEntries(o.entry.id, QStringLiteral("index"), before);
             const bool hasHead = !ctx.revParse(QStringLiteral("HEAD")).isEmpty();
             const GitRunResult r = hasHead
                                        ? ctx.act({QStringLiteral("reset"), QStringLiteral("-q")})

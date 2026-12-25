@@ -2332,6 +2332,66 @@ static void runRegressions(const QString &base) {
                       git(L.repo, {"status", "--short"}).out);
         }
     }
+    {
+        // Staging over a partly staged file replaced the staged version,
+        // which lived only in the undo data as an object id: a git gc
+        // pruned it and Undo then wrote an entry for a missing object.
+        Lab L(base, "R33 undo of a stage after git gc gives the staged version back");
+        L.commitFile("f.txt", "base\n", "1");
+        put(L.repo, "f.txt", "staged version\n");
+        git(L.repo, {"add", "f.txt"});
+        put(L.repo, "f.txt", "staged version\nplus more on disk\n");
+        GitEngine &e = L.open();
+        const State s0 = L.state();
+        const GitOutcome st = run([&](GitEngine::Done d) { e.stage({"f.txt"}, GitSource::Button, d); });
+        git(L.repo, {"gc", "-q", "--prune=now"});
+        const bool kept = L.reachable("staged version\n");
+        const GitOutcome u = L.undo(st);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        const QStringList sane = sanity(L.repo, true);
+        check("R33 the staged version survives gc and the undo brings it back",
+              st.ok && kept && u.ok && d.isEmpty() && sane.isEmpty(),
+              describe(st) + "\n" + describe(u) + "\n" + d.join("\n") + "\n" + sane.join("\n"));
+    }
+    {
+        // A later undo of a stage puts the old staging back; what was staged
+        // since (and is no longer on disk) must stay recoverable.
+        Lab L(base, "R33b a later undo of a stage keeps what was staged since");
+        L.commitFile("f.txt", "base\n", "1");
+        put(L.repo, "f.txt", "first edit\n");
+        GitEngine &e = L.open();
+        const GitOutcome st = run([&](GitEngine::Done d) { e.stage({"f.txt"}, GitSource::Button, d); });
+        put(L.repo, "f.txt", "staged since\n");
+        git(L.repo, {"add", "f.txt"});
+        put(L.repo, "f.txt", "on disk now\n");
+        const GitOutcome u = L.undo(st);
+        check("R33b what was staged since is still recoverable",
+              st.ok && u.ok && L.reachable("staged since\n") && L.read("f.txt") == "on disk now\n",
+              describe(st) + "\n" + describe(u));
+    }
+    {
+        // An undo whose saved staging is gone (an entry from an older
+        // version, then git gc) must refuse, not write a broken index.
+        Lab L(base, "R33c an undo whose saved staging was pruned refuses cleanly");
+        L.commitFile("f.txt", "base\n", "1");
+        put(L.repo, "f.txt", "staged version\n");
+        git(L.repo, {"add", "f.txt"});
+        put(L.repo, "f.txt", "staged version\nplus more on disk\n");
+        GitEngine &e = L.open();
+        const GitOutcome st = run([&](GitEngine::Done d) { e.stage({"f.txt"}, GitSource::Button, d); });
+        for (const QString &ref : lines(git(L.repo, {"for-each-ref", "--format=%(refname)", "refs/notepatra/"}).out))
+            git(L.repo, {"update-ref", "-d", ref});
+        git(L.repo, {"reflog", "expire", "--expire=now", "--all"});
+        git(L.repo, {"gc", "-q", "--prune=now"});
+        const State s0 = L.state();
+        const GitOutcome u = L.undo(st);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        const QStringList sane = sanity(L.repo, true);
+        check("R33c the undo refuses with a reason and the repository stays sound",
+              st.ok && !L.reachable("staged version\n") && !u.ok && !u.message.isEmpty() &&
+                  d.isEmpty() && sane.isEmpty(),
+              describe(u) + "\n" + d.join("\n") + "\n" + sane.join("\n"));
+    }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
         // Git LFS repository runs the smudge filter for every file and can
