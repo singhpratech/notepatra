@@ -2459,12 +2459,15 @@ fn emit_ods_cell(
             lim.max_cells
         )));
     }
+    // Positions are 1-based u32; past that (or past u64 after huge
+    // repeats) the cell is dropped.
+    let at = |base: u64, i: u64| base.checked_add(i + 1).and_then(|v| u32::try_from(v).ok());
     for r in 0..row_repeat {
-        let Ok(rr) = u32::try_from(row + r + 1) else {
+        let Some(rr) = at(row, r) else {
             break;
         };
         for k in 0..c.repeat {
-            let Ok(cc) = u32::try_from(c.col + k + 1) else {
+            let Some(cc) = at(c.col, k) else {
                 break;
             };
             let val = Val::Text(&c.value);

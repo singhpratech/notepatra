@@ -1887,3 +1887,25 @@ fn xlsx_empty_shared_string_is_an_empty_cell() {
     ok(&d);
     assert_eq!(d["change_count"], 0, "{d}");
 }
+
+/// F21: row and column counters saturate at u64::MAX after huge repeats;
+/// the next cell's position then overflowed (a panic in debug builds, a
+/// cell at row or column 0 in release). Positions past u32 are dropped.
+#[test]
+fn ods_repeat_overflow_drops_the_cell() {
+    let max = u64::MAX;
+    let rows = ods(&format!(
+        "<table:table table:name=\"A\"><table:table-row table:number-rows-repeated=\"{max}\"/><table:table-row table:number-rows-repeated=\"{max}\"/><table:table-row><table:table-cell office:value-type=\"float\" office:value=\"1\"/></table:table-row><table:table-row><table:table-cell table:number-columns-repeated=\"{max}\"/><table:table-cell table:number-columns-repeated=\"{max}\"/><table:table-cell office:value-type=\"float\" office:value=\"2\"/></table:table-row></table:table>"
+    ));
+    let r = std::panic::catch_unwind(|| read_json(&rows, 0, 0, &Limits::default()));
+    let v = parse_out(&r.expect("must not panic"));
+    ok(&v);
+    assert_eq!(v["sheets"][0]["cell_count"], 0, "{v}");
+    let cols = ods(&format!(
+        "<table:table table:name=\"A\"><table:table-row><table:table-cell table:number-columns-repeated=\"{max}\"/><table:table-cell table:number-columns-repeated=\"{max}\"/><table:table-cell office:value-type=\"float\" office:value=\"2\"/></table:table-row></table:table>"
+    ));
+    let r = std::panic::catch_unwind(|| read_json(&cols, 0, 0, &Limits::default()));
+    let v = parse_out(&r.expect("must not panic"));
+    ok(&v);
+    assert_eq!(v["sheets"][0]["cell_count"], 0, "{v}");
+}
