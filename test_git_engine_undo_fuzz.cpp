@@ -2010,6 +2010,20 @@ static void runRegressions(const QString &base) {
                   describe(st) + "\n" + describe(c) + "\n" + describe(u));
         }
     }
+    {
+        Lab L(base, "R28 a refused undo of create-and-switch stays on the branch");
+        L.commitFile("f.txt", "1\n", "1");
+        GitEngine &e = L.open();
+        const GitOutcome bc = run([&](GitEngine::Done d) { e.createBranch("topic", QString(), true, GitSource::Button, d); });
+        L.commitFile("t.txt", "topic work\n", "topic work");
+        put(L.repo, "f.txt", "uncommitted, carries over a switch\n");
+        const State s0 = L.state();
+        const GitOutcome u = L.undo(bc);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R28 the undo refuses and changes nothing",
+              bc.ok && !u.ok && u.errorKind == GitErrorKind::Refused && d.isEmpty(),
+              describe(bc) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
         // Git LFS repository runs the smudge filter for every file and can

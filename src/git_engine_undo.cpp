@@ -405,19 +405,20 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                 o.entry.explanation = tr("Switched back.");
             } else if (kind == QLatin1String("branch_create")) {
                 const QString name = s("name"), oid = s("oid");
-                if (d.value(QLatin1String("switched")).toBool() && ctx.headBranch() == name &&
-                    !checkoutBack(ctx, o, s("prev_ref"), s("prev_oid"), false))
-                    return;
+                // Refuse before switching back, so a refusal changes nothing.
                 const QString cur = ctx.revParse(QStringLiteral("refs/heads/") + name);
-                if (cur.isEmpty()) {
-                    o.entry.explanation = tr("Branch %1 is already gone.").arg(name);
-                    return;
-                }
-                if (cur != oid) {
+                if (!cur.isEmpty() && cur != oid) {
                     fail(o, QLatin1String(GitErrorKind::Refused),
                          tr("Branch %1 has new commits since; delete it yourself if you mean "
                             "to.")
                              .arg(name));
+                    return;
+                }
+                if (d.value(QLatin1String("switched")).toBool() && ctx.headBranch() == name &&
+                    !checkoutBack(ctx, o, s("prev_ref"), s("prev_oid"), false))
+                    return;
+                if (cur.isEmpty()) {
+                    o.entry.explanation = tr("Branch %1 is already gone.").arg(name);
                     return;
                 }
                 ctx.protect(o.entry.id, QStringLiteral("branch"), cur);
