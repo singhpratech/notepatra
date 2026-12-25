@@ -803,6 +803,25 @@ QByteArray sqlResultToJson(const QJsonObject &r) {
     o[QStringLiteral("engine")] = r.value(QLatin1String("engine")).toString();
     return QJsonDocument(o).toJson(QJsonDocument::Indented);
 }
+
+// export_query_results' file: written temp-then-replace (D13), never
+// truncated in place. Pure, so it may run on a worker thread.
+QJsonObject writeQueryExport(const QJsonObject &r, const QString &path, const QString &format,
+                             QString *err) {
+    const QByteArray bytes = (format == QLatin1String("csv")) ? sqlResultToCsv(r)
+                                                              : sqlResultToJson(r);
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(bytes) != bytes.size() || !f.commit()) {
+        *err = QStringLiteral("could not write: %1 (%2)")
+                   .arg(QDir::toNativeSeparators(path), f.errorString());
+        return QJsonObject();
+    }
+    QJsonObject out;
+    out[QStringLiteral("ok")] = true;
+    out[QStringLiteral("path")] = QDir::toNativeSeparators(path);
+    out[QStringLiteral("rows")] = r.value(QLatin1String("rows")).toArray().size();
+    return out;
+}
 } // namespace
 
 QString McpBridge::defaultServerName() {
@@ -868,6 +887,8 @@ McpBridge::McpBridge(McpEditorHost host, QObject *parent,
 }
 
 McpBridge::~McpBridge() {
+    // SQL reads still running are interrupted; nobody is left to answer.
+    for (const quint64 key : m_sql.keys()) cancelSql(key);
     // Git requests still running answer now, while the sockets exist.
     McpGitVerbs::cancelAll(this);
     // The card is a child of the HOST widget, not of the bridge — take it
@@ -943,6 +964,63 @@ void McpBridge::setApprovalTimeoutMs(int ms) {
     }
 }
 
+void McpBridge::setSqlTimeoutMs(int ms) {
+    m_sqlTimeoutMs = qMax(1, ms);
+}
+
+void McpBridge::startSql(QLocalSocket *client, const QString &op, const QJsonObject &args,
+                         SqlReply reply, const QString &timeoutError) {
+    const quint64 key = ++m_sqlSerial;
+    PendingSql pending;
+    pending.client = client;
+    m_sql.insert(key, pending);
+    QPointer<McpBridge> self(this);
+    const McpEditorHost::Cancel cancel = m_host.sqlAsync(
+        op, args, [self, key, reply](const QJsonObject &r, const QString &e) {
+            if (!self) return;
+            const auto it = self->m_sql.find(key);
+            if (it == self->m_sql.end()) return; // cancelled: nobody waits for it
+            const QPointer<QLocalSocket> c = it->client;
+            delete it->timer;
+            self->m_sql.erase(it);
+            if (c && c->state() == QLocalSocket::ConnectedState) reply(c, r, e);
+        });
+    const auto it = m_sql.find(key);
+    if (it == m_sql.end()) return; // answered at once (a refusal)
+    it->cancel = cancel;
+    if (!timeoutError.isEmpty()) {
+        const QPointer<QLocalSocket> c(client);
+        it->onTimeout = [c, reply, timeoutError]() {
+            if (c && c->state() == QLocalSocket::ConnectedState)
+                reply(c, QJsonObject(), timeoutError);
+        };
+    }
+    it->timer = new QTimer(this);
+    it->timer->setSingleShot(true);
+    connect(it->timer, &QTimer::timeout, this, [this, key]() {
+        const std::function<void()> onTimeout = m_sql.value(key).onTimeout;
+        cancelSql(key);
+        if (onTimeout) onTimeout();
+    });
+    it->timer->start(m_sqlTimeoutMs);
+}
+
+void McpBridge::cancelSql(quint64 key) {
+    const auto it = m_sql.find(key);
+    if (it == m_sql.end()) return;
+    const PendingSql p = *it;
+    m_sql.erase(it);
+    if (p.timer) p.timer->deleteLater(); // may be inside its own timeout
+    if (p.cancel) p.cancel();
+}
+
+void McpBridge::dropClientSql(QLocalSocket *client) {
+    for (const quint64 key : m_sql.keys()) {
+        const QLocalSocket *c = m_sql.value(key).client.data();
+        if (!c || c == client) cancelSql(key);
+    }
+}
+
 // v0.1.133 (D12). A card is not a deny-list: a human approving forty edits
 // approves the forty-first, and a write into authorized_keys, a shell rc file
 // or a git hook runs code later without anyone opening it. The check runs on
@@ -995,6 +1073,8 @@ void McpBridge::onNewConnection() {
             // A vanished peer can never approve anything: dismiss its card,
             // drop its queued writes, execute NOTHING.
             dropClientApprovals(client);
+            // Its SQL reads stop now and answer nobody.
+            dropClientSql(client);
             client->deleteLater();
         });
         // Greeting first — proof-of-life before any request handling.
@@ -2736,7 +2816,7 @@ void McpBridge::verbValidateNpd(QLocalSocket *client, int id,
 // re-caps the row count.
 void McpBridge::verbRunSql(QLocalSocket *client, int id,
                            const QJsonObject &args) {
-    if (!m_host.runSql) {
+    if (!m_host.runSql && !m_host.sqlAsync) {
         sendError(client, id, QStringLiteral("run_sql not supported by host"));
         return;
     }
@@ -2747,8 +2827,21 @@ void McpBridge::verbRunSql(QLocalSocket *client, int id,
     }
     const QString csvPath =
         args.value(QLatin1String("csv_path")).toString();
+    if (m_host.sqlAsync) {
+        startSql(client, QStringLiteral("run_sql"),
+                 {{QStringLiteral("sql"), sql}, {QStringLiteral("csv_path"), csvPath}},
+                 [this, id](QLocalSocket *c, const QJsonObject &r, const QString &e) {
+                     sendSqlRows(c, id, r, e);
+                 });
+        return;
+    }
     QString err;
     const QJsonObject r = m_host.runSql(sql, csvPath, &err);
+    sendSqlRows(client, id, r, err);
+}
+
+void McpBridge::sendSqlRows(QLocalSocket *client, int id, const QJsonObject &r,
+                            const QString &err) {
     if (!err.isEmpty()) {
         sendError(client, id, err);
         return;
@@ -3245,7 +3338,7 @@ void McpBridge::verbListConnections(QLocalSocket *client, int id) {
 // bridge re-caps rows/cells with the shared helper.
 void McpBridge::verbRunQuery(QLocalSocket *client, int id,
                              const QJsonObject &args) {
-    if (!m_host.runNamedQuery) {
+    if (!m_host.runNamedQuery && !m_host.sqlAsync) {
         sendError(client, id,
                   QStringLiteral("run_query not supported by host"));
         return;
@@ -3264,27 +3357,24 @@ void McpBridge::verbRunQuery(QLocalSocket *client, int id,
     const int maxRows = qBound(
         1, args.value(QLatin1String("max_rows")).toInt(kMaxSqlRows),
         kMaxSqlRows);
-    QString err;
-    const QJsonObject r = m_host.runNamedQuery(name, sql, maxRows, &err);
-    if (!err.isEmpty()) {
-        sendError(client, id, err);
+    if (m_host.sqlAsync) {
+        startSql(client, QStringLiteral("run_query"),
+                 {{QStringLiteral("connection_name"), name},
+                  {QStringLiteral("sql"), sql},
+                  {QStringLiteral("max_rows"), maxRows}},
+                 [this, id](QLocalSocket *c, const QJsonObject &r, const QString &e) {
+                     sendSqlRows(c, id, r, e);
+                 });
         return;
     }
-    QJsonObject result;
-    result[QStringLiteral("columns")] =
-        r.value(QLatin1String("columns")).toArray();
-    result[QStringLiteral("rows")] = r.value(QLatin1String("rows")).toArray();
-    result[QStringLiteral("truncated")] =
-        r.value(QLatin1String("truncated")).toBool(false);
-    result[QStringLiteral("engine")] =
-        r.value(QLatin1String("engine")).toString();
-    capSqlResultRows(result);
-    sendResult(client, id, result);
+    QString err;
+    const QJsonObject r = m_host.runNamedQuery(name, sql, maxRows, &err);
+    sendSqlRows(client, id, r, err);
 }
 
 void McpBridge::verbListTables(QLocalSocket *client, int id,
                                const QJsonObject &args) {
-    if (!m_host.listTables) {
+    if (!m_host.listTables && !m_host.sqlAsync) {
         sendError(client, id,
                   QStringLiteral("list_tables not supported by host"));
         return;
@@ -3295,15 +3385,26 @@ void McpBridge::verbListTables(QLocalSocket *client, int id,
         sendError(client, id, QStringLiteral("missing connection_name"));
         return;
     }
-    QString err;
-    const QJsonArray tables = m_host.listTables(name, &err);
-    if (!err.isEmpty()) {
-        sendError(client, id, err);
+    auto answer = [this, id](QLocalSocket *c, const QJsonArray &tables, const QString &err) {
+        if (!err.isEmpty()) {
+            sendError(c, id, err);
+            return;
+        }
+        QJsonObject result;
+        result[QStringLiteral("tables")] = tables;
+        sendResult(c, id, result);
+    };
+    if (m_host.sqlAsync) {
+        startSql(client, QStringLiteral("list_tables"),
+                 {{QStringLiteral("connection_name"), name}},
+                 [answer](QLocalSocket *c, const QJsonObject &r, const QString &e) {
+                     answer(c, r.value(QLatin1String("tables")).toArray(), e);
+                 });
         return;
     }
-    QJsonObject result;
-    result[QStringLiteral("tables")] = tables;
-    sendResult(client, id, result);
+    QString err;
+    const QJsonArray tables = m_host.listTables(name, &err);
+    answer(client, tables, err);
 }
 
 void McpBridge::verbOpenDataAnalyst(QLocalSocket *client, int id) {
@@ -3354,7 +3455,7 @@ void McpBridge::verbRenderChart(QLocalSocket *client, int id,
 // same posture as export_diagram. Fail fast on every doomed case BEFORE a card.
 void McpBridge::verbExportQueryResults(QLocalSocket *client, int id,
                                        const QJsonObject &args) {
-    if (!m_host.runNamedQuery) {
+    if (!m_host.runNamedQuery && !m_host.sqlAsync) {
         sendError(client, id,
                   QStringLiteral("export_query_results not supported by host"));
         return;
@@ -3436,6 +3537,38 @@ void McpBridge::verbExportQueryResults(QLocalSocket *client, int id,
     CardOptions o;
     o.fullPreview = true;
     const QString preview = fullTextPreview(sql, &o.warning);
+    // The query, then the file: both off the GUI thread when the host can.
+    AsyncExec runAsync;
+    if (m_host.sqlAsync) {
+        const QPointer<QLocalSocket> c(client);
+        runAsync = [this, c, name, sql, maxRows, path, format](McpEditorHost::Done done) {
+            const QJsonObject a{{QStringLiteral("connection_name"), name},
+                                {QStringLiteral("sql"), sql},
+                                {QStringLiteral("max_rows"), maxRows}};
+            startSql(c, QStringLiteral("run_query"), a,
+                     [this, done, path, format](QLocalSocket *, const QJsonObject &r,
+                                                const QString &e) {
+                         if (!e.isEmpty()) {
+                             done(QJsonObject(), e);
+                             return;
+                         }
+                         using Written = QPair<QJsonObject, QString>;
+                         auto *w = new QFutureWatcher<Written>(this);
+                         connect(w, &QFutureWatcher<Written>::finished, this, [w, done]() {
+                             w->deleteLater();
+                             done(w->result().first, w->result().second);
+                         });
+                         w->setFuture(QtConcurrent::run([r, path, format]() {
+                             QString err;
+                             const QJsonObject out = writeQueryExport(r, path, format, &err);
+                             return Written(out, err);
+                         }));
+                     },
+                     QStringLiteral("export_query_results timed out after %1 s; the query was "
+                                    "stopped and nothing was written")
+                         .arg(m_sqlTimeoutMs / 1000));
+        };
+    }
     enqueueApprovalEx(client, id, desc, preview, o,
                     [this, name, sql, maxRows, path, format](QString *execErr) {
         QString e;
@@ -3444,24 +3577,8 @@ void McpBridge::verbExportQueryResults(QLocalSocket *client, int id,
             *execErr = e;
             return QJsonObject();
         }
-        const QByteArray bytes = (format == QLatin1String("csv"))
-                                     ? sqlResultToCsv(r)
-                                     : sqlResultToJson(r);
-        // D13: write-temp-then-replace, never a truncate in place.
-        QSaveFile f(path);
-        if (!f.open(QIODevice::WriteOnly) || f.write(bytes) != bytes.size() ||
-            !f.commit()) {
-            *execErr = QStringLiteral("could not write: %1 (%2)")
-                           .arg(QDir::toNativeSeparators(path),
-                                f.errorString());
-            return QJsonObject();
-        }
-        QJsonObject out;
-        out[QStringLiteral("ok")] = true;
-        out[QStringLiteral("path")] = QDir::toNativeSeparators(path);
-        out[QStringLiteral("rows")] = r.value(QLatin1String("rows")).toArray().size();
-        return out;
-    });
+        return writeQueryExport(r, path, format, execErr);
+    }, runAsync);
 }
 
 // WRITE (card): off-screen render + async export → file. WebEngine builds
@@ -5486,9 +5603,16 @@ void McpBridge::verbData(QLocalSocket *client, int id, const QJsonObject &args,
                 sendError(client, id, QStringLiteral("invalid table name"));
                 return;
             }
-            const QJsonObject r = m_host.dataOp(verb, {{QStringLiteral("connection_name"), name},
-                                                       {QStringLiteral("table"), table}},
-                                                &err);
+            const QJsonObject a{{QStringLiteral("connection_name"), name},
+                                {QStringLiteral("table"), table}};
+            if (m_host.sqlAsync) {
+                startSql(client, verb, a,
+                         [this, id](QLocalSocket *c, const QJsonObject &r, const QString &e) {
+                             sendOp(c, id, r, e);
+                         });
+                return;
+            }
+            const QJsonObject r = m_host.dataOp(verb, a, &err);
             sendOp(client, id, r, err);
             return;
         }

@@ -48,6 +48,7 @@ class TypingComposer;
 class QActionGroup;
 class EmojiPicker;
 struct McpEditorHost;
+namespace DbConnections { class QueryInterruptToken; }
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -468,7 +469,9 @@ private:
     void installMcpControlHost(McpEditorHost &host);
     std::function<RestClient *()> m_newRestTab; // Features > REST Client's tab factory
     // run_sql csv_path in Lite: CsvAnalyst::loadIntoSqlite, then the query (already gated).
-    static QJsonObject mcpQueryCsvSqlite(const QString &csv, const QString &sql, QString *err);
+    // token (worker thread) stops the load and interrupts the query.
+    static QJsonObject mcpQueryCsvSqlite(const QString &csv, const QString &sql, QString *err,
+                                         DbConnections::QueryInterruptToken *token = nullptr);
     QAction *m_passwordAct = nullptr;  // truthful checked-state
     // Preview pane beside the editor tabs (Markdown / HTML / .ipynb / SQL cells).
     QPointer<PreviewPane> m_previewPane;

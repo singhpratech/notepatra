@@ -20,6 +20,7 @@
 #include "gitgutter.h"
 #include "http_file.h"
 #include "mcp_bridge.h"
+#include "mcp_sql_jobs.h"
 #include "merge_helper.h"
 #include "notes.h"
 #include "notes_export.h"
@@ -186,6 +187,24 @@ QString missingDatabaseFile(const DbConnections::Record &r) {
     return QString();
 }
 
+// {columns, rows, truncated, engine}: what run_sql and run_query answer with.
+QJsonObject queryRowsJson(const DbConnections::QueryResult &qr, const QString &engine) {
+    QJsonArray cols;
+    for (const QString &c : qr.columns) cols.append(c);
+    QJsonArray rows;
+    for (const QVector<QString> &row : qr.rows) {
+        QJsonArray jr;
+        for (const QString &cell : row) jr.append(cell);
+        rows.append(jr);
+    }
+    QJsonObject out;
+    out[QStringLiteral("columns")] = cols;
+    out[QStringLiteral("rows")] = rows;
+    out[QStringLiteral("truncated")] = qr.truncated;
+    out[QStringLiteral("engine")] = engine;
+    return out;
+}
+
 const char *kNoPasswordNote =
     "No password, token or connection options are stored by MCP. If the database needs "
     "one, the user enters it in Manage Connections (open_connections_dialog opens it).";
@@ -244,7 +263,7 @@ void runGuarded(QObject *ctx, int timeoutMs, std::function<QJsonObject(QString *
         *settled = true;
         done(o.r, o.e);
     });
-    w->setFuture(QtConcurrent::run([fn]() {
+    w->setFuture(QtConcurrent::run(McpSqlJobs::pool(), [fn]() {
         Out o;
         o.r = fn(&o.e);
         return o;
@@ -260,6 +279,9 @@ MainWindow::~MainWindow() {
     stopTypingCallbacks();
     GitWrite::cancelAsync(this);
     cancelOwedReplies(this);
+    // SQL reads still running are interrupted; one an engine cannot stop is
+    // left behind after 2 s (main.cpp then ends without static destruction).
+    McpSqlJobs::shutdown(this, 2000);
 }
 
 void MainWindow::installMcpControlHost(McpEditorHost &host) {
@@ -699,8 +721,274 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
         return out;
     };
 
+    // ── SQL reads: run_sql, run_query, list_tables, describe_table ─────
+    // v0.1.141: each is checked here, on the GUI thread (the classifier, the
+    // saved connection, the workspace folder), then the query runs on the
+    // McpSqlJobs pool (host.sqlAsync). The synchronous fields run the same
+    // work inline. Refusals keep the texts these verbs always answered with.
+    using Work = McpSqlJobs::Work;
+    // READ: SELECT-only SQL through the REAL classifier + runQuery.
+    auto runSqlWork = [this](const QString &sql, const QString &csvPath, QString *err) -> Work {
+        // restrictFilesystem=true: the MCP sandbox must never become an
+        // arbitrary-file-read primitive via DuckDB's read_text/read_csv_auto/
+        // read_blob/… table functions (all read-only SQL, so the base
+        // classifier passes them). The desktop data-analyst calls classifySql
+        // WITHOUT this flag, so a power user typing read_csv_auto('x.csv')
+        // in the SQL console is unaffected.
+        // The engine is DuckDB (a CSV in Full) or SQLite (a CSV in Lite,
+        // or no CSV): neither needs MySQL's reading of '--'.
+#ifdef NOTEPATRA_HAVE_DUCKDB
+        const QString engineDriver =
+            csvPath.isEmpty() ? QStringLiteral("QSQLITE") : QStringLiteral("DUCKDB");
+#else
+        const QString engineDriver = QStringLiteral("QSQLITE");
+#endif
+        const DbConnections::SqlVerdict v = DbConnections::classifySql(
+            sql, /*restrictFilesystem=*/true, /*strictBatch=*/false, engineDriver);
+        if (!(v.singleStatement && v.readOnly)) {
+            *err = v.reason.isEmpty()
+                       ? QStringLiteral("query is not read-only (SELECT only)")
+                       : QStringLiteral("query rejected: %1").arg(v.reason);
+            return Work();
+        }
+        DbConnections::Record rec;
+        rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
+        rec.interruptSqlite = true;
+        QString engine;
+        if (!csvPath.isEmpty()) {
+            // Confine csv_path to the workspace root the git verbs use
+            // (FileExplorer::rootPath), via the SAME resolveSafePath helper:
+            // canonicalize + symlink-escape rejection + credential deny-list.
+            // Also require an EXISTING regular file (resolveSafePath already
+            // rejects non-existent paths; the isFile() guard blocks a
+            // directory canonicalizing cleanly). When no folder root is open
+            // the root is empty and resolveSafePath rejects everything —
+            // matching the git verbs' behavior.
+            // Deliberately NOT the workspaceRoot fallback: csv sandbox root
+            // stays folder-open-only.
+            const QString wsRoot = m_explorer ? m_explorer->workspaceRoot() : QString();
+            QString csvCanon;
+            if (!AiTools::resolveSafePath(csvPath, wsRoot, &csvCanon, nullptr) ||
+                !QFileInfo(csvCanon).isFile()) {
+                *err = QStringLiteral("csv_path is not an allowed file");
+                return Work();
+            }
+#ifdef NOTEPATRA_HAVE_DUCKDB
+            rec.driver = QStringLiteral("DUCKDB");
+            rec.database = csvCanon;
+            // Engine-level filesystem sandbox — the AUTHORITATIVE control
+            // that stops this MCP path becoming an arbitrary-host-file-read
+            // primitive. openDuckDbForRecord materializes the CSV into an
+            // in-memory table (one read) then issues `SET
+            // enable_external_access=false`, so the untrusted SQL can query
+            // `data` but the DuckDB replacement scan (SELECT * FROM
+            // '/etc/passwd') and read_text/read_csv_auto/read_blob/glob all
+            // fail at the engine — the classifier denylist is now only
+            // defense-in-depth.
+            rec.sandboxFilesystem = true;
+            engine = QStringLiteral("duckdb");
+#else
+            // v0.1.133: Lite answers from an in-memory SQLite copy (table
+            // `data`, also `csv`); the read-only gate above already ran.
+            return [csvCanon, sql](DbConnections::QueryInterruptToken *token, QString *e) {
+                return mcpQueryCsvSqlite(csvCanon, sql, e, token);
+            };
+#endif
+        } else {
+            rec.driver = QStringLiteral("QSQLITE");
+            rec.database = QStringLiteral(":memory:");
+            engine = QStringLiteral("sqlite");
+        }
+        return [rec, sql, engine](DbConnections::QueryInterruptToken *token, QString *e) {
+            // Fetch one past the bridge's 200-row cap so truncation is exact;
+            // allowMutation=false is the second, engine-level read-only gate.
+            const DbConnections::QueryResult qr =
+                DbConnections::runQuery(rec, sql, 201, false, token);
+            if (!qr.ok) {
+                *e = qr.error.isEmpty() ? QStringLiteral("query failed") : qr.error;
+                return QJsonObject();
+            }
+            return queryRowsJson(qr, engine);
+        };
+    };
+    // READ: SELECT-only query on a SAVED connection (what run_sql can't reach).
+    auto namedQueryWork = [](const QString &name, const QString &sql, int maxRows,
+                             QString *err) -> Work {
+        DbConnections::Record known;  // its driver picks the engines' reading
+        const QString driver =
+            DbConnections::findByName(name, &known) ? known.driver : QString();
+        const DbConnections::SqlVerdict v = DbConnections::classifySql(
+            sql, /*restrictFilesystem=*/true, /*strictBatch=*/false, driver);
+        if (!(v.singleStatement && v.readOnly)) {
+            *err = v.reason.isEmpty()
+                       ? QStringLiteral("query is not read-only (SELECT only)")
+                       : QStringLiteral("query rejected: %1").arg(v.reason);
+            return Work();
+        }
+        DbConnections::Record rec;
+        if (!DbConnections::findByName(name, &rec)) {
+            *err = QStringLiteral("no connection named: %1").arg(name);
+            return Work();
+        }
+        if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
+#ifdef NOTEPATRA_HAVE_DUCKDB
+            rec.sandboxFilesystem = true; // engine-level file-read lockdown
+            rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
+#else
+            *err = QStringLiteral("this connection requires the Full edition (DuckDB)");
+            return Work();
+#endif
+        }
+        rec.interruptSqlite = true;
+        QString engine = QStringLiteral("odbc");
+        if (rec.driver == QLatin1String("QSQLITE"))
+            engine = QStringLiteral("sqlite");
+        else if (rec.driver == QLatin1String("QPSQL"))
+            engine = QStringLiteral("postgres");
+        else if (rec.driver == QLatin1String("QMYSQL"))
+            engine = QStringLiteral("mysql");
+        else if (rec.driver == QLatin1String("DUCKDB"))
+            engine = QStringLiteral("duckdb");
+        return [rec, sql, maxRows, engine](DbConnections::QueryInterruptToken *token, QString *e) {
+            const DbConnections::QueryResult qr =
+                DbConnections::runQuery(rec, sql, maxRows, /*allowMutation=*/false, token);
+            if (!qr.ok) {
+                *e = qr.error.isEmpty() ? QStringLiteral("query failed") : qr.error;
+                return QJsonObject();
+            }
+            return queryRowsJson(qr, engine);
+        };
+    };
+    // READ: table list over a saved connection → {tables}.
+    auto listTablesWork = [](const QString &name, QString *err) -> Work {
+        DbConnections::Record rec;
+        if (!DbConnections::findByName(name, &rec)) {
+            *err = QStringLiteral("no connection named: %1").arg(name);
+            return Work();
+        }
+        if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
+#ifdef NOTEPATRA_HAVE_DUCKDB
+            rec.sandboxFilesystem = true; // engine-level file-read lockdown
+            rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
+#else
+            *err = QStringLiteral("this connection requires the Full edition (DuckDB)");
+            return Work();
+#endif
+        }
+        return [rec, name](DbConnections::QueryInterruptToken *, QString *e) {
+            bool ok = true;
+            const QStringList tables = DbConnections::listTables(rec, &ok);
+            if (!ok) {
+                *e = QStringLiteral("could not connect to: %1").arg(name);
+                return QJsonObject();
+            }
+            QJsonArray out;
+            for (const QString &t : tables) out.append(t);
+            return QJsonObject{{QStringLiteral("tables"), out}};
+        };
+    };
+    // READ: one table's columns and primary key, matched against the
+    // catalog's own names (the argument never reaches SQL text).
+    auto describeTableWork = [](const QString &name, const QString &want, QString *err) -> Work {
+        DbConnections::Record rec;
+        if (name.isEmpty() || !DbConnections::findByName(name, &rec)) {
+            *err = QStringLiteral("no connection named: %1").arg(name);
+            return Work();
+        }
+#ifndef NOTEPATRA_HAVE_DUCKDB
+        if (rec.driver == QLatin1String("DUCKDB")) {
+            *err = QStringLiteral("this connection requires the Full edition (DuckDB)");
+            return Work();
+        }
+#endif
+        if (const QString missing = missingDatabaseFile(rec); !missing.isEmpty()) {
+            *err = missing;
+            return Work();
+        }
+        rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
+        return [rec, name, want](DbConnections::QueryInterruptToken *, QString *e) {
+            QJsonObject out;
+            QString schemaErr;
+            const QVector<DbSchema::Table> tables = DbSchema::introspect(rec, &schemaErr);
+            if (tables.isEmpty() && !schemaErr.isEmpty()) {
+                *e = QStringLiteral("could not read the schema: %1")
+                         .arg(scrubDbError(schemaErr, rec));
+                return out;
+            }
+            QVector<DbSchema::Table> hits;
+            for (const DbSchema::Table &t : tables)
+                if (t.name == want || t.schema + QLatin1Char('.') + t.name == want) hits << t;
+            if (hits.isEmpty())
+                for (const DbSchema::Table &t : tables)
+                    if (t.name.compare(want, Qt::CaseInsensitive) == 0) hits << t;
+            if (hits.isEmpty()) {
+                *e = QStringLiteral("no table named %1 on %2 (list_tables shows them)").arg(want, name);
+                return out;
+            }
+            if (hits.size() > 1) {
+                *e = QStringLiteral("%1 exists in more than one schema; give schema.table").arg(want);
+                return out;
+            }
+            const DbSchema::Table &t = hits.first();
+            QJsonArray cols;
+            QJsonArray pk;
+            for (const DbSchema::Column &c : t.columns) {
+                QJsonObject o{{QStringLiteral("name"), c.name}, {QStringLiteral("type"), c.type}};
+                if (t.keysKnown) o[QStringLiteral("primary_key")] = c.primaryKey;
+                if (c.primaryKey) pk.append(c.name);
+                cols.append(o);
+            }
+            out[QStringLiteral("connection_name")] = name;
+            out[QStringLiteral("schema")] = t.schema;
+            out[QStringLiteral("table")] = t.name;
+            out[QStringLiteral("type")] = t.type;
+            out[QStringLiteral("columns")] = cols;
+            out[QStringLiteral("keys_known")] = t.keysKnown;
+            if (t.keysKnown) out[QStringLiteral("primary_key")] = pk;
+            return out;
+        };
+    };
+    auto sqlRead = [runSqlWork, namedQueryWork, listTablesWork, describeTableWork](
+                       const QString &op, const QJsonObject &a, QString *err) -> Work {
+        const QString name = a.value(QLatin1String("connection_name")).toString();
+        if (op == QLatin1String("run_sql"))
+            return runSqlWork(a.value(QLatin1String("sql")).toString(),
+                              a.value(QLatin1String("csv_path")).toString(), err);
+        if (op == QLatin1String("run_query"))
+            return namedQueryWork(name, a.value(QLatin1String("sql")).toString(),
+                                  a.value(QLatin1String("max_rows")).toInt(200), err);
+        if (op == QLatin1String("list_tables")) return listTablesWork(name, err);
+        if (op == QLatin1String("describe_table"))
+            return describeTableWork(name, a.value(QLatin1String("table")).toString(), err);
+        *err = QStringLiteral("unknown SQL op: %1").arg(op);
+        return Work();
+    };
+    host.sqlAsync = [this, sqlRead](const QString &op, const QJsonObject &a,
+                                    McpEditorHost::Done done) -> McpEditorHost::Cancel {
+        QString err;
+        const Work work = sqlRead(op, a, &err);
+        if (!work) {
+            done(QJsonObject(), err);
+            return McpEditorHost::Cancel();
+        }
+        return McpSqlJobs::start(this, op, work, std::move(done));
+    };
+    host.runSql = [runSqlWork](const QString &sql, const QString &csvPath, QString *err) {
+        const Work work = runSqlWork(sql, csvPath, err);
+        return work ? work(nullptr, err) : QJsonObject();
+    };
+    host.runNamedQuery = [namedQueryWork](const QString &name, const QString &sql, int maxRows,
+                                          QString *err) {
+        const Work work = namedQueryWork(name, sql, maxRows, err);
+        return work ? work(nullptr, err) : QJsonObject();
+    };
+    host.listTables = [listTablesWork](const QString &name, QString *err) {
+        const Work work = listTablesWork(name, err);
+        return work ? work(nullptr, err).value(QLatin1String("tables")).toArray() : QJsonArray();
+    };
+
     // ── Data ────────────────────────────────────────────────────────────
-    host.dataOp = [this](const QString &op, const QJsonObject &a, QString *err) -> QJsonObject {
+    host.dataOp = [this, describeTableWork](const QString &op, const QJsonObject &a, QString *err) -> QJsonObject {
         QJsonObject out;
         const QString name = a.value(QLatin1String("connection_name")).toString();
         DbConnections::Record rec;
@@ -732,61 +1020,9 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             return out;
         }
         if (op == QLatin1String("describe_table")) {
-            if (!found) {
-                *err = QStringLiteral("no connection named: %1").arg(name);
-                return out;
-            }
-#ifndef NOTEPATRA_HAVE_DUCKDB
-            if (rec.driver == QLatin1String("DUCKDB")) {
-                *err = QStringLiteral("this connection requires the Full edition (DuckDB)");
-                return out;
-            }
-#endif
-            if (const QString missing = missingDatabaseFile(rec); !missing.isEmpty()) {
-                *err = missing;
-                return out;
-            }
-            QString e;
-            rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
-            const QVector<DbSchema::Table> tables = DbSchema::introspect(rec, &e);
-            if (tables.isEmpty() && !e.isEmpty()) {
-                *err = QStringLiteral("could not read the schema: %1").arg(scrubDbError(e, rec));
-                return out;
-            }
-            // Matched against the catalog's own names; the argument never
-            // reaches SQL text.
-            const QString want = a.value(QLatin1String("table")).toString();
-            QVector<DbSchema::Table> hits;
-            for (const DbSchema::Table &t : tables)
-                if (t.name == want || t.schema + QLatin1Char('.') + t.name == want) hits << t;
-            if (hits.isEmpty())
-                for (const DbSchema::Table &t : tables)
-                    if (t.name.compare(want, Qt::CaseInsensitive) == 0) hits << t;
-            if (hits.isEmpty()) {
-                *err = QStringLiteral("no table named %1 on %2 (list_tables shows them)").arg(want, name);
-                return out;
-            }
-            if (hits.size() > 1) {
-                *err = QStringLiteral("%1 exists in more than one schema; give schema.table").arg(want);
-                return out;
-            }
-            const DbSchema::Table &t = hits.first();
-            QJsonArray cols;
-            QJsonArray pk;
-            for (const DbSchema::Column &c : t.columns) {
-                QJsonObject o{{QStringLiteral("name"), c.name}, {QStringLiteral("type"), c.type}};
-                if (t.keysKnown) o[QStringLiteral("primary_key")] = c.primaryKey;
-                if (c.primaryKey) pk.append(c.name);
-                cols.append(o);
-            }
-            out[QStringLiteral("connection_name")] = name;
-            out[QStringLiteral("schema")] = t.schema;
-            out[QStringLiteral("table")] = t.name;
-            out[QStringLiteral("type")] = t.type;
-            out[QStringLiteral("columns")] = cols;
-            out[QStringLiteral("keys_known")] = t.keysKnown;
-            if (t.keysKnown) out[QStringLiteral("primary_key")] = pk;
-            return out;
+            const McpSqlJobs::Work work =
+                describeTableWork(name, a.value(QLatin1String("table")).toString(), err);
+            return work ? work(nullptr, err) : out;
         }
         if (op == QLatin1String("add_connection") || op == QLatin1String("update_connection")) {
             QVector<DbConnections::Record> all = DbConnections::loadAll();
@@ -1189,10 +1425,12 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
     };
 }
 
-QJsonObject MainWindow::mcpQueryCsvSqlite(const QString &csv, const QString &sql, QString *err) {
+QJsonObject MainWindow::mcpQueryCsvSqlite(const QString &csv, const QString &sql, QString *err,
+                                          DbConnections::QueryInterruptToken *token) {
     QString cname, loadErr;
     bool loadTruncated = false;
-    if (!CsvAnalyst::loadIntoSqlite(csv, 250000, &cname, &loadTruncated, &loadErr)) {
+    const auto stopped = [token]() { return token && token->interruptRequested(); };
+    if (!CsvAnalyst::loadIntoSqlite(csv, 250000, &cname, &loadTruncated, &loadErr, stopped)) {
         if (err) *err = QStringLiteral("CSV load failed: %1").arg(loadErr);
         return QJsonObject();
     }
@@ -1204,7 +1442,8 @@ QJsonObject MainWindow::mcpQueryCsvSqlite(const QString &csv, const QString &sql
         setup.exec(QStringLiteral("CREATE VIEW data AS SELECT * FROM csv"));
         setup.exec(QStringLiteral("PRAGMA query_only = ON"));
         QSqlQuery q(db);
-        if (!q.exec(sql)) {
+        const bool bound = DbConnections::bindSqliteInterrupt(cname, token);
+        if (stopped() || !q.exec(sql)) {
             if (err) *err = QStringLiteral("SQL error: %1").arg(q.lastError().text());
         } else {
             const QSqlRecord rec = q.record();
@@ -1226,6 +1465,7 @@ QJsonObject MainWindow::mcpQueryCsvSqlite(const QString &csv, const QString &sql
             out[QStringLiteral("truncated")] = truncated || loadTruncated;
             out[QStringLiteral("engine")] = QStringLiteral("sqlite");
         }
+        if (bound) token->unbind();
     }
     QSqlDatabase::removeDatabase(cname);
     return out;

@@ -2652,7 +2652,11 @@ QueryResult runQuery(const Record &r,
     {
         QSqlDatabase db = QSqlDatabase::database(cname);
         QSqlQuery q(db);
+        // Bound before tryStart, so an interrupt between the two still lands.
+        const bool sqliteBound = r.interruptSqlite
+            && r.driver == QStringLiteral("QSQLITE") && bindSqliteInterrupt(cname, token);
         if (token && !token->tryStart()) {  // interrupted before it started
+            if (sqliteBound) token->unbind();
             q = QSqlQuery();
             db = QSqlDatabase();
             QSqlDatabase::removeDatabase(cname);
@@ -2662,7 +2666,8 @@ QueryResult runQuery(const Record &r,
         }
         if (!q.exec(sql)) {
             out.error = q.lastError().text();
-            out.errorKind = QStringLiteral("exec_failed");
+            out.errorKind = sqliteBound && token->interruptRequested()
+                ? QStringLiteral("cancelled") : QStringLiteral("exec_failed");
         } else {
             const QSqlRecord rec = q.record();
             const int cols = rec.count();
@@ -2686,9 +2691,18 @@ QueryResult runQuery(const Record &r,
                 out.nulls.append(nullRow);
                 ++out.rowsReturned;
             }
+            // Interrupted between rows: next() just stopped, so the rows are not the result.
+            if (sqliteBound && token->interruptRequested()) {
+                out.rows.clear();
+                out.nulls.clear();
+                out.rowsReturned = 0;
+                out.error = QStringLiteral("interrupted");
+                out.errorKind = QStringLiteral("cancelled");
+            }
             if (!q.isSelect()) out.rowsAffected = q.numRowsAffected();
             out.ok = (out.errorKind.isEmpty());
         }
+        if (sqliteBound) token->unbind();
     }
     QSqlDatabase::removeDatabase(cname);
     return out;
@@ -3263,4 +3277,76 @@ DbConnections::Record DbConnectionsDialog::formToRecord() const {
     r.password = m_password->text();
     r.options = m_options->text();
     return r;
+}
+
+// ── sqlite3_interrupt for Qt's SQLite driver (v0.1.141) ─────────────────
+// Last in the file: windows.h macros must not reach the code above.
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#else
+#include <dlfcn.h>
+#endif
+#include <QSqlDriver>
+
+namespace {
+
+using SqliteInterruptFn = void (*)(void *);
+
+// sqlite3_interrupt as the driver plugin itself resolves it: the SQLite copy
+// that owns the driver's handle (bundled in the plugin or a library it loaded).
+SqliteInterruptFn findSqliteInterrupt(const QSqlDriver *drv) {
+    const void *inPlugin = drv->metaObject();
+#ifdef Q_OS_WIN
+    HMODULE mod = nullptr;
+    if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
+                                GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                            static_cast<LPCWSTR>(inPlugin), &mod))
+        return nullptr;
+    return reinterpret_cast<SqliteInterruptFn>(
+        reinterpret_cast<void *>(GetProcAddress(mod, "sqlite3_interrupt")));
+#else
+    Dl_info info{};
+    if (!dladdr(inPlugin, &info) || !info.dli_fname) return nullptr;
+    void *lib = dlopen(info.dli_fname, RTLD_LAZY | RTLD_NOLOAD);
+    if (!lib) return nullptr;
+    void *sym = dlsym(lib, "sqlite3_interrupt"); // searches the plugin and its dependencies
+    dlclose(lib);                                // only drops the reference NOLOAD took
+    return reinterpret_cast<SqliteInterruptFn>(sym);
+#endif
+}
+
+} // namespace
+
+bool DbConnections::bindSqliteInterrupt(const QString &connectionName, QueryInterruptToken *token) {
+    if (!token) return false;
+    const QSqlDatabase db = QSqlDatabase::database(connectionName, /*open=*/false);
+    const QSqlDriver *drv = db.driver();
+    if (!db.isOpen() || !drv || qstrcmp(drv->metaObject()->className(), "QSQLiteDriver") != 0)
+        return false;
+    const QVariant h = drv->handle();
+    if (!h.isValid() || qstrcmp(h.typeName(), "sqlite3*") != 0) return false;
+    void *handle = *static_cast<void *const *>(h.constData());
+    static QMutex lookup;
+    static bool looked = false;
+    static SqliteInterruptFn found = nullptr;
+    SqliteInterruptFn fn;
+    {
+        QMutexLocker lk(&lookup);
+        if (!looked) {
+            found = findSqliteInterrupt(drv);
+            looked = true;
+        }
+        fn = found;
+    }
+    if (!fn || !handle) return false;
+    // sqlite3_interrupt is safe from another thread while the connection is
+    // open; the token's lock keeps it from running after unbind().
+    token->bind([fn, handle]() { fn(handle); });
+    return true;
 }
