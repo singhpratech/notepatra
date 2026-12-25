@@ -66,6 +66,10 @@ struct Req {
     QString root;          // the repository the card names
     bool approved = false; // running after Approve
     bool answered = false;
+    // HEAD as the card was built on it (from the last status read before
+    // Approve); the approved change is refused if it moved meanwhile.
+    bool headSeen = false;
+    QString headBranch, headOid;
     bool alive() const {
         return !answered && b && c && c->state() == QLocalSocket::ConnectedState;
     }
@@ -499,7 +503,34 @@ void ask(const R &r, const QString &desc, const QString &preview, const QString 
                 return;
             }
         }
-        run(done);
+        if (!r->headSeen || !r->e) {
+            run(done);
+            return;
+        }
+        // The card was about this branch at this commit: if either moved
+        // while it waited (a switch, a commit), the change would land
+        // somewhere the card didn't describe.
+        r->e->status([r, run, done](const GitStatus &s) {
+            const QString branch = s.detached ? QString() : s.branch;
+            if (s.ok && branch == r->headBranch && s.headOid == r->headOid) {
+                run(done);
+                return;
+            }
+            auto where = [](const QString &b, const QString &oid) {
+                return (b.isEmpty() ? QStringLiteral("detached HEAD") : QLatin1Char('\'') + b +
+                                                                         QLatin1Char('\'')) +
+                       QStringLiteral(" at ") + (oid.isEmpty() ? QStringLiteral("no commit")
+                                                               : oid.left(7));
+            };
+            done(errDetail(QLatin1String(GitErrorKind::Refused),
+                           QStringLiteral("Check the repository with git_repo_info, then call "
+                                          "again if the change is still wanted.")),
+                 s.ok ? QStringLiteral("the branch changed while the card was waiting (it was "
+                                       "%1, now %2); nothing was changed")
+                            .arg(where(r->headBranch, r->headOid), where(branch, s.headOid))
+                      : QStringLiteral("couldn't re-check the repository after approval; "
+                                       "nothing was changed"));
+        });
     });
 }
 
@@ -545,6 +576,11 @@ void withStatus(const R &r, std::function<void(const Work &)> go) {
             fail(r, QLatin1String(GitErrorKind::Failed),
                  s.error.isEmpty() ? QStringLiteral("git status failed") : s.error);
             return;
+        }
+        if (!r->approved) {
+            r->headSeen = true;
+            r->headBranch = s.detached ? QString() : s.branch;
+            r->headOid = s.headOid;
         }
         go(workOf(s));
     });

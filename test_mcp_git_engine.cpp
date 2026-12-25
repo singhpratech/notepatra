@@ -428,6 +428,39 @@ int main(int argc, char *argv[]) {
         gitIn(repo, {"checkout", "-q", "main"});
     }
 
+    // A card describes the branch as it was when shown. If the user switches
+    // branch before approving, the approved change must not land on the
+    // other branch (its commits would leave it behind a card about main).
+    {
+        const QString mainTip = gitIn(repo, {"rev-parse", "main"});
+        const QString target = gitIn(repo, {"rev-parse", "main~1"});
+        gitIn(repo, {"checkout", "-q", "-b", "card-other"});
+        writeFile(repo + "/card-other.txt", "other work\n");
+        gitIn(repo, {"add", "card-other.txt"});
+        gitIn(repo, {"commit", "-q", "-m", "other work"});
+        const QString otherTip = gitIn(repo, {"rev-parse", "HEAD"});
+        gitIn(repo, {"checkout", "-q", "main"});
+        send("git_reset", {{"target", target}, {"mode", "soft"}});
+        QFrame *card = liveCard(15000);
+        const QString desc =
+            card ? card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"))->text() : QString();
+        gitIn(repo, {"checkout", "-q", "card-other"}); // while the card waits
+        if (card)
+            card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+        const QJsonObject rr = readObj(60000);
+        pump(30);
+        EXPECT("an approved reset never moves a branch its card didn't name",
+               card && desc.contains("'main'") && !ok(rr) &&
+                   gitIn(repo, {"rev-parse", "card-other"}) == otherTip &&
+                   gitIn(repo, {"rev-parse", "main"}) == mainTip);
+        if (ok(rr) || !card)
+            std::printf("         card: %s\n         reply: %s\n", qPrintable(desc),
+                        QJsonDocument(rr).toJson(QJsonDocument::Compact).constData());
+        gitIn(repo, {"checkout", "-q", "-f", "main"});
+        gitIn(repo, {"reset", "-q", "--hard", mainTip});
+        gitIn(repo, {"branch", "-D", "card-other"});
+    }
+
     // ── history ──
     r = call("git_history", {{"limit", 1}});
     EXPECT("git_history pages too", ok(r) && res(r).value("commits").toArray().size() == 1 &&
