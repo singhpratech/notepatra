@@ -801,7 +801,8 @@ bool loadIntoSqlite(const QString &filePath,
                     int maxRows,
                     QString *outConnectionName,
                     bool *outTruncated,
-                    QString *outError) {
+                    QString *outError,
+                    const std::function<bool()> &cancelled) {
     if (outTruncated) *outTruncated = false;
 
     if (!QSqlDatabase::drivers().contains("QSQLITE")) {
@@ -863,6 +864,7 @@ bool loadIntoSqlite(const QString &filePath,
     int rowsLoaded = 0;
     int rowsRead = 0;
     int badRows = 0;
+    bool stopped = false;
     {
         QSqlQuery q(db);
         const QString insertSql = QStringLiteral("INSERT INTO csv VALUES (%1)")
@@ -871,6 +873,10 @@ bool loadIntoSqlite(const QString &filePath,
         QStringList parts;
         const int ncols = schema.columns.size();
         while (parseRecord(in, schema.delimiter, &parts)) {
+            if (cancelled && (rowsRead & 511) == 0 && cancelled()) {
+                stopped = true;
+                break;
+            }
             if (parts.isEmpty()) continue;                     // blank line
             if (rowsRead++ == 0 && schema.hasHeader) continue; // header record
             while (parts.size() < ncols) parts.append(QString());
@@ -883,6 +889,13 @@ bool loadIntoSqlite(const QString &filePath,
                 break;
             }
         }
+    }
+    if (stopped) {
+        db.close();
+        db = QSqlDatabase();
+        QSqlDatabase::removeDatabase(cname);
+        if (outError) *outError = QStringLiteral("cancelled");
+        return false;
     }
     {
         QSqlQuery q(db);
