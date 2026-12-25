@@ -2306,6 +2306,39 @@ QByteArray Editor::documentBytes(qint64 from, qint64 to) const {
     return out;
 }
 
+QString Editor::fileText() const {
+    if (m_viewCuts.isEmpty()) return text();
+    return QString::fromUtf8(documentBytes());
+}
+
+QString Editor::selectedFileText() const {
+    if (m_viewCuts.isEmpty() || SendScintilla(SCI_GETSELECTIONS) != 1) return selectedText();
+    const qint64 from = qint64(SendScintilla(SCI_GETSELECTIONSTART));
+    const qint64 to = qint64(SendScintilla(SCI_GETSELECTIONEND));
+    return QString::fromUtf8(documentBytes(from, to));
+}
+
+// The i-th cut (0-based) sits before document offset m_viewCuts[i] - i.
+qint64 Editor::viewPosFromDoc(qint64 docPos, bool end) const {
+    if (m_viewCuts.isEmpty()) return docPos;
+    // Cuts before `docPos` (before or at it for a span's start): binary
+    // search on m_viewCuts[i] - i, which rises with i.
+    int lo = 0, hi = m_viewCuts.size();
+    while (lo < hi) {
+        const int mid = (lo + hi) / 2;
+        const qint64 at = m_viewCuts.at(mid) - mid;
+        if (end ? at < docPos : at <= docPos) lo = mid + 1;
+        else hi = mid;
+    }
+    return docPos + lo;
+}
+
+qint64 Editor::docPosFromView(qint64 viewPos) const {
+    if (m_viewCuts.isEmpty()) return viewPos;
+    const auto before = std::lower_bound(m_viewCuts.cbegin(), m_viewCuts.cend(), viewPos);
+    return viewPos - qint64(before - m_viewCuts.cbegin());
+}
+
 void Editor::copy() {
     if (m_viewCuts.isEmpty() || SendScintilla(SCI_GETSELECTIONS) != 1) {
         QsciScintilla::copy();

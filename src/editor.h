@@ -151,6 +151,16 @@ public:
     // The document's UTF-8 bytes from `from` to `to` (-1: the end), in
     // Scintilla positions; in the long-line view without the cuts.
     QByteArray documentBytes(qint64 from = 0, qint64 to = -1) const;
+    // The text as the file holds it (text(), without a long-line view's
+    // cuts): what MCP and the AI read.
+    QString fileText() const;
+    // The selection, likewise without the cuts.
+    QString selectedFileText() const;
+    // Long-line view: a document offset (as documentBytes() counts) to a
+    // Scintilla position, and back. `end`: the offset ends a span, so a cut
+    // right there stays outside it. The same number outside the view.
+    qint64 viewPosFromDoc(qint64 docPos, bool end = false) const;
+    qint64 docPosFromView(qint64 viewPos) const;
     // The banner's buttons. Edit anyway: the text whole and editable.
     // Format JSON: pretty-printed on a worker thread, then loaded as an
     // unsaved change; formatJsonFinished(ok) follows.

@@ -2009,14 +2009,14 @@ MainWindow::MainWindow(bool standaloneNoSession)
         // at Approve so typing during the wait is never discarded unseen.
         host.tabRevision = [this](int i) -> QByteArray {
             QString text;
-            if (Editor *ed = m_tabs->editorAt(i)) text = ed->text();
+            if (Editor *ed = m_tabs->editorAt(i)) text = ed->fileText();
             else if (auto *de = qobject_cast<DiagramEditor *>(m_tabs->widget(i))) text = de->npdText();
             else return QByteArray();
             return QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256);
         };
         host.tabText = [this](int i) {
             auto *ed = m_tabs->editorAt(i);
-            return ed ? ed->text() : QString();
+            return ed ? ed->fileText() : QString();  // a long-line view without its cuts
         };
         // v0.1.121 (issue #1): only tabs backed by a real Editor are editable
         // text buffers. editorAt() is nullptr for the Welcome page, a Diagram
@@ -2054,7 +2054,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
         host.selection = [this](int *tabIndex) {
             if (tabIndex) *tabIndex = m_tabs->currentIndex();
             auto *ed = currentEditor();
-            return ed ? ed->selectedText() : QString();
+            return ed ? ed->selectedFileText() : QString();
         };
         // STRICT folder-only. NOT a current-file fallback: with a single file
         // open in $HOME that fallback resolves to $HOME, and search_project
@@ -8726,17 +8726,17 @@ void MainWindow::populateAiContext(AIPanel *panel) {
         info.filePath    = ed->filePath();
         info.displayName = m_tabs->tabText(i).remove('&');  // strip mnemonic
         info.language    = ed->language();
-        info.text        = ed->text();
+        info.text        = ed->fileText();
         info.isCurrent   = (ed == cur);
         openTabs.append(info);
     }
 
     QString selected, curPath, curLang, curText, workspace;
     if (cur) {
-        selected = cur->hasSelectedText() ? cur->selectedText() : QString();
+        selected = cur->hasSelectedText() ? cur->selectedFileText() : QString();
         curPath  = cur->filePath();
         curLang  = cur->language();
-        curText  = cur->text();
+        curText  = cur->fileText();
     }
 
     // Workspace root priority:
