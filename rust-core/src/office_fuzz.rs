@@ -201,6 +201,52 @@ fn flood_ods_empty_cell_paragraphs_stay_small() {
     assert_eq!(cells[0].1, "a\n\nb");
 }
 
+/// F19: an .ods row held all its cells (64 bytes each, plus the value)
+/// before the cell limit was checked at the end of the row: 580 MB before
+/// "too large" from a 600 KB file. Cells now go to the sheet as they end.
+#[test]
+fn flood_ods_row_cells_go_straight_to_the_sheet() {
+    let n = 100_000;
+    let table = format!(
+        "<table:table table:name=\"A\"><table:table-row>{}</table:table-row></table:table>",
+        "<table:table-cell><text:p>1</text:p></table:table-cell>".repeat(n)
+    );
+    let (r, peak) = parse_peak(&ods(&table));
+    let Ok(Parsed::Book(b)) = r else {
+        panic!("{:?}", err_code(r));
+    };
+    assert_eq!(b.sheets[0].cells.len(), n);
+    assert!(
+        peak < table.len(),
+        "{peak} bytes held for {} bytes of XML",
+        table.len()
+    );
+    // The cell limit still holds inside one row, and with repeated rows.
+    let lim = Limits {
+        max_cells: 1000,
+        ..Limits::default()
+    };
+    let row = |cells: usize, rows: u32| {
+        ods(&format!(
+            "<table:table table:name=\"A\"><table:table-row table:number-rows-repeated=\"{rows}\">{}</table:table-row></table:table>",
+            "<table:table-cell><text:p>1</text:p></table:table-cell>".repeat(cells)
+        ))
+    };
+    assert_eq!(err_code(parse(&row(1001, 1), &lim)), "too_large");
+    assert_eq!(err_code(parse(&row(11, 100), &lim)), "too_large");
+    match parse(&row(10, 100), &lim) {
+        Ok(Parsed::Book(b)) => {
+            let c = &b.sheets[0].cells;
+            assert_eq!(c.len(), 1000);
+            assert!(c
+                .windows(2)
+                .all(|w| (w[0].row, w[0].col) < (w[1].row, w[1].col)));
+            assert_eq!((c[999].row, c[999].col), (100, 10));
+        }
+        other => panic!("{:?}", err_code(other)),
+    }
+}
+
 // ── Fuzzer ─────────────────────────────────────────────────
 
 /// Peak bytes held by one parse may not pass MEM_FACTOR times the XML it

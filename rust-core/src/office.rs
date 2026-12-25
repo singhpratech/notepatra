@@ -2195,6 +2195,7 @@ fn parse_odt(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Documen
     })
 }
 
+/// One ended .ods cell with a value or a formula; `repeat` columns wide.
 struct OdsCell {
     col: u64,
     repeat: u64,
@@ -2230,7 +2231,6 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
         let mut row: u64 = 0;
         let mut col: u64 = 0;
         let mut row_repeat: u64 = 1;
-        let mut row_cells: Vec<OdsCell> = Vec::new();
         // The open cell: its attributes, and its text with paragraphs
         // joined by "\n" as they end (count kept for the separator).
         let mut cell: Option<(BytesStartAttrs, String, usize)> = None;
@@ -2281,7 +2281,6 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                         }
                         "table-row" if cur.is_some() => {
                             row_repeat = ods_repeat(e, "number-rows-repeated");
-                            row_cells.clear();
                             col = 0;
                             if empty {
                                 row = row.saturating_add(row_repeat);
@@ -2290,7 +2289,13 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                         "table-cell" | "covered-table-cell" if cur.is_some() => {
                             let a = BytesStartAttrs::read(e);
                             if empty {
-                                finish_ods_cell(a, String::new(), &mut col, &mut row_cells);
+                                if let (Some(c), Some(sh)) =
+                                    (finish_ods_cell(a, String::new(), &mut col), cur.as_mut())
+                                {
+                                    emit_ods_cell(
+                                        sh, row, row_repeat, &c, &mut count, lim, budget,
+                                    )?;
+                                }
                             } else {
                                 cell = Some((a, String::new(), 0));
                             }
@@ -2320,13 +2325,15 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                     }
                     "table-cell" | "covered-table-cell" => {
                         if let Some((a, text, _)) = cell.take() {
-                            finish_ods_cell(a, text, &mut col, &mut row_cells);
+                            if let (Some(c), Some(sh)) =
+                                (finish_ods_cell(a, text, &mut col), cur.as_mut())
+                            {
+                                emit_ods_cell(sh, row, row_repeat, &c, &mut count, lim, budget)?;
+                            }
                         }
                     }
                     "table-row" => {
-                        if let Some(sh) = cur.as_mut() {
-                            emit_ods_row(sh, row, row_repeat, &row_cells, &mut count, lim, budget)?;
-                            row_cells.clear();
+                        if cur.is_some() {
                             row = row.saturating_add(row_repeat);
                         }
                     }
@@ -2402,7 +2409,9 @@ fn push_cell_para(text: &mut String, paras: &mut usize, para: &str) {
     text.push_str(para);
 }
 
-fn finish_ods_cell(a: BytesStartAttrs, text: String, col: &mut u64, row_cells: &mut Vec<OdsCell>) {
+/// The value of an ended cell (None when it has neither value nor
+/// formula); moves `col` past it either way.
+fn finish_ods_cell(a: BytesStartAttrs, text: String, col: &mut u64) -> Option<OdsCell> {
     let value = match a.value_type.as_deref() {
         _ if a.calc_type.as_deref() == Some("error") => text,
         Some("float" | "percentage" | "currency") => a.value.unwrap_or(text),
@@ -2420,33 +2429,30 @@ fn finish_ods_cell(a: BytesStartAttrs, text: String, col: &mut u64, row_cells: &
     let start = *col;
     *col = col.saturating_add(a.repeat);
     if value.is_empty() && formula.is_none() {
-        return;
+        return None;
     }
-    row_cells.push(OdsCell {
+    Some(OdsCell {
         col: start,
         repeat: a.repeat,
         value,
         formula,
-    });
+    })
 }
 
-fn emit_ods_row(
+/// Store an ended cell at once, at every position its column and row
+/// repeats cover (rows `row`..`row + row_repeat`); the cell limit is
+/// checked before anything is expanded. Cells of repeated rows arrive out
+/// of order; Sheet::finish sorts them.
+fn emit_ods_cell(
     sh: &mut Sheet,
     row: u64,
     row_repeat: u64,
-    cells: &[OdsCell],
+    c: &OdsCell,
     count: &mut usize,
     lim: &Limits,
     budget: &Budget,
 ) -> Result<(), OfficeError> {
-    if cells.is_empty() {
-        return Ok(());
-    }
-    let per_row: u64 = cells
-        .iter()
-        .map(|c| c.repeat)
-        .fold(0u64, u64::saturating_add);
-    let total = per_row.saturating_mul(row_repeat);
+    let total = c.repeat.saturating_mul(row_repeat);
     if total.saturating_add(*count as u64) > lim.max_cells as u64 {
         return Err(too_large(format!(
             "more than {} cells; too large to compare",
@@ -2457,15 +2463,13 @@ fn emit_ods_row(
         let Ok(rr) = u32::try_from(row + r + 1) else {
             break;
         };
-        for c in cells {
-            for k in 0..c.repeat {
-                let Ok(cc) = u32::try_from(c.col + k + 1) else {
-                    break;
-                };
-                let val = Val::Text(&c.value);
-                admit_cell(count, lim, budget, &val, c.formula.as_deref())?;
-                sh.push(rr, cc, val, c.formula.as_deref())?;
-            }
+        for k in 0..c.repeat {
+            let Ok(cc) = u32::try_from(c.col + k + 1) else {
+                break;
+            };
+            let val = Val::Text(&c.value);
+            admit_cell(count, lim, budget, &val, c.formula.as_deref())?;
+            sh.push(rr, cc, val, c.formula.as_deref())?;
         }
     }
     Ok(())
