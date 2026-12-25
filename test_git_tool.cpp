@@ -1713,6 +1713,27 @@ int main(int argc, char **argv) {
                           .arg(view->visualRect(topNow).top())
                           .arg(topAt.row())
                           .arg(topY));
+                // At the very top, a commit made meanwhile shows up there.
+                if (!measured) {
+                    view->scrollToTop();
+                    settle();
+                    git(big, {"commit", "-q", "--allow-empty", "-m", "made in a terminal"});
+                    reset = false;
+                    emit g_tool->engine()->refsChanged();
+                    waitFor([&reset, model]() { return reset && !model->isLoading(); }, 30000);
+                    settle();
+                    pump(300);
+                    const QModelIndex shown = view->indexAt(QPoint(1, 1));
+                    check("at the top, a new commit shows up at the top",
+                          shown.row() == 0 &&
+                              shown.sibling(0, GitHistoryModel::ColSubject).data().toString() ==
+                                  "made in a terminal",
+                          QString("top row %1: %2")
+                              .arg(shown.row())
+                              .arg(shown.sibling(shown.row(), GitHistoryModel::ColSubject)
+                                       .data()
+                                       .toString()));
+                }
             } else {
                 check("the long history scrolled past 1,300 rows", false,
                       QString::number(model->rowCount()));

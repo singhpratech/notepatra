@@ -234,6 +234,7 @@ class GitToolWidget : public QWidget {
     QStringList m_keepSelected;
     QString m_keepTopOid;
     int m_keepTopDy = 0;
+    bool m_keepAtTop = false;  // scrolled to the very top: stays there
     QString m_simpleOid;
     int m_refreshGen = 0;
     int m_refreshPending = 0;

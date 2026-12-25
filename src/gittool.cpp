@@ -991,7 +991,9 @@ QWidget *GitToolWidget::buildCenter() {
                 if (!sel.isEmpty())
                     m_history->selectionModel()->select(sel, QItemSelectionModel::Select);
                 const int top = m_historyModel->rowOf(m_keepTopOid);
-                if (top >= 0) {
+                if (m_keepAtTop) {
+                    m_history->scrollToTop();
+                } else if (top >= 0) {
                     const QModelIndex at = m_historyModel->index(top, GitHistoryModel::ColSubject);
                     m_history->scrollTo(at, QAbstractItemView::PositionAtTop);
                     if (m_history->verticalScrollMode() == QAbstractItemView::ScrollPerPixel) {
@@ -1002,10 +1004,12 @@ QWidget *GitToolWidget::buildCenter() {
                 }
                 m_keepSelected.clear();
                 m_keepTopOid.clear();
+                m_keepAtTop = false;
                 return;
             }
             m_keepSelected.clear();
             m_keepTopOid.clear();
+            m_keepAtTop = false;
             if (!keep.isEmpty() && keep == m_detailsOid)
                 showCommitDetails(QString());
         }
@@ -1596,6 +1600,7 @@ void GitToolWidget::openFolder(const QString &dirIn) {
     m_keepArmed = false;
     m_keepSelected.clear();
     m_keepTopOid.clear();
+    m_keepAtTop = false;
     m_simpleOid.clear();
     if (dir.isEmpty()) {
         showNotRepo(QString());
@@ -2076,10 +2081,14 @@ void GitToolWidget::reloadHistory() {
         m_keepSelected.clear();
         m_keepTopOid.clear();
         m_keepTopDy = 0;
+        m_keepAtTop = false;
         if (samePlace) {
             for (const QModelIndex &i : m_history->selectionModel()->selectedRows())
                 m_keepSelected << i.data(GitHistoryModel::OidRole).toString();
-            const QModelIndex top = m_history->indexAt(QPoint(1, 1));
+            // At the very top, stay there: a new commit shows up above.
+            m_keepAtTop = m_history->verticalScrollBar()->value() == 0;
+            const QModelIndex top =
+                m_keepAtTop ? QModelIndex() : m_history->indexAt(QPoint(1, 1));
             if (top.isValid()) {
                 m_keepTopOid = top.data(GitHistoryModel::OidRole).toString();
                 m_keepTopDy = m_history->visualRect(top).top();
