@@ -114,10 +114,25 @@ void resetKeepBack(GitJobContext &ctx, GitOutcome &o, const QString &to, const Q
     }
     safetySnapshot(ctx, o);
     ctx.protect(o.entry.id, QStringLiteral("tip"), head);
+    // reset --keep resets the index of every path to `to`, so staged
+    // changes elsewhere would be unstaged. It refuses when such a path also
+    // differs between the commits, so those left are put back as they were.
+    const QStringList staged =
+        nulSplit(ctx.git({QStringLiteral("diff"), QStringLiteral("--cached"),
+                          QStringLiteral("--no-renames"), QStringLiteral("--name-only"),
+                          QStringLiteral("-z")})
+                     .out);
+    const QJsonArray stagedEntries = staged.isEmpty() ? QJsonArray() : ctx.indexEntries(staged);
     const GitRunResult r =
         ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--keep"), to});
     if (!r.ok) {
         classify(r, GitEngine::tr("Moving back"), o);
+        return;
+    }
+    QString err;
+    if (!staged.isEmpty() && !ctx.restoreIndexEntries(staged, stagedEntries, &err)) {
+        fail(o, QLatin1String(GitErrorKind::Failed),
+             GitEngine::tr("Moved back, but couldn't put your staged changes back: %1").arg(err));
         return;
     }
     o.entry.explanation =
