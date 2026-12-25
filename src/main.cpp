@@ -39,6 +39,7 @@
 #endif
 #include "mainwindow.h"
 #include "aipanel.h"
+#include "mcp_sql_jobs.h"
 #include "remoteopen.h"
 #include "singleinstance.h"
 #include "cliargs.h"
@@ -292,12 +293,14 @@ int main(int argc, char *argv[]) {
     // process ends here, after the session and the chat were saved on
     // aboutToQuit and every window was closed, without static destruction,
     // which that worker could still be using (DuckDB, the Qt SQL registry).
+    // The same for an MCP SQL request an engine could not interrupt in the
+    // window's bounded wait (McpSqlJobs::shutdown).
     // The crash flag is disarmed first: only crash handlers write it, and
     // nothing that happens from here on is a crash of this session.
     struct LeaveIfChangeStillRuns {
         int code = 0;
         ~LeaveIfChangeStillRuns() {
-            if (!AIPanel::approvedChangeLeftRunning()) return;
+            if (!AIPanel::approvedChangeLeftRunning() && !McpSqlJobs::leftRunning()) return;
             std::fflush(nullptr);
             crashFlagDisarm();
             std::_Exit(code);
