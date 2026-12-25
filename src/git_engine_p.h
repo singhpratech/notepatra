@@ -125,6 +125,12 @@ class GitJobContext {
     // Index entries ("mode oid stage\tpath") for paths, for an exact restore.
     QJsonArray indexEntries(const QStringList &paths);
     bool restoreIndexEntries(const QStringList &paths, const QJsonArray &entries, QString *err);
+    // Tracked files missing from the working tree (deleted, not staged).
+    QStringList missingFiles();
+    // Deletes each of `paths` again that is back in the working tree with
+    // exactly the content the index has for it. Returns those left because
+    // they differ (or couldn't be checked or removed).
+    QStringList deleteAgainIfUnchanged(const QStringList &paths);
 
     QString writeTempFile(const QString &name, const QString &text, QString *err);
     // Exact bytes of `files` (paths from the root) where git converts them,

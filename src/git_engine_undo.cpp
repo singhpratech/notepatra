@@ -9,6 +9,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QSet>
 
 using namespace GitEngineDetail;
 
@@ -272,8 +273,7 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
         return;
     }
     const GitActivityEntry e = *found;
-    runAction(
-        QStringLiteral("undo"), tr("Undo: %1").arg(e.title), src,
+    auto undoBody =
         [e, option](GitJobContext &ctx, GitOutcome &o) {
             o.entry.undoes = e.id;
             o.entry.undoUnavailable =
@@ -909,6 +909,32 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
             } else {
                 fail(o, QLatin1String(GitErrorKind::Failed), tr("Unknown undo kind %1.").arg(kind));
             }
+        };
+    runAction(
+        QStringLiteral("undo"), tr("Undo: %1").arg(e.title), src,
+        [e, undoBody](GitJobContext &ctx, GitOutcome &o) {
+            // Moving the branch back (or switching) writes back files the
+            // user had deleted without staging, as the action itself may
+            // have: they are deleted again when unchanged, so the deletion
+            // stays and no content is lost.
+            static const QSet<QString> moves{
+                QStringLiteral("reset_keep"), QStringLiteral("rewrite"), QStringLiteral("checkout"),
+                QStringLiteral("branch_create"), QStringLiteral("refs_restore")};
+            const bool moving = moves.contains(e.undoKind);
+            QStringList gone = moving ? ctx.missingFiles() : QStringList();
+            undoBody(ctx, o);
+            if (!moving || !o.ok)
+                return;
+            gone += toStrings(e.undoData.value(QLatin1String("deleted_before")));
+            const QStringList kept = ctx.deleteAgainIfUnchanged(gone);
+            if (!kept.isEmpty())
+                o.entry.explanation +=
+                    QLatin1Char(' ') +
+                    tr("%n file(s) you had deleted are back and were kept, as they have changed "
+                       "since or couldn't be removed: %1",
+                       nullptr, kept.size())
+                        .arg(kept.mid(0, 5).join(QStringLiteral(", ")) +
+                             (kept.size() > 5 ? QStringLiteral(", ...") : QString()));
         },
         done);
 }
@@ -1000,6 +1026,8 @@ void GitEngine::continueOperation(GitSource src, Done done) {
                     {QStringLiteral("op_head"), ctx.operationHead()},
                     {QStringLiteral("branch"), branch},
                     {QStringLiteral("snapshot"), originData.value(QLatin1String("snapshot"))},
+                    {QStringLiteral("deleted_before"),
+                     originData.value(QLatin1String("deleted_before"))},
                     {QStringLiteral("describe"), tr("Abort and go back to how things were.")}};
                 return;
             }
@@ -1016,16 +1044,18 @@ void GitEngine::continueOperation(GitSource src, Done done) {
                 return;
             }
             o.entry.undoKind = rewrite ? QStringLiteral("rewrite") : QStringLiteral("reset_keep");
-            o.entry.undoData =
-                QJsonObject{{QStringLiteral("to"), backTo},
-                            {QStringLiteral("backup"), backTo},
-                            {QStringLiteral("expect"), head},
-                            {QStringLiteral("new_tip"), head},
-                            {QStringLiteral("was_on_server"), ctx.isPushed(head)},
-                            {QStringLiteral("branch"), cur},
-                            {QStringLiteral("snapshot"), originData.value(QLatin1String("snapshot"))},
-                            {QStringLiteral("describe"),
-                             tr("Go back to %1, before it all started.").arg(shortOid(backTo))}};
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("to"), backTo},
+                {QStringLiteral("backup"), backTo},
+                {QStringLiteral("expect"), head},
+                {QStringLiteral("new_tip"), head},
+                {QStringLiteral("was_on_server"), ctx.isPushed(head)},
+                {QStringLiteral("branch"), cur},
+                {QStringLiteral("snapshot"), originData.value(QLatin1String("snapshot"))},
+                {QStringLiteral("deleted_before"),
+                 originData.value(QLatin1String("deleted_before"))},
+                {QStringLiteral("describe"),
+                 tr("Go back to %1, before it all started.").arg(shortOid(backTo))}};
         },
         done);
 }
