@@ -756,7 +756,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_unicode.c
     set_tests_properties(test_terminal_unicode PROPERTIES LABELS "unit;terminal;unicode" TIMEOUT 60)
 endif()
 
-# ── Non-printing character display (Notepad++ "Show Symbol" parity) ─────────
+# ── View > Show Symbol: invisible characters (src/editor_symbols.*) ─────────
 # Links only editor_symbols.cpp, not the app: the assertions measure real
 # laid-out pixel widths in a live QsciScintilla, and pulling in the Rust core
 # would make a fast, purely-visual test slow for no benefit.
@@ -775,6 +775,25 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_editor_symbols.cpp
     set_tests_properties(test_editor_symbols PROPERTIES
         LABELS "regression;editor;symbols;v01124")
     message(STATUS "Regression test enabled — target: test_editor_symbols")
+endif()
+
+# The committed src/invisible_chars_table.inc is what
+# scripts/gen_invisible_chars.py makes of the pinned Unicode data files. Point
+# NOTEPATRA_UCD_DIR (this cache variable, or the environment variable of the
+# same name when ctest runs) at a folder holding them; without them the test
+# is skipped (exit 77), so it never needs the network.
+set(NOTEPATRA_UCD_DIR "" CACHE PATH
+    "Unicode Character Database files for test_invisible_chars_generated")
+if(NOTEPATRA_BUILD_TESTS AND Python3_Interpreter_FOUND)
+    set(_np_ucd_args)
+    if(NOTEPATRA_UCD_DIR)
+        set(_np_ucd_args --ucd-dir "${NOTEPATRA_UCD_DIR}")
+    endif()
+    add_test(NAME test_invisible_chars_generated
+        COMMAND "${Python3_EXECUTABLE}" -I
+                "${CMAKE_SOURCE_DIR}/scripts/gen_invisible_chars.py" --check ${_np_ucd_args})
+    set_tests_properties(test_invisible_chars_generated PROPERTIES
+        LABELS "regression;symbols;unicode" SKIP_RETURN_CODE 77 TIMEOUT 60)
 endif()
 
 # ── Indent guides keep the theme's colours (reserved STYLE_INDENTGUIDE) ─────
