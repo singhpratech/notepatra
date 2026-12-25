@@ -2137,6 +2137,134 @@ static void runRegressions(const QString &base) {
               dc.ok && u.ok && L.reachable("edited again since\n") && L.read("t.txt") == "discarded edit\n",
               describe(dc) + "\n" + describe(u) + "\nt.txt: " + L.read("t.txt"));
     }
+    // git writes back a tracked file the user deleted without staging when a
+    // merge (pull, pick, revert, switch) changes it, and moving back writes
+    // it again. Undo must leave the deletion as it was (seeds 118 and 128).
+    // plain.txt differs between main and `other`; x.txt changed on both.
+    auto deletedSetup = [](Lab &L, bool conflict) {
+        L.commitFile("plain.txt", "a\nb\n", "1");
+        L.commitFile("x.txt", "x\n", "x");
+        git(L.repo, {"checkout", "-q", "-b", "other"});
+        L.commitFile("plain.txt", "a\nb\nfrom other\n", "other");
+        if (conflict)
+            L.commitFile("x.txt", "x other\n", "x other");
+        git(L.repo, {"checkout", "-q", "main"});
+        L.commitFile("x.txt", "x main\n", "main 2");
+    };
+    {
+        Lab L(base, "R32 undo of a merge leaves the file the user deleted deleted");
+        deletedSetup(L, false);
+        QFile::remove(L.repo + "/plain.txt");
+        GitEngine &e = L.open();
+        const State s0 = L.state();
+        const GitOutcome m = run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        const bool back = L.read("plain.txt") == "a\nb\nfrom other\n";
+        const GitOutcome u = L.undo(m);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R32 the merge wrote the file back (premise)", m.ok && back, describe(m));
+        check("R32 after the undo the file is deleted again, all else as before",
+              u.ok && d.isEmpty(), describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        Lab L(base, "R32b an edit made after the merge is kept by the undo");
+        deletedSetup(L, false);
+        QFile::remove(L.repo + "/plain.txt");
+        GitEngine &e = L.open();
+        const GitOutcome m = run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        put(L.repo, "plain.txt", "edited after the merge\n");
+        const State s0 = L.state();
+        const GitOutcome u = L.undo(m);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R32b the undo refuses with a reason, the edit stays and nothing changes",
+              m.ok && !u.ok && !u.message.trimmed().isEmpty() &&
+                  L.read("plain.txt") == "edited after the merge\n" && d.isEmpty(),
+              describe(m) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        struct Case {
+            const char *name;
+            std::function<GitOutcome(Lab &, GitEngine &)> act;
+            bool conflict = false;
+            bool deleteAfter = false; // deleted after the action, before the undo
+            bool crlf = false;
+        };
+        auto mergeOther = [](Lab &, GitEngine &e) {
+            return run([&](GitEngine::Done d) { e.merge("other", false, GitSource::Button, d); });
+        };
+        const QVector<Case> cases{
+            {"cherry-pick",
+             [](Lab &L, GitEngine &e) {
+                 const QString oid = rev(L.repo, "other");
+                 return run([&](GitEngine::Done d) { e.cherryPick(oid, GitSource::Button, d); });
+             }},
+            {"revert",
+             [](Lab &L, GitEngine &e) {
+                 const QString oid = rev(L.repo, "HEAD");
+                 return run([&](GitEngine::Done d) { e.revert(oid, GitSource::Button, d); });
+             }},
+            {"switch branch",
+             [](Lab &, GitEngine &e) {
+                 return run([&](GitEngine::Done d) { e.checkout("other", false, GitSource::Button, d); });
+             }},
+            {"new branch from other, switched to",
+             [](Lab &, GitEngine &e) {
+                 return run([&](GitEngine::Done d) { e.createBranch("nb", "other", true, GitSource::Button, d); });
+             }},
+            {"pull",
+             [](Lab &L, GitEngine &e) {
+                 return run([&](GitEngine::Done d) { e.pull("origin", "main", GitSource::Button, d); });
+             }},
+            {"merge that stops on a conflict", mergeOther, true},
+            {"merge, the file deleted after it", mergeOther, false, true},
+            {"merge with core.autocrlf", mergeOther, false, false, true},
+        };
+        for (const Case &c : cases) {
+            Lab L(base, QString("R32c %1: undo leaves the deleted file deleted").arg(c.name));
+            deletedSetup(L, c.conflict);
+            const QString name = c.name;
+            if (name == "revert") {
+                L.commitFile("plain.txt", "a\nb\nchanged on main\n", "to revert");
+            } else if (name == "pull") {
+                git(L.repo, {"remote", "add", "origin", L.server});
+                git(L.repo, {"push", "-q", "-u", "origin", "main"});
+                const QString other = L.dir + "/other clone";
+                git(L.dir, {"clone", "-q", L.server, other});
+                put(other, "plain.txt", "a\nb\nfrom the server\n");
+                git(other, {"commit", "-q", "-am", "server"});
+                git(other, {"push", "-q", "origin", "main"});
+            }
+            if (c.crlf) {
+                git(L.repo, {"config", "core.autocrlf", "true"});
+                QFile::remove(L.repo + "/x.txt");
+                git(L.repo, {"checkout", "--", "x.txt"});
+            }
+            if (!c.deleteAfter)
+                QFile::remove(L.repo + "/plain.txt");
+            GitEngine &e = L.open();
+            const State s0 = L.state();
+            const QString head0 = rev(L.repo, "HEAD");
+            const GitOutcome a = c.act(L, e);
+            const bool back = L.read("plain.txt") != "<missing>";
+            if (c.deleteAfter)
+                QFile::remove(L.repo + "/plain.txt");
+            const GitOutcome u = L.undo(a);
+            const State s1 = L.state();
+            Promise p;
+            p.remoteTracking = name != "pull"; // a pull keeps what it fetched
+            QStringList d = diffState(s0, s1, p);
+            // Deleted since: that deletion is then the one change.
+            if (c.deleteAfter && d.size() == 1 && d.first().startsWith("file plain.txt:"))
+                d.clear();
+            const QString tag = QString("R32c %1").arg(c.name);
+            check(tag + ": the action wrote the file back (premise)",
+                  back && (a.ok || c.conflict) && !a.entryId.isEmpty(), describe(a));
+            check(tag + ": after the undo the file is deleted, all else as before",
+                  u.ok && L.read("plain.txt") == "<missing>" && rev(L.repo, "HEAD") == head0 &&
+                      d.isEmpty(),
+                  describe(u) + "\n" + d.join("\n") + "\nstatus: " +
+                      git(L.repo, {"status", "--short"}).out);
+        }
+    }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
         // Git LFS repository runs the smudge filter for every file and can

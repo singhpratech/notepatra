@@ -587,6 +587,79 @@ bool GitJobContext::restoreIndexEntries(const QStringList &paths, const QJsonArr
     return r.ok;
 }
 
+QStringList GitJobContext::missingFiles() {
+    const GitRunResult r =
+        git({QStringLiteral("ls-files"), QStringLiteral("-d"), QStringLiteral("-z")});
+    QStringList out = r.ok ? nulSplit(r.out) : QStringList();
+    out.removeDuplicates(); // a conflicted path comes once per stage
+    return out;
+}
+
+QStringList GitJobContext::deleteAgainIfUnchanged(const QStringList &pathsIn) {
+    QStringList paths = pathsIn;
+    paths.removeDuplicates();
+    const QDir top(root());
+    QStringList back;
+    for (const QString &p : paths) {
+        const QFileInfo fi(top.filePath(p));
+        if (fi.isFile() && !fi.isSymLink())
+            back << p;
+    }
+    QStringList kept;
+    GitRunOptions lit;
+    lit.literal = true;
+    for (int at = 0; at < back.size(); at += 500) {
+        const QStringList part = back.mid(at, 500);
+        // What the index holds for each now: "mode oid stage\tpath".
+        QHash<QString, QString> blob;
+        const GitRunResult ls = git(QStringList{QStringLiteral("ls-files"), QStringLiteral("-s"),
+                                                QStringLiteral("-z"), QStringLiteral("--")} +
+                                        part,
+                                    lit);
+        for (const QString &rec : nulSplit(ls.out)) {
+            const int tab = rec.indexOf(QLatin1Char('\t'));
+            const QStringList f = rec.left(tab).split(QLatin1Char(' '));
+            if (tab > 0 && f.size() == 3 && f.at(2) == QLatin1String("0") &&
+                (f.at(0) == QLatin1String("100644") || f.at(0) == QLatin1String("100755")))
+                blob.insert(rec.mid(tab + 1), f.at(1));
+        }
+        QStringList tracked;
+        for (const QString &p : part)
+            if (blob.contains(p))
+                tracked << p;
+        if (tracked.isEmpty())
+            continue;
+        // The bytes on disk, unconverted, against that blob.
+        const GitRunResult h =
+            git(QStringList{QStringLiteral("hash-object"), QStringLiteral("--no-filters"),
+                            QStringLiteral("--")} +
+                tracked);
+        const QStringList oids = QString::fromUtf8(h.out).split(QLatin1Char('\n'));
+        for (int i = 0; i < tracked.size(); ++i) {
+            const QString &p = tracked.at(i);
+            const QString path = top.filePath(p);
+            bool same = h.ok && i < oids.size() && oids.at(i).trimmed() == blob.value(p);
+            if (!same) {
+                // Or exactly what checking that blob out writes (line endings,
+                // filters).
+                const GitRunResult w = git({QStringLiteral("cat-file"), QStringLiteral("--filters"),
+                                            QStringLiteral("--path=") + p, blob.value(p)});
+                QFile f(path);
+                same = w.ok && f.open(QIODevice::ReadOnly) && f.readAll() == w.out;
+            }
+            if (!same || !QFile::remove(path)) {
+                kept << p;
+                continue;
+            }
+            // Folders it left empty go too, as git does.
+            for (QString dir = QFileInfo(p).path();
+                 !dir.isEmpty() && dir != QLatin1String(".") && top.rmdir(dir);)
+                dir = QFileInfo(dir).path();
+        }
+    }
+    return kept;
+}
+
 QString GitJobContext::writeTempFile(const QString &name, const QString &text, QString *err) {
     const QString dir = QDir(gitDir()).filePath(QStringLiteral("notepatra/tmp"));
     QDir().mkpath(dir);
@@ -1474,8 +1547,35 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
             ctx.started(title);
             if (needsRepo)
                 ctx.before = ctx.refs();
+            // Files the user deleted without staging: these actions write
+            // back the ones they change, and Undo must delete them again.
+            static const QSet<QString> rewrites{
+                QStringLiteral("merge"),        QStringLiteral("pull"),
+                QStringLiteral("cherry_pick"),  QStringLiteral("revert"),
+                QStringLiteral("checkout"),     QStringLiteral("branch_create"),
+                QStringLiteral("branch_track"), QStringLiteral("rewrite"),
+                QStringLiteral("continue")};
+            const QStringList missing = needsRepo && core->open && rewrites.contains(action)
+                                            ? ctx.missingFiles()
+                                            : QStringList();
             o.ok = true;
             body(ctx, o);
+            if (!missing.isEmpty() && !o.entry.undoKind.isEmpty()) {
+                QJsonArray back = o.entry.undoData.value(QLatin1String("deleted_before")).toArray();
+                QSet<QString> seen;
+                for (const QJsonValue &v : back)
+                    seen.insert(v.toString());
+                const QDir top(ctx.root());
+                for (const QString &p : missing) {
+                    const QFileInfo fi(top.filePath(p));
+                    if ((fi.exists() || fi.isSymLink()) && !seen.contains(p)) {
+                        seen.insert(p);
+                        back.append(p);
+                    }
+                }
+                if (!back.isEmpty())
+                    o.entry.undoData[QStringLiteral("deleted_before")] = back;
+            }
             if (o.entry.data.isEmpty())
                 o.entry.data = o.data;
             if (needsRepo)
