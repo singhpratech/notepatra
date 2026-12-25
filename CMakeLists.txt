@@ -5708,6 +5708,56 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_typing_auto.cpp")
     message(STATUS "Regression test enabled — target: test_typing_auto")
 endif()
 
+# v0.1.141 — speed regressions (test_perf_v0141.cpp): Find All maps hits to
+# lines in one pass, Replace All keeps the view (and its Undo restyles only
+# the top), project search columns continue along a line, scrolling deep in
+# a big file no longer counts its characters (no screen reader), other
+# tabs' Hindi words are counted off the GUI thread, the font family list is
+# read once per process, emoji search waits for typing to pause. One binary,
+# one ctest test per section (argv[1]); real MainWindows. RUN_SERIAL: the
+# sections compare timings measured in the same run.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
+    set(PERF_V0141_SOURCES ${SOURCES})
+    list(FILTER PERF_V0141_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_perf_v0141 test_perf_v0141.cpp ${PERF_V0141_SOURCES} ${HEADERS})
+    add_dependencies(test_perf_v0141 rust_core)
+    target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_perf_v0141 PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_perf_v0141 PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_perf_v0141 PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_perf_v0141 PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_perf_v0141 PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_perf_v0141 PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_perf_v0141 PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_perf_v0141 PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_perf_v0141 PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    foreach(_section find_all replace_all project_columns hindi accessibility fonts emoji)
+        add_test(NAME test_perf_${_section}
+            COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen
+                    $<TARGET_FILE:test_perf_v0141> ${_section})
+        set_tests_properties(test_perf_${_section} PROPERTIES
+            LABELS "regression;perf;v0141" TIMEOUT 300 RUN_SERIAL TRUE)
+    endforeach()
+    message(STATUS "Regression test enabled — target: test_perf_v0141")
+endif()
+
 # v0.1.139 — Edit > Insert > Emoji & Symbols and Alt+X (src/emoji_picker.*,
 # src/emoji_data.*, src/unicode_hex.h, resources/emoji/emoji_table.txt):
 # table integrity, search and the Characters pack interface, every cell draws
