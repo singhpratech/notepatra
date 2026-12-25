@@ -63,8 +63,10 @@ constexpr int kLongLinePieceBytes = 1024;
 
 // Peak memory while opening, as a multiple of the file size, measured after
 // the copy reductions (see Editor::loadFile): the core's read buffer plus
-// Scintilla's text and style bytes. Used by the low-memory warning.
-constexpr double kLoadPeakPerByte = 3.2;
+// Scintilla's text and style bytes, each with a sixteenth more as room to
+// type (Editor::bulkLoad; 3.26x measured at 64 MB). Used by the low-memory
+// warning.
+constexpr double kLoadPeakPerByte = 3.4;
 
 // Free memory the system reports right now, in bytes; -1 when unknown.
 // Linux: MemAvailable from /proc/meminfo; Windows: GlobalMemoryStatusEx;

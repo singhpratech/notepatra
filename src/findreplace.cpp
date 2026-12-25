@@ -100,6 +100,24 @@ static QVector<RustCore::Match> dialogSpans(const QString &text, const SearchSpe
     return TextSearch::findAll(t.constData(), t.size(), spec, dropped);
 }
 
+// What Find, Count, Find All and Mark search: in a long-line view the text
+// without the cuts the view added on screen, so a match across one is
+// found; its span is then given back in Scintilla positions (a cut inside
+// a match is part of the selection).
+static RustCore::Match viewSpan(Editor *e, const RustCore::Match &m) {
+    const qint64 a = e->viewPosFromDoc(qint64(m.start));
+    const qint64 b = e->viewPosFromDoc(qint64(m.start + m.length), true);
+    return RustCore::Match{size_t(a), size_t(qMax<qint64>(0, b - a))};
+}
+static QVector<RustCore::Match> findSpans(Editor *e, SearchSpec spec, int *dropped = nullptr) {
+    if (!e->isLongLineView()) return dialogSpans(e, spec, dropped);
+    spec.wordChars = editorWordChars(e);
+    const QByteArray doc = e->documentBytes();
+    QVector<RustCore::Match> spans = TextSearch::findAll(doc.constData(), doc.size(), spec, dropped);
+    for (RustCore::Match &m : spans) m = viewSpan(e, m);
+    return spans;
+}
+
 // Find Next / Replace on literal text can use QScintilla's own fast search
 // only for a plain ASCII needle without whole word; everything else goes
 // through the spans Count uses.
@@ -213,12 +231,22 @@ static void replaceDocument(Editor *e, const QByteArray &bytes) {
 // wrote into the middle of one (पृष्ठ -> #ृष्ठ).
 static bool selectRustMatch(Editor *e, SearchSpec spec, bool forward) {
     spec.wordChars = editorWordChars(e);
-    const long selStart = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART);
-    const long selEnd = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND);
-    const DocBytes doc = docBytes(e);
+    long selStart = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART);
+    long selEnd = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND);
     RustCore::Match hit{0, 0};
-    if (!TextSearch::findNext(doc.data, doc.len, spec, selStart, selEnd, forward, &hit))
-        return false;
+    if (e->isLongLineView()) {  // the text without the view's cuts (findSpans)
+        const QByteArray doc = e->documentBytes();
+        selStart = long(e->docPosFromView(selStart));
+        selEnd = long(e->docPosFromView(selEnd));
+        if (!TextSearch::findNext(doc.constData(), doc.size(), spec, selStart, selEnd, forward,
+                                  &hit))
+            return false;
+        hit = viewSpan(e, hit);
+    } else {
+        const DocBytes doc = docBytes(e);
+        if (!TextSearch::findNext(doc.data, doc.len, spec, selStart, selEnd, forward, &hit))
+            return false;
+    }
     const long a = long(hit.start), b = long(hit.start + hit.length);
     const long line = e->SendScintilla(QsciScintilla::SCI_LINEFROMPOSITION, a);
     e->SendScintilla(QsciScintilla::SCI_ENSUREVISIBLEENFORCEPOLICY, line);
@@ -501,7 +529,7 @@ void FindReplaceDialog::buildReplaceTab(QWidget *tab) {
         bool isRegex = m_rModeRegex->isChecked();
         const SearchSpec spec = searchSpec(text, isRegex, m_rWholeWord->isChecked(),
                                            m_rMatchCase->isChecked());
-        if (needsSpanSearch(spec)) {
+        if (needsSpanSearch(spec) || e->isLongLineView()) {
             if (!selectRustMatch(e, spec, true)
                 && m_rWrapAround->isChecked()) {
                 e->setCursorPosition(0, 0);
@@ -770,7 +798,7 @@ void FindReplaceDialog::doFindNext(bool forward) {
     const SearchSpec spec = searchSpec(needle, isRegex, m_wholeWord->isChecked(),
                                        m_matchCase->isChecked());
     auto findOnce = [&]() {
-        if (needsSpanSearch(spec))
+        if (needsSpanSearch(spec) || e->isLongLineView())
             return selectRustMatch(e, spec, forward);
         return e->findFirst(needle, false, m_matchCase->isChecked(),
                             m_wholeWord->isChecked(), /*wrap=*/false, forward);
@@ -840,7 +868,7 @@ void FindReplaceDialog::doCount() {
 
     const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
                                        m_wholeWord->isChecked(), m_matchCase->isChecked());
-    const int count = dialogSpans(e, spec).size();
+    const int count = findSpans(e, spec).size();
     setDialogStatus(npDisplayTemplate(tr("Count: %n match(es) for \"%1\"", nullptr, count)).arg(needle));
 }
 
@@ -854,7 +882,7 @@ void FindReplaceDialog::doFindAllCurrent() {
 
     const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
                                        m_wholeWord->isChecked(), m_matchCase->isChecked());
-    auto positions = dialogSpans(e, spec);
+    auto positions = findSpans(e, spec);
 
     // Show results in bottom panel (like Notepad++).
     // v0.1.46 — DO NOT clear(); each search must stack as a new
@@ -915,7 +943,7 @@ void FindReplaceDialog::doFindAllOpened() {
         QString name = ed->filePath().isEmpty() ? tabs->tabText(t) : ed->filePath();
         const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
                                            m_wholeWord->isChecked(), m_matchCase->isChecked());
-        auto positions = dialogSpans(ed, spec);
+        auto positions = findSpans(ed, spec);
         if (positions.isEmpty()) continue;
 
         fileCount++;
@@ -1259,7 +1287,7 @@ void FindReplaceDialog::doMarkAll() {
 
     const SearchSpec spec = searchSpec(needle, m_markRegex->isChecked(),
                                        m_markWholeWord->isChecked(), m_markCase->isChecked());
-    auto positions = dialogSpans(e, spec);
+    auto positions = findSpans(e, spec);
 
     // v0.1.87 — cap Mark All to 10000 indicators on very large files.
     // SCI_INDICATORFILLRANGE issues a paint invalidation per call; on a

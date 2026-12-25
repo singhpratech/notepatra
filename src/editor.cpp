@@ -455,16 +455,23 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     connect(this, QOverload<const char *, int>::of(&QsciScintillaBase::SCN_AUTOCSELECTION), this,
             [this](const char *, int) { m_suggestEnterIsNewline = false; });
     connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
-            [this](int pos, int type, const char *, int length) {
+            [this](int pos, int type, const char *text, int length) {
                 trackCompletionWords(pos, type, length);
+                // Before an insert / delete: the document is still as it was.
+                if (m_journal && (type & (0x400 | 0x800))) m_journal->aboutToChange();
                 if (type & (0x01 | 0x02)) {  // insert / delete
                     ++m_editStamp;  // undo and redo too: Alt+X remembers only its own last edit
                     m_lastEdit.start();
+                    m_lastChangeUndoRedo = (type & (0x20 | 0x40)) != 0;  // performed by undo / redo
+                    const qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
+                    if (m_journal) {
+                        if (type & 0x01) m_journal->inserted(pos, text, length, docLen);
+                        else m_journal->deleted(pos, length, docLen);
+                    }
                     // A paste, Replace All or undo can carry the document
                     // across a size limit; a key cannot, but it costs one
                     // length read to check.
-                    if (sizeClassFor(SendScintilla(SCI_GETLENGTH)) != m_sizeClass)
-                        applySizeLimits();
+                    if (sizeClassFor(docLen) != m_sizeClass) applySizeLimits();
                 }
             });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
@@ -850,6 +857,10 @@ bool Editor::reloadWithEncoding(const QString &name, bool force) {
         // onSavePointReached, so the reopened doc starts with clean history.
         ScopedBulkLoad bulk(this);
         setText(decoded);
+        JournalBase base;  // the file read another way: nothing else holds this text
+        base.kind = JournalBase::Unknown;
+        base.docLen = qint64(SendScintilla(SCI_GETLENGTH));
+        setJournalBase(base);
         setModified(false);
     }
     m_encoding = finalLabel;
@@ -872,6 +883,70 @@ void Editor::setEolModeByName(const QString &name, bool convertExisting) {
         m_eolName = display;
         emit eolModeChanged(m_eolName);
     }
+}
+
+// SCI_CONVERTEOLS changes one line end at a time, and QScintilla 2.14 counts
+// the characters from the start of the document for every change it is told
+// of (its accessibility events): a 512 KB file took 20 s, a 3 MB one many
+// minutes, and undoing it as long again. The converted text in one
+// replacement is one pass, and one undo step, as the conversion was. A
+// conversion keeps every line where it is, so markers and the caret go back
+// to their lines.
+void Editor::convertEols(EolMode mode) {
+    if (isReadOnly()) return;
+    const QByteArray before = documentBytes();
+    const char *eol = mode == EolWindows ? "\r\n" : (mode == EolMac ? "\r" : "\n");
+    const int eolLen = mode == EolWindows ? 2 : 1;
+    QByteArray after;
+    after.reserve(mode == EolWindows ? before.size() + before.count('\n') + 16 : before.size());
+    const char *p = before.constData();
+    const qint64 n = before.size();
+    qint64 run = 0;
+    for (qint64 i = 0; i < n; ++i) {
+        const char c = p[i];
+        if (c != '\r' && c != '\n') continue;
+        after.append(p + run, int(i - run));
+        after.append(eol, eolLen);
+        if (c == '\r' && i + 1 < n && p[i + 1] == '\n') ++i;
+        run = i + 1;
+    }
+    after.append(p + run, int(n - run));
+    if (after == before) return;
+
+    // Markers 0-20 (bookmarks and the like) by line; 21-24 are the change
+    // history, which the replacement itself updates.
+    constexpr unsigned kKeep = (1u << 21) - 1;
+    QVector<QPair<long, unsigned>> marks;
+    for (long l = long(SendScintilla(SCI_MARKERNEXT, 0UL, long(kKeep))); l >= 0;
+         l = long(SendScintilla(SCI_MARKERNEXT, (unsigned long)(l + 1), long(kKeep))))
+        marks.append({l, unsigned(SendScintilla(SCI_MARKERGET, (unsigned long)l)) & kKeep});
+    auto where = [this](long pos) {
+        const long line = long(SendScintilla(SCI_LINEFROMPOSITION, (unsigned long)pos));
+        return qMakePair(line, pos - long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)line)));
+    };
+    const auto caret = where(long(SendScintilla(SCI_GETCURRENTPOS)));
+    const auto anchor = where(long(SendScintilla(SCI_GETANCHOR)));
+    const long firstLine = long(SendScintilla(SCI_GETFIRSTVISIBLELINE));
+    const long xOffset = long(SendScintilla(SCI_GETXOFFSET));
+
+    SendScintilla(SCI_BEGINUNDOACTION);
+    SendScintilla(SCI_TARGETWHOLEDOCUMENT);
+    SendScintilla(SCI_REPLACETARGET, uintptr_t(after.size()), after.constData());
+    SendScintilla(SCI_ENDUNDOACTION);
+
+    // The removed lines' markers all landed on line 0.
+    for (int m = 0; m < 21; ++m) SendScintilla(SCI_MARKERDELETEALL, (unsigned long)m);
+    for (const auto &mk : qAsConst(marks))
+        for (int m = 0; m < 21; ++m)
+            if (mk.second & (1u << m)) SendScintilla(SCI_MARKERADD, (unsigned long)mk.first, long(m));
+    auto back = [this](const QPair<long, long> &at) {
+        const long start = long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)at.first));
+        const long end = long(SendScintilla(SCI_GETLINEENDPOSITION, (unsigned long)at.first));
+        return start < 0 ? long(SendScintilla(SCI_GETLENGTH)) : qMin(start + at.second, end);
+    };
+    SendScintilla(SCI_SETSEL, (unsigned long)back(anchor), long(back(caret)));
+    SendScintilla(SCI_SETFIRSTVISIBLELINE, (unsigned long)firstLine);
+    SendScintilla(SCI_SETXOFFSET, (unsigned long)xOffset);
 }
 
 // v0.1.42 — zoom that persists to Config.
@@ -2030,7 +2105,11 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
     // refusal — the user can proceed if their machine has the memory.
     const qint64 memLimitBytes =
         (qint64)Config::instance().fileMemoryLimitMb * 1024 * 1024;
-    const qint64 onDiskSize = QFileInfo(path).size();
+    // Size and time before the read: a file that changes while it is read
+    // no longer matches them (the edit journal's base, edit_journal.h).
+    const QFileInfo onDisk(path);
+    const qint64 onDiskSize = onDisk.size();
+    const qint64 onDiskMtime = onDisk.lastModified().toMSecsSinceEpoch();
     if (memLimitBytes > 0 && onDiskSize > memLimitBytes) {
         const double fileGb  = onDiskSize / (1024.0 * 1024.0 * 1024.0);
         const double limitGb = Config::instance().fileMemoryLimitMb / 1024.0;
@@ -2106,6 +2185,10 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
         m_encoding = file.encoding;
         m_eolName = "N/A";
         m_filePath = path;
+        JournalBase unknown;
+        unknown.kind = JournalBase::Unknown;
+        unknown.docLen = note.size();
+        setJournalBase(unknown);
         setModified(false);
         return true;
     }
@@ -2124,11 +2207,20 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
     // before the text goes in, and styles only what is shown.
     const QString head = QString::fromUtf8(file.data(), int(qMin<qint64>(file.size(), 64 * 1024)));
     m_longestLine = qint64(file.maxLineLen);
+    const qint64 docLen = file.size();
     if (m_longestLine > NpLargeDoc::kLongLineBytes)
         loadLongLineView(file.data(), file.size(), detectLanguageFromPath(path, head), false);
     else
         bulkLoad(file.data(), file.size(), detectLanguageFromPath(path, head));
     file.release();
+    // The file is the document's clean text: an edit journal starts from it.
+    JournalBase base;
+    base.kind = file.truncated ? JournalBase::Unknown : JournalBase::File;
+    base.path = QFileInfo(path).absoluteFilePath();
+    base.fileSize = onDiskSize;
+    base.mtimeMs = onDiskMtime;
+    base.docLen = docLen;
+    setJournalBase(base);
     setModified(false);
 
     if (file.truncated) {
@@ -2177,10 +2269,32 @@ void Editor::setText(const QString &text) {
     QsciScintilla::setText(text);
 }
 
+// Scintilla's room to type into, moved to the top of the document, where
+// typing in a freshly opened one starts: its text gap (it is at the end after a load, and moving
+// it is a pass over the whole text: 100 ms at 200 MB on the first key), and
+// room in its line index (which it grows by copying all of it: 50 ms when a
+// key adds a line). A byte in and out, or for a big text a sixth of its
+// line count in line ends. Only inside beginBulk() (no notifications).
+void Editor::roomAtStart() {
+    QByteArray in(" ");
+    if (SendScintilla(SCI_GETLENGTH) >= NpLargeDoc::kMiB)
+        in = QByteArray(int(SendScintilla(SCI_GETLINECOUNT) / 6 + 16), '\n');
+    SendScintilla(SCI_INSERTTEXT, 0UL, in.constData());
+    SendScintilla(SCI_DELETERANGE, 0UL, long(in.size()));
+}
+
 void Editor::bulkLoad(const char *utf8, qint64 len, const QString &language, bool markModified) {
     const BulkState st = beginBulk(len, language);
+    // Room to type into. Scintilla sizes its text and style buffers to the
+    // text exactly, so one of the first keys in a big document copied both
+    // into bigger ones (285 ms at 200 MB). A sixteenth more up front is less
+    // than its own growth would add, without the copy.
+    if (len >= NpLargeDoc::kMiB) SendScintilla(SCI_ALLOCATE, (unsigned long)(len + len / 16));
     if (len > 0) SendScintilla(SCI_APPENDTEXT, uintptr_t(len), utf8);
+    // endBulk() does this when it marks the text modified.
+    if (len >= NpLargeDoc::kMiB && !markModified) roomAtStart();
     endBulk(st, markModified);
+    notifyJournalReplaced(utf8, len, markModified);
 }
 
 Editor::BulkState Editor::beginBulk(qint64 len, const QString &language) {
@@ -2233,11 +2347,9 @@ void Editor::endBulk(const BulkState &st, bool markModified) {
     if (markModified && st.prevUndo) {
         // Leave the save point the way an undoable edit does (QScintilla's
         // modified flag follows SCN_SAVEPOINTLEFT), without an undo step
-        // the user could take: one byte at the end, gone again, history
-        // cleared.
-        const long end = SendScintilla(SCI_GETLENGTH);
-        SendScintilla(SCI_APPENDTEXT, uintptr_t(1), " ");
-        SendScintilla(SCI_DELETERANGE, (unsigned long)end, 1L);
+        // the user could take: one byte at the start (where typing begins,
+        // so Scintilla's gap is left there), gone again, history cleared.
+        roomAtStart();
         SendScintilla(SCI_EMPTYUNDOBUFFER);
     }
     SendScintilla(SCI_SETMODEVENTMASK, (unsigned long)st.prevMask);
@@ -2339,6 +2451,7 @@ void Editor::loadLongLineView(const char *utf8, qint64 len, const QString &langu
         setReadOnly(true);
     }
     syncLongLineBanner();
+    notifyJournalReplaced(utf8, len, markModified);  // the text without the cuts
 }
 
 QByteArray Editor::documentBytes(qint64 from, qint64 to) const {
@@ -2365,6 +2478,39 @@ QByteArray Editor::documentBytes(qint64 from, qint64 to) const {
     return out;
 }
 
+QString Editor::fileText() const {
+    if (m_viewCuts.isEmpty()) return text();
+    return QString::fromUtf8(documentBytes());
+}
+
+QString Editor::selectedFileText() const {
+    if (m_viewCuts.isEmpty() || SendScintilla(SCI_GETSELECTIONS) != 1) return selectedText();
+    const qint64 from = qint64(SendScintilla(SCI_GETSELECTIONSTART));
+    const qint64 to = qint64(SendScintilla(SCI_GETSELECTIONEND));
+    return QString::fromUtf8(documentBytes(from, to));
+}
+
+// The i-th cut (0-based) sits before document offset m_viewCuts[i] - i.
+qint64 Editor::viewPosFromDoc(qint64 docPos, bool end) const {
+    if (m_viewCuts.isEmpty()) return docPos;
+    // Cuts before `docPos` (before or at it for a span's start): binary
+    // search on m_viewCuts[i] - i, which rises with i.
+    int lo = 0, hi = m_viewCuts.size();
+    while (lo < hi) {
+        const int mid = (lo + hi) / 2;
+        const qint64 at = m_viewCuts.at(mid) - mid;
+        if (end ? at < docPos : at <= docPos) lo = mid + 1;
+        else hi = mid;
+    }
+    return docPos + lo;
+}
+
+qint64 Editor::docPosFromView(qint64 viewPos) const {
+    if (m_viewCuts.isEmpty()) return viewPos;
+    const auto before = std::lower_bound(m_viewCuts.cbegin(), m_viewCuts.cend(), viewPos);
+    return viewPos - qint64(before - m_viewCuts.cbegin());
+}
+
 void Editor::copy() {
     if (m_viewCuts.isEmpty() || SendScintilla(SCI_GETSELECTIONS) != 1) {
         QsciScintilla::copy();
@@ -2380,8 +2526,10 @@ void Editor::editLongLineAnyway() {
     if (m_viewCuts.isEmpty() || m_formattingJson) return;
     const QByteArray whole = documentBytes();
     const bool modified = isModified();
+    const JournalBase base = m_journalBase;
     ScopedBulkLoad bulk(this);
     bulkLoad(whole.constData(), whole.size(), QString(), modified);
+    if (!modified) setJournalBase(base);  // the same text as before, at the same save point
 }
 
 namespace {
@@ -2589,6 +2737,17 @@ bool Editor::saveFile(const QString &path) {
         if (!ok || f.error() != QFileDevice::NoError) return false;
         const QString head = QString::fromUtf8(doc ? doc : "", int(qMin<qint64>(docLen, 64 * 1024)));
         const bool pathChanged = setPathAndLanguage(savePath, head);
+        // The file now holds exactly the BOM and the document.
+        const QFileInfo saved(savePath);
+        JournalBase base;
+        base.kind = JournalBase::File;
+        base.path = saved.absoluteFilePath();
+        base.fileSize = saved.size();
+        base.mtimeMs = saved.lastModified().toMSecsSinceEpoch();
+        base.docLen = docLen;
+        base.decode = 1;
+        base.bomLen = bom ? 3 : 0;
+        setJournalBase(base);
         setModified(false);
         if (pathChanged) emit documentIdentityChanged();
         return true;
@@ -2697,6 +2856,11 @@ bool Editor::saveFile(const QString &path) {
     // Pre-fix: post-Save-As the editor kept the old language indefinitely
     // until the user re-opened the file. User-reported.
     const bool pathChanged = setPathAndLanguage(savePath, textOut);
+    // Another encoding: reading the file back is not known to give these bytes.
+    JournalBase base;
+    base.kind = JournalBase::Unknown;
+    base.docLen = docBytes.size();
+    setJournalBase(base);
     setModified(false);
     if (pathChanged) emit documentIdentityChanged();
     return true;
@@ -3734,7 +3898,23 @@ void Editor::onScintillaModified(int position, int modificationType,
     emit changeHistoryUpdated();
 }
 
+void Editor::setJournalBase(const JournalBase &base) {
+    m_journalBase = base;
+    m_journalBaseStamp = m_editStamp;
+}
+
+void Editor::notifyJournalReplaced(const char *utf8, qint64 len, bool modified) {
+    m_lastChangeUndoRedo = false;
+    if (m_journal) m_journal->replaced(utf8, len, modified);
+}
+
 void Editor::onSavePointReached() {
+    // A save point that whoever set it did not describe (setModified(false)
+    // on some other text) is a text nothing outside the buffer holds. Undo
+    // and redo arrive back at the one described last.
+    if (m_editStamp != m_journalBaseStamp && !m_lastChangeUndoRedo)
+        m_journalBase.kind = JournalBase::Unknown;
+    if (m_journal) m_journal->savePointReached();
     // File-on-disk matches the buffer. Flip every orange-marked line to
     // green to indicate "this line WAS edited, and that edit is now saved".
     if (m_loadingFile) {

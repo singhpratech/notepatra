@@ -3121,6 +3121,63 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_large_session.cpp"
     message(STATUS "Regression test enabled — target: test_large_session")
 endif()
 
+# v0.1.141 edit journal: every change to an unsaved buffer reaches disk
+# within ~100 ms, whatever its size. A child window edits on a timer and is
+# killed at random moments; the restore must be byte for byte one of its
+# states, no older than 250 ms. Also torn and corrupted records, a base file
+# changed after the crash, a kill mid-copy, MCP reads and Find in a long-line
+# view, and no stall while typing into 200 MB.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_edit_journal.cpp")
+    set(EDIT_JOURNAL_SOURCES ${SOURCES})
+    list(FILTER EDIT_JOURNAL_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_edit_journal
+        test_edit_journal.cpp
+        ${EDIT_JOURNAL_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_edit_journal rust_core)
+    target_compile_definitions(test_edit_journal PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+    )
+    target_include_directories(test_edit_journal PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_edit_journal PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_edit_journal PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_edit_journal PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_edit_journal PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_edit_journal PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_edit_journal PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_edit_journal PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_edit_journal PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_edit_journal PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_edit_journal PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_edit_journal COMMAND $<TARGET_FILE:test_edit_journal>)
+    set_tests_properties(test_edit_journal PROPERTIES
+        LABELS "integration;mainwindow;session;perf;large-file"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NOTEPATRA_NO_UPDATE_CHECK=1"
+        RUN_SERIAL TRUE
+        TIMEOUT 900)
+    message(STATUS "Regression test enabled — target: test_edit_journal")
+endif()
+
 # Rename must refuse to overwrite an existing file (tab menu + File > Rename).
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_rename_tab_file.cpp")
     set(RENAME_TAB_SOURCES ${SOURCES})

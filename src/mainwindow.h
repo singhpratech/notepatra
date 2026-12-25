@@ -132,6 +132,9 @@ public:
     void saveSession(bool closing = false);
     // Big unsaved buffers' snapshot files (tests wait on its writes).
     class SessionSnapshots *sessionSnapshots() const { return m_snapshots; }
+    // Every unsaved buffer's edit journal (edit_journal.h); none in a
+    // session-less window.
+    class EditJournals *editJournals() const { return m_journals; }
     // Connect QCoreApplication::aboutToQuit to saveSession(). main() calls it
     // once; a function rather than an inline connect so a test can install
     // the same hook and prove a quit with no close event keeps the edits.
@@ -327,6 +330,21 @@ private:
     // Compact metadata fingerprint of the last session.json actually written.
     QByteArray m_lastSessionMeta;
     class SessionSnapshots *m_snapshots = nullptr;
+    class EditJournals *m_journals = nullptr;
+    // The journal the next editor attached continues (a restored tab).
+    struct JournalIdentity {
+        QString id;
+        quint64 generation = 1;
+        quint64 seq = 1;
+    };
+    JournalIdentity m_nextJournal;
+    // Starts the journals (a session-backed window, once its restore ran)
+    // and attaches every editor tab.
+    void ensureJournals();
+    void attachJournal(class Editor *e);
+    // Journals no session entry names that are newer than session.json: tabs
+    // made or first changed after its last write. They come back as tabs.
+    void restoreOrphanJournals(const QSet<QString> &claimed, qint64 sessionWriteMs);
     // restoreSession() is opening tabs: openFile() leaves the recent-files
     // save to the end of the restore (one config write, not one per tab).
     bool m_restoringSession = false;

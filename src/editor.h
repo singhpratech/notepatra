@@ -15,6 +15,7 @@
 #include <QVariant>
 
 #include "editor_symbols.h"
+#include "edit_journal_hook.h"
 #include "unicode_hex.h"
 
 class QContextMenuEvent;
@@ -95,6 +96,9 @@ public:
     // m_eolName so the status bar reflects the change. Optionally
     // converts existing line endings via convertEols().
     void setEolModeByName(const QString &name, bool convertExisting);
+    // Every line end to `mode` in one replacement (QsciScintilla's own goes
+    // one line at a time, quadratic in the document's size). One undo step.
+    void convertEols(EolMode mode);
 
     // Replaces the whole text with `len` UTF-8 bytes in one step, the way a
     // big document must be loaded (large_doc.h): the size limits and the
@@ -148,6 +152,16 @@ public:
     // The document's UTF-8 bytes from `from` to `to` (-1: the end), in
     // Scintilla positions; in the long-line view without the cuts.
     QByteArray documentBytes(qint64 from = 0, qint64 to = -1) const;
+    // The text as the file holds it (text(), without a long-line view's
+    // cuts): what MCP and the AI read.
+    QString fileText() const;
+    // The selection, likewise without the cuts.
+    QString selectedFileText() const;
+    // Long-line view: a document offset (as documentBytes() counts) to a
+    // Scintilla position, and back. `end`: the offset ends a span, so a cut
+    // right there stays outside it. The same number outside the view.
+    qint64 viewPosFromDoc(qint64 docPos, bool end = false) const;
+    qint64 docPosFromView(qint64 viewPos) const;
     // The banner's buttons. Edit anyway: the text whole and editable.
     // Format JSON: pretty-printed on a worker thread, then loaded as an
     // unsaved change; formatJsonFinished(ok) follows.
@@ -160,6 +174,14 @@ public:
     void zoomInPersistent();
     void zoomOutPersistent();
     void zoomResetPersistent();
+
+    // The edit journal (edit_journal.h) this document reports its changes
+    // to; none by default. The hook must outlive the editor or be cleared.
+    void setJournalHook(EditJournalHook *hook) { m_journal = hook; }
+    EditJournalHook *journalHook() const { return m_journal; }
+    // The document at its last save point, as far as anything outside the
+    // buffer holds it (opened from or saved to a file, or empty).
+    const JournalBase &journalBase() const { return m_journalBase; }
 
     // RAII guard for wholesale programmatic setText() outside loadFile().
     // Suppresses per-line change-history churn; on scope exit resets the
@@ -385,6 +407,8 @@ private:
     };
     BulkState beginBulk(qint64 len, const QString &language);
     void endBulk(const BulkState &st, bool markModified);
+    // Scintilla's room to type into, moved to the top (inside a bulk load).
+    void roomAtStart();
     void loadLongLineView(const char *utf8, qint64 len, const QString &language,
                           bool markModified);
     void syncLongLineBanner();
@@ -421,6 +445,12 @@ private:
     // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
     qint64 m_editStamp = 0;
     QElapsedTimer m_lastEdit;  // restarted with each m_editStamp step
+    EditJournalHook *m_journal = nullptr;
+    JournalBase m_journalBase;
+    qint64 m_journalBaseStamp = 0;  // m_editStamp when m_journalBase was set
+    bool m_lastChangeUndoRedo = false;
+    void setJournalBase(const JournalBase &base);
+    void notifyJournalReplaced(const char *utf8, qint64 len, bool modified);
     qint64 m_altXStamp = -1;
     long m_altXPos = -1;
     long m_altXSelStart = -1;  // the made character is selected from here
