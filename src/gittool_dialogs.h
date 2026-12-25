@@ -10,6 +10,7 @@
 #include "git_engine.h"
 
 #include <QDialog>
+#include <QStyledItemDelegate>
 #include <QLayout>
 #include <QSet>
 #include <QPalette>
@@ -78,6 +79,28 @@ class GitFlowLayout : public QLayout {
 // button's menu, then the `optional` widgets hide (each says nothing that
 // is not also in a tooltip nearby). The row owns their visibility: callers must not
 // show or hide them.
+// A path shortened to `width` pixels the way people tell files apart: the
+// folders go first, from the left ("…/reports/q3.txt", then "…/q3.txt");
+// only a name that does not fit alone loses its middle, keeping the
+// extension ("quarterly-…final.txt").
+QString gitElidePath(const QString &path, const QFontMetrics &fm, int width);
+// The same for a sentence that ends in a path ("Discard changes to
+// docs/a/b.txt"): the path's folders go first, then the words before it.
+QString gitElidePathInText(const QString &text, const QFontMetrics &fm, int width);
+
+// Draws one column's text through gitElidePath (or gitElidePathInText);
+// the other columns as usual.
+class GitPathDelegate : public QStyledItemDelegate {
+  public:
+    GitPathDelegate(int column, bool inText, QObject *parent = nullptr);
+    void paint(QPainter *p, const QStyleOptionViewItem &option,
+               const QModelIndex &index) const override;
+
+  private:
+    int m_column;
+    bool m_inText;
+};
+
 class GitOverflowRow : public QObject {
   public:
     GitOverflowRow(QWidget *row, QList<QWidget *> optional, QList<QAbstractButton *> fold,

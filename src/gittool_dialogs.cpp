@@ -35,6 +35,110 @@
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
+// ── Paths that keep their file name ────────────────────────────────────
+
+namespace {
+bool isPathSeparator(QChar c) {
+    return c == QLatin1Char('/') || c == QLatin1Char('\\');
+}
+} // namespace
+
+QString gitElidePath(const QString &path, const QFontMetrics &fm, int width) {
+    if (fm.horizontalAdvance(path) <= width)
+        return path;
+    if (width <= 0)
+        return QString();
+    const QString ell(QChar(0x2026));
+    // The folders, from the left: "…/reports/q3.txt", then "…/q3.txt".
+    int last = -1;
+    for (int i = 0; i < path.size(); ++i) {
+        if (!isPathSeparator(path.at(i)))
+            continue;
+        last = i;
+        if (i == 0)
+            continue;
+        const QString s = ell + path.mid(i);
+        if (fm.horizontalAdvance(s) <= width)
+            return s;
+    }
+    const QString name = path.mid(last + 1);
+    if (fm.horizontalAdvance(name) <= width)
+        return name;
+    // The name alone is too wide: its middle goes, the extension stays.
+    const int dot = name.lastIndexOf(QLatin1Char('.'));
+    const QString ext = dot > 0 && name.size() - dot <= 10 ? name.mid(dot) : QString();
+    if (!ext.isEmpty()) {
+        const QString stem = fm.elidedText(name.left(dot), Qt::ElideMiddle,
+                                           width - fm.horizontalAdvance(ext));
+        if (stem.size() > 1)
+            return stem + ext;
+    }
+    return fm.elidedText(name, Qt::ElideMiddle, width);
+}
+
+QString gitElidePathInText(const QString &text, const QFontMetrics &fm, int width) {
+    if (fm.horizontalAdvance(text) <= width)
+        return text;
+    // The last word with a folder in it is the path.
+    int start = -1, end = -1;
+    for (int i = text.size() - 1; i >= 0 && start < 0; --i) {
+        if (!isPathSeparator(text.at(i)))
+            continue;
+        int a = i, b = i;
+        while (a > 0 && !text.at(a - 1).isSpace())
+            --a;
+        while (b < text.size() && !text.at(b).isSpace())
+            ++b;
+        start = a;
+        end = b;
+    }
+    if (start < 0)
+        return fm.elidedText(text, Qt::ElideRight, width);
+    const QString before = text.left(start), path = text.mid(start, end - start),
+                  after = text.mid(end);
+    const int room = width - fm.horizontalAdvance(before) - fm.horizontalAdvance(after);
+    const QString shortPath = gitElidePath(path, fm, room);
+    if (!shortPath.isEmpty() && room > 0 && fm.horizontalAdvance(shortPath) <= room &&
+        (shortPath == path || shortPath.startsWith(QChar(0x2026))))
+        return before + shortPath + after;
+    // Then the words before it, keeping "…/name".
+    QString tail = path;
+    const int sep = [&path]() {
+        for (int i = path.size() - 1; i > 0; --i)
+            if (isPathSeparator(path.at(i)))
+                return i;
+        return -1;
+    }();
+    if (sep > 0)
+        tail = QString(QChar(0x2026)) + path.mid(sep);
+    tail += after;
+    const int left = width - fm.horizontalAdvance(tail) - fm.horizontalAdvance(QLatin1Char(' '));
+    if (left >= fm.horizontalAdvance(QStringLiteral("\u2026\u2026\u2026")))
+        return fm.elidedText(before.trimmed(), Qt::ElideRight, left) + QLatin1Char(' ') + tail;
+    return gitElidePath(path, fm, width - fm.horizontalAdvance(after)) + after;
+}
+
+GitPathDelegate::GitPathDelegate(int column, bool inText, QObject *parent)
+    : QStyledItemDelegate(parent), m_column(column), m_inText(inText) {}
+
+void GitPathDelegate::paint(QPainter *p, const QStyleOptionViewItem &option,
+                            const QModelIndex &index) const {
+    if (index.column() != m_column) {
+        QStyledItemDelegate::paint(p, option, index);
+        return;
+    }
+    QStyleOptionViewItem opt(option);
+    initStyleOption(&opt, index);
+    const QWidget *w = opt.widget;
+    QStyle *st = w ? w->style() : QApplication::style();
+    // As the style lays the text out: its rectangle, less a margin each side.
+    const int margin = st->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, w) + 1;
+    const int room = st->subElementRect(QStyle::SE_ItemViewItemText, &opt, w).width() - 2 * margin;
+    opt.text = m_inText ? gitElidePathInText(opt.text, opt.fontMetrics, room)
+                        : gitElidePath(opt.text, opt.fontMetrics, room);
+    st->drawControl(QStyle::CE_ItemViewItem, &opt, p, w);
+}
+
 // ── Palette and style ──────────────────────────────────────────────────
 
 GitUiPalette gitUiPalette() {

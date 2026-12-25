@@ -43,6 +43,8 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPaintDevice>
+#include <QPaintEngine>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QProcess>
@@ -586,6 +588,104 @@ static QStringList clippedTexts(QWidget *root) {
 
 // About 40% longer than English, accented, in ⟦ ⟧: covers German, French
 // and Russian lengths until the catalogues carry the Git tool's strings.
+// Records the text a widget paints, and where: what a person sees in a
+// list cell, after the delegate and the style shortened it.
+class TextRecorder : public QPaintDevice {
+  public:
+    struct Item {
+        QPointF at;
+        QString text;
+    };
+    explicit TextRecorder(QSize size, int dpi) : m_size(size), m_dpi(dpi) {}
+    QPaintEngine *paintEngine() const override {
+        return &m_engine;
+    }
+    const QVector<Item> &items() const {
+        return m_engine.items;
+    }
+
+  protected:
+    int metric(PaintDeviceMetric m) const override {
+        switch (m) {
+        case PdmWidth: return m_size.width();
+        case PdmHeight: return m_size.height();
+        case PdmWidthMM: return m_size.width() * 254 / (m_dpi * 10);
+        case PdmHeightMM: return m_size.height() * 254 / (m_dpi * 10);
+        case PdmNumColors: return 0x7fffffff;
+        case PdmDepth: return 32;
+        case PdmDpiX: case PdmDpiY: case PdmPhysicalDpiX: case PdmPhysicalDpiY: return m_dpi;
+        case PdmDevicePixelRatio: return 1;
+        case PdmDevicePixelRatioScaled: return int(QPaintDevice::devicePixelRatioFScale());
+        }
+        return 0;
+    }
+
+  private:
+    struct Engine : QPaintEngine {
+        Engine() : QPaintEngine(QPaintEngine::AllFeatures) {}
+        QVector<Item> items;
+        QTransform xf;
+        bool begin(QPaintDevice *) override { return true; }
+        bool end() override { return true; }
+        void updateState(const QPaintEngineState &st) override {
+            if (st.state() & QPaintEngine::DirtyTransform)
+                xf = st.transform();
+        }
+        void drawPixmap(const QRectF &, const QPixmap &, const QRectF &) override {}
+        void drawPolygon(const QPointF *, int, PolygonDrawMode) override {}
+        void drawPolygon(const QPoint *, int, PolygonDrawMode) override {}
+        void drawPath(const QPainterPath &) override {}
+        void drawTextItem(const QPointF &p, const QTextItem &ti) override {
+            items.append({xf.map(p), ti.text()});
+        }
+        Type type() const override { return QPaintEngine::User; }
+    };
+    QSize m_size;
+    int m_dpi;
+    mutable Engine m_engine;
+};
+
+// The Git tool keeps each row's path in this role (gittool.cpp RolePath).
+constexpr int kRolePath = Qt::UserRole + 4;
+static int g_pathsChecked = 0, g_pathsShortened = 0, g_pathsLosing = 0;
+
+// A path shortened to fit a list cell must still show its file name
+// whenever the name alone fits there.
+static QStringList pathsLosingNames(QWidget *root) {
+    QStringList bad;
+    for (QTreeWidget *view : root->findChildren<QTreeWidget *>()) {
+        if (!view->isVisible() || view->topLevelItemCount() == 0)
+            continue;
+        QWidget *vp = view->viewport();
+        TextRecorder rec(vp->size(), vp->logicalDpiX());
+        vp->render(&rec);
+        const int margin = view->style()->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, view) + 1;
+        for (const TextRecorder::Item &it : rec.items()) {
+            const QModelIndex idx = view->indexAt(QPoint(int(it.at.x()) + 1, int(it.at.y()) - 2));
+            if (!idx.isValid())
+                continue;
+            const QString path = idx.sibling(idx.row(), 0).data(kRolePath).toString();
+            const QString full = idx.data().toString();
+            if (path.isEmpty() || full != QDir::toNativeSeparators(path))
+                continue;
+            ++g_pathsChecked;
+            if (it.text == full)
+                continue;
+            ++g_pathsShortened;
+            const QString name = QFileInfo(path).fileName();
+            const QFontMetrics fm(view->font());
+            const int room = view->visualRect(idx).right() - int(it.at.x()) - margin;
+            if (fm.horizontalAdvance(name) <= room && !it.text.contains(name) && ++g_pathsLosing)
+                bad << QString("%1 shows the path \"%2\" as \"%3\": the file name is gone though it "
+                               "fits (%4 of %5 px)")
+                           .arg(describe(view, view->objectName()), full, it.text)
+                           .arg(fm.horizontalAdvance(name))
+                           .arg(room);
+        }
+    }
+    return bad;
+}
+
 class PseudoLong : public QTranslator {
   public:
     bool isEmpty() const override {
@@ -2252,6 +2352,37 @@ int main(int argc, char **argv) {
     }
     // ---- end section ----
 
+    // ---- section: path-elision ----
+    // "d/seed10.txt" showed as "d/se....txt" in a narrow list: the middle
+    // went, and with it the part that tells the files apart.
+    std::printf("== a shortened path keeps its file name ==\n");
+    {
+        const QFontMetrics fm(g_tool->font());
+        const QString p = QDir::toNativeSeparators("documents/reports/2026/quarterly-summary-final.txt");
+        const QString name = "quarterly-summary-final.txt";
+        const QString ell(QChar(0x2026));
+        const int full = fm.horizontalAdvance(p);
+        const QString one = gitElidePath(p, fm, full - 1);
+        check("too narrow by a pixel: the first folder goes",
+              one == ell + QDir::toNativeSeparators("/reports/2026/") + name, one);
+        const QString onlyName = gitElidePath(p, fm, fm.horizontalAdvance(ell + "/" + name));
+        check("then the folders, down to \"…/name\"",
+              onlyName == ell + QDir::separator() + name, onlyName);
+        const QString cut = gitElidePath(p, fm, fm.horizontalAdvance(name) - 10);
+        check("a name that does not fit alone loses its middle and keeps its extension",
+              cut.endsWith("-final.txt") || (cut.endsWith(".txt") && cut.contains(ell)), cut);
+        check("and is no wider than asked", fm.horizontalAdvance(cut) <= fm.horizontalAdvance(name) - 10,
+              QString::number(fm.horizontalAdvance(cut)));
+        const QString sentence = "Discard changes to " + p;
+        const QString s1 = gitElidePathInText(sentence, fm, fm.horizontalAdvance(sentence) - 20);
+        check("in a sentence, the path's folders go first",
+              s1.startsWith("Discard changes to " + ell) && s1.endsWith(name), s1);
+        const QString s2 = gitElidePathInText(sentence, fm, fm.horizontalAdvance(ell + "/" + name) + 40);
+        check("then the words before it, keeping the name", s2.endsWith(name), s2);
+        check("a path that fits stays whole", gitElidePath(p, fm, full) == p);
+    }
+    // ---- end section ----
+
     // ---- section: no-clipped-text ----
     // No text cut off in the Git tab or its dialogs: 1024x768 to 4K, Simple
     // and Full, guide shown and hidden, a conflicted repository's banner, in
@@ -2274,6 +2405,24 @@ int main(int argc, char **argv) {
         put(cdir, "c.txt", "main side\n");
         git(cdir, {"commit", "-q", "-am", "main edit"});
         git(cdir, {"merge", "feature"});
+        // Paths in folders, some long, in a commit and among the changes:
+        // a narrow list must shorten their folders, not their names.
+        const QString pdir = base + "/gate paths";
+        QDir().mkpath(pdir);
+        git(pdir, {"init", "-q", "-b", "main"});
+        const QStringList longPaths = {
+            "d/seed10.txt", "d/seed11.txt", "documents/reports/2026/quarterly-summary-final.txt",
+            "src/components/navigation/SidebarNavigationPanelController.cpp",
+            "a-file-name-so-long-that-no-narrow-column-anywhere-could-ever-show-it-whole.md"};
+        for (const QString &lp : longPaths) {
+            QDir().mkpath(QFileInfo(pdir + "/" + lp).absolutePath());
+            put(pdir, lp, "x\n");
+        }
+        git(pdir, {"add", "-A"});
+        git(pdir, {"commit", "-q", "-m", "files in folders"});
+        QDir().mkpath(pdir + "/notes/meeting-minutes");
+        put(pdir, "notes/meeting-minutes/2026-12-24-planning-session.md", "y\n");
+        put(pdir, "d/seed10.txt", "changed\n");
 
         const QList<QSize> sizes = {{1024, 768}, {1366, 768}, {1920, 1080}, {3840, 2160}};
         const QString start = UiLanguage::inEffect();
@@ -2283,8 +2432,8 @@ int main(int argc, char **argv) {
         auto record = [&](const QString &where, const QStringList &bad) {
             for (const QString &b : bad) {
                 QString kind = b;
-                for (const char *cut : {" needs ", " shows ", " is elided", " is taller",
-                                        " scrolls"})
+                for (const char *cut : {" needs ", " shows the path", " shows ", " is elided",
+                                        " is taller", " scrolls"})
                     if (kind.contains(QLatin1String(cut)))
                         kind = kind.left(kind.indexOf(QLatin1String(cut)) + int(strlen(cut)));
                 if (!kinds.contains(kind))
@@ -2292,7 +2441,8 @@ int main(int argc, char **argv) {
                 kinds.insert(kind);
             }
         };
-        auto sweep = [&](const QString &lang, const QString &repoDir, bool fullOnly) {
+        auto sweep = [&](const QString &lang, const QString &repoDir, bool fullOnly,
+                         const QList<QSize> &only = {}) {
             auto *t = new GitToolWidget;
             const int at = tabs->addTab(t, "gate");
             tabs->setCurrentIndex(at);
@@ -2308,7 +2458,7 @@ int main(int argc, char **argv) {
             }
             pump(150);
             auto *guide = t->findChild<QPushButton *>("guideBtn");
-            for (const QSize &sz : sizes) {
+            for (const QSize &sz : only.isEmpty() ? sizes : only) {
                 mw.resize(sz);
                 pump(60);
                 for (GitToolWidget::Mode m : {GitToolWidget::Simple, GitToolWidget::Full}) {
@@ -2325,7 +2475,7 @@ int main(int argc, char **argv) {
                                 te->verticalScrollBar()->setValue(
                                     te->verticalScrollBar()->maximum());
                         pump(60);
-                        QStringList bad = clippedTexts(t);
+                        QStringList bad = clippedTexts(t) + pathsLosingNames(t);
                         auto *gs = t->findChild<QScrollArea *>("guideScroll");
                         if (on && gs && gs->verticalScrollBar()->isVisible())
                             bad << "the guide scrolls: part of it is cut off";
@@ -2426,17 +2576,52 @@ int main(int argc, char **argv) {
             pump(50);
             sweep(lang, repo, false);
             sweep(lang, cdir, true);
+            sweep(lang, pdir, false);
             dialogs(lang);
             if (lang == "pseudo")
                 QCoreApplication::removeTranslator(&pseudo);
         }
         UiRetranslate::switchTo(start.isEmpty() ? "en" : start, "native");
+        // 1024x768 in the dark themes too (theme colours change no sizes,
+        // but a theme's style sheet can change paddings and fonts).
+        auto themeAction = [&mw](const QString &key) -> QAction * {
+            const QString label =
+                key == "Monokai" ? key
+                                 : QApplication::translate("MainWindow", key.toUtf8().constData(),
+                                                           "theme");
+            for (QAction *a : mw.findChildren<QAction *>())
+                if (a->isCheckable() && a->actionGroup() && a->text() == label)
+                    return a;
+            return nullptr;
+        };
+        QStringList themesSwept;
+        for (const QString &theme : {QStringLiteral("Dark"), QStringLiteral("Monokai")}) {
+            QAction *a = themeAction(theme);
+            if (!a)
+                continue;
+            a->trigger();
+            pump(100);
+            themesSwept << theme;
+            for (const QString &dirs : {repo, cdir, pdir})
+                sweep("en " + theme, dirs, dirs == cdir, {QSize(1024, 768)});
+            dialogs("en " + theme);
+        }
+        if (QAction *a = themeAction("Light"))
+            a->trigger();
+        check("the gate ran at 1024x768 in Dark and Monokai too",
+              themesSwept.size() == 2, themesSwept.join(' '));
         mw.resize(1400, 900);
         pump(100);
         if (!skipped.isEmpty())
             std::printf("  SKIP languages with no catalogue: %s\n", qPrintable(skipped.join(' ')));
         std::printf("  %d texts checked (%d in the long pseudo-translation), %d distinct clipped\n",
                     g_textsChecked, g_pseudoTexts, int(kinds.size()));
+        std::printf("  %d paths in lists checked, %d shortened, %d shortened past their file "
+                    "name\n",
+                    g_pathsChecked, g_pathsShortened, g_pathsLosing);
+        check("the path rule saw long paths shortened (not vacuous)",
+              g_pathsChecked > 150 && g_pathsShortened > 20,
+              QString("%1 checked, %2 shortened").arg(g_pathsChecked).arg(g_pathsShortened));
         // Not vacuous: the walk saw the tab and dialogs, and the pseudo
         // language really reached them.
         check("the clipping walk saw the Git tab and its dialogs in every language",
