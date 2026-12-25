@@ -1661,6 +1661,62 @@ int main(int argc, char **argv) {
             if (!measured)
                 check("scrolling stays smooth (no GUI stall over 250 ms)", worst < 250,
                       QString::number(worst));
+
+            // A refresh far down the list: it reloaded the first 400 rows
+            // only, and the selection and the view jumped back to the top.
+            if (model->rowCount() > 1300) {
+                const int r = 1200;
+                auto oidAt = [model](int row) {
+                    return model->index(row, 0).data(GitHistoryModel::OidRole).toString();
+                };
+                view->setCurrentIndex(model->index(r, GitHistoryModel::ColSubject));
+                view->selectionModel()->select(
+                    model->index(r + 2, 0),
+                    QItemSelectionModel::Select | QItemSelectionModel::Rows);
+                view->scrollTo(model->index(r - 6, 0), QAbstractItemView::PositionAtTop);
+                settle();
+                pump(100);
+                const QString sel = oidAt(r), sel2 = oidAt(r + 2);
+                const QModelIndex topAt = view->indexAt(QPoint(1, 1));
+                const QString topOid = topAt.data(GitHistoryModel::OidRole).toString();
+                const int topY = view->visualRect(topAt).top();
+                const QString subjectWas = child<QLabel>("detailsSubject")->text();
+                bool reset = false;
+                QObject ctx;
+                QObject::connect(model, &QAbstractItemModel::modelReset, &ctx,
+                                 [&reset]() { reset = true; });
+                emit g_tool->engine()->refsChanged();
+                waitFor([&reset, model]() { return reset && !model->isLoading(); }, 30000);
+                settle();
+                pump(300);
+                waitFor([model]() { return !model->isLoading(); }, 30000);
+                pump(100);
+                const QModelIndex cur = view->currentIndex();
+                const QModelIndex topNow = view->indexAt(QPoint(1, 1));
+                check("a refresh 1,200 rows down keeps the selected commit",
+                      reset && cur.data(GitHistoryModel::OidRole).toString() == sel &&
+                          child<QLabel>("detailsSubject")->text() == subjectWas,
+                      QString("reloaded %1, row %2 of %3, details \"%4\" (was \"%5\")")
+                          .arg(reset)
+                          .arg(cur.row())
+                          .arg(model->rowCount())
+                          .arg(child<QLabel>("detailsSubject")->text(), subjectWas));
+                const int r2 = model->rowOf(sel2);
+                check("and the other selected commit",
+                      r2 >= 0 && view->selectionModel()->isRowSelected(r2, QModelIndex()),
+                      QString::number(r2));
+                check("and the rows in view",
+                      topNow.data(GitHistoryModel::OidRole).toString() == topOid &&
+                          view->visualRect(topNow).top() == topY,
+                      QString("top row %1 at %2 (was row %3 at %4)")
+                          .arg(topNow.row())
+                          .arg(view->visualRect(topNow).top())
+                          .arg(topAt.row())
+                          .arg(topY));
+            } else {
+                check("the long history scrolled past 1,300 rows", false,
+                      QString::number(model->rowCount()));
+            }
         } else {
             check("history view, versions list and models found", false);
         }

@@ -229,6 +229,11 @@ class GitToolWidget : public QWidget {
     // (the one shown before, or a new commit); armed by reloadHistory.
     QString m_keepOid;
     bool m_keepArmed = false;
+    // Where History was when it reloaded: the commits selected and the one
+    // at the top of the view (empty when a new commit is to be shown).
+    QStringList m_keepSelected;
+    QString m_keepTopOid;
+    int m_keepTopDy = 0;
     QString m_simpleOid;
     int m_refreshGen = 0;
     int m_refreshPending = 0;

@@ -106,6 +106,7 @@ QString shortOid(const QString &oid) {
     return oid.left(7);
 }
 
+
 // What a column heading needs to show its whole text (padding, sort arrow).
 int headingWidth(QHeaderView *h, int section) {
     if (!h->model())
@@ -922,8 +923,11 @@ QWidget *GitToolWidget::buildCenter() {
         m_history->setColumnWidth(GitHistoryModel::ColGraph, m_historyModel->graphWidth());
         updateHistoryCount();
         if (m_keepArmed) {
-            // The first page after a reload: select the commit shown before
-            // (or the one just made), if it is still there.
+            // The rows loaded before the reload are back: select the commit
+            // shown before (or the one just made), if it is still there, and
+            // show the same rows as before.
+            if (m_historyModel->isRefilling())
+                return;
             m_keepArmed = false;
             const QString keep = m_keepOid;
             m_keepOid.clear();
@@ -931,8 +935,31 @@ QWidget *GitToolWidget::buildCenter() {
             if (row >= 0) {
                 m_history->setCurrentIndex(
                     m_historyModel->index(row, GitHistoryModel::ColSubject));
+                QItemSelection sel;
+                for (const QString &oid : qAsConst(m_keepSelected)) {
+                    const int r = m_historyModel->rowOf(oid);
+                    if (r >= 0 && r != row)
+                        sel.select(m_historyModel->index(r, 0),
+                                   m_historyModel->index(r, GitHistoryModel::ColCount - 1));
+                }
+                if (!sel.isEmpty())
+                    m_history->selectionModel()->select(sel, QItemSelectionModel::Select);
+                const int top = m_historyModel->rowOf(m_keepTopOid);
+                if (top >= 0) {
+                    const QModelIndex at = m_historyModel->index(top, GitHistoryModel::ColSubject);
+                    m_history->scrollTo(at, QAbstractItemView::PositionAtTop);
+                    if (m_history->verticalScrollMode() == QAbstractItemView::ScrollPerPixel) {
+                        QScrollBar *vs = m_history->verticalScrollBar();
+                        vs->setValue(vs->value() + m_history->visualRect(at).top() -
+                                     m_keepTopDy);
+                    }
+                }
+                m_keepSelected.clear();
+                m_keepTopOid.clear();
                 return;
             }
+            m_keepSelected.clear();
+            m_keepTopOid.clear();
             if (!keep.isEmpty() && keep == m_detailsOid)
                 showCommitDetails(QString());
         }
@@ -1521,6 +1548,8 @@ void GitToolWidget::openFolder(const QString &dirIn) {
     m_detailsOid.clear();
     m_keepOid.clear(); // nothing of the last repository to select here
     m_keepArmed = false;
+    m_keepSelected.clear();
+    m_keepTopOid.clear();
     m_simpleOid.clear();
     if (dir.isEmpty()) {
         showNotRepo(QString());
@@ -1993,10 +2022,27 @@ void GitToolWidget::reloadHistory() {
         return;
     // Keep showing the selected commit if it is still there (a commit just
     // made, waiting to be selected, goes first).
+    const bool samePlace = m_keepOid.isEmpty() || m_keepOid == m_detailsOid;
     if (m_keepOid.isEmpty())
         m_keepOid = m_detailsOid;
+    // A reload armed earlier and not landed yet already holds the place.
+    if (!m_keepArmed) {
+        m_keepSelected.clear();
+        m_keepTopOid.clear();
+        m_keepTopDy = 0;
+        if (samePlace) {
+            for (const QModelIndex &i : m_history->selectionModel()->selectedRows())
+                m_keepSelected << i.data(GitHistoryModel::OidRole).toString();
+            const QModelIndex top = m_history->indexAt(QPoint(1, 1));
+            if (top.isValid()) {
+                m_keepTopOid = top.data(GitHistoryModel::OidRole).toString();
+                m_keepTopDy = m_history->visualRect(top).top();
+            }
+        }
+    }
     m_keepArmed = true;
-    m_historyModel->reload();
+    // As many rows as are loaded now, so a commit far down is found again.
+    m_historyModel->reload(qMax(m_historyModel->rowCount(), m_historyModel->rowOf(m_keepOid) + 1));
     m_timelineModel->reload();
 }
 

@@ -101,6 +101,7 @@ GitHistoryModel::GitHistoryModel(QObject *parent) : QAbstractTableModel(parent) 
 
 void GitHistoryModel::setEngine(GitEngine *engine) {
     m_engine = engine;
+    m_refillTo = 0;
     reload();
 }
 
@@ -112,7 +113,9 @@ void GitHistoryModel::setPageSize(int n) {
     m_pageSize = qMax(20, n);
 }
 
-void GitHistoryModel::reload() {
+void GitHistoryModel::reload(int atLeast) {
+    // A reload during a reload still brings back what the first one was after.
+    m_refillTo = qMax(atLeast, isRefilling() ? m_refillTo : 0);
     beginResetModel();
     ++m_generation;
     m_commits.clear();
@@ -178,7 +181,8 @@ void GitHistoryModel::loadPage() {
     m_loading = true;
     GitLogQuery q;
     q.skip = m_commits.size();
-    q.limit = m_pageSize;
+    q.limit = isRefilling() ? qBound(m_pageSize, m_refillTo - m_commits.size(), kRefillPage)
+                            : m_pageSize;
     q.allRefs = m_allRefs;
     const int gen = m_generation;
     QPointer<GitHistoryModel> self(this);
@@ -201,10 +205,14 @@ void GitHistoryModel::loadPage() {
         }
         self->m_hasMore = page.hasMore && page.error.isEmpty();
         self->m_loading = false;
+        if (!self->isRefilling())
+            self->m_refillTo = 0;
         if (!page.error.isEmpty())
             emit self->loadFailed(page.error);
         emit self->pageLoaded(self->m_commits.size());
-        if (self)
+        if (self && self->isRefilling() && !self->m_loading)
+            self->loadPage();  // the rows shown before the reload, without waiting for a scroll
+        else if (self)
             self->scheduleTopUp();
     });
 }
