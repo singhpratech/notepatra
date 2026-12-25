@@ -4573,6 +4573,65 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tool.cpp")
     message(STATUS "Regression test enabled — target: test_git_tool")
 endif()
 
+# Tahni's everyday flows end to end, by keyboard, in Light, Dark and Monokai:
+# clone, commit and push, branch + merge conflict + Keep mine + Continue, Undo
+# of the merge, stash and pop, squash and Undo, a terminal commit the panels
+# follow, and the live language switch. Every control is reached with Tab.
+# NP_SHOTS_DIR=<dir> leaves a screenshot per flow and theme.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tool_flows.cpp")
+    set(GIT_FLOWS_TEST_SOURCES ${SOURCES})
+    list(FILTER GIT_FLOWS_TEST_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_git_tool_flows
+        test_git_tool_flows.cpp
+        ${GIT_FLOWS_TEST_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_git_tool_flows rust_core)
+    # The language flow switches to the pseudo-locale (<build>/i18n).
+    if(TARGET notepatra_pseudo)
+        add_dependencies(test_git_tool_flows notepatra_pseudo)
+    endif()
+    target_compile_definitions(test_git_tool_flows PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    )
+    target_include_directories(test_git_tool_flows PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    # notepatra_i18n: Preferences offers the bundled languages.
+    target_link_libraries(test_git_tool_flows PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_git_tool_flows PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_git_tool_flows PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_git_tool_flows PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_git_tool_flows PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_git_tool_flows PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_git_tool_flows PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_git_tool_flows PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_git_tool_flows PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_git_tool_flows PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_git_tool_flows COMMAND $<TARGET_FILE:test_git_tool_flows>)
+    set_tests_properties(test_git_tool_flows PROPERTIES
+        LABELS "integration;mainwindow;git" TIMEOUT 400)
+    message(STATUS "Regression test enabled — target: test_git_tool_flows")
+endif()
+
 # ── MCP bridge protocol test (v0.1.118) ──
 # Offscreen-safe: fake editor host + real QLocalServer round-trip. Links
 # Widgets because the write tier's human-approval card is a real QFrame the
