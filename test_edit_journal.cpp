@@ -1000,6 +1000,21 @@ int main(int argc, char *argv[]) {
         EXPECT("one undo brings the CR LF back, and the journal has it",
                m->documentBytes().count("\r\n") > 50000 && NpJournal::recover(dir, mid, &rec) &&
                    rec.doc == m->documentBytes());
+        EXPECT("and the bookmark stays on its line through the undo",
+               (m->markersAtLine(100) & 1) && !(m->markersAtLine(0) & 1));
+        m->SendScintilla(QsciScintilla::SCI_REDO);
+        EXPECT("redo: LF again, the bookmark still on its line",
+               !m->documentBytes().contains('\r') && (m->markersAtLine(100) & 1) &&
+                   !(m->markersAtLine(0) & 1));
+        m->SendScintilla(QsciScintilla::SCI_UNDO);
+        EXPECT("undo again: CR LF, the bookmark on its line",
+               m->documentBytes().count("\r\n") > 50000 && (m->markersAtLine(100) & 1) &&
+                   !(m->markersAtLine(0) & 1));
+        m->markerDelete(100, 0);
+        j->waitForWriter();
+        rec = NpJournal::Recovered();
+        EXPECT("the journal followed the redo and undo",
+               NpJournal::recover(dir, mid, &rec) && rec.doc == m->documentBytes());
         EXPECT("still in step", j->statsFor(m).mismatches == 0);
 
         // d2. Many small changes: past 50 000 records the journal folds them

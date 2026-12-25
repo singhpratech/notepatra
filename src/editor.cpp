@@ -476,6 +476,11 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
             });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
             this, &Editor::onScintillaModified);
+    // convertEols' container undo actions, met by undo and redo.
+    connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
+            [this](int, int type, const char *, int, int, int, int, int, int token, int) {
+                if ((type & 0x40000) && (type & (0x20 | 0x40))) eolUndoStep(token, type);
+            });
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTREACHED,
             this, &Editor::onSavePointReached);
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTLEFT,
@@ -892,6 +897,41 @@ void Editor::setEolModeByName(const QString &name, bool convertExisting) {
 // replacement is one pass, and one undo step, as the conversion was. A
 // conversion keeps every line where it is, so markers and the caret go back
 // to their lines.
+namespace {
+// Tokens of convertEols' container undo actions.
+constexpr int kEolStepStart = 0x4e504531, kEolStepEnd = 0x4e504532;
+constexpr unsigned kLineMarkers = (1u << 21) - 1;  // markers 0-20
+}  // namespace
+
+QVector<QPair<long, unsigned>> Editor::lineMarkers() const {
+    QVector<QPair<long, unsigned>> marks;
+    for (long l = long(SendScintilla(SCI_MARKERNEXT, 0UL, long(kLineMarkers))); l >= 0;
+         l = long(SendScintilla(SCI_MARKERNEXT, (unsigned long)(l + 1), long(kLineMarkers))))
+        marks.append({l, unsigned(SendScintilla(SCI_MARKERGET, (unsigned long)l)) & kLineMarkers});
+    return marks;
+}
+
+void Editor::setLineMarkers(const QVector<QPair<long, unsigned>> &marks) {
+    for (int m = 0; m < 21; ++m) SendScintilla(SCI_MARKERDELETEALL, (unsigned long)m);
+    for (const auto &mk : marks)
+        for (int m = 0; m < 21; ++m)
+            if (mk.second & (1u << m)) SendScintilla(SCI_MARKERADD, (unsigned long)mk.first, long(m));
+}
+
+// Undo meets the end of convertEols' step first, redo its start: the
+// markers are read there, before the text changes, and set again at the
+// other end, after it.
+void Editor::eolUndoStep(int token, int type) {
+    if (token != kEolStepStart && token != kEolStepEnd) return;
+    const bool undo = (type & 0x20) != 0;  // SC_PERFORMED_UNDO
+    if (token == (undo ? kEolStepEnd : kEolStepStart)) {
+        m_eolStepMarkers = lineMarkers();
+    } else {
+        setLineMarkers(m_eolStepMarkers);
+        m_eolStepMarkers.clear();
+    }
+}
+
 void Editor::convertEols(EolMode mode) {
     if (isReadOnly()) return;
     const QByteArray before = documentBytes();
@@ -913,13 +953,8 @@ void Editor::convertEols(EolMode mode) {
     after.append(p + run, int(n - run));
     if (after == before) return;
 
-    // Markers 0-20 (bookmarks and the like) by line; 21-24 are the change
-    // history, which the replacement itself updates.
-    constexpr unsigned kKeep = (1u << 21) - 1;
-    QVector<QPair<long, unsigned>> marks;
-    for (long l = long(SendScintilla(SCI_MARKERNEXT, 0UL, long(kKeep))); l >= 0;
-         l = long(SendScintilla(SCI_MARKERNEXT, (unsigned long)(l + 1), long(kKeep))))
-        marks.append({l, unsigned(SendScintilla(SCI_MARKERGET, (unsigned long)l)) & kKeep});
+    // Every line keeps its number: the markers go back by line.
+    const QVector<QPair<long, unsigned>> marks = lineMarkers();
     auto where = [this](long pos) {
         const long line = long(SendScintilla(SCI_LINEFROMPOSITION, (unsigned long)pos));
         return qMakePair(line, pos - long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)line)));
@@ -929,16 +964,17 @@ void Editor::convertEols(EolMode mode) {
     const long firstLine = long(SendScintilla(SCI_GETFIRSTVISIBLELINE));
     const long xOffset = long(SendScintilla(SCI_GETXOFFSET));
 
+    // The two container actions tell undo and redo where the replacement
+    // starts and ends (eolUndoStep).
     SendScintilla(SCI_BEGINUNDOACTION);
+    SendScintilla(SCI_ADDUNDOACTION, (unsigned long)kEolStepStart, 0L);
     SendScintilla(SCI_TARGETWHOLEDOCUMENT);
     SendScintilla(SCI_REPLACETARGET, uintptr_t(after.size()), after.constData());
+    SendScintilla(SCI_ADDUNDOACTION, (unsigned long)kEolStepEnd, 0L);
     SendScintilla(SCI_ENDUNDOACTION);
 
     // The removed lines' markers all landed on line 0.
-    for (int m = 0; m < 21; ++m) SendScintilla(SCI_MARKERDELETEALL, (unsigned long)m);
-    for (const auto &mk : qAsConst(marks))
-        for (int m = 0; m < 21; ++m)
-            if (mk.second & (1u << m)) SendScintilla(SCI_MARKERADD, (unsigned long)mk.first, long(m));
+    setLineMarkers(marks);
     auto back = [this](const QPair<long, long> &at) {
         const long start = long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)at.first));
         const long end = long(SendScintilla(SCI_GETLINEENDPOSITION, (unsigned long)at.first));

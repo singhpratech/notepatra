@@ -449,6 +449,13 @@ private:
     JournalBase m_journalBase;
     qint64 m_journalBaseStamp = 0;  // m_editStamp when m_journalBase was set
     bool m_lastChangeUndoRedo = false;
+    // Markers 0-20 by line (bookmarks and the like; 21-24 are the change
+    // history). convertEols keeps them, and so do its undo and redo: it
+    // brackets its replacement with two container undo actions.
+    QVector<QPair<long, unsigned>> lineMarkers() const;
+    void setLineMarkers(const QVector<QPair<long, unsigned>> &marks);
+    void eolUndoStep(int token, int type);
+    QVector<QPair<long, unsigned>> m_eolStepMarkers;
     void setJournalBase(const JournalBase &base);
     void notifyJournalReplaced(const char *utf8, qint64 len, bool modified);
     qint64 m_altXStamp = -1;
