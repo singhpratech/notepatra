@@ -23,6 +23,11 @@
 //   * no file content is ever lost: every blob that was in the working tree
 //     (and the index, where the action promises it) is still in the working
 //     tree, the index, or reachable from a ref or a stash entry;
+//   * the no-loss oracle: every blob seen in the working tree or the index
+//     during a run is still recoverable (refs, the undo refs and safety
+//     copies under refs/notepatra, the stash, the reflogs) after every Undo
+//     and at the end of the seed; only what the simulated user destroys
+//     behind the engine's back (an edit, a terminal command) is exempt;
 //   * a refused or failed action or Undo changes nothing;
 //   * Undo applied twice is refused and changes nothing;
 //   * no lock file is left behind and `git fsck` stays clean.
@@ -360,6 +365,18 @@ static QSet<QString> available(const QString &repo, const State &now) {
     return out;
 }
 
+// What the no-loss oracle counts as recoverable: the above, plus every
+// reflog entry (NOTEPATRA_FUZZ_STRICT_NOLOSS=1 leaves the reflogs out).
+static QSet<QString> recoverable(const QString &repo, const State &now) {
+    QSet<QString> out = available(repo, now);
+    if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_STRICT_NOLOSS") > 0)
+        return out;
+    const Sh r = git(repo, {"rev-list", "--objects", "--reflog"});
+    for (const QString &line : lines(r.out))
+        out.insert(line.section(' ', 0, 0));
+    return out;
+}
+
 static QStringList lostBlobs(const QSet<QString> &had, const QSet<QString> &avail) {
     QStringList out;
     for (const QString &b : had)
@@ -491,7 +508,49 @@ class Fuzzer {
         return {m_server, m_server2};
     }
     State snap() {
-        return capture(m_repo, servers());
+        State s = capture(m_repo, servers());
+        see(s);
+        return s;
+    }
+    // The no-loss oracle: every blob seen in the working tree or the index
+    // during the run, with where it was first seen. Content the simulated
+    // user destroys behind the engine's back (an edit, a terminal command)
+    // is forgiven; anything else must stay recoverable.
+    QHash<QString, QString> m_seen;
+    void see(const State &s) {
+        for (auto it = s.files.cbegin(); it != s.files.cend(); ++it) {
+            const QString b = it.value().section(':', 2);
+            if (it.value().startsWith("f:") && b != kEmptyBlob && !m_seen.contains(b))
+                m_seen.insert(b, QString("#%1 file %2").arg(actions).arg(it.key()));
+        }
+        for (const QByteArray &rec : s.index.split('\0')) {
+            const QList<QByteArray> f = rec.split(' ');
+            const QString b = QString::fromLatin1(f.value(1));
+            if (f.size() >= 3 && f.at(0) != "160000" && b != kEmptyBlob && !m_seen.contains(b))
+                m_seen.insert(b, QString("#%1 index %2")
+                                     .arg(actions)
+                                     .arg(QString::fromUtf8(rec.mid(rec.indexOf('\t') + 1))));
+        }
+    }
+    void forgive(const State &before, const State &after) {
+        const QSet<QString> av = recoverable(m_repo, after);
+        QSet<QString> had = before.wtBlobs;
+        had.unite(before.idxBlobs);
+        for (const QString &b : had)
+            if (!av.contains(b))
+                m_seen.remove(b);
+    }
+    void noLoss(const QString &tag) {
+        const QSet<QString> av = recoverable(m_repo, snap());
+        QStringList lost;
+        for (auto it = m_seen.cbegin(); it != m_seen.cend(); ++it)
+            if (!av.contains(it.key()))
+                lost << it.key().left(10) + " (" + it.value() + ")";
+        check(tag + " everything seen this run is still recoverable", lost.isEmpty(),
+              lost.mid(0, 10).join("\n"));
+        // Each loss is reported once.
+        for (auto it = m_seen.begin(); it != m_seen.end();)
+            it = av.contains(it.key()) ? std::next(it) : m_seen.erase(it);
     }
     QStringList localBranches() {
         return lines(git(m_repo, {"for-each-ref", "--format=%(refname:short)", "refs/heads/"}).out);
@@ -1131,6 +1190,7 @@ void Fuzzer::afterAction(const QString &name, const State &s0, const GitOutcome 
     const State s2 = snap();
     ++cov.undoNow;
     const QString utag = tag + " undo" + (opt.isEmpty() ? QString() : "(" + opt + ")");
+    noLoss(utag);
     QSet<QString> had2 = s0.wtBlobs;
     had2.unite(s1b.wtBlobs);
     const QSet<QString> avail2 = available(m_repo, s2);
@@ -1228,6 +1288,7 @@ void Fuzzer::deferredUndo() {
     const State s1 = snap();
     Coverage &cov = coverage[h.name];
     ++cov.undoLater;
+    noLoss(tag);
     const QSet<QString> avail = available(m_repo, s1);
     const QStringList lost = lostBlobs(s0.wtBlobs, avail);
     check(tag + " loses no content", lost.isEmpty(),
@@ -1281,8 +1342,11 @@ void Fuzzer::runSeed() {
     }
     std::printf("== seed %u (variant %s): %d actions ==\n", m_seed, qPrintable(m_tag), m_steps);
     for (int i = 0; i < m_steps; ++i) {
-        if (chance(35))
+        if (chance(35)) {
+            const State before = snap();
             userEdit();
+            forgive(before, snap());
+        }
         if (chance(10))
             deferredUndo();
         if (chance(15))
@@ -1294,6 +1358,8 @@ void Fuzzer::runSeed() {
         settle(*m_eng);
         const State s1 = snap();
         ++actions;
+        if (name == "terminal") // typed by the user
+            forgive(s0, s1);
         if (s0.inprog.isEmpty() && !s1.inprog.isEmpty() && !o.entry.leftState.isEmpty()) {
             m_preOp = s0;
             m_havePreOp = true;
@@ -1308,6 +1374,7 @@ void Fuzzer::runSeed() {
         deferredUndo();
         settle(*m_eng);
     }
+    noLoss(QString("[seed %1] at the end:").arg(m_seed));
     const QStringList sane = sanity(m_repo, true);
     check(QString("[seed %1] repository sane at the end (fsck)").arg(m_seed), sane.isEmpty(),
           sane.join("\n"));
