@@ -49,6 +49,7 @@
 #include <QTreeWidget>
 
 #include <cstdio>
+#include <cmath>
 #include <functional>
 #ifdef Q_OS_LINUX
 #include <sys/resource.h>
@@ -1416,6 +1417,71 @@ int main(int argc, char **argv) {
               QString("row %1, details \"%2\"").arg(hv->currentIndex().row()).arg(subject->text()));
         g_tool->openFolder(repo);
         settle();
+    }
+    // ---- end section ----
+
+    // ---- section: theme-counts ----
+    // The +1 / -0 counts of the commit shown stay readable (WCAG AA, 4.5:1
+    // on the list) after a theme switch. They kept Light's colours on Dark:
+    // #1E7A1E on #232428 is 2.85:1.
+    std::printf("== commit details: the line counts follow the theme ==\n");
+    {
+        auto luminance = [](const QColor &c) {
+            auto ch = [](double v) {
+                v /= 255.0;
+                return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * ch(c.red()) + 0.7152 * ch(c.green()) + 0.0722 * ch(c.blue());
+        };
+        auto contrast = [&luminance](const QColor &a, const QColor &b) {
+            double x = luminance(a), y = luminance(b);
+            if (x < y)
+                std::swap(x, y);
+            return (x + 0.05) / (y + 0.05);
+        };
+        auto themeAction = [&mw](const QString &key) -> QAction * {
+            const QString label = key == "Monokai"
+                                      ? key
+                                      : QApplication::translate("MainWindow", key.toUtf8().constData(),
+                                                                "theme");
+            for (QAction *a : mw.findChildren<QAction *>())
+                if (a->isCheckable() && a->actionGroup() && a->text() == label)
+                    return a;
+            return nullptr;
+        };
+        g_tool->setMode(GitToolWidget::Full);
+        auto *hv = child<QTreeView>("historyView");
+        auto *files = child<QTreeWidget>("detailsFiles");
+        waitFor([hv]() { return hv->model()->rowCount() >= 1; }, 10000);
+        hv->setCurrentIndex(hv->model()->index(0, GitHistoryModel::ColSubject));
+        waitFor([files]() { return files->topLevelItemCount() > 0; }, 10000);
+        QStringList worst;
+        bool found = files->topLevelItemCount() > 0;
+        for (const QString &theme : {QStringLiteral("Light"), QStringLiteral("Dark"),
+                                     QStringLiteral("Monokai"), QStringLiteral("Light")}) {
+            QAction *a = themeAction(theme);
+            found = found && a;
+            if (!a)
+                continue;
+            a->trigger();
+            pump(100);
+            const QColor card(gitUiPalette().card);
+            QTreeWidgetItem *it = files->topLevelItem(0);
+            if (!it)
+                continue;
+            for (int col : {2, 3}) {
+                const double r = contrast(it->foreground(col).color(), card);
+                if (r < 4.5)
+                    worst << QString("%1 col %2: %3 on %4 = %5:1")
+                                 .arg(theme)
+                                 .arg(col)
+                                 .arg(it->foreground(col).color().name(), card.name())
+                                 .arg(r, 0, 'f', 2);
+            }
+        }
+        check("the theme actions and a commit with files are there", found);
+        check("the + and - counts reach 4.5:1 in Light, Dark and Monokai after switching",
+              found && worst.isEmpty(), worst.join("; "));
     }
     // ---- end section ----
 

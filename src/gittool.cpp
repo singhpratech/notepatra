@@ -2164,6 +2164,15 @@ QStringList GitToolWidget::guideStepsDone() const {
 
 // ── Commit details and diffs ───────────────────────────────────────────
 
+// The +added / -removed columns of a commit's file list.
+static void colourCounts(QTreeWidget *list, const GitUiPalette &p) {
+    for (int i = 0; i < list->topLevelItemCount(); ++i) {
+        QTreeWidgetItem *it = list->topLevelItem(i);
+        it->setForeground(2, QColor(p.success));
+        it->setForeground(3, QColor(p.error));
+    }
+}
+
 static void fillFileList(QTreeWidget *list, const GitCommitDetails &d, bool simple,
                          const GitUiPalette &p) {
     list->clear();
@@ -2178,8 +2187,6 @@ static void fillFileList(QTreeWidget *list, const GitCommitDetails &d, bool simp
                 list, {QString(f.status), QDir::toNativeSeparators(f.path),
                        f.binary ? QStringLiteral("-") : QStringLiteral("+%1").arg(f.added),
                        f.binary ? QStringLiteral("-") : QStringLiteral("\u2212%1").arg(f.removed)});
-            it->setForeground(2, QColor(p.success));
-            it->setForeground(3, QColor(p.error));
             it->setToolTip(0, word);
         }
         it->setData(0, RolePath, f.path);
@@ -2189,6 +2196,8 @@ static void fillFileList(QTreeWidget *list, const GitCommitDetails &d, bool simp
         if (!f.origPath.isEmpty())
             it->setToolTip(simple ? 0 : 1, GitToolWidget::tr("Renamed from %1").arg(f.origPath));
     }
+    if (!simple)
+        colourCounts(list, p);
 }
 
 void GitToolWidget::showCommitDetails(const QString &oid) {
@@ -3506,6 +3515,10 @@ void GitToolWidget::onThemeChanged() {
     fillChanges();
     updateGuide();
     reloadActivity();
+    // Colours set from the palette when they were filled.
+    colourCounts(m_detFiles, gitUiPalette());
+    if (!m_msgBar->isHidden())
+        setMessage(m_lastMessage, m_msgLabel->property("kind").toString());
     if (m_history)
         m_history->viewport()->update();
 }
