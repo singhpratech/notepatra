@@ -1065,7 +1065,16 @@ void Fuzzer::afterAction(const QString &name, const State &s0, const GitOutcome 
               "\nchanged: " + diffState(s0, s1, Promise()).mid(0, 20).join("\n"));
     // 2. A failed action with no undo changed nothing.
     if (!o.ok && !o.entry.canUndo() && name != "terminal") {
-        const QStringList d = diffState(s0, s1, promise);
+        QStringList d = diffState(s0, s1, promise);
+        // A pull that stops after its fetch keeps what the fetch brought:
+        // new tags, like the remote-tracking branches.
+        if (name == "pull")
+            d.erase(std::remove_if(d.begin(), d.end(),
+                                   [](const QString &l) {
+                                       return l.startsWith("ref refs/tags/") &&
+                                              l.contains(": <none> -> ");
+                                   }),
+                    d.end());
         check(tag + " a failed action changes nothing", d.isEmpty(),
               describe(o) + "\n" + d.mid(0, 20).join("\n"));
     }
@@ -1122,7 +1131,11 @@ void Fuzzer::afterAction(const QString &name, const State &s0, const GitOutcome 
         // snapshot only, which is not in the state).
         check(utag + " refused undo changes nothing", d.isEmpty(),
               describe(u) + "\n" + d.mid(0, 20).join("\n"));
-        const bool expected = serverMovedNow || u.errorKind == GitErrorKind::Refused;
+        // The server may refuse by its own policy (it won't delete its
+        // default branch): the stated reason is its message.
+        const bool serverSaidNo = name == "push" && u.message.contains("remote: error:");
+        const bool expected =
+            serverMovedNow || serverSaidNo || u.errorKind == GitErrorKind::Refused;
         check(utag + " immediate undo works (or refuses for a stated reason)",
               expected && !u.message.isEmpty(), describe(u));
         return;
@@ -1232,9 +1245,11 @@ void Fuzzer::deferredUndo() {
               s1.headOid);
     else if (kind == "reset")
         check(tag + " HEAD is back", s1.headOid == d.value("prev").toString());
-    else if (kind == "reset_keep")
-        check(tag + " HEAD is back", s1.headOid == d.value("to").toString(),
-              s1.headOid + " vs " + d.value("to").toString());
+    else if (kind == "reset_keep") {
+        // Restore version: back off the "Saved before" commit too.
+        const QString want = d.value(d.contains("start") ? "start" : "to").toString();
+        check(tag + " HEAD is back", s1.headOid == want, s1.headOid + " vs " + want);
+    }
     else if (kind == "stash_drop")
         check(tag + " stash is back",
               s1.stash.join("\n").contains(d.value("oid").toString()));
