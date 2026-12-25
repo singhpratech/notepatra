@@ -21,6 +21,7 @@
 class GitHistoryDelegate;
 class GitHistoryModel;
 class QButtonGroup;
+class QFileSystemWatcher;
 class QFrame;
 class QLabel;
 class QLineEdit;
@@ -34,6 +35,7 @@ class QTextBrowser;
 class QToolButton;
 class QTreeView;
 class QTreeWidget;
+class QTimer;
 class QTreeWidgetItem;
 class QVBoxLayout;
 class TerminalWidget;
@@ -121,7 +123,7 @@ class GitToolWidget : public QWidget {
     void textDiffRequested(const QString &title, const QString &leftText,
                            const QString &leftLabel, const QString &rightText,
                            const QString &rightLabel, const QString &repoRoot,
-                           const QString &relPath);
+                           const QString &relPath, const QString &wireTitle);
     void resolveInEditorRequested(const QString &absPath);
     void keyGenRequested();
     void titleChanged(const QString &title);
@@ -133,6 +135,7 @@ class GitToolWidget : public QWidget {
 
   protected:
     void showEvent(QShowEvent *e) override;
+    void hideEvent(QHideEvent *e) override;
     void changeEvent(QEvent *e) override;
     void resizeEvent(QResizeEvent *e) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
@@ -240,6 +243,20 @@ class GitToolWidget : public QWidget {
     int m_refreshPending = 0;
     bool m_busy = false;
     int m_running = 0; // engine actions started and not finished
+    // A git run outside (a terminal): while the tab shows, the repository's
+    // git folder is watched and the panels refresh shortly after it changes.
+    QFileSystemWatcher *m_gitWatch = nullptr;
+    QTimer *m_gitWatchTimer = nullptr;
+    QString m_commonDir;        // a linked worktree keeps its refs here
+    qint64 m_burstStart = 0;    // first change of a burst (ms since epoch)
+    qint64 m_quietUntil = 0;    // an action of ours just ended: its own refresh covers it
+    int m_watchGen = 0;
+    void resolveCommonDir();
+    void startWatching();
+    void stopWatching();
+    void watchGitDirs();
+    void onGitDirChanged();
+    void onGitWatchTimeout();
     bool m_guideYielded = false; // guide hidden while the conflict banner shows
     bool m_fillingChanges = false;
     QString m_lastMessage;

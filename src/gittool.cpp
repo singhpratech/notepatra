@@ -8,16 +8,22 @@
 #include "gittool_dialogs.h"
 #include "rustbridge.h"
 #include "terminal.h"
+#include "unicode_text.h"
 
 #include <QApplication>
 #include <QButtonGroup>
 #include <QClipboard>
 #include <QComboBox>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFileSystemWatcher>
+#include <QHideEvent>
+#include <QShortcut>
+#include <QTextCodec>
 #include <QFontDatabase>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
@@ -32,6 +38,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
@@ -272,6 +279,9 @@ QString stripAnsi(QString s) {
 }
 
 bool looksBinary(const QByteArray &b) {
+    // UTF-16 and UTF-32 text has NUL bytes too: a BOM says it is text.
+    if (QTextCodec::codecForUtfText(b, nullptr))
+        return false;
     return b.left(8000).contains('\0');
 }
 
@@ -417,6 +427,13 @@ GitToolWidget::GitToolWidget(QWidget *parent) : QWidget(parent) {
     QSettings s;
     m_mode = s.value(QStringLiteral("GitTool/mode")).toString() == QLatin1String("simple") ? Simple
                                                                                           : Full;
+    m_gitWatch = new QFileSystemWatcher(this);
+    m_gitWatchTimer = new QTimer(this);
+    m_gitWatchTimer->setSingleShot(true);
+    connect(m_gitWatch, &QFileSystemWatcher::directoryChanged, this,
+            &GitToolWidget::onGitDirChanged);
+    connect(m_gitWatch, &QFileSystemWatcher::fileChanged, this, &GitToolWidget::onGitDirChanged);
+    connect(m_gitWatchTimer, &QTimer::timeout, this, &GitToolWidget::onGitWatchTimeout);
     buildUi();
     applyTheme();
     setMode(m_mode);
@@ -1185,6 +1202,15 @@ QWidget *GitToolWidget::buildCenter() {
     m_commitMsg->setMinimumHeight(m_commitMsg->fontMetrics().lineSpacing() * 2 +
                                   2 * m_commitMsg->frameWidth() + 10);
     m_commitMsg->setTabChangesFocus(true);
+    // Ctrl+Enter in the message commits, as Commit does.
+    for (const QKeySequence &k : {QKeySequence(Qt::CTRL | Qt::Key_Return),
+                                  QKeySequence(Qt::CTRL | Qt::Key_Enter)}) {
+        auto *sc = new QShortcut(k, m_commitMsg, nullptr, nullptr, Qt::WidgetShortcut);
+        connect(sc, &QShortcut::activated, this, [this]() {
+            if (m_commitBtn && m_commitBtn->isEnabled() && m_commitBtn->isVisible())
+                m_commitBtn->click();
+        });
+    }
     auto *mr = new QHBoxLayout;
     mr->setSpacing(6);
     mr->addWidget(m_commitMsg, 1);
@@ -1746,6 +1772,7 @@ void GitToolWidget::attach(GitEngine *e) {
     });
     m_engineConns << connect(e, &GitEngine::actionFinished, this, [this](const GitOutcome &o) {
         m_running = qMax(0, m_running - 1);
+        m_quietUntil = QDateTime::currentMSecsSinceEpoch() + 600;
         if (m_running == 0)
             setBusyUi(false, QString());
         // Actions from MCP (or anything else) refresh the panels too.
@@ -1770,6 +1797,9 @@ void GitToolWidget::attach(GitEngine *e) {
     m_timelineModel->setEngine(e);
     reloadActivity();
     refreshAll();
+    stopWatching();
+    resolveCommonDir();
+    startWatching();
     emit repositoryOpened(e->root());
 }
 
@@ -1777,6 +1807,9 @@ void GitToolWidget::detach() {
     for (const QMetaObject::Connection &c : m_engineConns)
         disconnect(c);
     m_engineConns.clear();
+    stopWatching();
+    m_commonDir.clear();
+    ++m_watchGen;
     m_running = 0;
     m_saving = false;
     m_engine = nullptr;
@@ -2029,6 +2062,121 @@ void GitToolWidget::showEvent(QShowEvent *e) {
     // Files may have changed in the editor or outside while hidden.
     if (m_engine && !e->spontaneous())
         refreshAll();
+    startWatching();
+}
+
+void GitToolWidget::hideEvent(QHideEvent *e) {
+    QWidget::hideEvent(e);
+    // Another tab in front: nothing to keep current. (A minimised window
+    // keeps watching; it shows again without a refresh.)
+    if (!e->spontaneous())
+        stopWatching();
+}
+
+// ── A git run outside ──────────────────────────────────────────────────
+// While the tab shows, the git folder is watched: HEAD, the index, packed-refs
+// and the merge / rebase markers live there (a change shows on the folder),
+// the branches, tags and server branches under refs/. A burst of changes
+// (a rebase) refreshes once, 300 ms after it settles or at most 1.5 s after
+// it began. The refresh is the usual one: its git status takes no lock.
+
+void GitToolWidget::resolveCommonDir() {
+    m_commonDir.clear();
+    if (!m_engine)
+        return;
+    // A linked worktree has its own git folder (HEAD, index) and shares the
+    // refs with the main one: git rev-parse --git-common-dir names it.
+    const int gen = ++m_watchGen;
+    const QString root = m_engine->root();
+    auto *p = new QProcess(this);
+    p->setWorkingDirectory(root);
+    connect(p, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this, p, gen, root](int code, QProcess::ExitStatus st) {
+                p->deleteLater();
+                if (gen != m_watchGen || !m_engine)
+                    return;
+                const QString out = QString::fromUtf8(p->readAllStandardOutput()).trimmed();
+                if (st == QProcess::NormalExit && code == 0 && !out.isEmpty())
+                    m_commonDir = QDir::cleanPath(QDir(root).absoluteFilePath(out));
+                if (m_gitWatch && !m_gitWatch->directories().isEmpty())
+                    watchGitDirs();
+            });
+    connect(p, &QProcess::errorOccurred, p, [p](QProcess::ProcessError) { p->deleteLater(); });
+    p->start(QStringLiteral("git"), {QStringLiteral("rev-parse"), QStringLiteral("--git-common-dir")});
+}
+
+void GitToolWidget::startWatching() {
+    if (!m_engine || !isVisible() || m_engine->gitDir().isEmpty())
+        return;
+    watchGitDirs();
+}
+
+void GitToolWidget::stopWatching() {
+    if (!m_gitWatch)
+        return;
+    const QStringList dirs = m_gitWatch->directories();
+    if (!dirs.isEmpty())
+        m_gitWatch->removePaths(dirs);
+    const QStringList files = m_gitWatch->files();
+    if (!files.isEmpty())
+        m_gitWatch->removePaths(files);
+    m_gitWatchTimer->stop();
+    m_burstStart = 0;
+}
+
+void GitToolWidget::watchGitDirs() {
+    if (!m_engine)
+        return;
+    const QString gitDir = QDir::cleanPath(m_engine->gitDir());
+    const QString common = m_commonDir.isEmpty() ? gitDir : m_commonDir;
+    QStringList want = {gitDir};
+    if (common != gitDir)
+        want << common;
+    // refs and every folder under it (feature/x keeps its file in refs/heads/feature).
+    QStringList todo = {common + QStringLiteral("/refs")};
+    while (!todo.isEmpty() && want.size() < 256) {
+        const QString d = todo.takeFirst();
+        if (!QFileInfo(d).isDir())
+            continue;
+        want << d;
+        for (const QString &sub : QDir(d).entryList(QDir::Dirs | QDir::NoDotAndDotDot))
+            todo << d + QLatin1Char('/') + sub;
+    }
+    QStringList add;
+    const QStringList have = m_gitWatch->directories();
+    for (const QString &d : qAsConst(want))
+        if (!have.contains(d))
+            add << d;
+    if (!add.isEmpty())
+        m_gitWatch->addPaths(add);
+}
+
+void GitToolWidget::onGitDirChanged() {
+    if (!m_engine || !isVisible())
+        return;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    if (!m_gitWatchTimer->isActive())
+        m_burstStart = now;
+    // Settles for 300 ms, or 1.5 s into a long burst.
+    if (now - m_burstStart < 1200 || !m_gitWatchTimer->isActive())
+        m_gitWatchTimer->start(300);
+}
+
+void GitToolWidget::onGitWatchTimeout() {
+    m_burstStart = 0;
+    if (!m_engine || !isVisible())
+        return;
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    // Our own action changed it: the engine refreshes after it anyway.
+    if (m_running > 0 || now < m_quietUntil)
+        return;
+    // A query of ours is still out: look again once it is back.
+    if (m_engine->pendingJobs() > 0) {
+        m_gitWatchTimer->start(300);
+        return;
+    }
+    watchGitDirs(); // a new branch folder under refs/
+    refreshAll();
 }
 
 void GitToolWidget::refreshAll() {
@@ -2707,10 +2855,16 @@ void GitToolWidget::showBytesDiff(const QByteArray &oldBytes, const QByteArray &
         showOfficeDiff(oldBytes, newBytes, path, title);
         return;
     }
-    emit textDiffRequested(title, QString::fromUtf8(oldBytes), leftLabel,
-                           QString::fromUtf8(newBytes), rightLabel,
+    // As the editor and Compare read files: a BOM picks UTF-8/16/32, else
+    // UTF-8, else the system code page; line ends shown as \n.
+    // The tab's title for MCP, in English as every wire title is.
+    const QString name = QFileInfo(path).fileName();
+    const QString wire = gitContext ? QStringLiteral("%1: your changes").arg(name)
+                                    : QStringLiteral("%1 in %2").arg(name, rightLabel);
+    emit textDiffRequested(title, NpText::decodeTextFile(oldBytes), leftLabel,
+                           NpText::decodeTextFile(newBytes), rightLabel,
                            gitContext && m_engine ? m_engine->root() : QString(),
-                           gitContext ? path : QString());
+                           gitContext ? path : QString(), wire);
 }
 
 void GitToolWidget::showDiffPage(const QString &title, const QString &html) {
@@ -3796,6 +3950,12 @@ void GitToolWidget::onSidebarContextMenu(const QPoint &pos) {
             run([e, index](bool, GitEngine::Done d) {
                 if (e)
                     e->stashPop(index, GitSource::Button, d);
+            });
+        });
+        menu.addAction(tr("Apply (keep it in the list)"), this, [this, e, index]() {
+            run([e, index](bool, GitEngine::Done d) {
+                if (e)
+                    e->stashApply(index, GitSource::Button, d);
             });
         });
         menu.addAction(tr("Drop (throw away)..."), this, [this, e, index]() {

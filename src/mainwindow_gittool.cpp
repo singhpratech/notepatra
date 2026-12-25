@@ -84,8 +84,11 @@ void MainWindow::openGitToolTab() {
     connect(git, &GitToolWidget::textDiffRequested, this,
             [this](const QString &title, const QString &leftText, const QString &leftLabel,
                    const QString &rightText, const QString &rightLabel, const QString &repoRoot,
-                   const QString &relPath) {
+                   const QString &relPath, const QString &wireTitle) {
                 auto *cmp = new CompareWidget;
+                // MCP reads the English title (setWireTitle in mainwindow.cpp).
+                cmp->setProperty("npWireTitle", wireTitle);
+                cmp->setProperty("npShownTitle", title);
                 connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
                 exitAiFullscreenIfActive();
                 const int idx = m_tabs->addTab(cmp, title);
@@ -118,6 +121,16 @@ void MainWindow::openGitToolTab() {
         });
         helper->attach(editor, abs);
         helper->show();
+    });
+    // The folder pane shows the repository when it shows nothing yet, or a
+    // folder the repository is not in (the old Git panel's habit).
+    connect(git, &GitToolWidget::repositoryOpened, this, [this](const QString &root) {
+        if (root.isEmpty() || !m_explorer)
+            return;
+        const QString cur = QDir::cleanPath(m_explorer->rootPath());
+        const QString r = QDir::cleanPath(root);
+        if (cur.isEmpty() || (r != cur && !r.startsWith(cur + QLatin1Char('/'))))
+            m_explorer->setRoot(r);
     });
     connect(git, &GitToolWidget::keyGenRequested, this, [this]() {
         int idx = -1;
