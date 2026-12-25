@@ -2065,6 +2065,24 @@ static void runRegressions(const QString &base) {
               L.reachable("newer work\n") && L.reachable("first version\n"),
               describe(dc) + "\n" + describe(u) + "\nnow: " + L.read("dir/sub file.txt"));
     }
+    {
+        Lab L(base, "R30 a later stash undo whose pop conflicts changes nothing");
+        L.commitFile("f.txt", "base\n", "1");
+        L.commitFile("g.txt", "g base\n", "g");
+        put(L.repo, "f.txt", "stashed change\n");
+        GitEngine &e = L.open();
+        const GitOutcome sp = run([&](GitEngine::Done d) { e.stashPush("work", false, GitSource::Button, d); });
+        git(L.repo, {"rm", "-q", "f.txt"}); // the pop: modify/delete conflict
+        git(L.repo, {"commit", "-q", "-m", "f.txt removed"});
+        put(L.repo, "g.txt", "g staged only\n");
+        git(L.repo, {"add", "g.txt"});
+        put(L.repo, "g.txt", "g in the files\n");
+        const State s0 = L.state();
+        const GitOutcome u = L.undo(sp);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R30 the undo stops on the conflict and leaves everything as it was",
+              sp.ok && !u.ok && d.isEmpty(), describe(sp) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
         // Git LFS repository runs the smudge filter for every file and can

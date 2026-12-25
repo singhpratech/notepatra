@@ -943,6 +943,36 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
             return false;
         }
     }
+    // A conflict here now (say a stash pop that just failed) stops git
+    // restore ("path is unmerged"): those entries go first; the index is put
+    // back from the snapshot below.
+    {
+        QStringList lsU{QStringLiteral("ls-files"), QStringLiteral("-u"), QStringLiteral("-z")};
+        if (!paths.isEmpty())
+            lsU << QStringLiteral("--") << paths;
+        QByteArray drop;
+        QSet<QString> seen;
+        for (const QString &rec : nulSplit(git(lsU, lit).out)) {
+            const QString p = rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+            if (!seen.contains(p)) {
+                seen.insert(p);
+                drop += p.toUtf8() + '\0';
+            }
+        }
+        if (!drop.isEmpty()) {
+            GitRunOptions in;
+            in.input = drop;
+            const GitRunResult r = act({QStringLiteral("update-index"),
+                                        QStringLiteral("--force-remove"), QStringLiteral("-z"),
+                                        QStringLiteral("--stdin")},
+                                       in);
+            if (!r.ok) {
+                if (err)
+                    *err = r.text();
+                return false;
+            }
+        }
+    }
     // Files: write the snapshot's version.
     if (!inSnap.isEmpty()) {
         QStringList args{QStringLiteral("restore"), QStringLiteral("--source=") + s.commit,
