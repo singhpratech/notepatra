@@ -458,11 +458,24 @@ static void testSuggestions(MainWindow &mw, const QString &dir) {
            doc->text() == u("नमकीनपुरवा किताबें\nनम\nकिताबें"));
 
     std::printf("-- another open document's words rank before the list\n");
+    // Counts left running by the steps above move on to any uncounted
+    // document; let them end first, so only this keystroke can start one.
+    {
+        QElapsedTimer t;
+        t.start();
+        while (!Editor::wordCountIdle() && t.elapsed() < 5000) {
+            QApplication::processEvents();
+            QTest::qWait(5);
+        }
+    }
+    EXPECT("no word count is still running from the steps above", Editor::wordCountIdle());
     Editor *other = freshTab(mw);
     other->setText(u("नमज़ोरियत\n"));
     Editor *third = freshTab(mw);
     third->applyConfig();
     const int otherCounts = other->completionStats().rebuilds;
+    EXPECT("nothing counted the other document before the keystroke",
+           other->completionWords().isEmpty());
     // The keystrokes alone, without the event loop running after them.
     for (QChar c : u("नम")) {
         QKeyEvent ev(QEvent::KeyPress, 0, Qt::NoModifier, QString(c));

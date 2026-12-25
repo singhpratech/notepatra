@@ -4346,6 +4346,46 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <source>Un&amp;comment Block</source>
         <translation type="vanished">Décomme&amp;nter le bloc</translation>
     </message>
+    <message>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>L&apos;ouverture de «&#xa0;%1&#xa0;» demande environ %2 de mémoire, et %3 sont libres en ce moment. Le système peut ralentir ou fermer d&apos;autres programmes.
+
+L&apos;ouvrir quand même&#x202f;?</translation>
+    </message>
+    <message>
+        <source>Format JSON</source>
+        <translation>Formater le JSON</translation>
+    </message>
+    <message>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>Met le JSON en forme sur des lignes courtes et modifiables. Le fichier ne change que lorsque vous enregistrez.</translation>
+    </message>
+    <message>
+        <source>Edit anyway</source>
+        <translation>Modifier quand même</translation>
+    </message>
+    <message>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>Affiche les longues lignes en entier et permet de les modifier. L&apos;éditeur peut cesser de répondre pendant longtemps.</translation>
+    </message>
+    <message>
+        <source>Formatting the JSON...</source>
+        <translation>Mise en forme du JSON...</translation>
+    </message>
+    <message>
+        <source>The JSON was not formatted: %1</source>
+        <translation>Le JSON n&apos;a pas été mis en forme&#x202f;: %1</translation>
+    </message>
+    <message>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>Ce fichier contient une ligne de %1. La modifier serait très lent, elle est donc affichée en lecture seule, coupée en lignes courtes.</translation>
+    </message>
+    <message>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>Les coupures n&apos;existent qu&apos;à l&apos;écran&#x202f;: l&apos;enregistrement et la copie conservent le texte du fichier. La recherche ne trouve pas un texte qui chevauche une coupure.</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -9275,6 +9315,14 @@ Notepatra v%1</translation>
         <source>Later</source>
         <translation>Plus tard</translation>
     </message>
+    <message>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>Le retour automatique à la ligne reste désactivé pour les fichiers de plus de %1 Mo&#x202f;: les renvoyer à la ligne figerait l&apos;éditeur.</translation>
+    </message>
+    <message>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>Le texte non enregistré de l&apos;onglet «&#xa0;%1&#xa0;» n&apos;a pas pu être restauré&#x202f;: son fichier de récupération est introuvable.</translation>
+    </message>
 </context>
 <context>
     <name>McpBridge</name>
@@ -11517,7 +11565,32 @@ Un fichier existant n&apos;est jamais écrasé — choisissez plutôt un autre n
         <translation>Afficher l&apos;onglet Bienvenue au démarrage (quand il n&apos;y a aucun fichier de session à restaurer)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>Accessibilité</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>Prise en charge des lecteurs d’écran&#xa0;:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>Automatique</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>Toujours active</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>Automatique donne à un lecteur d’écran le texte complet de chaque éditeur tant que le système en signale un en cours d’exécution, et garde sinon les très gros fichiers rapides. Choisissez Toujours active si votre technologie d’assistance n’est pas détectée&#xa0;; la saisie dans les très gros fichiers est alors plus lente.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>Général</translation>
     </message>

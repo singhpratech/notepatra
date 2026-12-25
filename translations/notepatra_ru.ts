@@ -4348,6 +4348,46 @@ Notepatra может его открыть, но для загрузки нуж�
         <source>Un&amp;comment Block</source>
         <translation type="vanished">Раскомм&amp;ентировать блок</translation>
     </message>
+    <message>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>Для открытия «%1» нужно около %2 памяти, а сейчас свободно %3. Система может замедлиться или закрыть другие программы.
+
+Всё равно открыть?</translation>
+    </message>
+    <message>
+        <source>Format JSON</source>
+        <translation>Форматировать JSON</translation>
+    </message>
+    <message>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>Отформатировать JSON в короткие редактируемые строки. Файл изменится только при сохранении.</translation>
+    </message>
+    <message>
+        <source>Edit anyway</source>
+        <translation>Всё равно редактировать</translation>
+    </message>
+    <message>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>Показать длинные строки целиком и разрешить правку. Редактор может надолго перестать отвечать.</translation>
+    </message>
+    <message>
+        <source>Formatting the JSON...</source>
+        <translation>Форматирование JSON...</translation>
+    </message>
+    <message>
+        <source>The JSON was not formatted: %1</source>
+        <translation>JSON не отформатирован: %1</translation>
+    </message>
+    <message>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>В этом файле есть строка размером %1. Её правка была бы очень медленной, поэтому файл показан только для чтения и разбит на короткие строки.</translation>
+    </message>
+    <message>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>Разбиение есть только на экране: при сохранении и копировании остаётся исходный текст файла. Поиск не находит текст, который проходит через место разбиения.</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -9289,6 +9329,14 @@ Notepatra v%1</translation>
         <source>Later</source>
         <translation>Позже</translation>
     </message>
+    <message>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>Перенос строк остаётся выключенным для файлов больше %1 МБ: перенос заморозил бы редактор.</translation>
+    </message>
+    <message>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>Не удалось восстановить несохранённый текст вкладки «%1»: файл восстановления отсутствует.</translation>
+    </message>
 </context>
 <context>
     <name>McpBridge</name>
@@ -11540,7 +11588,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>Показывать вкладку приветствия при запуске (если нет файлов сеанса для восстановления)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>Специальные возможности</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>Поддержка программ чтения с экрана:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>Автоматически</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>Всегда включена</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>Автоматически даёт программе чтения с экрана полный текст каждого редактора, пока система сообщает, что такая программа запущена, а в остальное время сохраняет быстрой работу с очень большими файлами. Выберите Всегда включена, если ваша вспомогательная технология не определяется; набор в очень больших файлах тогда медленнее.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>Общие</translation>
     </message>

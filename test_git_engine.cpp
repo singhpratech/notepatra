@@ -769,7 +769,7 @@ int main(int argc, char **argv) {
     st = statusOf(eng);
     check("split stops with the commit's changes unstaged",
           rw.ok && st.state == "rebasing" && entryFor(st, "split a.txt") &&
-              entryFor(st, "split a.txt")->untracked,
+              entryFor(st, "split a.txt")->unstaged() && !entryFor(st, "split a.txt")->staged(),
           describe(rw) + "\n" + porcelain(repo));
     git(repo, {"add", "split a.txt"});
     git(repo, {"commit", "-q", "-m", "thing a"});
@@ -1128,9 +1128,11 @@ int main(int argc, char **argv) {
               ru.ok && get(plainDir, "notes.txt") == "uncommitted three\n" &&
                   get(plainDir, "added later.txt") == "new\n",
               describe(ru));
-        check("undo restore keeps the saved-before version",
-              git(plainDir, {"log", "-1", "--format=%s"}).out.startsWith("Saved before") &&
-                  rev(plainDir, "HEAD~1") == tipBefore);
+        check("undo restore goes back to before it, work uncommitted again; the saved "
+              "version is kept for safety",
+              rev(plainDir, "HEAD") == tipBefore && porcelain(plainDir).trimmed() == "M notes.txt" &&
+                  git(plainDir, {"log", "--all", "--format=%s"}).out.contains("Saved before"),
+              porcelain(plainDir) + "\n" + git(plainDir, {"log", "-2", "--format=%s"}).out);
 
         // Cancel: a network command that would hang 30 s stops at once.
         git(plainDir, {"remote", "add", "slow", "ssh://example.invalid/repo.git"});

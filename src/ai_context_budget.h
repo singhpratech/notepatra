@@ -602,8 +602,10 @@ inline bool showsNothing(const QString &content) {
 // most maxTokens as sent. A read_file result keeps its shape: its content is
 // cut at a line boundary, at least the first line is kept (cut and marked
 // when it alone is too long), and next_offset / hint say where to continue,
-// always past what was shown. Any other result becomes a small object with
-// the start of the original and a note on how to ask for less. Results
+// always past what was shown. A project command's result keeps its shape
+// too: lines go from the middle of its output (the end is kept longest) and
+// the omitted-lines marker counts them. Any other result becomes a small
+// object with the start of the original and a note on how to ask for less. Results
 // already within maxTokens are returned unchanged; maxTokens <= 0 = no cap.
 inline QString shrinkToolResult(const QString &content, int maxTokens) {
     if (maxTokens <= 0) return content;
@@ -655,6 +657,49 @@ inline QString shrinkToolResult(const QString &content, int maxTokens) {
             return fits(build(safeLeft(first, n) + lineCutMarker() + QLatin1Char('\n'), 1, true));
         });
         return build(safeLeft(first, qMax(0, c)) + lineCutMarker() + QLatin1Char('\n'), 1, true);
+    }
+
+    // A project command's result (run_project_command): lines go from the
+    // middle of its output and are counted in the omitted-lines marker. The
+    // end is kept longest: builds and test runs report their failure last.
+    const QJsonValue output = res.value(QStringLiteral("output"));
+    if (root.contains(QStringLiteral("ok")) && output.isString()
+        && res.contains(QStringLiteral("output_lines"))) {
+        static const QRegularExpression omittedLine(
+            QStringLiteral("^\\[\\.\\.\\. \\d+ lines omitted \\.\\.\\.\\]$"));
+        QStringList lines;
+        int before = -1;  // output lines above the existing marker; -1: none
+        if (!output.toString().isEmpty()) {
+            for (const QString &l : output.toString().split(QLatin1Char('\n'))) {
+                if (before < 0 && omittedLine.match(l).hasMatch()) {
+                    before = int(lines.size());
+                    continue;
+                }
+                lines << l;
+            }
+        }
+        const int count = int(lines.size());
+        const int headMax = before < 0 ? count : before;
+        const int tailMax = before < 0 ? count : count - before;
+        const int total = qMax(count, res.value(QStringLiteral("output_lines")).toInt());
+        auto build = [&](int n) {
+            int tail = qMin(n - n / 4, tailMax);
+            const int head = qMin(n - tail, headMax);
+            tail = qMin(n - head, tailMax);
+            const int gap = total - head - tail;
+            QStringList kept = lines.mid(0, head);
+            if (gap > 0) kept << QStringLiteral("[... %1 lines omitted ...]").arg(gap);
+            kept += lines.mid(count - tail);
+            QJsonObject r = res;
+            r[QStringLiteral("output")] = kept.join(QLatin1Char('\n'));
+            if (gap > 0) r[QStringLiteral("lines_omitted")] = gap;
+            else r.remove(QStringLiteral("lines_omitted"));
+            QJsonObject o = root;
+            o[QStringLiteral("result")] = r;
+            return toCompact(o);
+        };
+        const int k = largestFitting(0, count, [&](int n) { return fits(build(n)); });
+        if (k >= 0) return build(k);
     }
 
     QJsonObject o;

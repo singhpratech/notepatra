@@ -127,7 +127,14 @@ public:
     void runStartupNow();
 
     // Public so the session-autosave contract test can drive ticks directly.
-    void saveSession();
+    // `closing` (close, quit): big unsaved buffers are written now, on this
+    // thread, instead of by the background writer (session_snapshot.h).
+    void saveSession(bool closing = false);
+    // Big unsaved buffers' snapshot files (tests wait on its writes).
+    class SessionSnapshots *sessionSnapshots() const { return m_snapshots; }
+    // Every unsaved buffer's edit journal (edit_journal.h); none in a
+    // session-less window.
+    class EditJournals *editJournals() const { return m_journals; }
     // Connect QCoreApplication::aboutToQuit to saveSession(). main() calls it
     // once; a function rather than an inline connect so a test can install
     // the same hook and prove a quit with no close event keeps the edits.
@@ -322,6 +329,31 @@ private:
     bool m_standaloneNoSession = false;
     // Compact metadata fingerprint of the last session.json actually written.
     QByteArray m_lastSessionMeta;
+    class SessionSnapshots *m_snapshots = nullptr;
+    class EditJournals *m_journals = nullptr;
+    // The journal the next editor attached continues (a restored tab).
+    struct JournalIdentity {
+        QString id;
+        quint64 generation = 1;
+        quint64 seq = 1;
+    };
+    JournalIdentity m_nextJournal;
+    // Starts the journals (a session-backed window, once its restore ran)
+    // and attaches every editor tab.
+    void ensureJournals();
+    void attachJournal(class Editor *e);
+    // Journals no session entry names that are newer than session.json: tabs
+    // made or first changed after its last write. They come back as tabs.
+    void restoreOrphanJournals(const QSet<QString> &claimed, qint64 sessionWriteMs);
+    // restoreSession() is opening tabs: openFile() leaves the recent-files
+    // save to the end of the restore (one config write, not one per tab).
+    bool m_restoringSession = false;
+    // The tab bookkeeping openFile() does once `editor` holds `path`.
+    void addFileTab(class Editor *editor, const QString &path);
+    // A modified file-backed tab from the session, with its unsaved text,
+    // without reading the file (that text replaces it anyway).
+    class Editor *openFileWithText(const QString &path, const QByteArray &utf8,
+                                   const QString &encoding, const QString &eolName);
     // restoreSession() skipped because a LIVE instance owns the .restoring
     // marker — runStartupNow must not overwrite or remove that marker.
     bool m_restoreSkippedLiveOwner = false;

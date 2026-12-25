@@ -70,8 +70,13 @@ Intent classifyIntent(const QString &action, bool codingMode, bool dataMode = fa
 // tool layer then says there are no write tools instead of documenting them.
 // With toolsActive and CodingStrict, the tool-less "return ONLY the modified
 // source code" layer is replaced by a tool-mode reply layer.
+//
+// `commandTool`: the request also offers run_project_command (Agent segment
+// with a project folder). With toolsActive, CodingStrict and not composer
+// mode, a short layer says when to run the project's checks and how to read
+// their result. Ignored otherwise.
 QString build(Intent intent, const QString &language, bool toolsActive = false,
-              bool composerMode = false, bool writeTools = true);
+              bool composerMode = false, bool writeTools = true, bool commandTool = false);
 
 // v0.1.43 — same as build() but allows callers to inject a "Project data
 // context" layer read from .notepatra/data-analyst.md (or similar). For

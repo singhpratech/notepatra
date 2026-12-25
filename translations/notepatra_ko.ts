@@ -4316,6 +4316,46 @@ Notepatra에서 열 수 있지만, 불러오려면 그만큼의 여유 RAM이 �
         <source>Un&amp;comment Block</source>
         <translation type="vanished">블록 주석 해제(&amp;C)</translation>
     </message>
+    <message>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>&quot;%1&quot;을(를) 열려면 약 %2의 메모리가 필요하지만 지금 사용 가능한 메모리는 %3입니다. 시스템이 느려지거나 다른 프로그램이 종료될 수 있습니다.
+
+그래도 여시겠습니까?</translation>
+    </message>
+    <message>
+        <source>Format JSON</source>
+        <translation>JSON 서식 지정</translation>
+    </message>
+    <message>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>JSON을 짧고 편집 가능한 줄로 서식을 지정합니다. 파일은 저장할 때만 바뀝니다.</translation>
+    </message>
+    <message>
+        <source>Edit anyway</source>
+        <translation>그래도 편집</translation>
+    </message>
+    <message>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>긴 줄을 자르지 않고 표시하고 편집을 허용합니다. 편집기가 오랫동안 응답하지 않을 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Formatting the JSON...</source>
+        <translation>JSON 서식 지정 중...</translation>
+    </message>
+    <message>
+        <source>The JSON was not formatted: %1</source>
+        <translation>JSON 서식을 지정하지 못했습니다: %1</translation>
+    </message>
+    <message>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>이 파일에는 %1 크기의 줄이 있습니다. 편집하면 매우 느려지므로 읽기 전용으로, 짧은 줄로 나누어 표시합니다.</translation>
+    </message>
+    <message>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>나눔은 화면에만 있습니다. 저장하거나 복사하면 파일 원래의 텍스트가 유지됩니다. 나눔을 가로지르는 텍스트는 검색되지 않습니다.</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -9209,6 +9249,14 @@ Notepatra v%1</translation>
         <source>Later</source>
         <translation>나중에</translation>
     </message>
+    <message>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>%1 MB를 넘는 파일에서는 자동 줄 바꿈이 꺼진 상태로 유지됩니다. 줄 바꿈을 하면 편집기가 멈춥니다.</translation>
+    </message>
+    <message>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>탭 &quot;%1&quot;의 저장되지 않은 텍스트를 복원하지 못했습니다. 복구 파일이 없습니다.</translation>
+    </message>
 </context>
 <context>
     <name>McpBridge</name>
@@ -11428,7 +11476,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>시작할 때 시작 탭 표시(복원할 세션 파일이 없을 때)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>접근성</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>화면 읽기 프로그램 지원:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>자동</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>항상 켜기</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>자동은 시스템이 화면 읽기 프로그램이 실행 중이라고 알리는 동안 각 편집기의 전체 텍스트를 화면 읽기 프로그램에 제공하고, 그 밖에는 매우 큰 파일도 빠르게 유지합니다. 보조 기술이 감지되지 않으면 항상 켜기를 선택하세요. 이 경우 매우 큰 파일에서는 입력이 느려집니다.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>일반</translation>
     </message>

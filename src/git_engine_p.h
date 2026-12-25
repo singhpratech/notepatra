@@ -56,6 +56,8 @@ struct GitWorkSnapshot {
     QString indexTree;   // the index as it was
     QString head;        // HEAD at the time ("" unborn)
     QStringList skipped; // big untracked files left out
+    QStringList unmerged; // conflict stages ("mode oid stage\tpath") indexTree can't hold
+    QString raw;          // commit whose tree has the exact bytes of converted files ("" none)
     bool isNull() const {
         return commit.isEmpty();
     }
@@ -86,6 +88,9 @@ class GitJobContext {
     GitRefSnapshot refs();
     GitStatus status();
     QString state(); // "", "merging", "rebasing", "cherry-picking", "reverting"
+    // The operation in progress: rebase orig-head, else MERGE_HEAD /
+    // CHERRY_PICK_HEAD / REVERT_HEAD ("" when none).
+    QString operationHead();
     bool hasLocalChanges();
     QString configGet(const QString &key, bool global = false);
     QStringList configGetAll(const QString &key, bool global);
@@ -96,6 +101,8 @@ class GitJobContext {
 
     // refs/notepatra/undo/<id>/<name> -> oid, keeping it from gc.
     bool protect(const QString &id, const QString &name, const QString &oid);
+    // A tree (a staging area) wrapped in a commit and protected the same way.
+    bool keepTree(const QString &id, const QString &name, const QString &tree);
     // Same for many oids at once: refs/notepatra/undo/<id>/<prefix><n>.
     void protectMany(const QString &id, const QString &prefix, const QStringList &oids);
     // Saves the working tree (untracked files too) and the index as a
@@ -106,6 +113,11 @@ class GitJobContext {
     GitWorkSnapshot snapshot(const QString &id, const QString &name,
                              const QStringList &paths = QStringList(), QString *err = nullptr,
                              bool includeLarge = false);
+    // The same, before something that writes `overwrite`'s files over the
+    // working tree (reset --hard, checkout -f): a big untracked file that
+    // tree also has is kept in the snapshot, or it would be lost.
+    GitWorkSnapshot snapshotBefore(const QString &id, const QString &name,
+                                   const QString &overwrite, QString *err = nullptr);
     // Puts files and index back as the snapshot had them. Empty paths =
     // everything (untracked files the snapshot didn't have are deleted,
     // except big ones it skipped or couldn't have held).
@@ -115,6 +127,10 @@ class GitJobContext {
     bool restoreIndexEntries(const QStringList &paths, const QJsonArray &entries, QString *err);
 
     QString writeTempFile(const QString &name, const QString &text, QString *err);
+    // Exact bytes of `files` (paths from the root) where git converts them,
+    // as a commit; "" when nothing needs it. writeRawCopy puts them back.
+    QString rawCopy(const QString &id, const QStringList &files, const GitRunOptions &idOpts);
+    bool writeRawCopy(const QString &raw, const QStringList &paths, QString *err);
 
     void progress(const QString &text, int percent);
     void started(const QString &title);
@@ -133,6 +149,9 @@ namespace GitEngineDetail {
 void classify(const GitRunResult &r, const QString &what, GitOutcome &o);
 void fail(GitOutcome &o, const QString &kind, const QString &message);
 QString shortOid(const QString &oid);
+// A branch name as one plain argument of pull: a valid ref name that git
+// can't read as a refspec ("+a:b" force-moves a local branch, ":x" too).
+bool plainBranchArg(GitJobContext &ctx, const QString &branch);
 } // namespace GitEngineDetail
 
 #endif

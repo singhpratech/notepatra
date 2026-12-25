@@ -90,6 +90,11 @@ QString GitEngineDetail::shortOid(const QString &oid) {
     return oid.left(7);
 }
 
+bool GitEngineDetail::plainBranchArg(GitJobContext &ctx, const QString &branch) {
+    return safeArg(branch) && !branch.startsWith(QLatin1Char('+')) &&
+           ctx.git({QStringLiteral("check-ref-format"), QStringLiteral("refs/heads/") + branch}).ok;
+}
+
 void GitEngineDetail::fail(GitOutcome &o, const QString &kind, const QString &message) {
     o.ok = false;
     o.errorKind = kind;
@@ -130,8 +135,12 @@ QString GitEngine::errorKindForOutput(const QString &text, QString *plain) {
         kind = QLatin1String(GitErrorKind::Conflict);
         msg = tr("Some files have conflicts. Pick a side for each file (or edit it), mark it "
                  "resolved, then Continue. Or Abort to go back.");
+    } else if (has("in the middle of a merge") || has("you need to resolve your current index")) {
+        kind = QLatin1String(GitErrorKind::Refused);
+        msg = tr("Some files still have conflicts. Resolve or discard them first, then try "
+                 "again.");
     } else if (has("would be overwritten") || has("please commit your changes or stash") ||
-               has("your local changes")) {
+               has("your local changes") || has("not uptodate. cannot merge")) {
         kind = QLatin1String(GitErrorKind::Refused);
         msg = tr("Your unsaved changes to some files would be overwritten. Commit (Save "
                  "version), stash or discard them first.");
@@ -188,6 +197,10 @@ QJsonObject GitWorkSnapshot::toJson() const {
                   {QStringLiteral("head"), head}};
     if (!skipped.isEmpty())
         o[QStringLiteral("skipped")] = QJsonArray::fromStringList(skipped);
+    if (!unmerged.isEmpty())
+        o[QStringLiteral("unmerged")] = QJsonArray::fromStringList(unmerged);
+    if (!raw.isEmpty())
+        o[QStringLiteral("raw")] = raw;
     return o;
 }
 
@@ -198,6 +211,9 @@ GitWorkSnapshot GitWorkSnapshot::fromJson(const QJsonObject &o) {
     s.head = o.value(QLatin1String("head")).toString();
     for (const QJsonValue &v : o.value(QLatin1String("skipped")).toArray())
         s.skipped << v.toString();
+    for (const QJsonValue &v : o.value(QLatin1String("unmerged")).toArray())
+        s.unmerged << v.toString();
+    s.raw = o.value(QLatin1String("raw")).toString();
     return s;
 }
 
@@ -208,9 +224,15 @@ GitJobContext::GitJobContext(GitEngine *engine, std::shared_ptr<GitEngineCore> c
 
 QProcessEnvironment GitJobContext::baseEnv(const GitRunOptions &o) {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    // Never prompt: a missing credential is an error, not a hang.
+    // Never prompt: a missing credential is an error, not a hang. That
+    // includes askpass programs (a GUI dialog that waits for a click, from
+    // GIT_ASKPASS, core.askPass or SSH_ASKPASS): an empty GIT_ASKPASS wins
+    // over the other two, and ssh is told never to ask.
     env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
     env.insert(QStringLiteral("GCM_INTERACTIVE"), QStringLiteral("never"));
+    env.insert(QStringLiteral("GIT_ASKPASS"), QString());
+    env.remove(QStringLiteral("SSH_ASKPASS"));
+    env.insert(QStringLiteral("SSH_ASKPASS_REQUIRE"), QStringLiteral("never"));
     // Parseable English output whatever the user's locale.
     env.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
     // No editor ever opens from here: messages come from files.
@@ -342,6 +364,12 @@ GitRunResult GitJobContext::git(const QStringList &args, const GitRunOptions &o)
 
 GitRunResult GitJobContext::act(const QStringList &args, GitRunOptions o) {
     o.record = true;
+    // The user's own action, shown with Cancel: a branch switch in a Git
+    // LFS repository or a slow hook can take minutes, and killing it
+    // half-way leaves a half-switched tree. The query limit is no cap here.
+    constexpr int kActionMs = 30 * 60 * 1000;
+    if (!o.network)
+        o.timeoutMs = qMax(o.timeoutMs, kActionMs);
     return git(args, o);
 }
 
@@ -382,6 +410,17 @@ GitRefSnapshot GitJobContext::refs() {
     s.head.ref = h.ok ? h.outText().trimmed() : QString();
     s.head.oid = revParse(QStringLiteral("HEAD"));
     return s;
+}
+
+QString GitJobContext::operationHead() {
+    const QDir g(gitDir());
+    for (const char *f : {"rebase-merge/orig-head", "rebase-apply/orig-head", "MERGE_HEAD",
+                          "CHERRY_PICK_HEAD", "REVERT_HEAD"}) {
+        QFile file(g.filePath(QLatin1String(f)));
+        if (file.open(QIODevice::ReadOnly))
+            return QString::fromUtf8(file.readLine()).trimmed();
+    }
+    return QString();
 }
 
 QString GitJobContext::state() {
@@ -461,6 +500,20 @@ bool GitJobContext::isPushed(const QString &oid) {
                                 QStringLiteral("--format=%(refname)"), QStringLiteral("--contains"),
                                 oid, QStringLiteral("refs/remotes/")});
     return r.ok && !r.outText().trimmed().isEmpty();
+}
+
+bool GitJobContext::keepTree(const QString &id, const QString &name, const QString &tree) {
+    GitRunOptions idOpts;
+    idOpts.env << qMakePair(QStringLiteral("GIT_AUTHOR_NAME"), QStringLiteral("Notepatra"))
+               << qMakePair(QStringLiteral("GIT_AUTHOR_EMAIL"),
+                            QStringLiteral("notepatra@localhost"))
+               << qMakePair(QStringLiteral("GIT_COMMITTER_NAME"), QStringLiteral("Notepatra"))
+               << qMakePair(QStringLiteral("GIT_COMMITTER_EMAIL"),
+                            QStringLiteral("notepatra@localhost"));
+    const GitRunResult c = git({QStringLiteral("commit-tree"), tree, QStringLiteral("-m"),
+                                QStringLiteral("notepatra %1 %2").arg(name, id)},
+                               idOpts);
+    return c.ok && protect(id, name, c.outText().trimmed());
 }
 
 bool GitJobContext::protect(const QString &id, const QString &name, const QString &oid) {
@@ -553,11 +606,51 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     if (wt.ok) {
         s.indexTree = wt.outText().trimmed();
     } else {
-        const GitRunResult e =
-            git({QStringLiteral("hash-object"), QStringLiteral("-t"), QStringLiteral("tree"),
-                 QStringLiteral("-w"), QStringLiteral("--stdin")});
-        s.indexTree =
-            s.head.isEmpty() ? e.outText().trimmed() : revParse(s.head + QStringLiteral("^{tree}"));
+        // Unmerged entries stop write-tree: the tree is every other entry as
+        // staged (a private index without the conflicted paths), and the
+        // conflict stages are kept beside it, so a restore brings both back.
+        const QString noConflicts =
+            QDir(gitDir()).filePath(QStringLiteral("notepatra/tmp/index-%1-merged").arg(id));
+        QDir().mkpath(QFileInfo(noConflicts).absolutePath());
+        QFile::remove(noConflicts);
+        QFile::copy(QDir(gitDir()).filePath(QStringLiteral("index")), noConflicts);
+        GitRunOptions nc;
+        nc.env << qMakePair(QStringLiteral("GIT_INDEX_FILE"), noConflicts);
+        QByteArray drop;
+        QSet<QString> seen;
+        for (const QString &rec :
+             nulSplit(git({QStringLiteral("ls-files"), QStringLiteral("-u"), QStringLiteral("-z")},
+                          nc)
+                          .out)) {
+            const QString p = rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+            if (!seen.contains(p)) {
+                seen.insert(p);
+                drop += p.toUtf8() + '\0';
+            }
+        }
+        nc.input = drop;
+        git({QStringLiteral("update-index"), QStringLiteral("--force-remove"), QStringLiteral("-z"),
+             QStringLiteral("--stdin")},
+            nc);
+        nc.input.clear();
+        const GitRunResult t = git({QStringLiteral("write-tree")}, nc);
+        QFile::remove(noConflicts);
+        if (t.ok) {
+            s.indexTree = t.outText().trimmed();
+        } else {
+            const GitRunResult e =
+                git({QStringLiteral("hash-object"), QStringLiteral("-t"), QStringLiteral("tree"),
+                     QStringLiteral("-w"), QStringLiteral("--stdin")});
+            s.indexTree = s.head.isEmpty() ? e.outText().trimmed()
+                                           : revParse(s.head + QStringLiteral("^{tree}"));
+        }
+        // The conflict stages themselves, so a restore brings the conflict back.
+        GitRunOptions lit;
+        lit.literal = !paths.isEmpty();
+        QStringList lsU{QStringLiteral("ls-files"), QStringLiteral("-u"), QStringLiteral("-z")};
+        if (!paths.isEmpty())
+            lsU << QStringLiteral("--") << paths;
+        s.unmerged = nulSplit(git(lsU, lit).out);
     }
     // The files: a private copy of the index, then add every change.
     const QString tmpIndex =
@@ -570,10 +663,59 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     GitRunOptions o;
     o.literal = !paths.isEmpty();
     o.env << qMakePair(QStringLiteral("GIT_INDEX_FILE"), tmpIndex);
+    // A path that exists nowhere any more (a new file since discarded) makes
+    // "add -u -- paths" add nothing at all: only the index's own paths go.
     QStringList addArgs{QStringLiteral("add"), QStringLiteral("-u")};
-    if (!paths.isEmpty())
-        addArgs << QStringLiteral("--") << paths;
-    git(addArgs, o);
+    bool addAny = paths.isEmpty();
+    if (!paths.isEmpty()) {
+        const QStringList known = nulSplit(
+            git(QStringList{QStringLiteral("ls-files"), QStringLiteral("-z"), QStringLiteral("--")} +
+                    paths,
+                o)
+                .out);
+        QSet<QString> seenKnown;
+        QStringList tracked;
+        for (const QString &k : known)
+            if (!seenKnown.contains(k)) {
+                seenKnown.insert(k);
+                tracked << k;
+            }
+        addArgs << QStringLiteral("--") << tracked;
+        addAny = !tracked.isEmpty();
+    }
+    if (addAny) {
+        const GitRunResult add = git(addArgs, o);
+        if (!add.ok) {
+            QFile::remove(tmpIndex);
+            if (err)
+                *err = add.text();
+            return GitWorkSnapshot();
+        }
+    }
+    // Conflicts in other files would stop write-tree; they are not part of
+    // this snapshot, so they leave the private index.
+    if (!paths.isEmpty()) {
+        GitRunOptions all = o;
+        all.literal = false;
+        const QStringList left = nulSplit(
+            git({QStringLiteral("ls-files"), QStringLiteral("-u"), QStringLiteral("-z")}, all).out);
+        QByteArray drop;
+        QSet<QString> seen;
+        for (const QString &rec : left) {
+            const QString p = rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+            if (seen.contains(p))
+                continue;
+            seen.insert(p);
+            drop += p.toUtf8();
+            drop += '\0';
+        }
+        if (!drop.isEmpty()) {
+            all.input = drop;
+            git({QStringLiteral("update-index"), QStringLiteral("--force-remove"),
+                 QStringLiteral("-z"), QStringLiteral("--stdin")},
+                all);
+        }
+    }
     // Untracked files (not ignored), skipping huge ones.
     QStringList lsArgs{QStringLiteral("ls-files"), QStringLiteral("-z"), QStringLiteral("-o"),
                        QStringLiteral("--exclude-standard")};
@@ -598,6 +740,18 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
              QStringLiteral("--stdin")},
             u);
     }
+    // The files this snapshot took from the disk (changed or new).
+    QStringList fromDisk;
+    {
+        GitRunOptions t = o;
+        t.literal = true;
+        QStringList args{QStringLiteral("diff-index"), QStringLiteral("--cached"),
+                         QStringLiteral("--name-only"), QStringLiteral("-z"),
+                         QStringLiteral("--no-renames"), s.indexTree};
+        if (!paths.isEmpty())
+            args << QStringLiteral("--") << paths;
+        fromDisk = nulSplit(git(args, t).out);
+    }
     const GitRunResult w = git({QStringLiteral("write-tree")}, o);
     QFile::remove(tmpIndex);
     if (!w.ok) {
@@ -607,8 +761,11 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     }
     const QString wTree = w.outText().trimmed();
     if (!s.head.isEmpty() && wTree == revParse(s.head + QStringLiteral("^{tree}")) &&
-        s.indexTree == wTree)
-        return GitWorkSnapshot(); // nothing to save
+        s.indexTree == wTree && s.unmerged.isEmpty()) {
+        GitWorkSnapshot none; // nothing to save, but say what was left out
+        none.skipped = s.skipped;
+        return none;
+    }
     QStringList ci{QStringLiteral("commit-tree"), s.indexTree, QStringLiteral("-m"),
                    QStringLiteral("notepatra index %1").arg(id)};
     if (!s.head.isEmpty())
@@ -621,12 +778,15 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
                << qMakePair(QStringLiteral("GIT_COMMITTER_EMAIL"),
                             QStringLiteral("notepatra@localhost"));
     const GitRunResult ic = git(ci, idOpts);
+    s.raw = rawCopy(id, fromDisk, idOpts);
     QStringList cw{QStringLiteral("commit-tree"), wTree, QStringLiteral("-m"),
                    QStringLiteral("Notepatra safety snapshot %1").arg(id)};
     if (!s.head.isEmpty())
         cw << QStringLiteral("-p") << s.head;
     if (ic.ok)
         cw << QStringLiteral("-p") << ic.outText().trimmed();
+    if (!s.raw.isEmpty())
+        cw << QStringLiteral("-p") << s.raw; // keeps the exact bytes from gc
     const GitRunResult wc = git(cw, idOpts);
     if (!wc.ok) {
         if (err)
@@ -636,6 +796,147 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     s.commit = wc.outText().trimmed();
     protect(id, name, s.commit);
     return s;
+}
+
+QString GitJobContext::rawCopy(const QString &id, const QStringList &files,
+                               const GitRunOptions &idOpts) {
+    if (files.isEmpty())
+        return QString();
+    // git stores files through its conversions (core.autocrlf, eol, text
+    // and filter attributes) and a restore converts back the other way, so
+    // an LF file in a CRLF checkout would come back as CRLF. Where a
+    // conversion can apply, the exact bytes are kept as well.
+    const QString autocrlf = configGet(QStringLiteral("core.autocrlf")).toLower();
+    const bool allConvert = autocrlf == QLatin1String("true") ||
+                            autocrlf == QLatin1String("input") ||
+                            autocrlf == QLatin1String("yes") || autocrlf == QLatin1String("on") ||
+                            autocrlf == QLatin1String("1");
+    QSet<QString> converted;
+    if (!allConvert) {
+        QByteArray in;
+        for (const QString &f : files)
+            in += f.toUtf8() + '\0';
+        GitRunOptions a;
+        a.input = in;
+        const QStringList out =
+            nulSplit(git({QStringLiteral("check-attr"), QStringLiteral("-z"),
+                          QStringLiteral("--stdin"), QStringLiteral("text"), QStringLiteral("eol"),
+                          QStringLiteral("crlf"), QStringLiteral("filter"), QStringLiteral("ident"),
+                          QStringLiteral("working-tree-encoding")},
+                         a)
+                         .out);
+        for (int i = 0; i + 2 < out.size(); i += 3)
+            if (out.at(i + 2) != QLatin1String("unspecified"))
+                converted.insert(out.at(i));
+    }
+    QStringList pick;
+    QByteArray pathsIn;
+    for (const QString &f : files) {
+        if ((!allConvert && !converted.contains(f)) || f.contains(QLatin1Char('\n')))
+            continue;
+        const QFileInfo fi(QDir(root()).filePath(f));
+        if (!fi.isFile() || fi.isSymLink() || fi.size() > kSnapshotMaxFile)
+            continue;
+        pick << f;
+        pathsIn += f.toUtf8() + '\n';
+    }
+    if (pick.isEmpty())
+        return QString();
+    GitRunOptions h;
+    h.input = pathsIn;
+    const QStringList oids =
+        lines(git({QStringLiteral("hash-object"), QStringLiteral("-w"),
+                   QStringLiteral("--no-filters"), QStringLiteral("--stdin-paths")},
+                  h)
+                  .out);
+    if (oids.size() != pick.size())
+        return QString();
+    const QString rawIndex =
+        QDir(gitDir()).filePath(QStringLiteral("notepatra/tmp/raw-index-%1").arg(id));
+    QFile::remove(rawIndex);
+    QByteArray info;
+    for (int i = 0; i < pick.size(); ++i)
+        info += QStringLiteral("100644 %1 0\t%2").arg(oids.at(i).trimmed(), pick.at(i)).toUtf8() +
+                '\0';
+    GitRunOptions u;
+    u.env << qMakePair(QStringLiteral("GIT_INDEX_FILE"), rawIndex);
+    u.input = info;
+    git({QStringLiteral("update-index"), QStringLiteral("--add"), QStringLiteral("-z"),
+         QStringLiteral("--index-info")},
+        u);
+    u.input.clear();
+    const GitRunResult t = git({QStringLiteral("write-tree")}, u);
+    QFile::remove(rawIndex);
+    if (!t.ok)
+        return QString();
+    const GitRunResult c =
+        git({QStringLiteral("commit-tree"), t.outText().trimmed(), QStringLiteral("-m"),
+             QStringLiteral("notepatra exact bytes %1").arg(id)},
+            idOpts);
+    return c.ok ? c.outText().trimmed() : QString();
+}
+
+bool GitJobContext::writeRawCopy(const QString &raw, const QStringList &paths, QString *err) {
+    GitRunOptions lit;
+    lit.literal = true;
+    QStringList args{QStringLiteral("ls-tree"), QStringLiteral("-r"), QStringLiteral("-z"),
+                     QStringLiteral("--full-tree"), raw};
+    if (!paths.isEmpty())
+        args << QStringLiteral("--") << paths;
+    const QStringList recs = nulSplit(git(args, lit).out);
+    for (int at = 0; at < recs.size(); at += 64) {
+        QByteArray query;
+        QStringList files;
+        for (const QString &rec : recs.mid(at, 64)) {
+            const int tab = rec.indexOf(QLatin1Char('\t'));
+            const QStringList f = rec.left(tab).split(QLatin1Char(' '));
+            if (tab < 0 || f.size() < 3 || f.at(1) != QLatin1String("blob"))
+                continue;
+            query += f.at(2).toUtf8() + '\n';
+            files << rec.mid(tab + 1);
+        }
+        GitRunOptions b;
+        b.input = query;
+        const GitRunResult cat = git({QStringLiteral("cat-file"), QStringLiteral("--batch")}, b);
+        int pos = 0;
+        for (const QString &f : files) {
+            const int nl = cat.out.indexOf('\n', pos);
+            if (nl < 0)
+                break;
+            const QList<QByteArray> head = cat.out.mid(pos, nl - pos).split(' ');
+            if (head.size() < 3 || head.at(1) != "blob")
+                break;
+            const qint64 size = head.at(2).toLongLong();
+            const QByteArray bytes = cat.out.mid(nl + 1, size);
+            pos = nl + 1 + int(size) + 1;
+            QFile out(QDir(root()).filePath(f));
+            if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
+                out.write(bytes) != bytes.size() || !out.flush()) {
+                if (err)
+                    *err = QStringLiteral("%1: %2").arg(f, out.errorString());
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+GitWorkSnapshot GitJobContext::snapshotBefore(const QString &id, const QString &name,
+                                              const QString &overwrite, QString *err) {
+    const GitWorkSnapshot s = snapshot(id, name, {}, err);
+    if (s.skipped.isEmpty() || overwrite.isEmpty())
+        return s;
+    GitRunOptions lit;
+    lit.literal = true;
+    const GitRunResult hit =
+        git(QStringList{QStringLiteral("ls-tree"), QStringLiteral("-r"), QStringLiteral("-z"),
+                        QStringLiteral("--name-only"), QStringLiteral("--full-tree"),
+                        overwrite, QStringLiteral("--")} +
+                s.skipped,
+            lit);
+    if (nulSplit(hit.out).isEmpty())
+        return s;
+    return snapshot(id, name, {}, err, true);
 }
 
 bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList &paths,
@@ -656,6 +957,80 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
         inSnap = nulSplit(git(args, lit).out);
     }
     const QSet<QString> snapSet(inSnap.begin(), inSnap.end());
+    // git restore deletes a folder (new files in it too) to put a file back
+    // where it was, and a file to put a folder back: refuse before writing.
+    {
+        const QDir top(root());
+        QStringList dirs; // a folder now where the snapshot has a file
+        QString fileClash; // a file now where the snapshot has a folder
+        QSet<QString> seen;
+        for (const QString &f : inSnap) {
+            const QFileInfo fi(top.filePath(f));
+            if (fi.isDir() && !fi.isSymLink() && !QDir(fi.filePath()).isEmpty())
+                dirs << f;
+            for (int i = f.indexOf(QLatin1Char('/')); fileClash.isEmpty() && i > 0;
+                 i = f.indexOf(QLatin1Char('/'), i + 1)) {
+                const QString parent = f.left(i);
+                if (seen.contains(parent))
+                    continue;
+                seen.insert(parent);
+                const QFileInfo pi(top.filePath(parent));
+                if (pi.isSymLink() || (pi.exists() && !pi.isDir()))
+                    fileClash = parent;
+            }
+        }
+        if (!dirs.isEmpty()) {
+            // Submodules are folders in the snapshot too (gitlinks): fine.
+            QStringList args{QStringLiteral("ls-tree"), QStringLiteral("-z"),
+                             QStringLiteral("--full-tree"), wTree, QStringLiteral("--")};
+            QStringList clash;
+            for (const QString &rec : nulSplit(git(args + dirs, lit).out))
+                if (!rec.startsWith(QLatin1String("160000 ")))
+                    clash << rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+            dirs = clash;
+        }
+        if (!dirs.isEmpty() || !fileClash.isEmpty()) {
+            if (err)
+                *err = !dirs.isEmpty()
+                           ? GitEngine::tr("%1 is a folder now (it was a file). Move it out of "
+                                           "the way first; nothing was changed.")
+                                 .arg(dirs.first())
+                           : GitEngine::tr("%1 is a file now (it was a folder). Move it out of "
+                                           "the way first; nothing was changed.")
+                                 .arg(fileClash);
+            return false;
+        }
+    }
+    // A conflict here now (say a stash pop that just failed) stops git
+    // restore ("path is unmerged"): those entries go first; the index is put
+    // back from the snapshot below.
+    {
+        QStringList lsU{QStringLiteral("ls-files"), QStringLiteral("-u"), QStringLiteral("-z")};
+        if (!paths.isEmpty())
+            lsU << QStringLiteral("--") << paths;
+        QByteArray drop;
+        QSet<QString> seen;
+        for (const QString &rec : nulSplit(git(lsU, lit).out)) {
+            const QString p = rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+            if (!seen.contains(p)) {
+                seen.insert(p);
+                drop += p.toUtf8() + '\0';
+            }
+        }
+        if (!drop.isEmpty()) {
+            GitRunOptions in;
+            in.input = drop;
+            const GitRunResult r = act({QStringLiteral("update-index"),
+                                        QStringLiteral("--force-remove"), QStringLiteral("-z"),
+                                        QStringLiteral("--stdin")},
+                                       in);
+            if (!r.ok) {
+                if (err)
+                    *err = r.text();
+                return false;
+            }
+        }
+    }
     // Files: write the snapshot's version.
     if (!inSnap.isEmpty()) {
         QStringList args{QStringLiteral("restore"), QStringLiteral("--source=") + s.commit,
@@ -667,6 +1042,9 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
                 *err = r.text();
             return false;
         }
+        // Then the exact bytes of files git would have converted.
+        if (!s.raw.isEmpty() && !writeRawCopy(s.raw, paths, err))
+            return false;
     }
     // Files the snapshot didn't have go (they were created after it).
     QStringList extra;
@@ -690,14 +1068,61 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
         if (fi.isFile() || fi.isSymLink())
             QFile::remove(abs);
     }
-    // Index: exactly as it was.
+    // Index: exactly as it was, conflict stages included.
+    QSet<QString> unmergedPaths;
+    QJsonArray unmergedEntries;
+    for (const QString &rec : s.unmerged) {
+        const QString p = rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+        if (!paths.isEmpty() && !paths.contains(p))
+            continue;
+        unmergedPaths.insert(p);
+        unmergedEntries.append(rec);
+    }
     if (paths.isEmpty()) {
+        // read-tree drops the skip-worktree and assume-unchanged bits (a
+        // sparse checkout, or files the user told git to leave alone);
+        // without them those files look deleted or changed afterwards.
+        QStringList skip, assume;
+        for (const QString &rec : nulSplit(git({QStringLiteral("ls-files"), QStringLiteral("-z"),
+                                                QStringLiteral("-t"), QStringLiteral("-v")})
+                                               .out)) {
+            if (rec.size() < 3)
+                continue;
+            const QChar tag = rec.at(0);
+            if (tag == QLatin1Char('S') || tag == QLatin1Char('s'))
+                skip << rec.mid(2);
+            if (tag.isLower())
+                assume << rec.mid(2);
+        }
         const GitRunResult r = act({QStringLiteral("read-tree"), s.indexTree});
         if (!r.ok) {
             if (err)
                 *err = r.text();
             return false;
         }
+        if (!skip.isEmpty() || !assume.isEmpty()) {
+            const QStringList now = nulSplit(git({QStringLiteral("ls-files"), QStringLiteral("-z")}).out);
+            const QSet<QString> have(now.begin(), now.end());
+            auto mark = [&](const QStringList &list, const QString &flag) {
+                QByteArray in;
+                for (const QString &f : list)
+                    if (have.contains(f))
+                        in += f.toUtf8() + '\0';
+                if (in.isEmpty())
+                    return;
+                GitRunOptions io;
+                io.input = in;
+                git({QStringLiteral("update-index"), QStringLiteral("-z"), flag,
+                     QStringLiteral("--stdin")},
+                    io);
+            };
+            mark(skip, QStringLiteral("--skip-worktree"));
+            mark(assume, QStringLiteral("--assume-unchanged"));
+        }
+        if (!unmergedEntries.isEmpty() &&
+            !restoreIndexEntries(QStringList(unmergedPaths.begin(), unmergedPaths.end()),
+                                 unmergedEntries, err))
+            return false;
     } else {
         const GitRunResult ls =
             git(QStringList{QStringLiteral("ls-tree"), QStringLiteral("-r"), QStringLiteral("-z"),
@@ -709,10 +1134,12 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
             // ls-tree: "mode type oid\tpath" -> index-info "mode oid 0\tpath"
             const int tab = rec.indexOf(QLatin1Char('\t'));
             const QStringList f = rec.left(tab).split(QLatin1Char(' '));
-            if (f.size() < 3)
+            if (f.size() < 3 || unmergedPaths.contains(rec.mid(tab + 1)))
                 continue;
             entries.append(QStringLiteral("%1 %2 0\t%3").arg(f.at(0), f.at(2), rec.mid(tab + 1)));
         }
+        for (const QJsonValue &v : unmergedEntries)
+            entries.append(v);
         if (!restoreIndexEntries(paths, entries, err))
             return false;
     }
@@ -1077,8 +1504,9 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
 
 void GitEngine::finishAction(GitOutcome o, const GitRefSnapshot &after, Done done,
                              const QString &undoneId) {
-    // Logged when it ran a command; validation refusals are not.
-    if (!o.entry.commands.isEmpty()) {
+    // Logged when it ran a command; validation refusals are not. A
+    // successful undo always is, so it can't be done twice.
+    if (!o.entry.commands.isEmpty() || (o.ok && !undoneId.isEmpty())) {
         o.entryId = o.entry.id;
         if (o.entry.action == QLatin1String("clone") || o.entry.action == QLatin1String("init")) {
             if (o.ok) {
@@ -1385,10 +1813,20 @@ void GitEngine::testRemote(const QString &urlOrRemote, Done done) {
                 fail(o, QLatin1String(GitErrorKind::Refused), tr("Enter a server address."));
                 return o;
             }
+            // A probe: a hard limit on the whole call, not on silence.
+            constexpr int kProbeMs = 15000;
             GitRunOptions opt;
             opt.network = true;
+            opt.timeoutMs = kProbeMs;
             const GitRunResult r =
                 ctx.git({QStringLiteral("ls-remote"), QStringLiteral("--heads"), urlOrRemote}, opt);
+            if (r.timedOut) {
+                fail(o, QLatin1String(GitErrorKind::Timeout),
+                     tr("The server didn't answer within %n second(s). Check the address and "
+                        "your network, then try again.",
+                        nullptr, kProbeMs / 1000));
+                return o;
+            }
             if (!r.ok) {
                 classify(r, tr("Connection test"), o);
                 return o;
@@ -2095,9 +2533,19 @@ void GitEngine::discardAll(bool includeUntracked, GitSource src, Done done) {
     runAction(
         QStringLiteral("discard_all"), tr("Discard all changes"), src,
         [includeUntracked](GitJobContext &ctx, GitOutcome &o) {
+            // reset --hard would end the merge (or pick, revert, rebase) and
+            // no undo brings it back; Abort is the way out of those.
+            if (!ctx.state().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::InProgress),
+                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                return;
+            }
             QString err;
             const GitWorkSnapshot snap =
-                ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err, includeUntracked);
+                includeUntracked
+                    ? ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err, true)
+                    : ctx.snapshotBefore(o.entry.id, QStringLiteral("snapshot"),
+                                         QStringLiteral("HEAD"), &err);
             if (snap.isNull()) {
                 if (!err.isEmpty())
                     fail(o, QLatin1String(GitErrorKind::Failed),
@@ -2152,11 +2600,22 @@ void GitEngine::resetTo(const QString &target, const QString &mode, GitSource sr
                      tr("Unknown commit %1.").arg(target));
                 return;
             }
+            // reset drops the merge / cherry-pick / revert / rebase state,
+            // which no undo can bring back; Abort is the way out of those.
+            if (!ctx.state().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::InProgress),
+                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                return;
+            }
             const GitRunResult it = ctx.git({QStringLiteral("write-tree")});
+            // The staging area as it was, reachable until the undo is gone
+            // (a staged-only version exists nowhere else).
+            if (it.ok && mode == QLatin1String("mixed"))
+                ctx.keepTree(o.entry.id, QStringLiteral("index"), it.outText().trimmed());
             GitWorkSnapshot snap;
             if (mode == QLatin1String("hard")) {
                 QString err;
-                snap = ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err);
+                snap = ctx.snapshotBefore(o.entry.id, QStringLiteral("snapshot"), to, &err);
                 if (snap.isNull() && !err.isEmpty()) {
                     fail(
                         o, QLatin1String(GitErrorKind::Failed),
@@ -2307,32 +2766,83 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
                 }
                 return true;
             };
-            // 1. The current state becomes a version, so nothing is lost.
+            // The staging area as it is: "add -A" below replaces it, and a
+            // failure part-way (a commit hook saying no) puts it back.
+            const GitRunResult indexNow = ctx.git({QStringLiteral("write-tree")});
+            const QString indexBefore = indexNow.ok ? indexNow.outText().trimmed() : QString();
+            QString before = start;
+            bool swapped = false; // step 2 touched the files
+            auto rollBack = [&]() {
+                if (swapped && !before.isEmpty()) {
+                    ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--hard"),
+                             before});
+                } else if (swapped) { // unborn and clean: there were no files
+                    GitRunOptions none;
+                    const QString empty =
+                        ctx.git({QStringLiteral("hash-object"), QStringLiteral("-t"),
+                                 QStringLiteral("tree"), QStringLiteral("-w"),
+                                 QStringLiteral("--stdin")},
+                                none)
+                            .outText()
+                            .trimmed();
+                    ctx.act({QStringLiteral("read-tree"), QStringLiteral("--reset"),
+                             QStringLiteral("-u"), empty});
+                }
+                if (before != start) {
+                    if (start.isEmpty())
+                        ctx.act({QStringLiteral("update-ref"), QStringLiteral("-d"),
+                                 QStringLiteral("refs/heads/") + branch});
+                    else
+                        ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
+                                 QStringLiteral("--soft"), start});
+                }
+                if (!indexBefore.isEmpty())
+                    ctx.act({QStringLiteral("read-tree"), indexBefore});
+                o.message += QLatin1Char('\n') + tr("Nothing was changed.");
+            };
+            // 1. The current state becomes a version, so nothing is lost. The
+            // version keeps the files; a safety copy keeps what was staged.
             if (ctx.hasLocalChanges()) {
+                QString snapErr;
+                const GitWorkSnapshot snap =
+                    ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &snapErr);
+                if (snap.isNull() && !snapErr.isEmpty()) {
+                    fail(o, QLatin1String(GitErrorKind::Failed),
+                         tr("Couldn't save a safety copy first, so nothing changed: %1")
+                             .arg(snapErr));
+                    return;
+                }
+                if (!snap.isNull())
+                    o.data[QStringLiteral("safety_snapshot")] = snap.commit;
                 const GitRunResult add = ctx.act({QStringLiteral("add"), QStringLiteral("-A")});
                 if (!add.ok) {
                     classify(add, tr("Saving your current files"), o);
+                    rollBack();
                     return;
                 }
-                if (!commitAll(tr("Saved before restoring %1").arg(shortOid(target))))
+                if (!commitAll(tr("Saved before restoring %1").arg(shortOid(target)))) {
+                    rollBack();
                     return;
+                }
             }
-            const QString before = ctx.revParse(QStringLiteral("HEAD"));
+            before = ctx.revParse(QStringLiteral("HEAD"));
             // 2. Files exactly as they were. The tree is clean now, so this
             // only swaps versions (files added since are removed).
+            swapped = true;
             const GitRunResult r = ctx.act({QStringLiteral("read-tree"), QStringLiteral("--reset"),
                                             QStringLiteral("-u"), target});
             if (!r.ok) {
                 classify(r, tr("Restoring"), o);
-                ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--hard"),
-                         before});
+                rollBack();
                 return;
             }
             const QString note = message.trimmed().isEmpty()
                                      ? tr("Restored the version %1").arg(shortOid(target))
                                      : message.trimmed();
-            if (!commitAll(note))
+            if (!commitAll(note)) {
+                rollBack();
                 return;
+            }
             const QString after = ctx.revParse(QStringLiteral("HEAD"));
             if (!start.isEmpty())
                 ctx.protect(o.entry.id, QStringLiteral("start"), start);
@@ -2348,6 +2858,10 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
                 {QStringLiteral("to"), before},
                 {QStringLiteral("expect"), after},
                 {QStringLiteral("branch"), branch},
+                // Then off the "Saved before restoring" version too, with the
+                // staging area as it was.
+                {QStringLiteral("start"), start},
+                {QStringLiteral("index_before"), indexBefore},
                 {QStringLiteral("describe"),
                  tr("Go back to your files as they were before the restore.")}};
             o.entry.undoData[QStringLiteral("was_on_server")] = ctx.isPushed(after);
@@ -2505,6 +3019,8 @@ void finishForward(GitJobContext &ctx, GitOutcome &o, const GitRunResult &r, con
                                              GitEngine::tr("Abort and go back to how things "
                                                            "were before."));
             o.entry.undoData[QStringLiteral("abort")] = state;
+            // Which operation this is, so Undo never aborts a newer one.
+            o.entry.undoData[QStringLiteral("op_head")] = ctx.operationHead();
         }
         return;
     }
@@ -2611,6 +3127,17 @@ void GitEngine::resolveConflict(const QString &path, const QString &side, GitSou
                 fail(o, QLatin1String(GitErrorKind::NotFound), tr("%1 has no conflict.").arg(path));
                 return;
             }
+            // The file as it is now (markers, or a half-done hand edit), so
+            // Undo can put it back.
+            QString snapErr;
+            const GitWorkSnapshot snap =
+                ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {path}, &snapErr, true);
+            if (snap.isNull() && !snapErr.isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Failed),
+                     tr("Couldn't save a safety copy of %1 first, so nothing changed: %2")
+                         .arg(path, snapErr));
+                return;
+            }
             GitRunOptions lit;
             lit.literal = true;
             GitRunResult r = ctx.act({QStringLiteral("checkout"), QStringLiteral("--") + side,
@@ -2633,7 +3160,9 @@ void GitEngine::resolveConflict(const QString &path, const QString &side, GitSou
             o.entry.undoKind = QStringLiteral("unresolve");
             o.entry.undoData = QJsonObject{
                 {QStringLiteral("paths"), QJsonArray{path}},
-                {QStringLiteral("describe"), tr("Put the conflict back in %1.").arg(path)}};
+                {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("describe"),
+                 tr("Put the conflict back in %1, with the file as it was.").arg(path)}};
         },
         done);
 }
@@ -2657,9 +3186,11 @@ void GitEngine::markResolved(const QStringList &paths, GitSource src, Done done)
             o.entry.explanation = tr("Marked %n file(s) as resolved with their current content.",
                                      nullptr, paths.size());
             o.entry.undoKind = QStringLiteral("unresolve");
-            o.entry.undoData =
-                QJsonObject{{QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
-                            {QStringLiteral("describe"), tr("Mark them as conflicted again.")}};
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("paths"), QJsonArray::fromStringList(paths)},
+                {QStringLiteral("keep_files"), true},
+                {QStringLiteral("describe"),
+                 tr("Mark them as conflicted again; their content stays as it is.")}};
         },
         done);
 }
@@ -2970,7 +3501,7 @@ void GitEngine::pull(const QString &remote, const QString &branch, GitSource src
         QStringLiteral("pull"), tr("Pull (Get latest)"), src,
         [remote, branch](GitJobContext &ctx, GitOutcome &o) {
             if ((!remote.isEmpty() && !validRemoteName(remote)) ||
-                (!branch.isEmpty() && !safeArg(branch)) ||
+                (!branch.isEmpty() && !plainBranchArg(ctx, branch)) ||
                 (remote.isEmpty() && !branch.isEmpty())) {
                 fail(o, QLatin1String(GitErrorKind::Refused), tr("Unknown server or branch."));
                 return;
@@ -3052,6 +3583,13 @@ void GitEngine::push(const QString &remoteIn, const QString &branchIn, bool setU
             net.timeoutMs = kNetIdleMs;
             QStringList args{QStringLiteral("push"), QStringLiteral("--porcelain"),
                              QStringLiteral("--progress")};
+            // -u writes the branch's upstream link; Undo puts it back.
+            const QJsonObject linkBefore =
+                setUpstream ? configRestore(ctx,
+                                            {QStringLiteral("branch.%1.remote").arg(branch),
+                                             QStringLiteral("branch.%1.merge").arg(branch)},
+                                            false)
+                            : QJsonObject();
             if (setUpstream)
                 args << QStringLiteral("-u");
             const QString dst = QStringLiteral("refs/heads/") + rbranch;
@@ -3104,6 +3642,7 @@ void GitEngine::push(const QString &remoteIn, const QString &branchIn, bool setU
                 {QStringLiteral("branch"), branch},
                 {QStringLiteral("old"), old},
                 {QStringLiteral("new"), local},
+                {QStringLiteral("link_before"), linkBefore},
                 {QStringLiteral("describe"), tr("A push can't be taken back silently. Choose "
                                                 "Revert and push (safe), or move the server "
                                                 "back.")}};
