@@ -5805,7 +5805,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
         target_include_directories(test_perf_v0141 PRIVATE ${DUCKDB_INCLUDE_DIR})
         target_link_libraries(test_perf_v0141 PRIVATE ${DUCKDB_LIBRARY})
     endif()
-    foreach(_section find_all replace_all project_columns hindi accessibility fonts emoji)
+    foreach(_section find_all replace_all project_columns hindi accessibility fonts emoji
+                     typing_end)
         add_test(NAME test_perf_${_section}
             COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen
                     $<TARGET_FILE:test_perf_v0141> ${_section})

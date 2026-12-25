@@ -1457,6 +1457,7 @@ EditJournals::~EditJournals() {
 void EditJournals::attach(Editor *e, const QString &id, quint64 nextGeneration,
                           quint64 nextSeq) {
     if (!e || m_chains.contains(e)) return;
+    e->settleChange();  // a change made before the journal is not one of its records
     auto *chain = new JournalChain(this, e, id.isEmpty() ? NpJournal::newId() : id,
                                    nextGeneration, nextSeq);
     if (!id.isEmpty()) {
@@ -1521,6 +1522,9 @@ void EditJournals::needsRotation() {
 
 void EditJournals::flush() {
     m_flushTimer.stop();
+    // A change whose notification was masked reaches its journal first.
+    for (JournalChain *c : qAsConst(m_chains))
+        if (Editor *e = c->editor()) e->settleChange();
     for (JournalChain *c : qAsConst(m_chains)) c->flush();
 }
 
