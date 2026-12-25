@@ -41,6 +41,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
 #include <QProcess>
@@ -1230,7 +1231,9 @@ void Fuzzer::deferredUndo() {
     const QSet<QString> avail = available(m_repo, s1);
     const QStringList lost = lostBlobs(s0.wtBlobs, avail);
     check(tag + " loses no content", lost.isEmpty(),
-          describe(u) + "\nlost: " + lost.join(", ") + "\n" + whereLost(lost, s0));
+          describe(u) + "\nlost: " + lost.join(", ") + "\n" + whereLost(lost, s0) +
+              "\nundo data: " + QString::fromUtf8(QJsonDocument(u.data).toJson(QJsonDocument::Compact)) +
+              "\nentry paths: " + QString::fromUtf8(QJsonDocument(en->undoData.value("paths").toArray()).toJson(QJsonDocument::Compact)));
     const QStringList sane = sanity(m_repo, false);
     check(tag + " repository sane", sane.isEmpty(), sane.join("\n"));
     if (!u.ok) {
