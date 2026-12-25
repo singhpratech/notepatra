@@ -2119,6 +2119,21 @@ static void runRegressions(const QString &base) {
         check("R30c the undo stops and leaves the conflict and the staging as they were",
               sp.ok && !u.ok && d.isEmpty(), describe(sp) + "\n" + describe(u) + "\n" + d.join("\n"));
     }
+    {
+        // The discard removed new.txt; it is gone when the undo runs, and
+        // "git add -u -- t.txt new.txt" then adds nothing at all.
+        Lab L(base, "R31 a later undo of a discard keeps edits made since");
+        L.commitFile("t.txt", "base\n", "1");
+        put(L.repo, "t.txt", "discarded edit\n");
+        put(L.repo, "new.txt", "a new file\n");
+        GitEngine &e = L.open();
+        const GitOutcome dc = run([&](GitEngine::Done d) { e.discard({"t.txt", "new.txt"}, GitSource::Button, d); });
+        put(L.repo, "t.txt", "edited again since\n");
+        const GitOutcome u = L.undo(dc);
+        check("R31 the edit made since is kept (on disk or in the safety copy)",
+              dc.ok && u.ok && L.reachable("edited again since\n") && L.read("t.txt") == "discarded edit\n",
+              describe(dc) + "\n" + describe(u) + "\nt.txt: " + L.read("t.txt"));
+    }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
         // Git LFS repository runs the smudge filter for every file and can

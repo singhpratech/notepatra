@@ -663,10 +663,35 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     GitRunOptions o;
     o.literal = !paths.isEmpty();
     o.env << qMakePair(QStringLiteral("GIT_INDEX_FILE"), tmpIndex);
+    // A path that exists nowhere any more (a new file since discarded) makes
+    // "add -u -- paths" add nothing at all: only the index's own paths go.
     QStringList addArgs{QStringLiteral("add"), QStringLiteral("-u")};
-    if (!paths.isEmpty())
-        addArgs << QStringLiteral("--") << paths;
-    git(addArgs, o);
+    bool addAny = paths.isEmpty();
+    if (!paths.isEmpty()) {
+        const QStringList known = nulSplit(
+            git(QStringList{QStringLiteral("ls-files"), QStringLiteral("-z"), QStringLiteral("--")} +
+                    paths,
+                o)
+                .out);
+        QSet<QString> seenKnown;
+        QStringList tracked;
+        for (const QString &k : known)
+            if (!seenKnown.contains(k)) {
+                seenKnown.insert(k);
+                tracked << k;
+            }
+        addArgs << QStringLiteral("--") << tracked;
+        addAny = !tracked.isEmpty();
+    }
+    if (addAny) {
+        const GitRunResult add = git(addArgs, o);
+        if (!add.ok) {
+            QFile::remove(tmpIndex);
+            if (err)
+                *err = add.text();
+            return GitWorkSnapshot();
+        }
+    }
     // Conflicts in other files would stop write-tree; they are not part of
     // this snapshot, so they leave the private index.
     if (!paths.isEmpty()) {

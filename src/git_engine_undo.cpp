@@ -480,8 +480,15 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                 if (paths.isEmpty()) {
                     safetySnapshot(ctx, o);
                 } else {
+                    QString snapErr;
                     const GitWorkSnapshot now =
-                        ctx.snapshot(o.entry.id, QStringLiteral("safety"), paths);
+                        ctx.snapshot(o.entry.id, QStringLiteral("safety"), paths, &snapErr);
+                    if (now.isNull() && !snapErr.isEmpty()) {
+                        fail(o, QLatin1String(GitErrorKind::Failed),
+                             tr("Couldn't save a safety copy first, so nothing changed: %1")
+                                 .arg(snapErr));
+                        return;
+                    }
                     if (!now.isNull())
                         o.data[QStringLiteral("safety_snapshot")] = now.commit;
                 }
