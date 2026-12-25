@@ -4632,7 +4632,7 @@ void MainWindow::buildMenus() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::reverseLines(e->text())); }
     });
 
-    // Comment / Uncomment — v0.1.44 added Toggle Block Comment + Notepad++
+    // Comment / Uncomment — v0.1.44 added Toggle Block Comment + the familiar
     // shortcuts (Ctrl+Q / Ctrl+Shift+Q). Both menu items are always present;
     // they no-op silently when the active language has no syntax for that
     // kind of comment (right-click context menu greys them out instead).
@@ -4646,7 +4646,7 @@ void MainWindow::buildMenus() {
     auto *blockCommentAct = commentMenu->addAction(tr("Toggle &Block Comment"), this,
         [E]() { if (auto *e = E()) e->toggleBlockComment(); });
     blockCommentAct->setShortcut(QKeySequence("Ctrl+Shift+Q"));
-    // v0.1.45 — explicit Comment / Uncomment per kind, NPP-style.
+    // v0.1.45 — explicit Comment / Uncomment per kind.
     // Comment Line = Ctrl+K. Uncomment Line = Ctrl+Alt+U — Ctrl+Shift+K is
     // reserved for Delete Current Line (Line Operations above); binding both
     // to Ctrl+Shift+K shadowed Delete Line (fixed v0.1.107).
@@ -4698,8 +4698,8 @@ void MainWindow::buildMenus() {
         });
     }
 
-    // ── Insert Date / Time (Notepad++ parity) ──
-    // Notepad++ has these under Edit → Insert. Users reach for them often
+    // ── Insert Date / Time ──
+    // Edit → Insert. Users reach for these often
     // in logs/changelogs/readmes. Three formats cover the common cases.
     edit->addSeparator();
     auto *insertMenu = edit->addMenu(tr("Insert"));
@@ -6943,7 +6943,7 @@ void MainWindow::buildMenus() {
     });
 
     // ═══ HELP ═══
-    // Notepad++ uses "?" as the Help menu label for historical reasons,
+    // Some editors label this menu "?" for historical reasons,
     // but "Help" is what every modern app uses and what users actually
     // look for. Renamed for discoverability.
     auto *help = mb->addMenu(tr("&Help"));
@@ -7672,7 +7672,7 @@ void MainWindow::saveSession(bool closing) {
         tab["col"] = col;
         tab["active"] = (i == m_tabs->currentIndex());
         tab["modified"] = modified;
-        // Notepad++-style: unsaved content persists so the buffer survives
+        // Unsaved content persists so the buffer survives
         // close → relaunch. Untitled tabs and modified file-backed tabs
         // store text; pristine file-backed tabs re-read from disk on restore.
         // Extraction is deferred until we know a write will happen.
@@ -8497,7 +8497,7 @@ void MainWindow::checkFileChanges() {
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
-    // Notepad++-style persistence: app close NEVER prompts. All open tabs —
+    // Session persistence: app close NEVER prompts. All open tabs —
     // including unsaved buffers and untitled tabs — are serialised to
     // session.json so they reappear verbatim on next launch (with their
     // modified flag intact). The Save / Discard / Cancel dialog is reserved
@@ -8742,7 +8742,7 @@ void MainWindow::applyThemeToAll(const Theme &t) {
     emit themeChanged();
 }
 
-// ─── Compare picker — shared by "Compare (inbuilt)" and "ComparePlus" ──
+// ─── Compare picker — shared by every Compare menu entry ────────────────
 //
 // Pops a 2-step QInputDialog (LEFT, then RIGHT). Each step lets the user
 // pick any open editor tab (with ● unsaved markers) or browse for a file
@@ -9187,7 +9187,7 @@ void MainWindow::macroEnsureObject() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// Update check (notify-only, Notepad++ style)
+// Update check (notify-only)
 // ═══════════════════════════════════════════════════════════════════════
 //
 // Flow:
@@ -9352,7 +9352,7 @@ void MainWindow::checkForUpdates(bool silent) {
 
         // A newer release is available — build a rich dialog with
         // Download, Release Notes, and Later buttons. "Download" opens
-        // the release page (same as Notepad++) — we deliberately do NOT
+        // the release page — we deliberately do NOT
         // auto-install because that needs per-platform signature
         // verification and is easy to get wrong.
         QString msg = tr(

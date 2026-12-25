@@ -144,8 +144,8 @@ void LexerPlainText::styleText(int start, int end) {
 
     // A pathological document (e.g. a multi-MB single line, where the whole
     // doc is the visible range) would run 9 regex scans over the full text on
-    // every keystroke. Past this cap, degrade to default styling — same as
-    // Notepad++ disabling styling on huge documents.
+    // every keystroke. Past this cap, degrade to default styling: a huge
+    // document is better unstyled than slow to type in.
     constexpr int kMaxRegexSliceBytes = 512 * 1024;
     if (sliceLen > kMaxRegexSliceBytes) {
         startStyling(start);

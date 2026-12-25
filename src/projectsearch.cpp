@@ -1137,7 +1137,7 @@ void ProjectSearch::buildUi() {
     m_results->setUniformRowHeights(true);
     m_results->setAlternatingRowColors(false);
     // v0.1.93 — reverse the v0.1.44 "one scroll" design. User asked for the
-    // Notepad++ pattern: results panel has its OWN scrollbar that appears
+    // results panel to have its OWN scrollbar that appears
     // automatically when content overflows. Internal scrollbars now on
     // AsNeeded (Qt default); tree gets a sensible expanding height inside
     // its slot of the outer QScrollArea + splitter.
@@ -1153,7 +1153,7 @@ void ProjectSearch::buildUi() {
     m_results->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     // v0.1.93 — give the tree a fair share of vertical space and let it
     // expand. Outer QScrollArea still scrolls the WHOLE page if needed; the
-    // tree's own scrollbar handles result-list overflow (Notepad++ pattern).
+    // tree's own scrollbar handles result-list overflow.
     m_results->setMinimumHeight(400);
     root->addWidget(m_results, /*stretch*/ 1);
 
@@ -1978,8 +1978,9 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
     }
 
     // v0.1.44 — stamp the session header with the final result so the
-    // collapsed history reads at a glance. Format mirrors Notepad++:
-    //   🔎  "pwd"  — 5 hits in 1 file · 12:34:07 · /path
+    // collapsed history reads at a glance. Our own row format: query, option
+    // flags, hit summary, time, folder:
+    //   "pwd"  Aa W — 5 hits in 1 file · 12:34:07 · /path
     if (m_currentSession) {
         // Pull the original query string + flags + folder out of the
         // existing label by re-deriving from the inputs (cheaper than

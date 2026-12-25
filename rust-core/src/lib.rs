@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Notepad++ Linux — Rust core library
+//! Notepatra — Rust core library
 //!
 //! Memory-safe backend for file I/O, text processing, encoding, search, hashing.
 //! Exposed to C++ via `extern "C"` FFI.

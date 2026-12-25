@@ -13,7 +13,7 @@ use std::ptr;
 const MAX_EDITOR_BUFFER: u64 = 2_000_000_000; // 2 GB — full file visibility, no truncation
 const MAX_FILE_SUPPORTED: u64 = 10 * 1024 * 1024 * 1024; // 10 GB
 
-// v0.1.78 — encoding detection rebuilt to match Notepad++ behaviour:
+// v0.1.78 — encoding detection rebuilt; the order of the checks is the design:
 //   - BOM detection runs BEFORE the null-byte binary heuristic so UTF-16 text
 //     (50% nulls by design) is no longer flagged as binary.
 //   - UTF-32 LE/BE BOM is detected first (its 4-byte BOM 'FF FE 00 00' would
@@ -452,9 +452,9 @@ fn detect_encoding(sample: &[u8], following: &[u8]) -> DetectedEnc {
     // UTF-8 with embedded NULs and then trip the binary check downstream.
     //
     // ASCII-dominant UTF-16 LE has 0x00 at every odd byte (positions 1,3,5,…)
-    // and non-zero at every even byte; UTF-16 BE is the mirror. Matches
-    // Notepad++/uchardet behaviour for BOM-less PowerShell /
-    // Java -Dfile.encoding=UTF-16 output.
+    // and non-zero at every even byte; UTF-16 BE is the mirror. This is
+    // what BOM-less PowerShell / Java -Dfile.encoding=UTF-16 output looks
+    // like.
     if sample.len() >= 32 {
         let (mut even_nulls, mut odd_nulls) = (0usize, 0usize);
         for (i, &b) in sample.iter().enumerate() {

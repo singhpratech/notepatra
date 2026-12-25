@@ -539,7 +539,7 @@ void Editor::setupEditor() {
     // SCI_SETADDITIONALCARETSBLINK / VISIBLE→ secondary carets render exactly like
     //                                          the primary so the user sees them all
     // SCI_SETRECTANGULARSELECTIONMODIFIER   → Alt+drag → column / rectangular select
-    //                                          (matches VS Code, Sublime, Notepad++)
+    //                                          (the usual editor convention)
     // After this is enabled the user can:
     //   • Ctrl+click anywhere to ADD a caret at that position
     //   • Alt+drag down 50 lines to make a column selection
@@ -1142,7 +1142,7 @@ void Editor::setupMargins() {
 
     // ─── Change-history gutter (margin 3) ────────────────────────────────
     // v0.1.91 — switched from per-file git-diff painting to Scintilla's
-    // built-in Change History. Behaves like Notepad++'s Change History:
+    // built-in Change History:
     //   • Edit a line → orange strip on the margin (unsaved change).
     //   • Save the file → strip turns green (saved change since file open).
     //   • Works for ANY file, in git or not — no git dependency for visuals.
@@ -2944,7 +2944,7 @@ bool Editor::saveFile(const QString &path) {
     // file (e.g. SQL Server Generate-Scripts output) and saving it would
     // silently drop the BOM because QTextCodec("UTF-16LE") emits no BOM.
     // Now we prepend the BOM manually when the label says BOM, so the
-    // file round-trips byte-for-byte the way Notepad++ does.
+    // file round-trips byte-for-byte.
     const QString lower = enc.toLower();
     if (enc.compare("UTF-8 BOM", Qt::CaseInsensitive) == 0 ||
         enc.compare("UTF-8-BOM", Qt::CaseInsensitive) == 0) {
@@ -3865,7 +3865,7 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
     blockAct->setShortcut(QKeySequence("Ctrl+Shift+Q"));
     blockAct->setEnabled(!cs.blockOpen.isEmpty() && !cs.blockClose.isEmpty());
 
-    // ── v0.1.45 — explicit Comment / Uncomment, NPP-style ───────────
+    // ── v0.1.45 — explicit Comment / Uncomment ──────────────────────
     menu.addSeparator();
 
     auto *cmtLineAct = menu.addAction(tr("Comm&ent Line"), this,
@@ -3922,12 +3922,12 @@ void Editor::applySymbolSettings() {
                                                : QsciScintilla::WsInvisible);
     setEolVisibility(cfg.showEol);
 
-    // Notepad++ draws whitespace dots at size 2; Scintilla's default of 1 is
+    // Whitespace dots at size 2: Scintilla's default of 1 is
     // nearly invisible on a HiDPI display.
     SendScintilla(SCI_SETWHITESPACESIZE, 2);
 
-    // Wrap symbol: the arrow at the right edge only, which is the single
-    // visual flag Notepad++ exposes.
+    // Wrap symbol: one arrow at the right edge only, so a wrapped line is
+    // marked once and the text itself stays clean.
     SendScintilla(SCI_SETWRAPVISUALFLAGSLOCATION, SC_WRAPVISUALFLAGLOC_DEFAULT);
     SendScintilla(SCI_SETWRAPVISUALFLAGS,
                   cfg.showWrapSymbol ? SC_WRAPVISUALFLAG_END
@@ -3941,7 +3941,7 @@ void Editor::clearBraceHighlight() {
 }
 
 void Editor::goToMatchingBrace() {
-    // Notepad++ behaviour: Ctrl+B moves the caret to the matching brace.
+    // Ctrl+B moves the caret to the matching brace.
     // Pressing it again swivels back — because the caret is now ON the
     // other brace and BRACEMATCH returns the original position.
     int pos = (int)SendScintilla(SCI_GETCURRENTPOS);
@@ -3983,8 +3983,8 @@ void Editor::goToMatchingBrace() {
 void Editor::updateGitGutter() {
     // v0.1.91 — Visual painting moved to manual change-history tracking
     // (onScintillaModified / onSavePointReached / onSavePointLeft below).
-    // Behaves like Notepad++'s Change History — orange strip on the margin
-    // for modified-since-open lines, green strip after save.
+    // Orange strip on the margin for modified-since-open lines, green
+    // strip after save.
     //
     // The function is kept as a no-op because several call sites
     // (mainwindow save/load hooks, edit-event hooks) still call it. The
@@ -3992,7 +3992,7 @@ void Editor::updateGitGutter() {
     // GitGutter::hunksForFile, so the repo-aware click action is unchanged.
 }
 
-// ─── Manual change-history (Notepad++ style margin-3 strip) ──────────────
+// ─── Manual change-history (margin-3 strip) ──────────────────────────────
 //
 // Why manual: Scintilla v5.3+ has SCI_SETCHANGEHISTORY but the QScintilla
 // 2.14.1 build distributed by Ubuntu 24.04 was compiled without the feature

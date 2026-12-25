@@ -202,7 +202,7 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
         if (line > 0) emit resultDoubleClicked(file, line);
     });
 
-    // v0.1.46 — Notepad++-style right-click context menu on the
+    // v0.1.46 — right-click context menu on the
     // results tree. Available actions depend on what the user
     // clicked (a session, a file row, or a match line); shared
     // actions (Copy, Select All, Clear all sessions) always show.

@@ -66,8 +66,8 @@ struct CompareDisplayRow {
 // Two palettes below: LIGHT is used when Config::theme == "Light" (and is
 // the historical default). DARK is used for "Dark" and "Monokai" themes.
 // Colours picked to be visually distinct from each other AND from typical
-// syntax highlighting — ComparePlus on Notepad++ uses similar saturation
-// so diffs stand out on top of coloured lexer output.
+// syntax highlighting, saturated enough that diffs stand out on top of
+// coloured lexer output.
 // ═══════════════════════════════════════════════════════════════════════
 
 struct ComparePalette {
@@ -1273,8 +1273,8 @@ void CompareWidget::recompare() {
     }
     setEditorsEditable(m_editable);
 
-    // Pop a once-per-compare info dialog when files match exactly — mirrors
-    // ComparePlus's behaviour. Only fires on the first compare() call so
+    // Pop a once-per-compare info dialog when files match exactly, so an
+    // empty diff is never mistaken for a failed one. Only fires on the first compare() call so
     // toggling "ignore whitespace" doesn't repeatedly re-popup.
     if (identical && !m_firstCompareDone) {
         m_firstCompareDone = true;

@@ -21,7 +21,7 @@ QsciLexer *createLexerForLanguage(const QString &language, QObject *parent);
 //
 // If currentLanguage matches one of the entries, the returned `selected`
 // out-parameter is set to that entry so the dialog opens with the right
-// filter pre-selected (matches Notepad++ behaviour). Pass nullptr if you
+// filter pre-selected. Pass nullptr if you
 // don't care about pre-selection.
 //
 // Pre-v0.1.87 the save-as dialog passed only "All Files (*)" and the dropdown
