@@ -813,8 +813,10 @@ echo "── no stale \"new in vX\" freshness badges (X must be the current vers
 # "since vX" / "introduced in vX" / "added in vX" are historical and stay true.
 # So: any "new in v0.1.<N>" where N != the current version is stale by
 # construction. (This is about the literal phrase "new in"; "since v0.1.118"
-# etc. are fine and expected.)
-stale_new_in=$(grep -rhoE "new in v0\.1\.[0-9]+" docs/*.html docs/*/*.html 2>/dev/null \
+# etc. are fine and expected.) Case-insensitive, and "improved in vX" too: the
+# home page kept an "IMPROVED IN v0.1.131" pill and mcp.html a "New in v0.1.133"
+# nav link for releases after they were current.
+stale_new_in=$(grep -rhoiE "(new|improved) in v0\.1\.[0-9]+" docs/*.html docs/*/*.html 2>/dev/null \
     | grep -oE "0\.1\.[0-9]+" | sort -u | grep -v "^$VERSION$" || true)
 if [[ -z "$stale_new_in" ]]; then
     printf "  ✓ no \"new in vX\" badge names a stale version\n"
@@ -823,7 +825,7 @@ else
     echo "  ✗ stale \"new in v0.1.X\" freshness badge(s) in docs/*.html: $stale_new_in"
     echo "      current version is $VERSION — reword older introductions as"
     echo "      \"since v0.1.X\" / \"introduced in v0.1.X\", which do not decay"
-    grep -rnE "new in v0\.1\.[0-9]+" docs/*.html docs/*/*.html | grep -v "$VERSION" | sed 's/^/      /' | head -8
+    grep -rniE "(new|improved) in v0\.1\.[0-9]+" docs/*.html docs/*/*.html | grep -v "$VERSION" | sed 's/^/      /' | head -8
     FAIL=$((FAIL + 1))
 fi
 
