@@ -492,6 +492,20 @@ bool GitJobContext::isPushed(const QString &oid) {
     return r.ok && !r.outText().trimmed().isEmpty();
 }
 
+bool GitJobContext::keepTree(const QString &id, const QString &name, const QString &tree) {
+    GitRunOptions idOpts;
+    idOpts.env << qMakePair(QStringLiteral("GIT_AUTHOR_NAME"), QStringLiteral("Notepatra"))
+               << qMakePair(QStringLiteral("GIT_AUTHOR_EMAIL"),
+                            QStringLiteral("notepatra@localhost"))
+               << qMakePair(QStringLiteral("GIT_COMMITTER_NAME"), QStringLiteral("Notepatra"))
+               << qMakePair(QStringLiteral("GIT_COMMITTER_EMAIL"),
+                            QStringLiteral("notepatra@localhost"));
+    const GitRunResult c = git({QStringLiteral("commit-tree"), tree, QStringLiteral("-m"),
+                                QStringLiteral("notepatra %1 %2").arg(name, id)},
+                               idOpts);
+    return c.ok && protect(id, name, c.outText().trimmed());
+}
+
 bool GitJobContext::protect(const QString &id, const QString &name, const QString &oid) {
     if (oid.isEmpty())
         return false;
@@ -2445,6 +2459,10 @@ void GitEngine::resetTo(const QString &target, const QString &mode, GitSource sr
                 return;
             }
             const GitRunResult it = ctx.git({QStringLiteral("write-tree")});
+            // The staging area as it was, reachable until the undo is gone
+            // (a staged-only version exists nowhere else).
+            if (it.ok && mode == QLatin1String("mixed"))
+                ctx.keepTree(o.entry.id, QStringLiteral("index"), it.outText().trimmed());
             GitWorkSnapshot snap;
             if (mode == QLatin1String("hard")) {
                 QString err;

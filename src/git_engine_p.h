@@ -101,6 +101,8 @@ class GitJobContext {
 
     // refs/notepatra/undo/<id>/<name> -> oid, keeping it from gc.
     bool protect(const QString &id, const QString &name, const QString &oid);
+    // A tree (a staging area) wrapped in a commit and protected the same way.
+    bool keepTree(const QString &id, const QString &name, const QString &tree);
     // Same for many oids at once: refs/notepatra/undo/<id>/<prefix><n>.
     void protectMany(const QString &id, const QString &prefix, const QStringList &oids);
     // Saves the working tree (untracked files too) and the index as a

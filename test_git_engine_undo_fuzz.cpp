@@ -1888,6 +1888,18 @@ static void runRegressions(const QString &base) {
         check("R22 reset refuses and changes nothing", !r.ok && d.isEmpty(),
               describe(r) + "\n" + d.join("\n"));
     }
+    {
+        Lab L(base, "R23 a mixed reset keeps a staged-only version");
+        L.commitFile("f.txt", "1\n", "1");
+        L.commitFile("g.txt", "2\n", "2");
+        put(L.repo, "f.txt", "staged only\n");
+        git(L.repo, {"add", "f.txt"});
+        put(L.repo, "f.txt", "worktree\n");
+        GitEngine &e = L.open();
+        const GitOutcome r = run([&](GitEngine::Done d) { e.resetTo("HEAD~1", "mixed", GitSource::Button, d); });
+        check("R23 reset works and the staged-only version is kept",
+              r.ok && L.reachable("staged only\n"), describe(r));
+    }
     g_verbose = was;
 }
 
