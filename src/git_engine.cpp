@@ -360,6 +360,12 @@ GitRunResult GitJobContext::git(const QStringList &args, const GitRunOptions &o)
 
 GitRunResult GitJobContext::act(const QStringList &args, GitRunOptions o) {
     o.record = true;
+    // The user's own action, shown with Cancel: a branch switch in a Git
+    // LFS repository or a slow hook can take minutes, and killing it
+    // half-way leaves a half-switched tree. The query limit is no cap here.
+    constexpr int kActionMs = 30 * 60 * 1000;
+    if (!o.network)
+        o.timeoutMs = qMax(o.timeoutMs, kActionMs);
     return git(args, o);
 }
 

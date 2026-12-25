@@ -1974,6 +1974,37 @@ static void runRegressions(const QString &base) {
                   L.read("sub/s.txt") == "sub\n",
               describe(dc) + "\n" + describe(u));
     }
+    if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
+        // Slow (a minute of sleep), so off by default. A branch switch in a
+        // Git LFS repository runs the smudge filter for every file and can
+        // take minutes; it is the user's own action, with Cancel, and must
+        // not be killed half-way by the time limit meant for queries.
+        Lab L(base, "R26 a slow checkout (LFS-like filter) is not killed half-way");
+        L.commitFile("f.txt", "1\n", "1");
+        git(L.repo, {"checkout", "-q", "-b", "big"});
+        put(L.repo, ".gitattributes", "*.bin filter=slow\n");
+        git(L.repo, {"config", "filter.slow.clean", "cat"});
+        git(L.repo, {"config", "filter.slow.smudge", "sleep 62; cat"});
+        put(L.repo, "data.bin", "large file content\n");
+        git(L.repo, {"add", ".gitattributes", "data.bin"});
+        git(L.repo, {"commit", "-q", "-m", "big"});
+        git(L.repo, {"checkout", "-q", "main"});
+        GitEngine &e = L.open();
+        QElapsedTimer t;
+        t.start();
+        auto done = std::make_shared<bool>(false);
+        auto out = std::make_shared<GitOutcome>();
+        e.checkout("big", false, GitSource::Button, [done, out](const GitOutcome &o) {
+            *out = o;
+            *done = true;
+        });
+        waitFor([done] { return *done; }, 150000);
+        check("R26 the switch completes with the file in place",
+              *done && out->ok && L.read("data.bin") == "large file content\n" &&
+                  git(L.repo, {"rev-parse", "--abbrev-ref", "HEAD"}).out == "big",
+              describe(*out) + QString(" after %1 ms").arg(t.elapsed()) + "\n" +
+                  git(L.repo, {"status", "--short"}).out);
+    }
     g_verbose = was;
 }
 
