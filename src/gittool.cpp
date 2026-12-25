@@ -22,6 +22,7 @@
 #include <QFutureWatcher>
 #include <QHBoxLayout>
 #include <QHeaderView>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
@@ -78,6 +79,42 @@ constexpr int RoleStatus = Qt::UserRole + 5;
 constexpr int RoleOrig = Qt::UserRole + 6;
 constexpr int RoleUntracked = Qt::UserRole + 7;
 constexpr int RoleEntryId = Qt::UserRole + 8;
+
+// The keyboard twin of a list's mouse: Enter on a row does what a click on
+// it does, and Shift+F10 opens the list's menu at the row, as the Menu key
+// does (keyboards without one have Shift+F10).
+class GitRowKeys : public QObject {
+public:
+    GitRowKeys(QAbstractItemView *view, std::function<void()> enter)
+        : QObject(view), m_view(view), m_enter(std::move(enter)) {
+        view->installEventFilter(this);
+    }
+
+protected:
+    bool eventFilter(QObject *o, QEvent *ev) override {
+        if (o != m_view || ev->type() != QEvent::KeyPress)
+            return false;
+        auto *k = static_cast<QKeyEvent *>(ev);
+        const Qt::KeyboardModifiers mods = k->modifiers() & ~Qt::KeypadModifier;
+        const QModelIndex cur = m_view->currentIndex();
+        if ((k->key() == Qt::Key_Return || k->key() == Qt::Key_Enter) && mods == Qt::NoModifier &&
+            m_enter && cur.isValid()) {
+            m_enter();
+            return true;
+        }
+        if (k->key() == Qt::Key_F10 && mods == Qt::ShiftModifier &&
+            m_view->contextMenuPolicy() == Qt::CustomContextMenu) {
+            const QRect r = m_view->visualRect(cur);
+            emit m_view->customContextMenuRequested(r.isValid() ? r.center() : QPoint(8, 8));
+            return true;
+        }
+        return false;
+    }
+
+private:
+    QAbstractItemView *m_view;
+    std::function<void()> m_enter;
+};
 
 QPushButton *button(const QString &text, const QString &tip, const QString &name,
                     const QString &role = QString()) {
@@ -499,7 +536,7 @@ QWidget *GitToolWidget::buildHeader() {
     m_folderBtn->setAccessibleName(tr("Open another folder"));
     m_folderBtn->setAutoRaise(true);
     l->addWidget(m_folderBtn);
-    m_repoName = new QLabel(tr("Git"));
+    m_repoName = new QLabel(tr("Tahni"));
     m_repoName->setObjectName(QStringLiteral("repoName"));
     QFont f = m_repoName->font();
     f.setBold(true);
@@ -827,17 +864,30 @@ QWidget *GitToolWidget::buildSidebar() {
     connect(m_sidebar, &QTreeWidget::itemClicked, this, &GitToolWidget::onSidebarClicked);
     connect(m_sidebar, &QTreeWidget::customContextMenuRequested, this,
             &GitToolWidget::onSidebarContextMenu);
-    connect(m_sidebar, &QTreeWidget::itemDoubleClicked, this, [this](QTreeWidgetItem *it) {
-        if (!it || !m_engine)
+    auto track = [this](QTreeWidgetItem *it) {
+        if (!it || !m_engine || it->data(0, RoleKind).toInt() != KindRemoteBranch)
             return;
-        if (it->data(0, RoleKind).toInt() == KindRemoteBranch) {
-            QPointer<GitEngine> e = m_engine;
-            const QString rb = it->data(0, RoleName).toString();
-            run([e, rb](bool, GitEngine::Done d) {
-                if (e)
-                    e->trackRemoteBranch(rb, QString(), true, GitSource::Button, d);
-            });
-        }
+        QPointer<GitEngine> e = m_engine;
+        const QString rb = it->data(0, RoleName).toString();
+        run([e, rb](bool, GitEngine::Done d) {
+            if (e)
+                e->trackRemoteBranch(rb, QString(), true, GitSource::Button, d);
+        });
+    };
+    connect(m_sidebar, &QTreeWidget::itemDoubleClicked, this, track);
+    // Enter: a branch is checked out (a click), a server branch tracked (a
+    // double-click), a stash, tag or remote opens its menu.
+    new GitRowKeys(m_sidebar, [this, track]() {
+        QTreeWidgetItem *it = m_sidebar->currentItem();
+        if (!it)
+            return;
+        const int kind = it->data(0, RoleKind).toInt();
+        if (kind == KindBranch || kind == KindSection)
+            onSidebarClicked(it, 0);
+        else if (kind == KindRemoteBranch)
+            track(it);
+        else
+            onSidebarContextMenu(m_sidebar->visualItemRect(it).center());
     });
 
     auto *nbw = new QWidget;
@@ -1025,6 +1075,7 @@ QWidget *GitToolWidget::buildCenter() {
             });
     connect(m_history, &QTreeView::customContextMenuRequested, this,
             &GitToolWidget::onHistoryContextMenu);
+    new GitRowKeys(m_history, {}); // Shift+F10: the commit's menu
     split->addWidget(hist);
 
     // Working changes + commit
@@ -1119,6 +1170,12 @@ QWidget *GitToolWidget::buildCenter() {
     });
     connect(m_changes, &QTreeWidget::customContextMenuRequested, this,
             &GitToolWidget::onChangesContextMenu);
+    // Enter on a file shows what changed (Space ticks it).
+    new GitRowKeys(m_changes, [this]() {
+        if (QTreeWidgetItem *it = m_changes->currentItem())
+            openWorkingFileDiff(it->data(0, RolePath).toString(), it->data(0, RoleStatus).toChar(),
+                                it->data(0, RoleUntracked).toBool());
+    });
     m_commitMsg = new QPlainTextEdit;
     m_commitMsg->setObjectName(QStringLiteral("commitMessage"));
     m_commitMsg->setPlaceholderText(tr("Describe what you changed"));
@@ -1207,6 +1264,7 @@ QWidget *GitToolWidget::buildDetails() {
                            it->data(0, RolePath).toString(), it->data(0, RoleOrig).toString(),
                            it->data(0, RoleStatus).toChar());
     });
+    new GitRowKeys(m_detFiles, [this]() { emit m_detFiles->itemClicked(m_detFiles->currentItem(), 0); });
     m_detButtons = new QWidget;
     // As many buttons on a line as fit, never wider than the pane.
     auto *g = new GitFlowLayout(m_detButtons);
@@ -1393,6 +1451,8 @@ QWidget *GitToolWidget::buildSimplePage() {
                            it->data(0, RolePath).toString(), it->data(0, RoleOrig).toString(),
                            it->data(0, RoleStatus).toChar());
     });
+    new GitRowKeys(m_simpleFiles,
+                   [this]() { emit m_simpleFiles->itemClicked(m_simpleFiles->currentItem(), 0); });
     outer->addLayout(right, 2);
     return w;
 }
@@ -1654,11 +1714,11 @@ void GitToolWidget::showNotRepo(const QString &error) {
     if (!error.isEmpty() && !gitMissing)
         m_notRepoText->setToolTip(error);
     m_turnOnBtn->setVisible(!gitMissing && !m_dir.isEmpty() && !home);
-    m_repoName->setText(m_dir.isEmpty() ? tr("Git") : QFileInfo(m_dir).fileName());
+    m_repoName->setText(m_dir.isEmpty() ? tr("Tahni") : QFileInfo(m_dir).fileName());
     m_branchChip->setText(tr("no versions yet"));
     for (QPushButton *b : {m_fetchBtn, m_pullBtn, m_pushBtn, m_mergeBtn})
         b->setEnabled(false);
-    emit titleChanged(tr("Git"));
+    emit titleChanged(tr("Tahni"));
     updateGuide();
 }
 
@@ -1669,7 +1729,7 @@ void GitToolWidget::attach(GitEngine *e) {
     m_terminal->setWorkingDirectory(e->root());
     m_repoName->setText(QFileInfo(e->root()).fileName());
     m_repoName->setToolTip(QDir::toNativeSeparators(e->root()));
-    emit titleChanged(tr("Git \u00B7 %1").arg(QFileInfo(e->root()).fileName()));
+    emit titleChanged(tr("Tahni \u00B7 %1").arg(QFileInfo(e->root()).fileName()));
     m_engineConns << connect(e, &GitEngine::actionStarted, this, [this](const QString &title) {
         ++m_running;
         setBusyUi(true, title);
@@ -2261,7 +2321,8 @@ void GitToolWidget::fillSidebar() {
         auto *it = new QTreeWidgetItem(ss, {s.message});
         it->setData(0, RoleKind, KindStash);
         it->setData(0, RoleName, s.index);
-        it->setToolTip(0, tr("Right-click to Pop (bring back) or Drop (throw away)."));
+        it->setToolTip(0, tr("Right-click it, or press Enter, to Pop (bring back) or Drop (throw "
+                               "away)."));
     }
 }
 

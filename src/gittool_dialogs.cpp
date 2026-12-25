@@ -1212,6 +1212,8 @@ GitRewriteDialog::GitRewriteDialog(QWidget *parent, const QVector<GitCommitInfo>
     m_message->setObjectName(QStringLiteral("rewriteMessage"));
     m_message->setMaximumHeight(90);
     m_message->setAccessibleName(tr("New message"));
+    // Tab moves on to Run (a commit message has no use for a tab).
+    m_message->setTabChangesFocus(true);
     ll->addWidget(m_message);
     split->addWidget(left);
     // Right: the preview.

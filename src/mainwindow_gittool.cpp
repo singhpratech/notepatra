@@ -78,6 +78,8 @@ void MainWindow::openGitToolTab() {
         const int i = m_tabs->indexOf(git);
         if (i >= 0)
             m_tabs->setTabText(i, title);
+        if (i >= 0 && i == m_tabs->currentIndex())
+            updateStatusBar(); // it names the tab
     });
     connect(git, &GitToolWidget::textDiffRequested, this,
             [this](const QString &title, const QString &leftText, const QString &leftLabel,
@@ -111,7 +113,7 @@ void MainWindow::openGitToolTab() {
         connect(helper, &MergeHelperWidget::allConflictsResolved, helper, [this, helper]() {
             helper->close();
             statusBar()->showMessage(tr("All conflicts resolved. Save the file, then press "
-                                        "Mark resolved in Git."),
+                                        "Mark resolved in Tahni."),
                                      6000);
         });
         helper->attach(editor, abs);
@@ -131,7 +133,7 @@ void MainWindow::openGitToolTab() {
     exitAiFullscreenIfActive();
     // npToolKey: the tab's stable key for TabManager's accent colour.
     git->setProperty("npToolKey", QStringLiteral("Git"));
-    const int idx = m_tabs->addTab(git, tr("Git"));
+    const int idx = m_tabs->addTab(git, tr("Tahni"));
     m_tabs->setCurrentIndex(idx);
     git->openFolder(dir);
 }

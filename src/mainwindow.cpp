@@ -1127,6 +1127,13 @@ ul { margin-top: 4px; }
             "</ul>\n"
             "\n")
         + QCoreApplication::translate("MainWindow",
+            "<h3>Tahni (git)</h3>\n"
+            "<ul>\n"
+            "<li><b>Tahni</b> is the built-in git client. The <b>Tahni</b> button in the icon row, <b>Tools &gt; Tahni</b> or <code>%1</code> opens it for the current file's folder: save versions, switch and merge branches, read the history, push and pull, with <b>Undo</b> for every action.</li>\n"
+            "<li>It runs <code>git</code>, which must be installed. <b>Git activity</b> lists the git commands each button ran; <b>Your terminal</b> takes any git command, and the panels follow.</li>\n"
+            "</ul>\n"
+            "\n").arg(Shortcuts::nativeText(Shortcuts::gitTool()).toHtmlEscaped())
+        + QCoreApplication::translate("MainWindow",
             "<h2>Tools, Utilities, and Panels</h2>\n"
             "<ul>\n"
             "<li><b>Markdown tools:</b> convert selections into lists, tables, headings, links, and code blocks.</li>\n"
@@ -5292,13 +5299,16 @@ void MainWindow::buildMenus() {
         m_tabs->setCurrentIndex(idx);
     });
 
-    // --- Git (the toolbar's Git button triggers this through the "Git" key) ---
-    auto *gitToolAct = feat->addAction(tr("Git"));
+    // --- Tahni, the git client (the toolbar's Tahni button triggers this
+    // through the "Git" key; keys and object names stay as they were) ---
+    auto *gitToolAct = feat->addAction(tr("Tahni"));
     gitToolAct->setObjectName(QStringLiteral("actGitTool"));
     gitToolAct->setProperty(kFeatureActionProp, QStringLiteral("Git"));
     gitToolAct->setShortcut(Shortcuts::gitTool());
-    gitToolAct->setStatusTip(tr("Opens Git: save versions, branches, history, push and pull, "
-                                "with Undo for every action."));
+    // "git" in the tips: whoever looks for git finds Tahni.
+    gitToolAct->setStatusTip(tr("Opens Tahni, the built-in git client: save versions, branches, "
+                                "history, push and pull, with Undo for every action."));
+    gitToolAct->setToolTip(gitToolAct->statusTip());
     connect(gitToolAct, &QAction::triggered, this, &MainWindow::openGitToolTab);
 
     // --- Markdown Converter ---
@@ -7060,7 +7070,7 @@ void MainWindow::buildMenus() {
                  "  %2Hex code <-> character (as in Word)")
                   .arg(col(Shortcuts::emojiPicker()), col(Shortcuts::unicodeToggle()))
             //: Appended to the Keyboard Shortcuts list; %1 = the key, padded.
-            + tr("\n\nGIT\n  %1Git (versions, branches, Undo)").arg(col(Shortcuts::gitTool())));
+            + tr("\n\nGIT\n  %1Tahni (versions, branches, Undo)").arg(col(Shortcuts::gitTool())));
     });
 
     help->addSeparator();
@@ -7372,8 +7382,9 @@ void MainWindow::buildToolbar() {
                        notepatraToolAccent("Terminal"), "terminal", tr("Terminal", "toolbar button"),
                        tr("Open the built-in terminal"));
     addFeatureShortcut(featureTb, findFeatureAction(this, QStringLiteral("Git")),
-                       notepatraToolAccent("Git"), "git", "Git",
-                       tr("Open Git: branches, history, commit, push and pull"));
+                       notepatraToolAccent("Git"), "git", QStringLiteral("Tahni"),
+                       tr("Open Tahni, the git client: branches, history, commit, push and "
+                          "pull"));
     addFeatureShortcut(featureTb, findFeatureAction(this, QStringLiteral("Compare")),
                        notepatraToolAccent("Compare"), "compare", tr("Compare", "toolbar button"),
                        tr("Open Compare"));
