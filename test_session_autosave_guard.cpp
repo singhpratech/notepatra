@@ -19,6 +19,13 @@
 // path (session.json renamed aside to session.json.failed-<ms>, marker
 // removed, restore skipped).
 //
+// v0.1.141: an unsaved buffer over 1 MB is no longer copied into
+// session.json. Its edit journal in the recovery folder holds it
+// (session.json names it, "journal"), or else a raw snapshot file written by
+// a worker thread ("unsavedFile"). Part A still uses an 8 MB buffer, so
+// tick() waits for a snapshot's write, and the token checks read the text
+// where the session keeps it (savedText(), which waits for the journal's).
+//
 // No modal is ever DRIVEN here (test_notes_panels.cpp:431 pattern — the
 // winOffscreenModalUnsafe() guard is NOT needed): the stale path queues a
 // NON-modal notice that only displays after the window is shown, these
@@ -29,8 +36,11 @@
 #include "editor.h"
 #include "tabmanager.h"
 #include "config.h"
+#include "session_snapshot.h"
+#include "edit_journal.h"
 
 #include <QApplication>
+#include <QThread>
 #include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
@@ -72,6 +82,46 @@ static QByteArray readFile(const QString &path) {
 static QStringList failedSiblings(const QString &cfgDir) {
     return QDir(cfgDir).entryList(
         QStringList() << QStringLiteral("session.json.failed-*"), QDir::Files);
+}
+
+// One autosave tick, plus the background snapshot write it may start (its
+// completion writes session.json again when the snapshot changed size).
+static void tick(MainWindow *mw) {
+    mw->saveSession();
+    if (auto *snaps = mw->sessionSnapshots()) snaps->waitForWrites();
+    QApplication::processEvents();
+}
+
+// After an edit: a pause in typing, then a tick. A newer snapshot of a big
+// buffer waits for the pause (100 ms here; the snapshot store exists once
+// a tick has run).
+static void pauseThenTick(MainWindow *mw) {
+    if (auto *snaps = mw->sessionSnapshots()) snaps->setTiming(100, 60 * 1000);
+    QThread::msleep(150);
+    tick(mw);
+}
+
+// The text the edit journal `id` holds, once the window's journal writer
+// has written all it was given.
+static QByteArray journalText(MainWindow *mw, const QString &sessionPath, const QString &id) {
+    if (EditJournals *j = mw->editJournals()) j->waitForWriter();
+    NpJournal::Recovered rec;
+    const QString dir = QFileInfo(sessionPath).path() + QStringLiteral("/recovery");
+    return NpJournal::recover(dir, id, &rec) ? rec.doc : QByteArray();
+}
+
+// The first tab's unsaved text as the session keeps it: inline in
+// session.json, in the edit journal it names (a big buffer), or in the
+// snapshot file it names.
+static QByteArray savedText(MainWindow *mw, const QString &sessionPath) {
+    const QJsonObject tab = QJsonDocument::fromJson(readFile(sessionPath))
+                                .object().value("tabs").toArray().at(0).toObject();
+    if (tab.contains("unsavedContent")) return tab.value("unsavedContent").toString().toUtf8();
+    const QString journal = tab.value("journal").toString();
+    if (!journal.isEmpty()) return journalText(mw, sessionPath, journal);
+    const QString name = tab.value("unsavedFile").toString();
+    if (name.isEmpty()) return QByteArray();
+    return readFile(QFileInfo(sessionPath).path() + QStringLiteral("/recovery/") + name);
 }
 
 static bool anyTabContains(TabManager *tabs, const QString &token) {
@@ -216,10 +266,18 @@ int main(int argc, char *argv[]) {
     ed->setText(big);
 
     // (2) Baseline write works and carries the buffer.
-    mw->saveSession();
+    tick(mw);
     EXPECT("baseline: session.json written", QFileInfo::exists(sessionPath));
     EXPECT("baseline: serialized buffer contains the token",
-           readFile(sessionPath).contains("D8_BIG_TOKEN"));
+           savedText(mw, sessionPath).contains("D8_BIG_TOKEN"));
+    EXPECT("baseline: the 8 MB buffer is not inside session.json (< 64 KB)",
+           readFile(sessionPath).size() < 64 * 1024);
+    EXPECT("baseline: the saved text (journal or snapshot) is the buffer byte for byte",
+           savedText(mw, sessionPath) == big.toUtf8());
+    // A big buffer's text lives in its edit journal: session.json names it.
+    const QString journalId = QJsonDocument::fromJson(readFile(sessionPath))
+                                  .object().value("tabs").toArray().at(0).toObject()
+                                  .value("journal").toString();
 
     // (3) Sentinel trick: replace session.json with junk. Nothing in memory
     // changed (flags cleared by the baseline write, fingerprint identical,
@@ -234,7 +292,7 @@ int main(int argc, char *argv[]) {
     {
         QElapsedTimer t;
         t.start();
-        for (int i = 0; i < 20; ++i) mw->saveSession();
+        for (int i = 0; i < 20; ++i) tick(mw);
         const qint64 elapsed = t.elapsed();
         std::printf("  20 idle saveSession() ticks took %lld ms\n",
                     static_cast<long long>(elapsed));
@@ -248,29 +306,32 @@ int main(int argc, char *argv[]) {
     EXPECT("unchanged ticks never rewrote the file (sentinel intact)",
            readFile(sessionPath) == QByteArray("SENTINEL_A"));
 
-    // (6) Data-safety net intact: one real edit must force a full rewrite.
+    // (6) Data-safety net intact: a real edit is kept at once. A big
+    // buffer's edits go to its journal, which session.json already names:
+    // session.json is left alone. Otherwise the edit forces a rewrite.
     ed->insertAt(QStringLiteral("x"), 0, 0);  // fires textChanged → dirty
-    mw->saveSession();
+    pauseThenTick(mw);
     {
         QJsonParseError perr;
         const QJsonDocument doc =
             QJsonDocument::fromJson(readFile(sessionPath), &perr);
-        EXPECT("text edit forces a rewrite (valid JSON again)",
-               perr.error == QJsonParseError::NoError && doc.isObject());
-        const QJsonArray tabs = doc.object().value("tabs").toArray();
-        const QString uc = tabs.at(0).toObject()
-                               .value("unsavedContent").toString();
-        EXPECT("tabs[0].unsavedContent starts with the inserted 'x'",
-               uc.startsWith(QLatin1Char('x')));
-        EXPECT("tabs[0].unsavedContent still carries the token",
-               uc.contains(QStringLiteral("D8_BIG_TOKEN")));
+        if (journalId.isEmpty())
+            EXPECT("text edit forces a rewrite (valid JSON again)",
+                   perr.error == QJsonParseError::NoError && doc.isObject());
+        else
+            EXPECT("a journaled buffer's edit leaves session.json alone (its journal has it)",
+                   readFile(sessionPath) == QByteArray("SENTINEL_A"));
+        const QByteArray uc = journalId.isEmpty() ? savedText(mw, sessionPath)
+                                                  : journalText(mw, sessionPath, journalId);
+        EXPECT("tabs[0] unsaved text starts with the inserted 'x'", uc.startsWith('x'));
+        EXPECT("tabs[0] unsaved text still carries the token", uc.contains("D8_BIG_TOKEN"));
     }
 
     // (7) Metadata catch: a cursor-only change (no text dirty flag) must
     // still force a rewrite via the fingerprint.
     EXPECT("sentinel B planted", writeFile(sessionPath, "SENTINEL_B"));
     ed->setCursorPosition(5, 0);
-    mw->saveSession();
+    tick(mw);
     {
         QJsonParseError perr;
         const QJsonDocument doc =
@@ -298,12 +359,15 @@ int main(int argc, char *argv[]) {
         EXPECT("(9) victim written", writeFile(victim, "VICTIM_ORIGINAL\n"));
         EXPECT("(9) symlink planted at session.json.tmp",
                QFile::link(victim, planted) && QFileInfo(planted).isSymLink());
+        // A cursor move as well: session.json itself is written (a big
+        // buffer's text edit alone goes to its journal).
         ed->insertAt(QStringLiteral("D8_LINK_TOKEN\n"), 0, 0);
-        mw->saveSession();
+        ed->setCursorPosition(6, 0);
+        pauseThenTick(mw);
         EXPECT("(9) the link's target is untouched",
                readFile(victim) == QByteArray("VICTIM_ORIGINAL\n"));
         EXPECT("(9) session.json still saved, with the new edit",
-               readFile(sessionPath).contains("D8_LINK_TOKEN"));
+               savedText(mw, sessionPath).contains("D8_LINK_TOKEN"));
         EXPECT("(9) session.json is a regular file", !QFileInfo(sessionPath).isSymLink());
         EXPECT("(9) the planted link is still a link", QFileInfo(planted).isSymLink());
 
@@ -311,10 +375,11 @@ int main(int argc, char *argv[]) {
         QFile::remove(planted);
         EXPECT("(9) dangling symlink planted", QFile::link(dangling, planted));
         ed->insertAt(QStringLiteral("D8_DANGLING_TOKEN\n"), 0, 0);
-        mw->saveSession();
+        ed->setCursorPosition(7, 0);
+        pauseThenTick(mw);
         EXPECT("(9) nothing created through the dangling link", !QFileInfo::exists(dangling));
         EXPECT("(9) session.json saved again",
-               readFile(sessionPath).contains("D8_DANGLING_TOKEN"));
+               savedText(mw, sessionPath).contains("D8_DANGLING_TOKEN"));
         QFile::remove(planted);
 
         // A link AT session.json is replaced by the save, never written through.
@@ -322,12 +387,13 @@ int main(int argc, char *argv[]) {
         EXPECT("(9) symlink planted at session.json itself",
                QFile::link(victim, sessionPath) && QFileInfo(sessionPath).isSymLink());
         ed->insertAt(QStringLiteral("D8_OWN_NAME_TOKEN\n"), 0, 0);
-        mw->saveSession();
+        ed->setCursorPosition(8, 0);
+        pauseThenTick(mw);
         EXPECT("(9) the link's target is still untouched",
                readFile(victim) == QByteArray("VICTIM_ORIGINAL\n"));
         EXPECT("(9) session.json is a regular file again", !QFileInfo(sessionPath).isSymLink());
         EXPECT("(9) session.json holds the session",
-               readFile(sessionPath).contains("D8_OWN_NAME_TOKEN"));
+               savedText(mw, sessionPath).contains("D8_OWN_NAME_TOKEN"));
     }
 #endif
 

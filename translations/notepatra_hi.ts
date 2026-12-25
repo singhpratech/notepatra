@@ -4333,6 +4333,46 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <source>Un&amp;comment Block</source>
         <translation type="vanished">ब्लॉक से टिप्पणी हटाएँ (&amp;C)</translation>
     </message>
+    <message>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>&quot;%1&quot; खोलने में लगभग %2 मेमोरी लगेगी, और अभी %3 खाली है। सिस्टम धीमा हो सकता है या दूसरे प्रोग्राम बंद कर सकता है।
+
+फिर भी खोलें?</translation>
+    </message>
+    <message>
+        <source>Format JSON</source>
+        <translation>JSON फ़ॉर्मैट करें</translation>
+    </message>
+    <message>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>JSON को छोटी, संपादन-योग्य पंक्तियों में फ़ॉर्मैट करें। फ़ाइल तभी बदलेगी जब आप सहेजेंगे।</translation>
+    </message>
+    <message>
+        <source>Edit anyway</source>
+        <translation>फिर भी संपादित करें</translation>
+    </message>
+    <message>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>लंबी पंक्तियाँ पूरी दिखाएँ और संपादन की अनुमति दें। एडिटर काफ़ी देर तक जवाब देना बंद कर सकता है।</translation>
+    </message>
+    <message>
+        <source>Formatting the JSON...</source>
+        <translation>JSON फ़ॉर्मैट हो रहा है...</translation>
+    </message>
+    <message>
+        <source>The JSON was not formatted: %1</source>
+        <translation>JSON फ़ॉर्मैट नहीं हुआ: %1</translation>
+    </message>
+    <message>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>इस फ़ाइल में %1 की एक पंक्ति है। इसे संपादित करना बहुत धीमा होगा, इसलिए यह केवल पढ़ने के लिए, छोटी पंक्तियों में कटी हुई दिखाई गई है।</translation>
+    </message>
+    <message>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>ये कट सिर्फ़ स्क्रीन पर हैं: सहेजने और कॉपी करने पर फ़ाइल का अपना टेक्स्ट ही रहता है। खोज किसी कट के आर-पार जाने वाला टेक्स्ट नहीं ढूँढती।</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -9250,6 +9290,14 @@ Notepatra v%1</translation>
         <location line="+1"/>
         <source>Later</source>
         <translation>बाद में</translation>
+    </message>
+    <message>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>%1 MB से बड़ी फ़ाइलों के लिए शब्द रैप बंद रहता है: उन्हें रैप करने से एडिटर रुक जाएगा।</translation>
+    </message>
+    <message>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>टैब &quot;%1&quot; का बिना सहेजा टेक्स्ट वापस नहीं लाया जा सका: उसकी रिकवरी फ़ाइल नहीं मिली।</translation>
     </message>
 </context>
 <context>

@@ -22,6 +22,7 @@
 #include <atomic>
 #include <functional>
 #include <memory>
+#include "agent_command.h"
 #include "agent_repeat_guard.h"
 #include "ai_context.h"
 #include "ai_tools.h"
@@ -128,6 +129,9 @@ public:
 
 protected:
     bool eventFilter(QObject *obj, QEvent *evt) override;
+    // The panel is closed (its host hidden, not the window minimised): a
+    // project command the agent is running is stopped.
+    void hideEvent(QHideEvent *event) override;
     // v0.1.61 — accept image / PDF / DOCX / PPTX drops onto the AI panel as
     // attachments. Mirrors attachFile's happy-path: stash path + kind,
     // surface the attachment chip, and let send-time extraction handle the
@@ -528,11 +532,44 @@ private:
     // normal re-render never orphans the tool call (the v0.1.111 regression).
     // Only a genuine discard (mode switch, workspace change, new turn, Stop,
     // clearChat, stream error) resolves the held call with a structured cancel.
+    // run_project_command (Agent segment): one command line the agent asked
+    // to run in the project. Its card (renderCommandCard) shows the exact
+    // command, editable until Run, its folder and timeout, what
+    // AgentCommand::assessRisk warns about and where the output goes. It
+    // runs only when the user presses Run (or allowed that exact command
+    // again in this conversation), asynchronously in an
+    // AgentCommand::ProcessRunner; its turn waits for it as for an approved
+    // data change. After it ran, its card stays in the conversation (output
+    // readable, full log one click away) until Clear or a workspace change.
+    struct CommandRun {
+        enum class State { Waiting, Running, Done, Declined, Cancelled };
+        State state = State::Waiting;
+        AgentCommand::Request req;   // checked arguments (folder, timeout)
+        QString requested;           // the command the model sent
+        QString ran;                 // the command that ran (maybe edited)
+        QString sig;                 // repeat-guard signature of the model's call
+        QString cloudNote;           // set: the output leaves this machine (translated)
+        bool allowAgain = false;     // the user ticked "allow this exact command again"
+        bool autoAllowed = false;    // ran under such an earlier tick
+        QPointer<AgentCommand::ProcessRunner> runner;
+        const void *conversation = nullptr;
+        int userIndex = -1;          // its turn's user message (card anchor)
+        QString userText;
+        QString shown;               // the live view's text (bounded)
+        bool shownCut = false;       // its start was dropped to stay bounded
+        QString outcome;             // the final line, as shown (HTML)
+        QString logPath;             // the full output, saved
+        QPointer<QPlainTextEdit> edit, view;
+        QPointer<QLabel> warnLbl;
+        QPointer<QCheckBox> allowBox;
+        QPointer<QPushButton> stopBtn, logBtn;
+    };
     struct PendingApproval {
         // FileWrite = write_file / apply_diff (disk edit; preview is a diff).
         // SqlMutation = query_sql / csv_query where the SQL mutates (preview is
-        // the SQL text). Only these ever gate.
-        enum class Kind { FileWrite, SqlMutation };
+        // the SQL text). Command = run_project_command (see CommandRun).
+        // Only these ever gate.
+        enum class Kind { FileWrite, SqlMutation, Command };
         Kind kind = Kind::FileWrite;
         QString id;             // tool-call id (correlates the eventual result)
         QString name;           // tool name
@@ -556,8 +593,43 @@ private:
         // An approved change that ended: its outcome, as its card shows it
         // (kept after the card is no longer drawn).
         QString outcome;
+        // Command: the request and, once Run is pressed, its run.
+        QSharedPointer<CommandRun> command;
     };
     QVector<QSharedPointer<PendingApproval>> m_openApprovals;
+
+    // Project commands that ran (running or ended), in every conversation:
+    // their cards are drawn after their turn's question.
+    QVector<QSharedPointer<PendingApproval>> m_commandCards;
+    // "Allow this exact command again in this conversation": conversation,
+    // folder and command line, as commandAllowKey() spells them.
+    QSet<QString> m_allowedCommands;
+    int m_commandsThisTurn = 0;  // cards shown or runs started this turn
+    QString commandAllowKey(const void *conversation, const QString &folderAbs,
+                            const QString &command) const;
+    // handleToolCall's branch for run_project_command: checks, then a card
+    // (or a run allowed earlier). `sig` is the repeat-guard signature.
+    void handleCommandToolCall(const QString &id, const QJsonObject &args, const QString &sig);
+    void renderCommandCard(const QSharedPointer<PendingApproval> &pa);
+    // Run (true) or Don't run (false) on a waiting command card.
+    void resolveCommandApproval(const QSharedPointer<PendingApproval> &pa, bool run);
+    void startCommandRun(const QSharedPointer<PendingApproval> &pa);
+    // Keeps a decided command card in its conversation's transcript (bounded).
+    void rememberCommandCard(const QSharedPointer<PendingApproval> &pa);
+    void takeCommandOutput(const QSharedPointer<PendingApproval> &pa);
+    void finishCommandRun(const QSharedPointer<PendingApproval> &pa);
+    // Stops every running project command (Stop, the turn left, the panel
+    // closed, quitting): the whole process tree ends. `now`: no grace.
+    void stopRunningCommands(const QString &reason, bool now = false);
+    int commandsRunningOfThisTurn() const;
+    bool commandsStoppable() const;
+    // Forget the command cards and "allow again" grants of a conversation
+    // (all of them when null).
+    void forgetCommandCards(const void *conversation);
+    void refreshCommandCardWidgets(const QSharedPointer<PendingApproval> &pa);
+    void showCommandLog(const QString &path);
+    // Set when the command's output goes to a backend off this machine.
+    QString commandCloudNote() const;
 
     // An approved SQL change runs on the one worker thread kept for approved
     // changes (never the GUI thread), ONE AT A TIME in approval order, and is

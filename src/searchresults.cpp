@@ -491,6 +491,16 @@ void SearchResultsPanel::addFileSection(const QString &filePath, int hitCount,
     m_currentFileItem->setForeground(0, QColor(srPalette().fileTone));
 }
 
+// lineContent.trimmed().left(200), without copying the whole line: hits on
+// one long line share its text, and trimming a copy of it for every hit
+// cost hits x line length.
+static QString shownLineText(const QString &line, int maxChars) {
+    int b = 0, e = line.size();
+    while (b < e && line.at(b).isSpace()) ++b;
+    while (e > b && line.at(e - 1).isSpace()) --e;
+    return line.mid(b, qMin(maxChars, e - b));
+}
+
 void SearchResultsPanel::addResultLine(int lineNumber, const QString &lineContent, const QString &matchText) {
     Q_UNUSED(matchText);
     QTreeWidgetItem *parent = m_currentFileItem ? m_currentFileItem
@@ -498,7 +508,7 @@ void SearchResultsPanel::addResultLine(int lineNumber, const QString &lineConten
     auto *item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(m_tree);
 
     const QString number = QStringLiteral("%1").arg(lineNumber, 5);
-    const QString content = lineContent.trimmed().left(200);
+    const QString content = shownLineText(lineContent, 200);
     setTwinText(item, twinOf([&](bool native) {
         //: Search results match row: %1 = line number, %2 = the line's text.
         return tmplFor(tr("  Line %1:\t%2"), native).arg(digitsFor(number, native), content);

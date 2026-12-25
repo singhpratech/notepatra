@@ -538,6 +538,11 @@ public:
         // that loses every setting and key. A read-only directory, or a
         // config.json symlinked into one, is reported, not silently ignored.
         const QString path = configPath();
+        const QByteArray bytes = QJsonDocument(o).toJson();
+        // Nothing changed (the autosave tick asks every few seconds): no
+        // rewrite, no fsync. Compared with the file itself, so one changed or
+        // loosened behind the app's back is still rewritten (and tightened).
+        if (unchangedOnDisk(path, bytes)) return;
         QSaveFile f(path);
         if (!f.open(QIODevice::WriteOnly)) {
             qWarning("Notepatra: settings not saved: cannot write %s: %s",
@@ -547,7 +552,6 @@ public:
 #ifndef Q_OS_WIN
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);  // holds API keys
 #endif
-        const QByteArray bytes = QJsonDocument(o).toJson();
         if (f.write(bytes) != bytes.size()) {
             f.cancelWriting();
             qWarning("Notepatra: settings not saved: short write to %s",
@@ -557,6 +561,19 @@ public:
         if (!f.commit())
             qWarning("Notepatra: settings not saved: cannot replace %s: %s",
                      qPrintable(QDir::toNativeSeparators(path)), qPrintable(f.errorString()));
+    }
+
+    // `path` holds exactly `bytes`, owner-only on Unix.
+    static bool unchangedOnDisk(const QString &path, const QByteArray &bytes) {
+        QFile cur(path);
+        if (cur.size() != bytes.size() || !cur.open(QIODevice::ReadOnly)) return false;
+#ifndef Q_OS_WIN
+        const QFileDevice::Permissions loose =
+            QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup |
+            QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther;
+        if (cur.permissions() & loose) return false;
+#endif
+        return cur.readAll() == bytes;
     }
 
     // Owner-only (0600) on Unix; Windows ACLs are left alone.

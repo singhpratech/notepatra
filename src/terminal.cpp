@@ -2,6 +2,7 @@
 
 #include "terminal.h"
 #include "terminal_cd.h"
+#include "shell_choice.h"
 #include "fonts.h"
 #include "theme_detect.h"
 #include <QVBoxLayout>
@@ -22,58 +23,12 @@
 
 namespace {
 
-// Pick the user's actual shell rather than a hardcoded /bin/bash.
-//
-// Resolution order:
-//   1. $SHELL env var (respects user's preference — /bin/zsh for modern
-//      macOS users, /usr/bin/fish for fish lovers, /bin/bash for Linux
-//      defaults, etc.)
-//   2. Platform default (zsh on macOS since Catalina 2019, pwsh→cmd on
-//      Windows, bash on Linux)
-//   3. Final fallback: sh
-//
-// Returns a {exePath, invocationFlag} pair where invocationFlag is what
-// we pass before the command string (-c for POSIX shells, /c for cmd.exe,
-// -Command for PowerShell).
-struct ShellInfo {
-    QString path;     // full path to the shell binary
-    QString flag;     // -c  /  /c  /  -Command
-    QString display;  // "bash" / "zsh" / "fish" / "pwsh" / "cmd"
-};
+// Pick the user's actual shell rather than a hardcoded /bin/bash: the
+// resolution order lives in shell_choice.h, shared with the Agent's
+// approved project commands so a command runs the same in both places.
+using ShellInfo = NpShellChoice;
 
-static ShellInfo detectShell() {
-    const QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-
-#ifdef Q_OS_WIN
-    // Prefer modern PowerShell (pwsh) if installed, else Windows
-    // PowerShell, else cmd.exe. $COMSPEC is the Windows equivalent of
-    // $SHELL and points to cmd.exe by default.
-    if (QFileInfo::exists("C:/Program Files/PowerShell/7/pwsh.exe"))
-        return {"C:/Program Files/PowerShell/7/pwsh.exe", "-Command", "pwsh"};
-    if (QFileInfo::exists("C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"))
-        return {"C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
-                "-Command", "powershell"};
-    const QString cs = env.value("COMSPEC", "C:/Windows/System32/cmd.exe");
-    return {cs, "/c", QFileInfo(cs).baseName().toLower()};
-#else
-    // Honour $SHELL if the user has a login shell configured. This is
-    // the single source of truth users expect — if they've set fish in
-    // chsh, the terminal tab should run fish.
-    const QString shellEnv = env.value("SHELL");
-    if (!shellEnv.isEmpty() && QFileInfo::exists(shellEnv)) {
-        return {shellEnv, "-c", QFileInfo(shellEnv).baseName()};
-    }
-
-#ifdef Q_OS_MAC
-    // macOS default since Catalina (2019).
-    if (QFileInfo::exists("/bin/zsh")) return {"/bin/zsh", "-c", "zsh"};
-#endif
-    if (QFileInfo::exists("/bin/bash")) return {"/bin/bash", "-c", "bash"};
-    if (QFileInfo::exists("/usr/bin/fish")) return {"/usr/bin/fish", "-c", "fish"};
-    // POSIX floor
-    return {"/bin/sh", "-c", "sh"};
-#endif
-}
+static ShellInfo detectShell() { return npDetectShell(); }
 
 // ═══════════════════════════════════════════════════════════════════════
 // ANSI escape-sequence → HTML converter.
