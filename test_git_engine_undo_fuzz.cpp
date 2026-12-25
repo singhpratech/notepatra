@@ -1974,6 +1974,42 @@ static void runRegressions(const QString &base) {
                   L.read("sub/s.txt") == "sub\n",
               describe(dc) + "\n" + describe(u));
     }
+    for (int variant = 0; variant < 2; ++variant) {
+        // The activity folder is not a folder: a file, or a link elsewhere.
+        Lab L(base, variant == 0 ? QString("R27 .git/notepatra is a file")
+                                 : QString("R27b .git/notepatra is a link to another folder"));
+        L.commitFile("f.txt", "1\n", "1");
+        const QString act = L.gitDir() + "/notepatra";
+        QDir(act).removeRecursively();
+        const QString elsewhere = L.dir + "/elsewhere";
+        if (variant == 0) {
+            put(L.gitDir(), "notepatra", "not a folder\n");
+        } else {
+            QDir().mkpath(elsewhere);
+            QFile::link(elsewhere, act);
+        }
+        put(L.repo, "f.txt", "2\n");
+        GitEngine &e = L.open();
+        const GitOutcome st = run([&](GitEngine::Done d) { e.stage({"f.txt"}, GitSource::Button, d); });
+        const GitOutcome c = run([&](GitEngine::Done d) { e.commit("two", false, GitSource::Button, d); });
+        if (variant == 0) {
+            // No folder for the message file: the commit stops with a clear
+            // message and changes nothing (the user's odd file stays).
+            check("R27 stage works; commit refuses clearly, nothing committed",
+                  st.ok && !c.ok && c.message.contains("notepatra") &&
+                      git(L.repo, {"log", "-1", "--format=%s"}).out == "1" &&
+                      git(L.repo, {"diff", "--cached", "--name-only"}).out == "f.txt",
+                  describe(st) + "\n" + describe(c));
+            check("R27 the file is left alone",
+                  QFileInfo(act).isFile() && QFile(act).size() == 13);
+        } else {
+            const GitOutcome u = L.undo(c);
+            check("R27b stage, commit and undo work through the link",
+                  st.ok && c.ok && u.ok && git(L.repo, {"log", "-1", "--format=%s"}).out == "1" &&
+                      QFileInfo(elsewhere + "/activity.jsonl").size() > 0,
+                  describe(st) + "\n" + describe(c) + "\n" + describe(u));
+        }
+    }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
         // Git LFS repository runs the smudge filter for every file and can
