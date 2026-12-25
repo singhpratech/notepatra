@@ -889,6 +889,50 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
         inSnap = nulSplit(git(args, lit).out);
     }
     const QSet<QString> snapSet(inSnap.begin(), inSnap.end());
+    // git restore deletes a folder (new files in it too) to put a file back
+    // where it was, and a file to put a folder back: refuse before writing.
+    {
+        const QDir top(root());
+        QStringList dirs; // a folder now where the snapshot has a file
+        QString fileClash; // a file now where the snapshot has a folder
+        QSet<QString> seen;
+        for (const QString &f : inSnap) {
+            const QFileInfo fi(top.filePath(f));
+            if (fi.isDir() && !fi.isSymLink() && !QDir(fi.filePath()).isEmpty())
+                dirs << f;
+            for (int i = f.indexOf(QLatin1Char('/')); fileClash.isEmpty() && i > 0;
+                 i = f.indexOf(QLatin1Char('/'), i + 1)) {
+                const QString parent = f.left(i);
+                if (seen.contains(parent))
+                    continue;
+                seen.insert(parent);
+                const QFileInfo pi(top.filePath(parent));
+                if (pi.isSymLink() || (pi.exists() && !pi.isDir()))
+                    fileClash = parent;
+            }
+        }
+        if (!dirs.isEmpty()) {
+            // Submodules are folders in the snapshot too (gitlinks): fine.
+            QStringList args{QStringLiteral("ls-tree"), QStringLiteral("-z"),
+                             QStringLiteral("--full-tree"), wTree, QStringLiteral("--")};
+            QStringList clash;
+            for (const QString &rec : nulSplit(git(args + dirs, lit).out))
+                if (!rec.startsWith(QLatin1String("160000 ")))
+                    clash << rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+            dirs = clash;
+        }
+        if (!dirs.isEmpty() || !fileClash.isEmpty()) {
+            if (err)
+                *err = !dirs.isEmpty()
+                           ? GitEngine::tr("%1 is a folder now (it was a file). Move it out of "
+                                           "the way first; nothing was changed.")
+                                 .arg(dirs.first())
+                           : GitEngine::tr("%1 is a file now (it was a folder). Move it out of "
+                                           "the way first; nothing was changed.")
+                                 .arg(fileClash);
+            return false;
+        }
+    }
     // Files: write the snapshot's version.
     if (!inSnap.isEmpty()) {
         QStringList args{QStringLiteral("restore"), QStringLiteral("--source=") + s.commit,

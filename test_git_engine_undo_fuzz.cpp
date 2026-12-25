@@ -1921,6 +1921,59 @@ static void runRegressions(const QString &base) {
         check("R24 rewrite then undo leaves history, files and staging as before",
               rw.ok && u.ok && d.isEmpty(), describe(rw) + "\n" + describe(u) + "\n" + d.join("\n"));
     }
+    for (int variant = 0; variant < 3; ++variant) {
+        // git restore deletes a folder (new files in it too) to put a file
+        // back, and a file to put a folder back. Undo must not do that.
+        static const char *names[] = {"R25 undo of a discard where the file became a folder",
+                                      "R25b undo of discard all where the file became a folder",
+                                      "R25c undo of a discard where the folder became a file"};
+        Lab L(base, names[variant]);
+        const bool dirWas = variant == 2;
+        const QString tracked = dirWas ? "d/a.txt" : "docs";
+        L.commitFile(tracked, "base\n", "1");
+        put(L.repo, tracked, "modified\n");
+        GitEngine &e = L.open();
+        const GitOutcome dc = variant == 1 ? run([&](GitEngine::Done d) { e.discardAll(false, GitSource::Button, d); })
+                                           : run([&](GitEngine::Done d) { e.discard({tracked}, GitSource::Button, d); });
+        QString newWork;
+        if (dirWas) {
+            QDir(L.repo + "/d").removeRecursively();
+            put(L.repo, "d", "precious new work\n");
+            newWork = "d";
+        } else {
+            QFile::remove(L.repo + "/docs");
+            put(L.repo, "docs/new.md", "precious new work\n");
+            newWork = "docs/new.md";
+        }
+        const GitOutcome u = L.undo(dc);
+        check(QString(names[variant]).left(4).trimmed() +
+                  " the new work is still on disk (the undo refuses or keeps it)",
+              dc.ok && L.read(newWork) == "precious new work\n" &&
+                  (u.ok || !u.message.isEmpty()),
+              describe(dc) + "\n" + describe(u) + "\n" + newWork + ": " + L.read(newWork));
+    }
+    {
+        Lab L(base, "R25d a submodule is not a folder in the way");
+        const QString subSrc = L.dir + "/sub-src";
+        QDir().mkpath(subSrc);
+        git(subSrc, {"init", "-q"});
+        put(subSrc, "s.txt", "sub\n");
+        git(subSrc, {"add", "s.txt"});
+        git(subSrc, {"commit", "-q", "-m", "sub"});
+        L.commitFile("f.txt", "base\n", "1");
+        git(L.repo, {"-c", "protocol.file.allow=always", "submodule", "add", "-q", subSrc, "sub"});
+        git(L.repo, {"commit", "-q", "-m", "add sub"});
+        put(L.repo, "sub/inner-new.txt", "inside the submodule\n");
+        put(L.repo, "f.txt", "modified\n");
+        GitEngine &e = L.open();
+        const GitOutcome dc = run([&](GitEngine::Done d) { e.discardAll(false, GitSource::Button, d); });
+        const GitOutcome u = L.undo(dc);
+        check("R25d discard all and its undo work with a submodule there",
+              dc.ok && u.ok && L.read("f.txt") == "modified\n" &&
+                  L.read("sub/inner-new.txt") == "inside the submodule\n" &&
+                  L.read("sub/s.txt") == "sub\n",
+              describe(dc) + "\n" + describe(u));
+    }
     g_verbose = was;
 }
 
