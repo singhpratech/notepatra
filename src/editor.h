@@ -381,6 +381,8 @@ private:
     };
     BulkState beginBulk(qint64 len, const QString &language);
     void endBulk(const BulkState &st, bool markModified);
+    // Scintilla's room to type into, moved to the top (inside a bulk load).
+    void roomAtStart();
     void loadLongLineView(const char *utf8, qint64 len, const QString &language,
                           bool markModified);
     void syncLongLineBanner();

@@ -2035,9 +2035,30 @@ void Editor::setText(const QString &text) {
     QsciScintilla::setText(text);
 }
 
+// Scintilla's room to type into, moved to the top of the document, where
+// typing in a freshly opened one starts: its text gap (it is at the end after a load, and moving
+// it is a pass over the whole text: 100 ms at 200 MB on the first key), and
+// room in its line index (which it grows by copying all of it: 50 ms when a
+// key adds a line). A byte in and out, or for a big text a sixth of its
+// line count in line ends. Only inside beginBulk() (no notifications).
+void Editor::roomAtStart() {
+    QByteArray in(" ");
+    if (SendScintilla(SCI_GETLENGTH) >= NpLargeDoc::kMiB)
+        in = QByteArray(int(SendScintilla(SCI_GETLINECOUNT) / 6 + 16), '\n');
+    SendScintilla(SCI_INSERTTEXT, 0UL, in.constData());
+    SendScintilla(SCI_DELETERANGE, 0UL, long(in.size()));
+}
+
 void Editor::bulkLoad(const char *utf8, qint64 len, const QString &language, bool markModified) {
     const BulkState st = beginBulk(len, language);
+    // Room to type into. Scintilla sizes its text and style buffers to the
+    // text exactly, so one of the first keys in a big document copied both
+    // into bigger ones (285 ms at 200 MB). A sixteenth more up front is less
+    // than its own growth would add, without the copy.
+    if (len >= NpLargeDoc::kMiB) SendScintilla(SCI_ALLOCATE, (unsigned long)(len + len / 16));
     if (len > 0) SendScintilla(SCI_APPENDTEXT, uintptr_t(len), utf8);
+    // endBulk() does this when it marks the text modified.
+    if (len >= NpLargeDoc::kMiB && !markModified) roomAtStart();
     endBulk(st, markModified);
 }
 
@@ -2091,11 +2112,9 @@ void Editor::endBulk(const BulkState &st, bool markModified) {
     if (markModified && st.prevUndo) {
         // Leave the save point the way an undoable edit does (QScintilla's
         // modified flag follows SCN_SAVEPOINTLEFT), without an undo step
-        // the user could take: one byte at the end, gone again, history
-        // cleared.
-        const long end = SendScintilla(SCI_GETLENGTH);
-        SendScintilla(SCI_APPENDTEXT, uintptr_t(1), " ");
-        SendScintilla(SCI_DELETERANGE, (unsigned long)end, 1L);
+        // the user could take: one byte at the start (where typing begins,
+        // so Scintilla's gap is left there), gone again, history cleared.
+        roomAtStart();
         SendScintilla(SCI_EMPTYUNDOBUFFER);
     }
     SendScintilla(SCI_SETMODEVENTMASK, (unsigned long)st.prevMask);
