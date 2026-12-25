@@ -5946,6 +5946,47 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression test enabled — target: test_emoji_picker")
 endif()
 
+# v0.1.141 — the Built-in Tools toolbar at 1x, 1.25x, 1.5x and 2x: every icon
+# is whole at the screen's density (it was drawn at scale², cut to its
+# top-left quarter at 2x) and every label fits. Real MainWindow, one child
+# process per QT_SCALE_FACTOR.
+if(NOTEPATRA_BUILD_TESTS)
+    set(TOOLBAR_HIDPI_SOURCES ${SOURCES})
+    list(FILTER TOOLBAR_HIDPI_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_toolbar_icons_hidpi test_toolbar_icons_hidpi.cpp ${TOOLBAR_HIDPI_SOURCES} ${HEADERS})
+    add_dependencies(test_toolbar_icons_hidpi rust_core)
+    target_compile_definitions(test_toolbar_icons_hidpi PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_toolbar_icons_hidpi PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_toolbar_icons_hidpi PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::Test Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_toolbar_icons_hidpi PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_toolbar_icons_hidpi PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_toolbar_icons_hidpi PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_toolbar_icons_hidpi PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_toolbar_icons_hidpi)
+    set_tests_properties(test_toolbar_icons_hidpi PROPERTIES LABELS "integration;hidpi;mainwindow" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_toolbar_icons_hidpi")
+endif()
+
 # v0.1.139 — every Qt test binary can run under a UI language: one that does
 # not already compile src/ui_language.cpp (the ${SOURCES} integration tests
 # do) gets it here, so its NOTEPATRA_UI_LANGUAGE startup hook installs the

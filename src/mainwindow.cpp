@@ -890,16 +890,14 @@ static QIcon makeFeatureIcon(const QColor &base, const QString &iconKind, const 
     //      pixmap holds enough pixels for the actual display density.
     //   2. Tag the pixmap with `setDevicePixelRatio(dpr)` so Qt treats
     //      it as logical 32×32 (and doesn't re-scale it again on draw).
-    //   3. Scale every QPainter coordinate by `dpr` so the gradient,
-    //      rounded-rect, and glyph are drawn in real device pixels —
-    //      i.e. each pen stroke + circle remains sub-pixel-precise
-    //      instead of being rasterized at 32-px resolution and then
-    //      stretched.
     //
-    // The drawXxxFeatureGlyph() helpers take a QRect in painter coords;
-    // we pass a scaled rect so they produce a 48×48 (at 1.5×) image
-    // already at the correct density. AA_UseHighDpiPixmaps from main.cpp
-    // tells Qt to use the result without any further scaling.
+    // A QPainter on that pixmap already maps logical to device pixels
+    // (it scales by the pixmap's ratio itself), so the drawXxxFeatureGlyph()
+    // helpers draw in logical 32-px coordinates and come out at the full
+    // density. Scaling the painter by `dpr` again drew the icon at dpr²:
+    // at 2× only its top-left quarter fitted, so every toolbar icon looked
+    // cut off. AA_UseHighDpiPixmaps from main.cpp tells Qt to use the
+    // result without any further scaling.
     const qreal dpr = qApp ? qApp->devicePixelRatio() : 1.0;
     const int   nat = static_cast<int>(32 * dpr + 0.5);  // device-px backing
     QPixmap pixmap(nat, nat);
@@ -909,9 +907,6 @@ static QIcon makeFeatureIcon(const QColor &base, const QString &iconKind, const 
     QPainter painter(&pixmap);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    // Scale the painter so every drawXxxFeatureGlyph() helper's "32"
-    // means "32 logical px"; we render that into `nat × nat` device px.
-    painter.scale(dpr, dpr);
 
     QRect rect = QRect(0, 0, 32, 32).adjusted(1, 1, -1, -1);
     QLinearGradient gradient(rect.topLeft(), rect.bottomRight());
