@@ -511,6 +511,15 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                 }
                 if (mode == QLatin1String("hard"))
                     safetySnapshot(ctx, o, prev);
+                // The staging the mixed reset left is replaced: keep what is
+                // staged now (it may be nowhere else).
+                if (mode == QLatin1String("mixed") && !s("index_tree").isEmpty()) {
+                    const GitRunResult wt = ctx.git({QStringLiteral("write-tree")});
+                    if (wt.ok)
+                        ctx.keepTree(o.entry.id, QStringLiteral("index"), wt.outText().trimmed());
+                    else
+                        ctx.keepEntries(o.entry.id, QStringLiteral("index"), ctx.indexEntries({}));
+                }
                 GitRunResult r = ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
                                           mode == QLatin1String("hard") ? QStringLiteral("--hard")
                                                                         : QStringLiteral("--soft"),
@@ -553,13 +562,18 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                 if (!here.isNull())
                     o.data[QStringLiteral("safety_snapshot")] = here.commit;
                 const QString ref = QStringLiteral("stash@{%1}").arg(idx);
+                // The stash (its staged part too) stays reachable after the pop.
+                ctx.protect(o.entry.id, QStringLiteral("stash"), s("oid"));
                 GitRunResult r = ctx.act({QStringLiteral("stash"), QStringLiteral("pop"),
                                           QStringLiteral("--index"), ref});
+                bool unstaged = false;
                 if (!r.ok && ctx.status().conflicts().isEmpty() &&
                     outLines(ctx.git({QStringLiteral("stash"), QStringLiteral("list"),
                                       QStringLiteral("--format=%H")}))
-                        .contains(s("oid")))
+                        .contains(s("oid"))) {
                     r = ctx.act({QStringLiteral("stash"), QStringLiteral("pop"), ref});
+                    unstaged = r.ok;
+                }
                 if (!r.ok) {
                     classify(r, tr("Bringing the stash back"), o);
                     // A failed pop can leave conflicts or half the changes in the
@@ -583,7 +597,12 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                                          .arg(err);
                     return;
                 }
-                o.entry.explanation = tr("Your stashed changes are back in your files.");
+                o.entry.explanation =
+                    unstaged ? tr("Your stashed changes are back in your files, but not staged: "
+                                  "what was staged no longer fits. A copy of the stash is kept "
+                                  "(%1).")
+                                   .arg(shortOid(s("oid")))
+                             : tr("Your stashed changes are back in your files.");
             } else if (kind == QLatin1String("stash_pop")) {
                 const QString head = s("head");
                 if (ctx.revParse(QStringLiteral("HEAD")) != head) {

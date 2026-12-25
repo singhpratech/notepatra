@@ -2392,6 +2392,40 @@ static void runRegressions(const QString &base) {
                   d.isEmpty() && sane.isEmpty(),
               describe(u) + "\n" + d.join("\n") + "\n" + sane.join("\n"));
     }
+    {
+        // Undo of a mixed reset put the old staging back with read-tree and
+        // dropped what had been staged since (seed 118 #27).
+        Lab L(base, "R34 a later undo of a mixed reset keeps what was staged since");
+        const QString c1 = L.commitFile("f.txt", "one\n", "1");
+        L.commitFile("f.txt", "two\n", "2");
+        GitEngine &e = L.open();
+        const GitOutcome rs = run([&](GitEngine::Done d) { e.resetTo(c1, "mixed", GitSource::Button, d); });
+        put(L.repo, "f.txt", "staged since\n");
+        git(L.repo, {"add", "f.txt"});
+        put(L.repo, "f.txt", "on disk now\n");
+        const GitOutcome u = L.undo(rs);
+        check("R34 what was staged since is still recoverable",
+              rs.ok && u.ok && L.reachable("staged since\n") && L.read("f.txt") == "on disk now\n",
+              describe(rs) + "\n" + describe(u));
+    }
+    {
+        // A later undo of a stash push whose staged part no longer applies
+        // fell back to a plain pop, which dropped the stash and with it the
+        // staged version (seed 128 #57).
+        Lab L(base, "R35 a later undo of a stash push keeps its staged version");
+        L.commitFile("f.txt", "a\nb\nc\nd\ne\n", "1");
+        put(L.repo, "f.txt", "A\nb\nc\nd\ne\n");
+        git(L.repo, {"add", "f.txt"});
+        put(L.repo, "f.txt", "A\nb\nc\nd\nE\n");
+        GitEngine &e = L.open();
+        const GitOutcome sp = run([&](GitEngine::Done d) { e.stashPush(QString(), false, GitSource::Button, d); });
+        L.commitFile("f.txt", "a\nb\nC\nd\ne\n", "changes the middle");
+        const GitOutcome u = L.undo(sp);
+        check("R35 the staged version is still recoverable and the message says it is unstaged",
+              sp.ok && u.ok && L.reachable("A\nb\nc\nd\ne\n") &&
+                  L.read("f.txt") == "A\nb\nC\nd\nE\n" && u.message.contains("not staged"),
+              describe(sp) + "\n" + describe(u) + "\nf.txt: " + L.read("f.txt"));
+    }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
         // Git LFS repository runs the smudge filter for every file and can
