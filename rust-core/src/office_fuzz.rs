@@ -171,6 +171,36 @@ fn flood_odt_empty_table_cells_stay_small() {
     );
 }
 
+/// F16: each paragraph of an .ods cell was kept as a String until the cell
+/// ended, 24 bytes per <text:p/> (9 bytes of XML): 1.25 GB from a 200 KB
+/// file. The cell text is now built as the paragraphs end.
+#[test]
+fn flood_ods_empty_cell_paragraphs_stay_small() {
+    let n = 200_000;
+    let table = format!(
+        "<table:table table:name=\"A\"><table:table-row><table:table-cell>{}<text:p>x</text:p></table:table-cell></table:table-row></table:table>",
+        "<text:p/>".repeat(n)
+    );
+    let (r, peak) = parse_peak(&ods(&table));
+    let Ok(Parsed::Book(b)) = r else {
+        panic!("{:?}", err_code(r));
+    };
+    let sh = &b.sheets[0];
+    assert_eq!(sh.cells.len(), 1);
+    let v = b.value(sh, &sh.cells[0]);
+    assert_eq!(v.len(), n + 1);
+    assert!(v.ends_with("\nx") && v.starts_with('\n'));
+    assert!(
+        peak < table.len(),
+        "{peak} bytes held for {} bytes of XML",
+        table.len()
+    );
+    // Same text as before the change: paragraphs joined with "\n".
+    let two = ods("<table:table table:name=\"A\"><table:table-row><table:table-cell><text:p>a</text:p><text:p/><text:p>b</text:p></table:table-cell></table:table-row></table:table>");
+    let cells = cells_of(&read(&two), 0);
+    assert_eq!(cells[0].1, "a\n\nb");
+}
+
 // ── Fuzzer ─────────────────────────────────────────────────
 
 /// Peak bytes held by one parse may not pass MEM_FACTOR times the XML it

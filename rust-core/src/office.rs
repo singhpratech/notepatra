@@ -2231,7 +2231,9 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
         let mut col: u64 = 0;
         let mut row_repeat: u64 = 1;
         let mut row_cells: Vec<OdsCell> = Vec::new();
-        let mut cell: Option<(BytesStartAttrs, Vec<String>)> = None;
+        // The open cell: its attributes, and its text with paragraphs
+        // joined by "\n" as they end (count kept for the separator).
+        let mut cell: Option<(BytesStartAttrs, String, usize)> = None;
         let mut para: Option<Para> = None;
         let mut skip: Option<usize> = None;
         let mut count = 0usize;
@@ -2288,15 +2290,15 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                         "table-cell" | "covered-table-cell" if cur.is_some() => {
                             let a = BytesStartAttrs::read(e);
                             if empty {
-                                finish_ods_cell(a, Vec::new(), &mut col, &mut row_cells);
+                                finish_ods_cell(a, String::new(), &mut col, &mut row_cells);
                             } else {
-                                cell = Some((a, Vec::new()));
+                                cell = Some((a, String::new(), 0));
                             }
                         }
                         "p" | "h" if cell.is_some() && !empty => para = Some(Para::default()),
                         "p" | "h" if cell.is_some() => {
-                            if let Some((_, paras)) = cell.as_mut() {
-                                paras.push(String::new());
+                            if let Some((_, text, paras)) = cell.as_mut() {
+                                push_cell_para(text, paras, "");
                             }
                         }
                         other => {
@@ -2308,16 +2310,17 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                 }
                 Event::End(ref e) => match split_local(e.name().as_ref()) {
                     "p" | "h" => {
-                        if let (Some(mut p), Some((_, paras))) = (para.take(), cell.as_mut()) {
+                        if let (Some(mut p), Some((_, text, paras))) = (para.take(), cell.as_mut())
+                        {
                             if p.last_space && p.text.ends_with(' ') {
                                 p.text.pop();
                             }
-                            paras.push(p.text);
+                            push_cell_para(text, paras, &p.text);
                         }
                     }
                     "table-cell" | "covered-table-cell" => {
-                        if let Some((a, paras)) = cell.take() {
-                            finish_ods_cell(a, paras, &mut col, &mut row_cells);
+                        if let Some((a, text, _)) = cell.take() {
+                            finish_ods_cell(a, text, &mut col, &mut row_cells);
                         }
                     }
                     "table-row" => {
@@ -2390,13 +2393,16 @@ impl BytesStartAttrs {
     }
 }
 
-fn finish_ods_cell(
-    a: BytesStartAttrs,
-    paras: Vec<String>,
-    col: &mut u64,
-    row_cells: &mut Vec<OdsCell>,
-) {
-    let text = paras.join("\n");
+/// Add one paragraph of an ODS cell: paragraphs read joined with "\n".
+fn push_cell_para(text: &mut String, paras: &mut usize, para: &str) {
+    if *paras > 0 {
+        text.push('\n');
+    }
+    *paras += 1;
+    text.push_str(para);
+}
+
+fn finish_ods_cell(a: BytesStartAttrs, text: String, col: &mut u64, row_cells: &mut Vec<OdsCell>) {
     let value = match a.value_type.as_deref() {
         _ if a.calc_type.as_deref() == Some("error") => text,
         Some("float" | "percentage" | "currency") => a.value.unwrap_or(text),
