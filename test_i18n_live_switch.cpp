@@ -542,6 +542,25 @@ int main(int argc, char *argv[]) {
               QStringLiteral("English and Japanese differ in > 500 window texts (%1)").arg(d.first.size()));
     }
 
+    // No credit to another product in the UI, in any language (owner
+    // decision): the Compare action's tooltip named a Notepad++ plugin and
+    // its author. Source comments may keep the credit.
+    {
+        QStringList credits;
+        int tooltips = 0;
+        for (auto it = fresh.cbegin(); it != fresh.cend(); ++it)
+            for (const QString &l : it.value().window + it.value().preferences) {
+                tooltips += l.contains(QLatin1String("|toolTip|"));
+                if (l.contains(QLatin1String("ComparePlus"), Qt::CaseInsensitive) ||
+                    l.contains(QLatin1String("pnedev"), Qt::CaseInsensitive) ||
+                    l.contains(QLatin1String("Pavel Nedev")))
+                    credits << QStringLiteral("[%1] %2").arg(it.key(), l.left(160));
+            }
+        check(tooltips > 500, QStringLiteral("the walk reads tooltips (%1)").arg(tooltips));
+        check(credits.isEmpty(), QStringLiteral("no other product is credited in the UI: %1")
+                                     .arg(credits.mid(0, 3).join(QStringLiteral(" / "))));
+    }
+
     // ── 2. One window, switched live ──
     resetChoicesFor(UiLanguage::englishCode());
     UiLanguage::install(app, UiLanguage::englishCode());

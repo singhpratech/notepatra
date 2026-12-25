@@ -8100,8 +8100,8 @@ Continue?</source>
     </message>
     <message>
         <location line="+4"/>
-        <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation>ファイル/タブを左右に並べて比較します。UX は Pavel Nedev 氏による Notepad++ 用 ComparePlus プラグイン (https://github.com/pnedev/comparePlus) を参考にしています。</translation>
+        <source>Compare two files or tabs side by side, with every difference marked.</source>
+        <translation>2 つのファイルやタブを左右に並べて比較し、違いをすべて示します。</translation>
     </message>
     <message>
         <location line="+5"/>

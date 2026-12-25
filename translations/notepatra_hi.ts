@@ -8140,8 +8140,8 @@ Continue?</source>
     </message>
     <message>
         <location line="+4"/>
-        <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation>साथ-साथ फ़ाइल/टैब तुलना। इसका UX, Notepad++ के लिए Pavel Nedev के ComparePlus प्लगइन (https://github.com/pnedev/comparePlus) से प्रेरित है।</translation>
+        <source>Compare two files or tabs side by side, with every difference marked.</source>
+        <translation>दो फ़ाइलों या टैब की साथ-साथ तुलना, हर अंतर चिह्नित।</translation>
     </message>
     <message>
         <location line="+5"/>
