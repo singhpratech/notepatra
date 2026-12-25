@@ -112,6 +112,24 @@ find_package(Qt5 REQUIRED COMPONENTS Widgets PrintSupport Network Concurrent Sql
 # icons render as broken-image placeholders — acceptable degradation.
 find_package(Qt5 QUIET COMPONENTS Svg)
 
+# v0.1.141 — whether a screen reader runs (src/np_a11y.h) comes from the
+# platform: on Linux org.a11y.Status on the D-Bus session bus, read with
+# QtDBus (part of qtbase; Qt's own xcb and Wayland plugins already load it);
+# SPI_GETSCREENREADER on Windows; NSWorkspace on macOS (AppKit). The readers
+# (src/a11y_watch/, not globbed) go into the app and the tests that check
+# them, so the editor's other test targets need none of these libraries.
+if(WIN32)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_win.cpp)
+    set(NP_A11Y_WATCH_LIBS user32)
+elseif(APPLE)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_mac.mm)
+    set(NP_A11Y_WATCH_LIBS "-framework AppKit")
+else()
+    find_package(Qt5 REQUIRED COMPONENTS DBus)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_linux.cpp)
+    set(NP_A11Y_WATCH_LIBS Qt5::DBus)
+endif()
+
 # v0.1.63 — optional QtWebEngine for Vega-Lite chart rendering. On distros
 # that don't ship libqt5webengine5 (e.g. minimal CI containers), the option
 # can be flipped off and VegaChartRenderer compiles a QLabel stub instead.
@@ -415,6 +433,8 @@ target_link_libraries(${EXE_NAME} PRIVATE
     ${QSCINTILLA_LIB}
     ${RUST_LIB}
 )
+target_sources(${EXE_NAME} PRIVATE ${NP_A11Y_WATCH_SOURCES})
+target_link_libraries(${EXE_NAME} PRIVATE ${NP_A11Y_WATCH_LIBS})
 if(Qt5Svg_FOUND)
     target_link_libraries(${EXE_NAME} PRIVATE Qt5::Svg)
     # Enables DiagramView's SVG + HTML export (QSvgGenerator). PNG/PDF always work.
@@ -766,6 +786,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_indent_guide_theme
     add_executable(test_indent_guide_theme
         test_indent_guide_theme.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
         ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
@@ -3884,6 +3905,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     add_executable(test_text_commit
         test_text_commit.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
         ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
@@ -3934,6 +3956,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_large_doc.cpp")
     add_executable(test_large_doc
         test_large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
         ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
@@ -4891,6 +4914,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_options_actually_w
         src/preferences.cpp
         src/ui_language.cpp      # the Language group lists the bundled translations
         src/editor.cpp
+        src/np_a11y.cpp          # Editor asks NpA11y::fullSupportWanted()
         src/large_doc.cpp        # Editor size limits
         src/hindi_words.cpp      # Editor's Hindi word suggestions
         src/editor_symbols.cpp   # Editor::applySymbolSettings() links against it
@@ -5791,13 +5815,16 @@ endif()
 # the top), project search columns continue along a line, scrolling deep in
 # a big file no longer counts its characters (no screen reader), other
 # tabs' Hindi words are counted off the GUI thread, the font family list is
-# read once per process, emoji search waits for typing to pause. One binary,
+# read once per process, emoji search waits for typing to pause, and whether
+# a screen reader runs comes from the platform (a private D-Bus session bus
+# with a stand-in AT-SPI launcher on Linux), not Qt's own state. One binary,
 # one ctest test per section (argv[1]); real MainWindows. RUN_SERIAL: the
 # sections compare timings measured in the same run.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
     set(PERF_V0141_SOURCES ${SOURCES})
     list(FILTER PERF_V0141_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
-    add_executable(test_perf_v0141 test_perf_v0141.cpp ${PERF_V0141_SOURCES} ${HEADERS})
+    add_executable(test_perf_v0141 test_perf_v0141.cpp ${PERF_V0141_SOURCES} ${HEADERS}
+                   ${NP_A11Y_WATCH_SOURCES})
     add_dependencies(test_perf_v0141 rust_core)
     target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
     target_include_directories(test_perf_v0141 PRIVATE
@@ -5805,7 +5832,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
         ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
     target_link_libraries(test_perf_v0141 PRIVATE notepatra_i18n
         Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
-        ${QSCINTILLA_LIB} ${RUST_LIB})
+        ${QSCINTILLA_LIB} ${RUST_LIB} ${NP_A11Y_WATCH_LIBS})
     if(NOTEPATRA_WITH_WEBENGINE)
         target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
         target_link_libraries(test_perf_v0141 PRIVATE Qt5::WebEngineWidgets)
@@ -5827,7 +5854,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
         target_link_libraries(test_perf_v0141 PRIVATE ${DUCKDB_LIBRARY})
     endif()
     foreach(_section find_all replace_all project_columns hindi accessibility fonts emoji
-                     typing_end)
+                     typing_end a11y_status)
         add_test(NAME test_perf_${_section}
             COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen
                     $<TARGET_FILE:test_perf_v0141> ${_section})
@@ -5835,6 +5862,22 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
             LABELS "regression;perf;v0141" TIMEOUT 300 RUN_SERIAL TRUE)
     endforeach()
     message(STATUS "Regression test enabled — target: test_perf_v0141")
+endif()
+
+# v0.1.141 — screen-reader support (src/np_a11y.*): the decision for Linux,
+# Windows and macOS from injected answers, the cached answer and its signal,
+# Qt's own "accessibility active" deciding only when there is no status to
+# read, the environment variable, the Preferences value. Pure logic; the platform readers and the editor's
+# use of it are test_perf_a11y_status.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_a11y_decision.cpp")
+    add_executable(test_a11y_decision test_a11y_decision.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp ${CMAKE_SOURCE_DIR}/src/np_a11y.h)
+    target_include_directories(test_a11y_decision PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_a11y_decision PRIVATE Qt5::Gui Qt5::Test)
+    notepatra_add_qt_test(test_a11y_decision)
+    set_tests_properties(test_a11y_decision PROPERTIES
+        LABELS "regression;a11y;v0141" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_a11y_decision")
 endif()
 
 # v0.1.139 — Edit > Insert > Emoji & Symbols and Alt+X (src/emoji_picker.*,

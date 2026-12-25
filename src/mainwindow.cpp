@@ -337,6 +337,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "typing_auto.h"
 #include "typing_schemes.h"
 #include "ui_language.h"
+#include "np_a11y.h"
 #include "ui_retranslate.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
@@ -9423,6 +9424,10 @@ void MainWindow::applyConfigEverywhere() {
 
     // 5. Typing language and its digits.
     applyTypingSettings();
+
+    // 6. Screen-reader support: Automatic or Always on (switches every
+    // editor's accessible and change notifications when it changes).
+    NpA11y::setMode(NpA11y::modeFromSetting(cfg.screenReaderSupport));
 }
 
 bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabledFor(typingTarget()); }

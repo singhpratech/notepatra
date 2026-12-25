@@ -23,6 +23,14 @@ signals:
     // interface language to put in effect now (the one in effect when
     // nothing changed). MainWindow switches the whole UI live.
     void uiLanguageChosen(const QString &code);
+
+protected:
+    bool event(QEvent *e) override;
+
+private:
+    // Raises the minimum height so no page is squeezed below what its
+    // controls and wrapped notes need.
+    void keepPagesWhole();
 };
 
 #endif

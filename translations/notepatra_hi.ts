@@ -11543,7 +11543,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>शुरुआत में स्वागत टैब दिखाएँ (जब पुनर्स्थापित करने के लिए सत्र में कोई फ़ाइल न हो)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>सुलभता</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>स्क्रीन रीडर समर्थन:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>अपने-आप</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>हमेशा चालू</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>अपने-आप पर, जब तक सिस्टम बताता है कि स्क्रीन रीडर चल रहा है, उसे हर एडिटर का पूरा टेक्स्ट मिलता है, और बाकी समय बहुत बड़ी फ़ाइलें तेज़ रहती हैं। अगर आपकी सहायक तकनीक पहचानी नहीं जाती, तो हमेशा चालू चुनें; तब बहुत बड़ी फ़ाइलों में टाइप करना धीमा होता है।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>सामान्य</translation>
     </message>

@@ -11476,7 +11476,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>起動時に [ようこそ] タブを表示 (復元するセッションファイルがない場合)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>アクセシビリティ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>スクリーンリーダー対応:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>常にオン</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>自動では、システムがスクリーンリーダーの実行を報告している間は各エディターの全文をスクリーンリーダーに渡し、それ以外のときは非常に大きなファイルでも高速に保ちます。支援技術が検出されない場合は常にオンを選んでください。その場合、非常に大きなファイルでの入力は遅くなります。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>全般</translation>
     </message>

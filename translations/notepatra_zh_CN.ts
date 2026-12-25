@@ -11476,7 +11476,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>启动时显示欢迎标签页（没有可恢复的会话文件时）</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>无障碍</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>屏幕阅读器支持：</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>自动</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>始终开启</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>选择自动时，只要系统报告屏幕阅读器正在运行，就向它提供每个编辑器的全部文本，其余时间超大文件保持快速。如果未检测到您的辅助技术，请选择始终开启；此时在超大文件中输入会变慢。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>常规</translation>
     </message>
