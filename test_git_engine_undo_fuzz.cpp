@@ -2083,6 +2083,27 @@ static void runRegressions(const QString &base) {
         check("R30 the undo stops on the conflict and leaves everything as it was",
               sp.ok && !u.ok && d.isEmpty(), describe(sp) + "\n" + describe(u) + "\n" + d.join("\n"));
     }
+    {
+        // A snapshot taken during a conflict keeps the other staged files.
+        Lab L(base, "R30c a stash undo during a conflict keeps other staged work");
+        L.conflictSetup();
+        put(L.repo, "h.txt", "h base\n");
+        git(L.repo, {"add", "h.txt"});
+        git(L.repo, {"commit", "-q", "-m", "h"});
+        put(L.repo, "h.txt", "h stashed\n");
+        GitEngine &e = L.open();
+        const GitOutcome sp = run([&](GitEngine::Done d) { e.stashPush("work", false, GitSource::Button, d); });
+        git(L.repo, {"merge", "-q", "other"}); // stops on the f.txt conflict
+        put(L.repo, "g.txt", "g staged only\n");
+        git(L.repo, {"add", "g.txt"});
+        put(L.repo, "g.txt", "g in the files\n");
+        const State s0 = L.state();
+        const GitOutcome u = L.undo(sp);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R30c setup: a conflict is in progress", !L.conflicted().isEmpty());
+        check("R30c the undo stops and leaves the conflict and the staging as they were",
+              sp.ok && !u.ok && d.isEmpty(), describe(sp) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
         // Git LFS repository runs the smudge filter for every file and can

@@ -606,11 +606,44 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     if (wt.ok) {
         s.indexTree = wt.outText().trimmed();
     } else {
-        const GitRunResult e =
-            git({QStringLiteral("hash-object"), QStringLiteral("-t"), QStringLiteral("tree"),
-                 QStringLiteral("-w"), QStringLiteral("--stdin")});
-        s.indexTree =
-            s.head.isEmpty() ? e.outText().trimmed() : revParse(s.head + QStringLiteral("^{tree}"));
+        // Unmerged entries stop write-tree: the tree is every other entry as
+        // staged (a private index without the conflicted paths), and the
+        // conflict stages are kept beside it, so a restore brings both back.
+        const QString noConflicts =
+            QDir(gitDir()).filePath(QStringLiteral("notepatra/tmp/index-%1-merged").arg(id));
+        QDir().mkpath(QFileInfo(noConflicts).absolutePath());
+        QFile::remove(noConflicts);
+        QFile::copy(QDir(gitDir()).filePath(QStringLiteral("index")), noConflicts);
+        GitRunOptions nc;
+        nc.env << qMakePair(QStringLiteral("GIT_INDEX_FILE"), noConflicts);
+        QByteArray drop;
+        QSet<QString> seen;
+        for (const QString &rec :
+             nulSplit(git({QStringLiteral("ls-files"), QStringLiteral("-u"), QStringLiteral("-z")},
+                          nc)
+                          .out)) {
+            const QString p = rec.mid(rec.indexOf(QLatin1Char('\t')) + 1);
+            if (!seen.contains(p)) {
+                seen.insert(p);
+                drop += p.toUtf8() + '\0';
+            }
+        }
+        nc.input = drop;
+        git({QStringLiteral("update-index"), QStringLiteral("--force-remove"), QStringLiteral("-z"),
+             QStringLiteral("--stdin")},
+            nc);
+        nc.input.clear();
+        const GitRunResult t = git({QStringLiteral("write-tree")}, nc);
+        QFile::remove(noConflicts);
+        if (t.ok) {
+            s.indexTree = t.outText().trimmed();
+        } else {
+            const GitRunResult e =
+                git({QStringLiteral("hash-object"), QStringLiteral("-t"), QStringLiteral("tree"),
+                     QStringLiteral("-w"), QStringLiteral("--stdin")});
+            s.indexTree = s.head.isEmpty() ? e.outText().trimmed()
+                                           : revParse(s.head + QStringLiteral("^{tree}"));
+        }
         // The conflict stages themselves, so a restore brings the conflict back.
         GitRunOptions lit;
         lit.literal = !paths.isEmpty();
