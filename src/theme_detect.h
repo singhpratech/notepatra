@@ -20,6 +20,7 @@
 
 #include "config.h"
 #include "themes.h"   // detectSystemTheme() — needed to resolve "System"
+#include <QColor>
 #include <QString>
 
 // Resolve Config::theme to a concrete name ("Light" / "Dark" / "Monokai").
@@ -46,6 +47,41 @@ inline bool npIsDarkTheme() {
            t.compare("Monokai", Qt::CaseInsensitive) == 0;
 }
 
+// The brand orange. Fills, buttons, badges, borders and accents use it as it
+// is, in every theme.
+inline QString npBrandOrange() {
+    return QStringLiteral("#CC785C");
+}
+
+// The brand orange as TEXT: #CC785C is too faint for small text (3.3:1 on
+// white, 4.0:1 on Monokai's cards). The same hue, shaded per theme so text
+// reaches WCAG AA (4.5:1) on every background the app puts it on: darker in
+// Light, lighter in Dark and Monokai. test_git_tool measures what is drawn.
+inline QString npBrandOrangeText(const QString &theme) {
+    if (theme.compare(QLatin1String("Monokai"), Qt::CaseInsensitive) == 0)
+        return QStringLiteral("#DB9E8A");
+    if (theme.compare(QLatin1String("Dark"), Qt::CaseInsensitive) == 0)
+        return QStringLiteral("#D38B73");
+    return QStringLiteral("#9B4B31");  // Light
+}
+
+// "rgba(r,g,b,a)" for a style sheet: a tint of a colour over what is below.
+inline QString npColorWithAlpha(const QString &hex, double alpha) {
+    const QColor c(hex);
+    return QStringLiteral("rgba(%1,%2,%3,%4)")
+        .arg(c.red())
+        .arg(c.green())
+        .arg(c.blue())
+        .arg(alpha);
+}
+
+inline QString npBrandOrangeText() {
+    const QString t = npResolvedThemeName();
+    return npBrandOrangeText(t.compare(QLatin1String("Monokai"), Qt::CaseInsensitive) == 0
+                                 ? t
+                                 : (npIsDarkTheme() ? QStringLiteral("Dark") : t));
+}
+
 struct NpPalette {
     // Background layers, darkest outside to lightest inside
     QString bg;           // full-page background
@@ -54,7 +90,8 @@ struct NpPalette {
     // Foreground
     QString text;         // primary readable text
     QString textMuted;    // secondary labels
-    QString accent;       // brand / primary action
+    QString accent;       // brand / primary action: fills, borders
+    QString accentText;   // the accent as text (AA on these backgrounds)
     // Input controls
     QString inputBg;
     QString inputFg;
@@ -85,6 +122,7 @@ inline NpPalette npPalette() {
         p.text        = "#D4D4D4";
         p.textMuted   = "#888888";
         p.accent      = "#4EC9B0";
+        p.accentText  = p.accent;  // teal is 7:1 on these
         p.inputBg     = "#252526";
         p.inputFg     = "#D4D4D4";
         p.inputBorder = "#3E3E3E";
@@ -106,17 +144,18 @@ inline NpPalette npPalette() {
         p.cardBg      = "#FFFFFF";
         p.text        = "#141413";
         p.textMuted   = "#8E8C88";
-        p.accent      = "#CC785C";
+        p.accent      = npBrandOrange();
+        p.accentText  = npBrandOrangeText();
         p.inputBg     = "#FFFFFF";
         p.inputFg     = "#141413";
         p.inputBorder = "#D4D1C4";
-        p.inputFocus  = "#CC785C";
+        p.inputFocus  = npBrandOrange();
         p.btnBg       = "#FFFFFF";
         p.btnBorder   = "#D4D1C4";
         p.btnHover    = "#F5F4EE";
         p.btnFg       = "#141413";
         p.border      = "#D4D1C4";
-        p.selectionBg = "#CC785C";
+        p.selectionBg = npBrandOrange();
         p.selectionFg = "#FFFFFF";
         p.successFg   = "#1E7A1E";
         p.warningFg   = "#8E6B1A";

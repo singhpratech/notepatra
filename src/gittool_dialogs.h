@@ -36,6 +36,7 @@ struct GitUiPalette {
     QString bg, panel, card, border, text, muted, input;
     QString btnBg, btnHover, btnBorder;
     QString primary, primaryFg, primaryHover, danger, dangerFg;
+    QString primaryText;  // primary as text: AA on every background here
     QString success, error, warning;
     QString selection, selectionFg, hover, infoBg, conflictBg;
     QString addBg, addFg, delBg, delFg, modBg, modFg, head;

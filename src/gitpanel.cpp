@@ -748,8 +748,8 @@ void GitPanel::addFileRow(QTreeWidgetItem *parent, const GitFileEntry &entry, bo
         case 'A': c = QColor(pal.successFg); break;
         case 'M': c = staged ? QColor(pal.warningFg) : QColor(pal.warningFg).lighter(115); break;
         case 'D': c = QColor(pal.errorFg); break;
-        case 'R': c = QColor(pal.accent); break;
-        case 'C': c = QColor(pal.accent); break;
+        case 'R': c = QColor(pal.accentText); break;
+        case 'C': c = QColor(pal.accentText); break;
         case 'U': c = QColor(pal.errorFg); break;
         case '?': c = QColor(pal.successFg); break;
         default:  c = QColor(pal.text); break;
@@ -816,7 +816,7 @@ void GitPanel::updateBranchChip() {
     m_branchChipLabel->setStyleSheet(QString(
         "QLabel { color: %1; font-size: 12px; font-weight: 600; padding: 2px 8px; "
         "background: %2; border: 1px solid %3; border-radius: 4px; }")
-        .arg(pal.accent, pal.chromeBg, pal.btnBorder));
+        .arg(pal.accentText, pal.chromeBg, pal.btnBorder));
 
     m_fetchBtn->setEnabled(true);
     m_branchMenuBtn->setEnabled(true);
@@ -1332,7 +1332,7 @@ void GitPanel::applyPalette() {
         m_branchChipLabel->setStyleSheet(QString(
             "QLabel { color: %1; font-size: 12px; font-weight: 600; padding: 2px 8px; "
             "background: %2; border: 1px solid %3; border-radius: 4px; }")
-            .arg(pal.accent, pal.chromeBg, pal.btnBorder));
+            .arg(pal.accentText, pal.chromeBg, pal.btnBorder));
     }
     if (m_fetchBtn)      m_fetchBtn->setStyleSheet(chipButtonStyle());
     if (m_branchMenuBtn) m_branchMenuBtn->setStyleSheet(chipButtonStyle());

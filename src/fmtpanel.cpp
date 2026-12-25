@@ -32,6 +32,7 @@ namespace {
 struct FmtPalette {
     QColor titleBg, titleFg;
     QColor statusBg, statusFg, statusAccent;
+    QColor statusAccentText;  // statusAccent as text: AA on statusBg and logBg
     QColor logHeaderBg, logHeaderFg;
     QColor logBg, logFg, logItemSep, logItemHover;
     QColor editorBg, editorFg;
@@ -55,6 +56,7 @@ static FmtPalette fmtPalette() {
         p.statusBg     = QColor("#1E3A3A");
         p.statusFg     = QColor("#4EC9B0");
         p.statusAccent = QColor("#4EC9B0");
+        p.statusAccentText = p.statusAccent;
         p.logHeaderBg  = QColor("#2D2D2D");
         p.logHeaderFg  = QColor("#888888");
         p.logBg        = QColor("#1E1E1E");
@@ -73,7 +75,8 @@ static FmtPalette fmtPalette() {
         p.titleFg      = QColor("#141413");
         p.statusBg     = QColor("#FFF3E8");
         p.statusFg     = QColor("#8A4318");
-        p.statusAccent = QColor("#CC785C");
+        p.statusAccent = QColor(npBrandOrange());
+        p.statusAccentText = QColor(npBrandOrangeText());
         p.logHeaderBg  = QColor("#F5F4EE");
         p.logHeaderFg  = QColor("#8E8C88");
         p.logBg        = QColor("#FFFFFF");
@@ -546,10 +549,11 @@ void FormatterPanel::setStatus(const QString &text, bool isError, const QString 
     const FmtPalette fp = fmtPalette();
     QColor bg     = isError ? fp.errorBg : fp.statusBg;
     QColor accent = isError ? fp.errorFg : fp.statusAccent;
+    QColor ink    = isError ? fp.errorFg : fp.statusAccentText;
     m_statusLabel->setStyleSheet(
         QString("background: %1; color: %2; padding: 8px 12px; "
-                "font-size: 13px; font-weight: 600; border-left: 4px solid %2;")
-        .arg(bg.name(), accent.name()));
+                "font-size: 13px; font-weight: 600; border-left: 4px solid %3;")
+        .arg(bg.name(), ink.name(), accent.name()));
     refreshStatusLabel();
 }
 
@@ -597,7 +601,7 @@ void FormatterPanel::logAction(const QString &action, int beforeChars, int after
     // Color the entry based on whether it changed anything, using the
     // theme-aware fmtPalette instead of dark-mode-only hex literals.
     const FmtPalette fp = fmtPalette();
-    if (delta > 0)      item->setForeground(fp.statusAccent);    // theme-accent = fixed/added
+    if (delta > 0)      item->setForeground(fp.statusAccentText);    // theme-accent = fixed/added
     else if (delta < 0) item->setForeground(fp.matchBraceFg);    // warm = minified/shrunk
     else                item->setForeground(fp.logHeaderFg);     // muted = no-op
     m_sessionLog->addItem(item);

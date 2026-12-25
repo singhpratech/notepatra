@@ -146,8 +146,11 @@ GitUiPalette gitUiPalette() {
     const QString theme = npResolvedThemeName();
     const bool monokai = theme.compare(QLatin1String("Monokai"), Qt::CaseInsensitive) == 0;
     p.dark = npIsDarkTheme();
-    p.primary = QStringLiteral("#CC785C");
+    p.primary = npBrandOrange();
     p.primaryHover = QStringLiteral("#D98B71");
+    p.primaryText = npBrandOrangeText(monokai ? QStringLiteral("Monokai")
+                                              : (p.dark ? QStringLiteral("Dark")
+                                                        : QStringLiteral("Light")));
     if (!p.dark) {
         p.bg = QStringLiteral("#FAF9F5");
         p.panel = QStringLiteral("#F5F4EE");
@@ -252,7 +255,7 @@ QPushButton[role="primary"]:hover { background: %PRIMARYHOVER%; }
 QPushButton[role="primary"]:disabled { background: %BTN%; color: %MUTED%; border-color: %BTNBORDER%; }
 QPushButton[role="danger"] { color: %DANGER%; border-color: %DANGER%; }
 QPushButton[role="dangerSolid"] { background: %DANGER%; color: %DANGERFG%; border-color: %DANGER%; font-weight: 600; }
-QPushButton[role="link"] { background: transparent; border: none; color: %PRIMARY%; padding: 2px 4px; text-align: left; }
+QPushButton[role="link"] { background: transparent; border: none; color: %PRIMARYTEXT%; padding: 2px 4px; text-align: left; }
 QPushButton[role="link"]:hover { text-decoration: underline; }
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QComboBox { background: %INPUT%; color: %TEXT%;
     border: 1px solid %BORDER%; border-radius: 4px; padding: 3px 5px;
@@ -299,6 +302,7 @@ QScrollArea { background: transparent; border: none; }
         {"%INPUT%", p.input},         {"%BTN%", p.btnBg},
         {"%BTNHOVER%", p.btnHover},   {"%BTNBORDER%", p.btnBorder},
         {"%PRIMARYFG%", p.primaryFg}, {"%PRIMARYHOVER%", p.primaryHover},
+        {"%PRIMARYTEXT%", p.primaryText},
         {"%PRIMARY%", p.primary},     {"%DANGERFG%", p.dangerFg},
         {"%DANGER%", p.danger},       {"%SELECTIONFG%", p.selectionFg},
         {"%SELECTION%", p.selection}, {"%HOVER%", p.hover},
@@ -1380,7 +1384,7 @@ void GitRewriteDialog::rebuildList() {
         else if (r.op == GitRewriteStep::Squash || r.op == GitRewriteStep::Reword)
             c = QColor(p.warning);
         else if (r.op == GitRewriteStep::Split)
-            c = QColor(p.primary);
+            c = QColor(p.primaryText);
         it->setForeground(0, c);
         if (r.op == GitRewriteStep::Drop) {
             QFont f = it->font(2);

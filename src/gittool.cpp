@@ -2216,7 +2216,7 @@ void GitToolWidget::fillSidebar() {
             QFont f = it->font(0);
             f.setBold(true);
             it->setFont(0, f);
-            it->setForeground(0, QColor(p.primary));
+            it->setForeground(0, QColor(p.primaryText));
             it->setToolTip(0, tr("You're on %1.").arg(b.name));
         }
     }
@@ -3366,7 +3366,7 @@ void GitToolWidget::reloadActivity() {
         if (!e.ok)
             it->setToolTip(3, e.error);
         if (e.canUndo()) {
-            it->setForeground(4, QColor(p.primary));
+            it->setForeground(4, QColor(p.primaryText));
             QFont f = it->font(4);
             f.setUnderline(true);
             it->setFont(4, f);
@@ -3379,7 +3379,7 @@ void GitToolWidget::reloadActivity() {
                                               : e.undoUnavailable));
         }
         if (e.source == GitSource::Mcp)
-            it->setForeground(2, QColor(p.primary));
+            it->setForeground(2, QColor(p.primaryText));
         if (!e.explanation.isEmpty()) {
             auto *ex = new QTreeWidgetItem(it, {QString(), tr("What this did: %1").arg(e.explanation)});
             ex->setForeground(1, QColor(p.muted));
