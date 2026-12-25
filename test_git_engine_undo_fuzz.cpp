@@ -1604,6 +1604,29 @@ static void runRegressions(const QString &base) {
         check("R13 the file has its own line endings again", u.ok && L.read("lf.txt") == "one\ntwo\nthree\n",
               describe(u) + "\nbytes: " + QString::fromLatin1(L.read("lf.txt").toPercentEncoding()));
     }
+    for (int variant = 0; variant < 2; ++variant) {
+        Lab L(base, variant == 0 ? QString("R13b autocrlf: discard all, new files too, then undo")
+                                 : QString("R13b eol=crlf attribute: discard all, then undo"));
+        if (variant == 0) {
+            git(L.repo, {"config", "core.autocrlf", "true"});
+        } else {
+            put(L.repo, ".gitattributes", "*.txt text eol=crlf\n");
+            git(L.repo, {"add", ".gitattributes"});
+        }
+        L.commitFile("crlf.txt", "a\r\nb\r\n", "1");
+        put(L.repo, "crlf.txt", "a\r\nb\r\nc\r\n");
+        put(L.repo, "new lf.txt", "x\ny\n");
+        put(L.repo, "mixed.txt", "p\r\nq\n");
+        GitEngine &e = L.open();
+        const GitOutcome da = run([&](GitEngine::Done d) { e.discardAll(true, GitSource::Button, d); });
+        const GitOutcome u = L.undo(da);
+        check(L.dir.section('/', -1) + ": every file has its exact bytes back",
+              da.ok && u.ok && L.read("crlf.txt") == "a\r\nb\r\nc\r\n" &&
+                  L.read("new lf.txt") == "x\ny\n" && L.read("mixed.txt") == "p\r\nq\n",
+              describe(u) + "\n" + QString::fromLatin1(L.read("crlf.txt").toPercentEncoding()) +
+                  " | " + QString::fromLatin1(L.read("new lf.txt").toPercentEncoding()) + " | " +
+                  QString::fromLatin1(L.read("mixed.txt").toPercentEncoding()));
+    }
     {
         Lab L(base, "R14 a rewrite keeps staged-only content");
         L.commitFile("f.txt", "1\n", "1");

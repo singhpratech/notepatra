@@ -57,6 +57,7 @@ struct GitWorkSnapshot {
     QString head;        // HEAD at the time ("" unborn)
     QStringList skipped; // big untracked files left out
     QStringList unmerged; // conflict stages ("mode oid stage\tpath") indexTree can't hold
+    QString raw;          // commit whose tree has the exact bytes of converted files ("" none)
     bool isNull() const {
         return commit.isEmpty();
     }
@@ -124,6 +125,10 @@ class GitJobContext {
     bool restoreIndexEntries(const QStringList &paths, const QJsonArray &entries, QString *err);
 
     QString writeTempFile(const QString &name, const QString &text, QString *err);
+    // Exact bytes of `files` (paths from the root) where git converts them,
+    // as a commit; "" when nothing needs it. writeRawCopy puts them back.
+    QString rawCopy(const QString &id, const QStringList &files, const GitRunOptions &idOpts);
+    bool writeRawCopy(const QString &raw, const QStringList &paths, QString *err);
 
     void progress(const QString &text, int percent);
     void started(const QString &title);

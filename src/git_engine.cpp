@@ -195,6 +195,8 @@ QJsonObject GitWorkSnapshot::toJson() const {
         o[QStringLiteral("skipped")] = QJsonArray::fromStringList(skipped);
     if (!unmerged.isEmpty())
         o[QStringLiteral("unmerged")] = QJsonArray::fromStringList(unmerged);
+    if (!raw.isEmpty())
+        o[QStringLiteral("raw")] = raw;
     return o;
 }
 
@@ -207,6 +209,7 @@ GitWorkSnapshot GitWorkSnapshot::fromJson(const QJsonObject &o) {
         s.skipped << v.toString();
     for (const QJsonValue &v : o.value(QLatin1String("unmerged")).toArray())
         s.unmerged << v.toString();
+    s.raw = o.value(QLatin1String("raw")).toString();
     return s;
 }
 
@@ -655,6 +658,18 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
              QStringLiteral("--stdin")},
             u);
     }
+    // The files this snapshot took from the disk (changed or new).
+    QStringList fromDisk;
+    {
+        GitRunOptions t = o;
+        t.literal = true;
+        QStringList args{QStringLiteral("diff-index"), QStringLiteral("--cached"),
+                         QStringLiteral("--name-only"), QStringLiteral("-z"),
+                         QStringLiteral("--no-renames"), s.indexTree};
+        if (!paths.isEmpty())
+            args << QStringLiteral("--") << paths;
+        fromDisk = nulSplit(git(args, t).out);
+    }
     const GitRunResult w = git({QStringLiteral("write-tree")}, o);
     QFile::remove(tmpIndex);
     if (!w.ok) {
@@ -681,12 +696,15 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
                << qMakePair(QStringLiteral("GIT_COMMITTER_EMAIL"),
                             QStringLiteral("notepatra@localhost"));
     const GitRunResult ic = git(ci, idOpts);
+    s.raw = rawCopy(id, fromDisk, idOpts);
     QStringList cw{QStringLiteral("commit-tree"), wTree, QStringLiteral("-m"),
                    QStringLiteral("Notepatra safety snapshot %1").arg(id)};
     if (!s.head.isEmpty())
         cw << QStringLiteral("-p") << s.head;
     if (ic.ok)
         cw << QStringLiteral("-p") << ic.outText().trimmed();
+    if (!s.raw.isEmpty())
+        cw << QStringLiteral("-p") << s.raw; // keeps the exact bytes from gc
     const GitRunResult wc = git(cw, idOpts);
     if (!wc.ok) {
         if (err)
@@ -696,6 +714,129 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     s.commit = wc.outText().trimmed();
     protect(id, name, s.commit);
     return s;
+}
+
+QString GitJobContext::rawCopy(const QString &id, const QStringList &files,
+                               const GitRunOptions &idOpts) {
+    if (files.isEmpty())
+        return QString();
+    // git stores files through its conversions (core.autocrlf, eol, text
+    // and filter attributes) and a restore converts back the other way, so
+    // an LF file in a CRLF checkout would come back as CRLF. Where a
+    // conversion can apply, the exact bytes are kept as well.
+    const QString autocrlf = configGet(QStringLiteral("core.autocrlf")).toLower();
+    const bool allConvert = autocrlf == QLatin1String("true") ||
+                            autocrlf == QLatin1String("input") ||
+                            autocrlf == QLatin1String("yes") || autocrlf == QLatin1String("on") ||
+                            autocrlf == QLatin1String("1");
+    QSet<QString> converted;
+    if (!allConvert) {
+        QByteArray in;
+        for (const QString &f : files)
+            in += f.toUtf8() + '\0';
+        GitRunOptions a;
+        a.input = in;
+        const QStringList out =
+            nulSplit(git({QStringLiteral("check-attr"), QStringLiteral("-z"),
+                          QStringLiteral("--stdin"), QStringLiteral("text"), QStringLiteral("eol"),
+                          QStringLiteral("crlf"), QStringLiteral("filter"), QStringLiteral("ident"),
+                          QStringLiteral("working-tree-encoding")},
+                         a)
+                         .out);
+        for (int i = 0; i + 2 < out.size(); i += 3)
+            if (out.at(i + 2) != QLatin1String("unspecified"))
+                converted.insert(out.at(i));
+    }
+    QStringList pick;
+    QByteArray pathsIn;
+    for (const QString &f : files) {
+        if ((!allConvert && !converted.contains(f)) || f.contains(QLatin1Char('\n')))
+            continue;
+        const QFileInfo fi(QDir(root()).filePath(f));
+        if (!fi.isFile() || fi.isSymLink() || fi.size() > kSnapshotMaxFile)
+            continue;
+        pick << f;
+        pathsIn += f.toUtf8() + '\n';
+    }
+    if (pick.isEmpty())
+        return QString();
+    GitRunOptions h;
+    h.input = pathsIn;
+    const QStringList oids =
+        lines(git({QStringLiteral("hash-object"), QStringLiteral("-w"),
+                   QStringLiteral("--no-filters"), QStringLiteral("--stdin-paths")},
+                  h)
+                  .out);
+    if (oids.size() != pick.size())
+        return QString();
+    const QString rawIndex =
+        QDir(gitDir()).filePath(QStringLiteral("notepatra/tmp/raw-index-%1").arg(id));
+    QFile::remove(rawIndex);
+    QByteArray info;
+    for (int i = 0; i < pick.size(); ++i)
+        info += QStringLiteral("100644 %1 0\t%2").arg(oids.at(i).trimmed(), pick.at(i)).toUtf8() +
+                '\0';
+    GitRunOptions u;
+    u.env << qMakePair(QStringLiteral("GIT_INDEX_FILE"), rawIndex);
+    u.input = info;
+    git({QStringLiteral("update-index"), QStringLiteral("--add"), QStringLiteral("-z"),
+         QStringLiteral("--index-info")},
+        u);
+    u.input.clear();
+    const GitRunResult t = git({QStringLiteral("write-tree")}, u);
+    QFile::remove(rawIndex);
+    if (!t.ok)
+        return QString();
+    const GitRunResult c =
+        git({QStringLiteral("commit-tree"), t.outText().trimmed(), QStringLiteral("-m"),
+             QStringLiteral("notepatra exact bytes %1").arg(id)},
+            idOpts);
+    return c.ok ? c.outText().trimmed() : QString();
+}
+
+bool GitJobContext::writeRawCopy(const QString &raw, const QStringList &paths, QString *err) {
+    GitRunOptions lit;
+    lit.literal = true;
+    QStringList args{QStringLiteral("ls-tree"), QStringLiteral("-r"), QStringLiteral("-z"),
+                     QStringLiteral("--full-tree"), raw};
+    if (!paths.isEmpty())
+        args << QStringLiteral("--") << paths;
+    const QStringList recs = nulSplit(git(args, lit).out);
+    for (int at = 0; at < recs.size(); at += 64) {
+        QByteArray query;
+        QStringList files;
+        for (const QString &rec : recs.mid(at, 64)) {
+            const int tab = rec.indexOf(QLatin1Char('\t'));
+            const QStringList f = rec.left(tab).split(QLatin1Char(' '));
+            if (tab < 0 || f.size() < 3 || f.at(1) != QLatin1String("blob"))
+                continue;
+            query += f.at(2).toUtf8() + '\n';
+            files << rec.mid(tab + 1);
+        }
+        GitRunOptions b;
+        b.input = query;
+        const GitRunResult cat = git({QStringLiteral("cat-file"), QStringLiteral("--batch")}, b);
+        int pos = 0;
+        for (const QString &f : files) {
+            const int nl = cat.out.indexOf('\n', pos);
+            if (nl < 0)
+                break;
+            const QList<QByteArray> head = cat.out.mid(pos, nl - pos).split(' ');
+            if (head.size() < 3 || head.at(1) != "blob")
+                break;
+            const qint64 size = head.at(2).toLongLong();
+            const QByteArray bytes = cat.out.mid(nl + 1, size);
+            pos = nl + 1 + int(size) + 1;
+            QFile out(QDir(root()).filePath(f));
+            if (!out.open(QIODevice::WriteOnly | QIODevice::Truncate) ||
+                out.write(bytes) != bytes.size() || !out.flush()) {
+                if (err)
+                    *err = QStringLiteral("%1: %2").arg(f, out.errorString());
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 GitWorkSnapshot GitJobContext::snapshotBefore(const QString &id, const QString &name,
@@ -745,6 +886,9 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
                 *err = r.text();
             return false;
         }
+        // Then the exact bytes of files git would have converted.
+        if (!s.raw.isEmpty() && !writeRawCopy(s.raw, paths, err))
+            return false;
     }
     // Files the snapshot didn't have go (they were created after it).
     QStringList extra;
