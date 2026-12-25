@@ -1,10 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "git_history_model.h"
 
+#include <QAbstractItemView>
 #include <QApplication>
+#include <QEvent>
 #include <QLocale>
 #include <QPainter>
 #include <QPainterPath>
+#include <QScrollBar>
+#include <QTimer>
 
 // ── Lanes ──────────────────────────────────────────────────────────────
 
@@ -122,6 +126,52 @@ void GitHistoryModel::reload() {
         loadPage();
 }
 
+void GitHistoryModel::followView(QAbstractItemView *view) {
+    if (!view)
+        return;
+    m_views.append(view);
+    QScrollBar *bar = view->verticalScrollBar();
+    connect(bar, &QScrollBar::valueChanged, this, &GitHistoryModel::scheduleTopUp);
+    connect(bar, &QScrollBar::rangeChanged, this, &GitHistoryModel::scheduleTopUp);
+    // Shown (its tab or page came up) or resized taller: fill the screen.
+    view->viewport()->installEventFilter(this);
+}
+
+bool GitHistoryModel::eventFilter(QObject *watched, QEvent *event) {
+    if (event->type() == QEvent::Show || event->type() == QEvent::Resize)
+        scheduleTopUp();
+    return QAbstractTableModel::eventFilter(watched, event);
+}
+
+void GitHistoryModel::scheduleTopUp() {
+    if (m_topUpQueued || !m_hasMore || m_loading)
+        return;
+    m_topUpQueued = true;
+    // After the view has laid out the rows it was just given.
+    QTimer::singleShot(0, this, [this]() {
+        m_topUpQueued = false;
+        topUp();
+    });
+}
+
+void GitHistoryModel::topUp() {
+    if (!m_hasMore || m_loading)
+        return;
+    for (const QPointer<QAbstractItemView> &v : qAsConst(m_views)) {
+        if (!v || !v->isVisible() || v->model() != this)
+            continue;
+        QWidget *vp = v->viewport();
+        const int rowH = m_commits.isEmpty() ? 0 : v->sizeHintForRow(0);
+        const int screen = vp->height() / qMax(1, rowH > 0 ? rowH : vp->fontMetrics().height()) + 1;
+        const QModelIndex bottom = v->indexAt(QPoint(1, vp->height() - 1));
+        const int lastShown = bottom.isValid() ? bottom.row() : m_commits.size() - 1;
+        if (m_commits.size() - 1 - lastShown <= screen) {
+            loadPage();
+            return;
+        }
+    }
+}
+
 void GitHistoryModel::loadPage() {
     if (!m_engine || m_loading)
         return;
@@ -154,6 +204,8 @@ void GitHistoryModel::loadPage() {
         if (!page.error.isEmpty())
             emit self->loadFailed(page.error);
         emit self->pageLoaded(self->m_commits.size());
+        if (self)
+            self->scheduleTopUp();
     });
 }
 
@@ -237,15 +289,6 @@ QVariant GitHistoryModel::headerData(int section, Qt::Orientation o, int role) c
     default:
         return QVariant();
     }
-}
-
-bool GitHistoryModel::canFetchMore(const QModelIndex &parent) const {
-    return !parent.isValid() && m_hasMore && !m_loading;
-}
-
-void GitHistoryModel::fetchMore(const QModelIndex &parent) {
-    if (!parent.isValid())
-        loadPage();
 }
 
 // ── Delegate ───────────────────────────────────────────────────────────

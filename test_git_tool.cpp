@@ -11,6 +11,7 @@
 
 #include "mainwindow.h"
 #include "fileexplorer.h"
+#include "fonts.h"
 #include "git_engine.h"
 #include "git_engine_registry.h"
 #include "git_history_model.h"
@@ -18,6 +19,8 @@
 #include "gittool_dialogs.h"
 #include "tabmanager.h"
 #include "terminal.h"
+#include "ui_retranslate.h"
+#include "ui_language.h"
 
 #include <QAction>
 #include <QApplication>
@@ -26,24 +29,33 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QListWidget>
 #include <QMenu>
 #include <QPlainTextEdit>
+#include <QPointer>
 #include <QProcess>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScrollBar>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTextBrowser>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeView>
 #include <QTreeWidget>
 
 #include <cstdio>
+#include <cmath>
 #include <functional>
+#ifdef Q_OS_LINUX
+#include <sys/resource.h>
+#endif
 #include <memory>
 #include <utility>
 
@@ -358,6 +370,10 @@ int main(int argc, char **argv) {
         qunsetenv(v);
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication app(argc, argv);
+    app.setFont(notepatraUiFont()); // as main.cpp does: sizes below are the app's
+    // The live translator, as main.cpp installs it (a language switch below
+    // can only replace texts that went through it).
+    UiLanguage::install(app, UiLanguage::startupCode(QString()));
     QCoreApplication::setOrganizationName("NotepatraTest");
     QCoreApplication::setApplicationName("test_git_tool");
     std::setvbuf(stdout, nullptr, _IONBF, 0);
@@ -585,6 +601,30 @@ int main(int argc, char **argv) {
     check("guide steps 2 and 4 are ticked",
           g_tool->guideStepsDone().contains("2") && g_tool->guideStepsDone().contains("4"),
           g_tool->guideStepsDone().join(','));
+    {
+        // Every step done folds the guide away; the Guide button must still
+        // bring it back on the first press.
+        auto *guideBtn = child<QPushButton>("guideBtn");
+        auto *guideBox = child<QWidget>("gitInfo");
+        g_tool->refreshAll();
+        settle();
+        check("with every step done and no choice saved, the guide folds away",
+              !QSettings().contains("GitTool/guideHidden") && !guideBox->isVisible() &&
+                  !guideBtn->isChecked(),
+              g_tool->guideStepsDone().join(','));
+        guideBtn->click();
+        pump();
+        check("one press on Guide shows the guide", guideBox->isVisible() && guideBtn->isChecked(),
+              QString("visible %1, checked %2")
+                  .arg(guideBox->isVisible())
+                  .arg(guideBtn->isChecked()));
+        g_tool->refreshAll();
+        settle();
+        check("and it stays after a refresh", guideBox->isVisible());
+        guideBtn->click();
+        pump();
+        check("one more press hides it", !guideBox->isVisible() && !guideBtn->isChecked());
+    }
 
     std::printf("== publish and delete a branch on the server ==\n");
     QTreeWidgetItem *feat = sidebarItem("feature");
@@ -625,8 +665,31 @@ int main(int argc, char **argv) {
     put(repo, "p.txt", "p\n");
     g_tool->refreshAll();
     settle();
+    {
+        // Looking at an older commit while committing: History moves to the new one.
+        auto *hv = child<QTreeView>("historyView");
+        waitFor([hv]() { return hv->model()->rowCount() >= 2; }, 10000);
+        hv->setCurrentIndex(hv->model()->index(1, GitHistoryModel::ColSubject));
+        settle();
+        check("an older commit is shown (precondition)",
+              child<QLabel>("detailsSubject")->text() != "pushed one" &&
+                  hv->currentIndex().row() == 1,
+              child<QLabel>("detailsSubject")->text());
+    }
     child<QPlainTextEdit>("commitMessage")->setPlainText("pushed one");
     act([]() { child<QPushButton>("commitBtn")->click(); });
+    {
+        auto *hv = child<QTreeView>("historyView");
+        waitFor([]() { return child<QLabel>("detailsSubject")->text() == "pushed one"; }, 5000);
+        const QModelIndex cur = hv->currentIndex();
+        check("after Commit, History selects the new commit and shows it",
+              cur.isValid() && cur.row() == 0 &&
+                  cur.data(GitHistoryModel::OidRole).toString() == rev(repo, "HEAD") &&
+                  child<QLabel>("detailsSubject")->text() == "pushed one",
+              QString("row %1, details \"%2\"")
+                  .arg(cur.row())
+                  .arg(child<QLabel>("detailsSubject")->text()));
+    }
     check("Push reads Push (Upload) once main has an upstream",
           pushBtn->text() == QApplication::translate("GitToolWidget", "Push (Upload)"),
           pushBtn->text());
@@ -843,6 +906,781 @@ int main(int argc, char **argv) {
     check("and opens it in Simple mode",
           waitFor([]() { return g_tool->engine() != nullptr; }, 10000) &&
               g_tool->mode() == GitToolWidget::Simple);
+    settle();
+
+    // ---- section: guide-plain-folder ----
+    std::printf("== the guide on a folder without versions ==\n");
+    const QString plain2 = base + "/plain two";
+    QDir().mkpath(plain2);
+    put(plain2, "notes.txt", "hello\n");
+    mw.openFile(plain2 + "/notes.txt");
+    pump(50);
+    gitAct->trigger();
+    pump(50);
+    auto *g2 = qobject_cast<GitToolWidget *>(tabs->currentWidget());
+    check("a second folder gets its own Git tab", g2 && g2 != g_tool);
+    if (!g2)
+        return 1;
+    auto g2Done = std::make_shared<int>(0);
+    QObject::connect(g2, &GitToolWidget::actionCompleted, g2,
+                     [g2Done](const GitOutcome &) { ++*g2Done; });
+    auto *turnOn2 = g2->findChild<QPushButton *>("turnOnVersions");
+    check("it offers Turn on versions",
+          waitFor([turnOn2]() { return turnOn2->isVisible(); }, 10000));
+    g2->setGuideVisible(true);
+    check("step 1 shows the identity git already has",
+          waitFor([g2]() { return g2->guideStepsDone().contains("1"); }, 8000),
+          g2->guideStepsDone().join(','));
+    g2->findChild<QLineEdit *>("identityName")->setText("Plain User");
+    g2->findChild<QLineEdit *>("identityEmail")->setText("plain@example.invalid");
+    g2->findChild<QPushButton *>("identitySave")->click();
+    waitFor([g2Done]() { return *g2Done >= 1; }, 15000);
+    check("Save on the guide sets the identity there too",
+          git(base, {"config", "--global", "user.name"}).out == "Plain User",
+          git(base, {"config", "--global", "user.name"}).out + " / " + g2->lastMessage());
+    auto *g2Msg = g2->findChild<QLabel *>("messageLabel");
+    g2Msg->clear();
+    g2->findChild<QPushButton *>("guideGoCommit")->click();
+    pump(50);
+    check("Go to changes says what to do first", !g2Msg->text().isEmpty());
+    g2Msg->clear();
+    g2->findChild<QPushButton *>("guidePush")->click();
+    pump(50);
+    check("Push on the guide says what to do first", !g2Msg->text().isEmpty());
+    // ---- end section ----
+
+    // ---- section: open-right-repo ----
+    std::printf("== Tools > Git opens the repository of the file ==\n");
+    const QString inner = plain2 + "/inner";
+    QDir().mkpath(inner);
+    git(inner, {"init", "-q"});
+    put(inner, "x.txt", "x\n");
+    git(inner, {"add", "-A"});
+    git(inner, {"commit", "-q", "-m", "inner one"});
+    const QString outer = base + "/outer repo";
+    const QString nested = outer + "/nested repo";
+    QDir().mkpath(nested);
+    git(outer, {"init", "-q"});
+    put(outer, "o.txt", "o\n");
+    git(nested, {"init", "-q"});
+    put(nested, "n.txt", "n\n");
+    auto gitTabRoot = [tabs]() {
+        auto *g = qobject_cast<GitToolWidget *>(tabs->currentWidget());
+        if (!g || !waitFor([g]() { return g->engine() != nullptr; }, 10000))
+            return QString();
+        return QDir::cleanPath(g->engine()->root());
+    };
+    mw.openFile(inner + "/x.txt");
+    pump(50);
+    gitAct->trigger();
+    pump(50);
+    check("a repo inside a folder with a no-versions Git tab opens that repo",
+          gitTabRoot() == QDir::cleanPath(inner), gitTabRoot());
+    mw.openFile(outer + "/o.txt");
+    pump(50);
+    gitAct->trigger();
+    pump(50);
+    check("the outer repo opens", gitTabRoot() == QDir::cleanPath(outer), gitTabRoot());
+    mw.openFile(nested + "/n.txt");
+    pump(50);
+    gitAct->trigger();
+    pump(50);
+    check("a repo nested in an open one opens the nested repo, not the outer one",
+          gitTabRoot() == QDir::cleanPath(nested), gitTabRoot());
+    // ---- end section ----
+
+    // ---- section: unreadable-repo ----
+    std::printf("== a repository removed from under the tool ==\n");
+    g2->openFolder(inner);
+    check("the inner repo opens", waitFor([g2]() { return g2->engine() != nullptr; }, 10000));
+    waitFor([g2]() { return g2->engine() && g2->engine()->pendingJobs() == 0; }, 30000);
+    pump(100);
+    put(inner, "y.txt", "new, not open in the editor\n");
+    QDir(inner).rename(".git", ".git-gone");
+    {
+        QSignalSpy refreshed(g2, &GitToolWidget::refreshed);
+        g2->refreshAll();
+        waitFor([&refreshed]() { return refreshed.count() >= 1; }, 15000);
+        pump(100);
+    }
+    QString changesTitle;
+    for (QLabel *l : g2->findChildren<QLabel *>())
+        if (l->text().startsWith(QApplication::translate("GitToolWidget", "Changes")))
+            changesTitle = l->text();
+    check("it is not shown as \"everything is saved\"",
+          !changesTitle.contains(QApplication::translate("GitToolWidget",
+                                                         "Changes: none, everything is saved")),
+          changesTitle);
+    check("an error says the repository can't be read",
+          g2->findChild<QLabel *>("messageLabel")->property("kind").toString() == "error" &&
+              !g2->lastMessage().isEmpty(),
+          g2->lastMessage());
+    QDir(inner).rename(".git-gone", ".git");
+    g2->refreshAll();
+    waitFor([g2]() { return g2->engine() && g2->engine()->pendingJobs() == 0; }, 30000);
+    pump(100);
+    // ---- end section ----
+
+    // ---- section: commit-typing ----
+    std::printf("== Commit runs once and keeps what you type meanwhile ==\n");
+    tabs->setCurrentWidget(g_tool);
+    g_tool->setMode(GitToolWidget::Full);
+    pump(30);
+    auto *msgEdit = child<QPlainTextEdit>("commitMessage");
+    auto *msgLabel = child<QLabel>("messageLabel");
+    put(plain, "notes.txt", "double\n");
+    g_tool->refreshAll();
+    settle();
+    const QString beforeDouble = rev(plain, "HEAD");
+    msgEdit->setPlainText("one commit");
+    {
+        Completed done;
+        child<QPushButton>("commitBtn")->click();
+        child<QPushButton>("commitBtn")->click(); // a double-click
+        waitFor([&done]() { return done.count() >= 1; }, 30000);
+        settle();
+        pump(300);
+        settle();
+        check("a double-click on Commit makes one commit",
+              rev(plain, "HEAD~1") == beforeDouble && head(plain) == "one commit",
+              head(plain));
+        check("... and no error after it", msgLabel->property("kind").toString() != "error",
+              g_tool->lastMessage());
+    }
+    put(plain, "notes.txt", "typing\n");
+    g_tool->refreshAll();
+    settle();
+    msgEdit->setPlainText("first idea");
+    o = act([msgEdit]() {
+        child<QPushButton>("commitBtn")->click();
+        msgEdit->setPlainText("second idea, half typed"); // typed while it runs
+    });
+    check("the commit uses the message it was started with", o.ok && head(plain) == "first idea",
+          o.message + " / " + head(plain));
+    check("text typed while the commit runs is kept",
+          msgEdit->toPlainText() == "second idea, half typed", msgEdit->toPlainText());
+    msgEdit->clear();
+    auto *branchEdit = child<QLineEdit>("newBranchName");
+    branchEdit->setText("typed-one");
+    o = act([branchEdit]() {
+        g_tool->createBranch(branchEdit->text());
+        branchEdit->setText("typed-two");
+    });
+    check("a branch name typed while Create runs is kept", branchEdit->text() == "typed-two",
+          branchEdit->text());
+    branchEdit->clear();
+    g_tool->setMode(GitToolWidget::Simple);
+    pump(30);
+    auto *noteEdit = child<QLineEdit>("versionNote");
+    put(plain, "notes.txt", "note\n");
+    g_tool->refreshAll();
+    settle();
+    noteEdit->setText("note one");
+    o = act([noteEdit]() {
+        child<QPushButton>("saveVersion")->click();
+        noteEdit->setText("note two");
+    });
+    check("a version note typed while Save runs is kept",
+          o.ok && head(plain) == "note one" && noteEdit->text() == "note two",
+          head(plain) + " / " + noteEdit->text());
+    noteEdit->clear();
+    put(plain, "notes.txt", "double save\n");
+    g_tool->refreshAll();
+    settle();
+    {
+        const QString before = rev(plain, "HEAD");
+        Completed done;
+        child<QPushButton>("saveVersion")->click();
+        child<QPushButton>("saveVersion")->click();
+        waitFor([&done]() { return done.count() >= 1; }, 30000);
+        settle();
+        pump(300);
+        settle();
+        check("a double-click on Save a version saves once, with no error",
+              rev(plain, "HEAD~1") == before && msgLabel->property("kind").toString() != "error",
+              g_tool->lastMessage());
+    }
+    // ---- end section ----
+
+    // ---- section: changes-place ----
+    std::printf("== the changes list keeps your place ==\n");
+    g_tool->setMode(GitToolWidget::Full);
+    QDir().mkpath(plain + "/many");
+    for (int i = 0; i < 60; ++i)
+        put(plain, QString("many/f%1.txt").arg(i, 2, 10, QLatin1Char('0')), "x\n");
+    g_tool->refreshAll();
+    settle();
+    auto *changes2 = child<QTreeWidget>("changesList");
+    auto findChange = [changes2](const QString &tail) -> QTreeWidgetItem * {
+        for (int i = 0; i < changes2->topLevelItemCount(); ++i)
+            if (changes2->topLevelItem(i)->text(0).endsWith(tail))
+                return changes2->topLevelItem(i);
+        return nullptr;
+    };
+    QTreeWidgetItem *f50 = findChange("f50.txt");
+    check("60 new files are listed", changes2->topLevelItemCount() == 60 && f50,
+          QString::number(changes2->topLevelItemCount()));
+    if (f50) {
+        changes2->setCurrentItem(f50);
+        const int rowBefore = changes2->indexOfTopLevelItem(f50);
+        o = act([f50]() { f50->setCheckState(0, Qt::Checked); });
+        QTreeWidgetItem *cur = changes2->currentItem();
+        check("the file just ticked is still the current row, in the same place",
+              cur && cur->text(0).endsWith("f50.txt") &&
+                  changes2->indexOfTopLevelItem(cur) == rowBefore,
+              cur ? cur->text(0) + " row " + QString::number(changes2->indexOfTopLevelItem(cur))
+                  : QString("no current row"));
+        QKeyEvent up(QEvent::KeyPress, Qt::Key_Up, Qt::NoModifier);
+        QApplication::sendEvent(changes2, &up);
+        pump(30);
+        o = act([changes2]() {
+            QKeyEvent space(QEvent::KeyPress, Qt::Key_Space, Qt::NoModifier, QStringLiteral(" "));
+            QApplication::sendEvent(changes2, &space);
+        });
+        const QString staged = git(plain, {"diff", "--cached", "--name-only"}).out;
+        check("Up then Space ticks the file above, not the one just ticked",
+              staged == "many/f49.txt\nmany/f50.txt", staged);
+    }
+    // ---- end section ----
+
+    // ---- section: dialog-enter ----
+    std::printf("== dialogs: Enter runs the main button, a focused Cancel cancels ==\n");
+    auto pressEnter = [](QWidget *w) {
+        QKeyEvent ev(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+        QApplication::sendEvent(w, &ev);
+        pump(30);
+    };
+    {
+        QPointer<GitTagDialog> td = new GitTagDialog(g_tool, "abc1234");
+        QSignalSpy spy(td.data(), &GitTagDialog::tagRequested);
+        td->show();
+        pump(30);
+        auto *name = td->findChild<QLineEdit *>("tagName");
+        name->setText("enter-tag");
+        name->setFocus();
+        pressEnter(name);
+        check("Enter in the tag name creates the tag", spy.count() == 1);
+        if (td)
+            td->reject();
+    }
+    {
+        QPointer<GitMergeDialog> md = new GitMergeDialog(g_tool, "main", {"feature"});
+        QSignalSpy spy(md.data(), &GitMergeDialog::mergeRequested);
+        md->show();
+        pump(30);
+        auto *list = md->findChild<QListWidget *>("mergeBranches");
+        list->setFocus();
+        pressEnter(list);
+        check("Enter in the merge dialog merges the chosen branch", spy.count() == 1);
+        if (md)
+            md->reject();
+    }
+    {
+        QPointer<GitTextDialog> xd = new GitTextDialog(g_tool, "Rename", "Name:", "x");
+        QSignalSpy accepted(xd.data(), &QDialog::accepted);
+        QSignalSpy rejected(xd.data(), &QDialog::rejected);
+        xd->show();
+        pump(30);
+        QPushButton *cancel = nullptr;
+        for (QPushButton *b : xd->findChildren<QPushButton *>())
+            if (b->objectName() != "textOk")
+                cancel = b;
+        cancel->setFocus();
+        pressEnter(cancel);
+        check("Enter on a focused Cancel cancels instead of pressing OK",
+              rejected.count() == 1 && accepted.count() == 0);
+        if (xd)
+            xd->reject();
+    }
+    {
+        QPointer<GitResetDialog> rd2 = new GitResetDialog(g_tool, "abc1234", "main");
+        QSignalSpy spy(rd2.data(), &GitResetDialog::resetRequested);
+        rd2->show();
+        pump(30);
+        QPushButton *cancel = nullptr;
+        for (QPushButton *b : rd2->findChildren<QPushButton *>())
+            if (b->objectName() != "resetOk")
+                cancel = b;
+        cancel->setFocus();
+        pressEnter(cancel);
+        check("Enter on Reset's focused Cancel doesn't reset", spy.count() == 0);
+        if (rd2)
+            rd2->reject();
+    }
+    // ---- end section ----
+
+    // ---- section: terminal-buttons ----
+    std::printf("== the tool's terminal buttons show their whole text ==\n");
+    if (term) {
+        tabs->setCurrentWidget(g_tool);
+        g_tool->setTerminalVisible(true);
+        pump(50);
+        QStringList clipped;
+        for (QPushButton *b : term->findChildren<QPushButton *>())
+            if (b->isVisible() && b->width() < b->sizeHint().width())
+                clipped << QString("%1 (%2 < %3)")
+                               .arg(b->text())
+                               .arg(b->width())
+                               .arg(b->sizeHint().width());
+        check("no terminal button is narrower than its text", clipped.isEmpty(),
+              clipped.join(", "));
+    }
+    // ---- end section ----
+
+    // ---- section: history-paging ----
+    // A long history shows its first page at once and loads more only as the
+    // user scrolls. It used to fetch page after page with nothing scrolled,
+    // so a 50,500-commit repository read all of it (about 20 s of git log
+    // runs, re-walking the graph for every page) while the user looked at
+    // the first screen. NP_GITUI_BIG_REPO points this at a repository on
+    // disk, to measure a real one.
+    std::printf("== a long history loads a screenful, and more only as you scroll ==\n");
+    {
+        QString big = qEnvironmentVariable("NP_GITUI_BIG_REPO");
+        const bool measured = !big.isEmpty();
+        if (!measured) {
+            big = base + "/long history";
+            QDir().mkpath(big);
+            git(big, {"init", "-q"});
+            QByteArray stream;
+            const int n = 6000;
+            for (int i = 0; i < n; ++i) {
+                const QByteArray msg = "commit " + QByteArray::number(i);
+                const QByteArray data = "line " + QByteArray::number(i) + "\n";
+                stream += "commit refs/heads/main\nmark :" + QByteArray::number(i + 1) +
+                          "\ncommitter T <t@example.invalid> " +
+                          QByteArray::number(1700000000LL + i * 60) + " +0000\ndata " +
+                          QByteArray::number(msg.size()) + "\n" + msg + "\n";
+                if (i)
+                    stream += "from :" + QByteArray::number(i) + "\n";
+                stream += "M 100644 inline f" + QByteArray::number(i % 40) + ".txt\ndata " +
+                          QByteArray::number(data.size()) + "\n" + data + "\n";
+            }
+            QProcess fi;
+            fi.setWorkingDirectory(big);
+            fi.start("git", {"fast-import", "--quiet"});
+            fi.waitForStarted(10000);
+            fi.write(stream);
+            fi.closeWriteChannel();
+            fi.waitForFinished(60000);
+            git(big, {"reset", "-q", "--hard", "main"});
+        }
+        auto rssMb = []() -> double {
+#ifdef Q_OS_LINUX
+            QFile f("/proc/self/status");
+            if (f.open(QIODevice::ReadOnly))
+                for (const QByteArray &l : f.readAll().split('\n'))
+                    if (l.startsWith("VmRSS:"))
+                        return l.mid(6).trimmed().split(' ').value(0).toDouble() / 1024.0;
+#endif
+            return -1;
+        };
+        // CPU time of finished child processes (the git runs), in ms.
+        auto childCpuMs = []() -> long {
+#ifdef Q_OS_LINUX
+            rusage ru{};
+            if (getrusage(RUSAGE_CHILDREN, &ru) == 0)
+                return (ru.ru_utime.tv_sec + ru.ru_stime.tv_sec) * 1000L +
+                       (ru.ru_utime.tv_usec + ru.ru_stime.tv_usec) / 1000L;
+#endif
+            return -1;
+        };
+        const QString total = git(big, {"rev-list", "--count", "--all"}).out;
+        tabs->setCurrentWidget(g_tool);
+        g_tool->setMode(GitToolWidget::Full);
+        auto *view = child<QTreeView>("historyView");
+        auto *model = view ? qobject_cast<GitHistoryModel *>(view->model()) : nullptr;
+        auto *tl = child<QListView>("versionsTimeline");
+        auto *tlModel = tl ? qobject_cast<GitHistoryModel *>(tl->model()) : nullptr;
+        if (view && model && tlModel) {
+            const double rss0 = rssMb();
+            const long cpu0 = childCpuMs();
+            // The longest the GUI thread was busy in one go.
+            QElapsedTimer gap;
+            qint64 worst = 0;
+            QTimer tick;
+            tick.setInterval(4);
+            QObject::connect(&tick, &QTimer::timeout, [&gap, &worst]() {
+                worst = qMax(worst, gap.restart());
+            });
+            gap.start();
+            tick.start();
+            QElapsedTimer t;
+            t.start();
+            g_tool->openFolder(big);
+            waitFor([model]() { return model->rowCount() > 0; }, 60000);
+            const qint64 firstMs = t.elapsed();
+            const int firstRows = model->rowCount();
+            const int visibleRows =
+                view->viewport()->height() / qMax(1, view->sizeHintForRow(0)) + 1;
+            QString trace;
+            const int ticks = measured ? 25 : 12, tickMs = measured ? 1000 : 250;
+            for (int i = 0; i < ticks; ++i) {
+                pump(tickMs);
+                trace += QString(" %1/%2").arg(model->rowCount()).arg(tlModel->rowCount());
+            }
+            const int idleRows = model->rowCount();
+            const int idleTimeline = tlModel->rowCount();
+            const double rssIdle = rssMb();
+            const qint64 idleWorst = worst;
+            const long idleCpu = childCpuMs() - cpu0;
+            std::printf("  history of %s commits: first %d rows after %lld ms (%d fit on "
+                        "screen); %d s idle: %d rows, versions list %d rows, longest GUI stall "
+                        "%lld ms, git CPU %ld ms; RSS %.0f -> %.0f MB\n  rows history/versions "
+                        "every %d ms:%s\n",
+                        qPrintable(total), firstRows, firstMs, visibleRows,
+                        ticks * tickMs / 1000, idleRows, idleTimeline, idleWorst, idleCpu, rss0,
+                        rssIdle, tickMs, qPrintable(trace));
+            check("the first rows show within 5 s", firstRows > 0 && firstMs < 5000,
+                  QString::number(firstMs));
+            check("the first page fills the visible rows", firstRows >= qMin(visibleRows, 100),
+                  QString("%1 < %2").arg(firstRows).arg(visibleRows));
+            check("with nothing scrolled, History stays at its first page or two",
+                  idleRows <= 800, QString::number(idleRows));
+            check("the hidden versions list (Simple mode) doesn't load page after page either",
+                  idleTimeline <= 800, QString::number(idleTimeline));
+
+            // Scroll down like a user, a step per frame; measure the longest
+            // the GUI thread was busy, and how often the end was reached
+            // with nothing loaded below.
+            worst = 0;
+            gap.restart();
+            QScrollBar *vs = view->verticalScrollBar();
+            // A fast flick: 8 rows a frame, about 500 rows a second.
+            const int target = qMin(total.toInt(), measured ? 3000 : 1600);
+            int stalls = 0;
+            QElapsedTimer st;
+            st.start();
+            while (model->rowCount() < target && st.elapsed() < 60000) {
+                const bool atEnd = vs->value() >= vs->maximum();
+                view->scrollTo(model->index(
+                    qMin(model->rowCount() - 1,
+                         view->indexAt(QPoint(1, view->viewport()->height() - 1)).row() + 8),
+                    0));
+                pump(16);
+                if (atEnd && vs->value() >= vs->maximum())
+                    ++stalls;
+            }
+            tick.stop();
+            std::printf("  scrolled to %d rows in %lld ms; longest GUI stall %lld ms; frames "
+                        "spent waiting at the end %d; RSS %.0f MB\n",
+                        model->rowCount(), st.elapsed(), worst, stalls, rssMb());
+            check("scrolling down loads more", model->rowCount() >= target,
+                  QString::number(model->rowCount()));
+            if (!measured)
+                check("scrolling stays smooth (no GUI stall over 250 ms)", worst < 250,
+                      QString::number(worst));
+        } else {
+            check("history view, versions list and models found", false);
+        }
+        g_tool->openFolder(repo);
+        settle();
+    }
+    // ---- end section ----
+
+    // ---- section: history-switch-repo ----
+    // A refresh that keeps the selected commit, then another repository opens
+    // before its first page lands: the new repository's commit stays shown.
+    // The keep-this-commit hook outlived the dropped page and cleared it.
+    std::printf("== opening another repository while History reloads ==\n");
+    {
+        const QString other = base + "/other repo";
+        QDir().mkpath(other);
+        git(other, {"init", "-q"});
+        put(other, "o.txt", "o\n");
+        git(other, {"add", "-A"});
+        git(other, {"commit", "-q", "-m", "other one"});
+        put(other, "o.txt", "o2\n");
+        git(other, {"commit", "-q", "-am", "other two"});
+        g_tool->setMode(GitToolWidget::Full);
+        auto *hv = child<QTreeView>("historyView");
+        auto *subject = child<QLabel>("detailsSubject");
+        waitFor([hv]() { return hv->model()->rowCount() >= 2; }, 10000);
+        hv->setCurrentIndex(hv->model()->index(1, GitHistoryModel::ColSubject));
+        settle();
+        const QString was = subject->text();
+        emit g_tool->engine()->refsChanged(); // a refresh starts...
+        g_tool->openFolder(other);            // ...and another repository opens
+        waitFor([subject]() { return subject->text() == "other two"; }, 10000);
+        settle();
+        pump(300);
+        check("the other repository's newest commit is selected and shown",
+              hv->currentIndex().row() == 0 && subject->text() == "other two" &&
+                  !subject->isHidden(),
+              QString("row %1, details \"%2\" (before: \"%3\")")
+                  .arg(hv->currentIndex().row())
+                  .arg(subject->text(), was));
+        // A refresh in the new repository still keeps the commit you picked.
+        hv->setCurrentIndex(hv->model()->index(1, GitHistoryModel::ColSubject));
+        settle();
+        g_tool->refreshAll();
+        emit g_tool->engine()->refsChanged();
+        settle();
+        pump(200);
+        check("a refresh keeps the selected commit",
+              hv->currentIndex().row() == 1 && subject->text() == "other one",
+              QString("row %1, details \"%2\"").arg(hv->currentIndex().row()).arg(subject->text()));
+        g_tool->openFolder(repo);
+        settle();
+    }
+    // ---- end section ----
+
+    // ---- section: activity-keeps-place ----
+    // Reading an older entry's commands in the activity log: a new action
+    // (yours, the terminal's or an agent's) refills the log, and it closed
+    // every entry and jumped back to the top.
+    std::printf("== the activity log keeps what you opened and where you were ==\n");
+    {
+        g_tool->setMode(GitToolWidget::Full);
+        auto *log = child<QTreeWidget>("activityList");
+        log->setMinimumHeight(0);
+        g_tool->window()->resize(1400, 900);
+        pump(100);
+        auto idOf = [](QTreeWidgetItem *it) {
+            while (it && it->parent())
+                it = it->parent();
+            return it ? it->data(0, Qt::UserRole + 8).toString() : QString();
+        };
+        // An older entry with commands under it, away from the top.
+        QTreeWidgetItem *pick = nullptr;
+        for (int i = qMin(log->topLevelItemCount() - 1, 12); i >= 3 && !pick; --i)
+            if (log->topLevelItem(i)->childCount() > 0)
+                pick = log->topLevelItem(i);
+        check("the log has an older entry with commands (precondition)", pick != nullptr,
+              QString::number(log->topLevelItemCount()));
+        if (pick) {
+            const QString id = idOf(pick);
+            pick->setExpanded(true);
+            QTreeWidgetItem *cmd = pick->child(pick->childCount() - 1);
+            const QString cmdText = cmd->text(1);
+            log->setCurrentItem(cmd);
+            log->scrollToItem(pick, QAbstractItemView::PositionAtTop);
+            pump(50);
+            const QString topWas = idOf(log->itemAt(4, 4));
+            const int scrolledTo = log->verticalScrollBar()->value();
+            const int before = log->topLevelItemCount();
+            put(repo, "act.txt", QByteArray("a\n"));
+            g_tool->refreshAll();
+            settle();
+            auto *changes = child<QTreeWidget>("changesList");
+            GitOutcome o2;
+            for (int i = 0; changes && i < changes->topLevelItemCount(); ++i)
+                if (changes->topLevelItem(i)->data(0, Qt::UserRole + 4).toString() == "act.txt") {
+                    QTreeWidgetItem *ci = changes->topLevelItem(i);
+                    o2 = act([ci]() { ci->setCheckState(0, Qt::Checked); });
+                    break;
+                }
+            pump(100);
+            QTreeWidgetItem *again = nullptr;
+            for (int i = 0; i < log->topLevelItemCount(); ++i)
+                if (idOf(log->topLevelItem(i)) == id)
+                    again = log->topLevelItem(i);
+            check("a new action was logged (precondition)",
+                  log->topLevelItemCount() > before || !o2.message.isEmpty(),
+                  QString("%1 -> %2").arg(before).arg(log->topLevelItemCount()));
+            check("the entry you opened stays open", again && again->isExpanded());
+            check("the command you picked stays picked",
+                  again && log->currentItem() && log->currentItem()->parent() == again &&
+                      log->currentItem()->text(1) == cmdText,
+                  log->currentItem() ? log->currentItem()->text(1) : QString("(none)"));
+            check("the log stays where you scrolled",
+                  scrolledTo == 0 || idOf(log->itemAt(4, 4)) == topWas,
+                  QString("top was %1, now %2 (scroll %3 -> %4)")
+                      .arg(topWas, idOf(log->itemAt(4, 4)))
+                      .arg(scrolledTo)
+                      .arg(log->verticalScrollBar()->value()));
+        }
+    }
+    // ---- end section ----
+
+    // ---- section: theme-counts ----
+    // The +1 / -0 counts of the commit shown stay readable (WCAG AA, 4.5:1
+    // on the list) after a theme switch. They kept Light's colours on Dark:
+    // #1E7A1E on #232428 is 2.85:1.
+    std::printf("== commit details: the line counts follow the theme ==\n");
+    {
+        auto luminance = [](const QColor &c) {
+            auto ch = [](double v) {
+                v /= 255.0;
+                return v <= 0.04045 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4);
+            };
+            return 0.2126 * ch(c.red()) + 0.7152 * ch(c.green()) + 0.0722 * ch(c.blue());
+        };
+        auto contrast = [&luminance](const QColor &a, const QColor &b) {
+            double x = luminance(a), y = luminance(b);
+            if (x < y)
+                std::swap(x, y);
+            return (x + 0.05) / (y + 0.05);
+        };
+        auto themeAction = [&mw](const QString &key) -> QAction * {
+            const QString label = key == "Monokai"
+                                      ? key
+                                      : QApplication::translate("MainWindow", key.toUtf8().constData(),
+                                                                "theme");
+            for (QAction *a : mw.findChildren<QAction *>())
+                if (a->isCheckable() && a->actionGroup() && a->text() == label)
+                    return a;
+            return nullptr;
+        };
+        g_tool->setMode(GitToolWidget::Full);
+        auto *hv = child<QTreeView>("historyView");
+        auto *files = child<QTreeWidget>("detailsFiles");
+        waitFor([hv]() { return hv->model()->rowCount() >= 1; }, 10000);
+        hv->setCurrentIndex(hv->model()->index(0, GitHistoryModel::ColSubject));
+        waitFor([files]() { return files->topLevelItemCount() > 0; }, 10000);
+        QStringList worst;
+        bool found = files->topLevelItemCount() > 0;
+        for (const QString &theme : {QStringLiteral("Light"), QStringLiteral("Dark"),
+                                     QStringLiteral("Monokai"), QStringLiteral("Light")}) {
+            QAction *a = themeAction(theme);
+            found = found && a;
+            if (!a)
+                continue;
+            a->trigger();
+            pump(100);
+            const QColor card(gitUiPalette().card);
+            QTreeWidgetItem *it = files->topLevelItem(0);
+            if (!it)
+                continue;
+            for (int col : {2, 3}) {
+                const double r = contrast(it->foreground(col).color(), card);
+                if (r < 4.5)
+                    worst << QString("%1 col %2: %3 on %4 = %5:1")
+                                 .arg(theme)
+                                 .arg(col)
+                                 .arg(it->foreground(col).color().name(), card.name())
+                                 .arg(r, 0, 'f', 2);
+            }
+        }
+        check("the theme actions and a commit with files are there", found);
+        check("the + and - counts reach 4.5:1 in Light, Dark and Monokai after switching",
+              found && worst.isEmpty(), worst.join("; "));
+    }
+    // ---- end section ----
+
+    // ---- section: layout-sizes ----
+    // History and Changes stay usable from 1024x768 to 4K, guide shown or
+    // hidden. At 1500x900 with the guide, History showed about 1.5 rows
+    // and Changes half a row.
+    std::printf("== History and Changes keep usable room at every window size ==\n");
+    {
+        tabs->setCurrentWidget(g_tool);
+        g_tool->setMode(GitToolWidget::Full);
+        settle();
+        auto *hist = child<QTreeView>("historyView");
+        auto *chg = child<QTreeWidget>("changesList");
+        auto *msg = child<QPlainTextEdit>("commitMessage");
+        auto *act = child<QTreeWidget>("activityList");
+        std::printf("  font %s %.1fpt, height %d\n", qPrintable(g_tool->font().family()),
+                    g_tool->font().pointSizeF(), g_tool->fontMetrics().height());
+        auto *guideFrame = child<QFrame>("gitInfo");
+        // Every step is done in this repository: the guide stays only by
+        // the user's own choice.
+        QSettings().setValue("GitTool/guideHidden", false);
+        const QSize before = mw.size();
+        QStringList cramped;
+        int guideWrong = 0;
+        for (const QSize sz : {QSize(1024, 768), QSize(1280, 800), QSize(1500, 900),
+                               QSize(1920, 1080), QSize(2560, 1440), QSize(3840, 2160)}) {
+            for (const bool guide : {true, false}) {
+                g_tool->setGuideVisible(guide);
+                mw.resize(sz);
+                pump(120);
+                guideWrong += guideFrame && guideFrame->isVisible() != guide;
+                const int hRow = qMax(1, hist->sizeHintForRow(0));
+                const int cRow = qMax(1, chg->topLevelItemCount() > 0 ? chg->sizeHintForRow(0)
+                                                                       : chg->fontMetrics().height() + 6);
+                const int aRow = qMax(1, act->fontMetrics().height() + 6);
+                const int hr = hist->viewport()->height() / hRow;
+                const int cr = chg->viewport()->height() / cRow;
+                const int ar = act->isVisible() ? act->viewport()->height() / aRow : -1;
+                const int ml = msg->viewport()->height() / qMax(1, msg->fontMetrics().lineSpacing());
+                std::printf("  %4dx%-4d guide %-3s: history %2d rows, changes %2d rows, message %d "
+                            "lines, activity %2d rows (tool %d px high, guide %d, rows %d/%d px)\n",
+                            sz.width(), sz.height(), guide ? "on" : "off", hr, cr, ml, ar,
+                            g_tool->height(), guideFrame ? guideFrame->parentWidget()->height() : -1,
+                            hRow, cRow);
+                // History and Changes come first: 5 commits from 1280x800 up,
+                // 3 below. The activity log gets what is left: below
+                // 1920x1080 a row at least, or folded to its heading with a
+                // button that opens it.
+                const bool small = sz.height() < 800;
+                const auto *showLog = child<QToolButton>("showActivity");
+                const bool logOk = sz.height() >= 1080
+                                       ? ar >= 2
+                                       : (ar >= 1 || (ar < 0 && showLog && showLog->isVisible()));
+                if (hr < (small ? 3 : 5) || cr < 3 || ml < 2 || !logOk)
+                    cramped << QString("%1x%2 guide %3: history %4, changes %5, message %6, "
+                                       "activity %7")
+                                   .arg(sz.width())
+                                   .arg(sz.height())
+                                   .arg(guide ? "on" : "off")
+                                   .arg(hr)
+                                   .arg(cr)
+                                   .arg(ml)
+                                   .arg(ar);
+            }
+        }
+        check("the guide shows and hides as asked (the sizes below are measured with it)",
+              guideFrame && guideWrong == 0, QString::number(guideWrong));
+        check("History shows 5+ commits (3+ at 1024x768), Changes 3+ files, the message 2+ lines, "
+              "and the activity log a row or a button to open it, at every size",
+              cramped.isEmpty(), cramped.join("; "));
+        g_tool->setGuideVisible(true);
+        mw.resize(before);
+        pump(80);
+    }
+    // ---- end section ----
+
+    // ---- section: live-language ----
+    // Preferences > Interface language switches while the tool is open: the
+    // texts it computes from state follow (History's count, the Simple
+    // state line, the guide's step titles). They stayed
+    // English: no changeEvent, and "<b>%1</b>" titles the switch can't find.
+    // Needs a catalogue with the Git tool's strings: the pseudo-locale en_XA
+    // in NOTEPATRA_I18N_DIR or <build>/i18n (the notepatra_pseudo target).
+    std::printf("== a live language switch reaches the tool's computed texts ==\n");
+    {
+        if (qEnvironmentVariable("NOTEPATRA_I18N_DIR").isEmpty())
+            qputenv("NOTEPATRA_I18N_DIR",
+                    QFile::encodeName(QCoreApplication::applicationDirPath() + "/i18n"));
+        const QString start = UiLanguage::inEffect();
+        g_tool->setMode(GitToolWidget::Full);
+        g_tool->refreshAll();
+        settle();
+        const QString got = start == "en" ? UiRetranslate::switchTo("en_XA", "native") : QString();
+        const bool pseudo = got == "en_XA" && QCoreApplication::translate("GitToolWidget", "Fetch")
+                                                  .contains(QChar(0x27e6));
+        if (!pseudo) {
+            std::printf("  SKIP: no en_XA catalogue with the Git tool's strings (language %s)\n",
+                        qPrintable(start));
+            if (got == "en_XA")
+                UiRetranslate::switchTo(start, "native");
+        } else {
+            pump(100);
+            settle();
+            QStringList english;
+            auto want = [&english](const QString &what, const QString &text) {
+                if (!text.contains(QChar(0x27e6)))
+                    english << QString("%1 \"%2\"").arg(what, text.left(60));
+            };
+            want("History count", child<QLabel>("historyCount")->text());
+            want("Simple state", child<QLabel>("versionsState")->text());
+            for (int i = 1; i <= 4; ++i)
+                want(QString("guide step %1").arg(i),
+                     child<QLabel>(QString("guideTitle%1").arg(i))->text());
+            check("History's count, the Simple state and the step titles change language "
+                  "with the interface",
+                  english.isEmpty(), english.join("; "));
+            UiRetranslate::switchTo(start, "native");
+            pump(100);
+            check("and change back",
+                  !child<QLabel>("historyCount")->text().contains(QChar(0x27e6)) &&
+                      !child<QLabel>("guideTitle1")->text().contains(QChar(0x27e6)),
+                  child<QLabel>("historyCount")->text());
+        }
+    }
+    // ---- end section ----
 
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     GitEngineRegistry::instance()->closeAll();

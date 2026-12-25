@@ -133,6 +133,9 @@ class GitToolWidget : public QWidget {
 
   protected:
     void showEvent(QShowEvent *e) override;
+    void changeEvent(QEvent *e) override;
+    void resizeEvent(QResizeEvent *e) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
   private:
     using Action = std::function<void(bool confirm, GitEngine::Done done)>;
@@ -156,6 +159,8 @@ class GitToolWidget : public QWidget {
     void refreshStatus();
     void refreshRefs();
     void reloadHistory();
+    void updateHistoryCount();
+    void selectCommitWhenLoaded(const QString &oid);
     void reloadActivity();
     void applyStatus();
     void fillSidebar();
@@ -194,12 +199,25 @@ class GitToolWidget : public QWidget {
     QStringList selectedOids() const;
     QString currentRemote() const;
     void applyTheme();
+    // Shares the height out: History and Changes first (5 commits, 3
+    // files), then the guide (it scrolls when short), then the activity
+    // log. Splitters the user has dragged keep their sizes.
+    void fitPanes();
+    void scheduleFit();
+    // Folds the activity log and terminal to their headings (short window).
+    void setBottomRolledUp(bool up);
+    void applyIdentity(const GitIdentity &id);
+    void setSaving(bool on);
+    // The helper engine for work outside a repository, made on first use.
+    GitEngine *helperEngine();
 
     // State
     QPointer<GitEngine> m_engine;
     QString m_dir;
     Mode m_mode = Full;
     GitStatus m_status;
+    bool m_statusFailed = false; // the last status couldn't be read
+    bool m_saving = false;       // Commit or Save a version from this tab is running
     QVector<GitBranchInfo> m_branches;
     QVector<GitRemoteInfo> m_remotes;
     QVector<GitTagInfo> m_tags;
@@ -207,6 +225,10 @@ class GitToolWidget : public QWidget {
     GitIdentity m_identity;
     bool m_hasIdentity = false;
     QString m_detailsOid;
+    // The commit to select when History's first page lands after a reload
+    // (the one shown before, or a new commit); armed by reloadHistory.
+    QString m_keepOid;
+    bool m_keepArmed = false;
     QString m_simpleOid;
     int m_refreshGen = 0;
     int m_refreshPending = 0;
@@ -244,6 +266,9 @@ class GitToolWidget : public QWidget {
     QLabel *m_msgLabel = nullptr;
     // Guide
     QFrame *m_guide = nullptr;
+    class QScrollArea *m_guideScroll = nullptr;
+    QList<QLabel *> m_guideNotes; // step descriptions + "Words you will see"
+    QList<QLabel *> m_guideTitles;
     QLabel *m_stepIcon[4] = {nullptr, nullptr, nullptr, nullptr};
     QLineEdit *m_idName = nullptr;
     QLineEdit *m_idEmail = nullptr;
@@ -257,6 +282,12 @@ class GitToolWidget : public QWidget {
     QPushButton *m_abortBtn = nullptr;
     // Pages
     QSplitter *m_vsplit = nullptr;
+    QSplitter *m_centerSplit = nullptr; // History over Changes
+    QWidget *m_historyPane = nullptr;
+    QWidget *m_changesPane = nullptr;
+    bool m_vsplitMoved = false; // the user dragged it: keep their sizes
+    bool m_centerMoved = false;
+    bool m_fitQueued = false;
     QStackedWidget *m_stack = nullptr;
     QWidget *m_fullPage = nullptr;
     QWidget *m_simplePage = nullptr;
@@ -303,6 +334,10 @@ class GitToolWidget : public QWidget {
     int m_officeGen = 0;
     // Bottom
     QSplitter *m_bottomSplit = nullptr;
+    QWidget *m_activityBody = nullptr;
+    QToolButton *m_bottomShowBtn = nullptr;
+    bool m_bottomRolled = false;
+    int m_bottomFullMin = 0;
     QTreeWidget *m_activity = nullptr;
     QPlainTextEdit *m_activityDetail = nullptr;
     QPushButton *m_undoBtn = nullptr;

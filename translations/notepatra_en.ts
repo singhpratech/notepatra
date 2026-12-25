@@ -13,7 +13,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+811"/>
+        <location line="+815"/>
         <source>%n tab(s)</source>
         <translation>
             <numerusform>%n tab</numerusform>
@@ -302,6 +302,188 @@
     </message>
 </context>
 <context>
+    <name>GitEngine</name>
+    <message numerus="yes">
+        <location filename="../src/git_engine.cpp" line="+1399"/>
+        <source>Connected. The server has %n branch(es).</source>
+        <translation>
+            <numerusform>Connected. The server has %n branch.</numerusform>
+            <numerusform>Connected. The server has %n branches.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+456"/>
+        <source>Stage %n file(s)</source>
+        <translation>
+            <numerusform>Stage %n file</numerusform>
+            <numerusform>Stage %n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+19"/>
+        <source>Marked %n file(s) to go into the next commit.</source>
+        <translation>
+            <numerusform>Marked %n file to go into the next commit.</numerusform>
+            <numerusform>Marked %n files to go into the next commit.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+25"/>
+        <source>Marked all changes (%n file(s)) to go into the next commit.</source>
+        <translation>
+            <numerusform>Marked all changes (%n file) to go into the next commit.</numerusform>
+            <numerusform>Marked all changes (%n files) to go into the next commit.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+15"/>
+        <source>Unstage %n file(s)</source>
+        <translation>
+            <numerusform>Unstage %n file</numerusform>
+            <numerusform>Unstage %n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+25"/>
+        <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
+        <translation>
+            <numerusform>Took %n file out of the next commit. The file keeps your changes.</numerusform>
+            <numerusform>Took %n files out of the next commit. The files keep your changes.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+50"/>
+        <source>Discard changes to %n file(s)</source>
+        <translation>
+            <numerusform>Discard changes to %n file</numerusform>
+            <numerusform>Discard changes to %n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+88"/>
+        <source>Threw away the changes to %n file(s); they match the last commit again. A safety copy is kept, so Undo brings the changes back.</source>
+        <translation>
+            <numerusform>Threw away the changes to %n file; it matches the last commit again. A safety copy is kept, so Undo brings the changes back.</numerusform>
+            <numerusform>Threw away the changes to %n files; they match the last commit again. A safety copy is kept, so Undo brings the changes back.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+422"/>
+        <source>%n file(s) have conflicts. Pick a side for each (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</source>
+        <translation>
+            <numerusform>%n file has conflicts. Pick a side (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</numerusform>
+            <numerusform>%n files have conflicts. Pick a side for each (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+144"/>
+        <source>Mark %n file(s) resolved</source>
+        <translation>
+            <numerusform>Mark %n file resolved</numerusform>
+            <numerusform>Mark %n files resolved</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+14"/>
+        <source>Marked %n file(s) as resolved with their current content.</source>
+        <translation>
+            <numerusform>Marked %n file as resolved with its current content.</numerusform>
+            <numerusform>Marked %n files as resolved with their current content.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/git_engine_extra.cpp" line="+312"/>
+        <source>%n commit(s) after the rewrite.</source>
+        <translation>
+            <numerusform>%n commit after the rewrite.</numerusform>
+            <numerusform>%n commits after the rewrite.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/git_engine_undo.cpp" line="+148"/>
+        <source>%n file(s) have conflicts. Fix them, mark them resolved, then Continue. Or Abort / Undo to go back.</source>
+        <translation>
+            <numerusform>%n file has conflicts. Fix it, mark it resolved, then Continue. Or Abort / Undo to go back.</numerusform>
+            <numerusform>%n files have conflicts. Fix them, mark them resolved, then Continue. Or Abort / Undo to go back.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+610"/>
+        <source>%n file(s) still have conflicts. Resolve them first.</source>
+        <translation>
+            <numerusform>%n file still has conflicts. Resolve it first.</numerusform>
+            <numerusform>%n files still have conflicts. Resolve them first.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+100"/>
+        <source>Rewrite history (%n commit(s))</source>
+        <translation>
+            <numerusform>Rewrite history (%n commit)</numerusform>
+            <numerusform>Rewrite history (%n commits)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+58"/>
+        <source>%n of these commits are already on the server. Rewriting them changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</source>
+        <translation>
+            <numerusform>%n of these commits is already on the server. Rewriting it changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</numerusform>
+            <numerusform>%n of these commits are already on the server. Rewriting them changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>GitOfficeDiff</name>
+    <message numerus="yes">
+        <location filename="../src/git_office_diff.cpp" line="+44"/>
+        <source>renamed, %n cell(s) changed</source>
+        <translation>
+            <numerusform>renamed, %n cell changed</numerusform>
+            <numerusform>renamed, %n cells changed</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>%n cell(s) changed</source>
+        <translation>
+            <numerusform>%n cell changed</numerusform>
+            <numerusform>%n cells changed</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+49"/>
+        <source>%n cell(s) changed in this version.</source>
+        <translation>
+            <numerusform>%n cell changed in this version.</numerusform>
+            <numerusform>%n cells changed in this version.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Only the first %n changes are listed.</source>
+        <translation>
+            <numerusform>Only the first %n change is listed.</numerusform>
+            <numerusform>Only the first %n changes are listed.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+55"/>
+        <source>%n paragraph(s) changed.</source>
+        <translation>
+            <numerusform>%n paragraph changed.</numerusform>
+            <numerusform>%n paragraphs changed.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+29"/>
+        <source>... %n unchanged paragraph(s) ...</source>
+        <translation>
+            <numerusform>... %n unchanged paragraph ...</numerusform>
+            <numerusform>... %n unchanged paragraphs ...</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>GitPanel</name>
     <message numerus="yes">
         <location filename="../src/gitpanel.cpp" line="+1108"/>
@@ -333,6 +515,81 @@
     </message>
 </context>
 <context>
+    <name>GitToolWidget</name>
+    <message numerus="yes">
+        <location filename="../src/gittool.cpp" line="+111"/>
+        <source>%n minute(s) ago</source>
+        <translation>
+            <numerusform>%n minute ago</numerusform>
+            <numerusform>%n minutes ago</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n hour(s) ago</source>
+        <translation>
+            <numerusform>%n hour ago</numerusform>
+            <numerusform>%n hours ago</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n day(s) ago</source>
+        <translation>
+            <numerusform>%n day ago</numerusform>
+            <numerusform>%n days ago</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+501"/>
+        <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
+        <translation>
+            <numerusform>%n file still has conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</numerusform>
+            <numerusform>%n files still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+185"/>
+        <source>%n commit(s) loaded, more as you scroll</source>
+        <translation>
+            <numerusform>%n commit loaded, more as you scroll</numerusform>
+            <numerusform>%n commits loaded, more as you scroll</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n commit(s)</source>
+        <translation>
+            <numerusform>%n commit</numerusform>
+            <numerusform>%n commits</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+820"/>
+        <source>%n file(s) changed since the last version.</source>
+        <translation>
+            <numerusform>%n file changed since the last version.</numerusform>
+            <numerusform>%n files changed since the last version.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+309"/>
+        <source>and %n more file(s)</source>
+        <translation>
+            <numerusform>and %n more file</numerusform>
+            <numerusform>and %n more files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+110"/>
+        <source>%n file(s) in this version</source>
+        <translation>
+            <numerusform>%n file in this version</numerusform>
+            <numerusform>%n files in this version</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>InlineEditDialog</name>
     <message numerus="yes">
         <location filename="../src/inlineedit.cpp" line="+71"/>
@@ -347,7 +604,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="+6785"/>
+        <location filename="../src/mainwindow.cpp" line="+6806"/>
         <source>Macro played %n time(s).</source>
         <translation>
             <numerusform>Macro played %n time.</numerusform>
@@ -355,7 +612,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+362"/>
+        <location line="+364"/>
         <source>Noter — %n reminder(s) fired while you were away</source>
         <translation>
             <numerusform>Noter — %n reminder fired while you were away</numerusform>
@@ -366,7 +623,7 @@
 <context>
     <name>McpBridge</name>
     <message numerus="yes">
-        <location filename="../src/mcp_bridge.cpp" line="+3783"/>
+        <location filename="../src/mcp_bridge.cpp" line="+3776"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: save %n modified file to disk</numerusform>
@@ -432,7 +689,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+575"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+708"/>
         <source>git add in %1: stage %n file(s)</source>
         <translation>
             <numerusform>git add in %1: stage %n file</numerusform>
@@ -440,7 +697,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+34"/>
         <source>git reset in %1: unstage %n file(s) (the working copy is kept)</source>
         <translation>
             <numerusform>git reset in %1: unstage %n file (the working copy is kept)</numerusform>
@@ -448,15 +705,38 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %n file(s)</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>git checkout -- in %1: discard the uncommitted changes in %n file</numerusform>
             <numerusform>git checkout -- in %1: discard the uncommitted changes in %n files</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+37"/>
+        <location line="+78"/>
+        <source>discard the uncommitted changes (staged and unstaged) in %n file(s) in %1</source>
+        <translation>
+            <numerusform>discard the uncommitted changes (staged and unstaged) in %n file in %1</numerusform>
+            <numerusform>discard the uncommitted changes (staged and unstaged) in %n files in %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>and delete %n untracked file(s)</source>
+        <translation>
+            <numerusform>and delete %n untracked file</numerusform>
+            <numerusform>and delete %n untracked files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+75"/>
+        <source>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file(s) added); hooks run</source>
+        <translation>
+            <numerusform>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file added); hooks run</numerusform>
+            <numerusform>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged files added); hooks run</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
         <source>git commit on branch &apos;%1&apos; in %2: %n staged file(s); hooks run</source>
         <translation>
             <numerusform>git commit on branch &apos;%1&apos; in %2: %n staged file; hooks run</numerusform>
@@ -464,7 +744,15 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+93"/>
+        <location line="+149"/>
+        <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file(s) (open files reload from disk)</source>
+        <translation>
+            <numerusform>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file (open files reload from disk)</numerusform>
+            <numerusform>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n files (open files reload from disk)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+63"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included</source>
         <translation>
             <numerusform>git stash push -u in %1: set aside the changes in %n file, untracked ones included</numerusform>
@@ -472,16 +760,71 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+4"/>
+        <location line="+5"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included (&apos;%2&apos;)</source>
-        <extracomment>%2 is the stash message the client supplied.</extracomment>
         <translation>
             <numerusform>git stash push -u in %1: set aside the changes in %n file, untracked ones included (&apos;%2&apos;)</numerusform>
             <numerusform>git stash push -u in %1: set aside the changes in %n files, untracked ones included (&apos;%2&apos;)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+264"/>
+        <location line="+5"/>
+        <source>git stash push in %1: set aside the changes in %n tracked file(s) (untracked files stay)</source>
+        <translation>
+            <numerusform>git stash push in %1: set aside the changes in %n tracked file (untracked files stay)</numerusform>
+            <numerusform>git stash push in %1: set aside the changes in %n tracked files (untracked files stay)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+91"/>
+        <source>git fetch --all --prune in %1: download what is new from %n remote(s) (network; your files and branches do not change)</source>
+        <translation>
+            <numerusform>git fetch --all --prune in %1: download what is new from %n remote (network; your files and branches do not change)</numerusform>
+            <numerusform>git fetch --all --prune in %1: download what is new from %n remotes (network; your files and branches do not change)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+750"/>
+        <source>rewrite history of &apos;%1&apos; in %2: the newest %n commit(s) become %3</source>
+        <translation>
+            <numerusform>rewrite history of &apos;%1&apos; in %2: the newest %n commit becomes %3</numerusform>
+            <numerusform>rewrite history of &apos;%1&apos; in %2: the newest %n commits become %3</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+8"/>
+        <source>%n of these commits are already on the server.</source>
+        <translation>
+            <numerusform>%n of these commits is already on the server.</numerusform>
+            <numerusform>%n of these commits are already on the server.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+146"/>
+        <source>mark %n file(s) as resolved in %1 (git add)</source>
+        <translation>
+            <numerusform>mark %n file as resolved in %1 (git add)</numerusform>
+            <numerusform>mark %n files as resolved in %1 (git add)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+16"/>
+        <source>resolve %n conflicted file(s) in %1 by keeping our side (the current branch)</source>
+        <translation>
+            <numerusform>resolve %n conflicted file in %1 by keeping our side (the current branch)</numerusform>
+            <numerusform>resolve %n conflicted files in %1 by keeping our side (the current branch)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>resolve %n conflicted file(s) in %1 by keeping their side (the incoming change)</source>
+        <translation>
+            <numerusform>resolve %n conflicted file in %1 by keeping their side (the incoming change)</numerusform>
+            <numerusform>resolve %n conflicted files in %1 by keeping their side (the incoming change)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../src/mcp_bridge.cpp" line="+725"/>
         <source>snooze the reminder on note &apos;%1&apos; for %n minute(s), until %2</source>
         <translation>
             <numerusform>snooze the reminder on note &apos;%1&apos; for %n minute, until %2</numerusform>
@@ -492,7 +835,7 @@
 <context>
     <name>OllamaStatus</name>
     <message numerus="yes">
-        <location filename="../src/ollamastatus.h" line="+66"/>
+        <location filename="../src/ollamastatus.h" line="+73"/>
         <source>Ollama running (%n model(s))</source>
         <translation>
             <numerusform>Ollama running (%n model)</numerusform>

@@ -11,11 +11,9 @@ namespace GitOfficeDiff {
 
 namespace {
 
-QString tr(const char *s) {
-    return QCoreApplication::translate("GitOfficeDiff", s);
-}
-QString trn(const char *s, int n) {
-    return QCoreApplication::translate("GitOfficeDiff", s, nullptr, n);
+// Spelled like QObject::tr so lupdate finds every string, %n plurals too.
+QString tr(const char *s, const char *disambiguation = nullptr, int n = -1) {
+    return QCoreApplication::translate("GitOfficeDiff", s, disambiguation, n);
 }
 
 QString esc(const QString &s) {
@@ -43,11 +41,11 @@ QString sheetHtml(const QJsonObject &sh, const Colors &c) {
     else if (status == QLatin1String("removed"))
         what = tr("sheet removed");
     else if (status == QLatin1String("renamed"))
-        what = trn("renamed, %n cell(s) changed", n);
+        what = tr("renamed, %n cell(s) changed", nullptr, n);
     else if (n == 0)
         what = tr("no changes");
     else
-        what = trn("%n cell(s) changed", n);
+        what = tr("%n cell(s) changed", nullptr, n);
     QString html = QStringLiteral("<p style='margin:14px 0 4px 0;'><b>%1</b> "
                                   "<span style='color:%2;'>&middot; %3</span></p>")
                        .arg(name, c.muted, esc(what));
@@ -94,15 +92,16 @@ QString sheetHtml(const QJsonObject &sh, const Colors &c) {
 QString spreadsheetHtml(const QJsonObject &r, const Colors &c) {
     const int n = r.value(QLatin1String("change_count")).toInt();
     QString html = QStringLiteral("<p style='color:%1;'>%2</p>")
-                       .arg(c.muted, esc(n == 0 ? tr("No cell changed.")
-                                                : trn("%n cell(s) changed in this version.", n)));
+                       .arg(c.muted,
+                            esc(n == 0 ? tr("No cell changed.")
+                                       : tr("%n cell(s) changed in this version.", nullptr, n)));
     for (const QJsonValue &v : r.value(QLatin1String("sheets")).toArray())
         html += sheetHtml(v.toObject(), c);
     if (r.value(QLatin1String("truncated")).toBool())
         html += QStringLiteral("<p style='color:%1;'>%2</p>")
                     .arg(c.muted,
-                         esc(trn("Only the first %n changes are listed.",
-                                 r.value(QLatin1String("max_changes")).toInt())));
+                         esc(tr("Only the first %n changes are listed.", nullptr,
+                                r.value(QLatin1String("max_changes")).toInt())));
     return html;
 }
 
@@ -156,7 +155,7 @@ QString documentHtml(const QJsonObject &r, const Colors &c) {
     const int n = r.value(QLatin1String("change_count")).toInt();
     QString html = QStringLiteral("<p style='color:%1;'>%2</p>")
                        .arg(c.muted, esc(n == 0 ? tr("No paragraph changed.")
-                                                : trn("%n paragraph(s) changed.", n)));
+                                                : tr("%n paragraph(s) changed.", nullptr, n)));
     html += QStringLiteral("<table width='100%' cellspacing='0' cellpadding='6'>");
     const QJsonArray entries = r.value(QLatin1String("entries")).toArray();
     // Long runs of unchanged paragraphs collapse to one line, keeping one
@@ -184,7 +183,8 @@ QString documentHtml(const QJsonObject &r, const Colors &c) {
                 html += entryHtml(entries.at(i).toObject(), c);
             const int hidden = run - (atStart ? 0 : 1) - (atEnd ? 0 : 1);
             html += QStringLiteral("<tr><td></td><td style='color:%1;'><i>%2</i></td></tr>")
-                        .arg(c.muted, esc(trn("... %n unchanged paragraph(s) ...", hidden)));
+                        .arg(c.muted,
+                             esc(tr("... %n unchanged paragraph(s) ...", nullptr, hidden)));
             if (!atEnd)
                 html += entryHtml(entries.at(j - 1).toObject(), c);
         }

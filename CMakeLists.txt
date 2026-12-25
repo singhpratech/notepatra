@@ -4510,6 +4510,10 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tool.cpp")
         ${HEADERS}
     )
     add_dependencies(test_git_tool rust_core)
+    # Its live-language section switches to the pseudo-locale (<build>/i18n).
+    if(TARGET notepatra_pseudo)
+        add_dependencies(test_git_tool notepatra_pseudo)
+    endif()
     target_compile_definitions(test_git_tool PRIVATE
         NOTEPATRA_VERSION="${PROJECT_VERSION}"
         NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
