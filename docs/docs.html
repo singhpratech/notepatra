@@ -193,7 +193,7 @@
   /* Main content */
   main.content {
     flex: 1;
-    padding: 48px 48px 96px 48px;
+    padding: 48px 48px 40px 48px;
     max-width: var(--content-max);
     margin: 0 auto;
   }
@@ -281,7 +281,12 @@
     border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
-  main.content table tr:hover td { background: var(--bg-alt); }
+  main.content table tbody th {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  main.content table tr:hover td, main.content table tr:hover th { background: var(--bg-alt); }
 
   main.content blockquote {
     border-left: 3px solid var(--link);
@@ -405,7 +410,7 @@
   /* Footer */
   footer.doc-footer {
     max-width: var(--content-max);
-    margin: 64px auto 0 auto;
+    margin: 32px auto 0 auto;
     padding: 32px 48px 48px 48px;
     border-top: 1px solid var(--border);
     color: var(--text-dim);
@@ -414,6 +419,9 @@
   }
   footer.doc-footer a { color: var(--text-mute); text-decoration: none; }
   footer.doc-footer a:hover { color: var(--link); text-decoration: underline; }
+  /* A long unbroken link (a URL as link text) wraps instead of widening the page on narrow phones. */
+  main a { overflow-wrap: anywhere; }
+  main p, main li { overflow-wrap: break-word; }
 </style>
 <link rel="stylesheet" href="/i18n.css">
 </head>
@@ -437,7 +445,7 @@
 </div>
 <header class="topbar">
   <div class="topbar-left">
-    <img src="/icon-192.png" alt="Notepatra" width="192" height="192">
+    <img src="/icon-72.png" alt="Notepatra" width="192" height="192">
     <a href="/" class="brand">Notepatra</a>
     <span class="tag">v0.1.140 docs</span>
   </div>
@@ -490,7 +498,7 @@
       <li><a href="#html-tools">HTML Tools</a></li>
       <li><a href="#bracket-tools">Bracket Tools</a></li>
       <li><a href="#sql-formatter">SQL Formatter</a></li>
-      <li><a href="#compare">Compare / ComparePlus</a></li>
+      <li><a href="#compare">Compare</a></li>
       <li><a href="#git-panel">Git integration</a></li>
       <li><a href="#terminal">Terminal</a></li>
       <li><a href="#rest-client">REST client</a></li>
@@ -563,11 +571,11 @@
   <h2 id="introduction" class="anchor-target">Introduction</h2>
   <p>Notepatra is a <strong>native</strong> code editor written in C++17 with a Rust core for the heavy-lifting (memory-mapped file I/O, Aho-Corasick search, Myers diff, formatters). It targets <strong>Linux x64 / ARM64, macOS Apple Silicon, and Windows x64</strong>. The bare executable is ~18 MB (18.8 MB on Linux x64) on each platform; downloads range 7.7 MB (Linux ARM64) to ~51.1 MB (Windows MSI with Qt DLLs bundled).</p>
   <p>Unlike Electron-based editors, Notepatra does not ship a browser runtime. It uses Qt5 + QScintilla — a battle-tested Scintilla-based editor engine — so 238 file types, 82 language lexers, brace matching, folding, and code completion are built in.</p>
-  <p>Unlike cloud-first editors, Notepatra's AI is <strong>local-first</strong>. The AI dock dropdown ships <strong>six backends</strong>: <a href="https://ollama.com">Ollama</a> (default · <code>localhost:11434</code>), <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>'s llama-server (loads any GGUF directly · <code>localhost:8080</code>), <a href="https://openrouter.ai">OpenRouter</a> (cloud · 100+ models — Claude, GPT, Gemini, Grok, Kimi, …), <a href="https://ollama.com/cloud">Ollama Cloud</a> (cloud · gpt-oss:120b, qwen3-coder:480b, deepseek-v3.1:671b), <a href="https://openai.com">OpenAI</a> direct, and <a href="https://azure.microsoft.com/en-us/products/ai-services/openai-service">Azure OpenAI</a> (enterprise). The <code>llama.cpp</code> entry also accepts a user-configured base URL via Settings → Preferences → AI, so it can reach any OpenAI-compatible HTTP server you've installed. Nothing leaves your computer unless you pick a cloud backend. No mandatory API keys, no subscription, no telemetry.</p>
+  <p>Unlike cloud-first editors, Notepatra's AI is <strong>local-first</strong>. The AI dock dropdown ships <strong>six backends</strong>: <a href="https://ollama.com">Ollama</a> (default · <code>localhost:11434</code>), <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>'s llama-server (loads any GGUF directly · <code>localhost:8080</code>), <a href="https://openrouter.ai">OpenRouter</a> (cloud · 100+ models — Claude, GPT, Gemini, Grok, Kimi, …), <a href="https://ollama.com/cloud">Ollama Cloud</a> (cloud · gpt-oss:120b, qwen3-coder:480b, deepseek-v3.1:671b), <a href="https://openai.com">OpenAI</a> direct, and <a href="https://azure.microsoft.com/en-us/products/ai-foundry/models/openai/">Azure OpenAI</a> (enterprise). The <code>llama.cpp</code> entry also accepts a user-configured base URL via Settings → Preferences → AI, so it can reach any OpenAI-compatible HTTP server you've installed. Nothing leaves your computer unless you pick a cloud backend. No mandatory API keys, no subscription, no telemetry.</p>
   <p><strong>The AI runs as an agent.</strong> Click <strong>Coding</strong> in the AI dock header (with a workspace open and a tool-capable model) and the model gets up to 13 native tools — file tools <code>read_file</code>, <code>list_dir</code>, <code>write_file</code>, <code>search</code>, <code>apply_diff</code>; data tools <code>query_sql</code>, <code>csv_query</code>, <code>generate_chart</code>; and read-only git tools <code>git_status</code>, <code>git_diff</code>, <code>git_log</code>, <code>git_branch_list</code>, <code>git_show</code> — plus three-layer path safety, a 25-call hard cap per turn, and persistent per-workspace chat history. See <a href="#ai-coding-mode">Coding Mode (agentic)</a> below for the full surface.</p>
 
   <div class="callout info">
-    <strong>What "0.1.x" means.</strong> Notepatra is built by a one-person team in the open and is not yet feature-complete relative to mature editors. The roadmap is deliberately public. Latest release is v0.1.140 (December 2026). See <a href="#faq">the FAQ</a> for what's shipped vs. planned.
+    <strong>What "0.1.x" means.</strong> Notepatra is built by a one-person team in the open and is not yet feature-complete relative to mature editors. Latest release is v0.1.140 (December 2026). This page describes what has shipped.
   </div>
 
   <h2 id="install" class="anchor-target">Install</h2>
@@ -661,6 +669,7 @@ rm -rf ~/Library/Caches/com.notepatra.editor</code></pre>
   <h4>Manual (install.sh path)</h4>
   <pre><code># Remove the binary
 rm -f ~/.local/bin/notepatra
+rm -rf ~/.local/opt/notepatra   # Full build
 
 # Remove the desktop entry
 rm -f ~/.local/share/applications/notepatra.desktop
@@ -765,7 +774,7 @@ Remove-Item -Recurse -Force "$env:APPDATA\Notepatra"</code></pre>
   <p>Starting in v0.1.64, Notepatra ships two build flavors per release. <strong>Lite</strong> is the default download — a bare ~18.8 MB binary with no heavy dependencies bundled. <strong>Full</strong> is the opt-in flavor. On every platform it bundles the <strong>DuckDB</strong> query engine (v1.1.3) next to the binary; on <strong>Linux and Windows</strong> it additionally bundles QtWebEngine for inline Vega-Lite chart rendering. <strong>macOS Full is DuckDB-only</strong> — Homebrew's <code>qt@5</code> no longer ships QtWebEngine (and there is no Apple-Silicon Qt5 WebEngine), so inline Vega charts stay a Linux/Windows Full feature; the native fenced <code>```chart</code> renderer (QtCharts) still works everywhere. On Linux the <code>-full</code> tarball links <code>libQt5WebEngineWidgets</code> from your distro (install <code>qtwebengine5-dev</code> / <code>qt5-qtwebengine</code>) and ships <code>libduckdb.so</code> alongside the binary. Heavy features go through <strong>packs</strong> that you install on demand, the way DuckDB ships a tiny core plus optional extensions (<code>httpfs</code>, <code>parquet</code>, <code>spatial</code>, etc.).</p>
 
   <h3>Why this split?</h3>
-  <p>v0.1.63 bundled QtWebEngine into every release for one specific feature — the AI Data Analyst's inline chart card. Most users will never trigger a chart, but every install paid the disk + download cost. v0.1.64 flipped the default: lite by default, charts move to an optional pack. Same architecture mirrors how Cursor / VS Code / Sublime add language servers and renderers — small core, install what you need.</p>
+  <p>v0.1.63 bundled QtWebEngine into every release for one specific feature — the AI Data Analyst's inline chart card. Most users will never trigger a chart, but every install paid the disk + download cost. v0.1.64 flipped the default: lite by default, charts move to an optional pack. Small core; install what you need.</p>
 
   <div class="table-wrap"><table>
     <thead>
@@ -883,7 +892,7 @@ make -j$(nproc)
     <li><strong>New</strong> <span class="kbd">Ctrl+N</span> — empty untitled tab</li>
     <li><strong>Open</strong> <span class="kbd">Ctrl+O</span> — multi-select file dialog, opens each as a tab</li>
     <li><strong>Save</strong> <span class="kbd">Ctrl+S</span> — save current tab (prompts for path if untitled)</li>
-    <li><strong>Save As</strong> <span class="kbd">Ctrl+Shift+S</span> (also right-click tab → Save As, or File menu) — opens the platform Save dialog with a <strong>~72-entry file-type dropdown</strong> covering every supported language (Plain Text, Markdown, Python, JavaScript, TypeScript, C/C++, Rust, Go, SQL, JSON, YAML, TOML, HTML/CSS, Bash, Dockerfile, …). The filter matching the current tab's language is pre-selected, matching Notepad++ behaviour. Filter helper lives in <code>src/lexerutils.cpp::buildSaveAsFilters()</code>. <span class="muted">Added v0.1.88 — pre-fix the dropdown only ever offered "All Files (*)".</span></li>
+    <li><strong>Save As</strong> <span class="kbd">Ctrl+Shift+S</span> (also right-click tab → Save As, or File menu) — opens the platform Save dialog with a <strong>~72-entry file-type dropdown</strong> covering every supported language (Plain Text, Markdown, Python, JavaScript, TypeScript, C/C++, Rust, Go, SQL, JSON, YAML, TOML, HTML/CSS, Bash, Dockerfile, …). The filter matching the current tab's language is pre-selected. Filter helper lives in <code>src/lexerutils.cpp::buildSaveAsFilters()</code>. <span class="muted">Added v0.1.88 — pre-fix the dropdown only ever offered "All Files (*)".</span></li>
     <li><strong>Save All</strong> <span class="kbd">Ctrl+Alt+S</span> — saves every modified tab with a known path</li>
     <li><strong>Close</strong> <span class="kbd">Ctrl+W</span> — close current tab (prompts to save if modified)</li>
     <li><strong>Drag &amp; drop</strong> files from the OS file manager into the editor — they open as tabs</li>
@@ -938,17 +947,17 @@ make -j$(nproc)
   </ul>
 
   <h2 id="show-symbol" class="anchor-target">Show Symbol — invisible characters (v0.1.124)</h2>
-  <p>A file containing a zero-width space looks exactly like a file without one. <code>View → Show Symbol</code> makes the invisible visible. Notepatra draws <strong>527 invisible codepoints</strong>: the <strong>113</strong> in Notepad++'s own tables (49 non-printing + 64 control / Unicode-EOL), transcribed byte-for-byte so the abbreviations match, plus <strong>414</strong> that Notepad++ does not cover.</p>
+  <p>A file containing a zero-width space looks exactly like a file without one. <code>View → Show Symbol</code> makes the invisible visible: spaces, tabs and line endings; non-printing characters such as zero-width and no-break spaces, bidirectional controls and the byte-order mark; the C0 and C1 control characters with the Unicode line and paragraph separators; and, when you ask for it, every other invisible codepoint in Unicode's format category.</p>
 
-  <h3>The menu — eight items, in Notepad++'s order</h3>
+  <h3>The menu</h3>
   <div class="table-wrap"><table>
     <thead><tr><th>Menu item</th><th>What it reveals</th></tr></thead>
     <tbody>
       <tr><td><strong>Show Space and Tab</strong></td><td>Spaces as <code>·</code>, tabs as <code>⟶</code>.</td></tr>
       <tr><td><strong>Show End of Line</strong></td><td><code>LF</code> / <code>CR</code> line-ending markers.</td></tr>
-      <tr><td><strong>Show Non-Printing Characters</strong></td><td>Notepad++'s 49-entry table — <code>ZWSP</code>, <code>NBSP</code>, <code>RLO</code>, <code>ZWNBSP</code>, and the rest. <strong>Off by default</strong>, matching Notepad++.</td></tr>
-      <tr><td><strong>Show Control Characters &amp; Unicode EOL</strong></td><td>Notepad++'s 64-entry table — the C0 and C1 control ranges plus <code>NEL</code>, <code>LS</code>, <code>PS</code>.</td></tr>
-      <tr><td><strong>Show Every Other Invisible Character</strong></td><td>The 414 codepoints Notepad++'s fixed tables miss (see below).</td></tr>
+      <tr><td><strong>Show Non-Printing Characters</strong></td><td>Zero-width and no-break spaces, bidirectional controls and the byte-order mark — <code>ZWSP</code>, <code>NBSP</code>, <code>RLO</code>, <code>ZWNBSP</code>, and the rest. <strong>Off by default.</strong></td></tr>
+      <tr><td><strong>Show Control Characters &amp; Unicode EOL</strong></td><td>The C0 and C1 control ranges plus <code>NEL</code>, <code>LS</code>, <code>PS</code>.</td></tr>
+      <tr><td><strong>Show Every Other Invisible Character</strong></td><td>The rest of Unicode's format category, which the two items above leave out (see below).</td></tr>
       <tr><td><strong>Show All Characters</strong></td><td>Drives all five toggles above at once.</td></tr>
       <tr><td colspan="2"><em>— separator —</em></td></tr>
       <tr><td><strong>Show Indent Guide</strong></td><td>Vertical indentation guides. On by default; behaviour unchanged, but the setting is now persisted.</td></tr>
@@ -956,22 +965,21 @@ make -j$(nproc)
     </tbody>
   </table></div>
 
-  <h3>Going past Notepad++</h3>
-  <p>Notepad++'s tables are a fixed 113 codepoints, so anything outside them is invisible there too. <strong>Show Every Other Invisible Character</strong> covers the rest of Unicode's format category:</p>
+  <h3>Every other invisible character</h3>
+  <p><strong>Show Every Other Invisible Character</strong> covers the rest of Unicode's format category:</p>
   <ul>
     <li><strong>Variation selectors</strong> — U+FE0F and the 240 in plane 14. Routine in emoji, and a common source of "these two lines look identical but the diff disagrees".</li>
     <li><strong>The TAG block</strong>, U+E0020–E007F — a complete invisible ASCII alphabet. Text encoded here is unreadable in any editor that does not draw it.</li>
     <li><strong>Hangul fillers</strong> (U+3164, U+115F, U+1160) — they look like a plain space and are not one.</li>
     <li>The combining grapheme joiner, the Braille blank, and the remaining format-category codepoints.</li>
   </ul>
-  <p>The parity tables are untouched by this toggle, and range expansion skips anything Notepad++ already claims — so U+FEFF keeps its <code>ZWNBSP</code> spelling while U+FE0F gets ours.</p>
+  <p>This item adds characters without changing the two above: a character that the non-printing or control item already draws keeps its label there.</p>
 
   <h3>Abbreviation vs codepoint display</h3>
-  <p>Each drawn blob can show either the character's <strong>abbreviation</strong> (<code>ZWSP</code>, <code>NBSP</code>, <code>ZWNBSP</code>) or its <strong>codepoint</strong> (<code>U+200B</code>, <code>U+00A0</code>, <code>U+FEFF</code>) — the same two modes Notepad++ offers for NPC display. Abbreviations are the default; codepoints are useful when you need the exact value to paste into a bug report or a regex.</p>
-  <p>The abbreviations are Notepad++'s own, not colloquial ones: U+FEFF reads <code>ZWNBSP</code> rather than "BOM", U+1680 reads <code>OSPM</code>, U+0099 reads <code>SGCI</code>. Someone comparing the two editors sees the same four letters.</p>
+  <p>Each drawn blob can show either the character's <strong>abbreviation</strong> (<code>ZWSP</code>, <code>NBSP</code>, <code>ZWNBSP</code>) or its <strong>codepoint</strong> (<code>U+200B</code>, <code>U+00A0</code>, <code>U+FEFF</code>) — pick one under <code>View → Show Symbol</code>. Abbreviations are the default; codepoints are useful when you need the exact value to paste into a bug report or a regex.</p>
 
   <h3>Persistence and scope</h3>
-  <p>Every Show Symbol setting is <strong>saved in <code>config.json</code> and restored on the next launch</strong>, and applies to every open tab rather than just the active one. Before v0.1.124 none of them were saved. Defaults match Notepad++: everything off except the control-character display and indent guides — so <strong>non-printing characters are off out of the box</strong>; turn them on from <code>View → Show Symbol</code>.</p>
+  <p>Every Show Symbol setting is <strong>saved in <code>config.json</code> and restored on the next launch</strong>, and applies to every open tab rather than just the active one. Before v0.1.124 none of them were saved. Out of the box everything is off except the control-character display and indent guides — so <strong>non-printing characters are off out of the box</strong>; turn them on from <code>View → Show Symbol</code>.</p>
   <p>Symbols are drawn in the Compare panes and the formatter output panels too. Comparing two files that differ only by an invisible character used to show two identical-looking lines while the diff insisted they differed.</p>
 
   <h2 id="find-replace" class="anchor-target">Find &amp; replace</h2>
@@ -988,8 +996,8 @@ make -j$(nproc)
   <h3>Replacement-text and match semantics (v0.1.124)</h3>
   <ul>
     <li><strong><code>$</code> in the replacement is a literal dollar sign</strong> in Normal and Extended mode — including with <em>Whole word</em> ticked, which internally promotes the search to a regex. Before v0.1.124 the replacement was handed to the regex engine as a substitution <em>template</em> on that path, so <code>$100</code> parsed as capture group 100 and expanded to nothing; <code>$var</code>, <code>${HOME}</code> and <code>a$b</code> lost text the same way while the status bar still reported success. Replace All in All Opened Documents repeated it across every tab. In <strong>Regex</strong> mode <code>$1</code>-style capture references work as intended.</li>
-    <li><strong>Replace only edits a selection that is genuinely a match</strong>, and only reports a replacement that actually happened. If the selection is not a match — including on a freshly opened tab where nothing has been searched yet — Replace degrades to <em>Find Next</em> and says "Next match selected — press Replace again to replace it". This is Notepad++'s <code>processReplace()</code> contract. Previously it printed "Replaced 1 occurrence" over an untouched buffer <em>and</em> skipped that match permanently, and once armed it overwrote whatever happened to be selected whether or not it matched.</li>
-    <li><strong>Find in Files: <code>*.*</code> means <em>any</em> file</strong>, as it does in Notepad++. Qt's wildcard matching is literal, so the dialog's default <code>*.*</code> filter used to demand a dot in the name and silently skipped <code>Makefile</code>, <code>Dockerfile</code>, <code>LICENSE</code>, <code>README</code> and <code>.gitignore</code> — then reported "0 hits" for files it had never opened.</li>
+    <li><strong>Replace only edits a selection that is genuinely a match</strong>, and only reports a replacement that actually happened. If the selection is not a match — including on a freshly opened tab where nothing has been searched yet — Replace degrades to <em>Find Next</em> and says "Next match selected — press Replace again to replace it". Previously it printed "Replaced 1 occurrence" over an untouched buffer <em>and</em> skipped that match permanently, and once armed it overwrote whatever happened to be selected whether or not it matched.</li>
+    <li><strong>Find in Files: <code>*.*</code> means <em>any</em> file</strong>. Qt's wildcard matching is literal, so the dialog's default <code>*.*</code> filter used to demand a dot in the name and silently skipped <code>Makefile</code>, <code>Dockerfile</code>, <code>LICENSE</code>, <code>README</code> and <code>.gitignore</code> — then reported "0 hits" for files it had never opened.</li>
     <li><strong>Mark All highlights the right spans.</strong> Match offsets are computed against the document itself rather than a lowercased copy — lowercasing is not length-preserving in UTF-8, so a single such character used to shift every later highlight, with the error accumulating down the file. Each highlight is also the length of the actual match rather than the length of the search pattern, which matters for every regex.</li>
   </ul>
 
@@ -1009,13 +1017,13 @@ make -j$(nproc)
     <li><strong>Plain text (default)</strong> — substring match. Multi-word phrases work directly: search <code>import os</code> (with the space) and you get every file that contains that exact phrase. No quoting needed. Internal whitespace is preserved; leading/trailing whitespace is auto-trimmed (so <code>" import os "</code> matches the same lines as <code>"import os"</code>).</li>
     <li><strong>Match case</strong> — toggle case-sensitive matching.</li>
     <li><strong>Whole word</strong> — wraps the query in <code>\b...\b</code> word boundaries. For multi-word phrases the boundaries land at the start/end of the phrase, so <code>import os</code> with whole-word ON matches <code>import os</code> but not <code>myimport os.path</code>.</li>
-    <li><strong>Regex</strong> — Rust regex syntax (no PCRE backreferences). Powers patterns like <code>\bfn\s+\w+</code> for "all Rust function definitions."</li>
+    <li><strong>Regex</strong> — PCRE syntax (Qt's <code>QRegularExpression</code>), backreferences included. Powers patterns like <code>\bfn\s+\w+</code> for "all Rust function definitions."</li>
     <li><strong>Also match file names</strong> — adds filename hits to the result list.</li>
     <li><strong>Include binary files</strong> — off by default. Tick to also scan binaries (rare; useful for hex strings).</li>
   </ul>
 
   <h3>Engine</h3>
-  <p>Plain-text searches under ~50 MB per file route through a Rust <strong>Aho-Corasick</strong> fast path (multiple patterns at once, sub-millisecond on small files). Larger files and regex queries use a streaming line-by-line scanner. Each match reports <code>line:column</code> (column is 1-based and counted in <strong>characters</strong>, not bytes — UTF-8 multi-byte sequences count as one).</p>
+  <p>Plain-text searches in files under 8 MB route through a Rust <strong>Aho-Corasick</strong> fast path (multiple patterns at once, sub-millisecond on small files). Larger files and regex queries use a streaming line-by-line scanner. Each match reports <code>line:column</code> (column is 1-based and counted in <strong>characters</strong>, not bytes — UTF-8 multi-byte sequences count as one).</p>
 
   <h3>Results</h3>
   <p>Results stream into a tree-grouped panel: one node per file with hits, expandable to per-line snippets. Double-click any hit to jump the editor to the exact line and column. Live counters show <em>files scanned</em>, <em>matches so far</em>, and <em>elapsed time</em>. <strong>Cancel</strong> the search any time — the worker thread bails on the next file boundary.</p>
@@ -1073,7 +1081,7 @@ make -j$(nproc)
   </ul>
 
   <h3>SQL cells (<code>.sql</code>)</h3>
-  <p>Any <code>.sql</code> tab shows as a SQL notebook. <code>-- %%</code> separator lines split it into cells — the VS Code / Jupytext convention — and the file stays a normal SQL file for every other tool. Without separators the whole file is one cell, and <span class="kbd">Ctrl+Return</span> runs just the statement under the cursor.</p>
+  <p>Any <code>.sql</code> tab shows as a SQL notebook. <code>-- %%</code> separator lines split it into cells — the Jupytext percent-cell convention — and the file stays a normal SQL file for every other tool. Without separators the whole file is one cell, and <span class="kbd">Ctrl+Return</span> runs just the statement under the cursor.</p>
 <pre><code>-- %% [markdown]
 -- # Orders check
 -- Create a scratch table, then query it.
@@ -1247,10 +1255,6 @@ ssh-keygen -lf ~/.ssh/id_ed25519.pub   <span class="cm"># same fingerprint the p
   <h2 id="compare" class="anchor-target">Compare</h2>
   <p>A side-by-side diff view; open via <code>Utilities → Compare with File...</code> (current tab vs a file on disk), <code>Utilities → Compare Two Open Tabs...</code>, or <code>Tools → Compare (inbuilt)</code>. Backed by Rust's Myers diff (<code>similar</code> crate) and a custom <code>CompareWidget</code> rendered with Qt.</p>
 
-  <blockquote>
-    Visual UX inspired by <a href="https://github.com/pnedev/comparePlus">ComparePlus</a> by Pavel Nedev. Notepatra's implementation is a fresh Qt + Rust port in a different codebase, but the visual conventions are credit to Pavel.
-  </blockquote>
-
   <h3>How it works</h3>
   <ol>
     <li>Pick a left and right file (open tab, unsaved tab, or file on disk).</li>
@@ -1292,17 +1296,17 @@ ssh-keygen -lf ~/.ssh/id_ed25519.pub   <span class="cm"># same fingerprint the p
   <ul>
     <li>Current branch name with upstream tracking status</li>
     <li><strong>Changed files</strong> list — added (green), modified (yellow), deleted (red), untracked</li>
-    <li><strong>Git gutter</strong> in the editor margin — colored line markers for added/modified/deleted lines compared to HEAD</li>
+    <li><strong>Change margin</strong> in the editor — marks the lines you edited (orange until saved, then green); click a line that git sees as changed to stage or revert its hunk</li>
     <li><strong>Commit / Push / Pull / Fetch</strong> buttons</li>
   </ul>
   <p>Shells out to <code>git</code> via <code>QProcess</code>. Non-invasive — no libgit2 dependency.</p>
 
   <h2 id="terminal" class="anchor-target">Terminal</h2>
   <p>Built-in terminal panel (Linux/macOS/Windows). Uses <code>QProcess</code> to spawn the platform shell (<code>bash</code>/<code>zsh</code> on Linux/macOS, <code>pwsh</code>→<code>cmd.exe</code> on Windows) and feeds stdout/stderr to a monospace widget, rendering ANSI colour escapes. A <strong>Stop</strong> button ends the running command — polite terminate first, escalating to a hard kill if the process ignores it.</p>
-  <p><strong>Interactive CLIs.</strong> Line-based interactive programs (<code>python</code> / <code>node</code> / <code>irb</code>, <code>psql</code> / <code>mysql</code> / <code>sqlite3</code>, <code>ssh</code>, <code>gdb</code>, <code>claude</code>, …) run inline on Linux/macOS: they get a real PTY via <code>script(1)</code> (util-linux), the input box switches to stdin mode so Enter sends each line straight to the running program, and Stop ends the session. Full-screen curses apps (<code>vim</code>, <code>htop</code>, <code>less</code>, …) are handed off to your system terminal instead; on Windows, interactive CLIs open in a system console window.</p>
+  <p><strong>Interactive CLIs.</strong> Line-based interactive programs (<code>python</code> / <code>node</code> / <code>irb</code>, <code>psql</code> / <code>mysql</code> / <code>sqlite3</code>, <code>ssh</code>, <code>gdb</code>, <code>claude</code>, …) run inline on Linux/macOS: they get a real PTY via <code>script(1)</code> (util-linux), the input box switches to stdin mode so Enter sends each line straight to the running program, and Stop ends the session. Full-screen curses apps (<code>htop</code>, <code>less</code>, <code>top</code>, …) are handed off to your system terminal instead; on Windows, interactive CLIs open in a system console window.</p>
 
   <h2 id="rest-client" class="anchor-target">REST client</h2>
-  <p>Plain-text <code>.http</code> files, the format of the VS Code REST Client and the JetBrains HTTP Client. Local only, no account. Open the panel with <strong>Tools &gt; REST Client (.http)</strong> (<span class="kbd">Ctrl+Shift+R</span>).</p>
+  <p>Plain-text <code>.http</code> files, the request-file format several other HTTP clients also read. Local only, no account. Open the panel with <strong>Tools &gt; REST Client (.http)</strong> (<span class="kbd">Ctrl+Shift+R</span>).</p>
   <ul>
     <li><strong>.http / .rest files.</strong> Requests are separated by lines starting with <code>###</code> at column 0 (the rest of the line is the request name). Each request is <code>METHOD URL</code> (a bare URL means GET), header lines, a blank line, then the body. <code>#</code> and <code>//</code> lines are comments; query lines starting with <code>?</code> or <code>&amp;</code> continue the URL. Put the caret in a request and press <span class="kbd">Ctrl+Alt+R</span> (<span class="kbd">⌥⌘R</span> on macOS; <strong>Tools &gt; Send Request</strong>, or right-click &gt; <strong>Send Request</strong>), or click the green triangle beside a request line. The response opens in the REST Client tab. Bodies read from a file (<code>&lt; ./file</code>) are not supported. There is no syntax highlighting for <code>.http</code> yet.</li>
     <li><strong>Variables.</strong> <code>{{name}}</code> works in the URL, headers and body. Values come from <code>@name = value</code> lines in the file, which win over the selected <strong>Environment</strong>: <code>http-client.env.json</code> next to the file (<code>{"dev": {"baseUrl": "…"}}</code>), with <code>http-client.private.env.json</code> merged over it for tokens. The panel remembers the environment per folder. Built-ins: <code>{{$timestamp}}</code>, <code>{{$isoTimestamp}}</code>, <code>{{$uuid}}</code> / <code>{{$guid}}</code>, <code>{{$randomInt}}</code>. A request with an undefined variable is not sent; the panel names the variable.</li>
@@ -1313,7 +1317,7 @@ ssh-keygen -lf ~/.ssh/id_ed25519.pub   <span class="cm"># same fingerprint the p
   </ul>
 
   <h2 id="hex-editor" class="anchor-target">Hex editor</h2>
-  <p>Byte-level view of any file. Left column: offset. Middle: hex bytes in 16-byte rows. Right: printable ASCII. Read-only for now.</p>
+  <p>A read-only, byte-level view of the first 1 MB of any file. Left column: offset. Middle: hex bytes in 16-byte rows. Right: printable ASCII.</p>
 
   <!-- ══════════════ AI ══════════════ -->
 
@@ -1570,7 +1574,7 @@ cmake --build build --config Release -j</code></pre>
       <ul>
         <li><strong>Resource name</strong> — e.g. <code>my-openai-east</code> (the part before <code>.openai.azure.com</code>).</li>
         <li><strong>Deployment name</strong> — what you called the deployment when you created it. NOT the same as the model name. Example: <code>gpt-4o-prod</code>.</li>
-        <li><strong>API version</strong> — e.g. <code>2024-08-01-preview</code>. Use the latest stable from <a href="https://learn.microsoft.com/azure/ai-services/openai/reference">the Azure docs</a>.</li>
+        <li><strong>API version</strong> — e.g. <code>2024-08-01-preview</code>. Use the latest stable from <a href="https://learn.microsoft.com/azure/foundry/openai/reference">the Azure docs</a>.</li>
         <li><strong>Key</strong> — Azure portal → your resource → Keys and Endpoint.</li>
       </ul>
     </li>
@@ -1634,34 +1638,34 @@ cmake --build build --config Release -j</code></pre>
   <h3 id="setup-troubleshooting-cross">Cross-cutting troubleshooting</h3>
   <p>Backend-agnostic problems and their fixes.</p>
 
-  <h5>AI panel says "thinking…" forever</h5>
+  <h4>AI panel says "thinking…" forever</h4>
   <ul>
     <li><strong>Streaming stalled</strong> — for local backends, a busy GPU or a context overflow can hang the stream. Click the Stop button; if that does nothing, restart the local server.</li>
     <li><strong>Network timeout for cloud</strong> — Notepatra times out at 120 s of stream silence. If the provider is degraded, you'll see a timeout error after the wait.</li>
     <li><strong>Reasoning model with huge budget</strong> — o1, Claude extended thinking, and DeepSeek-R1 can think for minutes on hard prompts. The "thinking" indicator is real progress; check the disclosure if visible.</li>
   </ul>
 
-  <h5>Stop button doesn't stop</h5>
+  <h4>Stop button doesn't stop</h4>
   <ul>
     <li><strong>Local backend mid-prompt-eval</strong> — Ollama and llama.cpp can ignore HTTP cancellation during the prompt-evaluation phase (before the first token is emitted). Stop is honoured once generation starts.</li>
     <li><strong>Workaround</strong> — for stuck local servers, kill the process: <code>pkill -f ollama</code> / <code>pkill -f llama-server</code>, then restart.</li>
     <li><strong>Cloud</strong> — the Stop button closes the SSE stream immediately; the backend may still be generating but you stop being charged for streamed tokens.</li>
   </ul>
 
-  <h5>Coding mode sends but no tool calls fire</h5>
+  <h4>Coding mode sends but no tool calls fire</h4>
   <ul>
     <li><strong>Model lacks tools capability</strong> — the v0.1.55 capability probe should have hidden it. If you bypassed the probe by typing the id manually, the model may not emit tool calls regardless of prompt.</li>
     <li><strong>llama.cpp without <code>--jinja</code></strong> — restart with <code>llama-server --jinja ...</code> so the chat template is applied. Without it, the model never sees the tool schema.</li>
     <li><strong>"Auto-attach open file" toggle off</strong> — Coding Mode without the file context is still functional, but the model can only act on what you paste. Tick the <strong>Auto-attach open file</strong> checkbox (the red-when-off / green-when-on lock-styled toggle in the AI dock) to share the current file.</li>
   </ul>
 
-  <h5>Capabilities probe never returns</h5>
+  <h4>Capabilities probe never returns</h4>
   <ul>
     <li><strong>Model not yet pulled all layers</strong> — first <code>/api/show</code> on a model triggers full metadata read; takes a few seconds. Wait, then refresh.</li>
     <li><strong>Backend timeout</strong> — Notepatra times the probe at 5 s. If your local server is overloaded, the probe fails open (assumes no special caps) — switch to Chat mode to keep working.</li>
   </ul>
 
-  <h5>Where Notepatra stores AI config</h5>
+  <h4>Where Notepatra stores AI config</h4>
   <ul>
     <li><strong>Backend selection, model id, base URL, options</strong> — all settings persist to a single <code>config.json</code>: <code>~/.config/notepatra/config.json</code> on Linux, <code>%APPDATA%\Notepatra\config.json</code> on Windows (the Roaming app-data dir), <code>~/Library/Application Support/Notepatra/config.json</code> on macOS.</li>
     <li><strong>API keys</strong> — stored in plaintext in the same <code>config.json</code> above (fields <code>aiOpenRouterKey</code> / <code>aiOpenAIKey</code> / <code>aiOllamaCloudKey</code> / <code>aiAzureKey</code>; no encryption, no separate key file; OS-keychain integration is a future candidate); they are never transmitted anywhere except to the AI backend you select.</li>
@@ -1755,15 +1759,15 @@ Content-Type: application/json
   <p>Click <strong>Coding</strong> in the AI dock header and Notepatra becomes an <strong>agent</strong>: the model can read your files, list directories, search, write files, and apply line-level edits — all on its own. The dock flips into a 3-pane layout (file tree · editor · AI chat).</p>
 
   <h3>Bottom segmented toggle — Ask / Compose / Agent (v0.1.61+)</h3>
-  <p>The old top-of-panel <code>Chat | Composer</code> tabs are gone. v0.1.61 introduced a 3-segment toggle at the <strong>bottom</strong> of the AI dock — matching the iOS / Slack keyboard-accessory mental model that Continue.dev, Copilot Chat, and Cursor 3.0 all converged on:</p>
+  <p>The old top-of-panel <code>Chat | Composer</code> tabs are gone. v0.1.61 introduced a 3-segment toggle at the <strong>bottom</strong> of the AI dock, right under the prompt:</p>
   <ul>
     <li><strong>Ask</strong> — read-only: the agent reads and searches but never writes.</li>
     <li><strong>Compose</strong> — agent's write_file / apply_diff results land in the inline <strong>Edit Plan</strong> with per-file dry-run diffs. Nothing hits disk until you click <strong>Apply Selected</strong> or <strong>Apply All</strong>.</li>
     <li><strong>Agent</strong> — each write_file / apply_diff first shows an inline card with its diff and <strong>✓ Approve</strong>, <strong>Approve all writes this turn</strong> and <strong>Reject</strong> (path-safety and per-turn budget guards still apply). An approved change goes to disk and an open tab reloads, unless that tab has unsaved edits: then you get the normal "File Changed" prompt.</li>
   </ul>
 
-  <h3>Per-hunk Stage / Revert from the editor gutter (v0.1.62+)</h3>
-  <p>Click any green / red / blue change marker in the editor's git gutter (margin 3) and a <strong>hunk popup</strong> anchors at that line showing the before-vs-after content (an embedded DiffView) with three buttons:</p>
+  <h3>Per-hunk Stage / Revert from the change margin (v0.1.62+)</h3>
+  <p>Click the change margin (margin 3) beside a line that git sees as changed against <code>HEAD</code>, and a <strong>hunk popup</strong> anchors at that line showing the before-vs-after content (an embedded DiffView) with three buttons:</p>
   <ul>
     <li><strong>Stage hunk</strong> — pipes a unified-diff slice through <code>git apply --whitespace=nowarn --cached</code>. Same safety rails as the AI tools (workspace anchor + credential deny-list + 5000-line hunk cap).</li>
     <li><strong>Revert hunk</strong> — reverses the patch direction so the working tree matches HEAD for just that hunk.</li>
@@ -2151,16 +2155,16 @@ textbox "Dashed hops are fire-and-forget."</code></pre>
   <h3 id="diagram-vs-mermaid" class="anchor-target">Why not just Mermaid?</h3>
   <p>Mermaid is excellent and Notepatra <strong>imports Mermaid flowcharts</strong>, so nothing you already have is lost. What <code>.npd</code> adds is everything that needs an application rather than a browser:</p>
   <div class="table-wrap"><table>
-    <thead><tr><th></th><th>Notepatra Diagram (<code>.npd</code>)</th><th>Mermaid</th></tr></thead>
+    <thead><tr><th scope="col">Aspect</th><th scope="col">Notepatra Diagram (<code>.npd</code>)</th><th scope="col">Mermaid</th></tr></thead>
     <tbody>
-      <tr><td><strong>Renderer</strong></td><td>Native Qt painter in C++ — no browser, no JavaScript, no WebView. Renders in the ~18 MB Lite build.</td><td>Needs a JS runtime: a browser tab, Electron, or a WebView.</td></tr>
-      <tr><td><strong>Offline</strong></td><td>Always. Nothing is fetched, ever.</td><td>Local renderers exist; the common paths (Live Editor, CDN script) are online.</td></tr>
-      <tr><td><strong>AI</strong></td><td><strong>AI Generate</strong> writes the <code>.npd</code> from a sentence with a local model, into a review pane first. Your MCP client can read, create, replace and <code>export_diagram</code> — behind Approve / Deny.</td><td>Nothing built in; you paste text between tools.</td></tr>
-      <tr><td><strong>Notes, legends, icons</strong></td><td><code>note</code> callouts pinned to a node, <code>legend</code> lines for what dashed or coloured means, ~55 built-in icons (gateway, card, queue, mail, cache…), free <code>textbox</code>.</td><td>Notes are <code>%%</code> comments or workarounds; icons need FontAwesome from a CDN.</td></tr>
-      <tr><td><strong>Theming</strong></td><td><code>palette auto</code> follows the app theme; <code>paper</code> / <code>slate</code> are designed for light grounds (tinted nodes), the dark palettes for dark.</td><td>One global theme via <code>%%{init}</code> config.</td></tr>
-      <tr><td><strong>Export</strong></td><td>PNG / JPEG / PDF on every build, plus SVG / HTML wherever Qt Svg is present (the release builds) — from the tab, or from an MCP tool without clicking.</td><td>CLI needs Puppeteer + Chromium; or the web editor.</td></tr>
-      <tr><td><strong>Import</strong></td><td>Mermaid <code>graph</code> / <code>flowchart</code>: direction, every node shape, <code>--&gt;</code>, <code>-.-&gt;</code>, <code>==&gt;</code>, <code>&lt;--&gt;</code>, edge labels, <code>subgraph</code> → <code>group</code>.</td><td>—</td></tr>
-      <tr><td><strong>Where Mermaid wins</strong></td><td>Flowchart, ER and system diagrams only. GitHub does not render <code>.npd</code> inline — export the PNG for your README.</td><td>Sequence, class, state, Gantt and more; GitHub and most wikis render it in Markdown.</td></tr>
+      <tr><th scope="row">Renderer</th><td>Native Qt painter in C++ — no browser, no JavaScript, no WebView. Renders in the ~18 MB Lite build.</td><td>Needs a JS runtime: a browser tab, Electron, or a WebView.</td></tr>
+      <tr><th scope="row">Offline</th><td>Always. Nothing is fetched, ever.</td><td>Local renderers exist; the common paths (Live Editor, CDN script) are online.</td></tr>
+      <tr><th scope="row">AI</th><td><strong>AI Generate</strong> writes the <code>.npd</code> from a sentence with a local model, into a review pane first. Your MCP client can read, create, replace and <code>export_diagram</code> — behind Approve / Deny.</td><td>Nothing built in; you paste text between tools.</td></tr>
+      <tr><th scope="row">Notes, legends, icons</th><td><code>note</code> callouts pinned to a node, <code>legend</code> lines for what dashed or coloured means, ~55 built-in icons (gateway, card, queue, mail, cache…), free <code>textbox</code>.</td><td>Notes are <code>%%</code> comments or workarounds; icons need FontAwesome from a CDN.</td></tr>
+      <tr><th scope="row">Theming</th><td><code>palette auto</code> follows the app theme; <code>paper</code> / <code>slate</code> are designed for light grounds (tinted nodes), the dark palettes for dark.</td><td>One global theme via <code>%%{init}</code> config.</td></tr>
+      <tr><th scope="row">Export</th><td>PNG / JPEG / PDF on every build, plus SVG / HTML wherever Qt Svg is present (the release builds) — from the tab, or from an MCP tool without clicking.</td><td>CLI needs Puppeteer + Chromium; or the web editor.</td></tr>
+      <tr><th scope="row">Import</th><td>Mermaid <code>graph</code> / <code>flowchart</code>: direction, every node shape, <code>--&gt;</code>, <code>-.-&gt;</code>, <code>==&gt;</code>, <code>&lt;--&gt;</code>, edge labels, <code>subgraph</code> → <code>group</code>.</td><td>—</td></tr>
+      <tr><th scope="row">Where Mermaid wins</th><td>Flowchart, ER and system diagrams only. GitHub does not render <code>.npd</code> inline — export the PNG for your README.</td><td>Sequence, class, state, Gantt and more; GitHub and most wikis render it in Markdown.</td></tr>
     </tbody>
   </table></div>
 
@@ -2179,7 +2183,7 @@ textbox "Dashed hops are fire-and-forget."</code></pre>
   <div class="callout info">
     <strong>Since v0.1.118; 119 tools as of v0.1.140 (tab, line, case, comment, encoding and view control, pure text tools, and git writes, Noter management, preferences, data and REST).</strong> Full details, per-client setup snippets, and the FAQ live on the dedicated <a href="/mcp.html">MCP page</a>.
   </div>
-  <p>From v0.1.118, Notepatra ships <code>notepatra-mcp</code> — a standalone stdio JSON-RPC 2.0 <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server (protocol revision <code>2025-06-18</code>; <code>2025-03-26</code> and <code>2024-11-05</code> also accepted) that connects external AI assistants to the running editor over a dedicated per-user local connection (a Unix domain socket on Linux/macOS, or — added in v0.1.119 and working from v0.1.120, which fixed a deadlock that blocked every verb — a Windows named pipe). Pass <code>--socket</code> to target the live editor; without it the server runs against a built-in mock editor for protocol testing. It works with Claude Desktop, Claude Code, OpenAI Codex CLI, the OpenAI Agents SDK, and any spec-compliant stdio MCP client (Cursor, Windsurf, VS Code).</p>
+  <p>From v0.1.118, Notepatra ships <code>notepatra-mcp</code> — a standalone stdio JSON-RPC 2.0 <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server (protocol revision <code>2025-06-18</code>; <code>2025-03-26</code> and <code>2024-11-05</code> also accepted) that connects external AI assistants to the running editor over a dedicated per-user local connection (a Unix domain socket on Linux/macOS, or — added in v0.1.119 and working from v0.1.120, which fixed a deadlock that blocked every verb — a Windows named pipe). Pass <code>--socket</code> to target the live editor; without it the server runs against a built-in mock editor for protocol testing. It works with Claude Desktop, Claude Code, OpenAI Codex CLI, the OpenAI Agents SDK, and any spec-compliant stdio MCP client, including other editors and agent frameworks.</p>
   <p>The server exposes <strong>119 tools</strong> in three tiers:</p>
   <div class="table-wrap"><table>
     <thead><tr><th>Tier</th><th>Tools</th><th>Gate</th></tr></thead>
@@ -2404,7 +2408,7 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   <p>If a DLL such as <code>VCRUNTIME140.dll</code> is reported missing, install the <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">latest Visual C++ Redistributable (x64)</a> and relaunch.</p>
 
   <h3>macOS: "Notepatra can't be opened because it is from an unidentified developer"</h3>
-  <p>macOS Gatekeeper (the app is not notarized yet). Open it once, then go to System Settings › Privacy &amp; Security and click Open Anyway. On macOS 14 and earlier, right-click the <code>.app</code> › Open, then Open again in the warning dialog, also works. Or run <code>xattr -cr /Applications/Notepatra.app</code> to clear the quarantine attribute.</p>
+  <p>Open it once, then go to System Settings › Privacy &amp; Security and click Open Anyway. On macOS 14 and earlier, right-click the <code>.app</code> › Open, then Open again in the warning dialog, also works. Or run <code>xattr -cr /Applications/Notepatra.app</code> to clear the quarantine attribute.</p>
 
   <h3>Linux ARM64 binary doesn't launch</h3>
   <p>Make sure the file is executable: <code>chmod +x notepatra</code>. Check Qt5 is installed for your architecture.</p>
@@ -2418,7 +2422,7 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   <h2 id="faq" class="anchor-target">FAQ</h2>
 
   <h4>Is Notepatra a port of another editor?</h4>
-  <p>No. Notepatra is its own application — a native Qt5 + QScintilla editor with an original C++17/Rust core for the hot paths (memory-mapped file I/O, Aho-Corasick search, Myers diff, the formatters). The editing surface is QScintilla — the mature Scintilla engine, the same one Notepad++ is built on — so folding, brace matching and lexing are battle-tested rather than reinvented; everything around it (the AI dock, the tools, the Rust core, the UI) is Notepatra's own. It builds from a single codebase for Linux x64 / ARM64, macOS Apple Silicon, and Windows x64.</p>
+  <p>No. Notepatra is its own application — a native Qt5 + QScintilla editor with an original C++17/Rust core for the hot paths (memory-mapped file I/O, Aho-Corasick search, Myers diff, the formatters). The editing surface is QScintilla — the mature, widely used Scintilla engine — so folding, brace matching and lexing are battle-tested rather than reinvented; everything around it (the AI dock, the tools, the Rust core, the UI) is Notepatra's own. It builds from a single codebase for Linux x64 / ARM64, macOS Apple Silicon, and Windows x64.</p>
 
   <h4>What's the difference between the Lite and Full builds, and which do I get?</h4>
   <p>The default download is <strong>Lite</strong>: the complete editor — all 82 lexers, the AI dock, diagrams, formatters, Git, terminal — with no browser engine bundled, which is why the bare binary stays ~18 MB. <strong>Full</strong> bundles the DuckDB engine on every platform, and — on <strong>Linux and Windows</strong> — adds QtWebEngine so the <code>generate_chart</code> AI tool can render interactive Vega-Lite charts inline. (<strong>macOS Full is DuckDB-only</strong>: Homebrew <code>qt@5</code> no longer ships QtWebEngine and there is no Apple-Silicon Qt5 WebEngine, so inline Vega charts are a Linux/Windows feature.) Everything else is identical. Most people want Lite; reach for Full only if you need the DuckDB engine or WebEngine-rendered Vega charts — the native QtCharts inline charts and the <code>.npd</code> diagram renderer work in <em>both</em> flavors on <em>every</em> platform. See <a href="#lite-vs-full">Lite mode vs Full mode</a>.</p>
@@ -2427,7 +2431,7 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   <p>The bare executable is ~18 MB (~18.8 MB on Linux x64) on every platform — no Electron, no bundled browser runtime. Download sizes differ because Linux links Qt from your distro while macOS and Windows bundle it: roughly 8.1 MB (Linux x64 tar.gz), 31.4 MB (macOS DMG with Qt), 51.1 MB (Windows MSI with the Qt DLLs). The GitHub release page is always canonical for exact bytes.</p>
 
   <h4>Does my code go to the cloud? Is there any telemetry?</h4>
-  <p>No telemetry, no analytics, no account — the editor starts fully offline. Apart from the update check in (5), every outbound connection is one you trigger or approve: (1) your selected AI backend — a <em>local</em> Ollama (<code>localhost:11434</code>) or llama-server (<code>localhost:8080</code>) by default, or whichever URL you set on the llama.cpp entry; (2) <code>git push/pull/fetch</code> from the Git panel, or an approved MCP <code>git_push</code> / <code>git_pull</code> / <code>git_fetch</code>; (3) the REST client when you send a request, or an MCP client's <code>rest_request</code> after you approve it; (4) the database connections you save, when you, the AI assistant or an MCP client query them (MCP read tools such as <code>run_query</code> do so without an approval card); (5) the update check: about 3 seconds after launch, at most once every 24 hours, one request to <code>api.github.com</code> for the latest release tag. It is on by default; set <code>updates/checkOnStartup=false</code> in Notepatra's QSettings file to turn it off. Cloud AI backends (Ollama Cloud / OpenRouter / OpenAI / Azure OpenAI) are <strong>opt-in</strong> from the dropdown and use <em>your</em> key — your code leaves the machine only when you pick one and send it. All of this is verifiable with <code>strace</code>, and the built-in AI Interaction Log records exactly what was sent so you never have to take our word for it.</p>
+  <p>No telemetry, no analytics, no account. Two requests go out without a click: the update check in (5), and the AI panel asking your selected backend (1) for its list of models when it starts. Every other outbound connection is one you trigger or approve: (1) your selected AI backend — a <em>local</em> Ollama (<code>localhost:11434</code>) or llama-server (<code>localhost:8080</code>) by default, or whichever URL you set on the llama.cpp entry; (2) <code>git push/pull/fetch</code> from the Git panel, or an approved MCP <code>git_push</code> / <code>git_pull</code> / <code>git_fetch</code>; (3) the REST client when you send a request, or an MCP client's <code>rest_request</code> after you approve it; (4) the database connections you save, when you, the AI assistant or an MCP client query them (MCP read tools such as <code>run_query</code> do so without an approval card); (5) the update check: about 3 seconds after launch, at most once every 24 hours, one request to <code>api.github.com</code> for the latest release tag. It is on by default; set <code>updates/checkOnStartup=false</code> in Notepatra's QSettings file to turn it off. Cloud AI backends (Ollama Cloud / OpenRouter / OpenAI / Azure OpenAI) are <strong>opt-in</strong> from the dropdown and use <em>your</em> key — your code leaves the machine only when you pick one and send it. All of this is verifiable with <code>strace</code>, and the built-in AI Interaction Log records exactly what was sent so you never have to take our word for it.</p>
 
   <h4 id="website-privacy">Does this website track me?</h4>
   <p data-site-counter="off">No. This site sets no cookies and loads no third-party scripts. GitHub hosts it, and the home page asks GitHub's public API for the download totals (kept in that browser tab until you close it), so GitHub receives those requests the way any web host does. We have built a visit counter that counts page views without identifying anyone; it is switched off, and this answer will change before it is switched on.</p>
@@ -2447,11 +2451,11 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   <h4>Why GPL-3.0?</h4>
   <p>Because the source is open and we want modifications to stay open. Using Notepatra as an <em>editor</em> puts no obligation on the files you edit — the GPL governs Notepatra's own code, not your documents or projects (see the <a href="https://www.gnu.org/licenses/gpl-faq.html" rel="noopener">FSF GPL FAQ</a>). If you're evaluating it for an organization, the <a href="/enterprise.html">For Enterprise</a> page lays out the licensing posture, supply-chain provenance, and warranty position in plain English.</p>
 
-  <h4>Will you add LSP support?</h4>
-  <p>It's planned, not shipped — and we'd rather say that plainly than imply it already works. Today's autocomplete is QScintilla's word-based completion. The goal is to plug into language servers (<code>clangd</code>, <code>rust-analyzer</code>, <code>pyright</code>, …) for real completion and go-to-definition. It's tracked on the roadmap.</p>
+  <h4>Does it use language servers (LSP)?</h4>
+  <p>Not in the current release. Autocomplete is QScintilla's word-based completion; there is no language-server completion or go-to-definition yet. New features are announced in the release notes when they ship.</p>
 
   <h4>Where's the Windows ARM64 build?</h4>
-  <p>Not yet. Current builds are Linux x64 / ARM64, macOS Apple Silicon, and Windows x64. Windows-on-ARM is a small but growing target and is tracked on the roadmap.</p>
+  <p>Not yet. Current builds are Linux x64 / ARM64, macOS Apple Silicon, and Windows x64. New platforms are announced in the release notes when they ship.</p>
 
   <h4>How do I report a bug or get help?</h4>
   <p>Open a GitHub issue — there are bug-report and feature-request templates. For anything security-sensitive, use GitHub's private vulnerability reporting (see the <a href="#security">Security policy</a>). Notepatra is free software with no SLA or support contract, but issues are read, and the release binary intentionally ships unstripped (with debug symbols) so crash reports come back with usable stack traces.</p>
@@ -2474,7 +2478,7 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   <p>Notepatra is licensed under the <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">GNU General Public License v3.0</a>. No warranty. See GPL-3.0 §15 and §16 for the disclaimer of warranty and limitation of liability.</p>
 
   <footer class="doc-footer">
-    Notepatra — <strong>Envisioned by <a href="https://theaivibe.org/about">Prateek Singh</a>. Built with Claude.</strong><br>
+    Notepatra — <strong>Envisioned by <a href="https://theaivibe.org/about">Prateek Singh</a>.</strong><br>
     © 2026 Prateek Singh · GPL-3.0<br>
     <a href="/">Home</a> · <a href="/docs.html" aria-current="page">Docs</a> · <a href="/mcp.html">MCP</a> · <a href="/enterprise.html">Enterprise</a> · <a href="https://github.com/singhpratech/notepatra">GitHub</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">License</a>
   </footer>
