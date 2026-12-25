@@ -811,6 +811,70 @@ void Editor::setEolModeByName(const QString &name, bool convertExisting) {
     }
 }
 
+// SCI_CONVERTEOLS changes one line end at a time, and QScintilla 2.14 counts
+// the characters from the start of the document for every change it is told
+// of (its accessibility events): a 512 KB file took 20 s, a 3 MB one many
+// minutes, and undoing it as long again. The converted text in one
+// replacement is one pass, and one undo step, as the conversion was. A
+// conversion keeps every line where it is, so markers and the caret go back
+// to their lines.
+void Editor::convertEols(EolMode mode) {
+    if (isReadOnly()) return;
+    const QByteArray before = documentBytes();
+    const char *eol = mode == EolWindows ? "\r\n" : (mode == EolMac ? "\r" : "\n");
+    const int eolLen = mode == EolWindows ? 2 : 1;
+    QByteArray after;
+    after.reserve(mode == EolWindows ? before.size() + before.count('\n') + 16 : before.size());
+    const char *p = before.constData();
+    const qint64 n = before.size();
+    qint64 run = 0;
+    for (qint64 i = 0; i < n; ++i) {
+        const char c = p[i];
+        if (c != '\r' && c != '\n') continue;
+        after.append(p + run, int(i - run));
+        after.append(eol, eolLen);
+        if (c == '\r' && i + 1 < n && p[i + 1] == '\n') ++i;
+        run = i + 1;
+    }
+    after.append(p + run, int(n - run));
+    if (after == before) return;
+
+    // Markers 0-20 (bookmarks and the like) by line; 21-24 are the change
+    // history, which the replacement itself updates.
+    constexpr unsigned kKeep = (1u << 21) - 1;
+    QVector<QPair<long, unsigned>> marks;
+    for (long l = long(SendScintilla(SCI_MARKERNEXT, 0UL, long(kKeep))); l >= 0;
+         l = long(SendScintilla(SCI_MARKERNEXT, (unsigned long)(l + 1), long(kKeep))))
+        marks.append({l, unsigned(SendScintilla(SCI_MARKERGET, (unsigned long)l)) & kKeep});
+    auto where = [this](long pos) {
+        const long line = long(SendScintilla(SCI_LINEFROMPOSITION, (unsigned long)pos));
+        return qMakePair(line, pos - long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)line)));
+    };
+    const auto caret = where(long(SendScintilla(SCI_GETCURRENTPOS)));
+    const auto anchor = where(long(SendScintilla(SCI_GETANCHOR)));
+    const long firstLine = long(SendScintilla(SCI_GETFIRSTVISIBLELINE));
+    const long xOffset = long(SendScintilla(SCI_GETXOFFSET));
+
+    SendScintilla(SCI_BEGINUNDOACTION);
+    SendScintilla(SCI_TARGETWHOLEDOCUMENT);
+    SendScintilla(SCI_REPLACETARGET, uintptr_t(after.size()), after.constData());
+    SendScintilla(SCI_ENDUNDOACTION);
+
+    // The removed lines' markers all landed on line 0.
+    for (int m = 0; m < 21; ++m) SendScintilla(SCI_MARKERDELETEALL, (unsigned long)m);
+    for (const auto &mk : qAsConst(marks))
+        for (int m = 0; m < 21; ++m)
+            if (mk.second & (1u << m)) SendScintilla(SCI_MARKERADD, (unsigned long)mk.first, long(m));
+    auto back = [this](const QPair<long, long> &at) {
+        const long start = long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)at.first));
+        const long end = long(SendScintilla(SCI_GETLINEENDPOSITION, (unsigned long)at.first));
+        return start < 0 ? long(SendScintilla(SCI_GETLENGTH)) : qMin(start + at.second, end);
+    };
+    SendScintilla(SCI_SETSEL, (unsigned long)back(anchor), long(back(caret)));
+    SendScintilla(SCI_SETFIRSTVISIBLELINE, (unsigned long)firstLine);
+    SendScintilla(SCI_SETXOFFSET, (unsigned long)xOffset);
+}
+
 // v0.1.42 — zoom that persists to Config.
 void Editor::zoomInPersistent() {
     auto &cfg = Config::instance();

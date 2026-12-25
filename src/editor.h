@@ -95,6 +95,9 @@ public:
     // m_eolName so the status bar reflects the change. Optionally
     // converts existing line endings via convertEols().
     void setEolModeByName(const QString &name, bool convertExisting);
+    // Every line end to `mode` in one replacement (QsciScintilla's own goes
+    // one line at a time, quadratic in the document's size). One undo step.
+    void convertEols(EolMode mode);
 
     // Replaces the whole text with `len` UTF-8 bytes in one step, the way a
     // big document must be loaded (large_doc.h): the size limits and the
