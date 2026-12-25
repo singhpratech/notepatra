@@ -36,6 +36,7 @@
 #include <QResizeEvent>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QSet>
 #include <QSettings>
 #include <QShowEvent>
 #include <QSignalBlocker>
@@ -2984,12 +2985,31 @@ void GitToolWidget::openRewrite(int presetOp) {
 void GitToolWidget::reloadActivity() {
     if (!m_engine)
         return;
-    QString keepId;
-    if (QTreeWidgetItem *cur = m_activity->currentItem()) {
-        while (cur->parent())
-            cur = cur->parent();
-        keepId = cur->data(0, RoleEntryId).toString();
-    }
+    // Keep what the user opened, picked and scrolled to: the log refills on
+    // every action, the terminal's and an agent's included.
+    struct Spot {
+        QString id;
+        int child = -1;
+    };
+    auto spotOf = [](QTreeWidgetItem *it) {
+        Spot s;
+        if (!it)
+            return s;
+        if (QTreeWidgetItem *up = it->parent()) {
+            s.child = up->indexOfChild(it);
+            it = up;
+        }
+        s.id = it->data(0, RoleEntryId).toString();
+        return s;
+    };
+    const Spot keepSpot = spotOf(m_activity->currentItem());
+    const bool atTop = m_activity->verticalScrollBar()->value() == 0;
+    const Spot topSpot = atTop ? Spot() : spotOf(m_activity->itemAt(QPoint(1, 1)));
+    QSet<QString> opened;
+    for (int i = 0; i < m_activity->topLevelItemCount(); ++i)
+        if (m_activity->topLevelItem(i)->isExpanded())
+            opened.insert(m_activity->topLevelItem(i)->data(0, RoleEntryId).toString());
+    const QString keepId = keepSpot.id;
     const GitUiPalette p = gitUiPalette();
     m_activity->clear();
     const QVector<GitActivityEntry> &entries = m_engine->activity().entries();
@@ -3045,9 +3065,25 @@ void GitToolWidget::reloadActivity() {
         }
         if (e.id == keepId)
             keep = it;
+        if (opened.contains(e.id))
+            it->setExpanded(true);
     }
+    auto itemOf = [this](const Spot &s) -> QTreeWidgetItem * {
+        if (s.id.isEmpty())
+            return nullptr;
+        for (int i = 0; i < m_activity->topLevelItemCount(); ++i) {
+            QTreeWidgetItem *it = m_activity->topLevelItem(i);
+            if (it->data(0, RoleEntryId).toString() == s.id)
+                return s.child >= 0 && s.child < it->childCount() ? it->child(s.child) : it;
+        }
+        return nullptr;
+    };
     if (keep)
-        m_activity->setCurrentItem(keep);
+        m_activity->setCurrentItem(itemOf(keepSpot));
+    if (QTreeWidgetItem *top = itemOf(topSpot))
+        m_activity->scrollToItem(top, QAbstractItemView::PositionAtTop);
+    else if (atTop)
+        m_activity->scrollToTop();
     updateActivityButtons();
 }
 

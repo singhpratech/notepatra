@@ -1420,6 +1420,74 @@ int main(int argc, char **argv) {
     }
     // ---- end section ----
 
+    // ---- section: activity-keeps-place ----
+    // Reading an older entry's commands in the activity log: a new action
+    // (yours, the terminal's or an agent's) refills the log, and it closed
+    // every entry and jumped back to the top.
+    std::printf("== the activity log keeps what you opened and where you were ==\n");
+    {
+        g_tool->setMode(GitToolWidget::Full);
+        auto *log = child<QTreeWidget>("activityList");
+        log->setMinimumHeight(0);
+        g_tool->window()->resize(1400, 900);
+        pump(100);
+        auto idOf = [](QTreeWidgetItem *it) {
+            while (it && it->parent())
+                it = it->parent();
+            return it ? it->data(0, Qt::UserRole + 8).toString() : QString();
+        };
+        // An older entry with commands under it, away from the top.
+        QTreeWidgetItem *pick = nullptr;
+        for (int i = qMin(log->topLevelItemCount() - 1, 12); i >= 3 && !pick; --i)
+            if (log->topLevelItem(i)->childCount() > 0)
+                pick = log->topLevelItem(i);
+        check("the log has an older entry with commands (precondition)", pick != nullptr,
+              QString::number(log->topLevelItemCount()));
+        if (pick) {
+            const QString id = idOf(pick);
+            pick->setExpanded(true);
+            QTreeWidgetItem *cmd = pick->child(pick->childCount() - 1);
+            const QString cmdText = cmd->text(1);
+            log->setCurrentItem(cmd);
+            log->scrollToItem(pick, QAbstractItemView::PositionAtTop);
+            pump(50);
+            const QString topWas = idOf(log->itemAt(4, 4));
+            const int scrolledTo = log->verticalScrollBar()->value();
+            const int before = log->topLevelItemCount();
+            put(repo, "act.txt", QByteArray("a\n"));
+            g_tool->refreshAll();
+            settle();
+            auto *changes = child<QTreeWidget>("changesList");
+            GitOutcome o2;
+            for (int i = 0; changes && i < changes->topLevelItemCount(); ++i)
+                if (changes->topLevelItem(i)->data(0, Qt::UserRole + 4).toString() == "act.txt") {
+                    QTreeWidgetItem *ci = changes->topLevelItem(i);
+                    o2 = act([ci]() { ci->setCheckState(0, Qt::Checked); });
+                    break;
+                }
+            pump(100);
+            QTreeWidgetItem *again = nullptr;
+            for (int i = 0; i < log->topLevelItemCount(); ++i)
+                if (idOf(log->topLevelItem(i)) == id)
+                    again = log->topLevelItem(i);
+            check("a new action was logged (precondition)",
+                  log->topLevelItemCount() > before || !o2.message.isEmpty(),
+                  QString("%1 -> %2").arg(before).arg(log->topLevelItemCount()));
+            check("the entry you opened stays open", again && again->isExpanded());
+            check("the command you picked stays picked",
+                  again && log->currentItem() && log->currentItem()->parent() == again &&
+                      log->currentItem()->text(1) == cmdText,
+                  log->currentItem() ? log->currentItem()->text(1) : QString("(none)"));
+            check("the log stays where you scrolled",
+                  scrolledTo == 0 || idOf(log->itemAt(4, 4)) == topWas,
+                  QString("top was %1, now %2 (scroll %3 -> %4)")
+                      .arg(topWas, idOf(log->itemAt(4, 4)))
+                      .arg(scrolledTo)
+                      .arg(log->verticalScrollBar()->value()));
+        }
+    }
+    // ---- end section ----
+
     // ---- section: theme-counts ----
     // The +1 / -0 counts of the commit shown stay readable (WCAG AA, 4.5:1
     // on the list) after a theme switch. They kept Light's colours on Dark:
