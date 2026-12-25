@@ -1874,6 +1874,20 @@ static void runRegressions(const QString &base) {
         check("R21 restore then undo leaves everything as before", rv.ok && u.ok && d.isEmpty(),
               describe(rv) + "\n" + describe(u) + "\n" + d.join("\n"));
     }
+    {
+        Lab L(base, "R22 reset during a cherry-pick is refused, the pick stays");
+        L.conflictSetup();
+        GitEngine &e = L.open();
+        const QString theirs = rev(L.repo, "other");
+        const GitOutcome cp = run([&](GitEngine::Done d) { e.cherryPick(theirs, GitSource::Button, d); });
+        const QString pick = git(L.repo, {"rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD"}).out;
+        const State s0 = L.state();
+        const GitOutcome r = run([&](GitEngine::Done d) { e.resetTo("HEAD", "mixed", GitSource::Button, d); });
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R22 setup: the pick stops on a conflict", !cp.ok && !pick.isEmpty(), describe(cp));
+        check("R22 reset refuses and changes nothing", !r.ok && d.isEmpty(),
+              describe(r) + "\n" + d.join("\n"));
+    }
     g_verbose = was;
 }
 

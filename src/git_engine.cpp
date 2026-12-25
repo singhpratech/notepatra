@@ -2437,6 +2437,13 @@ void GitEngine::resetTo(const QString &target, const QString &mode, GitSource sr
                      tr("Unknown commit %1.").arg(target));
                 return;
             }
+            // reset drops the merge / cherry-pick / revert / rebase state,
+            // which no undo can bring back; Abort is the way out of those.
+            if (!ctx.state().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::InProgress),
+                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                return;
+            }
             const GitRunResult it = ctx.git({QStringLiteral("write-tree")});
             GitWorkSnapshot snap;
             if (mode == QLatin1String("hard")) {
