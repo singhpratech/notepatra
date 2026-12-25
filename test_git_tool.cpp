@@ -595,6 +595,30 @@ int main(int argc, char **argv) {
     check("guide steps 2 and 4 are ticked",
           g_tool->guideStepsDone().contains("2") && g_tool->guideStepsDone().contains("4"),
           g_tool->guideStepsDone().join(','));
+    {
+        // Every step done folds the guide away; the Guide button must still
+        // bring it back on the first press.
+        auto *guideBtn = child<QPushButton>("guideBtn");
+        auto *guideBox = child<QWidget>("gitInfo");
+        g_tool->refreshAll();
+        settle();
+        check("with every step done and no choice saved, the guide folds away",
+              !QSettings().contains("GitTool/guideHidden") && !guideBox->isVisible() &&
+                  !guideBtn->isChecked(),
+              g_tool->guideStepsDone().join(','));
+        guideBtn->click();
+        pump();
+        check("one press on Guide shows the guide", guideBox->isVisible() && guideBtn->isChecked(),
+              QString("visible %1, checked %2")
+                  .arg(guideBox->isVisible())
+                  .arg(guideBtn->isChecked()));
+        g_tool->refreshAll();
+        settle();
+        check("and it stays after a refresh", guideBox->isVisible());
+        guideBtn->click();
+        pump();
+        check("one more press hides it", !guideBox->isVisible() && !guideBtn->isChecked());
+    }
 
     std::printf("== publish and delete a branch on the server ==\n");
     QTreeWidgetItem *feat = sidebarItem("feature");

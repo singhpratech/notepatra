@@ -471,8 +471,10 @@ QWidget *GitToolWidget::buildHeader() {
     connect(m_simpleBtn, &QPushButton::clicked, this, [this]() { setMode(Simple); });
     connect(m_fullBtn, &QPushButton::clicked, this, [this]() { setMode(Full); });
     connect(m_guideBtn, &QPushButton::toggled, this, [this](bool on) {
-        setGuideVisible(on);
+        // The choice first: showing it re-checks the steps, which fold the
+        // guide away when they are all done and the user has not chosen.
         QSettings().setValue(QStringLiteral("GitTool/guideHidden"), !on);
+        setGuideVisible(on);
     });
     connect(m_termBtn, &QPushButton::toggled, this, &GitToolWidget::setTerminalVisible);
     connect(m_refreshBtn, &QToolButton::clicked, this, &GitToolWidget::refreshAll);
