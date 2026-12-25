@@ -50,6 +50,8 @@ pub struct Limits {
     pub max_entries: usize,
     /// XML element nesting.
     pub max_depth: usize,
+    /// Sheets in one workbook.
+    pub max_sheets: usize,
     /// Cells in one workbook.
     pub max_cells: usize,
     /// Paragraphs / rows in one document.
@@ -78,6 +80,7 @@ impl Default for Limits {
             max_total: 256 << 20,
             max_entries: 20_000,
             max_depth: 256,
+            max_sheets: 65_535,
             max_cells: 4_000_000,
             max_items: 1_000_000,
             max_changes: 5_000,
@@ -118,6 +121,13 @@ fn fail(code: &'static str, message: impl Into<String>) -> OfficeError {
 
 fn too_large(what: impl Into<String>) -> OfficeError {
     fail("too_large", what)
+}
+
+fn too_many_sheets(lim: &Limits) -> OfficeError {
+    too_large(format!(
+        "more than {} sheets; too large to compare",
+        lim.max_sheets
+    ))
 }
 
 pub fn error_json(code: &str, message: &str) -> String {
@@ -895,8 +905,8 @@ fn parse_xlsx(
             let (ev, _) = x.next()?;
             match ev {
                 Event::Start(e) | Event::Empty(e) if e.local_name().as_ref() == "sheet" => {
-                    if out.len() >= 65_535 {
-                        return Err(too_large("too many sheets"));
+                    if out.len() >= lim.max_sheets {
+                        return Err(too_many_sheets(lim));
                     }
                     out.push((
                         attr(&e, "name").unwrap_or_default(),
@@ -2233,6 +2243,9 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                         "table" if !empty => {
                             table_depth += 1;
                             if table_depth == 1 {
+                                if sheets.len() >= lim.max_sheets {
+                                    return Err(too_many_sheets(lim));
+                                }
                                 cur = Some(Sheet::new(attr(e, "name").unwrap_or_default()));
                                 row = 0;
                             } else {
@@ -2241,6 +2254,9 @@ fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workboo
                             }
                         }
                         "table" if table_depth == 0 => {
+                            if sheets.len() >= lim.max_sheets {
+                                return Err(too_many_sheets(lim));
+                            }
                             sheets.push(Sheet::new(attr(e, "name").unwrap_or_default()));
                         }
                         "table-row" if cur.is_some() => {

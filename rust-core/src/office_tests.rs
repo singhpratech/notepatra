@@ -7,6 +7,9 @@ use super::*;
 use serde_json::Value;
 use std::io::Write as _;
 
+#[path = "office_fuzz.rs"]
+mod fuzz;
+
 // ── Fixture builders ───────────────────────────────────────
 
 struct Entry {

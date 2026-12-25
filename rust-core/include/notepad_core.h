@@ -226,10 +226,11 @@ int npc_translit_load_pack(const char *scheme_id, const char *path);
  * kind: 0 = detect, 1 = expect a spreadsheet, 2 = expect a document
  * (a mismatch gives code "kind_mismatch").
  * Limits: input 256 MB, 256 MB inflated per file (counted on the real
- * decompressor output), 20000 zip entries, XML nesting 256, 4 000 000 cells,
- * 1 000 000 paragraphs, 256 MB of text once shared formulas, repeated ODS
- * cells and ODF space runs are expanded. Listing stops (truncated:true)
- * once the JSON reaches 32 MB; every count stays complete.
+ * decompressor output), 20000 zip entries, XML nesting 256, 65535 sheets,
+ * 4 000 000 cells, 1 000 000 paragraphs, 256 MB of text once shared
+ * formulas, repeated ODS cells and ODF space runs are expanded. Listing
+ * stops (truncated:true) once the JSON reaches 32 MB; every count stays
+ * complete.
  *
  * Values are as stored: numbers and date serials as written in the file,
  * booleans TRUE/FALSE, errors like #DIV/0!; Excel's _xHHHH_ string escapes
