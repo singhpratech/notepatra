@@ -507,7 +507,14 @@ QWidget *GitToolWidget::buildGuide() {
         m_stepIcon[i] = new QLabel;
         m_stepIcon[i]->setObjectName(QStringLiteral("guideStep%1").arg(i + 1));
         top->addWidget(m_stepIcon[i]);
-        auto *t = new QLabel(QStringLiteral("<b>%1</b>").arg(title.toHtmlEscaped()));
+        // Plain text in a bold font, not "<b>%1</b>": a live language switch
+        // finds and replaces the text tr() gave.
+        auto *t = new QLabel(title);
+        t->setObjectName(QStringLiteral("guideTitle%1").arg(i + 1));
+        t->setTextFormat(Qt::PlainText);
+        QFont bold = t->font();
+        bold.setBold(true);
+        t->setFont(bold);
         top->addWidget(t, 1);
         v->addLayout(top);
         QLabel *d = muted(desc);
@@ -780,6 +787,7 @@ QWidget *GitToolWidget::buildCenter() {
     auto *hh = new QHBoxLayout;
     hh->addWidget(heading(tr("History")));
     m_historyInfo = new QLabel;
+    m_historyInfo->setObjectName(QStringLiteral("historyCount"));
     m_historyInfo->setProperty("muted", true);
     hh->addWidget(m_historyInfo);
     hh->addStretch();
@@ -828,9 +836,7 @@ QWidget *GitToolWidget::buildCenter() {
     hv->addWidget(m_history, 1);
     connect(m_historyModel, &GitHistoryModel::pageLoaded, this, [this](int total) {
         m_history->setColumnWidth(GitHistoryModel::ColGraph, m_historyModel->graphWidth());
-        m_historyInfo->setText(m_historyModel->hasMore()
-                                   ? tr("%n commit(s) loaded, more as you scroll", nullptr, total)
-                                   : tr("%n commit(s)", nullptr, total));
+        updateHistoryCount();
         if (m_keepArmed) {
             // The first page after a reload: select the commit shown before
             // (or the one just made), if it is still there.
@@ -1545,6 +1551,26 @@ void GitToolWidget::detach() {
     if (m_activity)
         m_activity->clear();
     setBusyUi(false, QString());
+}
+
+void GitToolWidget::updateHistoryCount() {
+    const int total = m_historyModel->rowCount();
+    m_historyInfo->setText(m_historyModel->hasMore()
+                               ? tr("%n commit(s) loaded, more as you scroll", nullptr, total)
+                               : tr("%n commit(s)", nullptr, total));
+}
+
+// A live language switch (Preferences): UiRetranslate replaces every text
+// tr() gave; what is computed from state (counts, the repository's state,
+// the conflict banner, the Undo tip) is computed again here, before it walks.
+void GitToolWidget::changeEvent(QEvent *e) {
+    QWidget::changeEvent(e);
+    if (e->type() != QEvent::LanguageChange || !m_historyModel)
+        return;
+    updateHistoryCount();
+    if (m_engine)
+        applyStatus();
+    updateActivityButtons();
 }
 
 void GitToolWidget::resizeEvent(QResizeEvent *e) {
@@ -3554,7 +3580,7 @@ void GitToolWidget::onThemeChanged() {
     // Colours set from the palette when they were filled.
     colourCounts(m_detFiles, gitUiPalette());
     if (!m_msgBar->isHidden())
-        setMessage(m_lastMessage, m_msgLabel->property("kind").toString());
+        setMessage(m_msgLabel->text(), m_msgLabel->property("kind").toString());
     if (m_history)
         m_history->viewport()->update();
 }

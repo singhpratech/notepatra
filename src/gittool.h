@@ -133,6 +133,7 @@ class GitToolWidget : public QWidget {
 
   protected:
     void showEvent(QShowEvent *e) override;
+    void changeEvent(QEvent *e) override;
     void resizeEvent(QResizeEvent *e) override;
     bool eventFilter(QObject *watched, QEvent *event) override;
 
@@ -158,6 +159,7 @@ class GitToolWidget : public QWidget {
     void refreshStatus();
     void refreshRefs();
     void reloadHistory();
+    void updateHistoryCount();
     void selectCommitWhenLoaded(const QString &oid);
     void reloadActivity();
     void applyStatus();

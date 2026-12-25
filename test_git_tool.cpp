@@ -19,6 +19,8 @@
 #include "gittool_dialogs.h"
 #include "tabmanager.h"
 #include "terminal.h"
+#include "ui_retranslate.h"
+#include "ui_language.h"
 
 #include <QAction>
 #include <QApplication>
@@ -369,6 +371,9 @@ int main(int argc, char **argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication app(argc, argv);
     app.setFont(notepatraUiFont()); // as main.cpp does: sizes below are the app's
+    // The live translator, as main.cpp installs it (a language switch below
+    // can only replace texts that went through it).
+    UiLanguage::install(app, UiLanguage::startupCode(QString()));
     QCoreApplication::setOrganizationName("NotepatraTest");
     QCoreApplication::setApplicationName("test_git_tool");
     std::setvbuf(stdout, nullptr, _IONBF, 0);
@@ -1624,6 +1629,56 @@ int main(int argc, char **argv) {
         g_tool->setGuideVisible(true);
         mw.resize(before);
         pump(80);
+    }
+    // ---- end section ----
+
+    // ---- section: live-language ----
+    // Preferences > Interface language switches while the tool is open: the
+    // texts it computes from state follow (History's count, the Simple
+    // state line, the guide's step titles). They stayed
+    // English: no changeEvent, and "<b>%1</b>" titles the switch can't find.
+    // Needs a catalogue with the Git tool's strings: the pseudo-locale en_XA
+    // in NOTEPATRA_I18N_DIR or <build>/i18n (the notepatra_pseudo target).
+    std::printf("== a live language switch reaches the tool's computed texts ==\n");
+    {
+        if (qEnvironmentVariable("NOTEPATRA_I18N_DIR").isEmpty())
+            qputenv("NOTEPATRA_I18N_DIR",
+                    QFile::encodeName(QCoreApplication::applicationDirPath() + "/i18n"));
+        const QString start = UiLanguage::inEffect();
+        g_tool->setMode(GitToolWidget::Full);
+        g_tool->refreshAll();
+        settle();
+        const QString got = start == "en" ? UiRetranslate::switchTo("en_XA", "native") : QString();
+        const bool pseudo = got == "en_XA" && QCoreApplication::translate("GitToolWidget", "Fetch")
+                                                  .contains(QChar(0x27e6));
+        if (!pseudo) {
+            std::printf("  SKIP: no en_XA catalogue with the Git tool's strings (language %s)\n",
+                        qPrintable(start));
+            if (got == "en_XA")
+                UiRetranslate::switchTo(start, "native");
+        } else {
+            pump(100);
+            settle();
+            QStringList english;
+            auto want = [&english](const QString &what, const QString &text) {
+                if (!text.contains(QChar(0x27e6)))
+                    english << QString("%1 \"%2\"").arg(what, text.left(60));
+            };
+            want("History count", child<QLabel>("historyCount")->text());
+            want("Simple state", child<QLabel>("versionsState")->text());
+            for (int i = 1; i <= 4; ++i)
+                want(QString("guide step %1").arg(i),
+                     child<QLabel>(QString("guideTitle%1").arg(i))->text());
+            check("History's count, the Simple state and the step titles change language "
+                  "with the interface",
+                  english.isEmpty(), english.join("; "));
+            UiRetranslate::switchTo(start, "native");
+            pump(100);
+            check("and change back",
+                  !child<QLabel>("historyCount")->text().contains(QChar(0x27e6)) &&
+                      !child<QLabel>("guideTitle1")->text().contains(QChar(0x27e6)),
+                  child<QLabel>("historyCount")->text());
+        }
     }
     // ---- end section ----
 
