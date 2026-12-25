@@ -334,6 +334,14 @@ bool GitActivityLog::appendLine(const QJsonObject &o, QString *err) {
     }
     QByteArray line = QJsonDocument(o).toJson(QJsonDocument::Compact);
     line.append('\n');
+    // A write cut short (crash, full disk) leaves a last line with no end;
+    // joined onto it, this entry would be unreadable too.
+    if (f.size() > 0) {
+        QFile tail(m_file);
+        if (tail.open(QIODevice::ReadOnly) && tail.seek(tail.size() - 1) &&
+            tail.read(1) != QByteArray("\n"))
+            line.prepend('\n');
+    }
     const bool ok = f.write(line) == line.size() && f.flush();
     if (!ok && err)
         *err = f.errorString();
