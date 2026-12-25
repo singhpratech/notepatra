@@ -931,7 +931,7 @@ fn parse_xlsx(
         };
         let mut sheet = Sheet::new(name);
         with_part(zip, &path, budget, lim, |x| {
-            parse_xlsx_sheet(x, &mut sheet, &mut count, lim)
+            parse_xlsx_sheet(x, &mut sheet, &sst, &mut count, lim)
         })?;
         sheet.finish();
         sheets.push(sheet);
@@ -1095,6 +1095,7 @@ struct CellBuild {
 fn parse_xlsx_sheet(
     x: &mut XmlIn<'_>,
     sheet: &mut Sheet,
+    sst: &SharedStrings,
     count: &mut usize,
     lim: &Limits,
 ) -> Result<(), OfficeError> {
@@ -1164,7 +1165,7 @@ fn parse_xlsx_sheet(
                     rph = 0;
                     if active {
                         active = false;
-                        finish_xlsx_cell(&cb, sheet, &mut masters, count, lim, budget)?;
+                        finish_xlsx_cell(&cb, sheet, sst, &mut masters, count, lim, budget)?;
                     }
                 }
                 _ => {}
@@ -1199,6 +1200,7 @@ impl CellBuild {
 fn finish_xlsx_cell(
     c: &CellBuild,
     sheet: &mut Sheet,
+    sst: &SharedStrings,
     masters: &mut HashMap<u32, (u32, u32, String)>,
     count: &mut usize,
     lim: &Limits,
@@ -1243,9 +1245,11 @@ fn finish_xlsx_cell(
     } else {
         None
     };
+    // An empty (or missing) shared string is an empty cell, as an empty
+    // inline string is.
     let empty_val = match val {
         Val::Text(s) => s.is_empty(),
-        Val::Shared(_) => false,
+        Val::Shared(i) => sst.get(i).is_empty(),
     };
     if empty_val && formula.is_none() {
         return Ok(());

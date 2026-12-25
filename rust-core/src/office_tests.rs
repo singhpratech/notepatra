@@ -1851,3 +1851,36 @@ fn docx_direct_outline_level_overrides_the_style() {
         "{v}"
     );
 }
+
+/// F13: an empty shared string is an empty cell, like an empty inline
+/// string: no blank "added" cell when one tool writes it and another
+/// leaves the cell out. An out-of-range index reads as empty too. With a
+/// formula the cell is kept.
+#[test]
+fn xlsx_empty_shared_string_is_an_empty_cell() {
+    let with_blank = xlsx(
+        &[(
+            "S",
+            r#"<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>7</v></c><c r="D1" t="s"><f>""</f><v>0</v></c></row>"#,
+        )],
+        &[si(""), si("kept")],
+    );
+    let v = read(&with_blank);
+    ok(&v);
+    let cells = cells_of(&v, 0);
+    let refs: Vec<&str> = cells.iter().map(|c| c.0.as_str()).collect();
+    assert_eq!(refs, ["B1", "D1"], "{v}");
+    assert_eq!(cell(&cells, "D1").unwrap().2.as_deref(), Some("\"\""));
+    assert_eq!(v["sheets"][0]["cell_count"], 2, "{v}");
+
+    let without = xlsx(
+        &[(
+            "S",
+            r#"<row r="1"><c r="A1" t="inlineStr"><is><t></t></is></c><c r="B1" t="s"><v>0</v></c><c r="D1" t="str"><f>""</f><v></v></c></row>"#,
+        )],
+        &[si("kept")],
+    );
+    let d = diff(&with_blank, &without);
+    ok(&d);
+    assert_eq!(d["change_count"], 0, "{d}");
+}
