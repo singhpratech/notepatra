@@ -62,6 +62,7 @@
 
 #include <chrono>
 #include <functional>
+#include <limits>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -243,11 +244,12 @@ static QVector<Step> makeScript(quint32 seed, const Scenario &sc) {
     return out;
 }
 
-// In a big document the edits stay in its first 4 MB: QScintilla 2.14 spends
-// time in proportion to a change's position on every change (it counts the
-// characters before it for an accessibility event), which would make one
-// step at the end of 200 MB take a second.
-static constexpr long kBigSpan = 4L * 1024 * 1024;
+// In a big document the edits go anywhere, its end too. QScintilla 2.14
+// counts the characters before every change for an accessibility event (a
+// second a step at the end of 200 MB), so with no assistive technology
+// active the editor masks those notifications and finishes each change
+// itself (Editor::settleChange()): these steps go through that path.
+static constexpr long kBigSpan = std::numeric_limits<long>::max();
 
 static long snapPos(Editor *e, long p) {
     const long len = long(e->SendScintilla(QsciScintilla::SCI_GETLENGTH));
