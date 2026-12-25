@@ -777,7 +777,10 @@ struct Rel {
     target: String,
 }
 
-fn parse_rels(x: &mut XmlIn<'_>) -> Result<Vec<Rel>, OfficeError> {
+/// Internal relationships of one part. Each points at a part of the
+/// package, so more than four per allowed zip entry is refused.
+fn parse_rels(x: &mut XmlIn<'_>, lim: &Limits) -> Result<Vec<Rel>, OfficeError> {
+    let max = lim.max_entries.saturating_mul(4);
     let mut rels = Vec::new();
     loop {
         let (ev, _) = x.next()?;
@@ -786,6 +789,12 @@ fn parse_rels(x: &mut XmlIn<'_>) -> Result<Vec<Rel>, OfficeError> {
                 if e.local_name().as_ref() == "Relationship" {
                     if attr(&e, "TargetMode").is_some_and(|m| m.eq_ignore_ascii_case("External")) {
                         continue;
+                    }
+                    if rels.len() >= max {
+                        return Err(too_large(format!(
+                            "{}: more than {max} relationships; too large to compare",
+                            x.part
+                        )));
                     }
                     rels.push(Rel {
                         id: attr(&e, "Id").unwrap_or_default(),
@@ -846,7 +855,9 @@ fn parse(data: &[u8], lim: &Limits) -> Result<Parsed, OfficeError> {
 
     // OOXML: the main part comes from the package relationships.
     let mut main: Option<String> = None;
-    if let Some(rels) = with_part(&mut zip, "_rels/.rels", &budget, lim, parse_rels)? {
+    if let Some(rels) = with_part(&mut zip, "_rels/.rels", &budget, lim, |x| {
+        parse_rels(x, lim)
+    })? {
         main = rels
             .iter()
             .find(|r| r.kind.ends_with("/officeDocument"))
@@ -922,7 +933,8 @@ fn parse_xlsx(
     .ok_or_else(|| fail("malformed", "the workbook part is missing"))?;
 
     let base = dir_of(main).to_string();
-    let rels = with_part(zip, &rels_path(main), budget, lim, parse_rels)?.unwrap_or_default();
+    let rels =
+        with_part(zip, &rels_path(main), budget, lim, |x| parse_rels(x, lim))?.unwrap_or_default();
     let by_id: HashMap<&str, &Rel> = rels.iter().map(|r| (r.id.as_str(), r)).collect();
 
     let sst_path = rels
@@ -1786,7 +1798,8 @@ fn parse_docx(
     lim: &Limits,
 ) -> Result<Document, OfficeError> {
     let base = dir_of(main).to_string();
-    let rels = with_part(zip, &rels_path(main), budget, lim, parse_rels)?.unwrap_or_default();
+    let rels =
+        with_part(zip, &rels_path(main), budget, lim, |x| parse_rels(x, lim))?.unwrap_or_default();
     let styles_path = rels
         .iter()
         .find(|r| r.kind.ends_with("/styles"))

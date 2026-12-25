@@ -247,6 +247,35 @@ fn flood_ods_row_cells_go_straight_to_the_sheet() {
     }
 }
 
+/// F17: every <Relationship/> was kept (72 bytes for 15 bytes of XML), with
+/// no limit: 960 MB from a 400 KB file. A part may list at most four
+/// relationships per allowed zip entry.
+#[test]
+fn flood_relationships_are_capped() {
+    let lim = Limits::default();
+    let cap = 4 * lim.max_entries;
+    let rels = |n: usize| {
+        format!(
+            "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"{NS_REL}/officeDocument\" Target=\"word/document.xml\"/>{}</Relationships>",
+            "<Relationship/>".repeat(n)
+        )
+    };
+    let build = |n: usize| {
+        zip_of(&[
+            entry("_rels/.rels", rels(n)),
+            entry(
+                "word/document.xml",
+                format!(
+                    "<w:document xmlns:w=\"{NS_W}\"><w:body>{}</w:body></w:document>",
+                    wp("hi")
+                ),
+            ),
+        ])
+    };
+    assert_eq!(err_code(parse(&build(cap - 1), &lim)), "ok");
+    assert_eq!(err_code(parse(&build(cap), &lim)), "too_large");
+}
+
 // ── Fuzzer ─────────────────────────────────────────────────
 
 /// Peak bytes held by one parse may not pass MEM_FACTOR times the XML it
