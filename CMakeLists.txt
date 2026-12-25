@@ -112,6 +112,24 @@ find_package(Qt5 REQUIRED COMPONENTS Widgets PrintSupport Network Concurrent Sql
 # icons render as broken-image placeholders — acceptable degradation.
 find_package(Qt5 QUIET COMPONENTS Svg)
 
+# v0.1.141 — whether a screen reader runs (src/np_a11y.h) comes from the
+# platform: on Linux org.a11y.Status on the D-Bus session bus, read with
+# QtDBus (part of qtbase; Qt's own xcb and Wayland plugins already load it);
+# SPI_GETSCREENREADER on Windows; NSWorkspace on macOS (AppKit). The readers
+# (src/a11y_watch/, not globbed) go into the app and the tests that check
+# them, so the editor's other test targets need none of these libraries.
+if(WIN32)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_win.cpp)
+    set(NP_A11Y_WATCH_LIBS user32)
+elseif(APPLE)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_mac.mm)
+    set(NP_A11Y_WATCH_LIBS "-framework AppKit")
+else()
+    find_package(Qt5 REQUIRED COMPONENTS DBus)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_linux.cpp)
+    set(NP_A11Y_WATCH_LIBS Qt5::DBus)
+endif()
+
 # v0.1.63 — optional QtWebEngine for Vega-Lite chart rendering. On distros
 # that don't ship libqt5webengine5 (e.g. minimal CI containers), the option
 # can be flipped off and VegaChartRenderer compiles a QLabel stub instead.
@@ -415,6 +433,8 @@ target_link_libraries(${EXE_NAME} PRIVATE
     ${QSCINTILLA_LIB}
     ${RUST_LIB}
 )
+target_sources(${EXE_NAME} PRIVATE ${NP_A11Y_WATCH_SOURCES})
+target_link_libraries(${EXE_NAME} PRIVATE ${NP_A11Y_WATCH_LIBS})
 if(Qt5Svg_FOUND)
     target_link_libraries(${EXE_NAME} PRIVATE Qt5::Svg)
     # Enables DiagramView's SVG + HTML export (QSvgGenerator). PNG/PDF always work.
@@ -5814,6 +5834,22 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
             LABELS "regression;perf;v0141" TIMEOUT 300 RUN_SERIAL TRUE)
     endforeach()
     message(STATUS "Regression test enabled — target: test_perf_v0141")
+endif()
+
+# v0.1.141 — screen-reader support (src/np_a11y.*): the decision for Linux,
+# Windows and macOS from injected answers, the cached answer and its signal,
+# Qt's own "accessibility active" deciding only when there is no status to
+# read, the environment variable, the Preferences value. Pure logic; the platform readers and the editor's
+# use of it are test_perf_a11y_status.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_a11y_decision.cpp")
+    add_executable(test_a11y_decision test_a11y_decision.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp ${CMAKE_SOURCE_DIR}/src/np_a11y.h)
+    target_include_directories(test_a11y_decision PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_a11y_decision PRIVATE Qt5::Gui Qt5::Test)
+    notepatra_add_qt_test(test_a11y_decision)
+    set_tests_properties(test_a11y_decision PROPERTIES
+        LABELS "regression;a11y;v0141" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_a11y_decision")
 endif()
 
 # v0.1.139 — Edit > Insert > Emoji & Symbols and Alt+X (src/emoji_picker.*,

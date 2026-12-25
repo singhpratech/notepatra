@@ -51,6 +51,8 @@
 #include "file_open_filter.h"
 #include "numerals.h"
 #include "ui_language.h"
+#include "np_a11y.h"
+#include "a11y_watch/a11y_watch.h"
 
 // NOTEPATRA_VERSION is injected at compile time from CMakeLists.txt's
 // project(Notepatra VERSION X.Y.Z ...) so a single bump in CMake propagates
@@ -316,6 +318,10 @@ int main(int argc, char *argv[]) {
     // actually installed (a Hindi catalogue that fails to load means English
     // and ASCII digits) and the Numbers choice in Preferences.
     npSetNativeDigits(npNativeDigitsWanted(uiLanguageInEffect, Config::instance().uiNumerals));
+    // Screen-reader support (np_a11y.h): what the platform says, before any
+    // editor exists. The first answer may come with the event loop; it
+    // never waits here.
+    NpA11yWatch::start();
 #ifdef Q_OS_UNIX
     installQuitSignalHandlers(&app);
 #endif
