@@ -402,27 +402,48 @@ const MEM_PER_REPEATED_CELL: usize = 48;
 /// A part may list 4 * max_entries relationships (Id, Type, Target each).
 const MEM_PER_RELATIONSHIP: usize = 128;
 
-/// The memory a case may use: MEM_FACTOR times its XML, plus the cell
-/// budget when the XML repeats ODF cells or rows, plus the relationship
-/// cap when a .rels part is large.
+/// What in a case may legitimately outgrow its XML.
+#[derive(Default)]
+struct Shape {
+    /// ODF table:number-*-repeated (cells count against max_cells).
+    repeats: bool,
+    /// A .rels part past 64 KB (capped at 4 * max_entries records).
+    big_rels: bool,
+    /// ODF <text:s text:c="N"/> runs and xlsx shared formulas, expanded
+    /// against the max_text budget.
+    expands_text: bool,
+}
+
+/// The memory a case may use: MEM_FACTOR times its XML, plus the cap that
+/// bounds each designed expansion the case contains.
 fn mem_bound(c: &Case, lim: &Limits) -> usize {
-    let (repeats, big_rels) = zip_shape(&c.mutated);
+    let sh = zip_shape(&c.mutated);
     let mut bound = MEM_FACTOR * c.xml_bytes + MEM_SLACK;
-    if repeats {
+    if sh.repeats {
         bound += MEM_PER_REPEATED_CELL * lim.max_cells;
     }
-    if big_rels {
+    if sh.big_rels {
         bound += MEM_PER_RELATIONSHIP * 4 * lim.max_entries;
+    }
+    if sh.expands_text {
+        // The text once, doubled by string growth.
+        bound += 2 * usize::try_from(lim.max_text).unwrap_or(usize::MAX / 4);
     }
     bound
 }
 
-/// (some part mentions an ODF repeat attribute, some .rels part inflates
-/// past 64 KB), reading the zip with the zip crate directly.
-fn zip_shape(data: &[u8]) -> (bool, bool) {
-    let (mut repeats, mut big_rels) = (data.windows(10).any(|w| w == b"-repeated="), false);
+fn scan_shape(sh: &mut Shape, xml: &[u8]) {
+    let has = |pat: &[u8]| xml.windows(pat.len()).any(|w| w == pat);
+    sh.repeats |= has(b"-repeated=");
+    sh.expands_text |= has(b"text:c=") || has(b"t=\"shared\"");
+}
+
+/// Reads the zip with the zip crate directly (not the code under test).
+fn zip_shape(data: &[u8]) -> Shape {
+    let mut sh = Shape::default();
+    scan_shape(&mut sh, data);
     let Ok(mut z) = zip::ZipArchive::new(std::io::Cursor::new(data)) else {
-        return (repeats, big_rels);
+        return sh;
     };
     for i in 0..z.len().min(64) {
         let Ok(f) = z.by_index(i) else { continue };
@@ -434,10 +455,10 @@ fn zip_shape(data: &[u8]) -> (bool, bool) {
         {
             continue;
         }
-        repeats |= buf.windows(10).any(|w| w == b"-repeated=");
-        big_rels |= rels && buf.len() > 64 << 10;
+        scan_shape(&mut sh, &buf);
+        sh.big_rels |= rels && buf.len() > 64 << 10;
     }
-    (repeats, big_rels)
+    sh
 }
 
 fn env_u64(name: &str) -> Option<u64> {
