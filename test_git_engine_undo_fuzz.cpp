@@ -1722,6 +1722,23 @@ static void runRegressions(const QString &base) {
               r.errorKind == GitErrorKind::NeedsSignIn && ms < 15000 && !QFileInfo::exists(marker),
               describe(r) + QString(" after %1 ms, askpass ran: %2").arg(ms).arg(QFileInfo::exists(marker)));
     }
+    {
+        Lab L(base, "R18b a server that never answers: the probe stops with a clear message");
+        L.commitFile("f.txt", "1\n", "1");
+        QTcpServer silent; // accepts the connection, never answers
+        silent.listen(QHostAddress::LocalHost);
+        GitEngine &e = L.open();
+        QElapsedTimer t;
+        t.start();
+        const GitOutcome r = run([&](GitEngine::Done d) {
+            e.testRemote(QString("http://127.0.0.1:%1/repo.git").arg(silent.serverPort()), d);
+        });
+        const qint64 ms = t.elapsed();
+        check("R18b timeout within 20 s, saying the server didn't answer",
+              r.errorKind == GitErrorKind::Timeout && ms < 20000 &&
+                  r.message.contains("didn't answer"),
+              describe(r) + QString(" after %1 ms").arg(ms));
+    }
 #endif
     {
         Lab L(base, "R19 a torn last line in the activity log does not swallow the next entry");

@@ -217,9 +217,15 @@ GitJobContext::GitJobContext(GitEngine *engine, std::shared_ptr<GitEngineCore> c
 
 QProcessEnvironment GitJobContext::baseEnv(const GitRunOptions &o) {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    // Never prompt: a missing credential is an error, not a hang.
+    // Never prompt: a missing credential is an error, not a hang. That
+    // includes askpass programs (a GUI dialog that waits for a click, from
+    // GIT_ASKPASS, core.askPass or SSH_ASKPASS): an empty GIT_ASKPASS wins
+    // over the other two, and ssh is told never to ask.
     env.insert(QStringLiteral("GIT_TERMINAL_PROMPT"), QStringLiteral("0"));
     env.insert(QStringLiteral("GCM_INTERACTIVE"), QStringLiteral("never"));
+    env.insert(QStringLiteral("GIT_ASKPASS"), QString());
+    env.remove(QStringLiteral("SSH_ASKPASS"));
+    env.insert(QStringLiteral("SSH_ASKPASS_REQUIRE"), QStringLiteral("never"));
     // Parseable English output whatever the user's locale.
     env.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
     // No editor ever opens from here: messages come from files.
@@ -1473,10 +1479,20 @@ void GitEngine::testRemote(const QString &urlOrRemote, Done done) {
                 fail(o, QLatin1String(GitErrorKind::Refused), tr("Enter a server address."));
                 return o;
             }
+            // A probe: a hard limit on the whole call, not on silence.
+            constexpr int kProbeMs = 15000;
             GitRunOptions opt;
             opt.network = true;
+            opt.timeoutMs = kProbeMs;
             const GitRunResult r =
                 ctx.git({QStringLiteral("ls-remote"), QStringLiteral("--heads"), urlOrRemote}, opt);
+            if (r.timedOut) {
+                fail(o, QLatin1String(GitErrorKind::Timeout),
+                     tr("The server didn't answer within %n second(s). Check the address and "
+                        "your network, then try again.",
+                        nullptr, kProbeMs / 1000));
+                return o;
+            }
             if (!r.ok) {
                 classify(r, tr("Connection test"), o);
                 return o;
