@@ -499,7 +499,7 @@ QWidget *GitToolWidget::buildHeader() {
     m_folderBtn->setAccessibleName(tr("Open another folder"));
     m_folderBtn->setAutoRaise(true);
     l->addWidget(m_folderBtn);
-    m_repoName = new QLabel(tr("Git"));
+    m_repoName = new QLabel(tr("Tahni"));
     m_repoName->setObjectName(QStringLiteral("repoName"));
     QFont f = m_repoName->font();
     f.setBold(true);
@@ -1654,11 +1654,11 @@ void GitToolWidget::showNotRepo(const QString &error) {
     if (!error.isEmpty() && !gitMissing)
         m_notRepoText->setToolTip(error);
     m_turnOnBtn->setVisible(!gitMissing && !m_dir.isEmpty() && !home);
-    m_repoName->setText(m_dir.isEmpty() ? tr("Git") : QFileInfo(m_dir).fileName());
+    m_repoName->setText(m_dir.isEmpty() ? tr("Tahni") : QFileInfo(m_dir).fileName());
     m_branchChip->setText(tr("no versions yet"));
     for (QPushButton *b : {m_fetchBtn, m_pullBtn, m_pushBtn, m_mergeBtn})
         b->setEnabled(false);
-    emit titleChanged(tr("Git"));
+    emit titleChanged(tr("Tahni"));
     updateGuide();
 }
 
@@ -1669,7 +1669,7 @@ void GitToolWidget::attach(GitEngine *e) {
     m_terminal->setWorkingDirectory(e->root());
     m_repoName->setText(QFileInfo(e->root()).fileName());
     m_repoName->setToolTip(QDir::toNativeSeparators(e->root()));
-    emit titleChanged(tr("Git \u00B7 %1").arg(QFileInfo(e->root()).fileName()));
+    emit titleChanged(tr("Tahni \u00B7 %1").arg(QFileInfo(e->root()).fileName()));
     m_engineConns << connect(e, &GitEngine::actionStarted, this, [this](const QString &title) {
         ++m_running;
         setBusyUi(true, title);

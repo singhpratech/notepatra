@@ -17,6 +17,7 @@
 #include "git_engine_registry.h"
 #include "git_history_model.h"
 #include "gittool.h"
+#include "statusbar.h"
 #include "gittool_dialogs.h"
 #include "tabmanager.h"
 #include "terminal.h"
@@ -829,6 +830,52 @@ int main(int argc, char **argv) {
     });
     waitFor([&shared]() { return shared != nullptr; });
     check("the tool uses the registry's shared engine", shared == eng);
+
+    std::printf("== the tool is named Tahni; git is the program it runs ==\n");
+    {
+        // "Git" is a trademark: the tool is Tahni wherever it is named, and
+        // "git" stays where the version-control program itself is meant.
+        const QString title = tabs->tabText(tabs->indexOf(g_tool));
+        check("the tab is \"Tahni · <repo>\"", title == QString("Tahni \u00B7 my project"), title);
+        check("Tools > Tahni", gitAct->text() == QLatin1String("Tahni"), gitAct->text());
+        check("whoever looks for git finds Tahni (its tips say git)",
+              gitAct->statusTip().contains("git", Qt::CaseInsensitive) &&
+                  gitAct->toolTip().contains("git", Qt::CaseInsensitive),
+              gitAct->statusTip() + " | " + gitAct->toolTip());
+        QToolButton *tb = nullptr;
+        for (QToolButton *b : mw.findChildren<QToolButton *>(QStringLiteral("featureShortcutButton")))
+            if (b->text() == QLatin1String("Tahni") || b->text() == QLatin1String("Git"))
+                tb = b;
+        check("the icon row's button reads Tahni", tb && tb->text() == QLatin1String("Tahni"),
+              tb ? tb->text() : QString("(none)"));
+        check("and its tooltip says git", tb && tb->toolTip().contains("git", Qt::CaseInsensitive),
+              tb ? tb->toolTip() : QString());
+        bool statusNamed = false;
+        QStringList shown;
+        if (auto *sb = mw.findChild<NppStatusBar *>())
+            for (QLabel *l : sb->findChildren<QLabel *>())
+                if (l->isVisible()) {
+                    shown << l->text().trimmed();
+                    statusNamed = statusNamed || l->text().trimmed() == title;
+                }
+        check("the status bar names the tab", statusNamed, shown.join(" | "));
+        QStringList old;
+        for (QAction *a : mw.findChildren<QAction *>())
+            if (a->text() == QLatin1String("Git") || a->statusTip().startsWith("Opens Git") ||
+                a->toolTip().startsWith("Open Git"))
+                old << "action: " + a->text();
+        for (int i = 0; i < tabs->count(); ++i)
+            if (qobject_cast<GitToolWidget *>(tabs->widget(i)) && tabs->tabText(i).startsWith("Git"))
+                old << "tab: " + tabs->tabText(i);
+        for (QToolButton *b : mw.findChildren<QToolButton *>(QStringLiteral("featureShortcutButton")))
+            if (b->text() == QLatin1String("Git") || b->toolTip().startsWith("Open Git"))
+                old << "button: " + b->text();
+        check("no surface names the tool Git", old.isEmpty(), old.join(", "));
+        bool activityKept = false;
+        for (QLabel *l : g_tool->findChildren<QLabel *>())
+            activityKept = activityKept || l->text() == QLatin1String("Git activity");
+        check("\"Git activity\" (the git commands the buttons ran) keeps git", activityKept);
+    }
 
     {
         const QStringList bad = unexplainedButtons(g_tool);

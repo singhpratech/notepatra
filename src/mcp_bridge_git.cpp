@@ -866,8 +866,8 @@ void verbPaths(const R &r) {
                       McpBridge::tr("Deleted:") + QLatin1Char('\n') + Card::bulletList(del);
             const QString warn = McpBridge::tr(
                 "Data loss risk: the uncommitted changes in these files are thrown away (staged "
-                "ones too). A safety copy is kept, so Undo in the Git tool (or git_undo) can "
-                "bring them back.");
+                "ones too). A safety copy is kept, so Undo in Tahni (or git_undo) can bring "
+                "them back.");
             const bool useAll = all && skipped.isEmpty();
             ask(r, desc, pv, warn, [r, rels, del, skipped, useAll, inclU](Reply done) {
                 auto fin = [r, rels, del, skipped, done](const GitOutcome &o) {
@@ -1094,8 +1094,8 @@ void verbCheckout(const R &r) {
                                .arg(shownRepo(r), shownName(cur), name) +
                            Card::branchNameCodePoints(name);
                     warn = McpBridge::tr("Data loss risk: uncommitted changes are thrown away. A "
-                                         "safety copy is kept, so Undo in the Git tool (or "
-                                         "git_undo) can bring them back.");
+                                         "safety copy is kept, so Undo in Tahni (or git_undo) "
+                                         "can bring them back.");
                     pv = Card::bulletList(changed);
                 }
                 ask(r, desc, pv, warn, [r, name, discard](Reply done) {
@@ -1197,7 +1197,7 @@ void verbStash(const R &r) {
                                .arg(shownRepo(r))
                                .arg(index)
                                .arg(what);
-                    warn = McpBridge::tr("A copy is kept, so Undo in the Git tool (or git_undo) "
+                    warn = McpBridge::tr("A copy is kept, so Undo in Tahni (or git_undo) "
                                          "can bring the stash back.");
                 } else if (index == 0) {
                     //: %1 is the git stash action, pop or apply (kept in English).
@@ -2191,8 +2191,8 @@ void verbConflict(const R &r) {
                                           nullptr, int(rels.size())))
                         .arg(shownRepo(r));
                 const QString warn = McpBridge::tr("The other side's changes in these files are "
-                                                   "dropped. Undo in the Git tool (or git_undo) "
-                                                   "brings them back.");
+                                                   "dropped. Undo in Tahni (or git_undo) brings "
+                                                   "them back.");
                 ask(r, desc, Card::bulletList(rels), warn, [r, rels, ours](Reply done) {
                     // One engine action per file, in order; stop at the first failure.
                     auto ids = std::make_shared<QJsonArray>();
@@ -2503,7 +2503,7 @@ void verbRemote(const R &r) {
             else {
                 desc =
                     McpBridge::tr("remove remote '%1' from %2").arg(shownName(name), shownRepo(r));
-                warn = McpBridge::tr("Its remote-tracking branches go too. Undo in the Git tool "
+                warn = McpBridge::tr("Its remote-tracking branches go too. Undo in Tahni "
                                      "(or git_undo) adds it back.");
             }
             ask(r, desc, QString(), warn, [r, action, name, url, newName](Reply done) {
@@ -2686,8 +2686,8 @@ void verbRemoteBranch(const R &r) {
                         known.isEmpty()
                             ? McpBridge::tr("Notepatra has no copy of this branch, so it cannot "
                                             "be restored afterwards.")
-                            : McpBridge::tr("It goes for everyone using the server. Undo in the "
-                                            "Git tool (or git_undo) can upload it again.");
+                            : McpBridge::tr("It goes for everyone using the server. Undo in "
+                                            "Tahni (or git_undo) can upload it again.");
                     ask(r, desc, QString(), warn, [r, to, name](Reply done) {
                         r->e->deleteRemoteBranch(
                             to, name, GitSource::Mcp, [r, to, name, done](const GitOutcome &o) {
@@ -2764,7 +2764,7 @@ void verbBranchManage(const R &r) {
                                                 "no other branch has (it was at %3)")
                                 : McpBridge::tr("delete branch '%1' in %2 (it was at %3)"))
                            .arg(shownName(name), shownRepo(r), info->oid.left(7));
-                warn = McpBridge::tr("Its last commit is kept, so Undo in the Git tool (or "
+                warn = McpBridge::tr("Its last commit is kept, so Undo in Tahni (or "
                                      "git_undo) can bring the branch back.");
             } else {
                 if (!remoteBranchNames(bs).contains(upstream))
@@ -2880,7 +2880,7 @@ void verbReset(const R &r) {
                     const QString warn =
                         hard ? McpBridge::tr("Data loss risk: uncommitted changes in tracked files "
                                              "are thrown away. A safety copy is kept, so Undo in "
-                                             "the Git tool (or git_undo) can bring them back.")
+                                             "Tahni (or git_undo) can bring them back.")
                              : QString();
                     const QString oid = d.oid;
                     ask(r, desc, pv, warn, [r, oid, mode](Reply done) {
