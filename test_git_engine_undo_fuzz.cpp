@@ -1575,6 +1575,25 @@ static void runRegressions(const QString &base) {
         Q_UNUSED(s0)
     }
     {
+        Lab L(base, "R12b a file marked skip-worktree by hand stays marked after an undo");
+        L.commitFile("local.cfg", "shared\n", "1");
+        L.commitFile("f.txt", "1\n", "2");
+        git(L.repo, {"update-index", "--skip-worktree", "local.cfg"});
+        put(L.repo, "local.cfg", "my machine only\n");
+        put(L.repo, "f.txt", "changed\n");
+        GitEngine &e = L.open();
+        const GitOutcome dc = run([&](GitEngine::Done d) { e.discard({"f.txt"}, GitSource::Button, d); });
+        const GitOutcome sp = run([&](GitEngine::Done d) { e.stashPush(QString(), false, GitSource::Button, d); });
+        Q_UNUSED(sp)
+        put(L.repo, "f.txt", "changed again\n");
+        const GitOutcome da = run([&](GitEngine::Done d) { e.discardAll(false, GitSource::Button, d); });
+        const GitOutcome u = L.undo(da);
+        const QString tags = git(L.repo, {"ls-files", "-t", "local.cfg"}).out;
+        check("R12b local.cfg is still skip-worktree with its local content",
+              dc.ok && u.ok && tags.startsWith("S ") && L.read("local.cfg") == "my machine only\n",
+              describe(u) + "\nls-files -t: " + tags + "\nfile: " + QString::fromUtf8(L.read("local.cfg")));
+    }
+    {
         Lab L(base, "R13 core.autocrlf: discard + undo gives back the exact bytes");
         git(L.repo, {"config", "core.autocrlf", "true"});
         L.commitFile("lf.txt", "one\ntwo\n", "1");

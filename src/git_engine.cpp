@@ -779,11 +779,45 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
         unmergedEntries.append(rec);
     }
     if (paths.isEmpty()) {
+        // read-tree drops the skip-worktree and assume-unchanged bits (a
+        // sparse checkout, or files the user told git to leave alone);
+        // without them those files look deleted or changed afterwards.
+        QStringList skip, assume;
+        for (const QString &rec : nulSplit(git({QStringLiteral("ls-files"), QStringLiteral("-z"),
+                                                QStringLiteral("-t"), QStringLiteral("-v")})
+                                               .out)) {
+            if (rec.size() < 3)
+                continue;
+            const QChar tag = rec.at(0);
+            if (tag == QLatin1Char('S') || tag == QLatin1Char('s'))
+                skip << rec.mid(2);
+            if (tag.isLower())
+                assume << rec.mid(2);
+        }
         const GitRunResult r = act({QStringLiteral("read-tree"), s.indexTree});
         if (!r.ok) {
             if (err)
                 *err = r.text();
             return false;
+        }
+        if (!skip.isEmpty() || !assume.isEmpty()) {
+            const QStringList now = nulSplit(git({QStringLiteral("ls-files"), QStringLiteral("-z")}).out);
+            const QSet<QString> have(now.begin(), now.end());
+            auto mark = [&](const QStringList &list, const QString &flag) {
+                QByteArray in;
+                for (const QString &f : list)
+                    if (have.contains(f))
+                        in += f.toUtf8() + '\0';
+                if (in.isEmpty())
+                    return;
+                GitRunOptions io;
+                io.input = in;
+                git({QStringLiteral("update-index"), QStringLiteral("-z"), flag,
+                     QStringLiteral("--stdin")},
+                    io);
+            };
+            mark(skip, QStringLiteral("--skip-worktree"));
+            mark(assume, QStringLiteral("--assume-unchanged"));
         }
         if (!unmergedEntries.isEmpty() &&
             !restoreIndexEntries(QStringList(unmergedPaths.begin(), unmergedPaths.end()),
