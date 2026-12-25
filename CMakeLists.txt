@@ -4516,6 +4516,27 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_undo_fu
     message(STATUS "Regression test enabled — target: test_git_engine_undo_fuzz")
 endif()
 
+# Git engine stopped half-way (v0.1.141): git or the whole app killed during
+# commit, merge, pick, rewrite, stash, push and undo; after a restart fsck is
+# clean, lock files are reported (never deleted), the interruption is logged
+# and nothing is lost. POSIX only; prints SKIP elsewhere.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_crash.cpp")
+    add_executable(test_git_engine_crash
+        test_git_engine_crash.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_crash PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_crash PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_crash)
+    set_tests_properties(test_git_engine_crash PROPERTIES LABELS "unit;git;engine" TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_git_engine_crash")
+endif()
+
 # Git tool tab (v0.1.141): Tools > Git in a real MainWindow on a temp repo and a
 # bare "server": guide identity, stage/commit, Undo from the activity log,
 # branches, a merge conflict, Add remote, Publish, Delete on server, squash +
