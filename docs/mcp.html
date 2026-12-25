@@ -232,6 +232,8 @@
   .callout.warning { border-left: 4px solid #f59e0b; }
   .callout.success { border-left: 4px solid #10b981; }
   .callout strong { color: var(--text); }
+  .callout ol { margin: 8px 0 0; padding-left: 22px; }
+  .callout li { margin: 4px 0; }
 
 
   /* On-page contents strip */
@@ -323,25 +325,28 @@
 <main class="content" id="main">
 
   <h1>Your editor, readable by your AI</h1>
-  <p class="lead">From v0.1.118, Notepatra ships <code>notepatra-mcp</code> — a Model Context Protocol server that lets Claude Desktop, Claude Code, OpenAI Codex, the OpenAI Agents SDK, and any spec-compliant MCP client see what you have open, search your workspace, run read-only SQL (over data files in the Full edition), read your Git status and Noter notes, and — only with your explicit per-action approval — edit, save, and create notes. The server talks to your client over stdio and to the editor over a local socket, and opens no network connections of its own. Tools that use a saved database connection talk to that database, and the REST and git network tools run only after you approve them; see <a href="#faq">Is my data sent anywhere?</a></p>
+  <p class="lead"><code>notepatra-mcp</code> is Notepatra's Model Context Protocol server. It lets Claude Desktop, Claude Code, OpenAI Codex, the OpenAI Agents SDK, and any spec-compliant MCP client see what you have open, search your workspace, run read-only SQL (over CSV in every edition; Parquet and JSON in Full), read your Git status and Noter notes, and — only with your explicit per-action approval — edit, save, and create notes. The server talks to your client over stdio and to the editor over a local socket, and opens no network connections of its own. Tools that use a saved database connection talk to that database, and the REST and git network tools run only after you approve them; see <a href="#faq">Is my data sent anywhere?</a></p>
 
   <div class="callout info">
-    <strong>Release status.</strong> MCP first shipped in v0.1.118; the current release is v0.1.140. The server provides <strong>119 tools</strong> (46 read, 22 act, 51 write; v0.1.133 added 70 of them: tab, line, case, comment, encoding and view control, pure text tools, Git writes, Noter management, preferences, data and REST) and supports Windows named-pipe transport, and v0.1.120 adds a prebuilt, cosign-signed Windows sidecar (<code>notepatra-mcp-windows-x64.zip</code>) plus a one-click <code>notepatra-mcp.mcpb</code> Claude Desktop bundle as release assets. Everything on this page describes v0.1.140.
-    <br><br>
-    <strong>v0.1.125, v0.1.126 and v0.1.127 were all MCP-only releases</strong>, driven by testing this server against a real editor rather than by new features. v0.1.125 fixed a credential leak in <code>search_project</code>, a <code>goto_line</code> that reported success from the wrong line, and a sidecar that hung on every mistyped argument. A retest then found that the credential fix covered only one of four read paths — see <a href="#v127">what changed in v0.1.127</a> below.
+    <strong>Set it up in three steps.</strong>
+    <ol>
+      <li>Download <code>notepatra-mcp</code> for your platform from the <a href="https://github.com/singhpratech/notepatra/releases/latest">latest release</a> and put it on your <code>PATH</code>.</li>
+      <li>Register it with your client, with the argument <code>--socket</code>. For Claude Code: <code>claude mcp add notepatra -- notepatra-mcp --socket</code> (<a href="#setup">every client</a>).</li>
+      <li>Start Notepatra and ask your assistant "what do I have open?". A write waits until you click Approve inside the editor.</li>
+    </ol>
   </div>
 
   <nav class="pagenav">
     On this page:
     <a href="#what-it-is">What it is</a> ·
     <a href="#tools">The 119 tools</a> ·
-    <a href="#v133">New in v0.1.133</a> ·
-    <a href="#v127">New in v0.1.127</a> ·
     <a href="#approval">Write approval</a> ·
     <a href="#setup">Setup per client</a> ·
     <a href="#resources-prompts">Resources &amp; prompts</a> ·
     <a href="#limitations">Limitations</a> ·
-    <a href="#faq">FAQ</a>
+    <a href="#faq">FAQ</a> ·
+    <a href="#v133">What changed in v0.1.133</a> ·
+    <a href="#v127">What changed in v0.1.127</a>
   </nav>
 
   <h2 id="what-it-is" class="anchor-target">What it is</h2>
@@ -403,7 +408,7 @@
       <tr><td><code>markdown_convert</code></td><td>Tools &gt; Markdown Converter as data: table, list, code block, bold, italic, link, heading, HTML to Markdown.</td></tr>
       <tr><td><code>mermaid_to_npd</code></td><td>Translate Mermaid diagram text to Notepatra Diagram (<code>.npd</code>) source with the Diagram tab's importer. Flowcharts only: other Mermaid types return an error naming the type.</td></tr>
       <tr><td><code>list_symbols</code></td><td>Classes and functions in a tab, from the Function List parser: <code>{name, kind, line}</code>.</td></tr>
-      <tr><td><code>list_hunks</code></td><td>The changed hunks of one file versus <code>HEAD</code> (the change gutter), numbered for <code>git_hunk</code>. Credential files refused.</td></tr>
+      <tr><td><code>list_hunks</code></td><td>The changed hunks of one file versus <code>HEAD</code> (the hunks the change margin offers to stage or revert), numbered for <code>git_hunk</code>. Credential files refused.</td></tr>
       <tr><td><code>list_conflicts</code></td><td>Conflicted files, or one file's <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code> regions with both sides, numbered for <code>resolve_conflict</code>.</td></tr>
       <tr><td><code>search_notes</code></td><td>Search the text of every Noter note the way the Noter sidebar does (every term must appear); returns file, title and a snippet.</td></tr>
       <tr><td><code>get_preferences</code></td><td>The editor and view preferences MCP may change, with each key's type and range. AI, cloud, network, plugin, update and history settings are never included.</td></tr>
@@ -443,7 +448,7 @@
       <tr><td><code>set_preview</code></td><td>Show or hide the Preview pane for a tab.</td></tr>
       <tr><td><code>open_connections_dialog</code></td><td>Open Manage Connections (non-modal), where you type passwords; MCP never takes or returns one.</td></tr>
       <tr><td><code>open_schema_browser</code></td><td>Open the database schema browser (non-modal).</td></tr>
-      <tr><td><code>compare_with_file</code></td><td>Compare a tab with a file on disk (Tools &gt; Compare with File); the path must pass the credential deny-list.</td></tr>
+      <tr><td><code>compare_with_file</code></td><td>Compare a tab with a file on disk (Utilities &gt; Compare with File); the path must pass the credential deny-list.</td></tr>
       <tr><td><code>test_connection</code></td><td>Open a saved connection with its stored settings and credentials and report ok or the error (passwords and key=value secrets scrubbed); 20 s timeout. No card: it changes nothing, but it does connect to that database.</td></tr>
     </tbody>
   </table></div>
@@ -495,6 +500,163 @@
       <tr><td><code>clear_recent_files</code></td><td>Clear File &gt; Recent Files.</td></tr>
     </tbody>
   </table></div>
+
+  <h2 id="approval" class="anchor-target">The write-approval model</h2>
+  <p>The write tools <strong>never execute on arrival</strong> (<code>close_tab</code> and <code>reload_tab</code> skip the card only when nothing unsaved would be lost). Each incoming write request shows a non-modal approval card inside the Notepatra window — it does not steal focus or block your typing — describing what the assistant wants to do, with a preview of the text involved and two buttons: <strong>Approve</strong> and <strong>Deny</strong>.</p>
+  <ul>
+    <li><strong>Nothing happens until you click Approve.</strong> The tool call blocks; the assistant just waits.</li>
+    <li><strong>120-second auto-deny, shown on the card.</strong> The card counts down the time left. If you don't respond within two minutes, the request is denied automatically and the assistant receives the error <code>approval timed out</code>. A client that sent a <code>progressToken</code> hears <code>notifications/progress</code> while it waits.</li>
+    <li><strong>The card names the document, and the write follows it.</strong> Each card says which tool, which tab, which operation and on what scope. If that tab is closed before you approve, the write fails instead of landing in another document.</li>
+    <li><strong>Some destinations are never offered.</strong> Writes to credential stores, shell start-up files, autostart entries, cron spools, git hooks and <code>.gitconfig</code> are refused before any card appears.</li>
+    <li><strong>Deny is a first-class answer.</strong> Click Deny and the assistant receives <code>denied by user</code> — as a tool error it can read and react to, not a silent failure.</li>
+    <li><strong>One card at a time, in order.</strong> Multiple pending writes queue FIFO; you decide each one individually. No batch-approve.</li>
+    <li><strong>No headless fallback — by design.</strong> If there is no visible editor window to host the card, the write is denied with <code>approval unavailable</code>. There is no auto-approve setting, no environment variable, and no config flag that bypasses the card.</li>
+  </ul>
+  <p>The gate lives in the editor process itself (the C++ bridge), not in the MCP sidecar — so a modified or malicious MCP client still cannot write without a human clicking Approve inside Notepatra. Read and act tools don't prompt: they do not change document text or write your files (view and theme changes are saved as preferences). They are not all local, though: tools that use a saved database connection open a connection to that database.</p>
+
+  <h2 id="setup" class="anchor-target">Setup — pick your client</h2>
+  <p>The server binary is <code>notepatra-mcp</code>. All snippets below pass <code>--socket</code>, which connects it to the running editor; make sure <code>notepatra-mcp</code> is on your <code>PATH</code> (or use its absolute path), and have Notepatra running when the assistant calls a tool.</p>
+
+  <h3>Get <code>notepatra-mcp</code></h3>
+  <p>From v0.1.118, every <a href="https://github.com/singhpratech/notepatra/releases/latest">GitHub release</a> ships prebuilt <code>notepatra-mcp</code> binaries — cosign-signed like every other release artifact:</p>
+  <ul>
+    <li><code>notepatra-mcp-linux-x64.tar.gz</code></li>
+    <li><code>notepatra-mcp-linux-arm64.tar.gz</code></li>
+    <li><code>notepatra-mcp-macos-arm64.tar.gz</code></li>
+    <li><code>notepatra-mcp-windows-x64.zip</code></li>
+    <li><code>notepatra-mcp.mcpb</code> (Claude Desktop one-click)</li>
+  </ul>
+  <p>Extract, <code>chmod +x notepatra-mcp</code>, and put it somewhere on your <code>PATH</code>:</p>
+  <pre><code>tar xzf notepatra-mcp-linux-x64.tar.gz
+chmod +x notepatra-mcp
+sudo mv notepatra-mcp /usr/local/bin/</code></pre>
+  <p><strong>macOS:</strong> Notepatra and the sidecar are not notarized yet. First launch of the app: open it once, then go to System Settings › Privacy &amp; Security and click Open Anyway (on macOS 14 and earlier, right-click › Open also works). If macOS blocks the sidecar binary, clear its quarantine flag: <code>xattr -d com.apple.quarantine /usr/local/bin/notepatra-mcp</code> (use your path).</p>
+  <p>Or build it from source — the sidecar lives in <code>notepatra-mcp/</code> in the repo and needs only stable Rust, no other dependencies:</p>
+  <pre><code>cd notepatra-mcp
+cargo build --release   # binary at target/release/notepatra-mcp</code></pre>
+  <p>Windows named-pipe transport arrived in v0.1.119 but did not actually work: it deadlocked on the first verb after the greeting, so no tool call ever completed. <strong>It is fixed in v0.1.120</strong> — the sidecar connects to the running editor over a named pipe (<code>\\.\pipe\…</code>) and <code>--socket</code> works there for real. As of v0.1.120 the signed release bundle provides a prebuilt Windows binary (<code>notepatra-mcp-windows-x64.zip</code>, cosign-signed like the others) and a one-click Claude Desktop bundle (<code>notepatra-mcp.mcpb</code> — install it from Claude Desktop's Settings → Extensions), so Windows users no longer need to build from source. <code>cargo install notepatra-mcp</code> remains a fully supported alternative on every platform.</p>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Client</th><th>Vendor ecosystem</th><th>How it connects</th><th>Works with Notepatra?</th></tr></thead>
+    <tbody>
+      <tr><td>Claude Desktop</td><td>Anthropic</td><td>stdio, via <code>claude_desktop_config.json</code> — or one-click via the <code>notepatra-mcp.mcpb</code> bundle (Settings → Extensions)</td><td>Yes</td></tr>
+      <tr><td>Claude Code</td><td>Anthropic</td><td>stdio, via <code>claude mcp add</code></td><td>Yes</td></tr>
+      <tr><td>Codex CLI</td><td>OpenAI</td><td>stdio, via <code>config.toml</code></td><td>Yes</td></tr>
+      <tr><td>OpenAI Agents SDK</td><td>OpenAI</td><td>stdio, via <code>MCPServerStdio</code></td><td>Yes</td></tr>
+      <tr><td>Other editors and agents</td><td>Various</td><td>stdio, via each client's MCP config</td><td>Yes — any spec-compliant stdio MCP client</td></tr>
+      <tr><td>ChatGPT connectors</td><td>OpenAI</td><td>Remote URL only</td><td>No — cannot reach a desktop editor (see <a href="#limitations">limitations</a>)</td></tr>
+      <tr><td>claude.ai web connectors</td><td>Anthropic</td><td>Remote URL only</td><td>No — cannot reach a desktop editor (see <a href="#limitations">limitations</a>)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Claude Desktop</h3>
+  <p>Add Notepatra to <code>claude_desktop_config.json</code> (Settings → Developer → Edit Config):</p>
+  <pre><code>{
+  "mcpServers": {
+    "notepatra": {
+      "command": "notepatra-mcp",
+      "args": ["--socket"]
+    }
+  }
+}</code></pre>
+  <p>Restart Claude Desktop; the Notepatra tools appear in the tools menu.</p>
+
+  <h3>Claude Code</h3>
+  <p>One command:</p>
+  <pre><code>claude mcp add notepatra -- notepatra-mcp --socket</code></pre>
+  <p>Then <code>/mcp</code> inside Claude Code shows the server and its 119 tools.</p>
+
+  <h3>OpenAI Codex CLI</h3>
+  <p>Add a block to <code>~/.codex/config.toml</code>:</p>
+  <pre><code>[mcp_servers.notepatra]
+command = "notepatra-mcp"
+args = ["--socket"]</code></pre>
+
+  <h3>OpenAI Agents SDK</h3>
+  <p>Use the SDK's stdio server class (Python shown):</p>
+  <pre><code>from agents import Agent, Runner
+from agents.mcp import MCPServerStdio
+
+async with MCPServerStdio(
+    params={"command": "notepatra-mcp", "args": ["--socket"]},
+) as notepatra:
+    agent = Agent(
+        name="Editor assistant",
+        instructions="Help the user work with what they have open in Notepatra.",
+        mcp_servers=[notepatra],
+    )
+    result = await Runner.run(agent, "What tabs do I have open?")</code></pre>
+
+  <h3>Any other MCP client</h3>
+  <p>Anything that can launch a stdio MCP server works, including other editors, agent frameworks, or your own client. Configure it to run the command <code>notepatra-mcp</code> with the argument <code>--socket</code>. The server identifies itself as <code>notepatra-mcp</code> and advertises the <code>tools</code>, <code>resources</code>, and <code>prompts</code> capabilities.</p>
+  <p>Tip: running <code>notepatra-mcp</code> <em>without</em> <code>--socket</code> starts it against a built-in mock editor — handy for testing a client integration without Notepatra running.</p>
+
+  <h2 id="resources-prompts" class="anchor-target">Resources and prompts</h2>
+  <p>Beyond tools, the server exposes two other MCP capabilities:</p>
+  <h3>Resources</h3>
+  <ul>
+    <li><code>notepatra://tab/N</code> — each open tab, as plain text. <code>resources/list</code> enumerates them with their titles.</li>
+    <li><code>notepatra://note/&lt;basename&gt;</code> — each Noter note, as plain text. If two notes share a basename, the colliding ones are addressed by their URI-encoded full path instead, so every note stays reachable.</li>
+    <li><code>notepatra://notes/unavailable</code> — listed only when the editor cannot list your notes (for example, the OS blocks the Noter folder); its description and contents give the reason.</li>
+  </ul>
+  <p>Clients that support MCP resources (Claude Desktop's attachment picker, for example) can pull a tab or note straight into the conversation without a tool call.</p>
+  <h3>Prompts</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Prompt</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>review-current-file</code></td><td>Code-review the file open in the active tab — embeds its live contents and language.</td></tr>
+      <tr><td><code>explain-selection</code></td><td>Explain the text currently selected in the editor.</td></tr>
+      <tr><td><code>summarize-notes</code></td><td>Summarize your Noter notes (embeds up to the 3 most recent).</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="limitations" class="anchor-target">Limitations — the honest list</h2>
+  <ul>
+    <li><strong>The editor must be running.</strong> With <code>--socket</code>, tools need a live Notepatra to talk to; if it isn't running, they return the clean error "Notepatra is not running (start the editor first)" rather than hanging.</li>
+    <li><strong>Writes need a visible window.</strong> The approval card must appear somewhere; with no visible window, writes are denied with <code>approval unavailable</code>. That is deliberate — see the <a href="#approval">approval model</a>.</li>
+    <li><strong>Cloud-only connector surfaces can't reach it.</strong> ChatGPT connectors and claude.ai web connectors only speak to servers reachable at a public URL. A desktop editor on your machine is not that, so those surfaces cannot use <code>notepatra-mcp</code>. Use the desktop or CLI clients above instead.</li>
+    <li><strong>Windows named-pipe transport (added v0.1.119, working from v0.1.120).</strong> The v0.1.119 implementation deadlocked on every verb, so Windows tool calls never completed; v0.1.120 fixes it. The sidecar connects to the running editor over a Windows named pipe (<code>\\.\pipe\…</code>), so <code>--socket</code> works on Linux, macOS, and Windows alike. Prebuilt Windows binaries (<code>notepatra-mcp-windows-x64.zip</code>) and the one-click <code>notepatra-mcp.mcpb</code> Claude Desktop bundle ship as v0.1.120 release assets; <code>cargo install notepatra-mcp</code> remains a fully supported alternative on every platform.</li>
+    <li><strong>Large reads are capped.</strong> <code>read_tab</code> truncates at 5 MB (and says so with a marker in the text) and accepts a smaller <code>max_bytes</code>; <code>search_project</code> returns at most 200 matches per search.</li>
+    <li><strong>Credential files are refused, and you cannot override it.</strong> <code>open_file</code>, <code>read_tab</code>, <code>find_in_tab</code> and both legs of <code>search_project</code> refuse anything matching the credential deny-list — SSH/GPG/AWS key directories, <code>id_rsa</code> anywhere on a path, <code>.env</code> files, <code>*.pem</code> / <code>*.key</code> / <code>*.pfx</code> / <code>*.p12</code> / <code>*.jks</code>, Terraform state. This constrains the MCP surface, not you: open the file yourself and the editor shows it normally. A legitimate <code>*.pem</code> test fixture will be refused, which is the intended trade — a refused read costs you one click, a leaked key does not.</li>
+    <li><strong>The <code>Deny</code> button is less tested than the timeout.</strong> Approval-card denial by 120-second timeout is verified repeatedly; denial by clicking Deny is exercised in the automated suite but has had less real-hands testing.</li>
+    <li><strong>Search defaults to literal.</strong> <code>find_in_tab</code> and <code>search_project</code> match a literal substring by default; pass <code>{regex: true}</code> for a regular-expression search (an invalid pattern is rejected with a clear error).</li>
+  </ul>
+
+  <h2 id="faq" class="anchor-target">FAQ</h2>
+  <h3>Is my data sent anywhere?</h3>
+  <p>Not by the MCP server itself, and nothing by default. The <code>notepatra-mcp</code> binary opens no network connections: it talks to your AI client over stdio (pipes between two processes on your machine) and to the editor over a local per-user socket, and the shipped binary is compiled without networking at all (every CI job runs it and fails unless it reports <code>built without remote support</code>). Some tools do reach beyond your machine, through the editor:</p>
+  <ul>
+    <li><strong>Saved database connections.</strong> <code>run_query</code>, <code>list_tables</code> and <code>describe_table</code> (read tier) and <code>test_connection</code> (act tier) connect to a database you saved, with its stored credentials, without an approval card. <code>export_query_results</code> and <code>execute_sql</code> do so only after you approve. If that database is on another machine, these calls cross the network to it.</li>
+    <li><strong>REST and git.</strong> <code>rest_request</code>, <code>git_fetch</code>, <code>git_pull</code> and <code>git_push</code> are write-tier tools: they reach the server or remote only after you click Approve.</li>
+  </ul>
+  <p>One caveat that applies to every MCP server: whatever your <em>assistant</em> reads through these tools becomes part of its conversation, and goes wherever that client sends its conversations — a local model stays local, a cloud model does not. Choose the client and model accordingly.</p>
+  <h3>What is the remote gateway in v0.1.120, and does it weaken any of this?</h3>
+  <p>v0.1.120 adds an <strong>opt-in</strong> remote gateway, and it is off unless you deliberately build it: the code sits behind a
+  <code>remote</code> Cargo feature that is <em>not</em> in the default feature set, so <code>cargo install notepatra-mcp</code> and every
+  signed release binary contain no gateway and no networking or crypto dependencies at all. If you do build it
+  (<code>cargo build --features remote</code>), <code>serve</code> binds <strong>loopback only</strong> — <code>127.0.0.1</code>, never a LAN or public
+  interface — and a client must complete an 8-digit one-time HMAC pairing to receive a 256-bit bearer token, of which only the SHA-256
+  is stored, mode <code>0600</code>. Scopes are <strong>fail-closed</strong>: a client is read-only unless it paired for more, calls above its
+  scope are rejected at dispatch, and <code>tools/list</code> is filtered to the tiers it is allowed. A missing or invalid token never
+  elevates.</p>
+  <p><strong>The approval gate is unchanged, and there is no remote approval.</strong> A remote write request is only forwarded to the
+  editor, which raises the same Approve / Deny card on <em>your</em> screen. Nobody can approve a write from the far end of the
+  connection, and there is no headless bypass. The editor itself never listens on the network — only the opt-in sidecar gateway binds
+  a socket. The gateway has no TLS of its own: use an SSH tunnel rather than exposing the port.</p>
+  <h3>Can the AI edit my files without me noticing?</h3>
+  <p>No. The only tools that can change a document or write a file are the 51 write tools, and each call requires you to click Approve on a card inside the editor within 120 seconds. No response means denied. (<code>close_tab</code> and <code>reload_tab</code> skip the card only when nothing unsaved would be lost.)</p>
+  <h3>Is this the same as Notepatra's built-in AI Assistant?</h3>
+  <p>No — they're complementary. The AI Assistant dock (Ctrl+Shift+A) is Notepatra talking to a model you configure. MCP is the reverse direction: an external assistant you already use (Claude, Codex, ...) talking to Notepatra. Neither requires the other.</p>
+  <h3>Does it work with the Lite build?</h3>
+  <p>Yes. The MCP bridge is part of the editor from v0.1.118 on both editions, and <code>app_info</code> reports which edition is running. On Lite, <code>run_sql</code> over a non-CSV file, DuckDB connections in <code>run_query</code> and PDF export of notes return an error saying they need the Full edition. The chart tools (<code>render_chart</code>, <code>export_chart</code>) return an error on Lite for Linux and Windows saying they need the Full edition, and on macOS, where neither edition renders charts, saying charts are not available in the macOS build.</p>
+  <h3>Which tab is index 0?</h3>
+  <p>Tab indices are zero-based, exactly as shown in the tab bar — including the Welcome tab when it's open. Use <code>list_open_tabs</code> first rather than guessing indices. Better still, use the <code>id</code> it returns: an index is positional and moves the moment a tab closes, while an id belongs to the document for as long as it is open.</p>
+
+  <h3>What happened to the mock server?</h3>
+  <p>Running <code>notepatra-mcp</code> without <code>--socket</code> still starts an in-memory demo editor, so any MCP client can exercise the protocol with nothing installed. As of v0.1.127 it <strong>says so on the wire</strong>: every result carries a <code>[MOCK DATA]</code> block and <code>_meta.mock</code>, and <code>initialize</code> reports <code>serverInfo.mock</code>. Before that, a config file that had lost its <code>--socket</code> served fabricated tabs an assistant could not tell from your real ones.</p>
+
+  <h2 id="history" class="anchor-target">Release history</h2>
+  <p>MCP first shipped in v0.1.118. v0.1.120 made the Windows named-pipe transport work and added a prebuilt, cosign-signed Windows sidecar (<code>notepatra-mcp-windows-x64.zip</code>) and a one-click <code>notepatra-mcp.mcpb</code> Claude Desktop bundle as release assets. v0.1.125, v0.1.126 and v0.1.127 were MCP-only releases, driven by testing this server against a real editor rather than by new features: v0.1.125 fixed a credential leak in <code>search_project</code>, a <code>goto_line</code> that reported success from the wrong line, and a sidecar that hung on every mistyped argument, and a retest then found that the credential fix covered only one of four read paths (see v0.1.127 below). v0.1.133 brought the server to 119 tools (46 read, 22 act, 51 write), adding tab, line, case, comment, encoding and view control, pure text tools, Git writes, Noter management, preferences, data and REST. The rest of this page describes v0.1.140.</p>
 
   <h2 id="v133" class="anchor-target">What changed in v0.1.133</h2>
   <p>The goal of this release: an MCP client can drive the editor itself, not only read it. Seventy tools are new, and nine contract defects found by an audit are fixed.</p>
@@ -560,160 +722,6 @@
     <li><code>find_in_tab</code> accepts <code>title</code>, which <code>read_tab</code> always accepted and <code>find_in_tab</code> rejected as an unexpected argument.</li>
     <li>An invalid pagination cursor on <code>tools/list</code> is rejected instead of ignored — returning the full list is indistinguishable from "your cursor was valid, here is page 2".</li>
   </ul>
-
-  <h2 id="approval" class="anchor-target">The write-approval model</h2>
-  <p>The write tools <strong>never execute on arrival</strong> (<code>close_tab</code> and <code>reload_tab</code> skip the card only when nothing unsaved would be lost). Each incoming write request shows a non-modal approval card inside the Notepatra window — it does not steal focus or block your typing — describing what the assistant wants to do, with a preview of the text involved and two buttons: <strong>Approve</strong> and <strong>Deny</strong>.</p>
-  <ul>
-    <li><strong>Nothing happens until you click Approve.</strong> The tool call blocks; the assistant just waits.</li>
-    <li><strong>120-second auto-deny, shown on the card.</strong> The card counts down the time left. If you don't respond within two minutes, the request is denied automatically and the assistant receives the error <code>approval timed out</code>. A client that sent a <code>progressToken</code> hears <code>notifications/progress</code> while it waits.</li>
-    <li><strong>The card names the document, and the write follows it.</strong> Each card says which tool, which tab, which operation and on what scope. If that tab is closed before you approve, the write fails instead of landing in another document.</li>
-    <li><strong>Some destinations are never offered.</strong> Writes to credential stores, shell start-up files, autostart entries, cron spools, git hooks and <code>.gitconfig</code> are refused before any card appears.</li>
-    <li><strong>Deny is a first-class answer.</strong> Click Deny and the assistant receives <code>denied by user</code> — as a tool error it can read and react to, not a silent failure.</li>
-    <li><strong>One card at a time, in order.</strong> Multiple pending writes queue FIFO; you decide each one individually. No batch-approve.</li>
-    <li><strong>No headless fallback — by design.</strong> If there is no visible editor window to host the card, the write is denied with <code>approval unavailable</code>. There is no auto-approve setting, no environment variable, and no config flag that bypasses the card.</li>
-  </ul>
-  <p>The gate lives in the editor process itself (the C++ bridge), not in the MCP sidecar — so a modified or malicious MCP client still cannot write without a human clicking Approve inside Notepatra. Read and act tools don't prompt: they do not change document text or write your files (view and theme changes are saved as preferences). They are not all local, though: tools that use a saved database connection open a connection to that database.</p>
-
-  <h2 id="setup" class="anchor-target">Setup — pick your client</h2>
-  <p>The server binary is <code>notepatra-mcp</code>. All snippets below pass <code>--socket</code>, which connects it to the running editor; make sure <code>notepatra-mcp</code> is on your <code>PATH</code> (or use its absolute path), and have Notepatra running when the assistant calls a tool.</p>
-
-  <h3>Get <code>notepatra-mcp</code></h3>
-  <p>From v0.1.118, every <a href="https://github.com/singhpratech/notepatra/releases/latest">GitHub release</a> ships prebuilt <code>notepatra-mcp</code> binaries — cosign-signed like every other release artifact:</p>
-  <ul>
-    <li><code>notepatra-mcp-linux-x64.tar.gz</code></li>
-    <li><code>notepatra-mcp-linux-arm64.tar.gz</code></li>
-    <li><code>notepatra-mcp-macos-arm64.tar.gz</code></li>
-    <li><code>notepatra-mcp-windows-x64.zip</code></li>
-    <li><code>notepatra-mcp.mcpb</code> (Claude Desktop one-click)</li>
-  </ul>
-  <p>Extract, <code>chmod +x notepatra-mcp</code>, and put it somewhere on your <code>PATH</code>:</p>
-  <pre><code>tar xzf notepatra-mcp-linux-x64.tar.gz
-chmod +x notepatra-mcp
-sudo mv notepatra-mcp /usr/local/bin/</code></pre>
-  <p><strong>macOS:</strong> Notepatra and the sidecar are not notarized yet. First launch of the app: open it once, then go to System Settings › Privacy &amp; Security and click Open Anyway (on macOS 14 and earlier, right-click › Open also works). If macOS blocks the sidecar binary, clear its quarantine flag: <code>xattr -d com.apple.quarantine /usr/local/bin/notepatra-mcp</code> (use your path).</p>
-  <p>Or build it from source — the sidecar lives in <code>notepatra-mcp/</code> in the repo and needs only stable Rust, no other dependencies:</p>
-  <pre><code>cd notepatra-mcp
-cargo build --release   # binary at target/release/notepatra-mcp</code></pre>
-  <p>Windows named-pipe transport arrived in v0.1.119 but did not actually work: it deadlocked on the first verb after the greeting, so no tool call ever completed. <strong>It is fixed in v0.1.120</strong> — the sidecar connects to the running editor over a named pipe (<code>\\.\pipe\…</code>) and <code>--socket</code> works there for real. As of v0.1.120 the signed release bundle provides a prebuilt Windows binary (<code>notepatra-mcp-windows-x64.zip</code>, cosign-signed like the others) and a one-click Claude Desktop bundle (<code>notepatra-mcp.mcpb</code> — install it from Claude Desktop's Settings → Extensions), so Windows users no longer need to build from source. <code>cargo install notepatra-mcp</code> remains a fully supported alternative on every platform.</p>
-
-  <div class="table-wrap"><table>
-    <thead><tr><th>Client</th><th>Vendor ecosystem</th><th>How it connects</th><th>Works with Notepatra?</th></tr></thead>
-    <tbody>
-      <tr><td>Claude Desktop</td><td>Anthropic</td><td>stdio, via <code>claude_desktop_config.json</code> — or one-click via the <code>notepatra-mcp.mcpb</code> bundle (Settings → Extensions)</td><td>Yes</td></tr>
-      <tr><td>Claude Code</td><td>Anthropic</td><td>stdio, via <code>claude mcp add</code></td><td>Yes</td></tr>
-      <tr><td>Codex CLI</td><td>OpenAI</td><td>stdio, via <code>config.toml</code></td><td>Yes</td></tr>
-      <tr><td>OpenAI Agents SDK</td><td>OpenAI</td><td>stdio, via <code>MCPServerStdio</code></td><td>Yes</td></tr>
-      <tr><td>Cursor, Windsurf, VS Code, others</td><td>Various</td><td>stdio, via each client's MCP config</td><td>Yes — any spec-compliant stdio MCP client</td></tr>
-      <tr><td>ChatGPT connectors</td><td>OpenAI</td><td>Remote URL only</td><td>No — cannot reach a desktop editor (see <a href="#limitations">limitations</a>)</td></tr>
-      <tr><td>claude.ai web connectors</td><td>Anthropic</td><td>Remote URL only</td><td>No — cannot reach a desktop editor (see <a href="#limitations">limitations</a>)</td></tr>
-    </tbody>
-  </table></div>
-
-  <h3>Claude Desktop</h3>
-  <p>Add Notepatra to <code>claude_desktop_config.json</code> (Settings → Developer → Edit Config):</p>
-  <pre><code>{
-  "mcpServers": {
-    "notepatra": {
-      "command": "notepatra-mcp",
-      "args": ["--socket"]
-    }
-  }
-}</code></pre>
-  <p>Restart Claude Desktop; the Notepatra tools appear in the tools menu.</p>
-
-  <h3>Claude Code</h3>
-  <p>One command:</p>
-  <pre><code>claude mcp add notepatra -- notepatra-mcp --socket</code></pre>
-  <p>Then <code>/mcp</code> inside Claude Code shows the server and its 119 tools.</p>
-
-  <h3>OpenAI Codex CLI</h3>
-  <p>Add a block to <code>~/.codex/config.toml</code>:</p>
-  <pre><code>[mcp_servers.notepatra]
-command = "notepatra-mcp"
-args = ["--socket"]</code></pre>
-
-  <h3>OpenAI Agents SDK</h3>
-  <p>Use the SDK's stdio server class (Python shown):</p>
-  <pre><code>from agents import Agent, Runner
-from agents.mcp import MCPServerStdio
-
-async with MCPServerStdio(
-    params={"command": "notepatra-mcp", "args": ["--socket"]},
-) as notepatra:
-    agent = Agent(
-        name="Editor assistant",
-        instructions="Help the user work with what they have open in Notepatra.",
-        mcp_servers=[notepatra],
-    )
-    result = await Runner.run(agent, "What tabs do I have open?")</code></pre>
-
-  <h3>Any other MCP client</h3>
-  <p>Anything that can launch a stdio MCP server works — Cursor, Windsurf, VS Code, or your own client. Configure it to run the command <code>notepatra-mcp</code> with the argument <code>--socket</code>. The server identifies itself as <code>notepatra-mcp</code> and advertises the <code>tools</code>, <code>resources</code>, and <code>prompts</code> capabilities.</p>
-  <p>Tip: running <code>notepatra-mcp</code> <em>without</em> <code>--socket</code> starts it against a built-in mock editor — handy for testing a client integration without Notepatra running.</p>
-
-  <h2 id="resources-prompts" class="anchor-target">Resources and prompts</h2>
-  <p>Beyond tools, the server exposes two other MCP capabilities:</p>
-  <h3>Resources</h3>
-  <ul>
-    <li><code>notepatra://tab/N</code> — each open tab, as plain text. <code>resources/list</code> enumerates them with their titles.</li>
-    <li><code>notepatra://note/&lt;basename&gt;</code> — each Noter note, as plain text. If two notes share a basename, the colliding ones are addressed by their URI-encoded full path instead, so every note stays reachable.</li>
-    <li><code>notepatra://notes/unavailable</code> — listed only when the editor cannot list your notes (for example, the OS blocks the Noter folder); its description and contents give the reason.</li>
-  </ul>
-  <p>Clients that support MCP resources (Claude Desktop's attachment picker, for example) can pull a tab or note straight into the conversation without a tool call.</p>
-  <h3>Prompts</h3>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Prompt</th><th>What it does</th></tr></thead>
-    <tbody>
-      <tr><td><code>review-current-file</code></td><td>Code-review the file open in the active tab — embeds its live contents and language.</td></tr>
-      <tr><td><code>explain-selection</code></td><td>Explain the text currently selected in the editor.</td></tr>
-      <tr><td><code>summarize-notes</code></td><td>Summarize your Noter notes (embeds up to the 3 most recent).</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2 id="limitations" class="anchor-target">Limitations — the honest list</h2>
-  <ul>
-    <li><strong>The editor must be running.</strong> With <code>--socket</code>, tools need a live Notepatra to talk to; if it isn't running, they return the clean error "Notepatra is not running (start the editor first)" rather than hanging.</li>
-    <li><strong>Writes need a visible window.</strong> The approval card must appear somewhere; with no visible window, writes are denied with <code>approval unavailable</code>. That is deliberate — see the <a href="#approval">approval model</a>.</li>
-    <li><strong>Cloud-only connector surfaces can't reach it.</strong> ChatGPT connectors and claude.ai web connectors only speak to servers reachable at a public URL. A desktop editor on your machine is not that, so those surfaces cannot use <code>notepatra-mcp</code>. Use the desktop or CLI clients above instead.</li>
-    <li><strong>Windows named-pipe transport (added v0.1.119, working from v0.1.120).</strong> The v0.1.119 implementation deadlocked on every verb, so Windows tool calls never completed; v0.1.120 fixes it. The sidecar connects to the running editor over a Windows named pipe (<code>\\.\pipe\…</code>), so <code>--socket</code> works on Linux, macOS, and Windows alike. Prebuilt Windows binaries (<code>notepatra-mcp-windows-x64.zip</code>) and the one-click <code>notepatra-mcp.mcpb</code> Claude Desktop bundle ship as v0.1.120 release assets; <code>cargo install notepatra-mcp</code> remains a fully supported alternative on every platform.</li>
-    <li><strong>Large reads are capped.</strong> <code>read_tab</code> truncates at 5 MB (and says so with a marker in the text) and accepts a smaller <code>max_bytes</code>; <code>search_project</code> returns at most 200 matches per search.</li>
-    <li><strong>Credential files are refused, and you cannot override it.</strong> <code>open_file</code>, <code>read_tab</code>, <code>find_in_tab</code> and both legs of <code>search_project</code> refuse anything matching the credential deny-list — SSH/GPG/AWS key directories, <code>id_rsa</code> anywhere on a path, <code>.env</code> files, <code>*.pem</code> / <code>*.key</code> / <code>*.pfx</code> / <code>*.p12</code> / <code>*.jks</code>, Terraform state. This constrains the MCP surface, not you: open the file yourself and the editor shows it normally. A legitimate <code>*.pem</code> test fixture will be refused, which is the intended trade — a refused read costs you one click, a leaked key does not.</li>
-    <li><strong>The <code>Deny</code> button is less tested than the timeout.</strong> Approval-card denial by 120-second timeout is verified repeatedly; denial by clicking Deny is exercised in the automated suite but has had less real-hands testing.</li>
-    <li><strong>Search defaults to literal.</strong> <code>find_in_tab</code> and <code>search_project</code> match a literal substring by default; pass <code>{regex: true}</code> for a regular-expression search (an invalid pattern is rejected with a clear error).</li>
-  </ul>
-
-  <h2 id="faq" class="anchor-target">FAQ</h2>
-  <h3>Is my data sent anywhere?</h3>
-  <p>Not by the MCP server itself, and nothing by default. The <code>notepatra-mcp</code> binary opens no network connections: it talks to your AI client over stdio (pipes between two processes on your machine) and to the editor over a local per-user socket, and the shipped binary is compiled without networking at all (every CI job runs it and fails unless it reports <code>built without remote support</code>). Some tools do reach beyond your machine, through the editor:</p>
-  <ul>
-    <li><strong>Saved database connections.</strong> <code>run_query</code>, <code>list_tables</code> and <code>describe_table</code> (read tier) and <code>test_connection</code> (act tier) connect to a database you saved, with its stored credentials, without an approval card. <code>export_query_results</code> and <code>execute_sql</code> do so only after you approve. If that database is on another machine, these calls cross the network to it.</li>
-    <li><strong>REST and git.</strong> <code>rest_request</code>, <code>git_fetch</code>, <code>git_pull</code> and <code>git_push</code> are write-tier tools: they reach the server or remote only after you click Approve.</li>
-  </ul>
-  <p>One caveat that applies to every MCP server: whatever your <em>assistant</em> reads through these tools becomes part of its conversation, and goes wherever that client sends its conversations — a local model stays local, a cloud model does not. Choose the client and model accordingly.</p>
-  <h3>What is the remote gateway in v0.1.120, and does it weaken any of this?</h3>
-  <p>v0.1.120 adds an <strong>opt-in</strong> remote gateway, and it is off unless you deliberately build it: the code sits behind a
-  <code>remote</code> Cargo feature that is <em>not</em> in the default feature set, so <code>cargo install notepatra-mcp</code> and every
-  signed release binary contain no gateway and no networking or crypto dependencies at all. If you do build it
-  (<code>cargo build --features remote</code>), <code>serve</code> binds <strong>loopback only</strong> — <code>127.0.0.1</code>, never a LAN or public
-  interface — and a client must complete an 8-digit one-time HMAC pairing to receive a 256-bit bearer token, of which only the SHA-256
-  is stored, mode <code>0600</code>. Scopes are <strong>fail-closed</strong>: a client is read-only unless it paired for more, calls above its
-  scope are rejected at dispatch, and <code>tools/list</code> is filtered to the tiers it is allowed. A missing or invalid token never
-  elevates.</p>
-  <p><strong>The approval gate is unchanged, and there is no remote approval.</strong> A remote write request is only forwarded to the
-  editor, which raises the same Approve / Deny card on <em>your</em> screen. Nobody can approve a write from the far end of the
-  connection, and there is no headless bypass. The editor itself never listens on the network — only the opt-in sidecar gateway binds
-  a socket. Until LAN support and TLS land, use an SSH tunnel rather than exposing the port.</p>
-  <h3>Can the AI edit my files without me noticing?</h3>
-  <p>No. The only tools that can change a document or write a file are the 51 write tools, and each call requires you to click Approve on a card inside the editor within 120 seconds. No response means denied. (<code>close_tab</code> and <code>reload_tab</code> skip the card only when nothing unsaved would be lost.)</p>
-  <h3>Is this the same as Notepatra's built-in AI Assistant?</h3>
-  <p>No — they're complementary. The AI Assistant dock (Ctrl+Shift+A) is Notepatra talking to a model you configure. MCP is the reverse direction: an external assistant you already use (Claude, Codex, ...) talking to Notepatra. Neither requires the other.</p>
-  <h3>Does it work with the Lite build?</h3>
-  <p>Yes. The MCP bridge is part of the editor from v0.1.118 on both editions, and <code>app_info</code> reports which edition is running. On Lite, <code>run_sql</code> over a non-CSV file, DuckDB connections in <code>run_query</code> and PDF export of notes return an error saying they need the Full edition. The chart tools (<code>render_chart</code>, <code>export_chart</code>) return an error on Lite for Linux and Windows saying they need the Full edition, and on macOS, where neither edition renders charts, saying charts are not available in the macOS build.</p>
-  <h3>Which tab is index 0?</h3>
-  <p>Tab indices are zero-based, exactly as shown in the tab bar — including the Welcome tab when it's open. Use <code>list_open_tabs</code> first rather than guessing indices. Better still, use the <code>id</code> it returns: an index is positional and moves the moment a tab closes, while an id belongs to the document for as long as it is open.</p>
-
-  <h3>What happened to the mock server?</h3>
-  <p>Running <code>notepatra-mcp</code> without <code>--socket</code> still starts an in-memory demo editor, so any MCP client can exercise the protocol with nothing installed. As of v0.1.127 it <strong>says so on the wire</strong>: every result carries a <code>[MOCK DATA]</code> block and <code>_meta.mock</code>, and <code>initialize</code> reports <code>serverInfo.mock</code>. Before that, a config file that had lost its <code>--socket</code> served fabricated tabs an assistant could not tell from your real ones.</p>
 
 </main>
 

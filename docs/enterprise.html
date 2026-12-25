@@ -20,7 +20,7 @@
     <meta name="author" content="Prateek Singh">
     <link rel="canonical" href="https://notepatra.org/enterprise.html">
     <meta property="og:title" content="Notepatra for Enterprise — License, Supply Chain, IT/Legal Review">
-    <meta property="og:description" content="Plain-English explainer for IT, legal, and procurement teams reviewing Notepatra. GPL-3.0 standalone app with the same license posture as Notepad++ — no telemetry, a daily update check as the only automatic network call, signed releases.">
+    <meta property="og:description" content="Plain-English explainer for IT, legal, and procurement teams reviewing Notepatra. GPL-3.0 standalone app with the same license posture as GIMP or Git — no telemetry, a daily update check as the only automatic internet request with default settings, signed releases.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://notepatra.org/enterprise.html">
     <meta property="og:site_name" content="Notepatra">
@@ -32,7 +32,7 @@
     <meta property="og:image:alt" content="Notepatra — the code editor built for the AI era. C++ and Rust, ~18 MB native, zero Electron, 119-tool MCP server.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Notepatra for Enterprise — License, Supply Chain, IT/Legal Review">
-    <meta name="twitter:description" content="Plain-English explainer for IT, legal, and procurement teams reviewing Notepatra. GPL-3.0 standalone app, no telemetry, a daily update check as the only automatic network call, signed releases.">
+    <meta name="twitter:description" content="Plain-English explainer for IT, legal, and procurement teams reviewing Notepatra. GPL-3.0 standalone app, no telemetry, a daily update check as the only automatic internet request with default settings, signed releases.">
     <meta name="twitter:image" content="https://notepatra.org/og-card.png">
     <meta name="twitter:image:alt" content="Notepatra — the code editor built for the AI era. C++ and Rust, ~18 MB native, zero Electron, 119-tool MCP server.">
     <style>
@@ -251,7 +251,7 @@
             padding: 26px 28px;
             margin: 14px 0 32px;
         }
-        .tldr h3 { margin-top: 0; }
+        .tldr h2 { margin: 0 0 10px; font-size: 19px; font-weight: 600; letter-spacing: normal; }
         .tldr p { font-size: 16.5px; }
 
         /* Footer */
@@ -341,8 +341,8 @@
         </div>
 
         <div class="tldr">
-            <h3>The 30-second answer</h3>
-            <p><strong>Notepatra is a standalone end-user code editor</strong>, similar in license posture and use case to Notepad++, vim, or GIMP. It is licensed under the GNU General Public License v3.0 or later. In the Free Software Foundation's published interpretation of GPL-3.0, running and installing a GPL program inside an organization does not require the organization to release any of its own source code, does not create a derivative work of the editor from files the editor is used to edit, and does not require a paid account or commercial contract. The current Notepatra release does not include telemetry, and its only automatic network call is a once-a-day update check to api.github.com (on by default); AI features default to local backends and any cloud backend is opt-in. (Statements about "current release" reflect the release identified at the bottom of this page and are not warranties for future releases.)</p>
+            <h2>The 30-second answer</h2>
+            <p><strong>Notepatra is a standalone end-user code editor</strong>, in the same license posture as GIMP, Inkscape or Git. It is licensed under the GNU General Public License v3.0 or later. In the Free Software Foundation's published interpretation of GPL-3.0, running and installing a GPL program inside an organization does not require the organization to release any of its own source code, does not create a derivative work of the editor from files the editor is used to edit, and does not require a paid account or commercial contract. The current Notepatra release does not include telemetry, and with default settings its only automatic internet request is a once-a-day update check to api.github.com (on by default); AI features default to local backends and any cloud backend is opt-in. (Statements about "current release" reflect the release identified at the bottom of this page and are not warranties for future releases.)</p>
         </div>
 
         <section id="snapshot">
@@ -355,9 +355,9 @@
                 <tr><td>Source code</td><td><a href="https://github.com/singhpratech/notepatra">github.com/singhpratech/notepatra</a> — fully open, every release tagged</td></tr>
                 <tr><td>Cost</td><td>The current release is distributed at no charge under GPL-3.0. There is no paid tier today.</td></tr>
                 <tr><td>Telemetry / analytics<br><em style="font-size:12.5px;color:var(--c-text-muted);">(current release)</em></td><td><span class="ok">None.</span> The current release does not include usage pings, automatic crash reports, or call-home behavior other than the update check described below, which sends no usage data. The canonical statement of what each release collects lives in that release's CHANGELOG.</td></tr>
-                <tr><td>Mandatory network calls<br><em style="font-size:12.5px;color:var(--c-text-muted);">(current release)</em></td><td>One: about 3 seconds after launch, at most once every 24 hours, the editor asks api.github.com for the latest release tag (on by default; set <code>updates/checkOnStartup=false</code> in the Notepatra QSettings file to disable it). The request carries no user or file data. AI features are opt-in by the user.</td></tr>
+                <tr><td>Mandatory network calls<br><em style="font-size:12.5px;color:var(--c-text-muted);">(current release)</em></td><td>One to the internet: about 3 seconds after launch, at most once every 24 hours, the editor asks api.github.com for the latest release tag (on by default; set <code>updates/checkOnStartup=false</code> in Notepatra's QSettings store, or the environment variable <code>NOTEPATRA_NO_UPDATE_CHECK=1</code>, to turn it off). The request carries no user or file data. When it starts, the AI panel also asks the configured AI backend for its list of models (a local Ollama on <code>localhost:11434</code> by default); no prompt or file content is sent. AI features are opt-in by the user.</td></tr>
                 <tr><td>Data collection<br><em style="font-size:12.5px;color:var(--c-text-muted);">(current release)</em></td><td>The current release does not transmit user or file data from the user's machine by default (the update-check request carries none). If the user configures and enables an external (cloud) AI backend, content the user sends to that backend is governed by that backend's terms of service.</td></tr>
-                <tr><td>Local-first AI</td><td>Default behavior. The standard build's AI panel ships six dropdown entries: <strong>Ollama</strong> + <strong>llama.cpp (GGUF)</strong> (local, separate processes the user installs), <strong>Ollama Cloud</strong> / <strong>OpenRouter</strong> / <strong>OpenAI</strong> / <strong>Azure OpenAI</strong> (cloud, opt-in, the user supplies their own API credentials). The <code>notepatra-local-ai</code> cloud-free build flavor ships only the two local entries — cloud backends are physically absent from that binary. Other OpenAI-compatible servers can be reached only by the user manually pointing the <code>llama.cpp</code> entry at a custom URL — they are not first-class Notepatra backends, are not bundled, and the user is responsible for installing and licensing them per each program's own terms. See the <a href="#ai-backends">AI backends</a> and <a href="#data-flow">Data flow &amp; responsibility</a> sections below.</td></tr>
+                <tr><td>Local-first AI</td><td>Default behavior. The standard build's AI panel ships six dropdown entries: <strong>Ollama</strong> + <strong>llama.cpp (GGUF)</strong> (local, separate processes the user installs), <strong>Ollama Cloud</strong> / <strong>OpenRouter</strong> / <strong>OpenAI</strong> / <strong>Azure OpenAI</strong> (cloud, opt-in, the user supplies their own API credentials). The <code>notepatra-local-ai</code> cloud-free build flavor ships only the two local entries — the cloud backends are left out of that binary. Other OpenAI-compatible servers can be reached only by the user manually pointing the <code>llama.cpp</code> entry at a custom URL — they are not first-class Notepatra backends, are not bundled, and the user is responsible for installing and licensing them per each program's own terms. See the <a href="#ai-backends">AI backends</a> and <a href="#data-flow">Data flow &amp; responsibility</a> sections below.</td></tr>
                 <tr><td>Supply chain</td><td>Each release page on GitHub publishes SHA-256 checksums, cosign signatures (recorded in the Sigstore Rekor transparency log), and SLSA build-provenance attestations. The releases are built from public source on GitHub Actions; bit-for-bit reproducible builds are planned but not yet implemented.</td></tr>
                 <tr><td>Code signing</td><td>SHA-256 + cosign on every release artifact at the time of writing. Operating-system code signing (Authenticode on Windows, Apple notarization on macOS) is on the roadmap; current builds are unsigned at the OS level but are cryptographically verifiable via cosign.</td></tr>
                 <tr><td>Platforms</td><td>Linux x64 / ARM64, macOS Apple Silicon, Windows x64</td></tr>
@@ -377,7 +377,7 @@
                 <tr><th>Common concern</th><th>What the FSF GPL FAQ says (paraphrased)</th></tr>
                 <tr>
                     <td>"If we install GPL software, we'll have to release our source code."</td>
-                    <td>The FSF's interpretation is that GPL obligations are triggered by <em>distribution</em> of the GPL software or a derivative work — not by running it. (See FSF GPL FAQ: <a href="https://www.gnu.org/licenses/gpl-faq.html#GPLRequireSourcePostedPublic">"Does the GPL require source code of modified versions to be posted to the public?"</a>) Running a GPL program inside your organization is the same posture as running <code>gcc</code>, <code>vim</code>, or Linux.</td>
+                    <td>The FSF's interpretation is that GPL obligations are triggered by <em>distribution</em> of the GPL software or a derivative work — not by running it. (See FSF GPL FAQ: <a href="https://www.gnu.org/licenses/gpl-faq.html#GPLRequireSourcePostedPublic">"Does the GPL require source code of modified versions to be posted to the public?"</a>) Running a GPL program inside your organization is the same posture as running <code>gcc</code>, <code>git</code>, or Linux.</td>
                 </tr>
                 <tr>
                     <td>"If our developers edit our proprietary source code in Notepatra, does that code become GPL?"</td>
@@ -414,10 +414,8 @@
             <h2>GPL software widely used in enterprise environments</h2>
             <p>Many widely-deployed enterprise tools are distributed under GPL-2.0 or GPL-3.0. Examples include:</p>
             <ul>
-                <li><strong>Notepad++</strong> (GPL-2.0/3.0) — code editor.</li>
                 <li><strong>Linux kernel</strong> (GPL-2.0) — operating system kernel running on much of the world's server infrastructure.</li>
                 <li><strong>GCC, GDB, GNU binutils</strong> (GPL-3.0) — C/C++ compiler toolchain.</li>
-                <li><strong>vim, emacs</strong> (Vim license, GPL-3.0) — text editors.</li>
                 <li><strong>GIMP, Inkscape</strong> (GPL-3.0) — image-editing tools.</li>
                 <li><strong>Git</strong> (GPL-2.0) — version-control system.</li>
                 <li><strong>Wireshark</strong> (GPL-2.0) — network-protocol analyzer.</li>
@@ -476,7 +474,7 @@
             </ol>
 
             <h3>Backends shipped in the Notepatra UI dropdown</h3>
-            <p>The AI panel's backend dropdown ships <strong>six entries</strong> in the standard build (the <code>notepatra-local-ai</code> "cloud-free" build flavor ships only the two local entries — cloud backends are absent from that build at the binary level):</p>
+            <p>The AI panel's backend dropdown ships <strong>six entries</strong> in the standard build (the <code>notepatra-local-ai</code> "cloud-free" build flavor ships only the two local entries — the cloud backends are left out of that build):</p>
 
             <div class="table-wrap"><table>
                 <tr><th>Dropdown entry</th><th>Type</th><th>Backend's own license / terms</th><th>What Notepatra does</th></tr>
@@ -513,7 +511,7 @@
                 <tr>
                     <td><strong>Azure OpenAI</strong></td>
                     <td>Cloud (cloud-free build: not present) — typical enterprise option for regulated industries with a Microsoft DPA in place</td>
-                    <td>Microsoft Azure OpenAI Service terms — see <a href="https://azure.microsoft.com/en-us/products/ai-services/openai-service">azure.microsoft.com</a></td>
+                    <td>Microsoft Azure OpenAI Service terms — see <a href="https://azure.microsoft.com/en-us/products/ai-foundry/models/openai/">azure.microsoft.com</a></td>
                     <td>HTTPS client. User supplies own deployment URL + API key. Opt-in.</td>
                 </tr>
             </table></div>
@@ -575,11 +573,11 @@
 
             <h3>Privacy-protective defaults in the current release</h3>
             <ul>
-                <li>The editor starts <strong>offline</strong>; no AI backend is invoked until the user explicitly opens the AI panel or presses an AI shortcut.</li>
+                <li>No prompt or file content goes to any AI backend until the user sends a request. When the editor starts, the AI panel asks the configured backend for its list of models (a <strong>local</strong> Ollama by default), and, with default settings, the daily update check is the only request to the internet.</li>
                 <li>The default backend is a <strong>local</strong> Ollama instance on <code>localhost:11434</code>; cloud backends are opt-in from the dropdown.</li>
                 <li>"Auto-attach open file" defaults to <strong>off</strong> on first launch in current releases — meaning the active editor file is not even visible to the configured AI until the user toggles it on.</li>
                 <li>A built-in <strong>credential scrubber</strong> strips API keys, tokens, and PEM private-key blocks from outbound AI requests, defensively, before any HTTP body is sent.</li>
-                <li>A <code>notepatra-local-ai</code> cloud-free build flavor exists for organizations that want a binary that <strong>physically cannot reach</strong> public-cloud LLM endpoints. In that flavor, every AI-backend (LLM-endpoint) network request is filtered to a unit-tested network-policy allowlist that admits only loopback, RFC 1918 private addresses, CGNAT 100.64/10, IPv6 ULA <code>fc00::/7</code>, and the <code>.local</code>/<code>.lan</code>/<code>.internal</code>/<code>.intranet</code>/<code>.corp</code>/<code>.home</code> suffixes. Public-cloud LLM endpoints are blocked at the binary level.</li>
+                <li>A <code>notepatra-local-ai</code> cloud-free build flavor exists for organizations whose AI assistant must reach <strong>only local or private-network model servers</strong>. That build leaves the cloud AI backends out of the binary, and checks every AI-backend (LLM-endpoint) request against a unit-tested network-policy allowlist that admits only loopback, RFC 1918 private addresses, CGNAT 100.64/10, IPv6 ULA <code>fc00::/7</code>, and the <code>.local</code>/<code>.lan</code>/<code>.internal</code>/<code>.intranet</code>/<code>.corp</code>/<code>.home</code> suffixes; an AI request to any other host is refused before it is sent. The policy covers the AI assistant only: the REST client, git, the terminal and the update check still connect wherever the user points them.</li>
             </ul>
 
             <p>None of the statements in this section modify, expand, or limit the warranty disclaimer in GPL-3.0 §15 and §16 or the warranty/liability discussion in the <a href="#warranty">Warranty &amp; liability</a> section below. They describe the design intent and current-release behavior; they are not contractual representations or guarantees for future releases.</p>
@@ -594,9 +592,9 @@
                 <p style="margin-bottom:8px;"><strong>License:</strong> GNU General Public License v3.0 or later (SPDX: GPL-3.0-or-later)</p>
                 <p style="margin-bottom:8px;"><strong>Source:</strong> <a href="https://github.com/singhpratech/notepatra">github.com/singhpratech/notepatra</a></p>
                 <p style="margin-bottom:8px;"><strong>Use case:</strong> standalone code editor running on developer workstation. No service, no daemon, no auto-update. Files edited remain the property of the organization; per the FSF's published interpretation of GPL-3.0, no GPL obligation attaches to files edited with a GPL editor.</p>
-                <p style="margin-bottom:8px;"><strong>Data flow (current release):</strong> the editor runs offline by default. The AI panel in the standard build offers six dropdown entries: Ollama and llama.cpp (local, separate processes the user installs); Ollama Cloud, OpenRouter, OpenAI, and Azure OpenAI (cloud, opt-in, user supplies own API credentials). A <code>notepatra-local-ai</code> cloud-free build flavor exists for organizations that require a binary that cannot reach public-cloud LLM endpoints. Notepatra is purely an HTTP/HTTPS API client; it forwards content the user explicitly sends, to the backend the user has configured, and otherwise transmits nothing. Content sent to a cloud backend is governed by that backend's own terms of service and privacy policy. Notepatra is not a data processor or controller in respect of such content; the cloud provider is.</p>
+                <p style="margin-bottom:8px;"><strong>Data flow (current release):</strong> with default settings, the editor's only request to the internet is the daily update check. The AI panel in the standard build offers six dropdown entries: Ollama and llama.cpp (local, separate processes the user installs); Ollama Cloud, OpenRouter, OpenAI, and Azure OpenAI (cloud, opt-in, user supplies own API credentials). A <code>notepatra-local-ai</code> cloud-free build flavor exists for organizations that require an AI assistant limited to local or private-network model servers. Notepatra is purely an HTTP/HTTPS API client; it forwards content the user explicitly sends, to the backend the user has configured, and transmits no other content. Content sent to a cloud backend is governed by that backend's own terms of service and privacy policy. Notepatra is not a data processor or controller in respect of such content; the cloud provider is.</p>
                 <p style="margin-bottom:8px;"><strong>Telemetry (current release):</strong> none.</p>
-                <p style="margin-bottom:8px;"><strong>Equivalent already approved:</strong> Notepad++ (GPL-2.0/3.0) is a comparable standalone GPL code editor that many organizations have already evaluated.</p>
+                <p style="margin-bottom:8px;"><strong>Comparable GPL software:</strong> GIMP, Inkscape, Git and the GNU compiler toolchain are standalone GPL tools that many organizations have already evaluated.</p>
                 <p style="margin:0;"><strong>Supply-chain evidence (current release):</strong> SHA-256 checksums, cosign signatures via Sigstore (publicly recorded in the Rekor transparency log), and SLSA build-provenance attestations; built from public source on GitHub Actions.</p>
             </div>
         </section>
@@ -623,7 +621,7 @@
             <p>See <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md">SECURITY.md</a> in the repo for the disclosure policy.</p>
 
             <h3>Who is responsible for support / liability?</h3>
-            <p>Notepatra is provided as-is under the GPL-3.0 disclaimer of warranty (sections 15 and 16). There is no SLA, no support contract, and no warranty. Your organization assumes risk the same way it does for every other GPL tool it uses (gcc, gdb, git, vim, Linux kernel).</p>
+            <p>Notepatra is provided as-is under the GPL-3.0 disclaimer of warranty (sections 15 and 16). There is no SLA, no support contract, and no warranty. Your organization assumes risk the same way it does for every other GPL tool it uses (gcc, gdb, git, the Linux kernel).</p>
 
             <h3>Is the binary I download the same as what's in the source repo?</h3>
             <p>Yes, and you can cryptographically verify it. Every release is built by GitHub Actions from a tagged commit in the public repo. The SLSA provenance attestation and cosign signature both bind the binary to that commit. A reproducible build pass is planned but not yet implemented.</p>
@@ -632,7 +630,7 @@
             <p>Yes — GPL-3.0 explicitly allows this. You may redistribute the binaries inside your organization (or publicly) as long as you also offer the source code under GPL-3.0. Pointing users at <code>github.com/singhpratech/notepatra</code> satisfies the source-availability requirement.</p>
 
             <h3>Can we run Notepatra in an air-gapped environment?</h3>
-            <p>Yes. The Lite flavor is fully self-contained (~18.8 MB on disk). On Linux and Windows, the Full flavor bundles the chart-rendering JS as a Qt resource and works offline (the WebEngine Vega chart path is Linux/Windows-only; macOS Full is DuckDB-only with no inline Vega). The native QtCharts <code>```chart</code> renderer works offline on every platform. AI features can be configured for a local Ollama or llama.cpp running on the air-gapped machine — no external network required.</p>
+            <p>Yes. Notepatra needs no network to run. On Linux, Lite is an ~18.8 MB executable that uses your distribution's Qt5 packages; the Windows and macOS packages bundle Qt. Turn off the startup update check as described under "Mandatory network calls" above. On Linux and Windows, the Full flavor bundles the chart-rendering JS as a Qt resource and works offline (the WebEngine Vega chart path is Linux/Windows-only; macOS Full is DuckDB-only with no inline Vega). The native QtCharts <code>```chart</code> renderer works offline on every platform. AI features can be configured for a local Ollama or llama.cpp running on the air-gapped machine — no external network required.</p>
         </section>
 
         <section id="warranty">
@@ -644,7 +642,7 @@
 
         <section id="trademarks">
             <h2>Trademarks</h2>
-            <p>"Notepad++" is a trademark of Don Ho. "GitHub", "Microsoft", "Azure", and "VS Code" are trademarks of Microsoft Corporation. "Apple" and "macOS" are trademarks of Apple Inc. "OpenAI" is a trademark of OpenAI, OpCo, LLC. "Ollama" is the project name and a trademark of Ollama, Inc. (where registered). "llama.cpp" is the project name of the open-source project of the same name. "Linux" is a registered trademark of Linus Torvalds. "Wireshark" is a registered trademark of the Wireshark Foundation. "GIMP" and "Inkscape" are project names of their respective projects. "Qt" is a registered trademark of The Qt Company. "Scintilla" and "QScintilla" are project names of the respective open-source projects, and QScintilla is also a trademark of Riverbank Computing Limited. "Sigstore" and the "Sigstore" mark belong to the Sigstore project / The Linux Foundation. "SLSA" is a mark of OpenSSF / The Linux Foundation. Other product or service names referenced on this page may be trademarks of their respective owners.</p>
+            <p>"GitHub", "Microsoft", and "Azure" are trademarks of Microsoft Corporation. "Apple" and "macOS" are trademarks of Apple Inc. "OpenAI" is a trademark of OpenAI, OpCo, LLC. "Ollama" is the project name and a trademark of Ollama, Inc. (where registered). "llama.cpp" is the project name of the open-source project of the same name. "Linux" is a registered trademark of Linus Torvalds. "Wireshark" is a registered trademark of the Wireshark Foundation. "GIMP" and "Inkscape" are project names of their respective projects. "Qt" is a registered trademark of The Qt Company. "Scintilla" and "QScintilla" are project names of the respective open-source projects, and QScintilla is also a trademark of Riverbank Computing Limited. "Sigstore" and the "Sigstore" mark belong to the Sigstore project / The Linux Foundation. "SLSA" is a mark of OpenSSF / The Linux Foundation. Other product or service names referenced on this page may be trademarks of their respective owners.</p>
             <p>All references on this page to third-party products, projects, services, or organizations are <em>nominative</em> — used solely to identify the corresponding product or service so that readers can understand what Notepatra does or what Notepatra is compatible with. No affiliation, endorsement, sponsorship, partnership, or business relationship between Notepatra and any such third party is implied or claimed.</p>
         </section>
 
@@ -652,7 +650,7 @@
             <h2>About this page</h2>
             <p>This page is informational and is not legal advice. It is a good-faith summary written by the Notepatra maintainer to assist organizations in evaluating Notepatra for use in their environments. The maintainer is an independent open-source author and not a law firm. The page may be updated from time to time; the version of this page in effect at any given moment is the version published at <code>https://notepatra.org/enterprise.html</code> at that moment.</p>
             <p>Where this page describes how GPL-3.0 applies to particular scenarios, those descriptions are paraphrases of interpretations published by the Free Software Foundation in the official GPL FAQ at <a href="https://www.gnu.org/licenses/gpl-faq.html">gnu.org/licenses/gpl-faq.html</a>. The FSF's own statements are the authoritative source for those interpretations; your in-house counsel is the authoritative source for how the GPL applies to your specific situation.</p>
-            <p>Where this page describes the behavior of Notepatra (e.g., "does not include telemetry", "starts offline", "AI backends are opt-in"), those descriptions describe the release in effect at the time the page was last updated and do not bind future releases. Always cross-reference the CHANGELOG and release notes for the specific Notepatra release you are evaluating.</p>
+            <p>Where this page describes the behavior of Notepatra (e.g., "does not include telemetry", "AI backends are opt-in"), those descriptions describe the release in effect at the time the page was last updated and do not bind future releases. Always cross-reference the CHANGELOG and release notes for the specific Notepatra release you are evaluating.</p>
             <p>The maintainer reserves the right to revise this page without prior notice. Mirroring or quoting this page elsewhere is permitted; please cite the canonical URL above so readers can confirm the current version.</p>
             <p style="font-size:14px;color:var(--c-text-muted);"><em>Page last updated: 2026-12-23. Current release at time of writing: v0.1.140.</em></p>
         </section>
