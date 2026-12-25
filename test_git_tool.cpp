@@ -2641,6 +2641,7 @@ int main(int argc, char **argv) {
                     return a;
             return nullptr;
         };
+        // Every gate language in each dark theme, at 1024x768.
         QStringList themesSwept;
         for (const QString &theme : {QStringLiteral("Dark"), QStringLiteral("Monokai")}) {
             QAction *a = themeAction(theme);
@@ -2648,15 +2649,30 @@ int main(int argc, char **argv) {
                 continue;
             a->trigger();
             pump(100);
-            themesSwept << theme;
-            for (const QString &dirs : {repo, cdir, pdir})
-                sweep("en " + theme, dirs, dirs == cdir, {QSize(1024, 768)});
-            dialogs("en " + theme);
+            for (const QString &lang : qAsConst(langs)) {
+                PseudoLong pseudo;
+                if (lang == "pseudo") {
+                    UiRetranslate::switchTo("en", "native");
+                    QCoreApplication::installTranslator(&pseudo);
+                } else if (lang != "en" && UiRetranslate::switchTo(lang, "native") != lang) {
+                    continue;
+                } else if (lang == "en") {
+                    UiRetranslate::switchTo("en", "native");
+                }
+                pump(50);
+                themesSwept << lang + " " + theme;
+                for (const QString &dirs : {repo, cdir, pdir})
+                    sweep(lang + " " + theme, dirs, dirs == cdir, {QSize(1024, 768)});
+                dialogs(lang + " " + theme);
+                if (lang == "pseudo")
+                    QCoreApplication::removeTranslator(&pseudo);
+            }
         }
+        UiRetranslate::switchTo(start.isEmpty() ? "en" : start, "native");
         if (QAction *a = themeAction("Light"))
             a->trigger();
-        check("the gate ran at 1024x768 in Dark and Monokai too",
-              themesSwept.size() == 2, themesSwept.join(' '));
+        check("the gate ran at 1024x768 in Dark and Monokai too, in every language",
+              themesSwept.size() == 2 * (langs.size() - skipped.size()), themesSwept.join(", "));
         mw.resize(1400, 900);
         pump(100);
         if (!skipped.isEmpty())
