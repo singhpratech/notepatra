@@ -15,6 +15,7 @@
 #include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFontDatabase>
@@ -106,6 +107,51 @@ QString shortOid(const QString &oid) {
     return oid.left(7);
 }
 
+// What a merge in progress brings in, read from what git wrote for it (a
+// merge typed in a terminal has no Git tool entry to name it): the names in
+// MERGE_MSG ("Merge branch 'x'", "Merge remote-tracking branch 'origin/x'",
+// "Merge tag 'v1'", "Merge branches 'a' and 'b'"), else the branch at
+// MERGE_HEAD, else its short id. Empty when git wrote neither.
+QString mergeSourceOnDisk(const QString &gitDir, const QVector<GitBranchInfo> &branches) {
+    if (gitDir.isEmpty())
+        return QString();
+    const QDir g(gitDir);
+    QFile msg(g.filePath(QStringLiteral("MERGE_MSG")));
+    if (msg.open(QIODevice::ReadOnly)) {
+        const QString first = QString::fromUtf8(msg.readLine(4096)).trimmed();
+        static const QRegularExpression head(QStringLiteral(
+            "^Merge (?:remote-tracking )?(?:branch|branches|tag|tags|commit|commits) '"));
+        if (head.match(first).hasMatch()) {
+            QString names = first;
+            const int into = names.lastIndexOf(QLatin1String("' into "));
+            if (into > 0)
+                names.truncate(into + 1);
+            static const QRegularExpression quoted(QStringLiteral("'([^']+)'"));
+            QStringList found;
+            auto it = quoted.globalMatch(names);
+            while (it.hasNext())
+                found << it.next().captured(1);
+            if (!found.isEmpty())
+                return found.join(QStringLiteral(", "));
+        }
+    }
+    QFile mh(g.filePath(QStringLiteral("MERGE_HEAD")));
+    if (!mh.open(QIODevice::ReadOnly))
+        return QString();
+    const QString oid = QString::fromLatin1(mh.readLine(256)).trimmed();
+    if (oid.isEmpty())
+        return QString();
+    QString remote;
+    for (const GitBranchInfo &b : branches) {
+        if (b.oid != oid || b.isHead)
+            continue;
+        if (!b.isRemote)
+            return b.name;
+        if (remote.isEmpty())
+            remote = b.name;
+    }
+    return remote.isEmpty() ? shortOid(oid) : remote;
+}
 
 // What a column heading needs to show its whole text (padding, sort arrow).
 int headingWidth(QHeaderView *h, int section) {
@@ -2297,6 +2343,8 @@ void GitToolWidget::fillConflicts() {
             for (const GitCommandRecord &c : e->commands)
                 if (c.args.value(0) == QLatin1String("merge") && !c.args.isEmpty())
                     from = c.args.last();
+        if (from.isEmpty())  // started elsewhere: a terminal, another program
+            from = mergeSourceOnDisk(m_engine->gitDir(), m_branches);
         what = from.isEmpty()
                    ? tr("Merging into %1").arg(m_status.branch)
                    : tr("Merging %1 into %2").arg(from, m_status.branch);

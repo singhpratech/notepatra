@@ -2176,6 +2176,61 @@ int main(int argc, char **argv) {
     }
     // ---- end section ----
 
+    // ---- section: terminal-merge-banner ----
+    // A merge typed in the terminal stopped on a conflict: the banner said
+    // "Merging into main", not which branch was coming in.
+    std::printf("== a merge started in a terminal names its branch ==\n");
+    {
+        const QString dir = base + "/terminal merge";
+        QDir().mkpath(dir);
+        git(dir, {"init", "-q"});
+        put(dir, "c.txt", "base\n");
+        git(dir, {"add", "-A"});
+        git(dir, {"commit", "-q", "-m", "base"});
+        const QString home = git(dir, {"symbolic-ref", "--short", "HEAD"}).out;
+        git(dir, {"checkout", "-q", "-b", "topic/incoming"});
+        put(dir, "c.txt", "theirs\n");
+        git(dir, {"commit", "-q", "-am", "theirs"});
+        git(dir, {"checkout", "-q", home});
+        put(dir, "c.txt", "mine\n");
+        git(dir, {"commit", "-q", "-am", "mine"});
+        tabs->setCurrentWidget(g_tool);
+        g_tool->setMode(GitToolWidget::Full);
+        g_tool->openFolder(dir);
+        waitFor([dir]() {
+            return g_tool->engine() &&
+                   QFileInfo(g_tool->engine()->root()).canonicalFilePath() ==
+                       QFileInfo(dir).canonicalFilePath();
+        });
+        settle();
+        auto *term = g_tool->findChild<TerminalWidget *>("gitTerminal");
+        git(dir, {"merge", "topic/incoming"});  // what the terminal ran
+        if (term)
+            emit term->commandFinished("git merge topic/incoming", 1, QString());
+        g_tool->refreshAll();
+        auto *banner = g_tool->findChild<QFrame *>("gitBanner");
+        auto *title = child<QLabel>("conflictTitle");
+        waitFor([banner]() { return banner && banner->isVisible(); }, 10000);
+        settle();
+        check("the banner names the branch coming in",
+              banner && banner->isVisible() && title &&
+                  title->text().contains(QStringLiteral("Merging topic/incoming into ") + home),
+              title ? title->text() : QStringLiteral("(no banner title)"));
+        // git wrote no message (a merge with --no-commit and a custom
+        // message file gone): the branch at MERGE_HEAD names it.
+        QFile::remove(g_tool->engine()->gitDir() + "/MERGE_MSG");
+        g_tool->refreshAll();
+        settle();
+        pump(100);
+        check("without MERGE_MSG, the branch at MERGE_HEAD names it",
+              title && title->text().contains(QStringLiteral("Merging topic/incoming into ")),
+              title ? title->text() : QString());
+        git(dir, {"merge", "--abort"});
+        g_tool->openFolder(repo);
+        settle();
+    }
+    // ---- end section ----
+
     // ---- section: no-clipped-text ----
     // No text cut off in the Git tab or its dialogs: 1024x768 to 4K, Simple
     // and Full, guide shown and hidden, a conflicted repository's banner, in
