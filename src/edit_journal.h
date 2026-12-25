@@ -173,6 +173,9 @@ public:
     int quietMs() const { return m_quietMs; }
     // Hands every packed record to the writer now.
     void flush();
+    // A file on disk changed (the file watcher's signal): journals based on
+    // it take a copy of their text at the next flush.
+    void fileChanged(const QString &path);
     // Flushes, then waits until the writer has written and synced all of it
     // and its replies are handled. False on timeout.
     // `hashes`: also the checksums of file bases still being taken.

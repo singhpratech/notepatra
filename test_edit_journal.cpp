@@ -1183,6 +1183,50 @@ int main(int argc, char *argv[]) {
             EXPECT("Replace All kept the journal in step", j->statsFor(r).mismatches == 0);
         }
 
+        // k. The file under an unsaved journal changes on disk while the
+        // window is minimized (its prompt waits): the watcher's signal alone
+        // moves the journal onto its own copy, and it replays. Last: the
+        // window stays minimized until it is deleted (no prompt).
+        {
+            const QString wPath = QFileInfo(files.filePath("watched.csv")).absoluteFilePath();
+            writeFile(wPath, makeCsv(3 * MiB));
+            mw->openFile(wPath);
+            Editor *w = tabFor(tm, wPath);
+            EXPECT("the watched 3 MB file opened", w != nullptr);
+            if (!w) return 1;
+            j->setQuietMs(600000);  // no copy from a pause
+            w->SendScintilla(QsciScintilla::SCI_GOTOPOS, snapPos(w, 1000));
+            w->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "UNSAVED\n");
+            j->waitForWriter();
+            const QString wid = j->idFor(w);
+            EXPECT("its journal's base is the file", !wid.isEmpty() && j->statsFor(w).fileBase);
+            for (QFileSystemWatcher *fw : mw->findChildren<QFileSystemWatcher *>())
+                fw->blockSignals(false);
+            mw->showMinimized();
+            pump(50);
+            {
+                QFile f(wPath);
+                f.open(QIODevice::Append);
+                f.write("written by another program\n");
+            }
+            QElapsedTimer wt;
+            wt.start();
+            while (j->statsFor(w).fileBase && wt.elapsed() < 5000) pump(20);
+            j->waitForWriter();
+            rec = NpJournal::Recovered();
+            EXPECT("the watcher's signal moved the journal onto its own copy (" +
+                       QByteArray::number(wt.elapsed()) + " ms)",
+                   !j->statsFor(w).fileBase && j->statsFor(w).embedded);
+            EXPECT("and it replays to the unsaved text, not refused",
+                   NpJournal::recover(dir, wid, &rec) && rec.doc == w->documentBytes() &&
+                       rec.header.kind == NpJournal::BaseEmbedded &&
+                       w->documentBytes().contains("UNSAVED"));
+            EXPECT("the change on disk waits for the window (no prompt while minimized)",
+                   mw->isMinimized() && !QApplication::activeModalWidget());
+            for (QFileSystemWatcher *fw : mw->findChildren<QFileSystemWatcher *>())
+                fw->blockSignals(true);
+        }
+
         delete mw;
     }
 

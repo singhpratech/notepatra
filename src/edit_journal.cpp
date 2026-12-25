@@ -1253,6 +1253,24 @@ public:
         }
     }
 
+    // The file watcher saw `path` change: a generation based on it can no
+    // longer be read back, so the next flush starts one from the text.
+    void baseFileTouched(const QString &path) {
+        if (!m_active || !m_cur.fileBase || m_rebase) return;
+        const QFileInfo fi(m_curHeader.path), seen(path);
+        // The watcher may hold the file under its canonical name.
+        const bool same = QDir::cleanPath(seen.absoluteFilePath()) ==
+                              QDir::cleanPath(fi.absoluteFilePath()) ||
+                          (!fi.canonicalFilePath().isEmpty() &&
+                           fi.canonicalFilePath() == seen.canonicalFilePath());
+        if (!same) return;
+        if (fi.isFile() && fi.size() == m_curHeader.fileSize &&
+            mtimeMsOf(fi) == m_curHeader.mtimeMs)
+            return;  // touched, not changed (or our own save)
+        m_rebase = true;
+        m_store->scheduleFlush();
+    }
+
     bool owns(const QString &path) const { return path == m_cur.path || path == m_rot.g.path; }
 
     EditJournals::Stats stats() const {
@@ -1531,6 +1549,10 @@ void EditJournals::onDurable(quint64 token, bool ok) {
 
 void EditJournals::onBaseInvalid(const QString &path) {
     for (JournalChain *c : qAsConst(m_chains)) c->baseInvalid(path);
+}
+
+void EditJournals::fileChanged(const QString &path) {
+    for (JournalChain *c : qAsConst(m_chains)) c->baseFileTouched(path);
 }
 
 void EditJournals::rotationTick() {
