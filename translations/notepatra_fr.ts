@@ -11585,12 +11585,12 @@ Un fichier existant n&apos;est jamais écrasé — choisissez plutôt un autre n
         <translation>Toujours active</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+11"/>
         <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
         <translation>Automatique donne à un lecteur d’écran le texte complet de chaque éditeur tant que le système en signale un en cours d’exécution, et garde sinon les très gros fichiers rapides. Choisissez Toujours active si votre technologie d’assistance n’est pas détectée&#xa0;; la saisie dans les très gros fichiers est alors plus lente.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+10"/>
         <source>General</source>
         <translation>Général</translation>
     </message>

@@ -11496,12 +11496,12 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>始终开启</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+11"/>
         <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
         <translation>选择自动时，只要系统报告屏幕阅读器正在运行，就向它提供每个编辑器的全部文本，其余时间超大文件保持快速。如果未检测到您的辅助技术，请选择始终开启；此时在超大文件中输入会变慢。</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+10"/>
         <source>General</source>
         <translation>常规</translation>
     </message>

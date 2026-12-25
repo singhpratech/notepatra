@@ -11496,12 +11496,12 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>常にオン</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+11"/>
         <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
         <translation>自動では、システムがスクリーンリーダーの実行を報告している間は各エディターの全文をスクリーンリーダーに渡し、それ以外のときは非常に大きなファイルでも高速に保ちます。支援技術が検出されない場合は常にオンを選んでください。その場合、非常に大きなファイルでの入力は遅くなります。</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+10"/>
         <source>General</source>
         <translation>全般</translation>
     </message>

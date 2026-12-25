@@ -378,16 +378,6 @@ static void pressShortcut(QWidget *w) {
 // below the height its text takes. Every page of its tab widgets is looked at,
 // at the smallest size the window allows (where a small screen puts it).
 static void checkWhole(QWidget *d, const QByteArray &label) {
-    // As the layout counts it first: the minimum height holds the tallest page
-    // at the minimum width, the strip included. Fonts decide whether a shortfall
-    // here crushes a control (the controls below may have room to give).
-    if (QLayout *l = d->layout(); l && l->hasHeightForWidth()) {
-        const int need = l->totalHeightForWidth(d->minimumWidth());
-        EXPECT(label + ": its minimum height " + QByteArray::number(d->minimumHeight()) +
-                   " holds the tallest page at its minimum width (" + QByteArray::number(need) +
-                   ")",
-               need <= d->minimumHeight());
-    }
     const QSize size = d->size();
     d->resize(d->minimumSize());
     settle(2);
@@ -424,6 +414,13 @@ static void checkWhole(QWidget *d, const QByteArray &label) {
             tw->setCurrentIndex(i);
             settle(2);
             scan(tw->tabText(i));
+            // The page as a whole: the height its notes take at its width.
+            // Fonts decide whether a shortfall crushes a control below.
+            QWidget *page = tw->widget(i);
+            const int hfw = page->heightForWidth(page->width());
+            if (hfw > page->height())
+                crushed << QStringLiteral("%1: the page is %2 px, needs %3")
+                               .arg(tw->tabText(i)).arg(page->height()).arg(hfw);
         }
         tw->setCurrentIndex(was);
         settle(2);

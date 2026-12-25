@@ -11588,12 +11588,12 @@ Nunca se sobrescribe un archivo existente: elige otro nombre.</translation>
         <translation>Siempre activada</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+11"/>
         <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
         <translation>Automática da a un lector de pantalla el texto completo de cada editor mientras el sistema indique que hay uno en marcha, y mantiene rápidos los archivos muy grandes en los demás casos. Elija Siempre activada si su tecnología de asistencia no se detecta; escribir en archivos muy grandes será entonces más lento.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+10"/>
         <source>General</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>General</translation>

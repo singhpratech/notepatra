@@ -481,6 +481,14 @@ private slots:
         for (const QString &code : codes) {
             UiLanguage::install(*qApp, code);
             PreferencesDialog dlg;
+            // Events handled before the dialog is shown (its layout requests)
+            // leave the minimum alone: the pages have no real width yet.
+            const QSize built = dlg.minimumSize();
+            QApplication::processEvents();
+            QVERIFY2(dlg.minimumSize() == built,
+                     qPrintable(QStringLiteral("%1: minimum %2x%3 before showing, %4x%5 built")
+                                    .arg(code).arg(dlg.minimumWidth()).arg(dlg.minimumHeight())
+                                    .arg(built.width()).arg(built.height())));
             dlg.resize(dlg.minimumSize());
             dlg.show();
             QApplication::processEvents();
@@ -490,6 +498,12 @@ private slots:
             for (int i = 0; i < tabs->count(); ++i) {
                 tabs->setCurrentIndex(i);
                 QApplication::processEvents();
+                QWidget *page = tabs->widget(i);
+                const int hfw = page->heightForWidth(page->width());
+                if (hfw > page->height())
+                    squeezed << QStringLiteral("%1, tab \"%2\": the page is %3 px, needs %4")
+                                    .arg(code, tabs->tabText(i))
+                                    .arg(page->height()).arg(hfw);
                 for (QWidget *w : tabs->widget(i)->findChildren<QWidget *>()) {
                     if (!w->isVisible()) continue;
                     // A spin box's or combo box's own line edit is sized by its owner.

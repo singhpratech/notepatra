@@ -11608,12 +11608,12 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>Всегда включена</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+11"/>
         <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
         <translation>Автоматически даёт программе чтения с экрана полный текст каждого редактора, пока система сообщает, что такая программа запущена, а в остальное время сохраняет быстрой работу с очень большими файлами. Выберите Всегда включена, если ваша вспомогательная технология не определяется; набор в очень больших файлах тогда медленнее.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+10"/>
         <source>General</source>
         <translation>Общие</translation>
     </message>
