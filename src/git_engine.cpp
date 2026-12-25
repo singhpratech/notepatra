@@ -135,8 +135,12 @@ QString GitEngine::errorKindForOutput(const QString &text, QString *plain) {
         kind = QLatin1String(GitErrorKind::Conflict);
         msg = tr("Some files have conflicts. Pick a side for each file (or edit it), mark it "
                  "resolved, then Continue. Or Abort to go back.");
+    } else if (has("in the middle of a merge") || has("you need to resolve your current index")) {
+        kind = QLatin1String(GitErrorKind::Refused);
+        msg = tr("Some files still have conflicts. Resolve or discard them first, then try "
+                 "again.");
     } else if (has("would be overwritten") || has("please commit your changes or stash") ||
-               has("your local changes")) {
+               has("your local changes") || has("not uptodate. cannot merge")) {
         kind = QLatin1String(GitErrorKind::Refused);
         msg = tr("Your unsaved changes to some files would be overwritten. Commit (Save "
                  "version), stash or discard them first.");
