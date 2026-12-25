@@ -2408,7 +2408,7 @@ sha256sum -c SHA256SUMS --ignore-missing</code></pre>
   <p>If a DLL such as <code>VCRUNTIME140.dll</code> is reported missing, install the <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">latest Visual C++ Redistributable (x64)</a> and relaunch.</p>
 
   <h3>macOS: "Notepatra can't be opened because it is from an unidentified developer"</h3>
-  <p>macOS Gatekeeper (the app is not notarized yet). Open it once, then go to System Settings › Privacy &amp; Security and click Open Anyway. On macOS 14 and earlier, right-click the <code>.app</code> › Open, then Open again in the warning dialog, also works. Or run <code>xattr -cr /Applications/Notepatra.app</code> to clear the quarantine attribute.</p>
+  <p>Open it once, then go to System Settings › Privacy &amp; Security and click Open Anyway. On macOS 14 and earlier, right-click the <code>.app</code> › Open, then Open again in the warning dialog, also works. Or run <code>xattr -cr /Applications/Notepatra.app</code> to clear the quarantine attribute.</p>
 
   <h3>Linux ARM64 binary doesn't launch</h3>
   <p>Make sure the file is executable: <code>chmod +x notepatra</code>. Check Qt5 is installed for your architecture.</p>
