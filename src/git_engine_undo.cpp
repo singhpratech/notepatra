@@ -1172,6 +1172,21 @@ void GitEngine::rewrite(const QVector<GitRewriteStep> &steps, bool allowPushed, 
             }
             ctx.protect(o.entry.id, QStringLiteral("backup"), head);
             o.data[QStringLiteral("backup")] = head;
+            // --autostash puts uncommitted work back without what was staged
+            // and then drops its stash; a safety copy keeps the staged versions.
+            if (ctx.hasLocalChanges()) {
+                QString snapErr;
+                const GitWorkSnapshot snap =
+                    ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &snapErr);
+                if (snap.isNull() && !snapErr.isEmpty()) {
+                    fail(o, QLatin1String(GitErrorKind::Failed),
+                         tr("Couldn't save a safety copy first, so nothing changed: %1")
+                             .arg(snapErr));
+                    return;
+                }
+                if (!snap.isNull())
+                    o.data[QStringLiteral("safety_snapshot")] = snap.commit;
+            }
             // rebase -i --root starts from the empty tree without writing it,
             // so commits and refs made while paused point at a missing object.
             if (base.isEmpty())
