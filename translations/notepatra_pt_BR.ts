@@ -11565,7 +11565,32 @@ Um arquivo existente nunca é sobrescrito — escolha outro nome.</translation>
         <translation>Mostrar aba de Boas-vindas ao iniciar (quando não há arquivos de sessão para restaurar)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>Acessibilidade</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>Suporte a leitores de tela:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>Sempre ativo</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>Automático dá a um leitor de tela o texto completo de cada editor enquanto o sistema informar que há um em execução, e mantém arquivos muito grandes rápidos nos outros casos. Escolha Sempre ativo se a sua tecnologia assistiva não for detectada; digitar em arquivos muito grandes fica mais lento.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>General</source>
         <translation>Geral</translation>
     </message>

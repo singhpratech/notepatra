@@ -11476,7 +11476,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>시작할 때 시작 탭 표시(복원할 세션 파일이 없을 때)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>접근성</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>화면 읽기 프로그램 지원:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>자동</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>항상 켜기</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>자동은 시스템이 화면 읽기 프로그램이 실행 중이라고 알리는 동안 각 편집기의 전체 텍스트를 화면 읽기 프로그램에 제공하고, 그 밖에는 매우 큰 파일도 빠르게 유지합니다. 보조 기술이 감지되지 않으면 항상 켜기를 선택하세요. 이 경우 매우 큰 파일에서는 입력이 느려집니다.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
         <source>General</source>
         <translation>일반</translation>
     </message>

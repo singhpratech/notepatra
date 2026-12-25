@@ -222,6 +222,39 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     welcomeLay->addWidget(cbWelcomeOnStart);
     gLayout->addWidget(welcomeGroup);
 
+    auto *a11yGroup = new QGroupBox(tr("Accessibility"));
+    auto *a11yLay = new QVBoxLayout(a11yGroup);
+    auto *a11yRow = new QHBoxLayout;
+    auto *a11yLabel = new QLabel(tr("Screen-reader support:"));
+    auto *a11yCombo = new QComboBox;
+    a11yCombo->setObjectName(QStringLiteral("screenReaderSupportCombo"));
+    a11yCombo->addItem(tr("Automatic"), QStringLiteral("automatic"));
+    a11yCombo->addItem(tr("Always on"), QStringLiteral("always"));
+    a11yCombo->setCurrentIndex(cfg.screenReaderSupport == QLatin1String("always") ? 1 : 0);
+    a11yLabel->setBuddy(a11yCombo);
+    a11yRow->addWidget(a11yLabel);
+    a11yRow->addWidget(a11yCombo);
+    a11yRow->addStretch();
+    a11yLay->addLayout(a11yRow);
+    auto *a11yNote = new QLabel(
+        tr("Automatic gives a screen reader the full text of each editor while the system "
+           "reports one running, and keeps very large files fast otherwise. Choose Always on "
+           "if your assistive technology is not detected; typing in very large files is then "
+           "slower."));
+    a11yNote->setWordWrap(true);
+    {
+        QFont nf = a11yNote->font();
+        nf.setItalic(true);
+        a11yNote->setFont(nf);
+        QPalette pal = a11yNote->palette();          // theme-safe muted text
+        QColor c = pal.color(QPalette::WindowText);
+        c.setAlpha(160);
+        pal.setColor(QPalette::WindowText, c);
+        a11yNote->setPalette(pal);
+    }
+    a11yLay->addWidget(a11yNote);
+    gLayout->addWidget(a11yGroup);
+
     gLayout->addStretch();
     tabs->addTab(general, tr("General"));
 
@@ -602,6 +635,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();
         cfg2.tabsClosable          = cbTabsClosable->isChecked();
         cfg2.showWelcomeOnStartup  = cbWelcomeOnStart->isChecked();
+        cfg2.screenReaderSupport   = a11yCombo->currentData().toString();
 
         // Editing
         cfg2.fontFamily            = fontFamilyCombo->currentFont().family();

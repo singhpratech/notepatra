@@ -95,6 +95,11 @@ public:
     // the tab itself, or via View menu.
     bool showWelcomeOnStartup = true;
 
+    // v0.1.141 — Preferences > General > Accessibility, "Screen-reader
+    // support": "automatic" (full support while the platform says assistive
+    // technology runs, see np_a11y.h) or "always".
+    QString screenReaderSupport = "automatic";
+
     // v0.1.139 — interface language: "en" (source, the default) or the code
     // of a bundled translation (notepatra_<code>.qm, see ui_language.h). Read
     // once at startup; an unknown code falls back to English.
@@ -355,6 +360,10 @@ public:
         showBookmarkMargin = o.value("showBookmarkMargin").toBool(showBookmarkMargin);
         defaultEol = o.value("defaultEol").toString(defaultEol);
         showWelcomeOnStartup = o.value("showWelcomeOnStartup").toBool(showWelcomeOnStartup);
+        screenReaderSupport = o.value("screenReaderSupport").toString(screenReaderSupport) ==
+                                      QLatin1String("always")
+                                  ? QStringLiteral("always")
+                                  : QStringLiteral("automatic");
         uiLanguage = o.value("uiLanguage").toString(uiLanguage);
         uiNumerals = o.value("uiNumerals").toString(uiNumerals);
         typingScheme = o.value("typingScheme").toString(typingScheme);
@@ -474,6 +483,7 @@ public:
         o["showBookmarkMargin"] = showBookmarkMargin;
         o["defaultEol"] = defaultEol;
         o["showWelcomeOnStartup"] = showWelcomeOnStartup;
+        o["screenReaderSupport"] = screenReaderSupport;
         o["uiLanguage"] = uiLanguage;
         o["uiNumerals"] = uiNumerals;
         o["typingScheme"] = typingScheme;

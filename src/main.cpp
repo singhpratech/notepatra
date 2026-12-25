@@ -318,9 +318,10 @@ int main(int argc, char *argv[]) {
     // actually installed (a Hindi catalogue that fails to load means English
     // and ASCII digits) and the Numbers choice in Preferences.
     npSetNativeDigits(npNativeDigitsWanted(uiLanguageInEffect, Config::instance().uiNumerals));
-    // Screen-reader support (np_a11y.h): what the platform says, before any
-    // editor exists. The first answer may come with the event loop; it
-    // never waits here.
+    // Screen-reader support (np_a11y.h): the Preferences choice, then what
+    // the platform says, before any editor exists. The platform's first
+    // answer may come with the event loop; it never waits here.
+    NpA11y::setMode(NpA11y::modeFromSetting(Config::instance().screenReaderSupport));
     NpA11yWatch::start();
 #ifdef Q_OS_UNIX
     installQuitSignalHandlers(&app);
