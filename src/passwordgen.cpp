@@ -3,6 +3,7 @@
 #include "passwordgen.h"
 #include "ui_retranslate.h"
 #include "config.h"
+#include "theme_detect.h"
 #include "themes.h"
 #include "fonts.h"
 
@@ -789,14 +790,16 @@ bool passwordGenIsDark() {
            t.compare(QStringLiteral("Monokai"), Qt::CaseInsensitive) == 0;
 }
 
-struct PwPalette { QString bg, card, input, border, accent, text, sub, muted; };
+// accent fills and borders; accentText is the accent as text (AA on card).
+struct PwPalette { QString bg, card, input, border, accent, text, sub, muted, accentText; };
 
 PwPalette passwordGenPalette() {
+    const QString orangeText = npBrandOrangeText(resolveTheme(Config::instance().theme).name);
     if (passwordGenIsDark())
         return { "#1E1E1E", "#252526", "#2D2D2F", "#3E3E42",
-                 "#CC785C", "#E8E6E3", "#B8B5B1", "#6C6C6C" };
+                 npBrandOrange(), "#E8E6E3", "#B8B5B1", "#6C6C6C", orangeText };
     return { "#FAF9F5", "#FFFFFF", "#FFFFFF", "#D4D1C4",
-             "#CC785C", "#141413", "#54524E", "#8E8C88" };
+             npBrandOrange(), "#141413", "#54524E", "#8E8C88", orangeText };
 }
 
 }  // namespace
@@ -838,10 +841,10 @@ void PasswordGenPanel::applyTheme() {
         "              border-left: 3px solid transparent; text-align: left;"
         "              padding: 9px 14px; }"
         "#pwRailItem:hover { color: %6; }"
-        "#pwRailItem[active=\"true\"] { color: %5; border-left: 3px solid %5; }"
+        "#pwRailItem[active=\"true\"] { color: %9; border-left: 3px solid %5; }"
         "#pwHint { color: %8; background: transparent; }"
         "#pwWarn { color: #E06C5A; background: transparent; }"
-    ).arg(p.bg, p.card, p.input, p.border, p.accent, p.text, p.sub, p.muted));
+    ).arg(p.bg, p.card, p.input, p.border, p.accent, p.text, p.sub, p.muted, p.accentText));
     m_status->setStyleSheet(QStringLiteral("color: %1; background: transparent;").arg(p.muted));
     m_entropy->setStyleSheet(QStringLiteral("color: %1; background: transparent;").arg(p.sub));
 

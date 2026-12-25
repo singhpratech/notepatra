@@ -704,20 +704,21 @@ static bool psearchIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 struct PSearchPalette {
     QString bg, cardBg, inputBg, inputBorder, accent, textPrimary, textSecondary, textMuted, highlight;
+    QString accentText;  // accent as text: AA on bg, cardBg and inputBg
 };
 
 static PSearchPalette psearchPalette() {
     if (psearchIsDark()) {
         return {
             "#1E1E1E", "#252526", "#2D2D2F", "#3E3E42",
-            "#CC785C", "#E8E6E3", "#B8B5B1", "#6C6C6C",
-            "#FFE066"
+            npBrandOrange(), "#E8E6E3", "#B8B5B1", "#6C6C6C",
+            "#FFE066", npBrandOrangeText()
         };
     }
     return {
         "#FAF9F5", "#FFFFFF", "#FFFFFF", "#D4D1C4",
-        "#CC785C", "#141413", "#54524E", "#8E8C88",
-        "#FFF2A8"
+        npBrandOrange(), "#141413", "#54524E", "#8E8C88",
+        "#FFF2A8", npBrandOrangeText()
     };
 }
 
@@ -945,8 +946,8 @@ void ProjectSearch::buildUi() {
     m_browseBtn->setStyleSheet(QString(
         "QPushButton { background: transparent; color: %1; "
         "border: 1px solid %2; border-radius: 6px; padding: 6px 14px; }"
-        "QPushButton:hover { border-color: %3; color: %3; }"
-    ).arg(p.textPrimary, p.inputBorder, p.accent));
+        "QPushButton:hover { border-color: %3; color: %4; }"
+    ).arg(p.textPrimary, p.inputBorder, p.accent, p.accentText));
     folderRow->addWidget(m_browseBtn);
     root->addLayout(folderRow);
 
@@ -1269,8 +1270,8 @@ void ProjectSearch::applyPalette() {
         m_browseBtn->setStyleSheet(QString(
             "QPushButton { background: transparent; color: %1; "
             "border: 1px solid %2; border-radius: 6px; padding: 6px 14px; }"
-            "QPushButton:hover { border-color: %3; color: %3; }"
-        ).arg(p.textPrimary, p.inputBorder, p.accent));
+            "QPushButton:hover { border-color: %3; color: %4; }"
+        ).arg(p.textPrimary, p.inputBorder, p.accent, p.accentText));
     }
     if (m_globLabel) {
         m_globLabel->setStyleSheet(QString(
@@ -1419,7 +1420,7 @@ void ProjectSearch::startSearch() {
     sf.setBold(true);
     sf.setPointSize(sf.pointSize() + 1);
     m_currentSession->setFont(0, sf);
-    m_currentSession->setForeground(0, QBrush(QColor(pal.accent)));
+    m_currentSession->setForeground(0, QBrush(QColor(pal.accentText)));
     m_currentSession->setExpanded(true);
     m_sessions.append(m_currentSession);
     m_perSessionFiles.insert(m_currentSession, {});
@@ -1639,7 +1640,7 @@ void ProjectSearch::onFileNameMatch(const QString &filePath) {
     if (!m_currentSession) return;
     const auto p = psearchPalette();
     auto &fileMap = m_perSessionFiles[m_currentSession];
-    auto *parent = fileParent(m_currentSession, fileMap, filePath, p.accent);
+    auto *parent = fileParent(m_currentSession, fileMap, filePath, p.accentText);
     auto *child = new QTreeWidgetItem(parent);
     child->setText(0, QStringLiteral("      ↳ ") + tr("filename matches query"));
     child->setData(0, Qt::UserRole, filePath);
@@ -1662,7 +1663,7 @@ void ProjectSearch::onMatches(const QVector<ProjectSearchMatch> &matches) {
     if (!m_currentSession) return;
     const auto p = psearchPalette();
     auto &fileMap = m_perSessionFiles[m_currentSession];
-    auto *parent = fileParent(m_currentSession, fileMap, matches.first().filePath, p.accent);
+    auto *parent = fileParent(m_currentSession, fileMap, matches.first().filePath, p.accentText);
 
     // v0.1.93 — show per-line relevance % only in match-all-words mode
     // with 2+ tokens. Phrase / regex / single-word searches don't need

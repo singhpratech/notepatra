@@ -751,7 +751,7 @@ void TerminalWidget::applyPalette() {
             "font-weight: 600; background: %1; color: %2; "
             "padding: 3px 10px; border-bottom: 1px solid %3; "
             "font-size: 11px; letter-spacing: 0.05em;")
-            .arg(pal.chromeBg, pal.accent, pal.border));
+            .arg(pal.chromeBg, pal.accentText, pal.border));
     }
 
     // VS-Code-ish "Integrated Terminal" — intentionally dark in both
@@ -776,7 +776,7 @@ void TerminalWidget::applyPalette() {
             "padding: 6px 10px 6px 12px; border-top-left-radius: 6px; "
             "border-bottom-left-radius: 6px; border: 1px solid %3; "
             "border-right: none;")
-            .arg(pal.inputBg, pal.accent, pal.inputBorder));
+            .arg(pal.inputBg, pal.accentText, pal.inputBorder));
     }
 
     if (m_input) {

@@ -36,9 +36,10 @@ static SRPalette srPalette() {
                 "#1E1E1E", "#D4D4D4", "#094771", "#FFFFFF",
                 "#4EC9B0", "#B8B5B1", "#DCB67A"};
     }
+    // fileTone is text: the brand orange's text shade, not the fill.
     return {"#F5F4EE", "#141413", "#E5E4DF",
-            "#FFFFFF", "#141413", "#CC785C", "#FFFFFF",
-            "#CC785C", "#54524E", "#A65D43"};
+            "#FFFFFF", "#141413", npBrandOrange(), "#FFFFFF",
+            npBrandOrangeText(), "#54524E", "#A65D43"};
 }
 
 // Row text with the app's digits shown native (see NpDigitTwin): the ASCII

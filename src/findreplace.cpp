@@ -259,7 +259,7 @@ void FindReplaceDialog::setDialogStatus(const QString &msg, bool isError) {
     // regardless of active tab. The Find-tab inline m_resultLabel is kept
     // alive as a hidden widget so existing layout slots don't shift.
     const NpPalette pal = npPalette();
-    const QString col = isError ? pal.errorFg : pal.accent;
+    const QString col = isError ? pal.errorFg : pal.accentText;
     if (m_dialogStatus) {
         m_dialogStatus->setStyleSheet(QString("color: %1;").arg(col));
         // Native digits drawn at full size (rich text only when there are any).

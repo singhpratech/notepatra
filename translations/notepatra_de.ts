@@ -8174,8 +8174,8 @@ Fortfahren?</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation>Vergleich von Dateien/Tabs nebeneinander. Bedienung angelehnt an das Plugin ComparePlus von Pavel Nedev für Notepad++ (https://github.com/pnedev/comparePlus).</translation>
+        <source>Compare two files or tabs side by side, with every difference marked.</source>
+        <translation>Zwei Dateien oder Tabs nebeneinander vergleichen; alle Unterschiede werden markiert.</translation>
     </message>
     <message>
         <location line="+5"/>

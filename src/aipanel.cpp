@@ -189,11 +189,13 @@ struct AiPalette {
     QString chatBg, chatFg;
     QString userBg, userFg, userBorder, userLabel;
     QString assistBg, assistFg, assistBorder, assistAccent;
+    QString assistAccentText;  // assistAccent as text: AA on assistBg
     QString errBg, errFg, errBorder;
     // Code blocks inside answers
     QString codeBg, codeFg, codeInline, codeInlineFg;
     // Accent
     QString accent, muted, linkFg;
+    QString accentText;  // accent as text: AA on the panel's backgrounds
 };
 
 static bool aiIsDark() { return npIsDarkTheme(); }  // "System" resolved
@@ -238,6 +240,8 @@ static AiPalette aiPalette() {
         p.accent       = "#4EC9B0";
         p.muted        = "#888";
         p.linkFg       = "#7EC8FF";
+        p.accentText   = p.accent;        // teal is 7:1 on these
+        p.assistAccentText = p.assistAccent;
     } else {
         // Light / Clay palette matching the rest of Notepatra on Light.
         p.bg           = "#FAF9F5";
@@ -246,7 +250,7 @@ static AiPalette aiPalette() {
         p.inputBg      = "#FFFFFF";
         p.inputBorder  = "#D4D1C4";
         p.inputText    = "#141413";
-        p.inputFocus   = "#CC785C";
+        p.inputFocus   = npBrandOrange();
         p.btnBg        = "#FFFFFF";
         p.btnBorder    = "#D4D1C4";
         p.btnHover     = "#F5F4EE";
@@ -255,14 +259,14 @@ static AiPalette aiPalette() {
         p.recBtnHover  = "#E56A5E";
         p.chatBg       = "#FAF9F5";
         p.chatFg       = "#141413";
-        p.userBg       = "#CC785C";
+        p.userBg       = npBrandOrange();
         p.userFg       = "#FFFFFF";
         p.userBorder   = "#B86A4E";
         p.userLabel    = "#FCE4D8";
         p.assistBg     = "#FFFFFF";
         p.assistFg     = "#141413";
         p.assistBorder = "#E5E4DF";
-        p.assistAccent = "#CC785C";
+        p.assistAccent = npBrandOrange();
         p.errBg        = "#FBCBCB";
         p.errFg        = "#7D1D1D";
         p.errBorder    = "#E89B9B";
@@ -270,9 +274,11 @@ static AiPalette aiPalette() {
         p.codeFg       = "#141413";
         p.codeInline   = "#EDEBE2";
         p.codeInlineFg = "#9A6A20";
-        p.accent       = "#CC785C";
+        p.accent       = npBrandOrange();
         p.muted        = "#8E8C88";
         p.linkFg       = "#0B5BAF";
+        p.accentText   = npBrandOrangeText();
+        p.assistAccentText = p.accentText;
     }
     return p;
 }
@@ -467,7 +473,7 @@ QString messageTranscriptHtml(const QVector<AIPanel::ChatMessage> &messages,
 "   especially helps when responses include lists or code blocks. */\n"
 ".assistant-wrap { background: %8; color: %9; border-left: 3px solid %10; border-top: 1px solid %11; border-right: 1px solid %11; border-bottom: 1px solid %11; border-radius: 4px 12px 12px 4px; padding: 22px 24px; }\n"
 ".assistant-head { margin: 0 0 16px 0; padding-bottom: 10px; border-bottom: 1px solid %11; }\n"
-".assistant-model { color: %10; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }\n"
+".assistant-model { color: %22; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }\n"
 ".copy-btn { color: %16; font-size: 10px; font-weight: 600; padding: 2px 10px; border-radius: 10px; text-decoration: none; letter-spacing: 0.4px; background: transparent; border: 1px solid %11; }\n"
 ".copy-btn:hover { background: %16; color: #ffffff; }\n"
 "/* ERROR — red accent stripe + tinted background */\n"
@@ -498,7 +504,7 @@ QString messageTranscriptHtml(const QVector<AIPanel::ChatMessage> &messages,
              pal.userLabel, pal.linkFg,
              pal.codeBg, pal.codeFg,
              pal.codeInline, pal.codeInlineFg,
-             bodyFamily);
+             bodyFamily, pal.assistAccentText);
 
     html += modeBadge;
 
@@ -576,7 +582,7 @@ QString messageTranscriptHtml(const QVector<AIPanel::ChatMessage> &messages,
             "<tr><td bgcolor='%4' style='padding:16px 18px; border-left:4px solid %5; border-top:1px solid %6; border-right:1px solid %6; border-bottom:1px solid %6; color:%7;'>"
             "<table width='100%%' cellpadding='0' cellspacing='0'>"
             "<tr>"
-            "<td><span style='color:%5; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase;'>%1</span></td>"
+            "<td><span style='color:%10; font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase;'>%1</span></td>"
             "<td align='center' style='padding:0 8px;'>%9</td>"
             "<td align='right'><a href='copy://message/%2' style='color:%8; font-size:10px; text-decoration:none; font-weight:600;'>⧉ copy</a></td>"
             "</tr>"
@@ -587,7 +593,7 @@ QString messageTranscriptHtml(const QVector<AIPanel::ChatMessage> &messages,
                  QString::number(i),
                  markdownBodyHtml(message.text, i),
                  pal.assistBg, pal.assistAccent, pal.assistBorder, pal.assistFg, pal.linkFg,
-                 statsHtml);
+                 statsHtml, pal.assistAccentText);
     }
 
     html += QStringLiteral("</body></html>");
@@ -727,10 +733,11 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     m_aiExpandBtn->setToolTip(tr("Expand the AI panel to take the full window. "
                              "Click again to restore. (F11)"));
     m_aiExpandBtn->setStyleSheet(
-        "QPushButton { background: transparent; border: none; "
-        "color: #888; padding: 0 0 2px 0; } "
-        "QPushButton:hover { background: rgba(120,120,120,0.18); color: #444; } "
-        "QPushButton:checked { background: rgba(204,120,92,0.18); color: #CC785C; }");
+        QString("QPushButton { background: transparent; border: none; "
+                "color: #888; padding: 0 0 2px 0; } "
+                "QPushButton:hover { background: rgba(120,120,120,0.18); color: #444; } "
+                "QPushButton:checked { background: %1; color: %2; }")
+            .arg(npColorWithAlpha(npBrandOrange(), 0.18), npBrandOrangeText()));
     connect(m_aiExpandBtn, &QPushButton::toggled, this, [this](bool on) {
         emit fullscreenToggled(on);
     });
@@ -1720,7 +1727,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
         "QPushButton { background: transparent; color: %1; border: none; "
         "padding: 2px 4px; font-size: 11px; text-align: left; }"
         "QPushButton:hover { color: %2; }"
-        "QPushButton:checked { color: %2; }").arg(pal.muted, pal.accent));
+        "QPushButton:checked { color: %2; }").arg(pal.muted, pal.accentText));
     actionsToggle->setToolTip(tr("Show/hide the 8 one-click prompt buttons (Explain · Find Bugs · Refactor · …) "
                               "and the Insert / Replace / Copy apply row."));
     actionsToggleRow->addWidget(actionsToggle);
@@ -1741,9 +1748,9 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     const QString quickActionStyle = QString(
         "QPushButton { background: %1; color: %2; border: 1px solid %3; "
         "border-radius: 5px; font-size: 12px; font-weight: 500; padding: 0 12px; }"
-        "QPushButton:hover { background: %4; border-color: %5; color: %5; }"
+        "QPushButton:hover { background: %4; border-color: %5; color: %6; }"
         "QPushButton:pressed { background: %5; color: white; border-color: %5; }")
-        .arg(pal.btnBg, pal.inputText, pal.btnBorder, pal.btnHover, pal.accent);
+        .arg(pal.btnBg, pal.inputText, pal.btnBorder, pal.btnHover, pal.accent, pal.accentText);
 
     auto *actionsRow1 = new QHBoxLayout;
     actionsRow1->setContentsMargins(8, 4, 8, 4);
@@ -1854,7 +1861,7 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     m_attachmentChip->setStyleSheet(QString(
         "background: %1; color: %2; border-radius: 10px; "
         "padding: 4px 10px; margin: 0 8px; font-size: 11px;")
-        .arg(pal.chromeBg, pal.accent));
+        .arg(pal.chromeBg, pal.accentText));
     m_attachmentChip->setFixedHeight(0);  // hidden until something attached
     m_attachmentChip->setVisible(false);
     layout->addWidget(m_attachmentChip);
@@ -4797,7 +4804,7 @@ static void aiAddUserBubble(QVBoxLayout *target, const QString &text,
         "  background: transparent; "
         "} "
         "QPushButton:hover { color: %2; text-decoration: underline; }")
-        .arg(pal.muted, pal.accent));
+        .arg(pal.muted, pal.accentText));
     QObject::connect(copyBtn, &QPushButton::clicked, copyBtn, [text]() {
         QApplication::clipboard()->setText(text);
     });
@@ -4838,7 +4845,7 @@ static QFrame *aiAddAssistantCard(QVBoxLayout *target,
     auto *modelLbl = new QLabel(msg.model.isEmpty() ? QStringLiteral("AI") : msg.model.toUpper());
     modelLbl->setStyleSheet(QString(
         "color: %1; font-size: 10px; font-weight: 700; letter-spacing: 1.2px;")
-        .arg(pal.assistAccent));
+        .arg(pal.assistAccentText));
     headerRow->addWidget(modelLbl);
     // v0.1.70 — stats now sit INLINE in the header row right after the
     // model name (saves a whole row of vertical chrome). User asked:
@@ -4874,12 +4881,12 @@ static QFrame *aiAddAssistantCard(QVBoxLayout *target,
     copyBtn->setFlat(true);
     copyBtn->setStyleSheet(QString(
         "QPushButton { "
-        "  color: %1; font-size: 10px; font-weight: 600; "
+        "  color: %3; font-size: 10px; font-weight: 600; "
         "  padding: 3px 10px; border: 1px solid %2; border-radius: 10px; "
         "  background: transparent; "
         "} "
         "QPushButton:hover { background: %1; color: white; border: 1px solid %1; }")
-        .arg(pal.accent, pal.assistBorder));
+        .arg(pal.accent, pal.assistBorder, pal.accentText));
     QObject::connect(copyBtn, &QPushButton::clicked, card, [copyCb, messageIndex]() {
         copyCb(messageIndex);
     });
@@ -5619,7 +5626,7 @@ void AIPanel::renderDataWelcomeCard() {
         "QPushButton { color: %1; background: transparent; border: none; "
         "padding: 2px 8px; font-size: 11px; }"
         "QPushButton:hover { color: %2; }")
-        .arg(pal.muted, pal.accent));
+        .arg(pal.muted, pal.accentText));
     connect(hideBtn, &QPushButton::clicked, this, [this]() {
         Config::instance().aiHideDataWelcome = true;
         Config::instance().save();
@@ -5768,7 +5775,7 @@ void AIPanel::renderCodingWelcomeCard() {
         "QPushButton { color: %1; background: transparent; border: none; "
         "padding: 2px 8px; font-size: 11px; }"
         "QPushButton:hover { color: %2; }")
-        .arg(pal.muted, pal.accent));
+        .arg(pal.muted, pal.accentText));
     connect(hideBtn, &QPushButton::clicked, this, [this]() {
         Config::instance().aiHideCodingWelcome = true;
         Config::instance().save();
@@ -6519,7 +6526,7 @@ void AIPanel::renderChatEmptyState() {
         f.setPointSize(f.pointSize() + 2);
         f.setBold(true);
         title->setFont(f);
-        title->setStyleSheet(QString("color: %1;").arg(pal.accent));
+        title->setStyleSheet(QString("color: %1;").arg(pal.accentText));
     }
     cardLay->addWidget(title);
 
@@ -6618,7 +6625,8 @@ QFrame *aiAddToolCallCard(QVBoxLayout *target,
     outer->setContentsMargins(10, 6, 10, 6);
     outer->setSpacing(8);
     auto *icon = new QLabel(isError ? "x" : "*");
-    icon->setStyleSheet(QString("color: %1; font-weight: 600;").arg(accent));
+    icon->setStyleSheet(QString("color: %1; font-weight: 600;")
+                            .arg(isError ? pal.errBorder : pal.accentText));
     outer->addWidget(icon);
     auto *body = new QLabel(QString("<b>%1</b> %2 %3 <span style='color:%4;'>%5</span>")
         .arg(toolName.toHtmlEscaped(),
@@ -9115,10 +9123,10 @@ public:
 
             for (auto *e : {m_azureResource, m_azureDeployment, m_azureApiVersion}) {
                 e->setMinimumHeight(28);
-                e->setStyleSheet(
+                e->setStyleSheet(QString(
                     "QLineEdit { font-size: 12px; padding: 4px 8px; "
                     "  border: 1px solid #C7C4B7; border-radius: 4px; }"
-                    "QLineEdit:focus { border: 1px solid #CC785C; }");
+                    "QLineEdit:focus { border: 1px solid %1; }").arg(npBrandOrange()));
             }
 
             form->addLayout(grid);
@@ -9130,10 +9138,10 @@ public:
         m_input->setEchoMode(QLineEdit::Password);
         m_input->setPlaceholderText(QCoreApplication::translate("AIPanel", "Paste your %1 key here").arg(prefix));
         m_input->setMinimumHeight(30);
-        m_input->setStyleSheet(
+        m_input->setStyleSheet(QString(
             "QLineEdit { font-size: 12px; padding: 5px 10px; "
             "  border: 1px solid #C7C4B7; border-radius: 4px; }"
-            "QLineEdit:focus { border: 1px solid #CC785C; }");
+            "QLineEdit:focus { border: 1px solid %1; }").arg(npBrandOrange()));
         form->addWidget(m_input);
 
         // Buttons + status on a second row, with the status label taking the
@@ -9151,11 +9159,11 @@ public:
         m_saveBtn->setToolTip(QCoreApplication::translate("AIPanel", "Validate, then save locally"));
         m_saveBtn->setMinimumWidth(72);
         m_saveBtn->setMinimumHeight(28);
-        m_saveBtn->setStyleSheet(
-            "QPushButton { background: #CC785C; color: white; border: none; "
+        m_saveBtn->setStyleSheet(QString(
+            "QPushButton { background: %1; color: white; border: none; "
             "  border-radius: 4px; font-weight: 600; padding: 0 12px; }"
             "QPushButton:hover { background: #B86A4E; }"
-            "QPushButton:disabled { background: #E0DDD2; color: #999; }");
+            "QPushButton:disabled { background: #E0DDD2; color: #999; }").arg(npBrandOrange()));
 
         m_forgetBtn = new QPushButton(QCoreApplication::translate("AIPanel", "Forget"));
         m_forgetBtn->setToolTip(QCoreApplication::translate("AIPanel", "Remove this key from your local config"));

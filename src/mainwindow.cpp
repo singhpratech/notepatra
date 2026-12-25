@@ -5936,16 +5936,14 @@ void MainWindow::buildMenus() {
 
     pluginsMenu->actions().constLast()->setProperty(kFeatureActionProp, QStringLiteral("SQLFormatter"));
 
-    // Compare (inbuilt) — built-in side-by-side compare inspired by Pavel
-    // Nedev's ComparePlus for Notepad++. Credit remains in the tooltip and
-    // source comments, but the user-facing feature name is now simply Compare.
+    // Compare (inbuilt) — built-in side-by-side compare (credits in
+    // compare.h/.cpp).
     auto *compareAct = pluginsMenu->addAction(tr("Compare (inbuilt)"), this, [this]() {
         openComparePicker("Compare");
     });
     compareAct->setProperty(kFeatureActionProp, QStringLiteral("Compare"));
-    compareAct->setToolTip(tr("Side-by-side file/tab compare. UX inspired by Pavel Nedev's "
-                           "ComparePlus plugin for Notepad++ "
-                           "(https://github.com/pnedev/comparePlus)."));
+    compareAct->setToolTip(tr("Compare two files or tabs side by side, with every difference "
+                              "marked."));
 
     // Git Integration (inbuilt) — opens Git panel in a new tab
     QAction *gitAct = pluginsMenu->addAction(tr("Git Integration (inbuilt)"), this, [this, E]() {

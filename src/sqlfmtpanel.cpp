@@ -206,16 +206,17 @@ void SqlFmtPanel::applyPalette() {
         // don't clip against the row below.
         m_header->setStyleSheet(QString(
             "font-weight: bold; background: %1; color: %2; padding: 4px 6px;"
-        ).arg(pal.chromeBg, pal.accent));
+        ).arg(pal.chromeBg, pal.accentText));
     }
 
     // Re-paint the status label so its border + text track the current theme.
     if (m_statusLabel) {
         QString accent = m_isStatusError ? pal.errorFg : pal.accent;
+        QString ink = m_isStatusError ? pal.errorFg : pal.accentText;
         m_statusLabel->setStyleSheet(QString(
             "background: %1; color: %2; padding: 8px 12px; "
-            "font-size: 13px; font-weight: 600; border-left: 4px solid %2;"
-        ).arg(pal.chromeBg, accent));
+            "font-size: 13px; font-weight: 600; border-left: 4px solid %3;"
+        ).arg(pal.chromeBg, ink, accent));
     }
 
     // Scintilla editor — paper + text + caret + caret-line bg + ALL margins.
@@ -341,11 +342,12 @@ void SqlFmtPanel::setStatus(const QString &text, bool isError) {
     m_statusLabel->setText(text);
     const NpPalette pal = npPalette();
     QString accent = isError ? pal.errorFg : pal.accent;
+    QString ink    = isError ? pal.errorFg : pal.accentText;
     QString bg     = pal.chromeBg;
     m_statusLabel->setStyleSheet(
         QString("background: %1; color: %2; padding: 8px 12px; "
-                "font-size: 13px; font-weight: 600; border-left: 4px solid %2;")
-        .arg(bg, accent));
+                "font-size: 13px; font-weight: 600; border-left: 4px solid %3;")
+        .arg(bg, ink, accent));
 }
 
 // ─── Per-dialect SQL keyword sets ──────────────────────────────────────

@@ -1076,7 +1076,8 @@ QWidget *GitToolWidget::buildCenter() {
                 });
     });
     m_changes = new QTreeWidget;
-    m_changes->setTextElideMode(Qt::ElideMiddle); // keep the file name
+    // A narrow list drops a path's folders first; the tooltip has it all.
+    m_changes->setItemDelegate(new GitPathDelegate(0, false, m_changes));
     m_changes->setObjectName(QStringLiteral("changesList"));
     m_changes->setAccessibleName(tr("Changed files"));
     m_changes->setRootIsDecorated(false);
@@ -1185,14 +1186,15 @@ QWidget *GitToolWidget::buildDetails() {
     m_detFiles->setObjectName(QStringLiteral("detailsFiles"));
     m_detFiles->setAccessibleName(tr("Files in this commit"));
     m_detFiles->setRootIsDecorated(false);
-    m_detFiles->setTextElideMode(Qt::ElideMiddle); // keep the file name
+    m_detFiles->setItemDelegate(new GitPathDelegate(1, false, m_detFiles));
     m_detFiles->setHeaderLabels({QString(), tr("File"), QStringLiteral("+"),
                                  QStringLiteral("\u2212")});
+    // The letter and the counts as wide as they are; the rest to the paths.
+    m_detFiles->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_detFiles->header()->setSectionResizeMode(1, QHeaderView::Stretch);
+    m_detFiles->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    m_detFiles->header()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
     m_detFiles->header()->setStretchLastSection(false);
-    m_detFiles->setColumnWidth(0, 26);
-    m_detFiles->setColumnWidth(2, 44);
-    m_detFiles->setColumnWidth(3, 44);
     m_detFiles->setToolTip(tr("Click a file to compare it with the version before."));
     // Three files at least; a short pane keeps room for the buttons below.
     m_detFiles->setMinimumHeight(m_detFiles->header()->sizeHint().height() +
@@ -1375,7 +1377,7 @@ QWidget *GitToolWidget::buildSimplePage() {
     m_simpleFilesTitle = heading(tr("Files in this version"));
     right->addWidget(m_simpleFilesTitle);
     m_simpleFiles = new QTreeWidget;
-    m_simpleFiles->setTextElideMode(Qt::ElideMiddle); // keep the file name
+    m_simpleFiles->setItemDelegate(new GitPathDelegate(0, false, m_simpleFiles));
     m_simpleFiles->setObjectName(QStringLiteral("versionFiles"));
     m_simpleFiles->setAccessibleName(tr("Files in this version"));
     m_simpleFiles->setRootIsDecorated(false);
@@ -1514,6 +1516,8 @@ QWidget *GitToolWidget::buildBottom() {
     as->setChildrenCollapsible(false);
     m_activity = new QTreeWidget;
     m_activity->setObjectName(QStringLiteral("activityList"));
+    // "Discard changes to docs/a/b.txt": the folders go before the name.
+    m_activity->setItemDelegate(new GitPathDelegate(1, true, m_activity));
     m_activity->setAccessibleName(tr("Git activity"));
     m_activity->setHeaderLabels({tr("Time"), tr("What"), tr("From"), tr("Result"), tr("Undo")});
     m_activity->header()->setSectionResizeMode(1, QHeaderView::Stretch);
@@ -2212,7 +2216,7 @@ void GitToolWidget::fillSidebar() {
             QFont f = it->font(0);
             f.setBold(true);
             it->setFont(0, f);
-            it->setForeground(0, QColor(p.primary));
+            it->setForeground(0, QColor(p.primaryText));
             it->setToolTip(0, tr("You're on %1.").arg(b.name));
         }
     }
@@ -2302,7 +2306,7 @@ void GitToolWidget::fillChanges() {
         else
             c = QColor(p.warning);
         it->setForeground(1, c);
-        // A narrow list shortens the path in the middle; the tooltip has it all.
+        // A narrow list drops the folders first; the tooltip has the whole path.
         it->setToolTip(0, e.origPath.isEmpty()
                               ? QDir::toNativeSeparators(e.path)
                               : QDir::toNativeSeparators(e.path) + QLatin1Char('\n') +
@@ -2513,7 +2517,7 @@ static void fillFileList(QTreeWidget *list, const GitCommitDetails &d, bool simp
         it->setData(0, RoleOrig, f.origPath);
         it->setData(0, RoleStatus, f.status);
         it->setData(0, RoleExtra, parent);
-        // A narrow list shortens the path in the middle; the tooltip has it all.
+        // A narrow list drops the folders first; the tooltip has the whole path.
         it->setToolTip(simple ? 0 : 1,
                        f.origPath.isEmpty()
                            ? QDir::toNativeSeparators(f.path)
@@ -3362,7 +3366,7 @@ void GitToolWidget::reloadActivity() {
         if (!e.ok)
             it->setToolTip(3, e.error);
         if (e.canUndo()) {
-            it->setForeground(4, QColor(p.primary));
+            it->setForeground(4, QColor(p.primaryText));
             QFont f = it->font(4);
             f.setUnderline(true);
             it->setFont(4, f);
@@ -3375,7 +3379,7 @@ void GitToolWidget::reloadActivity() {
                                               : e.undoUnavailable));
         }
         if (e.source == GitSource::Mcp)
-            it->setForeground(2, QColor(p.primary));
+            it->setForeground(2, QColor(p.primaryText));
         if (!e.explanation.isEmpty()) {
             auto *ex = new QTreeWidgetItem(it, {QString(), tr("What this did: %1").arg(e.explanation)});
             ex->setForeground(1, QColor(p.muted));
