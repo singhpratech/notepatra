@@ -367,6 +367,20 @@ static QStringList lostBlobs(const QSet<QString> &had, const QSet<QString> &avai
     return out;
 }
 
+// Where each lost blob was (working-tree path or index entry), for the report.
+static QString whereLost(const QStringList &lost, const State &s) {
+    QStringList out;
+    for (const QString &b : lost) {
+        for (auto it = s.files.cbegin(); it != s.files.cend(); ++it)
+            if (it.value().endsWith(":" + b))
+                out << b.left(10) + " was file " + it.key();
+        for (const QByteArray &e : s.index.split('\0'))
+            if (e.contains(" " + b.toLatin1() + " "))
+                out << b.left(10) + " was index " + QString::fromUtf8(e.mid(e.indexOf('\t') + 1));
+    }
+    return out.join("; ");
+}
+
 // No lock files, status works, fsck clean (fsck only when asked: it is slow).
 static QStringList sanity(const QString &repo, bool fsck) {
     QStringList out;
@@ -1215,7 +1229,8 @@ void Fuzzer::deferredUndo() {
     ++cov.undoLater;
     const QSet<QString> avail = available(m_repo, s1);
     const QStringList lost = lostBlobs(s0.wtBlobs, avail);
-    check(tag + " loses no content", lost.isEmpty(), describe(u) + "\nlost: " + lost.join(", "));
+    check(tag + " loses no content", lost.isEmpty(),
+          describe(u) + "\nlost: " + lost.join(", ") + "\n" + whereLost(lost, s0));
     const QStringList sane = sanity(m_repo, false);
     check(tag + " repository sane", sane.isEmpty(), sane.join("\n"));
     if (!u.ok) {
@@ -2038,6 +2053,17 @@ static void runRegressions(const QString &base) {
         check("R28 the undo refuses and changes nothing",
               bc.ok && !u.ok && u.errorKind == GitErrorKind::Refused && d.isEmpty(),
               describe(bc) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
+    {
+        Lab L(base, "R29 no commits yet: a later undo of a discard keeps the newer file");
+        put(L.repo, "dir/sub file.txt", "first version\n");
+        GitEngine &e = L.open();
+        const GitOutcome dc = run([&](GitEngine::Done d) { e.discard({"dir"}, GitSource::Button, d); });
+        put(L.repo, "dir/sub file.txt", "newer work\n");
+        const GitOutcome u = L.undo(dc);
+        check("R29 the newer work is kept (on disk or in the safety copy)",
+              L.reachable("newer work\n") && L.reachable("first version\n"),
+              describe(dc) + "\n" + describe(u) + "\nnow: " + L.read("dir/sub file.txt"));
     }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a
