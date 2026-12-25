@@ -722,6 +722,18 @@ static PSearchPalette psearchPalette() {
     };
 }
 
+// Cancel and Clear history: an outlined button with an orange label. The
+// label is the accent's text shade (AA on every theme); a disabled one is
+// the secondary text colour, still readable.
+static QString outlinedAccentButtonStyle(const PSearchPalette &p, const char *padding) {
+    return QString("QPushButton { background: transparent; color: %1; font-weight: 600; "
+                   "border: 1px solid %2; border-radius: 8px; padding: %5; }"
+                   "QPushButton:hover { border-color: %3; color: %1; }"
+                   "QPushButton:disabled { color: %4; border-color: %2; }")
+        .arg(p.accentText, p.inputBorder, p.accent, p.textSecondary,
+             QString::fromLatin1(padding));
+}
+
 } // namespace
 
 ProjectSearch::ProjectSearch(QWidget *parent) : QWidget(parent) {
@@ -1048,25 +1060,13 @@ void ProjectSearch::buildUi() {
         "QPushButton:disabled { background: #B8B5B1; color: #6C6C6C; }"
     ).arg(p.accent));
 
-    // v0.1.51 — Cancel + Clear history button labels in a strong orange
-    // (#E67E22) that's visible on Light, Dark, and Monokai themes. The
-    // previous styling used `p.textPrimary` (dark grey on Light, light
-    // grey on Dark) for the enabled state and `#AAA` for disabled, which
-    // made the labels nearly invisible on Light when disabled. Orange
-    // gives high contrast on every theme background.
-    const QString orangeFg     = QStringLiteral("#E67E22");
-    const QString orangeHover  = QStringLiteral("#FFA94D");
-    const QString orangeMuted  = QStringLiteral("#C97B3F");
-
+    // Cancel + Clear history labels in the accent's text shade: orange,
+    // and at least 4.5:1 on Light, Dark and Monokai (the earlier #E67E22
+    // was 2.9:1 on Light).
     m_cancelBtn = new QPushButton(tr("Cancel"));
     m_cancelBtn->setCursor(Qt::PointingHandCursor);
     m_cancelBtn->setEnabled(false);
-    m_cancelBtn->setStyleSheet(QString(
-        "QPushButton { background: transparent; color: %1; font-weight: 600; "
-        "border: 1px solid %2; border-radius: 8px; padding: 10px 24px; }"
-        "QPushButton:hover { border-color: %3; color: %3; }"
-        "QPushButton:disabled { color: %4; border-color: %4; }"
-    ).arg(orangeFg, p.inputBorder, orangeHover, orangeMuted));
+    m_cancelBtn->setStyleSheet(outlinedAccentButtonStyle(p, "10px 24px"));
 
     // v0.1.44 — Clear history wipes every stacked session in the
     // results tree. Disabled until at least one session exists.
@@ -1074,12 +1074,7 @@ void ProjectSearch::buildUi() {
     m_clearHistoryBtn->setCursor(Qt::PointingHandCursor);
     m_clearHistoryBtn->setEnabled(false);
     m_clearHistoryBtn->setToolTip(tr("Remove every stacked search session"));
-    m_clearHistoryBtn->setStyleSheet(QString(
-        "QPushButton { background: transparent; color: %1; font-weight: 600; "
-        "border: 1px solid %2; border-radius: 8px; padding: 10px 16px; }"
-        "QPushButton:hover { border-color: %3; color: %3; }"
-        "QPushButton:disabled { color: %4; border-color: %4; }"
-    ).arg(orangeFg, p.inputBorder, orangeHover, orangeMuted));
+    m_clearHistoryBtn->setStyleSheet(outlinedAccentButtonStyle(p, "10px 16px"));
     connect(m_clearHistoryBtn, &QPushButton::clicked, this, [this]() {
         m_results->clear();
         m_sessions.clear();
@@ -1296,23 +1291,10 @@ void ProjectSearch::applyPalette() {
             "QPushButton:disabled { background: #B8B5B1; color: #6C6C6C; }"
         ).arg(p.accent));
     }
-    if (m_cancelBtn) {
-        // v0.1.51 — orange label visible on every theme.
-        m_cancelBtn->setStyleSheet(QString(
-            "QPushButton { background: transparent; color: #E67E22; font-weight: 600; "
-            "border: 1px solid %1; border-radius: 8px; padding: 10px 24px; }"
-            "QPushButton:hover { border-color: #FFA94D; color: #FFA94D; }"
-            "QPushButton:disabled { color: #C97B3F; border-color: #C97B3F; }"
-        ).arg(p.inputBorder));
-    }
-    if (m_clearHistoryBtn) {
-        m_clearHistoryBtn->setStyleSheet(QString(
-            "QPushButton { background: transparent; color: #E67E22; font-weight: 600; "
-            "border: 1px solid %1; border-radius: 8px; padding: 10px 16px; }"
-            "QPushButton:hover { border-color: #FFA94D; color: #FFA94D; }"
-            "QPushButton:disabled { color: #C97B3F; border-color: #C97B3F; }"
-        ).arg(p.inputBorder));
-    }
+    if (m_cancelBtn)
+        m_cancelBtn->setStyleSheet(outlinedAccentButtonStyle(p, "10px 24px"));
+    if (m_clearHistoryBtn)
+        m_clearHistoryBtn->setStyleSheet(outlinedAccentButtonStyle(p, "10px 16px"));
     if (m_progressBar) {
         m_progressBar->setStyleSheet(QString(
             "QProgressBar { background: %1; border: none; border-radius: 3px; }"

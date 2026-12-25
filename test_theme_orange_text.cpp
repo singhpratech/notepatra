@@ -10,7 +10,8 @@
 // 1. The shades: the brand's hue, and at least 4.5:1 on every background the
 //    shared palettes (NpPalette, the Git tool's) put their text on.
 // 2. What is drawn: a window per theme with the tools open that show orange
-//    text. Every run of text painted in the brand's hue is measured against
+//    text. Every run of orange text (the brand's hue and the other oranges,
+//    such as Project Search's Cancel and Clear history) is measured against
 //    the pixels around it, also with every button under the mouse.
 // 3. One definition: no brand orange or shade literal outside theme_detect.h
 //    (diagram palettes are the user's drawing, not the app's chrome).
@@ -39,6 +40,7 @@
 #include <QPaintEngine>
 #include <QPointer>
 #include <QProcess>
+#include <QPushButton>
 #include <QRegularExpression>
 #include <QSet>
 #include <QTest>
@@ -98,6 +100,17 @@ bool brandHue(const QColor &c) {
     const double hue = h.hslHueF() * 360.0;
     return hue >= 12.0 && hue <= 19.0 && h.hslSaturationF() >= 0.35 &&
            h.hslSaturationF() <= 0.65 && h.lightnessF() >= 0.25 && h.lightnessF() <= 0.85;
+}
+
+// Any orange: 12 to 35 degrees, saturated, neither near black nor white.
+// Error reds (11 degrees and below) and yellows (36 and up) are not orange.
+bool orangeHue(const QColor &c) {
+    if (c.alpha() < 128)
+        return false;
+    const QColor h = c.toHsl();
+    const double hue = h.hslHueF() * 360.0;
+    return hue >= 12.0 && hue <= 35.0 && h.hslSaturationF() >= 0.35 && h.lightnessF() >= 0.25 &&
+           h.lightnessF() <= 0.85;
 }
 
 // Records each run of text a widget paints: where, in which colour and font.
@@ -177,8 +190,8 @@ struct Run {
     double ratio;
 };
 
-// Every run of brand-orange text drawn in `area` of `w` that a person can
-// see, with the background around it as drawn.
+// Every run of orange text drawn in `area` of `w` that a person can see,
+// with the background around it as drawn.
 QVector<Run> orangeRuns(QWidget *w, int *unseen, QRect area = QRect()) {
     QVector<Run> runs;
     if (area.isNull())
@@ -187,7 +200,7 @@ QVector<Run> orangeRuns(QWidget *w, int *unseen, QRect area = QRect()) {
     TextRecorder rec(area.size(), w->logicalDpiX(), w->physicalDpiX());
     w->render(&rec, QPoint(), QRegion(area));
     for (const TextRecorder::Item &it : rec.items()) {
-        if (!brandHue(it.color) || it.text.trimmed().isEmpty())
+        if (!orangeHue(it.color) || it.text.trimmed().isEmpty())
             continue;
         const QFontMetricsF fm(it.font);
         const QRectF box(it.at.x(), it.at.y() - fm.ascent(), fm.horizontalAdvance(it.text),
@@ -239,6 +252,7 @@ QVector<Run> orangeRuns(QWidget *w, int *unseen, QRect area = QRect()) {
 struct Tally {
     int measured = 0, hovered = 0, unseen = 0;
     int onlyUnderMouse = 0; // orange only while the mouse is on its button
+    QSet<QString> texts;    // every orange text measured
     double worst = 99;
     QStringList fails;
     QHash<QString, double> lowestByColor; // "#fg on #bg" -> ratio
@@ -272,6 +286,7 @@ void measure(QWidget *w, const QString &theme, const QString &surface, Tally &t)
         for (const Run &r : orangeRuns(w, &t.unseen, area)) {
             (kind == 0 ? t.measured : t.hovered)++;
             ++seen[kind];
+            t.texts.insert(r.text);
             const QString id = r.text + QLatin1Char('|') + r.fg.name();
             if (kind == 0)
                 still.insert(id);
@@ -444,18 +459,30 @@ int main(int argc, char **argv) {
                 continue;
             a->trigger();
             pump(250);
+            QPointer<QPushButton> cancel;
             if (qstrcmp(id, "ProjectSearch") == 0) {
                 if (auto *ps = mw.findChild<ProjectSearch *>()) {
                     ps->setFolder(repo);
                     ps->setQuery(QStringLiteral("needle"));
                     ps->triggerSearchForTesting();
                     pump(1500);
+                    // Cancel as it looks while a search runs (enabled).
+                    for (QPushButton *b : ps->findChildren<QPushButton *>())
+                        if (b->text() == QCoreApplication::translate("ProjectSearch", "Cancel"))
+                            cancel = b;
+                    if (cancel)
+                        cancel->setEnabled(true);
                 }
             }
             if (qstrcmp(id, "Git") == 0)
                 pump(1500); // the branch list and history load
             measure(&mw, theme, QString::fromLatin1(id), t);
+            if (cancel)
+                cancel->setEnabled(false);
         }
+        check(t.texts.contains("Cancel") && t.texts.contains("Clear history"),
+              theme + ": Project Search's Cancel and Clear history were measured",
+              QStringList(t.texts.values()).join(", "));
         if (QAction *gp = actionNamed(mw, "MainWindow", "Git Integration (inbuilt)")) {
             gp->trigger();
             pump(800);
@@ -496,7 +523,7 @@ int main(int argc, char **argv) {
         for (const QString &k : pairs)
             std::printf("    %s  %s:1\n", qPrintable(k), qPrintable(ratio(t.lowestByColor.value(k))));
         check(t.fails.isEmpty(),
-              theme + ": every brand-orange text is at least 4.5:1 on what it is drawn on",
+              theme + ": every orange text is at least 4.5:1 on what it is drawn on",
               t.fails.mid(0, 25).join("\n         "));
         mw.setOnScreenKeyboardVisible(false);
         mw.close();
