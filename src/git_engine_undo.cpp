@@ -480,7 +480,18 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                          tr("That stash is gone, so there is nothing to bring back."));
                     return;
                 }
-                safetySnapshot(ctx, o);
+                // What is here now; a pop that fails half-way is rolled back to it.
+                QString snapErr;
+                const GitWorkSnapshot here =
+                    ctx.snapshot(o.entry.id, QStringLiteral("safety"), {}, &snapErr);
+                if (here.isNull() && !snapErr.isEmpty()) {
+                    fail(o, QLatin1String(GitErrorKind::Failed),
+                         tr("Couldn't save a safety copy first, so nothing changed: %1")
+                             .arg(snapErr));
+                    return;
+                }
+                if (!here.isNull())
+                    o.data[QStringLiteral("safety_snapshot")] = here.commit;
                 const QString ref = QStringLiteral("stash@{%1}").arg(idx);
                 GitRunResult r = ctx.act({QStringLiteral("stash"), QStringLiteral("pop"),
                                           QStringLiteral("--index"), ref});
@@ -491,6 +502,25 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                     r = ctx.act({QStringLiteral("stash"), QStringLiteral("pop"), ref});
                 if (!r.ok) {
                     classify(r, tr("Bringing the stash back"), o);
+                    // A failed pop can leave conflicts or half the changes in the
+                    // files; the stash itself stays. Put the files back as they were.
+                    const QString headNow = ctx.revParse(QStringLiteral("HEAD"));
+                    const GitWorkSnapshot back =
+                        !here.isNull()
+                            ? here
+                            : GitWorkSnapshot{headNow,
+                                              ctx.revParse(headNow + QStringLiteral("^{tree}")),
+                                              headNow};
+                    QString err;
+                    if (!headNow.isEmpty() && ctx.restoreSnapshot(back, {}, &err))
+                        o.message += QLatin1Char('\n') +
+                                     tr("Your files were left as they were; the stash is still "
+                                        "there.");
+                    else
+                        o.message += QLatin1Char('\n') +
+                                     tr("Your files could not be put back (%1); the safety copy "
+                                        "has them.")
+                                         .arg(err);
                     return;
                 }
                 o.entry.explanation = tr("Your stashed changes are back in your files.");
