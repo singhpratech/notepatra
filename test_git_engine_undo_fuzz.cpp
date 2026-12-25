@@ -1857,6 +1857,23 @@ static void runRegressions(const QString &base) {
               !p1.ok && !p2.ok && rev(L.repo, "refs/heads/feature") == local,
               describe(p1) + "\n" + describe(p2) + "\nfeature at " + rev(L.repo, "refs/heads/feature"));
     }
+    {
+        Lab L(base, "R21 undo of restore version puts branch, files and staging back");
+        const QString v1 = L.commitFile("f.txt", "one\n", "v1");
+        L.commitFile("f.txt", "two\n", "v2");
+        put(L.repo, "s.txt", "staged new\n");
+        git(L.repo, {"add", "s.txt"});
+        put(L.repo, "f.txt", "uncommitted\n");
+        const State s0 = L.state();
+        GitEngine &e = L.open();
+        const GitOutcome rv = run([&](GitEngine::Done d) { e.restoreVersion(v1, QString(), GitSource::Button, d); });
+        const GitOutcome u = L.undo(rv);
+        Promise p;
+        p.remoteTracking = false;
+        const QStringList d = diffState(s0, L.state(), p);
+        check("R21 restore then undo leaves everything as before", rv.ok && u.ok && d.isEmpty(),
+              describe(rv) + "\n" + describe(u) + "\n" + d.join("\n"));
+    }
     g_verbose = was;
 }
 

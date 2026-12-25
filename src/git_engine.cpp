@@ -2684,6 +2684,10 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
                 {QStringLiteral("to"), before},
                 {QStringLiteral("expect"), after},
                 {QStringLiteral("branch"), branch},
+                // Then off the "Saved before restoring" version too, with the
+                // staging area as it was.
+                {QStringLiteral("start"), start},
+                {QStringLiteral("index_before"), indexBefore},
                 {QStringLiteral("describe"),
                  tr("Go back to your files as they were before the restore.")}};
             o.entry.undoData[QStringLiteral("was_on_server")] = ctx.isPushed(after);

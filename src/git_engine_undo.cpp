@@ -317,8 +317,32 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                         return;
                     }
                 }
+                const bool stagedSince =
+                    !ctx.git({QStringLiteral("diff"), QStringLiteral("--cached"),
+                              QStringLiteral("--quiet")})
+                         .ok;
                 resetKeepBack(ctx, o, s("to"), s("expect"), s("branch"),
                               d.value(QLatin1String("was_on_server")).toBool());
+                // Restore version saved the work as a commit first: back off it
+                // too, so files, staging and branch are exactly as before.
+                if (o.ok && d.contains(QLatin1String("start")) && s("start") != s("to") &&
+                    ctx.revParse(QStringLiteral("HEAD")) == s("to")) {
+                    GitRunResult r =
+                        s("start").isEmpty()
+                            ? ctx.act({QStringLiteral("update-ref"), QStringLiteral("-d"),
+                                       QStringLiteral("refs/heads/") + s("branch"), s("to")})
+                            : ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
+                                       QStringLiteral("--soft"), s("start")});
+                    if (r.ok && !stagedSince && !s("index_before").isEmpty())
+                        r = ctx.act({QStringLiteral("read-tree"), s("index_before")});
+                    if (!r.ok) {
+                        classify(r, tr("Going back before the saved version"), o);
+                        return;
+                    }
+                    o.entry.explanation =
+                        tr("Your files, staging and branch are back as they were before the "
+                           "restore.");
+                }
             } else if (kind == QLatin1String("rewrite")) {
                 const QString backup = s("backup");
                 if (ctx.state() == QLatin1String("rebasing")) {
