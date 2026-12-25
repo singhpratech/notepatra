@@ -5,17 +5,66 @@
 
 #include <QFont>
 #include <QFontDatabase>
+#include <QGuiApplication>
+#include <QHash>
+#include <QPointer>
 #include <QStringList>
 
 #include "config.h"
 
-inline QString notepatraFirstAvailableFamily(const QStringList &candidates) {
-    const QStringList installed = QFontDatabase().families();
-    for (const QString &candidate : candidates) {
-        for (const QString &family : installed) {
-            if (family.compare(candidate, Qt::CaseInsensitive) == 0)
-                return family;
+// The installed font families, read from QFontDatabase once and again only
+// after the font database changes (Qt signals fonts the app registers or
+// removes, such as a font pack). Every file opened asked for the whole list
+// again: a fresh QFontDatabase, about 1 ms each, half a second for a
+// 100-tab session.
+#define NOTEPATRA_FONT_FAMILY_CACHE 1
+struct NpInstalledFamilies {
+    QStringList families;
+    QHash<QString, QString> byFoldedName;  // case-folded name -> first family so named
+    bool loaded = false;
+    int reads = 0;  // QFontDatabase reads so far (tests)
+};
+
+inline NpInstalledFamilies &notepatraFontFamilyCache() {
+    static NpInstalledFamilies cache;
+    return cache;
+}
+
+// Forget the list; the next lookup reads it again.
+inline void notepatraFontFamiliesChanged() { notepatraFontFamilyCache().loaded = false; }
+
+inline const NpInstalledFamilies &notepatraInstalledFamilies() {
+    NpInstalledFamilies &c = notepatraFontFamilyCache();
+    static QPointer<QGuiApplication> watched;
+    if (qGuiApp && watched != qGuiApp) {
+        watched = qGuiApp;
+        c.loaded = false;
+        QObject::connect(qGuiApp, &QGuiApplication::fontDatabaseChanged, qGuiApp,
+                         []() { notepatraFontFamiliesChanged(); });
+    }
+    if (!c.loaded) {
+        c.families = QFontDatabase().families();
+        c.byFoldedName.clear();
+        for (const QString &f : qAsConst(c.families)) {
+            const QString key = f.toCaseFolded();
+            if (!c.byFoldedName.contains(key)) c.byFoldedName.insert(key, f);
         }
+        c.loaded = true;
+        ++c.reads;
+    }
+    return c;
+}
+
+// The installed family named `name` (any case), as the font database spells
+// it; empty when none is.
+inline QString notepatraInstalledFamily(const QString &name) {
+    return notepatraInstalledFamilies().byFoldedName.value(name.toCaseFolded());
+}
+
+inline QString notepatraFirstAvailableFamily(const QStringList &candidates) {
+    for (const QString &candidate : candidates) {
+        const QString family = notepatraInstalledFamily(candidate);
+        if (!family.isEmpty()) return family;
     }
     return QString();
 }
@@ -143,9 +192,7 @@ inline bool notepatraIsGenericFamily(const QString &family) {
 // A real family installed on this system (not a generic name).
 inline bool notepatraFamilyInstalled(const QString &family) {
     if (notepatraIsGenericFamily(family)) return false;
-    for (const QString &f : QFontDatabase().families())
-        if (f.compare(family, Qt::CaseInsensitive) == 0) return true;
-    return false;
+    return !notepatraInstalledFamily(family).isEmpty();
 }
 
 // Register script fallbacks for an installed family: Devanagari families,

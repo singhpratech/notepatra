@@ -497,6 +497,11 @@ void ProjectSearchWorker::search(const Params &p) {
                 int lastLineNum = -1;
                 QString cachedLineContent;
                 int cachedLineStart = 0;
+                // Columns count UTF-16 units from the line start. Hits on one
+                // line come in order, so each column continues from the last
+                // hit's instead of decoding the line from its start again
+                // (hits x line length on a long minified line).
+                int colFromPos = 0, colAtPos = 0;
                 for (const HitPair &h : hits) {
                     if (m_cancel.load()) break;
                     auto it = std::upper_bound(lineStarts.begin(), lineStarts.end(),
@@ -513,9 +518,18 @@ void ProjectSearchWorker::search(const Params &p) {
                             raw.mid(lineStart, lineEnd - lineStart));
                         cachedLineStart = lineStart;
                         lastLineNum = lineNum;
+                        colFromPos = lineStart;
+                        colAtPos = 0;
                     }
-                    int col = QString::fromUtf8(
-                        raw.mid(cachedLineStart, h.bytePos - cachedLineStart)).size();
+                    const int bytePos = int(h.bytePos);
+                    if (bytePos < colFromPos) {
+                        colFromPos = cachedLineStart;
+                        colAtPos = 0;
+                    }
+                    colAtPos += QString::fromUtf8(raw.constData() + colFromPos,
+                                                  bytePos - colFromPos).size();
+                    colFromPos = bytePos;
+                    const int col = colAtPos;
                     ProjectSearchMatch pm;
                     pm.filePath    = path;
                     pm.lineNumber  = lineNum;

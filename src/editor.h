@@ -310,10 +310,13 @@ public:
     // when larger; Enter then still starts a new line (Tab takes a word). A Devanagari word gets Hindi suggestions: this document's
     // words, then other open documents', then the bundled list (hindi_words.h).
     bool showUnicodeWordCompletion(bool fromTyping, int typedKeys = 0);
-    // What that completion has cost so far: full word counts, bytes read.
+    // What that completion has cost so far: full word counts, document bytes
+    // read on the GUI thread, and bytes counted on the worker instead (this
+    // document's words wanted for another document's Hindi suggestions).
     struct CompletionStats {
         int rebuilds = 0;
         qint64 bytesRead = 0;
+        qint64 bytesCountedOffThread = 0;
     };
     CompletionStats completionStats() const { return m_completionStats; }
     // The counted words (empty until a list was needed once).
@@ -376,6 +379,7 @@ private:
     long completionWordEnd(long pos);
     void countCompletionWords(long from, long to, int delta);
     bool buildCompletionWords();
+    bool countWordsInBackground();
     void trackCompletionWords(int pos, int type, int length);
     QStringList hindiSuggestions(const QString &prefix);
     static void countOtherDocumentsSoon();

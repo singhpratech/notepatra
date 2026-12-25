@@ -3,6 +3,7 @@
 #include "findreplace.h"
 #include "editor.h"
 #include "fonts.h"
+#include "hit_lines.h"
 #include "mainwindow.h"
 #include "numerals.h"
 #include "numerals_render.h"
@@ -180,14 +181,45 @@ static QString replaceSpans(const QString &text, const QVector<RustCore::Match> 
     return RustCore::replaceSpans(text, spec.pattern, cs, tmpl, spans);
 }
 
-// Replace the whole document with `bytes` as one undo step, caret at the end
-// (what selectAll + replaceSelectedText did, without two more copies of a
-// large document).
+// Replace the whole document with `bytes` as one undo step. The caret keeps
+// its line and column and the view its first line (within the new text).
+//
+// Both are for speed as much as for staying put. The lexer restyles from the
+// first changed byte, here the start, up to whatever is shown: a view sent to
+// the end, as Replace All did, restyled the whole document before it could
+// paint (about a second for 20 MB of C++). Undo puts the caret where its
+// last step happened, and replacing the text in one step left that, and the
+// view, at the end too. So the new text goes in as its first character at
+// the start, then the old text after it is deleted, then the rest of the
+// new text goes in: undone in reverse, the last step is at the start. The
+// old text is gone before the rest arrives, so the document never holds
+// both copies.
 static void replaceDocument(Editor *e, const QByteArray &bytes) {
+    const long caret = e->SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
+    const long line = e->SendScintilla(QsciScintilla::SCI_LINEFROMPOSITION, caret);
+    const long column = e->SendScintilla(QsciScintilla::SCI_GETCOLUMN, caret);
+    const long firstVisible = e->SendScintilla(QsciScintilla::SCI_GETFIRSTVISIBLELINE);
+    const long oldLen = e->SendScintilla(QsciScintilla::SCI_GETLENGTH);
+    long head = 1;  // the new text's first character (UTF-8 bytes)
+    while (head < bytes.size() && (uchar(bytes.at(int(head))) & 0xC0) == 0x80) ++head;
     e->SendScintilla(QsciScintilla::SCI_BEGINUNDOACTION);
-    e->SendScintilla(QsciScintilla::SCI_TARGETWHOLEDOCUMENT);
-    e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size()), bytes.constData());
-    e->SendScintilla(QsciScintilla::SCI_GOTOPOS, long(bytes.size()));
+    if (bytes.isEmpty()) {
+        e->SendScintilla(QsciScintilla::SCI_TARGETWHOLEDOCUMENT);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(0), "");
+    } else {
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, 0UL, 0L);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(head), bytes.constData());
+        e->SendScintilla(QsciScintilla::SCI_DELETERANGE, static_cast<unsigned long>(head), oldLen);
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, static_cast<unsigned long>(head), head);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size() - head),
+                         bytes.constData() + head);
+    }
+    const long lastLine = e->SendScintilla(QsciScintilla::SCI_GETLINECOUNT) - 1;
+    e->SendScintilla(QsciScintilla::SCI_GOTOPOS,
+                     e->SendScintilla(QsciScintilla::SCI_FINDCOLUMN,
+                                      static_cast<unsigned long>(qMin(line, lastLine)), column));
+    e->SendScintilla(QsciScintilla::SCI_SETFIRSTVISIBLELINE,
+                     static_cast<unsigned long>(firstVisible));
     e->SendScintilla(QsciScintilla::SCI_ENDUNDOACTION);
 }
 
@@ -626,7 +658,8 @@ void FindReplaceDialog::buildMarkTab(QWidget *tab) {
     connect(clearBtn, &QPushButton::clicked, this, [this]() {
         auto *e = getEditor(); if (!e) return;
         e->SendScintilla(QsciScintilla::SCI_SETINDICATORCURRENT, 8);
-        e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0, e->text().toUtf8().size());
+        e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0,
+                         e->SendScintilla(QsciScintilla::SCI_GETLENGTH));
         setDialogStatus(tr("All marks cleared"));
     });
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::close);
@@ -862,22 +895,11 @@ void FindReplaceDialog::doFindAllCurrent() {
     // click activates the existing tab instead of opening "Untitled".
     QString filePath = e->filePath();
     QString fileName = filePath.isEmpty() ? tr("Untitled") : filePath;
-    QStringList lines = e->text().split('\n');
 
-    // Map byte offsets to line numbers — findAll returns UTF-8 byte
-    // offsets, so accumulate byte lengths, not UTF-16 code units.
-    QVector<QPair<int, QString>> results;
-    for (const auto &match : positions) {
-        const size_t pos = match.start;
-        int charPos = 0, lineNum = 0;
-        for (int i = 0; i < lines.size(); i++) {
-            int lineLen = lines[i].toUtf8().size() + 1;
-            if (charPos + lineLen > (int)pos) { lineNum = i + 1; break; }
-            charPos += lineLen;
-        }
-        if (lineNum > 0 && lineNum <= lines.size())
-            results.append({lineNum, lines[lineNum - 1]});
-    }
+    // The spans are UTF-8 byte offsets into the document's own bytes: one
+    // pass over those bytes gives every hit's line.
+    const DocBytes doc = docBytes(e);
+    const QVector<HitLines::Line> results = HitLines::linesOf(doc.data, doc.len, positions);
 
     // v0.1.45 — open a new session FIRST so files+lines land under
     // the new top-level row (Notepad++-style stacked history). Final
@@ -885,7 +907,7 @@ void FindReplaceDialog::doFindAllCurrent() {
     sr->beginSession(needle);
     sr->addFileSection(filePath, results.size(), fileName);
     for (const auto &r : results)
-        sr->addResultLine(r.first, r.second, needle);
+        sr->addResultLine(r.number, r.text, needle);
     sr->setHeader(needle, results.size(), 1);
 
     // Show the panel
@@ -925,20 +947,12 @@ void FindReplaceDialog::doFindAllOpened() {
         if (positions.isEmpty()) continue;
 
         fileCount++;
-        QStringList lines = ed->text().split('\n');
         // Real path (empty for unsaved tabs) as data, tab text as label.
         sr->addFileSection(ed->filePath(), positions.size(), name);
 
-        for (const auto &match : positions) {
-            const size_t pos = match.start;
-            int charPos = 0, lineNum = 0;
-            for (int i = 0; i < lines.size(); i++) {
-                int lineLen = lines[i].toUtf8().size() + 1;
-                if (charPos + lineLen > (int)pos) { lineNum = i + 1; break; }
-                charPos += lineLen;
-            }
-            if (lineNum > 0 && lineNum <= lines.size())
-                sr->addResultLine(lineNum, lines[lineNum - 1], needle);
+        const DocBytes doc = docBytes(ed);
+        for (const auto &r : HitLines::linesOf(doc.data, doc.len, positions)) {
+            sr->addResultLine(r.number, r.text, needle);
             totalHits++;
         }
     }
@@ -1138,9 +1152,7 @@ void FindReplaceDialog::doReplaceAllOpened() {
         const int count = spans.size();
         if (count == 0) continue;
 
-        QString result = replaceSpans(doc, spans, spec, replText, dropped);
-        ed->selectAll();
-        ed->replaceSelectedText(result);
+        replaceDocument(ed, replaceSpans(doc, spans, spec, replText, dropped).toUtf8());
         totalReplaced += count;
         ++filesTouched;
     }
@@ -1264,16 +1276,18 @@ void FindReplaceDialog::doMarkAll() {
     e->SendScintilla(QsciScintilla::SCI_INDICSETALPHA, 8, 80);
     e->SendScintilla(QsciScintilla::SCI_SETINDICATORCURRENT, 8);
 
+    // The document's length in bytes (UTF-8 mode), without copying it out
+    // twice (text(), then toUtf8()) just to measure it.
+    const long docLen = e->SendScintilla(QsciScintilla::SCI_GETLENGTH);
+
     // Clear previous marks if purge checked
     if (m_markPurge->isChecked()) {
-        e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0, e->text().toUtf8().size());
+        e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0, docLen);
     }
 
     const SearchSpec spec = searchSpec(needle, m_markRegex->isChecked(),
                                        m_markWholeWord->isChecked(), m_markCase->isChecked());
     auto positions = findSpans(e, spec);
-
-    QByteArray utf8 = e->text().toUtf8();
 
     // v0.1.87 — cap Mark All to 10000 indicators on very large files.
     // SCI_INDICATORFILLRANGE issues a paint invalidation per call; on a
@@ -1281,7 +1295,7 @@ void FindReplaceDialog::doMarkAll() {
     // 10000 highlights still gives a strong "many matches" signal without
     // freezing the editor. The result label reports the truncation so
     // users understand the count.
-    const bool largeFile = utf8.size() > 50 * 1024 * 1024;
+    const bool largeFile = docLen > 50L * 1024 * 1024;
     const size_t cap = largeFile ? size_t{10000} : positions.size();
     const size_t drawCount = std::min<size_t>(cap, positions.size());
 
