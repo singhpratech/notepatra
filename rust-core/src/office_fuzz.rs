@@ -326,6 +326,67 @@ fn flood_styles_are_capped() {
     );
 }
 
+/// A zip64 end record: the entry count it gives (not the 0xFFFF of the
+/// plain record) is checked before the zip crate reads the directory.
+fn zip64_of(entries: &[Entry]) -> Vec<u8> {
+    let mut z = zip_of(entries);
+    let eocd = z.split_off(z.len() - 22);
+    let n = u64::from(u16::from_le_bytes([eocd[10], eocd[11]]));
+    let cd_size = u64::from(u32::from_le_bytes(eocd[12..16].try_into().unwrap()));
+    let cd_off = u64::from(u32::from_le_bytes(eocd[16..20].try_into().unwrap()));
+    let z64_at = z.len() as u64;
+    z.extend_from_slice(&0x0606_4b50u32.to_le_bytes());
+    z.extend_from_slice(&44u64.to_le_bytes());
+    z.extend_from_slice(&45u16.to_le_bytes());
+    z.extend_from_slice(&45u16.to_le_bytes());
+    z.extend_from_slice(&0u32.to_le_bytes());
+    z.extend_from_slice(&0u32.to_le_bytes());
+    z.extend_from_slice(&n.to_le_bytes());
+    z.extend_from_slice(&n.to_le_bytes());
+    z.extend_from_slice(&cd_size.to_le_bytes());
+    z.extend_from_slice(&cd_off.to_le_bytes());
+    z.extend_from_slice(&0x0706_4b50u32.to_le_bytes());
+    z.extend_from_slice(&0u32.to_le_bytes());
+    z.extend_from_slice(&z64_at.to_le_bytes());
+    z.extend_from_slice(&1u32.to_le_bytes());
+    z.extend_from_slice(&0x0605_4b50u32.to_le_bytes());
+    z.extend_from_slice(&[0u8; 4]);
+    z.extend_from_slice(&0xFFFFu16.to_le_bytes());
+    z.extend_from_slice(&0xFFFFu16.to_le_bytes());
+    z.extend_from_slice(&0xFFFF_FFFFu32.to_le_bytes());
+    z.extend_from_slice(&0xFFFF_FFFFu32.to_le_bytes());
+    z.extend_from_slice(&0u16.to_le_bytes());
+    z
+}
+
+/// F20: with a zip64 end record the plain count reads 0xFFFF, so the entry
+/// limit was only checked after the zip crate had read (and allocated for)
+/// the whole central directory: about 300 bytes per entry, 1.5 GB for a
+/// 256 MB file. The zip64 count is now checked first.
+#[test]
+fn zip64_entry_count_is_checked_before_the_directory() {
+    let lim = Limits {
+        max_entries: 2_000,
+        ..Limits::default()
+    };
+    let mut e = xlsx_entries(&[("S", &num_row(1, &[("A1", "1")]))], &[]);
+    let small = zip64_of(&e);
+    assert_eq!(
+        err_code(parse(&small, &lim)),
+        "ok",
+        "zip64 archive must open"
+    );
+    for i in 0..lim.max_entries {
+        let mut x = entry(&format!("pad/{i:05}"), "");
+        x.deflate = false;
+        e.push(x);
+    }
+    let big = zip64_of(&e);
+    let (r, peak) = peak_of(|| parse(&big, &lim));
+    assert_eq!(err_code(r), "too_large");
+    assert!(peak < 64 * 1024, "{peak} bytes held to refuse the file");
+}
+
 // ── Fuzzer ─────────────────────────────────────────────────
 
 /// Peak bytes held by one parse may not pass MEM_FACTOR times the XML it

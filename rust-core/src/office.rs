@@ -460,7 +460,9 @@ fn contains_utf16(data: &[u8], word: &str) -> bool {
 }
 
 /// Entry count from the end-of-central-directory record, read before the
-/// zip crate parses (and allocates for) the central directory.
+/// zip crate parses (and allocates for) the central directory. A plain
+/// count of 0xFFFF means "see the zip64 record": its count is used when the
+/// zip64 locator just before the record points at one.
 fn eocd_entries(data: &[u8]) -> Option<u64> {
     if data.len() < 22 {
         return None;
@@ -469,13 +471,34 @@ fn eocd_entries(data: &[u8]) -> Option<u64> {
     let mut i = data.len() - 22;
     loop {
         if data[i..i + 4] == [0x50, 0x4B, 0x05, 0x06] {
-            return Some(u64::from(u16::from_le_bytes([data[i + 10], data[i + 11]])));
+            let n = u16::from_le_bytes([data[i + 10], data[i + 11]]);
+            if n == 0xFFFF {
+                if let Some(n64) = zip64_entries(data, i) {
+                    return Some(n64);
+                }
+            }
+            return Some(u64::from(n));
         }
         if i == start {
             return None;
         }
         i -= 1;
     }
+}
+
+/// Total entries from the zip64 end record, found through the 20-byte
+/// locator that precedes the plain end record at `eocd`.
+fn zip64_entries(data: &[u8], eocd: usize) -> Option<u64> {
+    let loc = data.get(eocd.checked_sub(20)?..eocd)?;
+    if loc[..4] != [0x50, 0x4B, 0x06, 0x07] {
+        return None;
+    }
+    let at = usize::try_from(u64::from_le_bytes(loc[8..16].try_into().ok()?)).ok()?;
+    let rec = data.get(at..at.checked_add(56)?)?;
+    if rec[..4] != [0x50, 0x4B, 0x06, 0x06] {
+        return None;
+    }
+    Some(u64::from_le_bytes(rec[32..40].try_into().ok()?))
 }
 
 fn map_zip_err(e: ZipError, what: &str) -> OfficeError {
