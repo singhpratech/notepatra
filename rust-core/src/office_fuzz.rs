@@ -276,6 +276,56 @@ fn flood_relationships_are_capped() {
     assert_eq!(err_code(parse(&build(cap), &lim)), "too_large");
 }
 
+/// F18: styles had no limit, and each one walked its whole w:basedOn
+/// chain: 2 million chained styles (10 MB file) took 13 s. More than
+/// 65536 paragraph styles is refused, in .docx and ODF alike.
+#[test]
+fn flood_styles_are_capped() {
+    let styles = |n: usize| {
+        (0..n)
+            .map(|k| {
+                format!(
+                    "<w:style w:styleId=\"s{k}\"><w:basedOn w:val=\"s{}\"/></w:style>",
+                    k + 1
+                )
+            })
+            .collect::<String>()
+    };
+    let doc = |n: usize| docx_with(&wp("x"), Some(&styles(n)));
+    let lim = Limits::default();
+    assert_eq!(err_code(parse(&doc(MAX_STYLES), &lim)), "ok");
+    assert_eq!(err_code(parse(&doc(MAX_STYLES + 1), &lim)), "too_large");
+
+    let odf_styles = |n: usize| {
+        let mut m = entry("mimetype", "application/vnd.oasis.opendocument.text");
+        m.deflate = false;
+        let st: String = (0..n)
+            .map(|k| {
+                format!(
+                    "<style:style style:name=\"s{k}\" style:parent-style-name=\"s{}\"/>",
+                    k + 1
+                )
+            })
+            .collect();
+        zip_of(&[
+            m,
+            entry(
+                "styles.xml",
+                format!("<office:document-styles {ODF_NS} xmlns:style=\"urn:oasis:names:tc:opendocument:xmlns:style:1.0\"><office:styles>{st}</office:styles></office:document-styles>"),
+            ),
+            entry(
+                "content.xml",
+                format!("<office:document-content {ODF_NS}><office:body><office:text><text:p text:style-name=\"s0\">x</text:p></office:text></office:body></office:document-content>"),
+            ),
+        ])
+    };
+    assert_eq!(err_code(parse(&odf_styles(MAX_STYLES), &lim)), "ok");
+    assert_eq!(
+        err_code(parse(&odf_styles(MAX_STYLES + 1), &lim)),
+        "too_large"
+    );
+}
+
 // ── Fuzzer ─────────────────────────────────────────────────
 
 /// Peak bytes held by one parse may not pass MEM_FACTOR times the XML it

@@ -92,6 +92,16 @@ impl Default for Limits {
     }
 }
 
+/// Styles one document may define (Word documents hold a few hundred;
+/// each one is walked through its w:basedOn / parent chain).
+pub const MAX_STYLES: usize = 65_536;
+
+fn too_many_styles() -> OfficeError {
+    too_large(format!(
+        "more than {MAX_STYLES} styles; too large to compare"
+    ))
+}
+
 /// Default number of cells / items `read_json` returns when the caller
 /// passes 0.
 pub const DEFAULT_READ_LIMIT: usize = 200_000;
@@ -1539,6 +1549,7 @@ impl DocxStyles {
 
 fn parse_docx_styles(x: &mut XmlIn<'_>) -> Result<DocxStyles, OfficeError> {
     let mut defs: HashMap<String, StyleDef> = HashMap::new();
+    let mut seen = 0usize;
     let mut cur: Option<(String, StyleDef)> = None;
     let mut wp: Option<String> = None;
     loop {
@@ -1552,6 +1563,10 @@ fn parse_docx_styles(x: &mut XmlIn<'_>) -> Result<DocxStyles, OfficeError> {
                 };
                 if n == "style" {
                     if matches!(ev, Event::Start(_)) {
+                        seen += 1;
+                        if seen > MAX_STYLES {
+                            return Err(too_many_styles());
+                        }
                         let id = attr(e, "styleId").unwrap_or_default();
                         cur = Some((id, StyleDef::default()));
                     }
@@ -2063,16 +2078,20 @@ type OdfStyles = HashMap<String, (Option<String>, Option<u8>)>;
 /// Record a <style:style> element (from styles.xml or the automatic styles
 /// of content.xml). A heading style is one with a default outline level or
 /// a "Heading N" name ("Heading_20_1" is how ODF spells "Heading 1").
-fn record_odf_style(e: &BytesStart<'_>, styles: &mut OdfStyles) {
+fn record_odf_style(e: &BytesStart<'_>, styles: &mut OdfStyles) -> Result<(), OfficeError> {
     let Some(name) = attr(e, "name") else {
-        return;
+        return Ok(());
     };
+    if styles.len() >= MAX_STYLES && !styles.contains_key(&name) {
+        return Err(too_many_styles());
+    }
     let level = attr(e, "default-outline-level")
         .and_then(|v| v.trim().parse::<u8>().ok())
         .filter(|l| (1..=9).contains(l))
         .or_else(|| heading_from_name(&name.replace("_20_", " ")))
         .or_else(|| attr(e, "display-name").and_then(|d| heading_from_name(&d)));
     styles.insert(name, (attr(e, "parent-style-name"), level));
+    Ok(())
 }
 
 fn odf_style_level(styles: &OdfStyles, name: &str) -> Option<u8> {
@@ -2097,7 +2116,7 @@ fn parse_odt(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Documen
                 Event::Start(ref e) | Event::Empty(ref e)
                     if split_local(e.name().as_ref()) == "style" =>
                 {
-                    record_odf_style(e, &mut st);
+                    record_odf_style(e, &mut st)?;
                 }
                 Event::Eof => break,
                 _ => {}
@@ -2135,7 +2154,7 @@ fn parse_odt(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Documen
                     }
                     if !in_body {
                         if n == "style" {
-                            record_odf_style(e, &mut styles);
+                            record_odf_style(e, &mut styles)?;
                         }
                         continue;
                     }
