@@ -3433,6 +3433,60 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_host_control.c
     message(STATUS "Regression test enabled — target: test_mcp_host_control")
 endif()
 
+# v0.1.141: the MCP SQL reads run off the GUI thread. The real window's bridge:
+# the event loop turns during a slow query and a 20 MB CSV load, a disconnect
+# or the editor-side timeout interrupts the query and sends nothing, requests
+# at once answer independently, closing the window mid-query neither hangs
+# nor crashes. Temp HOME, temp CSV and SQLite files only.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_sql_async.cpp")
+    set(MCP_SQL_ASYNC_SOURCES ${SOURCES})
+    list(FILTER MCP_SQL_ASYNC_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_mcp_sql_async
+        test_mcp_sql_async.cpp
+        ${MCP_SQL_ASYNC_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_mcp_sql_async rust_core)
+    target_compile_definitions(test_mcp_sql_async PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_mcp_sql_async PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_mcp_sql_async PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_mcp_sql_async PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_mcp_sql_async PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_mcp_sql_async PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_mcp_sql_async PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_mcp_sql_async PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_mcp_sql_async PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_mcp_sql_async PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_mcp_sql_async PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_mcp_sql_async PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_mcp_sql_async COMMAND $<TARGET_FILE:test_mcp_sql_async>)
+    set_tests_properties(test_mcp_sql_async PROPERTIES
+        LABELS "integration;mainwindow;mcp;sql"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 240)
+    message(STATUS "Regression test enabled — target: test_mcp_sql_async")
+endif()
+
 # Diagram tabs survive every quit path (session save/restore, session-less
 # close prompt, the aboutToQuit hook, a quit during a close prompt), a failed
 # diagram save keeps the tab, and the Welcome tab keeps its MCP tab_id across
