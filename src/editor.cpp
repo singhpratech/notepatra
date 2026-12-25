@@ -1411,6 +1411,10 @@ static QPointer<QObject> &backgroundCount() {
     return watcher;
 }
 
+static bool s_countOthersPending = false;  // countOtherDocumentsSoon() queued
+
+bool Editor::wordCountIdle() { return !s_countOthersPending && !backgroundCount(); }
+
 // Counts the words of the open documents that have none counted, for Hindi
 // suggestions, away from the keystroke that asked and off the GUI thread:
 // one document at a time on a worker (countWordsInBackground), a document
@@ -1420,11 +1424,10 @@ static QPointer<QObject> &backgroundCount() {
 // the event loop, stalled the typing once per document for as long as it
 // took (5 MB of Hindi: about 100 ms).
 void Editor::countOtherDocumentsSoon() {
-    static bool pending = false;
-    if (pending || !qApp) return;
-    pending = true;
+    if (s_countOthersPending || !qApp) return;
+    s_countOthersPending = true;
     QTimer::singleShot(0, qApp, []() {
-        pending = false;
+        s_countOthersPending = false;
         if (backgroundCount()) return;  // it asks again when it is done
         // 64-bit sums: long is 32 bits on Windows and documents grow once counted.
         constexpr qint64 kPerDocument = 16LL * 1024 * 1024, kTotal = 32LL * 1024 * 1024;

@@ -332,6 +332,8 @@ public:
         qint64 bytesCountedOffThread = 0;
     };
     CompletionStats completionStats() const { return m_completionStats; }
+    // True when no background word count is running or queued.
+    static bool wordCountIdle();
     // The counted words (empty until a list was needed once).
     QMap<QString, int> completionWords() const { return m_unicodeWords; }
     // The words of the last list showUnicodeWordCompletion() showed, in its order.
