@@ -246,7 +246,7 @@ public:
     void toggleBlockComment();
 
     // v0.1.45 — explicit Comment / Uncomment per kind, in addition to
-    // the toggles. NPP-style: callers know exactly which direction
+    // the toggles. Explicit: callers know exactly which direction
     // they want, so the right-click menu and Ctrl+K (comment) /
     // Ctrl+Alt+U (uncomment) shortcuts can do "always-add" or
     // "always-remove" without depending on the current line state.
@@ -361,7 +361,7 @@ signals:
 private slots:
     void onCursorMoved(int line, int col);
     void onMarginClicked(int margin, int line, Qt::KeyboardModifiers state);
-    // v0.1.91 — manual change-history (Notepad++ style strip in margin 3).
+    // v0.1.91 — manual change-history (a strip in margin 3).
     // The Ubuntu QScintilla 2.14.1 build has Scintilla compiled without
     // SCI_SETCHANGEHISTORY support (the message round-trips as a no-op), so
     // we track per-line modification state ourselves via Scintilla's raw

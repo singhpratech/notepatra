@@ -43,8 +43,8 @@ static QString wholeWordWrap(const QString &pattern) {
 
 // One search spec for every Rust-engine path in this dialog, so Count, Find
 // Next, Replace, Replace All, Find All and Mark agree on what a match is.
-// Regex patterns are line-anchored ((?m): ^ and $ match at every line, as in
-// Notepad++ and in the Scintilla-engine Find Next this replaced) and CRLF-aware
+// Regex patterns are line-anchored ((?m): ^ and $ match at every line, the
+// usual editor rule and what the Scintilla-engine Find Next this replaced did) and CRLF-aware
 // ((?R): `.` and `$` treat \r\n as one line break).
 //
 // Literal text is matched by TextSearch: canonically equivalent spellings
@@ -125,9 +125,9 @@ static bool needsSpanSearch(const SearchSpec &spec) {
     return spec.regex || spec.wholeWord || !TextSearch::isAscii(spec.pattern);
 }
 
-// A regex replacement as Notepad++ users type it, in the Rust engine's
+// A regex replacement as editor users type it, in the Rust engine's
 // template syntax. Both back-reference styles work: \1..\9 (and \0, the
-// whole match) as in Notepad++ and Scintilla, $1 / ${name} as in the Rust
+// whole match) as in Scintilla's regex search and sed, $1 / ${name} as in the Rust
 // engine; `\\` is a backslash, `\$` and `$$` a dollar, `\n` `\r` `\t` a line
 // feed, return and tab. `$1a` means group 1 then "a" (the engine alone
 // would read a group named "1a" and drop it).
@@ -283,7 +283,7 @@ FindReplaceDialog::FindReplaceDialog(QWidget *parent) : QDialog(parent) {
     m_tabs = new QTabWidget;
     mainLayout->addWidget(m_tabs);
 
-    // v0.1.92 — Notepad++-style status bar at the BOTTOM of the dialog,
+    // v0.1.92 — a status line at the BOTTOM of the dialog,
     // outside the tab widget. Always visible, single source of truth for
     // result messages from Find / Replace / Count / Find in Files / Mark.
     // Previously the Find tab's m_resultLabel was the only display, so
@@ -884,7 +884,7 @@ void FindReplaceDialog::doFindAllCurrent() {
                                        m_wholeWord->isChecked(), m_matchCase->isChecked());
     auto positions = findSpans(e, spec);
 
-    // Show results in bottom panel (like Notepad++).
+    // Show results in the bottom panel.
     // v0.1.46 — DO NOT clear(); each search must stack as a new
     // session so the user can see previous queries collapsed below
     // the current one. clear() wipes the entire history and is
@@ -902,7 +902,7 @@ void FindReplaceDialog::doFindAllCurrent() {
     const QVector<HitLines::Line> results = HitLines::linesOf(doc.data, doc.len, positions);
 
     // v0.1.45 — open a new session FIRST so files+lines land under
-    // the new top-level row (Notepad++-style stacked history). Final
+    // the new top-level row (stacked history, one row per search). Final
     // setHeader updates that row's label with the totals.
     sr->beginSession(needle);
     sr->addFileSection(filePath, results.size(), fileName);
@@ -980,8 +980,7 @@ void FindReplaceDialog::doReplace() {
     const bool wholeWord = m_rWholeWord->isChecked();
 
     // Replace only what is actually a match, and only report a replacement that
-    // actually happened. This is Notepad++'s processReplace() contract, and the
-    // previous code met neither half of it:
+    // actually happened. The previous code met neither half of that:
     //
     //   * didReplace was set from the mere EXISTENCE of a selection. But
     //     QsciScintilla::replace() quietly does nothing unless a previous
@@ -1181,7 +1180,7 @@ void FindReplaceDialog::doFindInFiles() {
     // every other extension-less file, then reported "0 hits" as though the
     // text simply were not there. A search tool that confidently says "not
     // found" about a file it never opened is worse than one that is slow.
-    // Notepad++ matches with PathMatchSpec, where "*.*" means any file.
+    // "*.*" means any file, as in the Windows wildcard convention.
     QStringList filters;
     for (const auto &f : filterStr.split(' ', Qt::SkipEmptyParts))
         filters << (f == QLatin1String("*.*") ? QStringLiteral("*") : f);

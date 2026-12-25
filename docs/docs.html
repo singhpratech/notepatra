@@ -938,40 +938,34 @@ make -j$(nproc)
   </ul>
 
   <h2 id="show-symbol" class="anchor-target">Show Symbol — invisible characters (v0.1.124)</h2>
-  <p>A file containing a zero-width space looks exactly like a file without one. <code>View → Show Symbol</code> makes the invisible visible. Notepatra draws <strong>527 invisible codepoints</strong>: the <strong>113</strong> in Notepad++'s own tables (49 non-printing + 64 control / Unicode-EOL), transcribed byte-for-byte so the abbreviations match, plus <strong>414</strong> that Notepad++ does not cover.</p>
+  <p>A file containing a zero-width space looks exactly like a file without one. <code>View → Show Symbol</code> makes the invisible visible: each such character is drawn as a small labelled box, so a stray U+200B reads <code>ZWSP</code>. Which characters count, and what their boxes say, follow fixed rules applied to the Unicode Character Database, so the list tracks Unicode instead of a hand-kept table.</p>
 
-  <h3>The menu — eight items, in Notepad++'s order</h3>
+  <h3>The menu</h3>
   <div class="table-wrap"><table>
     <thead><tr><th>Menu item</th><th>What it reveals</th></tr></thead>
     <tbody>
       <tr><td><strong>Show Space and Tab</strong></td><td>Spaces as <code>·</code>, tabs as <code>⟶</code>.</td></tr>
       <tr><td><strong>Show End of Line</strong></td><td><code>LF</code> / <code>CR</code> line-ending markers.</td></tr>
-      <tr><td><strong>Show Non-Printing Characters</strong></td><td>Notepad++'s 49-entry table — <code>ZWSP</code>, <code>NBSP</code>, <code>RLO</code>, <code>ZWNBSP</code>, and the rest. <strong>Off by default</strong>, matching Notepad++.</td></tr>
-      <tr><td><strong>Show Control Characters &amp; Unicode EOL</strong></td><td>Notepad++'s 64-entry table — the C0 and C1 control ranges plus <code>NEL</code>, <code>LS</code>, <code>PS</code>.</td></tr>
-      <tr><td><strong>Show Every Other Invisible Character</strong></td><td>The 414 codepoints Notepad++'s fixed tables miss (see below).</td></tr>
+      <tr><td><strong>Show Control Characters and Line Breaks</strong></td><td>Control characters (Unicode category Cc) such as <code>NUL</code>, <code>BEL</code>, <code>ESC</code> and <code>DEL</code>, and the line breaks Unicode makes mandatory other than CR and LF: vertical tab, form feed, <code>NEL</code>, <code>LS</code> and <code>PS</code>. <strong>On by default.</strong></td></tr>
+      <tr><td><strong>Show Format Characters and Special Spaces</strong></td><td>Format characters (category Cf): zero-width spaces and joiners, bidirectional controls, the byte order mark, the tag characters. Plus every space separator (Zs) other than the plain space: <code>NBSP</code>, the em, en and thin spaces, and the rest. <strong>Off by default.</strong></td></tr>
+      <tr><td><strong>Show Default-Ignorable Characters</strong></td><td>Every assigned character Unicode marks as default-ignorable, which a font may draw as nothing: variation selectors (including the U+FE0F that follows many emoji), Hangul fillers, the combining grapheme joiner, and the format characters among them. <strong>Off by default.</strong></td></tr>
       <tr><td><strong>Show All Characters</strong></td><td>Drives all five toggles above at once.</td></tr>
       <tr><td colspan="2"><em>— separator —</em></td></tr>
       <tr><td><strong>Show Indent Guide</strong></td><td>Vertical indentation guides. On by default; behaviour unchanged, but the setting is now persisted.</td></tr>
       <tr><td><strong>Show Wrap Symbol</strong></td><td>Marker at each soft-wrapped line break. Behaviour unchanged, setting now persisted.</td></tr>
     </tbody>
   </table></div>
+  <p>A character can belong to more than one item (a zero-width space is both a format character and default-ignorable); it is drawn while any of them is on. Tab, line feed, carriage return and the plain space are left to the first two items.</p>
 
-  <h3>Going past Notepad++</h3>
-  <p>Notepad++'s tables are a fixed 113 codepoints, so anything outside them is invisible there too. <strong>Show Every Other Invisible Character</strong> covers the rest of Unicode's format category:</p>
+  <h3>Labels</h3>
+  <p><code>View → Show Symbol → Symbol Labels</code> chooses what each box says:</p>
   <ul>
-    <li><strong>Variation selectors</strong> — U+FE0F and the 240 in plane 14. Routine in emoji, and a common source of "these two lines look identical but the diff disagrees".</li>
-    <li><strong>The TAG block</strong>, U+E0020–E007F — a complete invisible ASCII alphabet. Text encoded here is unreadable in any editor that does not draw it.</li>
-    <li><strong>Hangul fillers</strong> (U+3164, U+115F, U+1160) — they look like a plain space and are not one.</li>
-    <li>The combining grapheme joiner, the Braille blank, and the remaining format-category codepoints.</li>
+    <li><strong>Short Name</strong> (the default): the abbreviation Unicode lists for the character when it has one (<code>ZWSP</code>, <code>NBSP</code>, <code>LRM</code>, <code>BOM</code>, <code>VS16</code>). A tag character shows <code>T</code> and the ASCII character it stands for (<code>Ta</code>, <code>T0</code>), so text hidden in tag characters can be read. Anything else shows the initials of its Unicode name (<code>LS</code> for LINE SEPARATOR, <code>ENSP</code> for EN SPACE), or its code point when the initials would be longer than six letters or the same as another character's.</li>
+    <li><strong>Code Point</strong>: always the code point (<code>U+200B</code>), useful for pasting into a bug report or a regex.</li>
   </ul>
-  <p>The parity tables are untouched by this toggle, and range expansion skips anything Notepad++ already claims — so U+FEFF keeps its <code>ZWNBSP</code> spelling while U+FE0F gets ours.</p>
-
-  <h3>Abbreviation vs codepoint display</h3>
-  <p>Each drawn blob can show either the character's <strong>abbreviation</strong> (<code>ZWSP</code>, <code>NBSP</code>, <code>ZWNBSP</code>) or its <strong>codepoint</strong> (<code>U+200B</code>, <code>U+00A0</code>, <code>U+FEFF</code>) — the same two modes Notepad++ offers for NPC display. Abbreviations are the default; codepoints are useful when you need the exact value to paste into a bug report or a regex.</p>
-  <p>The abbreviations are Notepad++'s own, not colloquial ones: U+FEFF reads <code>ZWNBSP</code> rather than "BOM", U+1680 reads <code>OSPM</code>, U+0099 reads <code>SGCI</code>. Someone comparing the two editors sees the same four letters.</p>
 
   <h3>Persistence and scope</h3>
-  <p>Every Show Symbol setting is <strong>saved in <code>config.json</code> and restored on the next launch</strong>, and applies to every open tab rather than just the active one. Before v0.1.124 none of them were saved. Defaults match Notepad++: everything off except the control-character display and indent guides — so <strong>non-printing characters are off out of the box</strong>; turn them on from <code>View → Show Symbol</code>.</p>
+  <p>Every Show Symbol setting is <strong>saved in <code>config.json</code> and restored on the next launch</strong>, and applies to every open tab rather than just the active one. A label choice made in an earlier version carries over.</p>
   <p>Symbols are drawn in the Compare panes and the formatter output panels too. Comparing two files that differ only by an invisible character used to show two identical-looking lines while the diff insisted they differed.</p>
 
   <h2 id="find-replace" class="anchor-target">Find &amp; replace</h2>
