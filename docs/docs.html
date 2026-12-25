@@ -281,7 +281,12 @@
     border-bottom: 1px solid var(--border);
     vertical-align: top;
   }
-  main.content table tr:hover td { background: var(--bg-alt); }
+  main.content table tbody th {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  main.content table tr:hover td, main.content table tr:hover th { background: var(--bg-alt); }
 
   main.content blockquote {
     border-left: 3px solid var(--link);
@@ -439,7 +444,7 @@
 </div>
 <header class="topbar">
   <div class="topbar-left">
-    <img src="/icon-192.png" alt="Notepatra" width="192" height="192">
+    <img src="/icon-72.png" alt="Notepatra" width="192" height="192">
     <a href="/" class="brand">Notepatra</a>
     <span class="tag">v0.1.140 docs</span>
   </div>
@@ -2149,16 +2154,16 @@ textbox "Dashed hops are fire-and-forget."</code></pre>
   <h3 id="diagram-vs-mermaid" class="anchor-target">Why not just Mermaid?</h3>
   <p>Mermaid is excellent and Notepatra <strong>imports Mermaid flowcharts</strong>, so nothing you already have is lost. What <code>.npd</code> adds is everything that needs an application rather than a browser:</p>
   <div class="table-wrap"><table>
-    <thead><tr><th></th><th>Notepatra Diagram (<code>.npd</code>)</th><th>Mermaid</th></tr></thead>
+    <thead><tr><th scope="col">Aspect</th><th scope="col">Notepatra Diagram (<code>.npd</code>)</th><th scope="col">Mermaid</th></tr></thead>
     <tbody>
-      <tr><td><strong>Renderer</strong></td><td>Native Qt painter in C++ — no browser, no JavaScript, no WebView. Renders in the ~18 MB Lite build.</td><td>Needs a JS runtime: a browser tab, Electron, or a WebView.</td></tr>
-      <tr><td><strong>Offline</strong></td><td>Always. Nothing is fetched, ever.</td><td>Local renderers exist; the common paths (Live Editor, CDN script) are online.</td></tr>
-      <tr><td><strong>AI</strong></td><td><strong>AI Generate</strong> writes the <code>.npd</code> from a sentence with a local model, into a review pane first. Your MCP client can read, create, replace and <code>export_diagram</code> — behind Approve / Deny.</td><td>Nothing built in; you paste text between tools.</td></tr>
-      <tr><td><strong>Notes, legends, icons</strong></td><td><code>note</code> callouts pinned to a node, <code>legend</code> lines for what dashed or coloured means, ~55 built-in icons (gateway, card, queue, mail, cache…), free <code>textbox</code>.</td><td>Notes are <code>%%</code> comments or workarounds; icons need FontAwesome from a CDN.</td></tr>
-      <tr><td><strong>Theming</strong></td><td><code>palette auto</code> follows the app theme; <code>paper</code> / <code>slate</code> are designed for light grounds (tinted nodes), the dark palettes for dark.</td><td>One global theme via <code>%%{init}</code> config.</td></tr>
-      <tr><td><strong>Export</strong></td><td>PNG / JPEG / PDF on every build, plus SVG / HTML wherever Qt Svg is present (the release builds) — from the tab, or from an MCP tool without clicking.</td><td>CLI needs Puppeteer + Chromium; or the web editor.</td></tr>
-      <tr><td><strong>Import</strong></td><td>Mermaid <code>graph</code> / <code>flowchart</code>: direction, every node shape, <code>--&gt;</code>, <code>-.-&gt;</code>, <code>==&gt;</code>, <code>&lt;--&gt;</code>, edge labels, <code>subgraph</code> → <code>group</code>.</td><td>—</td></tr>
-      <tr><td><strong>Where Mermaid wins</strong></td><td>Flowchart, ER and system diagrams only. GitHub does not render <code>.npd</code> inline — export the PNG for your README.</td><td>Sequence, class, state, Gantt and more; GitHub and most wikis render it in Markdown.</td></tr>
+      <tr><th scope="row">Renderer</th><td>Native Qt painter in C++ — no browser, no JavaScript, no WebView. Renders in the ~18 MB Lite build.</td><td>Needs a JS runtime: a browser tab, Electron, or a WebView.</td></tr>
+      <tr><th scope="row">Offline</th><td>Always. Nothing is fetched, ever.</td><td>Local renderers exist; the common paths (Live Editor, CDN script) are online.</td></tr>
+      <tr><th scope="row">AI</th><td><strong>AI Generate</strong> writes the <code>.npd</code> from a sentence with a local model, into a review pane first. Your MCP client can read, create, replace and <code>export_diagram</code> — behind Approve / Deny.</td><td>Nothing built in; you paste text between tools.</td></tr>
+      <tr><th scope="row">Notes, legends, icons</th><td><code>note</code> callouts pinned to a node, <code>legend</code> lines for what dashed or coloured means, ~55 built-in icons (gateway, card, queue, mail, cache…), free <code>textbox</code>.</td><td>Notes are <code>%%</code> comments or workarounds; icons need FontAwesome from a CDN.</td></tr>
+      <tr><th scope="row">Theming</th><td><code>palette auto</code> follows the app theme; <code>paper</code> / <code>slate</code> are designed for light grounds (tinted nodes), the dark palettes for dark.</td><td>One global theme via <code>%%{init}</code> config.</td></tr>
+      <tr><th scope="row">Export</th><td>PNG / JPEG / PDF on every build, plus SVG / HTML wherever Qt Svg is present (the release builds) — from the tab, or from an MCP tool without clicking.</td><td>CLI needs Puppeteer + Chromium; or the web editor.</td></tr>
+      <tr><th scope="row">Import</th><td>Mermaid <code>graph</code> / <code>flowchart</code>: direction, every node shape, <code>--&gt;</code>, <code>-.-&gt;</code>, <code>==&gt;</code>, <code>&lt;--&gt;</code>, edge labels, <code>subgraph</code> → <code>group</code>.</td><td>—</td></tr>
+      <tr><th scope="row">Where Mermaid wins</th><td>Flowchart, ER and system diagrams only. GitHub does not render <code>.npd</code> inline — export the PNG for your README.</td><td>Sequence, class, state, Gantt and more; GitHub and most wikis render it in Markdown.</td></tr>
     </tbody>
   </table></div>
 
