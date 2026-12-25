@@ -374,7 +374,8 @@ static QList<Editor *> &liveEditors() {
 // So while no assistive technology is active a text view gets a plain
 // accessible instead (its role, name and state, without the text), which
 // QScintilla does not report to. When one becomes active the plain ones are
-// dropped, and each view gets QScintilla's own the next time it is asked.
+// dropped, and each view gets QScintilla's own the next time it is asked;
+// when it stops, QScintilla's go and the plain ones come back.
 namespace {
 bool g_assistiveTechActive = false;
 
@@ -396,11 +397,14 @@ QAccessibleInterface *textViewAccessible(const QString &className, QObject *obje
 struct AssistiveTechWatch : QAccessible::ActivationObserver {
     void accessibilityActiveChanged(bool active) override {
         g_assistiveTechActive = active;
-        if (!active) return;
+        // Each view's accessible of the other kind goes: the plain ones when
+        // one starts, QScintilla's when it stops (they would go on counting
+        // characters at every caret move). The next query makes the right one.
         for (QWidget *w : QApplication::allWidgets()) {
             if (!qobject_cast<QsciScintilla *>(w)) continue;
             QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(w);
-            if (dynamic_cast<PlainTextViewAccessible *>(iface))
+            const bool plain = dynamic_cast<PlainTextViewAccessible *>(iface) != nullptr;
+            if (iface && plain == active)
                 QAccessible::deleteAccessibleInterface(QAccessible::uniqueId(iface));
         }
     }

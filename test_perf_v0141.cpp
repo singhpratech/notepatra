@@ -19,7 +19,8 @@
 //                    count on the GUI thread finds.
 //   accessibility    With no screen reader running, scrolling and moving the
 //                    caret deep in a 20 MB file cost what they cost at the
-//                    top; once one starts, editors read their text to it.
+//                    top; once one starts, editors read their text to it, and
+//                    once it stops the cost is back to the top's.
 //   fonts            The installed font families are read once per process,
 //                    not once per file opened.
 //   emoji            Typing in the emoji search refills the grid once the
@@ -40,6 +41,7 @@
 #include "projectsearch.h"
 #include "rustbridge.h"
 #include "searchresults.h"
+#include "tabmanager.h"
 #include "text_search.h"
 
 #include <QAbstractItemModel>
@@ -1047,7 +1049,24 @@ static int runAccessibility() {
     QAccessibleInterface *bigRead = QAccessible::queryAccessibleInterface(big);
     EXPECT("an editor shown before it started reads its text too",
            bigRead && bigRead->textInterface());
+
+    std::printf("-- and stops\n");
     QAccessible::setActive(false);
+    if (TabManager *tabs = mw.findChild<TabManager *>())
+        tabs->setCurrentWidget(big); // shown, so its caret is reported
+    settle();
+    const QPair<double, double> after = stepCosts(big, lines / 2);
+    std::printf("     20 MB, middle: scroll step %.2f ms, caret step %.2f ms\n", after.first,
+                after.second);
+    EXPECT(said("a caret step in the middle costs under 3x one at the top again",
+                QStringLiteral("%1 vs %2 ms")
+                    .arg(after.second, 0, 'f', 2)
+                    .arg(top.second, 0, 'f', 2)),
+           after.second < 3 * qMax(top.second, 2.0));
+    QAccessibleInterface *plainAgain = QAccessible::queryAccessibleInterface(big);
+    EXPECT("its accessible is the plain one again (no text)",
+           plainAgain && plainAgain->role() == QAccessible::EditableText &&
+               !plainAgain->textInterface());
     mw.close();
     return 0;
 }
