@@ -360,8 +360,11 @@ class GitEngine : public QObject {
     // ── Commands run outside the engine (terminal, other tools) ────────
     // Records an entry from two ref snapshots taken around the command.
     // Undo moves changed local refs back; returns the entry id.
+    // `interrupted`: instead an action of Notepatra's own that a crash or a
+    // forced quit stopped half-way (found at the next start).
     QString recordExternal(const QString &commandLine, GitSource src, const GitRefSnapshot &before,
-                           const GitRefSnapshot &after, int exitCode, const QString &output);
+                           const GitRefSnapshot &after, int exitCode, const QString &output,
+                           const QString &interrupted = QString());
     // Convenience: snapshots now and diffs against the last snapshot the
     // engine took (after its own last action or refresh()). Records an
     // entry when refs moved or the command was a git command.

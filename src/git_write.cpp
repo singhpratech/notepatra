@@ -26,6 +26,9 @@ QProcessEnvironment gitEnv() {
     env.insert(QStringLiteral("GCM_INTERACTIVE"), QStringLiteral("never"));
     // Stable, parseable output whatever the user's locale.
     env.insert(QStringLiteral("LC_ALL"), QStringLiteral("C"));
+    // `git status` must not take .git/index.lock to refresh the index: a
+    // git the user runs in a terminal at that moment would fail on it.
+    env.insert(QStringLiteral("GIT_OPTIONAL_LOCKS"), QStringLiteral("0"));
     return env;
 }
 

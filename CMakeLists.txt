@@ -1570,6 +1570,26 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tools_unicode.
     set_tests_properties(test_git_tools_unicode PROPERTIES LABELS "unit;ai;tools;git;unicode" TIMEOUT 120)
 endif()
 
+# Notepatra's own git refreshes (Git panel, MCP git context, AI git_status)
+# never take .git/index.lock, so a terminal git at that moment never fails.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_refresh_locks.cpp")
+    add_executable(test_git_refresh_locks
+        test_git_refresh_locks.cpp
+        src/gitpanel.cpp
+        src/git_write.cpp
+        src/ai_tools.cpp
+        src/path_denylist.cpp
+        src/atomic_write.cpp
+        src/git_tools.cpp
+        src/csvanalyst.cpp
+        src/dbconnections.cpp
+    )
+    target_include_directories(test_git_refresh_locks PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_refresh_locks PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Sql)
+    notepatra_add_qt_test(test_git_refresh_locks)
+    set_tests_properties(test_git_refresh_locks PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+endif()
+
 # v0.1.43 — Data Analyst Mode regression suite. Pure-logic tests for the
 # DataAnalyst intent + CSV analyst + DB connections + chart renderer +
 # model capability gating. Runs offscreen so QChartView can construct.
@@ -4514,6 +4534,94 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_undo_fu
     notepatra_add_qt_test(test_git_engine_undo_fuzz)
     set_tests_properties(test_git_engine_undo_fuzz PROPERTIES LABELS "unit;git;engine;fuzz" TIMEOUT 600)
     message(STATUS "Regression test enabled — target: test_git_engine_undo_fuzz")
+endif()
+
+# Git engine stopped half-way (v0.1.141): git or the whole app killed during
+# commit, merge, pick, rewrite, stash, push and undo; after a restart fsck is
+# clean, lock files are reported (never deleted), the interruption is logged
+# and nothing is lost. POSIX only; prints SKIP elsewhere.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_crash.cpp")
+    add_executable(test_git_engine_crash
+        test_git_engine_crash.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_crash PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_crash PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_crash)
+    set_tests_properties(test_git_engine_crash PROPERTIES LABELS "unit;git;engine" TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_git_engine_crash")
+endif()
+
+# Git engine next to a terminal git (v0.1.141): a lock held for the whole
+# action or grabbed between the engine's commands (POSIX wrapper), a merge,
+# rebase, cherry-pick, revert, am or bisect left stopped in the terminal,
+# gc --prune=now before Undo, and refreshes that never take the index lock.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_concurrency.cpp")
+    add_executable(test_git_engine_concurrency
+        test_git_engine_concurrency.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_concurrency PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_concurrency PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_concurrency)
+    set_tests_properties(test_git_engine_concurrency PROPERTIES LABELS "unit;git;engine" TIMEOUT 1200)
+    message(STATUS "Regression test enabled — target: test_git_engine_concurrency")
+endif()
+
+# Git engine on real-world repositories (v0.1.141): dirty and uninitialised
+# submodules, Git LFS (when installed), linked worktrees, shallow clones, a
+# detached HEAD, hooks that say no or fail late, SSH commit signing, symlinks,
+# odd names, case-only renames, CRLF. Every action and its Undo works, or it
+# refuses in words, changing nothing. NOTEPATRA_MATRIX_BIG / _SELF add a
+# 100k-file, 50k-commit repository and a copy of a real one.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_matrix.cpp")
+    add_executable(test_git_engine_matrix
+        test_git_engine_matrix.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_matrix PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_matrix PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_matrix)
+    set_tests_properties(test_git_engine_matrix PROPERTIES LABELS "unit;git;engine" TIMEOUT 1500)
+    message(STATUS "Regression test enabled — target: test_git_engine_matrix")
+endif()
+
+# Git engine against servers that ask for a password (v0.1.141): clone,
+# fetch, pull and push through git http-backend behind a local Python server
+# with basic auth, and ssh to a closed port. Right, wrong and no password,
+# a server that breaks or never answers (Cancel), no prompt ever, and no
+# password or token in the activity log, Notepatra's files or the outcome.
+# Skips the HTTP part, saying so, without python3 or git-http-backend.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_remote_auth.cpp")
+    add_executable(test_git_engine_remote_auth
+        test_git_engine_remote_auth.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_remote_auth PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_remote_auth PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_remote_auth)
+    set_tests_properties(test_git_engine_remote_auth PROPERTIES LABELS "unit;git;engine" TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_git_engine_remote_auth")
 endif()
 
 # Git tool tab (v0.1.141): Tools > Git in a real MainWindow on a temp repo and a

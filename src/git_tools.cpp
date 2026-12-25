@@ -104,6 +104,9 @@ GitRunResult runGit(const QStringList &argv, const QString &workspaceRoot) {
     // the deny-list refuses by name.
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert(QStringLiteral("GIT_LITERAL_PATHSPECS"), QStringLiteral("1"));
+    // git status must not take .git/index.lock (a terminal git at that
+    // moment would fail on it); these tools only read.
+    env.insert(QStringLiteral("GIT_OPTIONAL_LOCKS"), QStringLiteral("0"));
     proc.setProcessEnvironment(env);
     // core.quotePath=false: print non-ASCII file names as UTF-8, not as
     // "\340\244\260..." octal escapes (diff headers, --name-only, status).

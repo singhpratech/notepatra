@@ -19,6 +19,7 @@ struct GitEngineCore {
     bool open = false;
     QAtomicInt cancelled{0};
     QAtomicInt cancelJob{0}; // GitEngine::cancelRunning(); cleared when the next job starts
+    QAtomicInt version{-1};  // git's major * 1000 + minor; -1 not asked yet
 };
 
 struct GitRunOptions {
@@ -29,7 +30,8 @@ struct GitRunOptions {
     bool network = false;  // ssh BatchMode
     QByteArray input;      // stdin
     QList<QPair<QString, QString>> env;
-    QString cwd; // default: the repository root
+    QString cwd;         // default: the repository root
+    QStringList preArgs; // before the subcommand ("-c", "x=y"), not in the record
 };
 
 struct GitRunResult {
@@ -40,6 +42,10 @@ struct GitRunResult {
     int exitCode = -1;
     QByteArray out;
     QByteArray err;
+    // After a failure: a lock file another git holds right now (index.lock,
+    // HEAD.lock, the current branch's), "" when none. git doesn't always say
+    // so itself (a stash exits 1 in silence, a merge says "fix conflicts").
+    QString heldLock;
     QString outText() const {
         return QString::fromUtf8(out);
     }
@@ -76,6 +82,8 @@ class GitJobContext {
     QString root() const {
         return m_core->root;
     }
+    // git's version as major * 1000 + minor (2.43 is 2043); 0 if unknown.
+    int gitVersion();
     QString gitDir() const {
         return m_core->gitDir;
     }
@@ -88,6 +96,15 @@ class GitJobContext {
     GitRefSnapshot refs();
     GitStatus status();
     QString state(); // "", "merging", "rebasing", "cherry-picking", "reverting"
+    // A lock file another git program holds that an action writing the
+    // index, HEAD or the current branch would hit: index.lock, HEAD.lock or
+    // refs/heads/<branch>.lock (shown as a path; "" when none). Reads files
+    // only, no git call.
+    QString heldLock() const;
+    // When a merge, rebase, cherry-pick, revert, git am or git bisect is in
+    // progress (Notepatra's or the terminal's): why an action that moves
+    // HEAD or a branch must wait, in plain words. "" when none.
+    QString busyReason();
     // The operation in progress: rebase orig-head, else MERGE_HEAD /
     // CHERRY_PICK_HEAD / REVERT_HEAD ("" when none).
     QString operationHead();
@@ -122,6 +139,8 @@ class GitJobContext {
     // everything (untracked files the snapshot didn't have are deleted,
     // except big ones it skipped or couldn't have held).
     bool restoreSnapshot(const GitWorkSnapshot &s, const QStringList &paths, QString *err);
+    // Keeps the blobs of index entries reachable under the undo refs.
+    bool keepEntries(const QString &id, const QString &name, const QJsonArray &entries);
     // Index entries ("mode oid stage\tpath") for paths, for an exact restore.
     QJsonArray indexEntries(const QStringList &paths);
     bool restoreIndexEntries(const QStringList &paths, const QJsonArray &entries, QString *err);
@@ -142,6 +161,9 @@ class GitJobContext {
     void started(const QString &title);
 
     QVector<GitCommandRecord> commands;
+    // What a post-checkout hook said when it failed after its command had
+    // done the job (see act()).
+    QStringList hookWarnings;
     GitRefSnapshot before;
 
   private:
@@ -151,10 +173,24 @@ class GitJobContext {
 };
 
 namespace GitEngineDetail {
+// "Another git program holds <lock>": wait, or delete it after a crash.
+QString lockMessage(const QString &lockPath);
 // Classifies git's failure text: sets kind + a plain message.
 void classify(const GitRunResult &r, const QString &what, GitOutcome &o);
 void fail(GitOutcome &o, const QString &kind, const QString &message);
+// Before writing the index or HEAD: refuses (InProgress, true) while
+// another git holds a lock the action would hit and, when movesHead (it
+// moves HEAD or a branch), while an operation is in progress.
+bool refuseWhenBusy(GitJobContext &ctx, GitOutcome &o, bool movesHead);
 QString shortOid(const QString &oid);
+// The password in a URL (scheme://user:password@host), or a token used as
+// the user name (https://<long token>@host), as ***: what Notepatra logs,
+// shows or hands to an MCP client never carries it.
+QString redactCredentials(const QString &text);
+bool hasCredentials(const QJsonValue &v);
+// Every text of an outcome and its activity entry, scrubbed; an Undo that
+// would need a password-bearing address kept on disk is turned off.
+void scrubSecrets(GitOutcome &o);
 // A branch name as one plain argument of pull: a valid ref name that git
 // can't read as a refspec ("+a:b" force-moves a local branch, ":x" too).
 bool plainBranchArg(GitJobContext &ctx, const QString &branch);
