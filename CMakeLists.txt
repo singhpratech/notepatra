@@ -1570,6 +1570,26 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tools_unicode.
     set_tests_properties(test_git_tools_unicode PROPERTIES LABELS "unit;ai;tools;git;unicode" TIMEOUT 120)
 endif()
 
+# Notepatra's own git refreshes (Git panel, MCP git context, AI git_status)
+# never take .git/index.lock, so a terminal git at that moment never fails.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_refresh_locks.cpp")
+    add_executable(test_git_refresh_locks
+        test_git_refresh_locks.cpp
+        src/gitpanel.cpp
+        src/git_write.cpp
+        src/ai_tools.cpp
+        src/path_denylist.cpp
+        src/atomic_write.cpp
+        src/git_tools.cpp
+        src/csvanalyst.cpp
+        src/dbconnections.cpp
+    )
+    target_include_directories(test_git_refresh_locks PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_refresh_locks PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Sql)
+    notepatra_add_qt_test(test_git_refresh_locks)
+    set_tests_properties(test_git_refresh_locks PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+endif()
+
 # v0.1.43 — Data Analyst Mode regression suite. Pure-logic tests for the
 # DataAnalyst intent + CSV analyst + DB connections + chart renderer +
 # model capability gating. Runs offscreen so QChartView can construct.

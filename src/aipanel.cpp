@@ -72,6 +72,7 @@
 #include <QTabWidget>
 #include <QTabBar>
 #include <QProcess>
+#include <QProcessEnvironment>
 #include <QImage>
 #include <QBuffer>
 #include <QByteArray>
@@ -5841,6 +5842,11 @@ void AIPanel::renderCodingWelcomeCard() {
 
         if (isRepo) {
             QProcess pStatus;
+            // No .git/index.lock for a status: a terminal git at that
+            // moment would fail on it.
+            QProcessEnvironment statusEnv = QProcessEnvironment::systemEnvironment();
+            statusEnv.insert(QStringLiteral("GIT_OPTIONAL_LOCKS"), QStringLiteral("0"));
+            pStatus.setProcessEnvironment(statusEnv);
             pStatus.start("git", { "-c", "core.quotePath=false",
                                    "-C", m_workspaceRoot, "status",
                                    "--porcelain=v2", "-b" });

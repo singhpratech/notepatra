@@ -25,6 +25,8 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QPoint>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QRegularExpression>
 #include <QShortcut>
 #include <QStandardPaths>
@@ -413,6 +415,16 @@ static QStringList gitArgs(const QStringList &args) {
     return QStringList{"-c", "core.quotePath=false"} + args;
 }
 
+// The panel refreshes whenever a file changes: its `git status` must not
+// take .git/index.lock to refresh the index, or a git the user runs in a
+// terminal at that moment (a commit, a rebase step) fails on the lock.
+// GIT_OPTIONAL_LOCKS=0 only skips optional locks; writes still take theirs.
+static void noOptionalLocks(QProcess &p) {
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("GIT_OPTIONAL_LOCKS"), QStringLiteral("0"));
+    p.setProcessEnvironment(env);
+}
+
 // A git run still going at teardown would call its finished handler (error
 // box, tree rebuild) on a half-destroyed panel: cut it loose and stop it first.
 GitPanel::~GitPanel() {
@@ -447,6 +459,7 @@ QProcess *GitPanel::runGitAsync(const QStringList &args,
         proc->deleteLater();
     });
 
+    noOptionalLocks(*proc);
     proc->start("git", gitArgs(args));
     return proc;
 }
@@ -456,6 +469,7 @@ bool GitPanel::runGitSync(const QStringList &args, QString *stdoutText, QString 
     QProcess proc;
     const QString runDir = cwd.isEmpty() ? m_repoRoot : cwd;
     if (!runDir.isEmpty()) proc.setWorkingDirectory(runDir);
+    noOptionalLocks(proc);
     proc.start("git", gitArgs(args));
     if (!proc.waitForFinished(timeoutMs)) {
         proc.kill();
@@ -1082,6 +1096,7 @@ void GitPanel::discardPath(const QString &path) {
     const QString spec = GitWrite::literalPathspec(path);
     QProcess st;
     if (!m_repoRoot.isEmpty()) st.setWorkingDirectory(m_repoRoot);
+    noOptionalLocks(st);
     st.start(QStringLiteral("git"), gitArgs({"status", "--porcelain", "-z", "-uall", "--", spec}));
     if (!st.waitForFinished(5000)) st.kill();
     const QList<QByteArray> records = st.readAllStandardOutput().split('\0');
