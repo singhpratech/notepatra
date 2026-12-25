@@ -415,7 +415,9 @@ static int runFindAll() {
     std::printf("-- cost grows with the document, not hits x lines\n");
     const int n = 100000;
     QVector<qint64> best;
-    for (int size : {n, 2 * n}) {
+    // 4x the lines: linear is 4x the time, the quadratic walk this guards
+    // against is 16x, so machine load can't push one across the 8x line.
+    for (int size : {n, 4 * n}) {
         Editor *e = freshTab(mw);
         setBytes(e, manyLines(size));
         const int hits = spansOf(e, QStringLiteral("needle"), false).size();
@@ -452,11 +454,11 @@ static int runFindAll() {
     if (best.size() == 2) {
         const double ratio = double(qMax<qint64>(best[1], 1)) / double(qMax<qint64>(best[0], 1));
         EXPECT(
-            said("twice the lines and hits cost less than 3x", QStringLiteral("%1 ms / %2 ms = %3")
+            said("four times the lines and hits cost less than 8x", QStringLiteral("%1 ms / %2 ms = %3")
                                                                    .arg(best[1])
                                                                    .arg(best[0])
                                                                    .arg(ratio, 0, 'f', 2)),
-            best[0] < 20 ? best[1] < 60 : ratio < 3.0);
+            best[0] < 20 ? best[1] < 160 : ratio < 8.0);
     }
     fd.dlg->close();
     mw.close();
