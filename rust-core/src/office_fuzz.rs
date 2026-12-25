@@ -395,6 +395,50 @@ fn zip64_entry_count_is_checked_before_the_directory() {
 /// bytes of XML, doubled by vector growth.
 const MEM_FACTOR: usize = 5;
 const MEM_SLACK: usize = 2 << 20;
+/// ODF repeat attributes expand one cell into many on purpose (each one
+/// is counted against max_cells), so an .ods with repeats may also hold
+/// this much per allowed cell.
+const MEM_PER_REPEATED_CELL: usize = 48;
+/// A part may list 4 * max_entries relationships (Id, Type, Target each).
+const MEM_PER_RELATIONSHIP: usize = 128;
+
+/// The memory a case may use: MEM_FACTOR times its XML, plus the cell
+/// budget when the XML repeats ODF cells or rows, plus the relationship
+/// cap when a .rels part is large.
+fn mem_bound(c: &Case, lim: &Limits) -> usize {
+    let (repeats, big_rels) = zip_shape(&c.mutated);
+    let mut bound = MEM_FACTOR * c.xml_bytes + MEM_SLACK;
+    if repeats {
+        bound += MEM_PER_REPEATED_CELL * lim.max_cells;
+    }
+    if big_rels {
+        bound += MEM_PER_RELATIONSHIP * 4 * lim.max_entries;
+    }
+    bound
+}
+
+/// (some part mentions an ODF repeat attribute, some .rels part inflates
+/// past 64 KB), reading the zip with the zip crate directly.
+fn zip_shape(data: &[u8]) -> (bool, bool) {
+    let (mut repeats, mut big_rels) = (data.windows(10).any(|w| w == b"-repeated="), false);
+    let Ok(mut z) = zip::ZipArchive::new(std::io::Cursor::new(data)) else {
+        return (repeats, big_rels);
+    };
+    for i in 0..z.len().min(64) {
+        let Ok(f) = z.by_index(i) else { continue };
+        let rels = f.name().is_ok_and(|n| n.ends_with(".rels"));
+        let mut buf = Vec::new();
+        if std::io::Read::take(f, 64 << 20)
+            .read_to_end(&mut buf)
+            .is_err()
+        {
+            continue;
+        }
+        repeats |= buf.windows(10).any(|w| w == b"-repeated=");
+        big_rels |= rels && buf.len() > 64 << 10;
+    }
+    (repeats, big_rels)
+}
 
 fn env_u64(name: &str) -> Option<u64> {
     std::env::var(name)
@@ -1016,7 +1060,7 @@ fn run_case(seed: u64, lim: &Limits, case_time: Duration, t: &mut crate::fuzz::T
     match res {
         Err(_) => t.fail("panic", seed, &label, String::new()),
         Ok((peak, read, d1, d2)) => {
-            if peak > MEM_FACTOR * c.xml_bytes + MEM_SLACK {
+            if peak > mem_bound(&c, lim) {
                 t.fail(
                     "memory",
                     seed,
@@ -1100,4 +1144,23 @@ fn fuzz_office_long() {
     let report = t.report("office fuzz (long)", started);
     println!("{report}");
     assert!(t.examples.is_empty(), "{report}");
+}
+
+/// Writes one case (NP_OFFICE_FUZZ_SEED) as base.zip and mutated.zip into
+/// NP_OFFICE_FUZZ_DUMP, to minimize a failure by hand.
+#[test]
+#[ignore]
+fn fuzz_office_dump() {
+    let (Some(seed), Ok(dir)) = (
+        env_u64("NP_OFFICE_FUZZ_SEED"),
+        std::env::var("NP_OFFICE_FUZZ_DUMP"),
+    ) else {
+        return;
+    };
+    let c = gen_case(seed);
+    let dir = std::path::Path::new(&dir);
+    std::fs::write(dir.join("base.zip"), &c.base).unwrap();
+    std::fs::write(dir.join("mutated.zip"), &c.mutated).unwrap();
+    let (_, peak) = peak_of(|| parse(&c.mutated, &fuzz_limits()));
+    println!("{} xml={} peak={peak}", c.what, c.xml_bytes);
 }
