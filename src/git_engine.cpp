@@ -85,6 +85,80 @@ QDateTime fromUnix(const QString &s) {
 
 } // namespace
 
+QString GitEngineDetail::redactCredentials(const QString &text) {
+    if (!text.contains(QLatin1Char('@')))
+        return text;
+    static const QRegularExpression pass(
+        QStringLiteral("([A-Za-z][A-Za-z0-9+.-]*://)([^/@\\s:]*):([^/@\\s]*)@"));
+    // A user name that is a token: long, letters and digits (GitHub, GitLab
+    // and Azure tokens are), not a name like first.last (dots).
+    static const QRegularExpression token(
+        QStringLiteral("(https?://)((?=[A-Za-z_-]*[0-9])[A-Za-z0-9_-]{24,})@"),
+        QRegularExpression::CaseInsensitiveOption);
+    QString out = text;
+    out.replace(pass, QStringLiteral("\\1\\2:***@"));
+    out.replace(token, QStringLiteral("\\1***@"));
+    return out;
+}
+
+namespace {
+QJsonValue redactJson(const QJsonValue &v) {
+    if (v.isString())
+        return redactCredentials(v.toString());
+    if (v.isArray()) {
+        QJsonArray a;
+        for (const QJsonValue &x : v.toArray())
+            a.append(redactJson(x));
+        return a;
+    }
+    if (v.isObject()) {
+        QJsonObject o = v.toObject();
+        for (auto it = o.begin(); it != o.end(); ++it)
+            it.value() = redactJson(it.value());
+        return o;
+    }
+    return v;
+}
+} // namespace
+
+bool GitEngineDetail::hasCredentials(const QJsonValue &v) {
+    return redactJson(v) != v;
+}
+
+void GitEngineDetail::scrubSecrets(GitOutcome &o) {
+    o.message = redactCredentials(o.message);
+    o.data = redactJson(o.data).toObject();
+    GitActivityEntry &e = o.entry;
+    e.title = redactCredentials(e.title);
+    e.explanation = redactCredentials(e.explanation);
+    e.error = redactCredentials(e.error);
+    e.undoUnavailable = redactCredentials(e.undoUnavailable);
+    e.data = redactJson(e.data).toObject();
+    for (GitCommandRecord &c : e.commands) {
+        for (QString &a : c.args)
+            a = redactCredentials(a);
+        c.output = redactCredentials(c.output);
+    }
+    if (!e.undoKind.isEmpty()) {
+        QJsonObject d = e.undoData;
+        d[QStringLiteral("describe")] =
+            redactCredentials(d.value(QLatin1String("describe")).toString());
+        if (hasCredentials(d)) {
+            // Undo would need the address with its password, kept in the
+            // activity log: no copy is kept, so no Undo.
+            e.undoKind.clear();
+            e.undoData = QJsonObject();
+            e.undoOptions.clear();
+            e.undoUnavailable =
+                GitEngine::tr("The address has a password in it, and Notepatra keeps no copy of "
+                              "passwords, so this can't be undone here. Change the address in "
+                              "the server settings if you need to.");
+        } else {
+            e.undoData = d;
+        }
+    }
+}
+
 // ── Detail helpers ─────────────────────────────────────────────────────
 
 QString GitEngineDetail::shortOid(const QString &oid) {
@@ -96,10 +170,34 @@ bool GitEngineDetail::plainBranchArg(GitJobContext &ctx, const QString &branch) 
            ctx.git({QStringLiteral("check-ref-format"), QStringLiteral("refs/heads/") + branch}).ok;
 }
 
+QString GitEngineDetail::lockMessage(const QString &lockPath) {
+    return GitEngine::tr("Another git program is working in this repository right now (it holds "
+                         "a lock file). Wait for it to finish, then try again. If no git program "
+                         "is running, the lock was left behind by a crash: delete %1, then try "
+                         "again.")
+        .arg(lockPath);
+}
+
 void GitEngineDetail::fail(GitOutcome &o, const QString &kind, const QString &message) {
     o.ok = false;
     o.errorKind = kind;
     o.message = message;
+}
+
+bool GitEngineDetail::refuseWhenBusy(GitJobContext &ctx, GitOutcome &o, bool movesHead) {
+    const QString lock = ctx.heldLock();
+    if (!lock.isEmpty()) {
+        fail(o, QLatin1String(GitErrorKind::InProgress), lockMessage(lock));
+        return true;
+    }
+    if (movesHead) {
+        const QString why = ctx.busyReason();
+        if (!why.isEmpty()) {
+            fail(o, QLatin1String(GitErrorKind::InProgress), why);
+            return true;
+        }
+    }
+    return false;
 }
 
 QString GitEngine::errorKindForOutput(const QString &text, QString *plain) {
@@ -116,12 +214,8 @@ QString GitEngine::errorKindForOutput(const QString &text, QString *plain) {
     const QRegularExpressionMatch lock = lockRe.match(text);
     if (lock.hasMatch() || has("another git process seems to be running")) {
         if (plain)
-            *plain = tr("Another git program is working in this repository right now (it holds "
-                        "a lock file). Wait for it to finish, then try again. If no git program "
-                        "is running, the lock was left behind by a crash: delete %1, then try "
-                        "again.")
-                         .arg(lock.hasMatch() ? QDir::toNativeSeparators(lock.captured(1))
-                                              : tr("the .lock file git names"));
+            *plain = lockMessage(lock.hasMatch() ? QDir::toNativeSeparators(lock.captured(1))
+                                                 : tr("the .lock file git names"));
         return QLatin1String(GitErrorKind::InProgress);
     }
     if (has("terminal prompts disabled") || has("could not read username") ||
@@ -198,9 +292,18 @@ void GitEngineDetail::classify(const GitRunResult &r, const QString &what, GitOu
     const QString text = r.text();
     QString plain;
     o.errorKind = GitEngine::errorKindForOutput(text, &plain);
+    // Another git held a lock this command needed: git's own words can be
+    // nothing at all (stash) or a wrong lead ("fix conflicts", from a merge
+    // that couldn't write the index).
+    if (!r.heldLock.isEmpty() && (o.errorKind == QLatin1String(GitErrorKind::Failed) ||
+                                  o.errorKind == QLatin1String(GitErrorKind::Conflict))) {
+        o.errorKind = QLatin1String(GitErrorKind::InProgress);
+        plain = lockMessage(r.heldLock);
+    }
     const QString gitSays = text.left(1500);
-    o.message = plain.isEmpty()
-                    ? GitEngine::tr("%1 failed: %2").arg(what, gitSays)
+    o.message = plain.isEmpty() ? GitEngine::tr("%1 failed: %2").arg(what, gitSays)
+                : gitSays.isEmpty()
+                    ? plain
                     : plain + QLatin1String("\n\n") + GitEngine::tr("Git said: %1").arg(gitSays);
 }
 
@@ -309,7 +412,8 @@ GitRunResult GitJobContext::git(const QStringList &args, const GitRunOptions &o)
     p.setWorkingDirectory(cwd);
     p.setProcessEnvironment(baseEnv(o));
     p.start(QStringLiteral("git"),
-            QStringList{QStringLiteral("-c"), QStringLiteral("core.quotePath=false")} + args);
+            QStringList{QStringLiteral("-c"), QStringLiteral("core.quotePath=false")} + o.preArgs +
+                args);
     if (!p.waitForStarted(10000)) {
         record();
         return r;
@@ -376,6 +480,8 @@ GitRunResult GitJobContext::git(const QStringList &args, const GitRunOptions &o)
     }
     r.exitCode = p.exitCode();
     r.ok = !r.timedOut && !r.cancelled && p.exitStatus() == QProcess::NormalExit && r.exitCode == 0;
+    if (!r.ok && !m_core->gitDir.isEmpty())
+        r.heldLock = heldLock();
     record();
     return r;
 }
@@ -388,7 +494,73 @@ GitRunResult GitJobContext::act(const QStringList &args, GitRunOptions o) {
     constexpr int kActionMs = 30 * 60 * 1000;
     if (!o.network)
         o.timeoutMs = qMax(o.timeoutMs, kActionMs);
-    return git(args, o);
+    const QString sub = args.value(0);
+    if (sub != QLatin1String("checkout") && sub != QLatin1String("switch") &&
+        sub != QLatin1String("restore"))
+        return git(args, o);
+    // A post-checkout hook's exit status becomes the command's, though git
+    // has switched the files (and the branch) by then: a failing hook made
+    // a finished switch or discard look failed, with no Undo. With such a
+    // hook, the command runs with hooks off, then the hook runs on its own:
+    // its failure is a warning, and what was done stands, with its Undo.
+    // (Before git 2.36 there is no `git hook run`: git runs it as always.)
+    const QString base =
+        o.cwd.isEmpty() ? (m_core->root.isEmpty() ? m_core->dir : m_core->root) : o.cwd;
+    const QString rel = git({QStringLiteral("rev-parse"), QStringLiteral("--git-path"),
+                             QStringLiteral("hooks/post-checkout")})
+                            .outText()
+                            .trimmed();
+    const QFileInfo hook(rel.isEmpty() ? QString() : QDir(base).absoluteFilePath(rel));
+    bool present = hook.isFile();
+#ifndef Q_OS_WIN
+    present = present && hook.isExecutable(); // git skips one that isn't
+#endif
+    if (!present || m_core->gitDir.isEmpty())
+        return git(args, o);
+    if (gitVersion() < 2036)
+        return git(args, o);
+    const QString before = revParse(QStringLiteral("HEAD"));
+    GitRunOptions quiet = o;
+    quiet.preArgs << QStringLiteral("-c")
+                  << QStringLiteral("core.hooksPath=") +
+                         QDir(m_core->gitDir).filePath(QStringLiteral("notepatra/no-hooks"));
+    const GitRunResult r = git(args, quiet);
+    if (!r.ok)
+        return r;
+    // Flag 0 (files only) for restore and `checkout ... -- paths`, as git.
+    const int dashes = args.indexOf(QStringLiteral("--"));
+    const bool files = sub == QLatin1String("restore") ||
+                       (dashes >= 0 && dashes + 1 < args.size()) ||
+                       args.contains(QStringLiteral("--pathspec-from-file"));
+    const QString after = revParse(QStringLiteral("HEAD"));
+    const QString none(after.isEmpty() ? 40 : after.size(), QLatin1Char('0'));
+    GitRunOptions h = o;
+    h.literal = false;
+    h.input.clear();
+    h.progress = false;
+    const GitRunResult hr =
+        git({QStringLiteral("hook"), QStringLiteral("run"), QStringLiteral("--ignore-missing"),
+             QStringLiteral("post-checkout"), QStringLiteral("--"),
+             files ? (after.isEmpty() ? none : after) : (before.isEmpty() ? none : before),
+             after.isEmpty() ? none : after, files ? QStringLiteral("0") : QStringLiteral("1")},
+            h);
+    if (!hr.ok) {
+        const QString said = hr.text();
+        hookWarnings << (said.isEmpty()
+                             ? GitEngine::tr("it stopped with status %1").arg(hr.exitCode)
+                             : said.left(1500));
+    }
+    return r;
+}
+
+int GitJobContext::gitVersion() {
+    if (m_core->version.loadAcquire() < 0) {
+        const QRegularExpressionMatch m = QRegularExpression(QStringLiteral("(\\d+)\\.(\\d+)"))
+                                              .match(git({QStringLiteral("version")}).outText());
+        m_core->version.storeRelease(
+            m.hasMatch() ? m.captured(1).toInt() * 1000 + m.captured(2).toInt() : 0);
+    }
+    return m_core->version.loadAcquire();
 }
 
 QString GitJobContext::revParse(const QString &rev) {
@@ -441,6 +613,55 @@ QString GitJobContext::operationHead() {
     return QString();
 }
 
+QString GitJobContext::heldLock() const {
+    const QDir g(gitDir());
+    if (gitDir().isEmpty())
+        return QString();
+    for (const char *f : {"index.lock", "HEAD.lock"})
+        if (QFileInfo::exists(g.filePath(QLatin1String(f))))
+            return QDir::toNativeSeparators(g.filePath(QLatin1String(f)));
+    // The branch HEAD names; its ref lives in the common git dir (a linked
+    // worktree's own dir names it in "commondir").
+    QFile head(g.filePath(QStringLiteral("HEAD")));
+    if (!head.open(QIODevice::ReadOnly))
+        return QString();
+    const QString line = QString::fromUtf8(head.readLine(4096)).trimmed();
+    if (!line.startsWith(QLatin1String("ref: refs/")) || line.contains(QLatin1String("..")))
+        return QString();
+    QString common = gitDir();
+    QFile cd(g.filePath(QStringLiteral("commondir")));
+    if (cd.open(QIODevice::ReadOnly))
+        common =
+            QDir::cleanPath(g.absoluteFilePath(QString::fromUtf8(cd.readLine(4096)).trimmed()));
+    const QString lock = QDir(common).filePath(line.mid(5) + QStringLiteral(".lock"));
+    return QFileInfo::exists(lock) ? QDir::toNativeSeparators(lock) : QString();
+}
+
+QString GitJobContext::busyReason() {
+    const QDir g(gitDir());
+    const QString st = state();
+    if (st == QLatin1String("rebasing") && g.exists(QStringLiteral("rebase-apply/applying")))
+        return GitEngine::tr("Patches are being applied (git am) in this repository. Finish "
+                             "with git am --continue, or stop with git am --abort, then try "
+                             "again.");
+    if (st == QLatin1String("merging"))
+        return GitEngine::tr("A merge is in progress. Finish it (Continue) or abort it first, "
+                             "then try again.");
+    if (st == QLatin1String("rebasing"))
+        return GitEngine::tr("A rebase or history rewrite is in progress. Finish it (Continue) "
+                             "or abort it first, then try again.");
+    if (st == QLatin1String("cherry-picking"))
+        return GitEngine::tr("A cherry-pick is in progress. Finish it (Continue) or abort it "
+                             "first, then try again.");
+    if (st == QLatin1String("reverting"))
+        return GitEngine::tr("A revert is in progress. Finish it (Continue) or abort it first, "
+                             "then try again.");
+    if (QFileInfo::exists(g.filePath(QStringLiteral("BISECT_LOG"))))
+        return GitEngine::tr("A bisect is in progress (git bisect). End it with git bisect "
+                             "reset first, then try again.");
+    return QString();
+}
+
 QString GitJobContext::state() {
     const QDir g(gitDir());
     if (g.exists(QStringLiteral("rebase-merge")) || g.exists(QStringLiteral("rebase-apply")))
@@ -451,6 +672,17 @@ QString GitJobContext::state() {
         return QStringLiteral("cherry-picking");
     if (QFileInfo::exists(g.filePath(QStringLiteral("REVERT_HEAD"))))
         return QStringLiteral("reverting");
+    // A revert or cherry-pick of several commits that stopped before a
+    // conflict (a file in the way): only its plan is left, and git refuses
+    // a new one until it is continued or aborted.
+    QFile todo(g.filePath(QStringLiteral("sequencer/todo")));
+    if (todo.open(QIODevice::ReadOnly)) {
+        const QByteArray first = todo.readLine().trimmed();
+        if (first.startsWith("revert ") || first.startsWith("r "))
+            return QStringLiteral("reverting");
+        if (first.startsWith("pick ") || first.startsWith("p "))
+            return QStringLiteral("cherry-picking");
+    }
     return QString();
 }
 
@@ -1647,7 +1879,7 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
         o.entry.id = GitActivityLog::newId();
         o.entry.time = QDateTime::currentDateTimeUtc();
         o.entry.action = action;
-        o.entry.title = title;
+        o.entry.title = redactCredentials(title);
         o.entry.source = src;
         GitRefSnapshot after;
         std::shared_ptr<QLockFile> running;
@@ -1656,7 +1888,7 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
             fail(o, QLatin1String(GitErrorKind::NotARepo),
                  tr("This folder isn't a git repository."));
         } else {
-            ctx.started(title);
+            ctx.started(redactCredentials(title));
             if (needsRepo)
                 ctx.before = ctx.refs();
             // A note of the action while it runs, held by a lock file with
@@ -1696,8 +1928,64 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
             const QStringList missing = needsRepo && core->open && rewrites.contains(action)
                                             ? ctx.missingFiles()
                                             : QStringList();
-            o.ok = true;
-            body(ctx, o);
+            // A git in a terminal holding the index or a ref lock makes git
+            // fail half-way (a reset moves the files, then can't move the
+            // branch): wait for it instead. And nothing moves HEAD or a
+            // branch under a merge, rebase, cherry-pick, revert, am or bisect.
+            // (Branch create/track with a switch and Undo check in the body.)
+            static const QSet<QString> writesIndex{
+                QStringLiteral("stage"),       QStringLiteral("stage_all"),
+                QStringLiteral("unstage"),     QStringLiteral("unstage_all"),
+                QStringLiteral("discard"),     QStringLiteral("discard_all"),
+                QStringLiteral("reset"),       QStringLiteral("commit"),
+                QStringLiteral("amend"),       QStringLiteral("restore_version"),
+                QStringLiteral("checkout"),    QStringLiteral("stash_push"),
+                QStringLiteral("stash_pop"),   QStringLiteral("stash_apply"),
+                QStringLiteral("merge"),       QStringLiteral("pull"),
+                QStringLiteral("cherry_pick"), QStringLiteral("revert"),
+                QStringLiteral("resolve"),     QStringLiteral("mark_resolved"),
+                QStringLiteral("continue"),    QStringLiteral("abort"),
+                QStringLiteral("rewrite")};
+            static const QSet<QString> movesHead{
+                QStringLiteral("checkout"),        QStringLiteral("reset"),
+                QStringLiteral("restore_version"), QStringLiteral("discard_all"),
+                QStringLiteral("merge"),           QStringLiteral("pull"),
+                QStringLiteral("cherry_pick"),     QStringLiteral("revert"),
+                QStringLiteral("rewrite"),         QStringLiteral("stash_pop"),
+                QStringLiteral("stash_apply")};
+            const bool refused = needsRepo && core->open && writesIndex.contains(action) &&
+                                 refuseWhenBusy(ctx, o, movesHead.contains(action));
+            if (!refused) {
+                o.ok = true;
+                body(ctx, o);
+                // Failed while another git holds a lock (it took it between
+                // two of the steps): say so first, whatever the step said.
+                const QString lock = o.ok || o.errorKind != QLatin1String(GitErrorKind::Failed)
+                                         ? QString()
+                                         : ctx.heldLock();
+                if (!lock.isEmpty()) {
+                    o.errorKind = QLatin1String(GitErrorKind::InProgress);
+                    o.message = lockMessage(lock) + QStringLiteral("\n\n") + o.message;
+                }
+                if (!o.ok && action == QLatin1String("undo") &&
+                    o.errorKind == QLatin1String(GitErrorKind::InProgress) &&
+                    !ctx.heldLock().isEmpty())
+                    o.message +=
+                        QLatin1Char('\n') + tr("Once it is done, Undo again finishes the job.");
+                if (!ctx.hookWarnings.isEmpty()) {
+                    const QString w =
+                        tr("Your post-checkout hook reported a problem afterwards (what was "
+                           "done stands): %1")
+                            .arg(ctx.hookWarnings.last());
+                    o.entry.explanation +=
+                        (o.entry.explanation.isEmpty() ? QString() : QStringLiteral("\n\n")) + w;
+                    if (!o.message.isEmpty())
+                        o.message += QStringLiteral("\n\n") + w;
+                    o.data[QStringLiteral("hook_warning")] = ctx.hookWarnings.last();
+                    if (!o.entry.data.isEmpty())
+                        o.entry.data[QStringLiteral("hook_warning")] = ctx.hookWarnings.last();
+                }
+            }
             if (!missing.isEmpty() && !o.entry.undoKind.isEmpty()) {
                 QJsonArray back = o.entry.undoData.value(QLatin1String("deleted_before")).toArray();
                 QSet<QString> seen;
@@ -1733,6 +2021,7 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
                                            : tr("The action failed, so there is nothing to undo.");
         if (o.ok && o.message.isEmpty())
             o.message = o.entry.explanation;
+        scrubSecrets(o);
         const QString undoes = o.entry.undoes;
         QMetaObject::invokeMethod(
             this,
@@ -2250,6 +2539,34 @@ void GitEngine::checkout(const QString &target, bool discardLocalChanges, GitSou
             GitWorkSnapshot snap;
             if (discardLocalChanges && ctx.hasLocalChanges())
                 snap = ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, nullptr, true);
+            // Local changes on a path the target has differently either stop
+            // the switch or are taken in by it (they equal the target's
+            // version, so the file is "unchanged" there); switching back
+            // then drops them (a new file is deleted). A copy of just those
+            // paths lets Undo put them back.
+            GitWorkSnapshot carried;
+            QStringList carriedPaths;
+            const QString from = ctx.before.head.oid;
+            if (!discardLocalChanges && !from.isEmpty()) {
+                GitRunOptions lit;
+                lit.literal = true;
+                const QStringList differ =
+                    nulSplit(ctx.git({QStringLiteral("diff"), QStringLiteral("--name-only"),
+                                      QStringLiteral("-z"), QStringLiteral("--no-renames"), from,
+                                      ctx.revParse(target + QStringLiteral("^{commit}")),
+                                      QStringLiteral("--")},
+                                     lit)
+                                 .out);
+                if (!differ.isEmpty()) {
+                    const QSet<QString> d(differ.begin(), differ.end());
+                    for (const GitStatusEntry &e : ctx.status().entries)
+                        if (!e.ignored && d.contains(e.path))
+                            carriedPaths << e.path;
+                }
+                if (!carriedPaths.isEmpty())
+                    carried = ctx.snapshot(o.entry.id, QStringLiteral("carried"), carriedPaths,
+                                           nullptr, true);
+            }
             QStringList args{QStringLiteral("checkout"), QStringLiteral("-q")};
             if (discardLocalChanges)
                 args << QStringLiteral("-f");
@@ -2273,6 +2590,8 @@ void GitEngine::checkout(const QString &target, bool discardLocalChanges, GitSou
                 {QStringLiteral("to_ref"), prev.ref},
                 {QStringLiteral("to_oid"), prev.oid},
                 {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("carried"), carried.toJson()},
+                {QStringLiteral("carried_paths"), QJsonArray::fromStringList(carriedPaths)},
                 {QStringLiteral("describe"),
                  tr("Switch back to %1.")
                      .arg(prev.branch().isEmpty() ? shortOid(prev.oid) : prev.branch())}};
@@ -2303,6 +2622,8 @@ void GitEngine::createBranch(const QString &name, const QString &startPoint, boo
                 fail(o, QLatin1String(GitErrorKind::NotFound), tr("Unknown starting point."));
                 return;
             }
+            if (switchTo && refuseWhenBusy(ctx, o, true))
+                return;
             QStringList args = switchTo
                                    ? QStringList{QStringLiteral("checkout"), QStringLiteral("-q"),
                                                  QStringLiteral("-b"), name}
@@ -2423,6 +2744,8 @@ void GitEngine::trackRemoteBranch(const QString &remoteBranch, const QString &lo
                          .arg(local));
                 return;
             }
+            if (switchTo && refuseWhenBusy(ctx, o, true))
+                return;
             const QStringList args =
                 switchTo ? QStringList{QStringLiteral("checkout"),
                                        QStringLiteral("-q"),
@@ -2736,6 +3059,26 @@ void GitEngine::discard(const QStringList &paths, GitSource src, Done done) {
             for (const QString &p : all)
                 if (!inHead.contains(p))
                     fresh << p;
+            auto keepUndo = [&]() {
+                o.entry.undoKind = QStringLiteral("snapshot_paths");
+                o.entry.undoData = QJsonObject{
+                    {QStringLiteral("snapshot"), snap.toJson()},
+                    {QStringLiteral("paths"), QJsonArray::fromStringList(all)},
+                    {QStringLiteral("describe"),
+                     tr("Bring the discarded changes back from the safety copy.")}};
+            };
+            // A step that fails after another one changed files (another git
+            // took the lock in between): Undo still brings it all back.
+            bool changed = false;
+            auto stopped = [&](const GitRunResult &r, const QString &what) {
+                classify(r, what, o);
+                if (changed && !snap.isNull()) {
+                    keepUndo();
+                    o.message += QStringLiteral("\n\n") +
+                                 tr("Part of it was done before git stopped; Undo brings it all "
+                                    "back from the safety copy.");
+                }
+            };
             if (!inHead.isEmpty()) {
                 const GitRunResult r =
                     ctx.act(QStringList{QStringLiteral("restore"), QStringLiteral("--source=HEAD"),
@@ -2744,24 +3087,34 @@ void GitEngine::discard(const QStringList &paths, GitSource src, Done done) {
                                 inHead,
                             lit);
                 if (!r.ok) {
-                    classify(r, tr("Discarding"), o);
+                    stopped(r, tr("Discarding"));
                     return;
                 }
+                changed = true;
             }
             if (!fresh.isEmpty()) {
-                // New files: out of the index, then off the disk.
-                ctx.act(QStringList{QStringLiteral("rm"), QStringLiteral("--cached"),
-                                    QStringLiteral("-q"), QStringLiteral("-r"),
-                                    QStringLiteral("--ignore-unmatch"), QStringLiteral("--")} +
-                            fresh,
-                        lit);
-                const GitRunResult r =
-                    ctx.act(QStringList{QStringLiteral("clean"), QStringLiteral("-f"),
-                                        QStringLiteral("-q"), QStringLiteral("--")} +
-                                fresh,
-                            lit);
+                // New files: out of the index, then off the disk. -f: git
+                // refuses a file staged and then changed again ("staged
+                // content different from both"), and the discard then said
+                // it was done; the safety copy above has both versions.
+                GitRunResult r = ctx.act(
+                    QStringList{QStringLiteral("rm"), QStringLiteral("--cached"),
+                                QStringLiteral("-f"), QStringLiteral("-q"), QStringLiteral("-r"),
+                                QStringLiteral("--ignore-unmatch"), QStringLiteral("--")} +
+                        fresh,
+                    lit);
+                // -x: a file staged though an ignore rule matches it is no
+                // longer listed once out of the index; it goes too.
+                if (r.ok) {
+                    changed = true;
+                    r = ctx.act(QStringList{QStringLiteral("clean"), QStringLiteral("-f"),
+                                            QStringLiteral("-x"), QStringLiteral("-q"),
+                                            QStringLiteral("--")} +
+                                    fresh,
+                                lit);
+                }
                 if (!r.ok) {
-                    classify(r, tr("Deleting new files"), o);
+                    stopped(r, tr("Deleting new files"));
                     return;
                 }
             }
@@ -2773,12 +3126,7 @@ void GitEngine::discard(const QStringList &paths, GitSource src, Done done) {
                 o.entry.undoUnavailable = tr("There were no changes to keep a copy of.");
                 return;
             }
-            o.entry.undoKind = QStringLiteral("snapshot_paths");
-            o.entry.undoData = QJsonObject{
-                {QStringLiteral("snapshot"), snap.toJson()},
-                {QStringLiteral("paths"), QJsonArray::fromStringList(all)},
-                {QStringLiteral("describe"), tr("Bring the discarded changes back from the safety "
-                                                "copy.")}};
+            keepUndo();
         },
         done);
 }
@@ -2811,15 +3159,48 @@ void GitEngine::discardAll(bool includeUntracked, GitSource src, Done done) {
                 return;
             }
             const bool hasHead = !ctx.revParse(QStringLiteral("HEAD")).isEmpty();
-            GitRunResult r =
-                hasHead ? ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
-                                   QStringLiteral("--hard")})
-                        : ctx.act({QStringLiteral("read-tree"), QStringLiteral("--empty")});
-            if (r.ok && includeUntracked)
+            // No commit yet: staged files go, as git reset --hard does (and
+            // as they do once there is a commit); --empty alone would leave
+            // them behind as new files.
+            const QString emptyTree =
+                hasHead ? QString()
+                        : ctx.git({QStringLiteral("hash-object"), QStringLiteral("-t"),
+                                   QStringLiteral("tree"), QStringLiteral("-w"),
+                                   QStringLiteral("--stdin")},
+                                  GitRunOptions())
+                              .outText()
+                              .trimmed();
+            // New files go first, while the ignore rules are the ones the user
+            // has now: a .gitignore the reset takes away (a new one, or edits
+            // to it) would let clean delete what it hides (build output, local
+            // secrets), which no safety copy holds.
+            o.entry.undoData = QJsonObject{
+                {QStringLiteral("snapshot"), snap.toJson()},
+                {QStringLiteral("describe"), tr("Bring every discarded change back from the safety "
+                                                "copy.")}};
+            GitRunResult r;
+            r.ok = true;
+            if (includeUntracked)
                 r = ctx.act({QStringLiteral("clean"), QStringLiteral("-f"), QStringLiteral("-d"),
                              QStringLiteral("-q")});
+            const bool cleaned = includeUntracked && r.ok;
+            if (r.ok)
+                r = hasHead ? ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
+                                       QStringLiteral("--hard")})
+                            : ctx.act({QStringLiteral("read-tree"), QStringLiteral("--reset"),
+                                       QStringLiteral("-u"), emptyTree});
             if (!r.ok) {
                 classify(r, tr("Discarding"), o);
+                // The new files went before git stopped (another git took
+                // the lock): Undo brings them back with the rest.
+                if (cleaned) {
+                    o.entry.undoKind = QStringLiteral("snapshot_all");
+                    o.message += QStringLiteral("\n\n") +
+                                 tr("Part of it was done before git stopped; Undo brings it all "
+                                    "back from the safety copy.");
+                } else {
+                    o.entry.undoData = QJsonObject();
+                }
                 return;
             }
             o.entry.explanation = includeUntracked
@@ -2828,10 +3209,6 @@ void GitEngine::discardAll(bool includeUntracked, GitSource src, Done done) {
                                       : tr("Threw away every change to tracked files. A safety "
                                            "copy is kept, so Undo brings it all back.");
             o.entry.undoKind = QStringLiteral("snapshot_all");
-            o.entry.undoData = QJsonObject{
-                {QStringLiteral("snapshot"), snap.toJson()},
-                {QStringLiteral("describe"), tr("Bring every discarded change back from the safety "
-                                                "copy.")}};
         },
         done);
 }
@@ -2994,6 +3371,14 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
             const QString branch = ctx.headBranch();
             const QString start = ctx.revParse(QStringLiteral("HEAD"));
             QString err;
+            // Conflicted entries (a stash pop that stopped, say) can't be
+            // saved as a version, nor put back if this fails half-way.
+            if (!ctx.status().conflicts().isEmpty()) {
+                fail(o, QLatin1String(GitErrorKind::Refused),
+                     tr("Some files still have conflicts. Resolve them (or discard them) first, "
+                        "then restore."));
+                return;
+            }
             auto commitAll = [&](const QString &msg) -> bool {
                 const QString file = ctx.writeTempFile(
                     QStringLiteral("restore-%1.txt").arg(o.entry.id), msg, &err);
@@ -3026,10 +3411,13 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
             const QString indexBefore = indexNow.ok ? indexNow.outText().trimmed() : QString();
             QString before = start;
             bool swapped = false; // step 2 touched the files
+            GitWorkSnapshot saved; // the work as it was, when there was any
             auto rollBack = [&]() {
+                bool back = true;
+                auto step = [&](const QStringList &args) { back = ctx.act(args).ok && back; };
                 if (swapped && !before.isEmpty()) {
-                    ctx.act({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--hard"),
-                             before});
+                    step({QStringLiteral("reset"), QStringLiteral("-q"), QStringLiteral("--hard"),
+                          before});
                 } else if (swapped) { // unborn and clean: there were no files
                     GitRunOptions none;
                     const QString empty =
@@ -3039,20 +3427,40 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
                                 none)
                             .outText()
                             .trimmed();
-                    ctx.act({QStringLiteral("read-tree"), QStringLiteral("--reset"),
-                             QStringLiteral("-u"), empty});
+                    step({QStringLiteral("read-tree"), QStringLiteral("--reset"),
+                          QStringLiteral("-u"), empty});
                 }
                 if (before != start) {
                     if (start.isEmpty())
-                        ctx.act({QStringLiteral("update-ref"), QStringLiteral("-d"),
-                                 QStringLiteral("refs/heads/") + branch});
+                        step({QStringLiteral("update-ref"), QStringLiteral("-d"),
+                              QStringLiteral("refs/heads/") + branch});
                     else
-                        ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
-                                 QStringLiteral("--soft"), start});
+                        step({QStringLiteral("reset"), QStringLiteral("-q"),
+                              QStringLiteral("--soft"), start});
                 }
                 if (!indexBefore.isEmpty())
-                    ctx.act({QStringLiteral("read-tree"), indexBefore});
-                o.message += QLatin1Char('\n') + tr("Nothing was changed.");
+                    step({QStringLiteral("read-tree"), indexBefore});
+                if (back) {
+                    o.message += QLatin1Char('\n') + tr("Nothing was changed.");
+                    return;
+                }
+                // Another git took the index lock half-way: what is left to
+                // put back is Undo's job (the branch back to where it was,
+                // then the files and staging from the safety copy).
+                o.message += QLatin1Char('\n') + tr("Not everything could be put back yet. Undo "
+                                                    "puts your files, staging and branch back "
+                                                    "as they were.");
+                if (start.isEmpty())
+                    return;
+                o.entry.undoKind = QStringLiteral("reset");
+                o.entry.undoData = QJsonObject{
+                    {QStringLiteral("mode"), QStringLiteral("hard")},
+                    {QStringLiteral("prev"), start},
+                    {QStringLiteral("after"), ctx.revParse(QStringLiteral("HEAD"))},
+                    {QStringLiteral("snapshot"), saved.toJson()},
+                    {QStringLiteral("describe"),
+                     tr("Put your files, staging and branch back as they were before the "
+                        "restore.")}};
             };
             // 1. The current state becomes a version, so nothing is lost. The
             // version keeps the files; a safety copy keeps what was staged.
@@ -3068,6 +3476,7 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
                 }
                 if (!snap.isNull())
                     o.data[QStringLiteral("safety_snapshot")] = snap.commit;
+                saved = snap;
                 const GitRunResult add = ctx.act({QStringLiteral("add"), QStringLiteral("-A")});
                 if (!add.ok) {
                     classify(add, tr("Saving your current files"), o);
@@ -3137,7 +3546,7 @@ void GitEngine::stashPush(const QString &message, bool includeUntracked, GitSour
             const QString before = ctx.revParse(QStringLiteral("refs/stash"));
             const GitRunResult r = ctx.act(args);
             const QString oid = ctx.revParse(QStringLiteral("refs/stash"));
-            if (!r.ok || oid == before) {
+            if (oid == before) {
                 if (r.ok || r.text().contains(QLatin1String("No local changes")))
                     fail(o, QLatin1String(GitErrorKind::Refused),
                          tr("There are no changes to stash."));
@@ -3145,12 +3554,25 @@ void GitEngine::stashPush(const QString &message, bool includeUntracked, GitSour
                     classify(r, tr("Stash"), o);
                 return;
             }
+            // Undo brings it back even after the list is cleared and gc ran.
+            ctx.protect(o.entry.id, QStringLiteral("stash"), oid);
             o.data[QStringLiteral("oid")] = oid;
-            o.entry.explanation = tr("Put your changes aside; your files match the last commit "
-                                     "now. Pop the stash to bring them back.");
+            if (r.ok) {
+                o.entry.explanation = tr("Put your changes aside; your files match the last "
+                                         "commit now. Pop the stash to bring them back.");
+            } else {
+                // The stash was made, then git stopped (another git held a
+                // lock): say so, and keep Undo.
+                classify(r, tr("Stash"), o);
+                o.message += QLatin1Char('\n') + tr("Your changes were put in a stash before git "
+                                                    "stopped. Undo brings them back.");
+            }
             o.entry.undoKind = QStringLiteral("stash_push");
             o.entry.undoData = QJsonObject{
                 {QStringLiteral("oid"), oid},
+                // What refs/stash was: popping the only listed entry deletes
+                // it, though it may hold a stash the list lost (reflog expire).
+                {QStringLiteral("stash_before"), before},
                 {QStringLiteral("describe"), tr("Bring the stashed changes back (pop).")}};
         },
         done);
@@ -3262,11 +3684,24 @@ void finishForward(GitJobContext &ctx, GitOutcome &o, const GitRunResult &r, con
     if (!r.ok) {
         classify(r, what, o);
         if (state == stateWord) {
-            o.errorKind = QLatin1String(GitErrorKind::Conflict);
             const int n = ctx.status().conflicts().size();
-            o.message = GitEngine::tr("%n file(s) have conflicts. Pick a side for each (or edit "
-                                      "it), mark it resolved, then Continue. Or Abort, or Undo.",
-                                      nullptr, n);
+            // git merge that couldn't write the index (another git held
+            // index.lock) still says "fix conflicts" and leaves MERGE_HEAD,
+            // with nothing merged: forget that merge, as if it never began.
+            if (!r.heldLock.isEmpty() && n == 0 && state == QLatin1String("merging") &&
+                after == before &&
+                ctx.git({QStringLiteral("diff-index"), QStringLiteral("--cached"),
+                         QStringLiteral("--quiet"), QStringLiteral("HEAD"), QStringLiteral("--")})
+                    .ok &&
+                ctx.act({QStringLiteral("merge"), QStringLiteral("--quit")}).ok)
+                return;
+            if (r.heldLock.isEmpty() || n > 0) {
+                o.errorKind = QLatin1String(GitErrorKind::Conflict);
+                o.message = GitEngine::tr("%n file(s) have conflicts. Pick a side for each (or "
+                                          "edit it), mark it resolved, then Continue. Or Abort, "
+                                          "or Undo.",
+                                          nullptr, n);
+            }
             o.entry.leftState = state;
             o.entry.undoKind = QStringLiteral("reset_keep");
             o.entry.undoData = resetKeepData(before, before, branch,
@@ -3985,11 +4420,27 @@ void GitEngine::clone(const QString &url, const QString &targetDir, GitSource sr
             net.progress = true;
             net.timeoutMs = kNetIdleMs;
             net.cwd = parent;
+            const bool existed = fi.exists();
             const GitRunResult r = ctx.act({QStringLiteral("clone"), QStringLiteral("--progress"),
                                             QStringLiteral("--"), url, fi.absoluteFilePath()},
                                            net);
             if (!r.ok) {
                 classify(r, tr("Clone"), o);
+                // git cleans up after itself, but not when it is stopped
+                // (Cancel, the time limit): what it made goes, so the same
+                // folder can be used again. It was new or empty before.
+                QDir made(fi.absoluteFilePath());
+                if (!existed)
+                    made.removeRecursively();
+                else
+                    for (const QFileInfo &c :
+                         made.entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::System |
+                                            QDir::NoDotAndDotDot)) {
+                        if (c.isDir() && !c.isSymLink())
+                            QDir(c.filePath()).removeRecursively();
+                        else
+                            QFile::remove(c.filePath());
+                    }
                 return;
             }
             GitRunOptions at;
