@@ -3187,6 +3187,13 @@ void GitEngine::push(const QString &remoteIn, const QString &branchIn, bool setU
             net.timeoutMs = kNetIdleMs;
             QStringList args{QStringLiteral("push"), QStringLiteral("--porcelain"),
                              QStringLiteral("--progress")};
+            // -u writes the branch's upstream link; Undo puts it back.
+            const QJsonObject linkBefore =
+                setUpstream ? configRestore(ctx,
+                                            {QStringLiteral("branch.%1.remote").arg(branch),
+                                             QStringLiteral("branch.%1.merge").arg(branch)},
+                                            false)
+                            : QJsonObject();
             if (setUpstream)
                 args << QStringLiteral("-u");
             const QString dst = QStringLiteral("refs/heads/") + rbranch;
@@ -3239,6 +3246,7 @@ void GitEngine::push(const QString &remoteIn, const QString &branchIn, bool setU
                 {QStringLiteral("branch"), branch},
                 {QStringLiteral("old"), old},
                 {QStringLiteral("new"), local},
+                {QStringLiteral("link_before"), linkBefore},
                 {QStringLiteral("describe"), tr("A push can't be taken back silently. Choose "
                                                 "Revert and push (safe), or move the server "
                                                 "back.")}};

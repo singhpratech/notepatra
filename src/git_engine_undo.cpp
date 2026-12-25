@@ -751,6 +751,13 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                         classify(r, tr("Moving the server back"), o);
                         return;
                     }
+                    // The upstream link a "push -u" made goes back too.
+                    const QJsonObject link = d.value(QLatin1String("link_before")).toObject();
+                    if (!link.isEmpty()) {
+                        configRestore(ctx, o, link);
+                        if (!o.ok)
+                            return;
+                    }
                     o.entry.explanation =
                         oldOid.isEmpty()
                             ? tr("Deleted %1 from %2.").arg(rb, remote)
