@@ -535,6 +535,10 @@ class Fuzzer {
     };
     QVector<Hist> m_history;
     QString m_tag;
+    // Before the action that left an operation (merge, rebase, ...) paused:
+    // where Undo of its Continue promises to go back to.
+    State m_preOp;
+    bool m_havePreOp = false;
     int m_fsckEvery = qMax(1, qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_FSCK_EVERY") > 0
                                   ? qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_FSCK_EVERY")
                                   : 10);
@@ -1133,9 +1137,38 @@ void Fuzzer::afterAction(const QString &name, const State &s0, const GitOutcome 
                                        rev(m_repo, old + "^{tree}"),
               describe(u));
     } else {
-        const QStringList d = diffState(s0, s2, p);
-        check(utag + " restores the state", d.isEmpty(),
-              describe(o) + "\nundo: " + describe(u) + "\n" + d.mid(0, 30).join("\n"));
+        // The test itself moved the server in between: those refs stay as it
+        // left them; only what the push changed goes back.
+        State want = s0;
+        if (serverMovedNow) {
+            const QString rb = "refs/heads/" + en->undoData.value("remote_branch").toString();
+            want.server = s1b.server;
+            for (auto it = want.server.begin(); it != want.server.end();)
+                it = it.key().endsWith(":" + rb) ? want.server.erase(it) : std::next(it);
+            for (auto it = s0.server.cbegin(); it != s0.server.cend(); ++it)
+                if (it.key().endsWith(":" + rb))
+                    want.server[it.key()] = it.value();
+        }
+        if (name == "continue") {
+            // Undo of a finished Continue goes back to before the whole
+            // operation: that HEAD and branch, nothing in progress. (Other
+            // actions may have run while it was paused, and the resolution
+            // work is part of the commit it takes back.)
+            QStringList d;
+            if (!s2.inprog.isEmpty())
+                d << "still in progress: " + s2.inprog.keys().join(", ");
+            if (m_havePreOp) {
+                if (s2.head != m_preOp.head || s2.headOid != m_preOp.headOid)
+                    d << QString("HEAD %1 %2, before the operation %3 %4")
+                             .arg(s2.head, s2.headOid, m_preOp.head, m_preOp.headOid);
+            }
+            check(utag + " goes back to before the operation", d.isEmpty(),
+                  describe(o) + "\nundo: " + describe(u) + "\n" + d.join("\n"));
+        } else {
+            const QStringList d = diffState(want, s2, p);
+            check(utag + " restores the state", d.isEmpty(),
+                  describe(o) + "\nundo: " + describe(u) + "\n" + d.mid(0, 30).join("\n"));
+        }
     }
     // 4. Twice is refused and changes nothing.
     const GitOutcome u2 =
@@ -1228,8 +1261,14 @@ void Fuzzer::runSeed() {
         settle(*m_eng);
         const State s1 = snap();
         ++actions;
+        if (s0.inprog.isEmpty() && !s1.inprog.isEmpty() && !o.entry.leftState.isEmpty()) {
+            m_preOp = s0;
+            m_havePreOp = true;
+        }
         afterAction(name, s0, o, s1, promise, option);
         settle(*m_eng);
+        if (snap().inprog.isEmpty())
+            m_havePreOp = false;
     }
     // Every remaining entry, newest first: refuse cleanly or work.
     while (!m_history.isEmpty()) {
