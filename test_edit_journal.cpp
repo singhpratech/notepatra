@@ -41,6 +41,7 @@
 #include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFileSystemWatcher>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -51,6 +52,7 @@
 #include <QProcess>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QTabWidget>
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTimer>
@@ -255,8 +257,10 @@ static long snapPos(Editor *e, long p) {
     return long(e->SendScintilla(QsciScintilla::SCI_POSITIONBEFORE, after));
 }
 
-// Replace All the way Search > Replace does it (one undo action over the
-// whole document), or over a 64 KB stretch in a big document.
+// Replace All the way Search > Replace does it (findreplace.cpp's
+// replaceDocument: the new text's first character in at the start, the old
+// text out, the rest in, as one undo action), or over a 64 KB stretch in a
+// big document.
 static void replaceIn(Editor *e, const Step &s, bool bigDoc) {
     const long len = long(e->SendScintilla(QsciScintilla::SCI_GETLENGTH));
     const QByteArray from = s.text, to = s.text == "1" ? QByteArray("7") : QByteArray("A");
@@ -269,8 +273,20 @@ static void replaceIn(Editor *e, const Step &s, bool bigDoc) {
     if (!bytes.contains(from)) return;
     bytes.replace(from, to);
     e->SendScintilla(QsciScintilla::SCI_BEGINUNDOACTION);
-    e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, a, b);
-    e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size()), bytes.constData());
+    if (bigDoc) {
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, a, b);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size()),
+                         bytes.constData());
+    } else {
+        long head = 1;
+        while (head < bytes.size() && (uchar(bytes.at(int(head))) & 0xC0) == 0x80) ++head;
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, 0UL, 0L);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(head), bytes.constData());
+        e->SendScintilla(QsciScintilla::SCI_DELETERANGE, (unsigned long)head, len);
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, (unsigned long)head, head);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size() - head),
+                         bytes.constData() + head);
+    }
     e->SendScintilla(QsciScintilla::SCI_GOTOPOS, long(a + bytes.size()));
     e->SendScintilla(QsciScintilla::SCI_ENDUNDOACTION);
 }
@@ -886,6 +902,9 @@ int main(int argc, char *argv[]) {
     std::printf("\n-- 2. in a window\n");
     {
         auto *mw = new MainWindow();
+        // f. changes a file on disk behind the window's back; its watcher
+        // would ask, in a modal box, whether to reload it.
+        for (QFileSystemWatcher *w : mw->findChildren<QFileSystemWatcher *>()) w->blockSignals(true);
         mw->resize(1000, 700);
         mw->show();
         mw->runStartupNow();
@@ -1102,6 +1121,67 @@ int main(int argc, char *argv[]) {
         EXPECT("a 5 MB setText: one generation with its copy",
                !bid.isEmpty() && NpJournal::recover(dir, bid, &rec) &&
                    rec.doc == big->documentBytes() && rec.header.kind == NpJournal::BaseEmbedded);
+
+        // j. Replace All through Search > Replace: the new text's first
+        // character goes in at the start, the old text out, the rest in, as
+        // one undo step. Each change reaches the journal; its undo and redo
+        // too. The text starts with a multi-byte character (the first
+        // character is whole).
+        {
+            Editor *r = nullptr;
+            if (QAction *n = actionTexted(mw, QObject::tr("&New"))) {
+                n->trigger();
+                r = tm->currentEditor();
+            }
+            if (!r) return 1;
+            QByteArray body = "\xe0\xa4\xa8 ";
+            for (int i = 0; body.size() < 200 * 1024; ++i)
+                body += "alpha " + QByteArray::number(i) + " beta\n";
+            r->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, body.constData());
+            r->SendScintilla(QsciScintilla::SCI_GOTOPOS, 5000L);
+            const QString rid = j->idFor(r);
+            auto *dlg = new FindReplaceDialog(mw);  // the window deletes it
+            dlg->showReplace();
+            pump(20);
+            QTabWidget *tabs = dlg->findChild<QTabWidget *>();
+            QWidget *page = tabs ? tabs->widget(1) : nullptr;
+            QComboBox *what = nullptr, *with = nullptr;
+            QPushButton *all = nullptr;
+            if (page) {
+                for (QComboBox *c : page->findChildren<QComboBox *>()) {
+                    if (!c->isEditable()) continue;
+                    if (!what) what = c;
+                    else if (!with) with = c;
+                }
+                for (QPushButton *b : page->findChildren<QPushButton *>())
+                    if (b->text() == QCoreApplication::translate("FindReplaceDialog", "Replace &All"))
+                        all = b;
+            }
+            EXPECT("the Replace tab: its two fields and Replace All (vacuity guard)",
+                   !rid.isEmpty() && what && with && all);
+            if (rid.isEmpty() || !what || !with || !all) return 1;
+            const auto journalHas = [&](const QByteArray &want) {
+                j->waitForWriter();
+                NpJournal::Recovered rr;
+                return NpJournal::recover(dir, rid, &rr) && rr.doc == want;
+            };
+            const QByteArray before = r->documentBytes();
+            EXPECT("the journal has the text before Replace All", journalHas(before));
+            what->setEditText(QStringLiteral("beta"));
+            with->setEditText(QString::fromUtf8("\xe0\xa4\x97\xe0\xa4\xbe"));
+            all->click();
+            pump(20);
+            const QByteArray after = r->documentBytes();
+            EXPECT("Replace All replaced every match (vacuity guard)",
+                   after != before && !after.contains("beta") && after.startsWith("\xe0\xa4\xa8 "));
+            EXPECT("the journal has Replace All", journalHas(after));
+            r->SendScintilla(QsciScintilla::SCI_UNDO);
+            EXPECT("one undo brings the text before back, and the journal has it",
+                   r->documentBytes() == before && journalHas(before));
+            r->SendScintilla(QsciScintilla::SCI_REDO);
+            EXPECT("redo, and the journal has it", r->documentBytes() == after && journalHas(after));
+            EXPECT("Replace All kept the journal in step", j->statsFor(r).mismatches == 0);
+        }
 
         delete mw;
     }
