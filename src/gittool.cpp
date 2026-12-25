@@ -2083,35 +2083,37 @@ void GitToolWidget::showOfficeDiff(const QByteArray &oldBytes, const QByteArray 
     showDiffPage(title, QStringLiteral("<p style='color:%1;'>%2</p>")
                             .arg(p.muted, tr("Comparing...").toHtmlEscaped()));
     const int gen = ++m_officeGen;
-    auto *watcher = new QFutureWatcher<QJsonObject>(this);
+    GitOfficeDiff::Colors c;
+    c.text = p.text;
+    c.muted = p.muted;
+    c.border = p.border;
+    c.card = p.card;
+    c.head = p.head;
+    c.addBg = p.addBg;
+    c.addFg = p.addFg;
+    c.delBg = p.delBg;
+    c.delFg = p.delFg;
+    c.modBg = p.modBg;
+    c.modFg = p.modFg;
+    // Parsing and the HTML both run on the worker; only setHtml (whose cost
+    // GitOfficeDiff caps) is left for the GUI thread.
+    auto *watcher = new QFutureWatcher<QString>(this);
     QPointer<GitToolWidget> self(this);
-    connect(watcher, &QFutureWatcher<QJsonObject>::finished, this,
-            [self, watcher, gen, summary, title, p]() {
-                watcher->deleteLater();
-                if (!self || gen != self->m_officeGen)
-                    return;
-                const QJsonObject r = watcher->result();
-                GitOfficeDiff::Colors c;
-                c.text = p.text;
-                c.muted = p.muted;
-                c.border = p.border;
-                c.card = p.card;
-                c.head = p.head;
-                c.addBg = p.addBg;
-                c.addFg = p.addFg;
-                c.delBg = p.delBg;
-                c.delFg = p.delFg;
-                c.modBg = p.modBg;
-                c.modFg = p.modFg;
-                QString html = GitOfficeDiff::toHtml(r, c);
-                if (html.isEmpty())
-                    html = QStringLiteral("<p>%1</p>%2")
-                               .arg(GitOfficeDiff::errorMessage(r).toHtmlEscaped(), summary);
-                self->showDiffPage(title, html);
-                emit self->officeDiffShown();
-            });
-    watcher->setFuture(QtConcurrent::run(
-        [oldBytes, newBytes]() { return RustCore::officeDiff(oldBytes, newBytes); }));
+    connect(watcher, &QFutureWatcher<QString>::finished, this, [self, watcher, gen, title]() {
+        watcher->deleteLater();
+        if (!self || gen != self->m_officeGen)
+            return;
+        self->showDiffPage(title, watcher->result());
+        emit self->officeDiffShown();
+    });
+    watcher->setFuture(QtConcurrent::run([oldBytes, newBytes, c, summary]() {
+        const QJsonObject r = RustCore::officeDiff(oldBytes, newBytes);
+        const QString html = GitOfficeDiff::toHtml(r, c);
+        if (!html.isEmpty())
+            return html;
+        return QStringLiteral("<p>%1</p>%2")
+            .arg(GitOfficeDiff::errorMessage(r).toHtmlEscaped(), summary);
+    }));
 }
 
 // ── Running actions ────────────────────────────────────────────────────
