@@ -493,8 +493,15 @@ private:
     QString m_altXChar;
 
 public:
-    int modifiedLineCount() const { return m_modifiedLines.size(); }
-    int savedLineCount() const { return m_savedLines.size(); }
+    // A change whose notification was masked is counted first.
+    int modifiedLineCount() const {
+        const_cast<Editor *>(this)->settleChange();
+        return m_modifiedLines.size();
+    }
+    int savedLineCount() const {
+        const_cast<Editor *>(this)->settleChange();
+        return m_savedLines.size();
+    }
 
 private:
     bool m_showDocumentRulers = false;
