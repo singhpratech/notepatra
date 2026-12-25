@@ -11,6 +11,7 @@
 
 #include "mainwindow.h"
 #include "fileexplorer.h"
+#include "fonts.h"
 #include "git_engine.h"
 #include "git_engine_registry.h"
 #include "git_history_model.h"
@@ -38,10 +39,12 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScrollBar>
+#include <QSettings>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTextBrowser>
 #include <QTimer>
+#include <QToolButton>
 #include <QTreeView>
 #include <QTreeWidget>
 
@@ -364,6 +367,7 @@ int main(int argc, char **argv) {
         qunsetenv(v);
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication app(argc, argv);
+    app.setFont(notepatraUiFont()); // as main.cpp does: sizes below are the app's
     QCoreApplication::setOrganizationName("NotepatraTest");
     QCoreApplication::setApplicationName("test_git_tool");
     std::setvbuf(stdout, nullptr, _IONBF, 0);
@@ -1318,6 +1322,80 @@ int main(int argc, char **argv) {
         }
         g_tool->openFolder(repo);
         settle();
+    }
+    // ---- end section ----
+
+    // ---- section: layout-sizes ----
+    // History and Changes stay usable from 1024x768 to 4K, guide shown or
+    // hidden. At 1500x900 with the guide, History showed about 1.5 rows
+    // and Changes half a row.
+    std::printf("== History and Changes keep usable room at every window size ==\n");
+    {
+        tabs->setCurrentWidget(g_tool);
+        g_tool->setMode(GitToolWidget::Full);
+        settle();
+        auto *hist = child<QTreeView>("historyView");
+        auto *chg = child<QTreeWidget>("changesList");
+        auto *msg = child<QPlainTextEdit>("commitMessage");
+        auto *act = child<QTreeWidget>("activityList");
+        std::printf("  font %s %.1fpt, height %d\n", qPrintable(g_tool->font().family()),
+                    g_tool->font().pointSizeF(), g_tool->fontMetrics().height());
+        auto *guideFrame = child<QFrame>("gitInfo");
+        // Every step is done in this repository: the guide stays only by
+        // the user's own choice.
+        QSettings().setValue("GitTool/guideHidden", false);
+        const QSize before = mw.size();
+        QStringList cramped;
+        int guideWrong = 0;
+        for (const QSize sz : {QSize(1024, 768), QSize(1280, 800), QSize(1500, 900),
+                               QSize(1920, 1080), QSize(2560, 1440), QSize(3840, 2160)}) {
+            for (const bool guide : {true, false}) {
+                g_tool->setGuideVisible(guide);
+                mw.resize(sz);
+                pump(120);
+                guideWrong += guideFrame && guideFrame->isVisible() != guide;
+                const int hRow = qMax(1, hist->sizeHintForRow(0));
+                const int cRow = qMax(1, chg->topLevelItemCount() > 0 ? chg->sizeHintForRow(0)
+                                                                       : chg->fontMetrics().height() + 6);
+                const int aRow = qMax(1, act->fontMetrics().height() + 6);
+                const int hr = hist->viewport()->height() / hRow;
+                const int cr = chg->viewport()->height() / cRow;
+                const int ar = act->isVisible() ? act->viewport()->height() / aRow : -1;
+                const int ml = msg->viewport()->height() / qMax(1, msg->fontMetrics().lineSpacing());
+                std::printf("  %4dx%-4d guide %-3s: history %2d rows, changes %2d rows, message %d "
+                            "lines, activity %2d rows (tool %d px high, guide %d, rows %d/%d px)\n",
+                            sz.width(), sz.height(), guide ? "on" : "off", hr, cr, ml, ar,
+                            g_tool->height(), guideFrame ? guideFrame->parentWidget()->height() : -1,
+                            hRow, cRow);
+                // History and Changes come first: 5 commits from 1280x800 up,
+                // 3 below. The activity log gets what is left: below
+                // 1920x1080 a row at least, or folded to its heading with a
+                // button that opens it.
+                const bool small = sz.height() < 800;
+                const auto *showLog = child<QToolButton>("showActivity");
+                const bool logOk = sz.height() >= 1080
+                                       ? ar >= 2
+                                       : (ar >= 1 || (ar < 0 && showLog && showLog->isVisible()));
+                if (hr < (small ? 3 : 5) || cr < 3 || ml < 2 || !logOk)
+                    cramped << QString("%1x%2 guide %3: history %4, changes %5, message %6, "
+                                       "activity %7")
+                                   .arg(sz.width())
+                                   .arg(sz.height())
+                                   .arg(guide ? "on" : "off")
+                                   .arg(hr)
+                                   .arg(cr)
+                                   .arg(ml)
+                                   .arg(ar);
+            }
+        }
+        check("the guide shows and hides as asked (the sizes below are measured with it)",
+              guideFrame && guideWrong == 0, QString::number(guideWrong));
+        check("History shows 5+ commits (3+ at 1024x768), Changes 3+ files, the message 2+ lines, "
+              "and the activity log a row or a button to open it, at every size",
+              cramped.isEmpty(), cramped.join("; "));
+        g_tool->setGuideVisible(true);
+        mw.resize(before);
+        pump(80);
     }
     // ---- end section ----
 

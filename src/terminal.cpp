@@ -9,6 +9,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QFont>
+#include <QFontMetrics>
 #include <QDir>
 #include <QFileInfo>
 #include <QScrollBar>
@@ -279,6 +280,8 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     m_output->setReadOnly(true);
     QFont mono = notepatraCodeFont();
     m_output->setFont(mono);
+    // Two lines at least, so a terminal fits in a short panel too.
+    m_output->setMinimumHeight(QFontMetrics(mono).lineSpacing() * 2 + 12);
     layout->addWidget(m_output, 1);
 
     // Colourful zsh-ish prompt: ❯ in accent, directory name in warm tone,

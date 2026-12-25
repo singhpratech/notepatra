@@ -22,6 +22,10 @@ public:
     // The command line: the On-Screen Keyboard types here (Enter runs it).
     QLineEdit *inputField() const { return m_input; }
     QString workingDirectory() const { return m_cwd; }
+    // The "Terminal - bash" strip on top; a host with its own heading
+    // (the Git tool) hides it to save the room.
+    void setHeaderVisible(bool on) { m_header->setVisible(on); }
+    QString headerText() const { return m_header->text().trimmed(); }
 
 signals:
     // A command the user ran has ended (the Git tool follows git commands).

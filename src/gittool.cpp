@@ -33,6 +33,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QResizeEvent>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSettings>
@@ -346,7 +347,15 @@ void GitToolWidget::buildUi() {
     connect(close, &QToolButton::clicked, m_msgBar, &QWidget::hide);
     root->addWidget(m_msgBar);
 
-    root->addWidget(buildGuide());
+    // The guide scrolls when the window is short (fitPanes caps it), so
+    // History and Changes keep their room.
+    m_guideScroll = new QScrollArea;
+    m_guideScroll->setObjectName(QStringLiteral("guideScroll"));
+    m_guideScroll->setFrameShape(QFrame::NoFrame);
+    m_guideScroll->setWidgetResizable(true);
+    m_guideScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_guideScroll->setWidget(buildGuide());
+    root->addWidget(m_guideScroll);
     root->addWidget(buildConflictBanner());
 
     m_vsplit = new QSplitter(Qt::Vertical);
@@ -366,6 +375,15 @@ void GitToolWidget::buildUi() {
     m_vsplit->setStretchFactor(1, 1);
     m_vsplit->setSizes({560, 220});
     root->addWidget(m_vsplit, 1);
+    // A message, the busy strip or the conflict banner came or went.
+    m_vsplit->installEventFilter(this);
+    connect(m_vsplit, &QSplitter::splitterMoved, this, [this]() {
+        m_vsplitMoved = true;
+        // Dragged up from the headings: open the log and terminal again.
+        if (m_bottomRolled && m_bottomSplit->height() >= m_bottomFullMin)
+            setBottomRolledUp(false);
+    });
+    connect(m_centerSplit, &QSplitter::splitterMoved, this, [this]() { m_centerMoved = true; });
     m_stack->setCurrentIndex(PageNotRepo);
 }
 
@@ -489,7 +507,10 @@ QWidget *GitToolWidget::buildGuide() {
         auto *t = new QLabel(QStringLiteral("<b>%1</b>").arg(title.toHtmlEscaped()));
         top->addWidget(t, 1);
         v->addLayout(top);
-        v->addWidget(muted(desc));
+        QLabel *d = muted(desc);
+        v->addWidget(d);
+        m_guideTitles << t;
+        m_guideNotes << d;
         grid->addWidget(box, 1);
         return v;
     };
@@ -512,6 +533,7 @@ QWidget *GitToolWidget::buildGuide() {
     er->addWidget(m_idEmail, 1);
     er->addWidget(m_idSave);
     s1->addLayout(er);
+    s1->addStretch();
     connect(m_idSave, &QPushButton::clicked, this, [this]() {
         // The name and email are global: a folder without versions can set them too.
         QPointer<GitEngine> e = m_engine ? m_engine.data() : helperEngine();
@@ -551,6 +573,7 @@ QWidget *GitToolWidget::buildGuide() {
     hr->addWidget(newRepo);
     hr->addWidget(connectBtn);
     s2->addLayout(hr);
+    s2->addStretch();
     connect(newRepo, &QPushButton::clicked, this, [this]() {
         const auto k = GitHost::Kind(m_hostCombo->currentData().toInt());
         openUrl(GitHost::newRepoPage(k));
@@ -580,10 +603,11 @@ QWidget *GitToolWidget::buildGuide() {
     s4->addStretch();
     connect(goPush, &QPushButton::clicked, this, &GitToolWidget::push);
     outer->addWidget(wrap);
-    outer->addWidget(muted(
+    m_guideNotes << muted(
         tr("Words you will see: a commit is a saved version \u00B7 push uploads your versions "
            "\u00B7 pull downloads other people's \u00B7 a branch is a separate line of work you "
-           "can merge back. Hover any button to see what it does.")));
+           "can merge back. Hover any button to see what it does."));
+    outer->addWidget(m_guideNotes.last());
     return m_guide;
 }
 
@@ -740,9 +764,12 @@ QWidget *GitToolWidget::buildSidebar() {
 
 QWidget *GitToolWidget::buildCenter() {
     auto *split = new QSplitter(Qt::Vertical);
+    split->setObjectName(QStringLiteral("gitCenterSplit"));
     split->setChildrenCollapsible(false);
+    m_centerSplit = split;
     // History
     auto *hist = new QWidget;
+    m_historyPane = hist;
     hist->setObjectName(QStringLiteral("gitPage"));
     auto *hv = new QVBoxLayout(hist);
     hv->setContentsMargins(4, 8, 4, 4);
@@ -817,6 +844,7 @@ QWidget *GitToolWidget::buildCenter() {
 
     // Working changes + commit
     auto *wc = new QWidget;
+    m_changesPane = wc;
     wc->setObjectName(QStringLiteral("gitPage"));
     auto *wv = new QVBoxLayout(wc);
     wv->setContentsMargins(4, 6, 4, 6);
@@ -867,6 +895,8 @@ QWidget *GitToolWidget::buildCenter() {
     m_changes->setAccessibleName(tr("Changed files"));
     m_changes->setRootIsDecorated(false);
     m_changes->setHeaderLabels({tr("File"), tr("Status")});
+    // "New", "Changed" ... explain themselves; the room goes to the files.
+    m_changes->setHeaderHidden(true);
     m_changes->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_changes->header()->setStretchLastSection(false);
     m_changes->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -907,10 +937,15 @@ QWidget *GitToolWidget::buildCenter() {
     m_commitMsg->setPlaceholderText(tr("Describe what you changed"));
     m_commitMsg->setAccessibleName(tr("Commit message"));
     m_commitMsg->setMaximumHeight(70);
+    // Two lines at least; the buttons sit beside it, not below.
+    m_commitMsg->setMinimumHeight(m_commitMsg->fontMetrics().lineSpacing() * 2 +
+                                  2 * m_commitMsg->frameWidth() + 10);
     m_commitMsg->setTabChangesFocus(true);
-    wv->addWidget(m_commitMsg);
-    auto *cr = new QHBoxLayout;
-    cr->addStretch();
+    auto *mr = new QHBoxLayout;
+    mr->setSpacing(6);
+    mr->addWidget(m_commitMsg, 1);
+    auto *cr = new QVBoxLayout;
+    cr->setSpacing(4);
     m_commitPushBtn = button(tr("Commit && Push"),
                              tr("Save a version and upload it to the server in one go."),
                              QStringLiteral("commitPushBtn"));
@@ -918,9 +953,11 @@ QWidget *GitToolWidget::buildCenter() {
                          tr("Save the ticked files as a new version with your message "
                             "(git commit). Nothing ticked: every change goes in."),
                          QStringLiteral("commitBtn"), QStringLiteral("primary"));
-    cr->addWidget(m_commitPushBtn);
     cr->addWidget(m_commitBtn);
-    wv->addLayout(cr);
+    cr->addWidget(m_commitPushBtn);
+    cr->addStretch();
+    mr->addLayout(cr);
+    wv->addLayout(mr);
     connect(m_commitBtn, &QPushButton::clicked, this, [this]() { commitNow(false); });
     connect(m_commitPushBtn, &QPushButton::clicked, this, [this]() { commitNow(true); });
     split->addWidget(wc);
@@ -1268,6 +1305,22 @@ QWidget *GitToolWidget::buildBottom() {
                        QStringLiteral("undoSelected"));
     m_undoBtn->setEnabled(false);
     ah->addWidget(m_undoBtn);
+    // Shown when a short window folded the log and the terminal away.
+    m_bottomShowBtn = new QToolButton;
+    m_bottomShowBtn->setObjectName(QStringLiteral("showActivity"));
+    m_bottomShowBtn->setIcon(style()->standardIcon(QStyle::SP_ArrowUp));
+    m_bottomShowBtn->setToolTip(tr("Show the activity log and the terminal"));
+    m_bottomShowBtn->setAccessibleName(m_bottomShowBtn->toolTip());
+    m_bottomShowBtn->setAutoRaise(true);
+    m_bottomShowBtn->hide();
+    ah->addWidget(m_bottomShowBtn);
+    connect(m_bottomShowBtn, &QToolButton::clicked, this, [this]() {
+        m_vsplitMoved = true; // the user's choice from here on
+        setBottomRolledUp(false);
+        const int total = m_vsplit->sizes().value(0) + m_vsplit->sizes().value(1);
+        const int bottom = qMax(m_bottomFullMin, total / 4);
+        m_vsplit->setSizes({total - bottom, bottom});
+    });
     av->addLayout(ah);
     auto *as = new QSplitter(Qt::Horizontal);
     as->setChildrenCollapsible(false);
@@ -1284,6 +1337,9 @@ QWidget *GitToolWidget::buildBottom() {
     m_activity->setColumnWidth(3, 60);
     m_activity->setColumnWidth(4, 60);
     m_activity->setUniformRowHeights(true);
+    // A short window shrinks the log to a row or two, not History.
+    m_activity->setMinimumHeight(m_activity->header()->sizeHint().height() +
+                                 m_activity->fontMetrics().height() + 12);
     as->addWidget(m_activity);
     m_activityDetail = new QPlainTextEdit;
     m_activityDetail->setObjectName(QStringLiteral("activityDetail"));
@@ -1293,9 +1349,11 @@ QWidget *GitToolWidget::buildBottom() {
                                             "output, and what it did."));
     QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
     m_activityDetail->setFont(mono);
+    m_activityDetail->setMinimumHeight(m_activity->minimumHeight());
     as->addWidget(m_activityDetail);
     as->setSizes({460, 320});
     av->addWidget(as, 1);
+    m_activityBody = as;
     connect(m_activity, &QTreeWidget::itemClicked, this, &GitToolWidget::onActivityClicked);
     connect(m_activity, &QTreeWidget::currentItemChanged, this,
             [this]() { updateActivityButtons(); });
@@ -1323,6 +1381,8 @@ QWidget *GitToolWidget::buildBottom() {
     tv->addLayout(th);
     m_terminal = new TerminalWidget;
     m_terminal->setObjectName(QStringLiteral("gitTerminal"));
+    // "Your terminal" above says it; the room goes to the output.
+    m_terminal->setHeaderVisible(false);
     tv->addWidget(m_terminal, 1);
     connect(m_terminal, &TerminalWidget::commandFinished, this, &GitToolWidget::onTerminalCommand);
     m_bottomSplit->addWidget(m_termBox);
@@ -1467,8 +1527,128 @@ void GitToolWidget::detach() {
     setBusyUi(false, QString());
 }
 
+void GitToolWidget::resizeEvent(QResizeEvent *e) {
+    QWidget::resizeEvent(e);
+    scheduleFit();
+}
+
+bool GitToolWidget::eventFilter(QObject *watched, QEvent *event) {
+    if (watched == m_vsplit && event->type() == QEvent::Resize)
+        scheduleFit();
+    return QWidget::eventFilter(watched, event);
+}
+
+void GitToolWidget::scheduleFit() {
+    if (m_fitQueued)
+        return;
+    m_fitQueued = true;
+    // After the layouts have placed the bars above (message, conflict).
+    QTimer::singleShot(0, this, &GitToolWidget::fitPanes);
+}
+
+void GitToolWidget::fitPanes() {
+    m_fitQueued = false;
+    if (!m_vsplit || !isVisible())
+        return;
+    // What History and Changes need: 5 commits and 3 files on screen.
+    const int histRow = m_historyModel->rowCount() > 0
+                            ? m_history->sizeHintForRow(0)
+                            : m_history->fontMetrics().height() + 10;
+    const int fileRow = m_changes->topLevelItemCount() > 0
+                            ? m_changes->sizeHintForRow(0)
+                            : m_changes->fontMetrics().height() + 8;
+    auto chrome = [](QWidget *pane, QTreeView *list) {
+        return pane->minimumSizeHint().height() - list->minimumSizeHint().height() +
+               (list->isHeaderHidden() ? 0 : list->header()->sizeHint().height()) +
+               2 * list->frameWidth();
+    };
+    // Never below what the panes need anyway (the splitter would take it
+    // from the other one).
+    const int histMin = m_historyPane->minimumSizeHint().height();
+    const int histWant = qMax(histMin, chrome(m_historyPane, m_history) + 5 * histRow);
+    const int histMust = qMax(histMin, histWant - 2 * histRow); // 3 commits
+    const int filesWant = qMax(m_changesPane->minimumSizeHint().height(),
+                               chrome(m_changesPane, m_changes) + 3 * fileRow);
+    const int handle = m_centerSplit->handleWidth();
+    const int stackWant = histWant + handle + filesWant;
+    const int stackMust = histMust + handle + filesWant;
+    if (!m_bottomRolled)
+        m_bottomFullMin = m_bottomSplit->minimumSizeHint().height();
+    const int bottomMin = m_bottomFullMin;
+
+    // The guide and the splitter share what the bars above leave.
+    const bool guide = !m_guideScroll->isHidden();
+    const int avail = m_vsplit->height() + (guide ? m_guideScroll->height() : 0);
+    int guideH = 0;
+    if (guide) {
+        QWidget *g = m_guideScroll->widget();
+        const int w = m_guideScroll->viewport()->width();
+        auto natural = [g, w]() {
+            // Fresh: the notes were just shown or hidden, and the layouts
+            // keep their children's sizes until told.
+            for (QWidget *c : g->findChildren<QWidget *>()) {
+                c->updateGeometry();
+                if (c->layout())
+                    c->layout()->invalidate();
+            }
+            g->layout()->invalidate();
+            return g->hasHeightForWidth() ? g->heightForWidth(w) : g->sizeHint().height();
+        };
+        const int room = avail - stackWant - m_vsplit->handleWidth() - bottomMin;
+        // Short of room: the explanations move to tooltips, the steps and
+        // their buttons stay.
+        bool notes = true;
+        for (QLabel *l : qAsConst(m_guideNotes))
+            l->setVisible(true);
+        int full = natural();
+        if (full > room) {
+            notes = false;
+            for (QLabel *l : qAsConst(m_guideNotes))
+                l->setVisible(false);
+            full = natural();
+        }
+        for (int i = 0; i < m_guideTitles.size() && i < m_guideNotes.size(); ++i)
+            m_guideTitles.at(i)->setToolTip(notes ? QString() : m_guideNotes.at(i)->text());
+        // At least the step titles and their first button, scrolling for the rest.
+        const int guideFloor =
+            qMin(full, fontMetrics().height() * 2 + m_idSave->sizeHint().height() + 24);
+        guideH = qBound(guideFloor, room, full);
+        if (m_guideScroll->height() != guideH)
+            m_guideScroll->setFixedHeight(guideH);
+    }
+    const int vh = avail - guideH - m_vsplit->handleWidth();
+    if (!m_vsplitMoved) {
+        // Too short for 3 commits and 3 files above the log: fold the log
+        // and terminal to their headings (the button beside Undo opens them).
+        setBottomRolledUp(vh - bottomMin < stackMust);
+        const int bottomFloor =
+            m_bottomRolled ? m_bottomSplit->minimumSizeHint().height() : bottomMin;
+        // Otherwise the log gets a quarter, more than its minimum only when
+        // History and Changes have what they need.
+        const int bottom = qMax(bottomFloor, qMin(vh - stackWant, vh / 4));
+        m_vsplit->setSizes({vh - bottom, bottom});
+    }
+    if (!m_centerMoved) {
+        const int sh = m_vsplit->sizes().value(0) - handle;
+        int files = qMax(filesWant, sh * 2 / 5);
+        if (sh - files < histWant)
+            files = qMax(filesWant, sh - histWant);
+        m_centerSplit->setSizes({sh - files, files});
+    }
+}
+
+void GitToolWidget::setBottomRolledUp(bool up) {
+    if (m_bottomRolled == up)
+        return;
+    m_bottomRolled = up;
+    m_activityBody->setVisible(!up);
+    m_terminal->setVisible(!up);
+    m_bottomShowBtn->setVisible(up);
+}
+
 void GitToolWidget::showEvent(QShowEvent *e) {
     QWidget::showEvent(e);
+    scheduleFit();
     // Files may have changed in the editor or outside while hidden.
     if (m_engine && !e->spontaneous())
         refreshAll();
@@ -3270,6 +3450,8 @@ void GitToolWidget::setMode(Mode mode) {
 
 void GitToolWidget::setGuideVisible(bool on) {
     m_guide->setVisible(on);
+    m_guideScroll->setVisible(on);
+    scheduleFit();
     if (m_guideBtn->isChecked() != on) {
         const QSignalBlocker b(m_guideBtn);
         m_guideBtn->setChecked(on);
