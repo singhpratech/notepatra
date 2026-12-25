@@ -1383,14 +1383,19 @@ QString describeChanges(const GitHeadState &hb, const GitHeadState &ha,
 
 QString GitEngine::recordExternal(const QString &commandLine, GitSource src,
                                   const GitRefSnapshot &before, const GitRefSnapshot &after,
-                                  int exitCode, const QString &output) {
+                                  int exitCode, const QString &output, const QString &interrupted) {
     GitActivityEntry e;
     e.id = GitActivityLog::newId();
     e.time = QDateTime::currentDateTimeUtc();
-    e.action = QStringLiteral("terminal");
-    e.title = tr("Ran in terminal: %1").arg(commandLine.trimmed().left(200));
+    e.action = interrupted.isEmpty() ? QStringLiteral("terminal") : QStringLiteral("interrupted");
+    e.title = interrupted.isEmpty() ? tr("Ran in terminal: %1").arg(commandLine.trimmed().left(200))
+                                    : tr("Interrupted: %1").arg(interrupted.left(200));
     e.source = src;
     e.ok = exitCode == 0;
+    if (!e.ok && !interrupted.isEmpty()) {
+        e.error = output;
+        e.errorKind = QLatin1String(GitErrorKind::Failed);
+    }
     GitCommandRecord c;
     c.args = QStringList{commandLine.trimmed()};
     c.exitCode = exitCode;
@@ -1407,6 +1412,8 @@ QString GitEngine::recordExternal(const QString &commandLine, GitSource src,
     const bool switched = before.head.ref != after.head.ref ||
                           (before.head.ref.isEmpty() && before.head.oid != after.head.oid);
     e.explanation = describeChanges(before.head, after.head, local);
+    if (!interrupted.isEmpty())
+        e.explanation = output + QLatin1Char(' ') + e.explanation;
     if (!before.valid || !after.valid) {
         e.undoUnavailable = tr("Notepatra couldn't see the repository before and after.");
     } else if (local.isEmpty() && !switched) {

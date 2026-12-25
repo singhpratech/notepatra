@@ -48,6 +48,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLockFile>
 #include <QMap>
 #include <QProcess>
 #include <QRandomGenerator>
@@ -2425,6 +2426,78 @@ static void runRegressions(const QString &base) {
               sp.ok && u.ok && L.reachable("A\nb\nc\nd\ne\n") &&
                   L.read("f.txt") == "A\nb\nC\nd\nE\n" && u.message.contains("not staged"),
               describe(sp) + "\n" + describe(u) + "\nf.txt: " + L.read("f.txt"));
+    }
+    {
+        // A crash can leave git's own index.lock behind. Notepatra must not
+        // delete it (a git may still be running), but say plainly what to do.
+        Lab L(base, "R36 a left-over index.lock is reported in words and kept");
+        L.commitFile("f.txt", "1\n", "1");
+        put(L.repo, "f.txt", "2\n");
+        put(L.gitDir(), "index.lock", "");
+        GitEngine &e = L.open();
+        const GitOutcome st = run([&](GitEngine::Done d) { e.stage({"f.txt"}, GitSource::Button, d); });
+        const bool kept = QFileInfo::exists(L.gitDir() + "/index.lock");
+        QFile::remove(L.gitDir() + "/index.lock");
+        const GitOutcome st2 = run([&](GitEngine::Done d) { e.stage({"f.txt"}, GitSource::Button, d); });
+        check("R36 the stage refuses naming the lock file, which stays; after it is gone it works",
+              !st.ok && st.errorKind == GitErrorKind::InProgress && st.message.contains("index.lock") &&
+                  kept && st2.ok,
+              describe(st) + "\n" + describe(st2));
+    }
+    for (int variant = 0; variant < 2; ++variant) {
+        // What a killed Notepatra leaves: the note of the action it was
+        // running (the refs before it) and a lock file naming a process that
+        // is gone. The next start logs it as interrupted, with an undo, and
+        // tolerates a log line the crash cut short. A note whose lock is
+        // still held belongs to a Notepatra still running: left alone.
+        Lab L(base, variant == 0 ? QString("R37 an action a crash cut short is logged at the next start")
+                                 : QString("R37b a running action of another window is left alone"));
+        const QString c1 = L.commitFile("f.txt", "1\n", "1");
+        L.commitFile("f.txt", "2\n", "2");
+        const QString dir = L.gitDir() + "/notepatra/running";
+        QDir().mkpath(dir);
+        GitRefSnapshot before;
+        before.valid = true;
+        before.head.ref = "refs/heads/main";
+        before.head.oid = c1;
+        before.refs["refs/heads/main"] = c1;
+        const QJsonObject note{{"id", "crashed-1"},
+                               {"action", "commit"},
+                               {"title", "Commit \"2\""},
+                               {"time", "2026-12-25T10:00:00.000Z"},
+                               {"before", before.toJson()}};
+        put(dir, "crashed-1.json", QJsonDocument(note).toJson(QJsonDocument::Compact));
+        QLockFile held(dir + "/crashed-1.lock");
+        if (variant == 0)
+            put(dir, "crashed-1.lock", "99999999\nnotepatra\n\n"); // no such process
+        else
+            held.tryLock(0);
+        put(L.gitDir(), "notepatra/activity.jsonl", "{\"id\":\"torn"); // cut short
+        {
+            GitEngine &e = L.open();
+            const GitActivityEntry *in = nullptr;
+            for (const GitActivityEntry &en : e.activity().entries())
+                if (en.action == "interrupted")
+                    in = &en;
+            if (variant == 1) {
+                check("R37b no interrupted entry while its lock is held, the note stays",
+                      !in && QFileInfo::exists(dir + "/crashed-1.json"));
+                continue;
+            }
+            check("R37 the interrupted action is in the log with an undo, nothing left running",
+                  in && in->title.contains("Commit \"2\"") && in->canUndo() &&
+                      QDir(dir).entryList(QDir::Files).isEmpty(),
+                  in ? in->title + " / " + in->explanation : QString("no entry"));
+        }
+        // After another restart it is still there; Undo puts the branch back.
+        GitEngine &e = L.open();
+        QString id;
+        for (const GitActivityEntry &en : e.activity().entries())
+            if (en.action == "interrupted")
+                id = en.id;
+        const GitOutcome u = run([&](GitEngine::Done d) { e.undo(id, QString(), true, GitSource::Button, d); });
+        check("R37 the entry survives a restart and its undo moves the branch back",
+              !id.isEmpty() && u.ok && rev(L.repo, "HEAD") == c1, describe(u));
     }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a

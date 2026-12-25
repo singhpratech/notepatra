@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QLockFile>
 #include <QProcess>
 #include <QRegularExpression>
 #include <QRunnable>
@@ -106,6 +107,23 @@ QString GitEngine::errorKindForOutput(const QString &text, QString *plain) {
     auto has = [&](const char *s) { return t.contains(QLatin1String(s)); };
     QString kind = QLatin1String(GitErrorKind::Failed);
     QString msg;
+    // git's own lock files (index.lock, a ref's .lock): another git program
+    // is working here, or one crashed. Never removed for the user: it may
+    // still be running.
+    static const QRegularExpression lockRe(
+        QStringLiteral("unable to create '([^']+\\.lock)': file exists"),
+        QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch lock = lockRe.match(text);
+    if (lock.hasMatch() || has("another git process seems to be running")) {
+        if (plain)
+            *plain = tr("Another git program is working in this repository right now (it holds "
+                        "a lock file). Wait for it to finish, then try again. If no git program "
+                        "is running, the lock was left behind by a crash: delete %1, then try "
+                        "again.")
+                         .arg(lock.hasMatch() ? QDir::toNativeSeparators(lock.captured(1))
+                                              : tr("the .lock file git names"));
+        return QLatin1String(GitErrorKind::InProgress);
+    }
     if (has("terminal prompts disabled") || has("could not read username") ||
         has("could not read password") || has("authentication failed") ||
         has("permission denied (publickey") || has("invalid username or password") ||
@@ -1497,6 +1515,8 @@ GitEngine::GitEngine(const QString &dir, QObject *parent)
         QVector<GitActivityEntry> entries;
         int corrupt = 0, nlines = 0;
         GitRefSnapshot snap;
+        QVector<QJsonObject> interrupted;
+        QString leftOver; // what an interrupted action left for the user
         if (err.isEmpty()) {
             core->root = root;
             core->gitDir = gitDir;
@@ -1505,10 +1525,44 @@ GitEngine::GitEngine(const QString &dir, QObject *parent)
             if (f.open(QIODevice::ReadOnly))
                 entries = GitActivityLog::parse(f.readAll(), &corrupt, &nlines);
             snap = ctx.refs();
+            // Actions a crash or a forced quit stopped half-way: their lock
+            // file's process is gone (one still held belongs to a running
+            // Notepatra, another window).
+            const QDir rdir(QDir(gitDir).filePath(QStringLiteral("notepatra/running")));
+            for (const QString &n : rdir.entryList({QStringLiteral("*.json")}, QDir::Files)) {
+                const QString id = n.left(n.size() - 5);
+                QLockFile lf(rdir.filePath(id + QStringLiteral(".lock")));
+                lf.setStaleLockTime(0);
+                if (!lf.tryLock(0))
+                    continue;
+                QFile nf(rdir.filePath(n));
+                QJsonObject note;
+                if (nf.open(QIODevice::ReadOnly))
+                    note = QJsonDocument::fromJson(nf.readAll()).object();
+                nf.close();
+                QFile::remove(rdir.filePath(n));
+                lf.unlock();
+                if (!note.isEmpty())
+                    interrupted.append(note);
+            }
+            if (!interrupted.isEmpty()) {
+                QStringList left;
+                const QString st = ctx.state();
+                if (!st.isEmpty())
+                    left << tr("The %1 it started is still in progress: Continue or Abort it.")
+                                .arg(st);
+                for (const char *lock : {"index.lock", "HEAD.lock"})
+                    if (QFileInfo::exists(QDir(gitDir).filePath(QLatin1String(lock))))
+                        left << tr("git's lock file %1 is still there. If no git program is "
+                                   "running, delete it, then go on.")
+                                    .arg(QDir::toNativeSeparators(
+                                        QDir(gitDir).filePath(QLatin1String(lock))));
+                leftOver = left.join(QLatin1Char(' '));
+            }
         }
         QMetaObject::invokeMethod(
             this,
-            [this, err, root, gitDir, entries, corrupt, nlines, snap]() {
+            [this, err, root, gitDir, entries, corrupt, nlines, snap, interrupted, leftOver]() {
                 m_openDone = true;
                 m_open = err.isEmpty();
                 m_openError = err;
@@ -1518,6 +1572,20 @@ GitEngine::GitEngine(const QString &dir, QObject *parent)
                     m_log.setFile(GitActivityLog::pathForGitDir(gitDir));
                     m_log.setEntries(entries, corrupt, nlines);
                     m_lastRefs = snap;
+                    for (const QJsonObject &note : interrupted) {
+                        const QString title = note.value(QLatin1String("title")).toString();
+                        recordExternal(
+                            note.value(QLatin1String("action")).toString(), GitSource::Button,
+                            GitRefSnapshot::fromJson(
+                                note.value(QLatin1String("before")).toObject()),
+                            snap, -1,
+                            (tr("Notepatra stopped while this was running (it was closed or "
+                                "crashed).") +
+                             (leftOver.isEmpty() ? QString() : QLatin1Char(' ') + leftOver))
+                                .trimmed(),
+                            title.isEmpty() ? note.value(QLatin1String("action")).toString()
+                                            : title);
+                    }
                 }
                 emit opened(m_open, err);
                 const auto waiters = m_openWaiters;
@@ -1582,6 +1650,8 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
         o.entry.title = title;
         o.entry.source = src;
         GitRefSnapshot after;
+        std::shared_ptr<QLockFile> running;
+        QString runningNote;
         if (needsRepo && !core->open) {
             fail(o, QLatin1String(GitErrorKind::NotARepo),
                  tr("This folder isn't a git repository."));
@@ -1589,6 +1659,32 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
             ctx.started(title);
             if (needsRepo)
                 ctx.before = ctx.refs();
+            // A note of the action while it runs, held by a lock file with
+            // this process's id: when Notepatra is killed or crashes half-way,
+            // the next start finds it and says what was interrupted.
+            if (needsRepo && core->open) {
+                const QDir dir(QDir(ctx.gitDir()).filePath(QStringLiteral("notepatra/running")));
+                if (QDir().mkpath(dir.path())) {
+                    running = std::make_shared<QLockFile>(
+                        dir.filePath(o.entry.id + QStringLiteral(".lock")));
+                    running->setStaleLockTime(0);
+                    if (running->tryLock(0)) {
+                        runningNote = dir.filePath(o.entry.id + QStringLiteral(".json"));
+                        const QJsonObject note{
+                            {QStringLiteral("id"), o.entry.id},
+                            {QStringLiteral("action"), action},
+                            {QStringLiteral("title"), title},
+                            {QStringLiteral("time"), o.entry.time.toString(Qt::ISODateWithMs)},
+                            {QStringLiteral("before"), ctx.before.toJson()}};
+                        if (!NpAtomic::writeFileNoFollow(
+                                runningNote, QJsonDocument(note).toJson(QJsonDocument::Compact),
+                                nullptr))
+                            runningNote.clear();
+                    } else {
+                        running.reset();
+                    }
+                }
+            }
             // Files the user deleted without staging: these actions write
             // back the ones they change, and Undo must delete them again.
             static const QSet<QString> rewrites{
@@ -1639,7 +1735,15 @@ void GitEngine::runAction(const QString &action, const QString &title, GitSource
             o.message = o.entry.explanation;
         const QString undoes = o.entry.undoes;
         QMetaObject::invokeMethod(
-            this, [this, o, after, done, undoes]() { finishAction(o, after, done, undoes); },
+            this,
+            [this, o, after, done, undoes, running, runningNote]() {
+                finishAction(o, after, done, undoes);
+                // Logged (or not worth logging): no longer running.
+                if (!runningNote.isEmpty())
+                    QFile::remove(runningNote);
+                if (running)
+                    running->unlock();
+            },
             Qt::QueuedConnection);
     });
 }
