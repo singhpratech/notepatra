@@ -786,6 +786,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_indent_guide_theme
     add_executable(test_indent_guide_theme
         test_indent_guide_theme.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
         ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
@@ -3904,6 +3905,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     add_executable(test_text_commit
         test_text_commit.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
         ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
@@ -3954,6 +3956,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_large_doc.cpp")
     add_executable(test_large_doc
         test_large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
         ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
@@ -4890,6 +4893,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_options_actually_w
         src/preferences.cpp
         src/ui_language.cpp      # the Language group lists the bundled translations
         src/editor.cpp
+        src/np_a11y.cpp          # Editor asks NpA11y::fullSupportWanted()
         src/large_doc.cpp        # Editor size limits
         src/hindi_words.cpp      # Editor's Hindi word suggestions
         src/editor_symbols.cpp   # Editor::applySymbolSettings() links against it
