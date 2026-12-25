@@ -788,6 +788,7 @@ QWidget *GitToolWidget::buildCenter() {
     m_historyDelegate = new GitHistoryDelegate(this);
     m_history->setModel(m_historyModel);
     m_history->setItemDelegate(m_historyDelegate);
+    m_historyModel->followView(m_history);
     m_history->header()->setStretchLastSection(false);
     m_history->header()->setSectionResizeMode(GitHistoryModel::ColSubject, QHeaderView::Stretch);
     m_history->setColumnWidth(GitHistoryModel::ColGraph, 60);
@@ -1115,6 +1116,7 @@ QWidget *GitToolWidget::buildSimplePage() {
     m_timelineModel = new GitHistoryModel(this);
     m_timelineModel->setAllRefs(false);
     m_timeline->setModel(m_timelineModel);
+    m_timelineModel->followView(m_timeline);
     m_timeline->setModelColumn(GitHistoryModel::ColSubject);
     m_timeline->setItemDelegate(new VersionDelegate(m_timeline));
     left->addWidget(m_timeline, 1);

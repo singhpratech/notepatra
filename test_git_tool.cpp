@@ -37,6 +37,7 @@
 #include <QProcess>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QScrollBar>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTextBrowser>
@@ -46,6 +47,9 @@
 
 #include <cstdio>
 #include <functional>
+#ifdef Q_OS_LINUX
+#include <sys/resource.h>
+#endif
 #include <memory>
 #include <utility>
 
@@ -1163,6 +1167,157 @@ int main(int argc, char **argv) {
                                .arg(b->sizeHint().width());
         check("no terminal button is narrower than its text", clipped.isEmpty(),
               clipped.join(", "));
+    }
+    // ---- end section ----
+
+    // ---- section: history-paging ----
+    // A long history shows its first page at once and loads more only as the
+    // user scrolls. It used to fetch page after page with nothing scrolled,
+    // so a 50,500-commit repository read all of it (about 20 s of git log
+    // runs, re-walking the graph for every page) while the user looked at
+    // the first screen. NP_GITUI_BIG_REPO points this at a repository on
+    // disk, to measure a real one.
+    std::printf("== a long history loads a screenful, and more only as you scroll ==\n");
+    {
+        QString big = qEnvironmentVariable("NP_GITUI_BIG_REPO");
+        const bool measured = !big.isEmpty();
+        if (!measured) {
+            big = base + "/long history";
+            QDir().mkpath(big);
+            git(big, {"init", "-q"});
+            QByteArray stream;
+            const int n = 6000;
+            for (int i = 0; i < n; ++i) {
+                const QByteArray msg = "commit " + QByteArray::number(i);
+                const QByteArray data = "line " + QByteArray::number(i) + "\n";
+                stream += "commit refs/heads/main\nmark :" + QByteArray::number(i + 1) +
+                          "\ncommitter T <t@example.invalid> " +
+                          QByteArray::number(1700000000LL + i * 60) + " +0000\ndata " +
+                          QByteArray::number(msg.size()) + "\n" + msg + "\n";
+                if (i)
+                    stream += "from :" + QByteArray::number(i) + "\n";
+                stream += "M 100644 inline f" + QByteArray::number(i % 40) + ".txt\ndata " +
+                          QByteArray::number(data.size()) + "\n" + data + "\n";
+            }
+            QProcess fi;
+            fi.setWorkingDirectory(big);
+            fi.start("git", {"fast-import", "--quiet"});
+            fi.waitForStarted(10000);
+            fi.write(stream);
+            fi.closeWriteChannel();
+            fi.waitForFinished(60000);
+            git(big, {"reset", "-q", "--hard", "main"});
+        }
+        auto rssMb = []() -> double {
+#ifdef Q_OS_LINUX
+            QFile f("/proc/self/status");
+            if (f.open(QIODevice::ReadOnly))
+                for (const QByteArray &l : f.readAll().split('\n'))
+                    if (l.startsWith("VmRSS:"))
+                        return l.mid(6).trimmed().split(' ').value(0).toDouble() / 1024.0;
+#endif
+            return -1;
+        };
+        // CPU time of finished child processes (the git runs), in ms.
+        auto childCpuMs = []() -> long {
+#ifdef Q_OS_LINUX
+            rusage ru{};
+            if (getrusage(RUSAGE_CHILDREN, &ru) == 0)
+                return (ru.ru_utime.tv_sec + ru.ru_stime.tv_sec) * 1000L +
+                       (ru.ru_utime.tv_usec + ru.ru_stime.tv_usec) / 1000L;
+#endif
+            return -1;
+        };
+        const QString total = git(big, {"rev-list", "--count", "--all"}).out;
+        tabs->setCurrentWidget(g_tool);
+        g_tool->setMode(GitToolWidget::Full);
+        auto *view = child<QTreeView>("historyView");
+        auto *model = view ? qobject_cast<GitHistoryModel *>(view->model()) : nullptr;
+        auto *tl = child<QListView>("versionsTimeline");
+        auto *tlModel = tl ? qobject_cast<GitHistoryModel *>(tl->model()) : nullptr;
+        if (view && model && tlModel) {
+            const double rss0 = rssMb();
+            const long cpu0 = childCpuMs();
+            // The longest the GUI thread was busy in one go.
+            QElapsedTimer gap;
+            qint64 worst = 0;
+            QTimer tick;
+            tick.setInterval(4);
+            QObject::connect(&tick, &QTimer::timeout, [&gap, &worst]() {
+                worst = qMax(worst, gap.restart());
+            });
+            gap.start();
+            tick.start();
+            QElapsedTimer t;
+            t.start();
+            g_tool->openFolder(big);
+            waitFor([model]() { return model->rowCount() > 0; }, 60000);
+            const qint64 firstMs = t.elapsed();
+            const int firstRows = model->rowCount();
+            const int visibleRows =
+                view->viewport()->height() / qMax(1, view->sizeHintForRow(0)) + 1;
+            QString trace;
+            const int ticks = measured ? 25 : 12, tickMs = measured ? 1000 : 250;
+            for (int i = 0; i < ticks; ++i) {
+                pump(tickMs);
+                trace += QString(" %1/%2").arg(model->rowCount()).arg(tlModel->rowCount());
+            }
+            const int idleRows = model->rowCount();
+            const int idleTimeline = tlModel->rowCount();
+            const double rssIdle = rssMb();
+            const qint64 idleWorst = worst;
+            const long idleCpu = childCpuMs() - cpu0;
+            std::printf("  history of %s commits: first %d rows after %lld ms (%d fit on "
+                        "screen); %d s idle: %d rows, versions list %d rows, longest GUI stall "
+                        "%lld ms, git CPU %ld ms; RSS %.0f -> %.0f MB\n  rows history/versions "
+                        "every %d ms:%s\n",
+                        qPrintable(total), firstRows, firstMs, visibleRows,
+                        ticks * tickMs / 1000, idleRows, idleTimeline, idleWorst, idleCpu, rss0,
+                        rssIdle, tickMs, qPrintable(trace));
+            check("the first rows show within 5 s", firstRows > 0 && firstMs < 5000,
+                  QString::number(firstMs));
+            check("the first page fills the visible rows", firstRows >= qMin(visibleRows, 100),
+                  QString("%1 < %2").arg(firstRows).arg(visibleRows));
+            check("with nothing scrolled, History stays at its first page or two",
+                  idleRows <= 800, QString::number(idleRows));
+            check("the hidden versions list (Simple mode) doesn't load page after page either",
+                  idleTimeline <= 800, QString::number(idleTimeline));
+
+            // Scroll down like a user, a step per frame; measure the longest
+            // the GUI thread was busy, and how often the end was reached
+            // with nothing loaded below.
+            worst = 0;
+            gap.restart();
+            QScrollBar *vs = view->verticalScrollBar();
+            // A fast flick: 8 rows a frame, about 500 rows a second.
+            const int target = qMin(total.toInt(), measured ? 3000 : 1600);
+            int stalls = 0;
+            QElapsedTimer st;
+            st.start();
+            while (model->rowCount() < target && st.elapsed() < 60000) {
+                const bool atEnd = vs->value() >= vs->maximum();
+                view->scrollTo(model->index(
+                    qMin(model->rowCount() - 1,
+                         view->indexAt(QPoint(1, view->viewport()->height() - 1)).row() + 8),
+                    0));
+                pump(16);
+                if (atEnd && vs->value() >= vs->maximum())
+                    ++stalls;
+            }
+            tick.stop();
+            std::printf("  scrolled to %d rows in %lld ms; longest GUI stall %lld ms; frames "
+                        "spent waiting at the end %d; RSS %.0f MB\n",
+                        model->rowCount(), st.elapsed(), worst, stalls, rssMb());
+            check("scrolling down loads more", model->rowCount() >= target,
+                  QString::number(model->rowCount()));
+            if (!measured)
+                check("scrolling stays smooth (no GUI stall over 250 ms)", worst < 250,
+                      QString::number(worst));
+        } else {
+            check("history view, versions list and models found", false);
+        }
+        g_tool->openFolder(repo);
+        settle();
     }
     // ---- end section ----
 
