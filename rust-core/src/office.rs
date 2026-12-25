@@ -1633,9 +1633,15 @@ impl Para {
     }
 }
 
+/// One open table: the row text so far (cells joined with " | " as they
+/// end, so an empty cell costs three bytes, not a String) and the cell
+/// being read.
 #[derive(Default)]
 struct TableState {
-    cells: Vec<String>,
+    row: String,
+    cells: usize,
+    /// Some cell of the row has text.
+    any_text: bool,
     cell: String,
 }
 
@@ -1705,7 +1711,9 @@ impl<'l> DocBuilder<'l> {
 
     fn start_row(&mut self) {
         if let Some(t) = self.tables.last_mut() {
-            t.cells.clear();
+            t.row.clear();
+            t.cells = 0;
+            t.any_text = false;
             t.cell.clear();
         }
     }
@@ -1718,8 +1726,19 @@ impl<'l> DocBuilder<'l> {
 
     fn end_cell(&mut self) {
         if let Some(t) = self.tables.last_mut() {
-            let c = std::mem::take(&mut t.cell);
-            t.cells.push(c);
+            if t.cells > 0 {
+                t.row.push_str(" | ");
+            }
+            t.cells += 1;
+            t.any_text |= !t.cell.trim().is_empty();
+            // Paragraphs inside a cell read as " / ".
+            for (i, part) in t.cell.split('\n').enumerate() {
+                if i > 0 {
+                    t.row.push_str(" / ");
+                }
+                t.row.push_str(part);
+            }
+            t.cell.clear();
         }
     }
 
@@ -1728,15 +1747,14 @@ impl<'l> DocBuilder<'l> {
         if n == 0 {
             return Ok(());
         }
-        let cells = std::mem::take(&mut self.tables[n - 1].cells);
-        if cells.iter().all(|c| c.trim().is_empty()) {
+        let t = &mut self.tables[n - 1];
+        let row = std::mem::take(&mut t.row);
+        let any_text = t.any_text;
+        t.cells = 0;
+        t.any_text = false;
+        if !any_text {
             return Ok(());
         }
-        let row = cells
-            .iter()
-            .map(|c| c.replace('\n', " / "))
-            .collect::<Vec<_>>()
-            .join(" | ");
         if n == 1 {
             if let Some(p) = self.paras.last_mut() {
                 // A table inside a text box: part of that paragraph.

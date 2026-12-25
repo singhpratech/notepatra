@@ -121,6 +121,56 @@ fn flood_ods_sheet_count_is_capped() {
     assert_eq!(code(&v), "too_large");
 }
 
+/// Peak bytes held while parsing `data` (the JSON output is not included).
+fn parse_peak(data: &[u8]) -> (Result<Parsed, OfficeError>, usize) {
+    peak_of(|| parse(data, &Limits::default()))
+}
+
+/// F15: a table row kept every cell as its own String until the row ended,
+/// 24 bytes per <w:tc/> (7 bytes of XML): 1.4 GB from a 300 KB .docx.
+/// The row text is now built as the cells end.
+#[test]
+fn flood_docx_empty_table_cells_stay_small() {
+    let n = 100_000;
+    let body = format!(
+        "<w:tbl><w:tr>{}<w:tc><w:p><w:r><w:t>x</w:t></w:r></w:p></w:tc></w:tr></w:tbl>",
+        "<w:tc/>".repeat(n)
+    );
+    let (r, peak) = parse_peak(&docx(&body));
+    let Ok(Parsed::Doc(d)) = r else {
+        panic!("{:?}", err_code(r));
+    };
+    assert_eq!(d.items.len(), 1);
+    assert_eq!(d.items[0].text.len(), 3 * n + 1);
+    assert!(d.items[0].text.ends_with(" | x"));
+    assert!(
+        peak < 2 * body.len(),
+        "{peak} bytes held for {} bytes of XML",
+        body.len()
+    );
+}
+
+/// F15, ODT: the same for <table:table-cell/>.
+#[test]
+fn flood_odt_empty_table_cells_stay_small() {
+    let n = 100_000;
+    let body = format!(
+        "<table:table><table:table-row>{}<table:table-cell><text:p>x</text:p></table:table-cell></table:table-row></table:table>",
+        "<table:table-cell/>".repeat(n)
+    );
+    let (r, peak) = parse_peak(&odt(&body));
+    let Ok(Parsed::Doc(d)) = r else {
+        panic!("{:?}", err_code(r));
+    };
+    assert_eq!(d.items.len(), 1);
+    assert_eq!(d.items[0].text.len(), 3 * n + 1);
+    assert!(
+        peak < body.len(),
+        "{peak} bytes held for {} bytes of XML",
+        body.len()
+    );
+}
+
 // ── Fuzzer ─────────────────────────────────────────────────
 
 /// Peak bytes held by one parse may not pass MEM_FACTOR times the XML it
