@@ -890,16 +890,14 @@ static QIcon makeFeatureIcon(const QColor &base, const QString &iconKind, const 
     //      pixmap holds enough pixels for the actual display density.
     //   2. Tag the pixmap with `setDevicePixelRatio(dpr)` so Qt treats
     //      it as logical 32×32 (and doesn't re-scale it again on draw).
-    //   3. Scale every QPainter coordinate by `dpr` so the gradient,
-    //      rounded-rect, and glyph are drawn in real device pixels —
-    //      i.e. each pen stroke + circle remains sub-pixel-precise
-    //      instead of being rasterized at 32-px resolution and then
-    //      stretched.
     //
-    // The drawXxxFeatureGlyph() helpers take a QRect in painter coords;
-    // we pass a scaled rect so they produce a 48×48 (at 1.5×) image
-    // already at the correct density. AA_UseHighDpiPixmaps from main.cpp
-    // tells Qt to use the result without any further scaling.
+    // A QPainter on that pixmap already maps logical to device pixels
+    // (it scales by the pixmap's ratio itself), so the drawXxxFeatureGlyph()
+    // helpers draw in logical 32-px coordinates and come out at the full
+    // density. Scaling the painter by `dpr` again drew the icon at dpr²:
+    // at 2× only its top-left quarter fitted, so every toolbar icon looked
+    // cut off. AA_UseHighDpiPixmaps from main.cpp tells Qt to use the
+    // result without any further scaling.
     const qreal dpr = qApp ? qApp->devicePixelRatio() : 1.0;
     const int   nat = static_cast<int>(32 * dpr + 0.5);  // device-px backing
     QPixmap pixmap(nat, nat);
@@ -909,9 +907,6 @@ static QIcon makeFeatureIcon(const QColor &base, const QString &iconKind, const 
     QPainter painter(&pixmap);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    // Scale the painter so every drawXxxFeatureGlyph() helper's "32"
-    // means "32 logical px"; we render that into `nat × nat` device px.
-    painter.scale(dpr, dpr);
 
     QRect rect = QRect(0, 0, 32, 32).adjusted(1, 1, -1, -1);
     QLinearGradient gradient(rect.topLeft(), rect.bottomRight());
@@ -4632,7 +4627,7 @@ void MainWindow::buildMenus() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::reverseLines(e->text())); }
     });
 
-    // Comment / Uncomment — v0.1.44 added Toggle Block Comment + Notepad++
+    // Comment / Uncomment — v0.1.44 added Toggle Block Comment + the familiar
     // shortcuts (Ctrl+Q / Ctrl+Shift+Q). Both menu items are always present;
     // they no-op silently when the active language has no syntax for that
     // kind of comment (right-click context menu greys them out instead).
@@ -4646,7 +4641,7 @@ void MainWindow::buildMenus() {
     auto *blockCommentAct = commentMenu->addAction(tr("Toggle &Block Comment"), this,
         [E]() { if (auto *e = E()) e->toggleBlockComment(); });
     blockCommentAct->setShortcut(QKeySequence("Ctrl+Shift+Q"));
-    // v0.1.45 — explicit Comment / Uncomment per kind, NPP-style.
+    // v0.1.45 — explicit Comment / Uncomment per kind.
     // Comment Line = Ctrl+K. Uncomment Line = Ctrl+Alt+U — Ctrl+Shift+K is
     // reserved for Delete Current Line (Line Operations above); binding both
     // to Ctrl+Shift+K shadowed Delete Line (fixed v0.1.107).
@@ -4698,8 +4693,8 @@ void MainWindow::buildMenus() {
         });
     }
 
-    // ── Insert Date / Time (Notepad++ parity) ──
-    // Notepad++ has these under Edit → Insert. Users reach for them often
+    // ── Insert Date / Time ──
+    // Edit → Insert. Users reach for these often
     // in logs/changelogs/readmes. Three formats cover the common cases.
     edit->addSeparator();
     auto *insertMenu = edit->addMenu(tr("Insert"));
@@ -4938,18 +4933,13 @@ void MainWindow::buildMenus() {
     // its sticky-state config field, (4) propagates to all open tabs.
     // QActions are tagged with objectName so syncViewMenuToActiveEditor()
     // can refresh them on tab switch.
-    // v0.1.124 — Show Symbol, rebuilt to Notepad++'s structure and semantics.
-    //
-    // The old menu had three items that poked the editor directly, persisted
-    // nothing, and could not show a single invisible Unicode character. A file
-    // containing U+200B looked identical to one without it. The two new items
-    // are the ones that close that gap; the rest is the same set Notepad++
-    // ships, in the same order, so a user moving between the two editors finds
-    // what they expect where they expect it.
-    //
-    // All state now lives in Config and is applied through
+    // v0.1.124 — Show Symbol. The old menu had three items that poked the
+    // editor directly, persisted nothing, and could not show a single
+    // invisible Unicode character: a file containing U+200B looked identical
+    // to one without it. All state now lives in Config and is applied through
     // Editor::applySymbolSettings(), so it propagates to every tab and
-    // survives a restart.
+    // survives a restart. Which characters each item draws is
+    // EditorSymbols::setsFor(), from tables generated out of Unicode's data.
     auto *symMenu = view->addMenu(tr("Show Symbol"));
     // QMenu swallows QAction tooltips unless this is set, and the two new
     // entries are the ones a user is least likely to guess from the label.
@@ -4991,22 +4981,20 @@ void MainWindow::buildMenus() {
     addSymbolToggle(QT_TR_NOOP("Show Space and Tab"), "viewShowWhitespace",
                     &Config::showWhitespace);
     addSymbolToggle(QT_TR_NOOP("Show End of Line"), "viewShowEol", &Config::showEol);
-    addSymbolToggle(QT_TR_NOOP("Show Non-Printing Characters"), "viewShowNonPrinting",
-                    &Config::showNonPrintingChars)
-        ->setToolTip(tr("Reveal invisible Unicode characters such as ZWSP, NBSP "
-                     "and bidirectional controls"));
-    addSymbolToggle(QT_TR_NOOP("Show Control Characters && Unicode EOL"), "viewShowControlChars",
+    // The three character toggles keep their original object names and Config
+    // keys; their sets are documented in scripts/gen_invisible_chars.py.
+    addSymbolToggle(QT_TR_NOOP("Show Control Characters and Line Breaks"), "viewShowControlChars",
                     &Config::showControlChars)
-        ->setToolTip(tr("Reveal C0/C1 control characters and NEL, LS and PS"));
-
-    // Past Notepad++. Its tables are a fixed 113 codepoints, so anything it
-    // does not list stays invisible there too — variation selectors, the
-    // Hangul fillers, and the TAG block used to hide unreadable text in a file.
-    addSymbolToggle(QT_TR_NOOP("Show Every Other Invisible Character"), "viewShowOtherInvisible",
+        ->setToolTip(tr("Control characters such as ESC and BEL, and the line breaks that are not "
+                        "CR or LF: vertical tab, form feed, next line, line and paragraph separator"));
+    addSymbolToggle(QT_TR_NOOP("Show Format Characters and Special Spaces"), "viewShowNonPrinting",
+                    &Config::showNonPrintingChars)
+        ->setToolTip(tr("Zero-width and bidirectional formatting characters, the byte order mark, "
+                        "tag characters, and every space other than the plain one"));
+    addSymbolToggle(QT_TR_NOOP("Show Default-Ignorable Characters"), "viewShowOtherInvisible",
                     &Config::showOtherInvisible)
-        ->setToolTip(tr("Everything Notepad++'s tables miss: variation selectors, "
-                     "tag characters, Hangul fillers and the rest of Unicode's "
-                     "format category"));
+        ->setToolTip(tr("Characters Unicode lets a font draw as nothing: variation selectors, "
+                        "Hangul fillers, joiners and the format characters among them"));
 
     // "Show All Characters" is a fan-out, not another independent setting —
     // it drives the five above, so it means what it says. Its own checkmark is
@@ -5024,34 +5012,35 @@ void MainWindow::buildMenus() {
         applySymbolsEverywhere();
     });
 
-    // What the blobs above SAY. Notepad++ calls this the NPC display mode; its
-    // third option, "identity", is omitted because drawing an invisible
-    // character as itself is the same as turning the category off.
-    auto *npcModeMenu = symMenu->addMenu(tr("Non-Printing Character Display"));
-    auto *npcModeGroup = new QActionGroup(this);
-    npcModeGroup->setExclusive(true);
+    // What the blobs above say: a short name ("ZWSP") or the code point
+    // ("U+200B"), for pasting into a bug report or a regex.
+    auto *labelMenu = symMenu->addMenu(tr("Symbol Labels"));
+    auto *labelGroup = new QActionGroup(this);
+    labelGroup->setExclusive(true);
 
-    auto addNpcModeAction = [&](const char *label, const char *objName, int mode) {
-        auto *act = npcModeMenu->addAction(tr(label));
+    auto addLabelAction = [&](const char *label, const char *objName, const char *value) {
+        auto *act = labelMenu->addAction(tr(label));
         act->setObjectName(QString::fromLatin1(objName));
         act->setCheckable(true);
-        act->setActionGroup(npcModeGroup);
+        act->setActionGroup(labelGroup);
         // Checked BEFORE connecting: doing it after fires toggled() during
         // construction, which would write and save Config before the user has
         // touched anything.
-        act->setChecked(Config::instance().npcDisplayMode == mode);
+        act->setChecked(Config::instance().symbolLabel == QLatin1String(value));
         QObject::connect(act, &QAction::toggled, this,
-                         [applySymbolsEverywhere, mode](bool on) {
+                         [applySymbolsEverywhere, value](bool on) {
             if (!on) return;   // the group also un-checks the previous action
-            Config::instance().npcDisplayMode = mode;
+            Config::instance().symbolLabel = QString::fromLatin1(value);
             applySymbolsEverywhere();
         });
         return act;
     };
 
-    addNpcModeAction(QT_TR_NOOP("Abbreviation"), "viewNpcModeAbbreviation", 0)
+    addLabelAction(QT_TR_NOOP("Short Name"), "viewSymbolLabelShortName",
+                   Config::kSymbolLabelShortName)
         ->setToolTip(tr("Draw U+200B as \"ZWSP\""));
-    addNpcModeAction(QT_TR_NOOP("Codepoint"), "viewNpcModeCodepoint", 1)
+    addLabelAction(QT_TR_NOOP("Code Point"), "viewSymbolLabelCodePoint",
+                   Config::kSymbolLabelCodePoint)
         ->setToolTip(tr("Draw U+200B as \"U+200B\""));
 
     symMenu->addSeparator();
@@ -6949,7 +6938,7 @@ void MainWindow::buildMenus() {
     });
 
     // ═══ HELP ═══
-    // Notepad++ uses "?" as the Help menu label for historical reasons,
+    // Some editors label this menu "?" for historical reasons,
     // but "Help" is what every modern app uses and what users actually
     // look for. Renamed for discoverability.
     auto *help = mb->addMenu(tr("&Help"));
@@ -7678,7 +7667,7 @@ void MainWindow::saveSession(bool closing) {
         tab["col"] = col;
         tab["active"] = (i == m_tabs->currentIndex());
         tab["modified"] = modified;
-        // Notepad++-style: unsaved content persists so the buffer survives
+        // Unsaved content persists so the buffer survives
         // close → relaunch. Untitled tabs and modified file-backed tabs
         // store text; pristine file-backed tabs re-read from disk on restore.
         // Extraction is deferred until we know a write will happen.
@@ -8532,7 +8521,7 @@ void MainWindow::checkFileChanges() {
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
-    // Notepad++-style persistence: app close NEVER prompts. All open tabs —
+    // Session persistence: app close NEVER prompts. All open tabs —
     // including unsaved buffers and untitled tabs — are serialised to
     // session.json so they reappear verbatim on next launch (with their
     // modified flag intact). The Save / Discard / Cancel dialog is reserved
@@ -8777,7 +8766,7 @@ void MainWindow::applyThemeToAll(const Theme &t) {
     emit themeChanged();
 }
 
-// ─── Compare picker — shared by "Compare (inbuilt)" and "ComparePlus" ──
+// ─── Compare picker — shared by every Compare menu entry ────────────────
 //
 // Pops a 2-step QInputDialog (LEFT, then RIGHT). Each step lets the user
 // pick any open editor tab (with ● unsaved markers) or browse for a file
@@ -9222,7 +9211,7 @@ void MainWindow::macroEnsureObject() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// Update check (notify-only, Notepad++ style)
+// Update check (notify-only)
 // ═══════════════════════════════════════════════════════════════════════
 //
 // Flow:
@@ -9387,7 +9376,7 @@ void MainWindow::checkForUpdates(bool silent) {
 
         // A newer release is available — build a rich dialog with
         // Download, Release Notes, and Later buttons. "Download" opens
-        // the release page (same as Notepad++) — we deliberately do NOT
+        // the release page — we deliberately do NOT
         // auto-install because that needs per-platform signature
         // verification and is easy to get wrong.
         QString msg = tr(
@@ -9600,8 +9589,9 @@ void MainWindow::syncViewMenuToActiveEditor() {
 
     // Both are set explicitly: sync() blocks signals, so QActionGroup never
     // sees the change and will not un-check the other one for us.
-    sync("viewNpcModeAbbreviation", cfg.npcDisplayMode != 1);
-    sync("viewNpcModeCodepoint",    cfg.npcDisplayMode == 1);
+    const bool codePointLabels = cfg.symbolLabel == QLatin1String(Config::kSymbolLabelCodePoint);
+    sync("viewSymbolLabelShortName", !codePointLabels);
+    sync("viewSymbolLabelCodePoint", codePointLabels);
 
     // Derived: checked only when all four it drives are on.
     sync("viewShowAllCharacters", cfg.showWhitespace && cfg.showEol

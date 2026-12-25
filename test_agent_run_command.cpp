@@ -13,7 +13,9 @@
 //      dies too); invalid UTF-8 and escape sequences are survived.
 //   C. The AI panel: the tool is offered in the Agent segment with a project
 //      folder only; AiTools::execute never runs it; a card waits for the
-//      user (nothing runs meanwhile); Don't run runs nothing; Run runs the
+//      user (nothing runs meanwhile); Don't run runs nothing; the card's
+//      title is plain words and no transcript row is spread over free
+//      height after Don't run; Run runs the
 //      command as edited on the card; folder escapes get no card; repeats
 //      of a failed or declined command get no card; per-turn cap; warnings
 //      and "allow again"; the panel's Stop and closing the panel end the
@@ -37,6 +39,7 @@
 #include "ai_tools.h"
 #include "aipanel.h"
 #include "config.h"
+#include "edit_plan.h"
 #include "ollama.h"
 #include "shell_choice.h"
 
@@ -727,6 +730,39 @@ public:
     // The command cards on screen, with the status line of each. The test has
     // no running event loop, so a re-render's deleteLater'd widgets are
     // deleted here first (the app deletes them at once).
+    // The text of every label on a command card (its title, heading, notes).
+    static QStringList cardLabels(const Card &c) {
+        QStringList out;
+        QWidget *frame = c && c->statusLbl ? c->statusLbl->parentWidget() : nullptr;
+        if (frame)
+            for (const QLabel *l : frame->findChildren<QLabel *>()) out << l->text();
+        return out;
+    }
+    // Each row of the transcript: the height the chat column gave it and the
+    // height it needs at its width. A row given more than it needs shows the
+    // difference as blank space inside it.
+    struct Row {
+        QString what;
+        int given;
+        int needed;
+    };
+    static QVector<Row> transcriptRows(AIPanel *p) {
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QApplication::processEvents();
+        QVector<Row> out;
+        QVBoxLayout *lay = p->m_chatLayout;
+        lay->activate();
+        for (int i = 0; i < lay->count(); ++i) {
+            QWidget *w = lay->itemAt(i)->widget();
+            if (!w || w->isHidden() || w == p->m_editPlan) continue;
+            const int needed = w->hasHeightForWidth() ? w->heightForWidth(w->width()) : w->sizeHint().height();
+            QString what = QString::fromLatin1(w->metaObject()->className());
+            if (w->findChild<QFrame *>(QStringLiteral("commandApprovalCard"))) what = QStringLiteral("command card");
+            else if (w->findChild<QFrame *>(QStringLiteral("assistantCard"))) what = QStringLiteral("reply");
+            out << Row{what, w->height(), needed};
+        }
+        return out;
+    }
     static QStringList cardsOnScreen(AIPanel *p) {
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         QStringList out;
@@ -1085,6 +1121,75 @@ static void testDenyApproveEdit(MockOllama &mock, const QString &ws) {
     driveTurn(p, [](const AIPanelTestAccess::Card &) { return false; });
     check("Esc on the card: not run", !QFileInfo::exists(marker)
                                           && lastToolResult(s.seen.value(1)).value("error_kind").toString() == QLatin1String("user_rejected"));
+    delete p;
+}
+
+// The card in a shown window: a plain title, not the tool's name, and no
+// blank space in the transcript once the user has chosen Don't run (the
+// reply below the card used to be spread over the free height).
+static void testCardTitleAndLayout(MockOllama &mock, const QString &ws) {
+    std::printf("\n-- C2b the card's title, and no blank gap after Don't run\n");
+    QWidget top;
+    auto *lay = new QVBoxLayout(&top);
+    AIPanel *p = makePanel(mock, ws);
+    lay->addWidget(p);
+    top.resize(560, 900);
+    top.show();
+    AIPanelTestAccess::setAgent(p);
+    const QString marker = ws + QStringLiteral("/gap-marker");
+    QFile::remove(marker);
+    Script s;
+    s.steps = {[&](const QJsonObject &) {
+                   return chatReply("I'll clean the build output first.",
+                                    QJsonArray{runCall(selfCmd({"touch", marker}))});
+               },
+               [](const QJsonObject &) { return chatReply("Understood, I won't run it."); }};
+    s.install(mock);
+    AIPanelTestAccess::send(p, QStringLiteral("clean and test"));
+    waitUntil([&]() { return !AIPanelTestAccess::commandCard(p).isNull(); });
+    auto card = AIPanelTestAccess::commandCard(p);
+    settle(300);
+    const QString labels = AIPanelTestAccess::cardLabels(card).join(QLatin1String(" | "));
+    check(QStringLiteral("the card has a plain title, not the tool's name (%1)").arg(labels.left(160)),
+          labels.contains(QLatin1String("Run a command")) && !labels.contains(QLatin1String("run_project_command")));
+    check("its heading names the project folder and the time limit",
+          labels.contains(QStringLiteral("in ") + QFileInfo(ws).fileName())
+              && labels.contains(QLatin1String("time limit 2 min")));
+    // Every row is exactly as tall as it needs; the free height of a short
+    // transcript goes below the last row.
+    auto rowsFit = [&](const QString &when) {
+        QStringList report;
+        bool fit = true, sawCard = false, sawReply = false;
+        for (const auto &r : AIPanelTestAccess::transcriptRows(p)) {
+            report << QStringLiteral("%1 %2/%3").arg(r.what).arg(r.given).arg(r.needed);
+            fit = fit && r.given <= r.needed + 2;
+            sawCard = sawCard || r.what == QLatin1String("command card");
+            sawReply = sawReply || r.what == QLatin1String("reply");
+        }
+        check(QStringLiteral("%1: no row is taller than it needs (given/needed: %2)")
+                  .arg(when, report.join(QLatin1String(", "))),
+              fit && sawCard && (sawReply || when.startsWith(QLatin1String("waiting"))));
+    };
+    rowsFit(QStringLiteral("waiting"));
+    check("Don't run clicked", AIPanelTestAccess::clickDontRun(card));
+    driveTurn(p, [](const AIPanelTestAccess::Card &) { return false; });
+    settle(300);
+    check("Don't run: nothing ran", !QFileInfo::exists(marker));
+    rowsFit(QStringLiteral("after Don't run"));
+    AIPanelTestAccess::rerender(p);
+    settle(300);
+    rowsFit(QStringLiteral("after a re-render"));
+    // A second turn and a cleared chat keep the transcript at the top too.
+    AIPanelTestAccess::clearChat(p);
+    s.steps = {[](const QJsonObject &) { return chatReply("hello"); }};
+    s.install(mock);
+    AIPanelTestAccess::send(p, QStringLiteral("hi"));
+    driveTurn(p, [](const AIPanelTestAccess::Card &) { return false; }, 20000);
+    settle(300);
+    bool replyFits = false;
+    for (const auto &r : AIPanelTestAccess::transcriptRows(p))
+        if (r.what == QLatin1String("reply")) replyFits = r.given <= r.needed + 2;
+    check("after Clear, a short reply is not spread over the free height either", replyFits);
     delete p;
 }
 
@@ -1569,6 +1674,7 @@ int main(int argc, char *argv[]) {
     }
     testOfferedOnlyInAgent(mock, ws);
     testDenyApproveEdit(mock, ws);
+    testCardTitleAndLayout(mock, ws);
     testRefusalsWithoutCard(mock, ws);
     testWarningsAllowAndCloud(mock, ws);
     testStopAndClose(mock, ws);

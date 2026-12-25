@@ -600,6 +600,10 @@ QString messageTranscriptHtml(const QVector<AIPanel::ChatMessage> &messages,
 // live further down near renderTranscript(). Declared here so earlier
 // methods (clearChat, etc.) can call them.
 static void aiClearChat(QVBoxLayout *layout);
+// A widget of the chat column that is not a transcript row (the edit plan):
+// it stays below the rows and survives aiClearChat.
+static const char *const kChatPinnedProp = "npChatPinned";
+static int aiChatInsertIndex(QVBoxLayout *layout);
 static void aiAddUserBubble(QVBoxLayout *target, const QString &text,
                             const AiPalette &pal);
 static QFrame *aiAddAssistantCard(QVBoxLayout *target,
@@ -1663,16 +1667,19 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     m_chatLayout = new QVBoxLayout(m_chatContent);
     m_chatLayout->setContentsMargins(18, 18, 18, 18);
     m_chatLayout->setSpacing(0);
-    m_chatLayout->addStretch(1);   // bubbles get inserted BEFORE this stretch
 
     // v0.1.61 (Item 8) — Edit Plan list lives INLINE inside the chat
-    // scroll content (parented to m_chatContent), positioned after the
-    // stretch so it always sits at the bottom of the transcript when
-    // it has rows. Hidden by default; addEdit() makes it visible.
+    // scroll content (parented to m_chatContent), right after the last
+    // transcript row. Hidden by default; addEdit() makes it visible.
     // Replaces the previous QTabWidget(Chat | Composer) split.
+    // The column is [transcript rows..., edit plan, stretch]: rows go in
+    // before the edit plan (aiChatInsertIndex) and the stretch takes the free
+    // height of a short transcript, so no row is spread taller than it needs.
     m_editPlan = new EditPlanList(m_chatContent);
     m_editPlan->setVisible(false);
+    m_editPlan->setProperty(kChatPinnedProp, true);
     m_chatLayout->addWidget(m_editPlan, 0);
+    m_chatLayout->addStretch(1);
 
     // Apply pipeline — when the user clicks Apply All / Apply Selected
     // inside EditPlanList, write each (absPath, afterText) to disk and
@@ -4715,10 +4722,26 @@ void AIPanel::updateVoiceButtonVisual(bool recording) {
 // silently drops nested backgrounds). The rendering cost is comparable
 // for our message volumes; the visual certainty is the whole point.
 
+// Where the next transcript row goes: after the last row, before the pinned
+// widgets and the stretch that end the column.
+static int aiChatInsertIndex(QVBoxLayout *layout) {
+    int i = layout->count();
+    while (i > 0) {
+        QLayoutItem *it = layout->itemAt(i - 1);
+        QWidget *w = it->widget();
+        if (!it->spacerItem() && !(w && w->property(kChatPinnedProp).toBool())) break;
+        --i;
+    }
+    return i;
+}
+
 static void aiClearChat(QVBoxLayout *layout) {
     if (!layout) return;
-    // Remove all items except the trailing stretch (last item).
-    while (layout->count() > 1) {
+    // Remove the transcript rows; the pinned widgets and the stretch stay.
+    // (This used to keep only the last item, which dropped the stretch on
+    // the first re-render: every row then shared the free height and a
+    // short reply showed it as blank space inside its bubble.)
+    for (int n = aiChatInsertIndex(layout); n > 0; --n) {
         QLayoutItem *it = layout->takeAt(0);
         if (QWidget *w = it->widget()) w->deleteLater();
         delete it;
@@ -4782,7 +4805,7 @@ static void aiAddUserBubble(QVBoxLayout *target, const QString &text,
 
     rowLay->addWidget(stack, 0, Qt::AlignRight);
 
-    target->insertWidget(target->count() - 1, row);
+    target->insertWidget(aiChatInsertIndex(target), row);
 }
 
 // Assistant card — distinct background, accent left stripe, model label,
@@ -4992,7 +5015,7 @@ static QFrame *aiAddAssistantCard(QVBoxLayout *target,
     rowLay->setSpacing(0);
     rowLay->addWidget(card);
 
-    target->insertWidget(target->count() - 1, row);
+    target->insertWidget(aiChatInsertIndex(target), row);
     if (outBody) *outBody = body;
     return card;
 }
@@ -5028,7 +5051,7 @@ static void aiAddErrorCard(QVBoxLayout *target, const QString &text,
     rowLay->setContentsMargins(0, 0, 0, 12);
     rowLay->setSpacing(0);
     rowLay->addWidget(card);
-    target->insertWidget(target->count() - 1, row);
+    target->insertWidget(aiChatInsertIndex(target), row);
 }
 
 void AIPanel::renderTranscript() {
@@ -6282,7 +6305,7 @@ QLabel *AIPanel::renderContextNotice(const QString &text) {
     lbl->setStyleSheet(QString("color:%1; background:transparent; font-size:11px;")
                            .arg(pal.muted));
     lay->addWidget(lbl, 1);
-    m_chatLayout->insertWidget(m_chatLayout->count() - 1, card);
+    m_chatLayout->insertWidget(aiChatInsertIndex(m_chatLayout), card);
     return lbl;
 }
 
@@ -6324,7 +6347,7 @@ void AIPanel::renderTruncationNotice(const QString &reason) {
     rowLay->setContentsMargins(0, 0, 0, 12);
     rowLay->setSpacing(0);
     rowLay->addWidget(card);
-    m_chatLayout->insertWidget(m_chatLayout->count() - 1, row);
+    m_chatLayout->insertWidget(aiChatInsertIndex(m_chatLayout), row);
 }
 
 void AIPanel::renderRefusedNotice() {
@@ -6358,7 +6381,7 @@ void AIPanel::renderRefusedNotice() {
         .arg(pal.btnBg, pal.inputText, pal.btnBorder, pal.btnHover));
     connect(retryBtn, &QPushButton::clicked, this, [this]() { retryLastTurn(); });
     lay->addWidget(retryBtn);
-    m_chatLayout->insertWidget(m_chatLayout->count() - 1, card);
+    m_chatLayout->insertWidget(aiChatInsertIndex(m_chatLayout), card);
 }
 
 void AIPanel::retryLastTurn() {
@@ -6614,7 +6637,7 @@ QFrame *aiAddToolCallCard(QVBoxLayout *target,
     rowLay->setContentsMargins(0, 0, 0, 6);
     rowLay->setSpacing(0);
     rowLay->addWidget(card);
-    target->insertWidget(target->count() - 1, row);
+    target->insertWidget(aiChatInsertIndex(target), row);
     return card;
 }
 } // anon
@@ -7332,7 +7355,7 @@ void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
     rowLay->setContentsMargins(0, 0, 0, 12);
     rowLay->setSpacing(0);
     rowLay->addWidget(card);
-    m_chatLayout->insertWidget(m_chatLayout->count() - 1, row);
+    m_chatLayout->insertWidget(aiChatInsertIndex(m_chatLayout), row);
 
     // Refresh the record's live-widget handles so a later resolution updates
     // whichever card instance is currently on screen.
@@ -10111,7 +10134,7 @@ VegaChartRenderer *AIPanel::addChartCard(const QJsonObject &vegaLiteSpec,
     rowLay->setContentsMargins(0, 0, 0, 12);
     rowLay->setSpacing(0);
     rowLay->addWidget(card);
-    m_chatLayout->insertWidget(m_chatLayout->count() - 1, row);
+    m_chatLayout->insertWidget(aiChatInsertIndex(m_chatLayout), row);
 
     // Feed the spec in. setSpec stashes it if the WebEngine page isn't ready
     // yet and replays on loadFinished; in lite-mode the stub just stashes it.
@@ -10347,7 +10370,7 @@ void AIPanel::renderCommandCard(const QSharedPointer<PendingApproval> &pa) {
     const AiPalette pal = aiPalette();
 
     // A card already on screen is replaced in place.
-    int insertAt = m_chatLayout->count() - 1;
+    int insertAt = aiChatInsertIndex(m_chatLayout);
     if (pa->statusLbl) {
         QWidget *oldRow = pa->statusLbl->parentWidget() ? pa->statusLbl->parentWidget()->parentWidget()
                                                         : nullptr;
@@ -10375,14 +10398,24 @@ void AIPanel::renderCommandCard(const QSharedPointer<PendingApproval> &pa) {
     lay->setSpacing(6);
 
     auto *hdr = new QLabel(card);
+    hdr->setObjectName(QStringLiteral("commandTitle"));
     hdr->setTextFormat(Qt::RichText);
     hdr->setWordWrap(true);
-    //: Header of a project-command card. %1 = folder relative to the project
-    //: ("." is its top folder); %n = seconds before the command is stopped.
-    const QString where = tr("in %1 · stopped after %n s if still running", nullptr, run->req.timeoutSec)
-                              .arg(run->req.folderShown);
+    // The folder by name: the project's own name for its top folder, else
+    // project/sub/folder.
+    const QString project = QFileInfo(run->req.workspace).fileName();
+    const QString folder = run->req.folderShown == QLatin1String(".")
+                               ? project
+                               : project + QLatin1Char('/') + QDir::fromNativeSeparators(run->req.folderShown);
+    const int limit = run->req.timeoutSec;
+    //: Time limit of a project command, shown after "time limit"
+    const QString limitText = limit % 60 == 0 ? tr("%n min", nullptr, limit / 60) : tr("%n s", nullptr, limit);
+    //: Heading of a project-command card, after its title. %1 = folder name
+    //: (the project's name for its top folder); %2 = time limit, such as "2 min"
+    const QString where = tr("in %1 · time limit %2").arg(folder, limitText);
+    //: Title of the card where the user approves a command the AI agent wants to run
     hdr->setText(QStringLiteral("<b>%1</b> &nbsp; <span style='color:%2;'>%3</span>")
-                     .arg(pa->name.toHtmlEscaped(), pal.muted, where.toHtmlEscaped()));
+                     .arg(tr("Run a command").toHtmlEscaped(), pal.muted, where.toHtmlEscaped()));
     hdr->setStyleSheet(QString("color:%1; background:transparent;").arg(pal.headerFg));
     lay->addWidget(hdr);
 
@@ -10530,17 +10563,15 @@ void AIPanel::renderCommandCard(const QSharedPointer<PendingApproval> &pa) {
     if (btnRow->count() > 0) lay->addLayout(btnRow);
     else delete btnRow;
 
+    // A short transcript's free height goes to the chat column's stretch,
+    // below the last row (see aiChatInsertIndex).
     auto *row = new QWidget(m_chatContent);
     row->setStyleSheet(QStringLiteral("background:transparent;"));
-    // The transcript can be shorter than the view; its free height then goes
-    // below the card rather than into the user's question above it.
-    row->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     auto *rowLay = new QVBoxLayout(row);
     rowLay->setContentsMargins(0, 0, 0, 12);
     rowLay->setSpacing(0);
     rowLay->addWidget(card);
-    rowLay->addStretch(1);
-    m_chatLayout->insertWidget(qBound(0, insertAt, m_chatLayout->count() - 1), row);
+    m_chatLayout->insertWidget(qBound(0, insertAt, aiChatInsertIndex(m_chatLayout)), row);
 
     pa->statusLbl = status;
     pa->approveBtn = runBtn;

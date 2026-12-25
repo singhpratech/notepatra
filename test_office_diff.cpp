@@ -3,10 +3,12 @@
  * (RustCore::officeDiff / officeRead, rust-core/src/office.rs). Parsing
  * detail, zip-bomb and fuzz coverage live in the Rust tests
  * (office_tests.rs); this pins the wrapper contract the UI builds on: the
- * JSON shapes, error codes, empty sides, non-ASCII text and speed.
+ * JSON shapes, error codes, empty sides, non-ASCII text and speed, and the
+ * compare page GitOfficeDiff builds from them.
  * Fixtures are built here as stored zips, so no binary files are committed.
  */
 
+#include "src/git_office_diff.h"
 #include "src/rustbridge.h"
 
 #include <QByteArray>
@@ -15,6 +17,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -182,6 +185,49 @@ static QJsonObject firstWhere(const QJsonArray &a, const QString &key, const QSt
     return {};
 }
 
+// ── Compare page helpers ──
+
+static GitOfficeDiff::Colors pageColors() {
+    GitOfficeDiff::Colors c;
+    c.text = QStringLiteral("#111111");
+    c.muted = QStringLiteral("#777777");
+    c.border = QStringLiteral("#dddddd");
+    c.card = QStringLiteral("#ffffff");
+    c.head = QStringLiteral("#eeeeee");
+    c.addBg = QStringLiteral("#e6ffec");
+    c.addFg = QStringLiteral("#116329");
+    c.delBg = QStringLiteral("#ffebe9");
+    c.delFg = QStringLiteral("#82071e");
+    c.modBg = QStringLiteral("#fff8c5");
+    c.modFg = QStringLiteral("#6e5400");
+    return c;
+}
+
+// The page as the reader sees it: tags dropped, entities decoded.
+static QString pageText(const QString &html) {
+    QString t = html;
+    t.replace(QRegularExpression(QStringLiteral("<br>|</p>|</tr>")), QStringLiteral("\n"));
+    t.remove(QRegularExpression(QStringLiteral("<[^>]*>")));
+    t.replace(QLatin1String("&nbsp;"), QLatin1String(" "));
+    t.replace(QLatin1String("&rarr;"), QLatin1String("->"));
+    t.replace(QLatin1String("&middot;"), QLatin1String("|"));
+    t.replace(QLatin1String("&lt;"), QLatin1String("<"));
+    t.replace(QLatin1String("&gt;"), QLatin1String(">"));
+    t.replace(QLatin1String("&quot;"), QLatin1String("\""));
+    t.replace(QLatin1String("&#39;"), QLatin1String("'"));
+    t.replace(QLatin1String("&amp;"), QLatin1String("&"));
+    return t;
+}
+
+// Rows QTextBrowser has to lay out: table rows and paragraphs.
+static int pageRows(const QString &html) {
+    return html.count(QLatin1String("<tr")) + html.count(QLatin1String("<p "));
+}
+
+static QJsonObject parseJson(const QString &s) {
+    return QJsonDocument::fromJson(s.toUtf8()).object();
+}
+
 int main(int argc, char **argv) {
     QCoreApplication app(argc, argv);
 
@@ -345,6 +391,163 @@ int main(int argc, char **argv) {
                                 !RustCore::officeKindForPath(QStringLiteral("dir.xlsx/file")) &&
                                 !RustCore::officeKindForPath(QStringLiteral(".docx")) &&
                                 !RustCore::officeKindForPath(QStringLiteral("README")));
+    }
+
+
+    // ── The compare page (GitOfficeDiff) ──
+    {
+        const GitOfficeDiff::Colors c = pageColors();
+        const auto row = [](int r, const QString &v) {
+            return QStringLiteral("<row r=\"%1\"><c r=\"A%1\"><v>%2</v></c></row>").arg(r).arg(v);
+        };
+        const QByteArray abc = xlsx({{QStringLiteral("Alpha"), row(1, "1")},
+                                     {QStringLiteral("Beta"), row(1, "2")},
+                                     {QStringLiteral("Gamma"), row(1, "3")}});
+        const QByteArray bca = xlsx({{QStringLiteral("Beta"), row(1, "2")},
+                                     {QStringLiteral("Gamma"), row(1, "3")},
+                                     {QStringLiteral("Alpha"), row(1, "1")}});
+        const QString moved = pageText(GitOfficeDiff::toHtml(RustCore::officeDiff(abc, bca), c));
+        check("page: a moved sheet tab is shown, on that sheet only",
+              moved.count(QLatin1String("tab moved")) == 1 &&
+                  moved.contains(QLatin1String("Alpha | tab moved")) &&
+                  moved.contains(QLatin1String("reordered")),
+              moved.left(600));
+        const QString same = pageText(GitOfficeDiff::toHtml(RustCore::officeDiff(abc, abc), c));
+        check("page: sheets in the same order are not 'moved'",
+              !same.contains(QLatin1String("moved")) && !same.contains(QLatin1String("reordered")),
+              same.left(400));
+
+        const QString retyped = pageText(GitOfficeDiff::toHtml(
+            parseJson(QStringLiteral(
+                "{\"ok\":true,\"kind\":\"document\",\"change_count\":2,\"entries\":["
+                "{\"type\":\"h\",\"level\":1,\"op\":\"modified\",\"old_type\":\"h\","
+                "\"old_level\":2,\"old_text\":\"Outlook\",\"text\":\"Outlook\","
+                "\"segments\":[{\"op\":\"equal\",\"text\":\"Outlook\"}]},"
+                "{\"type\":\"h\",\"level\":2,\"op\":\"modified\",\"old_type\":\"p\","
+                "\"old_text\":\"Costs\",\"text\":\"Costs\","
+                "\"segments\":[{\"op\":\"equal\",\"text\":\"Costs\"}]}]}")),
+            c));
+        check("page: a heading-level change says what it was",
+              retyped.contains(QLatin1String("Outlook (was heading 2)")), retyped.left(600));
+        check("page: body text made a heading says so",
+              retyped.contains(QLatin1String("Costs (was body text)")), retyped.left(600));
+
+        // Rust stopped listing at its output cap (3 listed), below max_changes.
+        const QString capped = pageText(GitOfficeDiff::toHtml(
+            parseJson(QStringLiteral(
+                "{\"ok\":true,\"kind\":\"spreadsheet\",\"change_count\":9000,\"listed\":3,"
+                "\"max_changes\":5000,\"truncated\":true,\"sheets\":[{\"name\":\"S\","
+                "\"old_index\":0,\"new_index\":0,\"status\":\"changed\",\"change_count\":9000,"
+                "\"changes\":[{\"ref\":\"A1\",\"type\":\"added\",\"old\":null,\"new\":\"1\"},"
+                "{\"ref\":\"A2\",\"type\":\"added\",\"old\":null,\"new\":\"50%1 off %2\"},"
+                "{\"ref\":\"A3\",\"type\":\"added\",\"old\":null,\"new\":\"3\"}]}]}")),
+            c));
+        check("page: the 'not all shown' note counts the cells listed, not max_changes",
+              capped.contains(QLatin1String("Showing 3 of ")) &&
+                  !capped.contains(QLatin1String("5000")) && !capped.contains(QLatin1String("5,000")),
+              capped.left(600));
+        check("page: %N in a cell is shown as typed", capped.contains(QLatin1String("50%1 off %2")),
+              capped.left(600));
+
+        const QJsonObject mixed = RustCore::officeDiff(abc, docx({QStringLiteral("x")}));
+        const QString mixedMsg = GitOfficeDiff::errorMessage(mixed);
+        check("page: a spreadsheet against a document is explained as such",
+              mixed.value(QStringLiteral("code")).toString() == QLatin1String("kind_mismatch") &&
+                  mixedMsg.contains(QLatin1String("spreadsheet")) &&
+                  !mixedMsg.contains(QLatin1String("isn't a Word")),
+              mixedMsg + QStringLiteral(" | ") + dump(mixed));
+
+        const QString docPage = pageText(GitOfficeDiff::toHtml(
+            RustCore::officeDiff(docx({QStringLiteral("a")}), docx({QStringLiteral("b")})), c));
+        check("page: a document compare says headers, footnotes and comments are not compared",
+              docPage.contains(QLatin1String("Headers, footers, footnotes, endnotes, comments")) &&
+                  docPage.contains(QLatin1String("not compared")),
+              docPage.left(600));
+        check("page: a spreadsheet compare says formatting and merged cells are not compared",
+              moved.contains(QLatin1String("merged cells")) &&
+                  moved.contains(QLatin1String("not compared")),
+              moved.left(600));
+
+        // A huge result must not reach QTextBrowser whole (it lays the page out
+        // on the GUI thread: 5000 table rows froze the window for 3-4 s).
+        QString cells;
+        for (int i = 1; i <= 5000; ++i)
+            cells += QStringLiteral("%1{\"ref\":\"A%2\",\"type\":\"modified\",\"old\":\"%2\","
+                                    "\"new\":\"x%2\"}")
+                         .arg(i > 1 ? QStringLiteral(",") : QString())
+                         .arg(i);
+        const QString bigSheet = GitOfficeDiff::toHtml(
+            parseJson(QStringLiteral("{\"ok\":true,\"kind\":\"spreadsheet\",\"change_count\":5000,"
+                                     "\"listed\":5000,\"sheets\":[{\"name\":\"S\",\"status\":"
+                                     "\"changed\",\"old_index\":0,\"new_index\":0,"
+                                     "\"change_count\":5000,\"changes\":[%1]}]}")
+                          .arg(cells)),
+            c);
+        check("page: 5000 changed cells draw at most kMaxRows rows",
+              pageRows(bigSheet) <= GitOfficeDiff::kMaxRows + 8 &&
+                  pageText(bigSheet).contains(QLatin1String("not shown")),
+              QString::number(pageRows(bigSheet)));
+        QString paras;
+        for (int i = 0; i < 20000; ++i)
+            paras += QStringLiteral("%1{\"type\":\"p\",\"op\":\"added\",\"new_index\":%2,"
+                                    "\"text\":\"para %2\"}")
+                         .arg(i > 0 ? QStringLiteral(",") : QString())
+                         .arg(i);
+        const QString bigDoc = GitOfficeDiff::toHtml(
+            parseJson(QStringLiteral("{\"ok\":true,\"kind\":\"document\",\"change_count\":20000,"
+                                     "\"entries\":[%1]}")
+                          .arg(paras)),
+            c);
+        check("page: 20000 changed paragraphs draw at most kMaxRows rows",
+              pageRows(bigDoc) <= GitOfficeDiff::kMaxRows + 8 &&
+                  pageText(bigDoc).contains(QLatin1String("Showing ")),
+              QString::number(pageRows(bigDoc)));
+        QString wordy;
+        const QString words = QString(GitOfficeDiff::kMaxChars, QLatin1Char('v'));
+        for (int i = 0; i < 900; ++i)
+            wordy += QStringLiteral("%1{\"type\":\"p\",\"op\":\"added\",\"new_index\":%2,"
+                                    "\"text\":\"%3\"}")
+                         .arg(i > 0 ? QStringLiteral(",") : QString())
+                         .arg(i)
+                         .arg(words);
+        const QString wordyDoc = pageText(GitOfficeDiff::toHtml(
+            parseJson(QStringLiteral("{\"ok\":true,\"kind\":\"document\",\"change_count\":900,"
+                                     "\"entries\":[%1]}")
+                          .arg(wordy)),
+            c));
+        check("page: 900 long paragraphs stop at kMaxPageChars characters",
+              wordyDoc.size() < GitOfficeDiff::kMaxPageChars + 2 * GitOfficeDiff::kMaxChars + 2000 &&
+                  wordyDoc.contains(QLatin1String("Showing ")),
+              QString::number(wordyDoc.size()));
+        const QString longText(1000000, QLatin1Char('w'));
+        const QString oneLong = GitOfficeDiff::toHtml(
+            parseJson(QStringLiteral("{\"ok\":true,\"kind\":\"document\",\"change_count\":1,"
+                                     "\"entries\":[{\"type\":\"p\",\"op\":\"added\","
+                                     "\"new_index\":0,\"text\":\"%1\"}]}")
+                          .arg(longText)),
+            c);
+        check("page: a 1,000,000-character paragraph is cut to kMaxChars",
+              oneLong.size() < GitOfficeDiff::kMaxChars + 4000 &&
+                  pageText(oneLong).contains(QLatin1String("not shown")),
+              QString::number(oneLong.size()));
+        const QString emoji = QString(GitOfficeDiff::kMaxChars - 1, QLatin1Char('a')) +
+                              QString::fromUtf8("\xF0\x9F\x98\x80 tail");
+        QJsonObject e;
+        e.insert(QStringLiteral("type"), QStringLiteral("p"));
+        e.insert(QStringLiteral("op"), QStringLiteral("added"));
+        e.insert(QStringLiteral("text"), emoji);
+        QJsonObject doc;
+        doc.insert(QStringLiteral("ok"), true);
+        doc.insert(QStringLiteral("kind"), QStringLiteral("document"));
+        doc.insert(QStringLiteral("change_count"), 1);
+        doc.insert(QStringLiteral("entries"), QJsonArray{e});
+        const QString cut = GitOfficeDiff::toHtml(doc, c);
+        bool lone = false;
+        for (int i = 0; i < cut.size(); ++i)
+            if (cut.at(i).isHighSurrogate() &&
+                (i + 1 >= cut.size() || !cut.at(i + 1).isLowSurrogate()))
+                lone = true;
+        check("page: the cut never splits a surrogate pair", !lone);
     }
 
     // ── Speed: 100k cells each side, 1000 changes, through the bridge ──

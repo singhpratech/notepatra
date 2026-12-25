@@ -7,6 +7,9 @@ use super::*;
 use serde_json::Value;
 use std::io::Write as _;
 
+#[path = "office_fuzz.rs"]
+mod fuzz;
+
 // ── Fixture builders ───────────────────────────────────────
 
 struct Entry {
@@ -206,7 +209,7 @@ fn docx_paras(paras: &[&str]) -> Vec<u8> {
     docx(&paras.iter().map(|p| wp(p)).collect::<String>())
 }
 
-const ODF_NS: &str = "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\"";
+const ODF_NS: &str = "xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:table=\"urn:oasis:names:tc:opendocument:xmlns:table:1.0\" xmlns:text=\"urn:oasis:names:tc:opendocument:xmlns:text:1.0\" xmlns:calcext=\"urn:org:documentfoundation:names:experimental:calc:xmlns:calcext:1.0\"";
 
 fn odf(mime: &str, body: &str, manifest_extra: &str) -> Vec<u8> {
     let mut m = entry("mimetype", mime);
@@ -1339,4 +1342,634 @@ fn large_document_is_fast() {
     assert_eq!(v["modified"], 200);
     assert_eq!(v["unchanged"], 19_800);
     assert!(t.elapsed() < Duration::from_secs(20), "{:?}", t.elapsed());
+}
+
+// ── Expansion and output bounds ────────────────────────────
+
+/// Repeated ODS cells, ODF space runs and shared formulas multiply a few
+/// bytes of XML into far more text than the file holds. That text is
+/// charged against `max_text`, so a tiny file cannot make the reader
+/// allocate gigabytes (an allocation failure aborts the whole app, it is
+/// not a catchable panic).
+#[test]
+fn expanded_text_is_bounded() {
+    let lim = Limits::default();
+    // 1 KB string repeated over 400 000 cells: 400 MB of text from 2 KB of XML.
+    let ods_rep = ods(&format!(
+        r#"<table:table table:name="A"><table:table-row table:number-rows-repeated="100"><table:table-cell office:value-type="string" table:number-columns-repeated="4000"><text:p>{}</text:p></table:table-cell></table:table-row></table:table>"#,
+        "q".repeat(1000)
+    ));
+    let t = Instant::now();
+    assert_eq!(code(&read_with(&ods_rep, 0, 0, &lim)), "too_large");
+    assert!(t.elapsed() < Duration::from_secs(10), "{:?}", t.elapsed());
+
+    // <text:s text:c="1024"/> x 400 000: 400 MB of spaces.
+    let odt_s = odt(&format!(
+        "<text:p>{}</text:p>",
+        r#"<text:s text:c="1024"/>"#.repeat(400_000)
+    ));
+    assert_eq!(code(&read_with(&odt_s, 0, 0, &lim)), "too_large");
+
+    // A 1 KB shared formula copied into 400 000 follower cells.
+    let f = vec!["A1"; 333].join("+");
+    let mut rows = format!(
+        r#"<row r="1"><c r="B1"><f t="shared" ref="B1:B400000" si="0">{f}</f><v>0</v></c></row>"#
+    );
+    for r in 2..=400_000 {
+        rows.push_str(&format!(
+            r#"<row r="{r}"><c r="B{r}"><f t="shared" si="0"/></c></row>"#
+        ));
+    }
+    let shared = xlsx(&[("S", &rows)], &[]);
+    assert_eq!(code(&read_with(&shared, 0, 0, &lim)), "too_large");
+
+    // Ordinary repeats stay well inside the budget.
+    let small = ods(
+        r#"<table:table table:name="A"><table:table-row table:number-rows-repeated="1000"><table:table-cell office:value-type="string" table:number-columns-repeated="100"><text:p>n/a</text:p></table:table-cell></table:table-row></table:table>"#,
+    );
+    let v = read_with(&small, 0, 0, &lim);
+    ok(&v);
+    assert_eq!(v["cell_count"], 100_000);
+}
+
+/// One long shared string referenced by many cells is stored once, but the
+/// JSON would repeat it per cell: listing stops at `max_output` bytes.
+#[test]
+fn output_is_bounded_by_bytes() {
+    let lim = Limits::default();
+    let long = "w".repeat(64 * 1024);
+    let rows = |t: &str| {
+        let mut s = String::new();
+        for r in 1..=1000 {
+            s.push_str(&format!(
+                r#"<row r="{r}"><c r="A{r}" t="{t}"><v>0</v></c></row>"#
+            ));
+        }
+        s
+    };
+    let a = xlsx(&[("S", &rows("s"))], &[si(&long)]);
+    let raw = read_json(&a, 0, 0, &lim);
+    assert!(
+        raw.len() <= lim.max_output + 2 * long.len() + 4096,
+        "{} bytes",
+        raw.len()
+    );
+    let v = parse_out(&raw);
+    ok(&v);
+    assert_eq!(v["truncated"], true);
+    assert_eq!(v["cell_count"], 1000);
+
+    // Every cell changes from the long string to a number.
+    let b = xlsx(&[("S", &rows("n"))], &[]);
+    let raw = diff_json(&a, &b, 0, &lim);
+    assert!(
+        raw.len() <= lim.max_output + 2 * long.len() + 4096,
+        "{} bytes",
+        raw.len()
+    );
+    let v = parse_out(&raw);
+    ok(&v);
+    assert_eq!(v["truncated"], true);
+    assert_eq!(v["change_count"], 1000);
+    assert!(v["listed"].as_u64().unwrap() < 1000);
+
+    // Documents: 1000 paragraphs of 64 KB.
+    let paras: Vec<String> = (0..1000).map(|i| format!("{i} {long}")).collect();
+    let refs: Vec<&str> = paras.iter().map(String::as_str).collect();
+    let d = docx_paras(&refs);
+    let raw = diff_json(&[], &d, 0, &lim);
+    assert!(
+        raw.len() <= lim.max_output + 2 * long.len() + 4096,
+        "{} bytes",
+        raw.len()
+    );
+    let v = parse_out(&raw);
+    assert_eq!(v["truncated"], true);
+    assert_eq!(v["added"], 1000);
+}
+
+/// LibreOffice writes a formula's error result as an empty string value
+/// plus calcext:value-type="error"; the error text is the cell's paragraph.
+#[test]
+fn ods_error_results_read_as_the_error() {
+    let sheet = |a1: &str, err: &str| {
+        ods(&format!(
+            r#"<table:table table:name="S"><table:table-row><table:table-cell office:value-type="float" office:value="{a1}" calcext:value-type="float"><text:p>{a1}</text:p></table:table-cell><table:table-cell table:formula="of:=1/[.A1]" office:value-type="string" office:string-value="" calcext:value-type="error"><text:p>{err}</text:p></table:table-cell><table:table-cell table:formula="of:=&quot;&quot;" office:value-type="string" office:string-value="" calcext:value-type="string"><text:p/></table:table-cell></table:table-row></table:table>"#
+        ))
+    };
+    let a = sheet("0", "#DIV/0!");
+    let v = read(&a);
+    ok(&v);
+    let cells = cells_of(&v, 0);
+    assert_eq!(cell(&cells, "B1").unwrap().1, "#DIV/0!", "{v}");
+    // A formula returning "" stays an empty string.
+    assert_eq!(cell(&cells, "C1").unwrap().1, "");
+
+    // Only the error changes (same formula): the change must be reported.
+    let b = sheet("0", "#VALUE!");
+    let d = diff(&a, &b);
+    ok(&d);
+    assert_eq!(d["change_count"], 1, "{d}");
+    let ch = &d["sheets"][0]["changes"][0];
+    assert_eq!(ch["ref"], "B1");
+    assert_eq!(ch["old"], "#DIV/0!");
+    assert_eq!(ch["new"], "#VALUE!");
+}
+
+/// Excel stores control characters in strings as _xHHHH_ and a literal
+/// "_xHHHH_" as "_x005F_xHHHH_" (ECMA-376 ST_Xstring). Values must read
+/// decoded, and the same text written another way must compare equal.
+#[test]
+fn xlsx_xstring_escapes_are_decoded() {
+    let rows = r#"<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="inlineStr"><is><t>tab_x0009_in</t></is></c><c r="E1" t="str"><f>A1&amp;""</f><v>line1_x000D_
+line2</v></c><c r="F1" t="s"><v>3</v></c><c r="G1" t="s"><v>4</v></c></row>"#;
+    let a = xlsx(
+        &[("S", rows)],
+        &[
+            "<t xml:space=\"preserve\">line1_x000D_\nline2</t>".to_string(),
+            si("literal _x005F_x0041_ text"),
+            si("ctl_x0001_char"),
+            si("not escapes: _x12_ _xZZZZ_ _x0041"),
+            si("emoji _xD83D__xDE00_ pair"),
+        ],
+    );
+    let v = read(&a);
+    ok(&v);
+    let cells = cells_of(&v, 0);
+    let val = |r: &str| cell(&cells, r).unwrap().1.clone();
+    assert_eq!(val("A1"), "line1\r\nline2");
+    assert_eq!(val("B1"), "literal _x0041_ text");
+    assert_eq!(val("C1"), "ctl\u{1}char");
+    assert_eq!(val("D1"), "tab\tin");
+    assert_eq!(val("E1"), "line1\r\nline2");
+    assert_eq!(val("F1"), "not escapes: _x12_ _xZZZZ_ _x0041");
+    assert_eq!(val("G1"), "emoji \u{1F600} pair");
+
+    // The same text with a character reference instead of the escape
+    // (another tool's way of writing it): no change.
+    let b = xlsx(
+        &[("S", rows)],
+        &[
+            "<t xml:space=\"preserve\">line1&#13;\nline2</t>".to_string(),
+            si("literal _x005F_x0041_ text"),
+            "<t>ctl&#1;char</t>".to_string(),
+            si("not escapes: _x12_ _xZZZZ_ _x0041"),
+            si("emoji \u{1F600} pair"),
+        ],
+    );
+    let d = diff(&a, &b);
+    ok(&d);
+    assert_eq!(d["change_count"], 0, "{d}");
+}
+
+const HEADING_STYLES: &str = r#"<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:pPr><w:outlineLvl w:val="1"/></w:pPr></w:style>"#;
+
+/// With Track Changes on, Word keeps the paragraph's PREVIOUS properties
+/// inside w:pPrChange. They describe the old formatting, not the current.
+#[test]
+fn docx_tracked_formatting_change_uses_current_properties() {
+    let change = |old_ppr: &str| {
+        format!(
+            r#"<w:p><w:pPr><w:pPrChange w:id="1" w:author="R" w:date="2026-12-01T00:00:00Z"><w:pPr>{old_ppr}</w:pPr></w:pPrChange></w:pPr><w:r><w:t>Revenue</w:t></w:r></w:p>"#
+        )
+    };
+    // Heading 2 turned into body text, and a list item turned into body text.
+    let body = format!(
+        "{}{}",
+        change(r#"<w:pStyle w:val="Heading2"/>"#),
+        change(r#"<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>"#)
+    );
+    let v = read(&docx_with(&body, Some(HEADING_STYLES)));
+    ok(&v);
+    assert_eq!(
+        items_of(&v),
+        [
+            ("p".to_string(), "Revenue".to_string()),
+            ("p".to_string(), "Revenue".to_string())
+        ],
+        "{v}"
+    );
+    // So the type change shows up against the version before it.
+    let before = format!(
+        "{}{}",
+        r#"<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>Revenue</w:t></w:r></w:p>"#,
+        r#"<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t>Revenue</w:t></w:r></w:p>"#
+    );
+    let d = diff(
+        &docx_with(&before, Some(HEADING_STYLES)),
+        &docx_with(&body, Some(HEADING_STYLES)),
+    );
+    ok(&d);
+    assert_eq!(d["modified"], 2, "{d}");
+    assert_eq!(d["entries"][0]["old_type"], "h");
+    assert_eq!(d["entries"][1]["old_type"], "li");
+}
+
+/// Word ends every cell that holds a nested table with an empty paragraph,
+/// and Enter in a cell leaves one: blank paragraphs are left out in cells
+/// too, as they are in the body.
+#[test]
+fn docx_blank_paragraphs_in_cells_are_left_out() {
+    let cell = |inner: &str| format!("<w:tc><w:tcPr/>{inner}</w:tc>");
+    let blank = r#"<w:p><w:pPr><w:spacing w:after="0"/></w:pPr></w:p>"#;
+    let ws = r#"<w:p><w:r><w:t xml:space="preserve">   </w:t></w:r></w:p>"#;
+    let nested = format!(
+        "<w:tbl><w:tr>{}{}</w:tr></w:tbl>",
+        cell(&wp("in1")),
+        cell(&wp("in2"))
+    );
+    let with_blanks = format!(
+        "<w:tbl><w:tr>{}{}{}</w:tr></w:tbl>",
+        cell(&format!("{}{blank}", wp("a"))),
+        cell(&format!("{nested}{blank}")),
+        cell(&format!("{blank}{}{ws}{}", wp("b1"), wp("b2")))
+    );
+    let v = read(&docx(&with_blanks));
+    ok(&v);
+    assert_eq!(
+        items_of(&v),
+        [("row".to_string(), "a | in1 | in2 | b1 / b2".to_string())],
+        "{v}"
+    );
+    // Adding or removing a blank paragraph in a cell is not a change.
+    let without = format!(
+        "<w:tbl><w:tr>{}{}{}</w:tr></w:tbl>",
+        cell(&wp("a")),
+        cell(&nested),
+        cell(&format!("{}{}", wp("b1"), wp("b2")))
+    );
+    let d = diff(&docx(&without), &docx(&with_blanks));
+    ok(&d);
+    assert_eq!(d["change_count"], 0, "{d}");
+}
+
+/// A text box sits inside a run of its anchor paragraph. Its own
+/// paragraphs' properties (tab stops <w:tabs><w:tab/>) are not text, even
+/// though a run is open further out.
+#[test]
+fn docx_text_box_tab_stops_are_not_tabs() {
+    let tb = |tabs: &str| {
+        format!(
+            r#"<w:p><w:r><w:t xml:space="preserve">Covers </w:t></w:r><w:r><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><a:graphic><a:graphicData><wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:txbx><w:txbxContent><w:p><w:pPr>{tabs}</w:pPr><w:r><w:t>Boxed</w:t></w:r><w:r><w:tab/><w:t>note</w:t></w:r></w:p></w:txbxContent></wps:txbx></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice><mc:Fallback><w:pict/></mc:Fallback></mc:AlternateContent></w:r><w:r><w:t>the quarter.</w:t></w:r></w:p>"#
+        )
+    };
+    let plain = docx(&tb(""));
+    let stops = docx(&tb(
+        r#"<w:tabs><w:tab w:val="left" w:pos="720"/><w:tab w:val="right" w:pos="4320"/></w:tabs>"#,
+    ));
+    let v = read(&stops);
+    ok(&v);
+    assert_eq!(
+        items_of(&v),
+        [(
+            "p".to_string(),
+            "Covers Boxed\tnote the quarter.".to_string()
+        )],
+        "{v}"
+    );
+    let d = diff(&plain, &stops);
+    ok(&d);
+    assert_eq!(d["change_count"], 0, "{d}");
+}
+
+/// The WordprocessingML prefix is whatever the root binds to its
+/// namespace: tools built on ElementTree write ns0:, others a default
+/// namespace. The document must read the same as with w:.
+#[test]
+fn docx_any_namespace_prefix_reads_the_same() {
+    let body = format!(
+        r#"<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t>Title</w:t></w:r></w:p>{}<w:tbl><w:tr><w:tc>{}</w:tc><w:tc>{}</w:tc></w:tr></w:tbl><w:p><w:del><w:r><w:delText>gone</w:delText></w:r></w:del><w:r><w:t>kept</w:t></w:r></w:p>"#,
+        wp("Body text"),
+        wp("x"),
+        wp("y")
+    );
+    let with_prefix = |prefix: &str| {
+        let decl = if prefix.is_empty() {
+            format!("xmlns=\"{NS_W}\"")
+        } else {
+            format!("xmlns:{prefix}=\"{NS_W}\"")
+        };
+        let p = if prefix.is_empty() {
+            String::new()
+        } else {
+            format!("{prefix}:")
+        };
+        let doc = format!(
+            "<?xml version=\"1.0\"?><{p}document {decl}><{p}body>{}<{p}sectPr/></{p}body></{p}document>",
+            body.replace("w:", &p)
+        );
+        let styles = format!(
+            "<?xml version=\"1.0\"?><{p}styles {decl}>{}</{p}styles>",
+            HEADING_STYLES.replace("w:", &p)
+        );
+        zip_of(&[
+            entry("_rels/.rels", package_rels("word/document.xml")),
+            entry("word/document.xml", doc),
+            entry("word/styles.xml", styles),
+        ])
+    };
+    let reference = read(&with_prefix("w"));
+    ok(&reference);
+    assert_eq!(reference["item_count"], 4, "{reference}");
+    for prefix in ["ns0", ""] {
+        let v = read(&with_prefix(prefix));
+        ok(&v);
+        assert_eq!(v["items"], reference["items"], "prefix {prefix:?}: {v}");
+        let d = diff(&with_prefix("w"), &with_prefix(prefix));
+        assert_eq!(d["change_count"], 0, "prefix {prefix:?}: {d}");
+    }
+}
+
+/// A frame's or shape's svg:title / svg:desc is its alt text, not visible
+/// text (LibreOffice writes Word's text-box description there). The
+/// text:title field, which shows the document title, is visible.
+#[test]
+fn odf_alt_text_is_not_body_text() {
+    let svg = "xmlns:svg=\"urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\"";
+    let shape = |alt: &str| {
+        format!(
+            r#"<draw:custom-shape {svg} draw:name="Text Box 1"><svg:title>{alt} title</svg:title><svg:desc>{alt} description</svg:desc><text:p>Boxed note</text:p></draw:custom-shape>"#
+        )
+    };
+    let doc = |alt: &str| {
+        odt(&format!(
+            "<text:p>Covers {}the quarter of <text:title>Report</text:title>.</text:p>",
+            shape(alt)
+        ))
+    };
+    let v = read(&doc("Alt"));
+    ok(&v);
+    assert_eq!(
+        items_of(&v),
+        [(
+            "p".to_string(),
+            "Covers Boxed note the quarter of Report.".to_string()
+        )],
+        "{v}"
+    );
+    // Changing only the alt text is not a text change.
+    let d = diff(&doc("Alt"), &doc("Other"));
+    assert_eq!(d["change_count"], 0, "{d}");
+
+    let sheet = ods(&format!(
+        r#"<table:table table:name="S"><table:table-row><table:table-cell office:value-type="string"><text:p>cell</text:p>{}</table:table-cell></table:table-row></table:table>"#,
+        shape("Alt")
+    ));
+    let v = read(&sheet);
+    ok(&v);
+    assert_eq!(cells_of(&v, 0)[0].1, "cell\nBoxed note", "{v}");
+}
+
+/// A text box's words are joined to its anchor paragraph with one space,
+/// not two when the following text already starts with a space.
+#[test]
+fn text_box_join_uses_one_space() {
+    let box_docx = |after: &str| {
+        docx(&format!(
+            r#"<w:p><w:r><w:t xml:space="preserve">Covers </w:t></w:r><w:r><w:pict><v:textbox xmlns:v="urn:schemas-microsoft-com:vml"><w:txbxContent>{}</w:txbxContent></v:textbox></w:pict></w:r><w:r><w:t xml:space="preserve">{after}</w:t></w:r></w:p>"#,
+            wp("Boxed note")
+        ))
+    };
+    let box_odt = |after: &str| {
+        odt(&format!(
+            r#"<text:p>Covers <draw:frame xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"><draw:text-box><text:p>Boxed note</text:p></draw:text-box></draw:frame>{after}</text:p>"#
+        ))
+    };
+    for (after, want) in [
+        (" the quarter.", "Covers Boxed note the quarter."),
+        ("the quarter.", "Covers Boxed note the quarter."),
+    ] {
+        for v in [read(&box_docx(after)), read(&box_odt(after))] {
+            ok(&v);
+            assert_eq!(v["items"][0]["text"], want, "{v}");
+        }
+    }
+}
+
+/// DOCX keeps a paragraph's trailing space after a text box join.
+#[test]
+fn docx_trailing_space_after_text_box_is_kept() {
+    let d = docx(&format!(
+        r#"<w:p><w:r><w:t>Covers</w:t></w:r><w:r><w:pict><v:textbox xmlns:v="urn:schemas-microsoft-com:vml"><w:txbxContent>{}</w:txbxContent></v:textbox></w:pict></w:r><w:r><w:t xml:space="preserve">end </w:t></w:r></w:p>"#,
+        wp("Box ")
+    ));
+    let v = read(&d);
+    ok(&v);
+    assert_eq!(v["items"][0]["text"], "Covers Box end ", "{v}");
+}
+
+/// Paragraph type through style inheritance: a style based on a heading
+/// style is a heading (Word inherits the outline level), and numbering
+/// defined in a style ("List Bullet") makes a list item. Re-saving with
+/// the numbering written on the paragraph instead is not a change.
+#[test]
+fn docx_heading_and_list_types_follow_style_inheritance() {
+    let styles = r#"<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:outlineLvl w:val="0"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="MyHeading"><w:name w:val="My Heading"/><w:basedOn w:val="Heading1"/></w:style>
+<w:style w:type="paragraph" w:styleId="NotHeading"><w:name w:val="Not Heading"/><w:basedOn w:val="Heading1"/><w:pPr><w:outlineLvl w:val="9"/></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="ListBullet"><w:name w:val="List Bullet"/><w:pPr><w:numPr><w:numId w:val="3"/></w:numPr></w:pPr></w:style>
+<w:style w:type="paragraph" w:styleId="ListBullet2"><w:name w:val="List Bullet 2"/><w:basedOn w:val="ListBullet"/></w:style>
+<w:style w:type="paragraph" w:styleId="Loop1"><w:name w:val="Loop"/><w:basedOn w:val="Loop2"/></w:style>
+<w:style w:type="paragraph" w:styleId="Loop2"><w:name w:val="Loop"/><w:basedOn w:val="Loop1"/></w:style>"#;
+    let styled = |id: &str, extra: &str, text: &str| {
+        format!(
+            r#"<w:p><w:pPr><w:pStyle w:val="{id}"/>{extra}</w:pPr><w:r><w:t>{text}</w:t></w:r></w:p>"#
+        )
+    };
+    let body = [
+        styled("MyHeading", "", "Custom heading"),
+        styled("NotHeading", "", "Body via outline 9"),
+        styled("ListBullet", "", "Bullet"),
+        styled("ListBullet2", "", "Bullet two"),
+        styled(
+            "ListBullet",
+            r#"<w:numPr><w:numId w:val="0"/></w:numPr>"#,
+            "Numbering off",
+        ),
+        styled("Loop1", "", "Cycle"),
+    ]
+    .concat();
+    let v = read(&docx_with(&body, Some(styles)));
+    ok(&v);
+    let got = items_of(&v);
+    let got: Vec<(&str, &str)> = got.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+    assert_eq!(
+        got,
+        [
+            ("h", "Custom heading"),
+            ("p", "Body via outline 9"),
+            ("li", "Bullet"),
+            ("li", "Bullet two"),
+            ("p", "Numbering off"),
+            ("p", "Cycle"),
+        ],
+        "{v}"
+    );
+    assert_eq!(v["items"][0]["level"], 1);
+
+    // The way LibreOffice re-saves a style-based list: numbering on the
+    // paragraph itself.
+    let resaved = styled(
+        "ListBullet",
+        r#"<w:numPr><w:ilvl w:val="0"/><w:numId w:val="3"/></w:numPr>"#,
+        "Bullet",
+    );
+    let d = diff(
+        &docx_with(&styled("ListBullet", "", "Bullet"), Some(styles)),
+        &docx_with(&resaved, Some(styles)),
+    );
+    assert_eq!(d["change_count"], 0, "{d}");
+}
+
+/// Direct paragraph formatting: outline level 9 is body text even in a
+/// heading style; an unreadable level changes nothing.
+#[test]
+fn docx_direct_outline_level_overrides_the_style() {
+    let p = |extra: &str| {
+        format!(
+            r#"<w:p><w:pPr><w:pStyle w:val="Heading2"/>{extra}</w:pPr><w:r><w:t>T</w:t></w:r></w:p>"#
+        )
+    };
+    let body = [
+        p(r#"<w:outlineLvl w:val="9"/>"#),
+        p(r#"<w:outlineLvl w:val="x"/>"#),
+        p(r#"<w:outlineLvl w:val="0"/>"#),
+    ]
+    .concat();
+    let v = read(&docx_with(&body, Some(HEADING_STYLES)));
+    ok(&v);
+    let kinds: Vec<(String, Value)> = v["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|i| (i["type"].as_str().unwrap().to_string(), i["level"].clone()))
+        .collect();
+    assert_eq!(
+        kinds,
+        [
+            ("p".to_string(), Value::Null),
+            ("h".to_string(), Value::from(2)),
+            ("h".to_string(), Value::from(1)),
+        ],
+        "{v}"
+    );
+}
+
+/// F13: an empty shared string is an empty cell, like an empty inline
+/// string: no blank "added" cell when one tool writes it and another
+/// leaves the cell out. An out-of-range index reads as empty too. With a
+/// formula the cell is kept.
+#[test]
+fn xlsx_empty_shared_string_is_an_empty_cell() {
+    let with_blank = xlsx(
+        &[(
+            "S",
+            r#"<row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>7</v></c><c r="D1" t="s"><f>""</f><v>0</v></c></row>"#,
+        )],
+        &[si(""), si("kept")],
+    );
+    let v = read(&with_blank);
+    ok(&v);
+    let cells = cells_of(&v, 0);
+    let refs: Vec<&str> = cells.iter().map(|c| c.0.as_str()).collect();
+    assert_eq!(refs, ["B1", "D1"], "{v}");
+    assert_eq!(cell(&cells, "D1").unwrap().2.as_deref(), Some("\"\""));
+    assert_eq!(v["sheets"][0]["cell_count"], 2, "{v}");
+
+    let without = xlsx(
+        &[(
+            "S",
+            r#"<row r="1"><c r="A1" t="inlineStr"><is><t></t></is></c><c r="B1" t="s"><v>0</v></c><c r="D1" t="str"><f>""</f><v></v></c></row>"#,
+        )],
+        &[si("kept")],
+    );
+    let d = diff(&with_blank, &without);
+    ok(&d);
+    assert_eq!(d["change_count"], 0, "{d}");
+}
+
+/// F21: row and column counters saturate at u64::MAX after huge repeats;
+/// the next cell's position then overflowed (a panic in debug builds, a
+/// cell at row or column 0 in release). Positions past u32 are dropped.
+#[test]
+fn ods_repeat_overflow_drops_the_cell() {
+    let max = u64::MAX;
+    let rows = ods(&format!(
+        "<table:table table:name=\"A\"><table:table-row table:number-rows-repeated=\"{max}\"/><table:table-row table:number-rows-repeated=\"{max}\"/><table:table-row><table:table-cell office:value-type=\"float\" office:value=\"1\"/></table:table-row><table:table-row><table:table-cell table:number-columns-repeated=\"{max}\"/><table:table-cell table:number-columns-repeated=\"{max}\"/><table:table-cell office:value-type=\"float\" office:value=\"2\"/></table:table-row></table:table>"
+    ));
+    let r = std::panic::catch_unwind(|| read_json(&rows, 0, 0, &Limits::default()));
+    let v = parse_out(&r.expect("must not panic"));
+    ok(&v);
+    assert_eq!(v["sheets"][0]["cell_count"], 0, "{v}");
+    let cols = ods(&format!(
+        "<table:table table:name=\"A\"><table:table-row><table:table-cell table:number-columns-repeated=\"{max}\"/><table:table-cell table:number-columns-repeated=\"{max}\"/><table:table-cell office:value-type=\"float\" office:value=\"2\"/></table:table-row></table:table>"
+    ));
+    let r = std::panic::catch_unwind(|| read_json(&cols, 0, 0, &Limits::default()));
+    let v = parse_out(&r.expect("must not panic"));
+    ok(&v);
+    assert_eq!(v["sheets"][0]["cell_count"], 0, "{v}");
+}
+
+/// F22: OPC allows XML parts in UTF-16 (ECMA-376 Part 2, 8.1.4), but a
+/// UTF-16 part read as "damaged XML". It is now decoded (BOM sniffed).
+#[test]
+fn utf16_parts_read_like_utf8() {
+    let xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-16\"?><w:document xmlns:w=\"{NS_W}\"><w:body>{}{}</w:body></w:document>",
+        wp("héllo 日本語"),
+        wp("second")
+    );
+    let utf8 = read(&docx_paras(&["héllo 日本語", "second"]));
+    for be in [false, true] {
+        let mut bytes: Vec<u8> = if be {
+            vec![0xFE, 0xFF]
+        } else {
+            vec![0xFF, 0xFE]
+        };
+        for u in xml.encode_utf16() {
+            bytes.extend_from_slice(&if be { u.to_be_bytes() } else { u.to_le_bytes() });
+        }
+        let d = zip_of(&[
+            entry("_rels/.rels", package_rels("word/document.xml")),
+            entry("word/document.xml", bytes),
+        ]);
+        let v = read(&d);
+        ok(&v);
+        assert_eq!(items_of(&v), items_of(&utf8), "be={be}: {v}");
+    }
+}
+
+/// F23: a zero-length (or element-free) main part read as an empty
+/// document, so a damaged file compared as "everything removed". The main
+/// part (document.xml, workbook.xml, content.xml) must hold an element.
+#[test]
+fn empty_main_part_is_damaged() {
+    let docx_empty = zip_of(&[
+        entry("_rels/.rels", package_rels("word/document.xml")),
+        entry("word/document.xml", ""),
+    ]);
+    let xlsx_empty = zip_of(&[
+        entry("_rels/.rels", package_rels("xl/workbook.xml")),
+        entry("xl/workbook.xml", "<?xml version=\"1.0\"?>  "),
+    ]);
+    let mut m = entry("mimetype", "application/vnd.oasis.opendocument.text");
+    m.deflate = false;
+    let odt_empty = zip_of(&[m, entry("content.xml", "")]);
+    let mut m = entry("mimetype", "application/vnd.oasis.opendocument.spreadsheet");
+    m.deflate = false;
+    let ods_empty = zip_of(&[m, entry("content.xml", "<!-- nothing -->")]);
+    for (name, f) in [
+        ("document.xml", &docx_empty),
+        ("workbook.xml", &xlsx_empty),
+        ("content.xml", &odt_empty),
+        ("content.xml", &ods_empty),
+    ] {
+        let v = read(f);
+        assert_eq!(code(&v), "malformed", "{name}: {v}");
+        assert!(v["error"].as_str().unwrap().contains(name), "{v}");
+    }
+    // An empty but well-formed document is still fine.
+    let v = read(&docx(""));
+    ok(&v);
+    assert_eq!(v["item_count"], 0);
 }

@@ -57,7 +57,12 @@ constexpr int kModelTailLines = 120;
 // Token cap used when the model's window is not known.
 constexpr int kDefaultResultTokens = 6000;
 
-QString tr(const char *s) { return QCoreApplication::translate("AgentCommand", s); }
+// The strings of this file, in the "AgentCommand" translation context. A
+// class lupdate can read, not a free tr() helper: lupdate cannot tell what
+// context a free function stands for and warns at every call.
+struct Text {
+    Q_DECLARE_TR_FUNCTIONS(AgentCommand)
+};
 
 #ifdef Q_OS_WIN
 constexpr Qt::CaseSensitivity kPathCase = Qt::CaseInsensitive;
@@ -442,27 +447,27 @@ QVector<Risk> assessRisk(const QString &command, const QString &workspaceRoot,
         if (seen.contains(code)) return;
         seen.insert(code);
         QString text;
-        if (code == QLatin1String("elevation")) text = tr("asks for administrator (root) rights");
-        else if (code == QLatin1String("delete_outside")) text = tr("deletes files outside the project folder");
-        else if (code == QLatin1String("delete_everything")) text = tr("deletes everything in the project folder");
+        if (code == QLatin1String("elevation")) text = Text::tr("asks for administrator (root) rights");
+        else if (code == QLatin1String("delete_outside")) text = Text::tr("deletes files outside the project folder");
+        else if (code == QLatin1String("delete_everything")) text = Text::tr("deletes everything in the project folder");
         else if (code == QLatin1String("delete_variable_path"))
-            text = tr("deletes a path built from a variable, which may expand to something unexpected");
-        else if (code == QLatin1String("download_exec")) text = tr("runs a script downloaded from the internet");
+            text = Text::tr("deletes a path built from a variable, which may expand to something unexpected");
+        else if (code == QLatin1String("download_exec")) text = Text::tr("runs a script downloaded from the internet");
         else if (code == QLatin1String("force_push"))
-            text = tr("force-pushes or deletes branches on a remote repository");
+            text = Text::tr("force-pushes or deletes branches on a remote repository");
         else if (code == QLatin1String("discard_work"))
-            text = tr("throws away uncommitted changes or git history");
-        else if (code == QLatin1String("disk")) text = tr("can erase or reformat a disk");
-        else if (code == QLatin1String("power")) text = tr("shuts down or restarts the computer");
+            text = Text::tr("throws away uncommitted changes or git history");
+        else if (code == QLatin1String("disk")) text = Text::tr("can erase or reformat a disk");
+        else if (code == QLatin1String("power")) text = Text::tr("shuts down or restarts the computer");
         else if (code == QLatin1String("permissions"))
-            text = tr("changes file permissions broadly or outside the project folder");
-        else if (code == QLatin1String("kill_others")) text = tr("ends other programs running on this computer");
+            text = Text::tr("changes file permissions broadly or outside the project folder");
+        else if (code == QLatin1String("kill_others")) text = Text::tr("ends other programs running on this computer");
         else if (code == QLatin1String("fork_bomb"))
-            text = tr("starts processes without limit and can freeze the computer");
-        else if (code == QLatin1String("write_outside")) text = tr("writes files outside the project folder");
-        else if (code == QLatin1String("secrets")) text = tr("reads or uses a credentials file");
-        else if (code == QLatin1String("publish")) text = tr("publishes to a public registry or release page");
-        else if (code == QLatin1String("network")) text = tr("reaches the network (downloads or uploads)");
+            text = Text::tr("starts processes without limit and can freeze the computer");
+        else if (code == QLatin1String("write_outside")) text = Text::tr("writes files outside the project folder");
+        else if (code == QLatin1String("secrets")) text = Text::tr("reads or uses a credentials file");
+        else if (code == QLatin1String("publish")) text = Text::tr("publishes to a public registry or release page");
+        else if (code == QLatin1String("network")) text = Text::tr("reaches the network (downloads or uploads)");
         out.append(Risk{code, text});
     };
 
@@ -1490,10 +1495,13 @@ void ProcessRunner::appendDisplay(const QString &text) {
 QString ProcessRunner::takePendingDisplay() {
     QString out;
     if (m_skippedChars > 0) {
-        out = QCoreApplication::translate("AgentCommand",
-                                          "[%n characters of output were not shown here; Open full "
-                                          "output has everything]",
-                                          nullptr, int(qMin<qint64>(m_skippedChars, INT_MAX)))
+        // The count is worked out before the call: lupdate reads a template
+        // argument list inside a tr() argument as an endless expression and
+        // never finishes the file.
+        const int skipped = m_skippedChars > INT_MAX ? INT_MAX : int(m_skippedChars);
+        out = Text::tr("[%n characters of output were not shown here; Open full "
+                       "output has everything]",
+                       nullptr, skipped)
               + QLatin1Char('\n');
         m_skippedChars = 0;
     }
@@ -1579,7 +1587,8 @@ void ProcessRunner::writeLog(const QString &text) {
     if (!m_log || m_outcome.logCut) return;
     QByteArray bytes = text.toUtf8();
     if (m_logBytes + bytes.size() > kMaxLogBytes) {
-        bytes.truncate(int(qMax<qint64>(0, kMaxLogBytes - m_logBytes)));
+        const qint64 room = kMaxLogBytes - m_logBytes;
+        bytes.truncate(room > 0 ? int(room) : 0);
         m_log->write(bytes);
         m_log->write("\n[the rest of the output was not saved: the log stops at 32 MB]\n");
         m_outcome.logCut = true;

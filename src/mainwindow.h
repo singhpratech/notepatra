@@ -306,7 +306,7 @@ private:
     // Welcome tab's feature cards so they can click straight into
     // AI Assistant / Terminal / Compare etc.
     void triggerMenuAction(const QString &actionId);
-    // Shared picker used by both "Compare (inbuilt)" and "ComparePlus" menu
+    // Shared picker used by the Compare menu
     // entries — pops a 2-step picker for LEFT/RIGHT (any open tab or any
     // file on disk), then opens a CompareWidget tab with the chosen pair.
     void openComparePicker(const QString &tabLabel);
