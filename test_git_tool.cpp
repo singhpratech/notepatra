@@ -10,6 +10,7 @@
 // QMessageBox: confirmations go through the tool's confirm hook.
 
 #include "mainwindow.h"
+#include "editor.h"
 #include "fileexplorer.h"
 #include "fonts.h"
 #include "git_engine.h"
@@ -41,6 +42,7 @@
 #include <QListView>
 #include <QListWidget>
 #include <QMenu>
+#include <QMessageBox>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QProcess>
@@ -1968,6 +1970,153 @@ int main(int argc, char **argv) {
                       !child<QLabel>("guideTitle1")->text().contains(QChar(0x27e6)),
                   child<QLabel>("historyCount")->text());
         }
+    }
+    // ---- end section ----
+
+    // ---- section: own-git-reload ----
+    // A Git action rewrote a file open in a tab: "modified by another
+    // program" came up and the window switched to that file's tab, even when
+    // the tab had no edits of its own.
+    std::printf("== the Git tool's own changes reload open files quietly ==\n");
+    {
+        const QString dir = base + "/open files";
+        QDir().mkpath(dir);
+        git(dir, {"init", "-q"});
+        auto text = [](const char *word) {
+            QByteArray b;
+            for (int i = 0; i < 300; ++i)
+                b += word + QByteArray(" ") + QByteArray::number(i) + "\n";
+            return b;
+        };
+        const QByteArray v1 = text("line"), v2 = text("edited"), v3 = text("other");
+        put(dir, "open.txt", v1);
+        git(dir, {"add", "-A"});
+        git(dir, {"commit", "-q", "-m", "v1"});
+        const QString home = git(dir, {"symbolic-ref", "--short", "HEAD"}).out;
+        git(dir, {"checkout", "-q", "-b", "other"});
+        put(dir, "open.txt", v3);
+        git(dir, {"commit", "-q", "-am", "v3"});
+        git(dir, {"checkout", "-q", home});
+        put(dir, "open.txt", v2);  // a change not yet saved as a version
+        tabs->setCurrentWidget(g_tool);
+        g_tool->openFolder(dir);
+        waitFor([dir]() {
+            return g_tool->engine() &&
+                   QFileInfo(g_tool->engine()->root()).canonicalFilePath() ==
+                       QFileInfo(dir).canonicalFilePath();
+        });
+        settle();
+        GitEngine *e2 = g_tool->engine();
+        const QString path = QFileInfo(dir + "/open.txt").absoluteFilePath();
+        mw.openFile(path);
+        pump(200);
+        Editor *ed = nullptr;
+        for (int i = 0; i < tabs->count(); ++i)
+            if (Editor *x = tabs->editorAt(i))
+                if (x->filePath() == path)
+                    ed = x;
+        check("the file opens in a tab", ed != nullptr);
+        // Answers every question box: what it said, and the tab shown then.
+        struct Box {
+            QString text;
+            bool gitTabShown = false;
+        };
+        QVector<Box> boxes;
+        int answer = QMessageBox::No;
+        QTimer answerer;
+        answerer.setInterval(30);
+        QObject::connect(&answerer, &QTimer::timeout, [&boxes, &answer, tabs]() {
+            auto *box = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (!box)
+                return;
+            boxes.append({box->text(), tabs->currentWidget() == g_tool});
+            if (QAbstractButton *b = box->button(QMessageBox::StandardButton(answer)))
+                b->click();
+            else
+                box->reject();
+        });
+        answerer.start();
+        auto onDisk = [path]() {
+            QFile f(path);
+            return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+        };
+        if (ed && e2) {
+            ed->setFirstVisibleLine(100);
+            ed->setCursorPosition(120, 3);
+            ed->markerAdd(110, 0);  // a bookmark
+            tabs->setCurrentWidget(g_tool);
+            pump(100);
+            const int firstWas = ed->firstVisibleLine();
+            // 1. No edits in the tab: Discard (a button) puts v1 back.
+            bool done = false;
+            e2->discard({"open.txt"}, GitSource::Button,
+                        [&done](const GitOutcome &) { done = true; });
+            waitFor([&done]() { return done; }, 30000);
+            waitFor([ed, &v1]() { return ed->text().toUtf8() == v1; }, 5000);
+            pump(600);
+            int line = -1, col = -1;
+            ed->getCursorPosition(&line, &col);
+            check("Discard reloads the unedited tab with no question",
+                  boxes.isEmpty() && ed->text().toUtf8() == v1 && !ed->isModified(),
+                  QString("%1 boxes: %2; tab text matches: %3")
+                      .arg(boxes.size())
+                      .arg(boxes.isEmpty() ? QString() : boxes.first().text.left(80))
+                      .arg(ed->text().toUtf8() == v1));
+            check("and the Git tab stays in front", tabs->currentWidget() == g_tool,
+                  tabs->tabText(tabs->currentIndex()));
+            check("the cursor, the scroll position and the bookmark stay",
+                  line == 120 && col == 3 && ed->firstVisibleLine() == firstWas &&
+                      (ed->markersAtLine(110) & 1) && !(ed->markersAtLine(0) & 1),
+                  QString("cursor %1:%2, top line %3 (was %4), bookmark %5, line 0 %6")
+                      .arg(line)
+                      .arg(col)
+                      .arg(ed->firstVisibleLine())
+                      .arg(firstWas)
+                      .arg(ed->markersAtLine(110))
+                      .arg(ed->markersAtLine(0)));
+#ifndef Q_OS_WIN  // a QMessageBox crashes the offscreen platform on Windows
+            // 2. Edits in the tab: a checkout asks, in the Git tab.
+            boxes.clear();
+            ed->insertAt(QStringLiteral("MINE "), 0, 0);
+            check("the tab has an edit", ed->isModified());
+            done = false;
+            e2->checkout(QStringLiteral("other"), false, GitSource::Button,
+                         [&done](const GitOutcome &) { done = true; });
+            waitFor([&done]() { return done; }, 30000);
+            waitFor([&boxes]() { return !boxes.isEmpty(); }, 5000);
+            pump(400);
+            check("a checkout under an edited tab asks, once, without leaving the Git tab",
+                  boxes.size() == 1 && boxes.first().gitTabShown &&
+                      tabs->currentWidget() == g_tool && onDisk() == v3,
+                  QString("%1 boxes, Git tab shown: %2, now: %3")
+                      .arg(boxes.size())
+                      .arg(!boxes.isEmpty() && boxes.first().gitTabShown)
+                      .arg(tabs->tabText(tabs->currentIndex())));
+            check("No keeps the edit",
+                  ed->isModified() && ed->text().startsWith(QStringLiteral("MINE line 0")));
+            // 3. Another program writes the file: as before, it asks and
+            // shows the file's tab.
+            ed->setText(QString::fromUtf8(v3));
+            ed->setModified(false);
+            pump(3500);  // past the last action and the question's 1.5 s pause
+            boxes.clear();
+            put(dir, "open.txt", "from another program\n");
+            waitFor([&boxes]() { return !boxes.isEmpty(); }, 8000);
+            pump(200);
+            check("a change from another program still asks, and shows the file",
+                  boxes.size() == 1 && !boxes.first().gitTabShown &&
+                      boxes.first().text.contains(QStringLiteral("another program")) &&
+                      tabs->currentWidget() == ed,
+                  QString("%1 boxes: %2")
+                      .arg(boxes.size())
+                      .arg(boxes.isEmpty() ? QString() : boxes.first().text.left(80)));
+#endif
+            ed->setModified(false);
+        }
+        answerer.stop();
+        tabs->setCurrentWidget(g_tool);
+        g_tool->openFolder(repo);
+        settle();
     }
     // ---- end section ----
 
