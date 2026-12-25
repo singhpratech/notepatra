@@ -46,10 +46,12 @@ QString abortVerb(const QString &state) {
 }
 
 // Before an undo touches files: keep what is there now.
-void safetySnapshot(GitJobContext &ctx, GitOutcome &o) {
+// `overwrite`: the tree a following reset --hard / checkout -f writes.
+void safetySnapshot(GitJobContext &ctx, GitOutcome &o, const QString &overwrite = QString()) {
     if (!ctx.hasLocalChanges())
         return;
-    const GitWorkSnapshot s = ctx.snapshot(o.entry.id, QStringLiteral("safety"));
+    const GitWorkSnapshot s =
+        ctx.snapshotBefore(o.entry.id, QStringLiteral("safety"), overwrite);
     if (!s.isNull())
         o.data[QStringLiteral("safety_snapshot")] = s.commit;
 }
@@ -347,7 +349,7 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                 const GitWorkSnapshot snap =
                     GitWorkSnapshot::fromJson(d.value(QLatin1String("snapshot")).toObject());
                 if (!snap.isNull())
-                    safetySnapshot(ctx, o);
+                    safetySnapshot(ctx, o, s("to_oid"));
                 if (!checkoutBack(ctx, o, s("to_ref"), s("to_oid"), !snap.isNull()))
                     return;
                 QString err;
@@ -453,7 +455,7 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                     return;
                 }
                 if (mode == QLatin1String("hard"))
-                    safetySnapshot(ctx, o);
+                    safetySnapshot(ctx, o, prev);
                 GitRunResult r = ctx.act({QStringLiteral("reset"), QStringLiteral("-q"),
                                           mode == QLatin1String("hard") ? QStringLiteral("--hard")
                                                                         : QStringLiteral("--soft"),

@@ -110,6 +110,11 @@ class GitJobContext {
     GitWorkSnapshot snapshot(const QString &id, const QString &name,
                              const QStringList &paths = QStringList(), QString *err = nullptr,
                              bool includeLarge = false);
+    // The same, before something that writes `overwrite`'s files over the
+    // working tree (reset --hard, checkout -f): a big untracked file that
+    // tree also has is kept in the snapshot, or it would be lost.
+    GitWorkSnapshot snapshotBefore(const QString &id, const QString &name,
+                                   const QString &overwrite, QString *err = nullptr);
     // Puts files and index back as the snapshot had them. Empty paths =
     // everything (untracked files the snapshot didn't have are deleted,
     // except big ones it skipped or couldn't have held).

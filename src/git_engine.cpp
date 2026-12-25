@@ -658,8 +658,11 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     }
     const QString wTree = w.outText().trimmed();
     if (!s.head.isEmpty() && wTree == revParse(s.head + QStringLiteral("^{tree}")) &&
-        s.indexTree == wTree && s.unmerged.isEmpty())
-        return GitWorkSnapshot(); // nothing to save
+        s.indexTree == wTree && s.unmerged.isEmpty()) {
+        GitWorkSnapshot none; // nothing to save, but say what was left out
+        none.skipped = s.skipped;
+        return none;
+    }
     QStringList ci{QStringLiteral("commit-tree"), s.indexTree, QStringLiteral("-m"),
                    QStringLiteral("notepatra index %1").arg(id)};
     if (!s.head.isEmpty())
@@ -687,6 +690,24 @@ GitWorkSnapshot GitJobContext::snapshot(const QString &id, const QString &name,
     s.commit = wc.outText().trimmed();
     protect(id, name, s.commit);
     return s;
+}
+
+GitWorkSnapshot GitJobContext::snapshotBefore(const QString &id, const QString &name,
+                                              const QString &overwrite, QString *err) {
+    const GitWorkSnapshot s = snapshot(id, name, {}, err);
+    if (s.skipped.isEmpty() || overwrite.isEmpty())
+        return s;
+    GitRunOptions lit;
+    lit.literal = true;
+    const GitRunResult hit =
+        git(QStringList{QStringLiteral("ls-tree"), QStringLiteral("-r"), QStringLiteral("-z"),
+                        QStringLiteral("--name-only"), QStringLiteral("--full-tree"),
+                        overwrite, QStringLiteral("--")} +
+                s.skipped,
+            lit);
+    if (nulSplit(hit.out).isEmpty())
+        return s;
+    return snapshot(id, name, {}, err, true);
 }
 
 bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList &paths,
@@ -2164,7 +2185,10 @@ void GitEngine::discardAll(bool includeUntracked, GitSource src, Done done) {
         [includeUntracked](GitJobContext &ctx, GitOutcome &o) {
             QString err;
             const GitWorkSnapshot snap =
-                ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err, includeUntracked);
+                includeUntracked
+                    ? ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err, true)
+                    : ctx.snapshotBefore(o.entry.id, QStringLiteral("snapshot"),
+                                         QStringLiteral("HEAD"), &err);
             if (snap.isNull()) {
                 if (!err.isEmpty())
                     fail(o, QLatin1String(GitErrorKind::Failed),
@@ -2223,7 +2247,7 @@ void GitEngine::resetTo(const QString &target, const QString &mode, GitSource sr
             GitWorkSnapshot snap;
             if (mode == QLatin1String("hard")) {
                 QString err;
-                snap = ctx.snapshot(o.entry.id, QStringLiteral("snapshot"), {}, &err);
+                snap = ctx.snapshotBefore(o.entry.id, QStringLiteral("snapshot"), to, &err);
                 if (snap.isNull() && !err.isEmpty()) {
                     fail(
                         o, QLatin1String(GitErrorKind::Failed),
