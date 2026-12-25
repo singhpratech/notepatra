@@ -8337,6 +8337,9 @@ void MainWindow::setupFileWatcher() {
 }
 
 void MainWindow::onWatchedFileChanged(const QString &path) {
+    // Before any deferral: an unsaved journal based on the file must stop
+    // relying on it now, whatever the prompt below decides later.
+    if (m_journals) m_journals->fileChanged(path);
     // Never-shown or minimized → defer until first show / un-minimize.
     if (!m_everShown || isMinimized()) {
         m_deferredFileChangePaths.insert(path);

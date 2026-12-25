@@ -374,7 +374,8 @@ static QList<Editor *> &liveEditors() {
 // So while no assistive technology is active a text view gets a plain
 // accessible instead (its role, name and state, without the text), which
 // QScintilla does not report to. When one becomes active the plain ones are
-// dropped, and each view gets QScintilla's own the next time it is asked.
+// dropped, and each view gets QScintilla's own the next time it is asked;
+// when it stops, QScintilla's go and the plain ones come back.
 namespace {
 bool g_assistiveTechActive = false;
 
@@ -396,11 +397,16 @@ QAccessibleInterface *textViewAccessible(const QString &className, QObject *obje
 struct AssistiveTechWatch : QAccessible::ActivationObserver {
     void accessibilityActiveChanged(bool active) override {
         g_assistiveTechActive = active;
-        if (!active) return;
+        // A screen reader gets every insert and delete again at once.
+        for (Editor *e : liveEditors()) e->applyChangeMask();
+        // Each view's accessible of the other kind goes: the plain ones when
+        // one starts, QScintilla's when it stops (they would go on counting
+        // characters at every caret move). The next query makes the right one.
         for (QWidget *w : QApplication::allWidgets()) {
             if (!qobject_cast<QsciScintilla *>(w)) continue;
             QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(w);
-            if (dynamic_cast<PlainTextViewAccessible *>(iface))
+            const bool plain = dynamic_cast<PlainTextViewAccessible *>(iface) != nullptr;
+            if (iface && plain == active)
                 QAccessible::deleteAccessibleInterface(QAccessible::uniqueId(iface));
         }
     }
@@ -418,6 +424,11 @@ static void installTextViewAccessible() {
 }
 
 Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
+    m_fullModMask = long(SendScintilla(SCI_GETMODEVENTMASK));
+    m_settleTimer = new QTimer(this);
+    m_settleTimer->setSingleShot(true);
+    m_settleTimer->setInterval(0);
+    connect(m_settleTimer, &QTimer::timeout, this, &Editor::settleChange);
     installTextViewAccessible();
     liveEditors().append(this);
     connect(this, &QObject::destroyed, [self = this]() { liveEditors().removeAll(self); });
@@ -445,6 +456,7 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     // Not for the characters of a word the phonetic composer is putting in:
     // it asks for suggestions itself when a word is picked with Enter or a click.
     connect(this, &QsciScintillaBase::SCN_CHARADDED, this, [this](int) {
+        settleChange();
         if (NpTypingFlush::committing() == 0) showUnicodeWordCompletion(true);
     });
     // "Enter is a new line" holds only for the suggestions shown after a
@@ -456,26 +468,15 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
             [this](const char *, int) { m_suggestEnterIsNewline = false; });
     connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
             [this](int pos, int type, const char *text, int length) {
-                trackCompletionWords(pos, type, length);
-                // Before an insert / delete: the document is still as it was.
-                if (m_journal && (type & (0x400 | 0x800))) m_journal->aboutToChange();
-                if (type & (0x01 | 0x02)) {  // insert / delete
-                    ++m_editStamp;  // undo and redo too: Alt+X remembers only its own last edit
-                    m_lastEdit.start();
-                    m_lastChangeUndoRedo = (type & (0x20 | 0x40)) != 0;  // performed by undo / redo
-                    const qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
-                    if (m_journal) {
-                        if (type & 0x01) m_journal->inserted(pos, text, length, docLen);
-                        else m_journal->deleted(pos, length, docLen);
-                    }
-                    // A paste, Replace All or undo can carry the document
-                    // across a size limit; a key cannot, but it costs one
-                    // length read to check.
-                    if (sizeClassFor(docLen) != m_sizeClass) applySizeLimits();
-                }
+                onChangeNotice(pos, type, text, length);
             });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
             this, &Editor::onScintillaModified);
+    // convertEols' container undo actions, met by undo and redo.
+    connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
+            [this](int, int type, const char *, int, int, int, int, int, int token, int) {
+                if ((type & 0x40000) && (type & (0x20 | 0x40))) eolUndoStep(token, type);
+            });
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTREACHED,
             this, &Editor::onSavePointReached);
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTLEFT,
@@ -625,6 +626,110 @@ void Editor::applyConfig() {
     setCrosshairVisible(cfg.showCrosshair);
 }
 
+namespace {
+// The flags of Scintilla's insert and delete notifications. A notification
+// goes out when it shares a bit with the mask, so masking these leaves the
+// before-change notices (and markers, folds, container steps) going out,
+// and the inserts and deletes not.
+constexpr long kChangeNoticeFlags =
+    QsciScintillaBase::SC_MOD_INSERTTEXT | QsciScintillaBase::SC_MOD_DELETETEXT |
+    QsciScintillaBase::SC_PERFORMED_USER | QsciScintillaBase::SC_PERFORMED_UNDO |
+    QsciScintillaBase::SC_PERFORMED_REDO | QsciScintillaBase::SC_MULTISTEPUNDOREDO |
+    QsciScintillaBase::SC_LASTSTEPINUNDOREDO | QsciScintillaBase::SC_MULTILINEUNDOREDO |
+    QsciScintillaBase::SC_STARTACTION;
+constexpr int kInsertNotice = QsciScintillaBase::SC_MOD_INSERTTEXT;
+constexpr int kDeleteNotice = QsciScintillaBase::SC_MOD_DELETETEXT;
+constexpr int kBeforeNotices =
+    QsciScintillaBase::SC_MOD_BEFOREINSERT | QsciScintillaBase::SC_MOD_BEFOREDELETE;
+constexpr int kUndoRedo =
+    QsciScintillaBase::SC_PERFORMED_UNDO | QsciScintillaBase::SC_PERFORMED_REDO;
+}  // namespace
+
+void Editor::onChangeNotice(int pos, int type, const char *text, int length) {
+    if (type & kBeforeNotices) {
+        settleChange();  // the change before this one
+        trackCompletionWords(pos, type, length);
+        // Before an insert / delete: the document is still as it was.
+        if (m_journal) m_journal->aboutToChange();
+        if (m_changesMasked) {
+            // No insert / delete notification follows: settleChange()
+            // finishes this one.
+            m_pendingChange.on = true;
+            m_pendingChange.insert = (type & QsciScintillaBase::SC_MOD_BEFOREINSERT) != 0;
+            m_pendingChange.type = type;
+            m_pendingChange.pos = pos;
+            m_pendingChange.len = length;
+            m_pendingChange.linesBefore = lines();
+            ++m_editStamp;
+            m_lastEdit.start();
+            m_lastChangeUndoRedo = (type & kUndoRedo) != 0;
+            if (!m_settleTimer->isActive()) m_settleTimer->start();
+        }
+        return;
+    }
+    if (!(type & (kInsertNotice | kDeleteNotice))) return;
+    if (m_pendingChange.on) {
+        // The mask came back between this change's two notifications: it
+        // was taken as masked, and is finished that way.
+        settleChange();
+        return;
+    }
+    trackCompletionWords(pos, type, length);
+    ++m_editStamp;  // undo and redo too: Alt+X remembers only its own last edit
+    m_lastEdit.start();
+    m_lastChangeUndoRedo = (type & kUndoRedo) != 0;  // performed by undo / redo
+    const qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
+    if (m_journal) {
+        if (type & kInsertNotice) m_journal->inserted(pos, text, length, docLen);
+        else m_journal->deleted(pos, length, docLen);
+    }
+    // A paste, Replace All or undo can carry the document across a size
+    // limit; a key cannot, but it costs one length read to check.
+    if (sizeClassFor(docLen) != m_sizeClass ||
+        (docLen > NpLargeDoc::kQuietChangesBytes) != m_overQuietSize)
+        applySizeLimits();
+}
+
+// What the masked insert / delete notification would have done: the
+// journal, word completion, change history and the size limits, then
+// QScintilla's textChanged and linesChanged (it sent those first; nothing
+// connected to them reads the others).
+void Editor::settleChange() {
+    if (!m_pendingChange.on) return;
+    const PendingChange c = m_pendingChange;
+    m_pendingChange = PendingChange();
+    const int type = (c.insert ? kInsertNotice : kDeleteNotice) | (c.type & kUndoRedo);
+    const qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
+    if (m_journal) {
+        if (c.insert) {
+            // The text is in the document now (the before-change notice
+            // carries none); room for the NUL SCI_GETTEXTRANGE adds.
+            QByteArray b(int(c.len) + 1, Qt::Uninitialized);
+            SendScintilla(SCI_GETTEXTRANGE, c.pos, c.pos + c.len, b.data());
+            m_journal->inserted(c.pos, b.constData(), c.len, docLen);
+        } else {
+            m_journal->deleted(c.pos, c.len, docLen);
+        }
+    }
+    trackCompletionWords(int(c.pos), type, int(c.len));
+    const int linesAdded = lines() - c.linesBefore;
+    onScintillaModified(int(c.pos), type, nullptr, int(c.len), linesAdded, 0, 0, 0, 0, 0);
+    if (sizeClassFor(docLen) != m_sizeClass ||
+        (docLen > NpLargeDoc::kQuietChangesBytes) != m_overQuietSize)
+        applySizeLimits();
+    emit textChanged();
+    if (linesAdded != 0) emit linesChanged();
+}
+
+void Editor::applyChangeMask() {
+    if (m_bulkDepth > 0) return;  // endBulk() sets it
+    const bool masked = m_overQuietSize && !g_assistiveTechActive && !QAccessible::isActive();
+    if (!masked) settleChange();
+    m_changesMasked = masked;
+    SendScintilla(SCI_SETMODEVENTMASK,
+                  (unsigned long)(masked ? m_fullModMask & ~kChangeNoticeFlags : m_fullModMask));
+}
+
 int Editor::sizeClassFor(qint64 bytes) {
     if (bytes > NpLargeDoc::kLargeDocBytes) return 2;
     if (bytes > qMin(NpLargeDoc::kWrapMaxBytes, NpLargeDoc::kAutoCompleteMaxBytes)) return 1;
@@ -641,6 +746,8 @@ bool Editor::wrapHeldOff() const {
 void Editor::applySizeLimitsFor(qint64 bytes) {
     const auto &cfg = Config::instance();
     m_sizeClass = sizeClassFor(bytes);
+    m_overQuietSize = bytes > NpLargeDoc::kQuietChangesBytes;
+    applyChangeMask();
     const bool large = m_sizeClass == 2;
 
     const bool wrap = cfg.wordWrap && bytes <= NpLargeDoc::kWrapMaxBytes;
@@ -892,6 +999,41 @@ void Editor::setEolModeByName(const QString &name, bool convertExisting) {
 // replacement is one pass, and one undo step, as the conversion was. A
 // conversion keeps every line where it is, so markers and the caret go back
 // to their lines.
+namespace {
+// Tokens of convertEols' container undo actions.
+constexpr int kEolStepStart = 0x4e504531, kEolStepEnd = 0x4e504532;
+constexpr unsigned kLineMarkers = (1u << 21) - 1;  // markers 0-20
+}  // namespace
+
+QVector<QPair<long, unsigned>> Editor::lineMarkers() const {
+    QVector<QPair<long, unsigned>> marks;
+    for (long l = long(SendScintilla(SCI_MARKERNEXT, 0UL, long(kLineMarkers))); l >= 0;
+         l = long(SendScintilla(SCI_MARKERNEXT, (unsigned long)(l + 1), long(kLineMarkers))))
+        marks.append({l, unsigned(SendScintilla(SCI_MARKERGET, (unsigned long)l)) & kLineMarkers});
+    return marks;
+}
+
+void Editor::setLineMarkers(const QVector<QPair<long, unsigned>> &marks) {
+    for (int m = 0; m < 21; ++m) SendScintilla(SCI_MARKERDELETEALL, (unsigned long)m);
+    for (const auto &mk : marks)
+        for (int m = 0; m < 21; ++m)
+            if (mk.second & (1u << m)) SendScintilla(SCI_MARKERADD, (unsigned long)mk.first, long(m));
+}
+
+// Undo meets the end of convertEols' step first, redo its start: the
+// markers are read there, before the text changes, and set again at the
+// other end, after it.
+void Editor::eolUndoStep(int token, int type) {
+    if (token != kEolStepStart && token != kEolStepEnd) return;
+    const bool undo = (type & 0x20) != 0;  // SC_PERFORMED_UNDO
+    if (token == (undo ? kEolStepEnd : kEolStepStart)) {
+        m_eolStepMarkers = lineMarkers();
+    } else {
+        setLineMarkers(m_eolStepMarkers);
+        m_eolStepMarkers.clear();
+    }
+}
+
 void Editor::convertEols(EolMode mode) {
     if (isReadOnly()) return;
     const QByteArray before = documentBytes();
@@ -913,13 +1055,8 @@ void Editor::convertEols(EolMode mode) {
     after.append(p + run, int(n - run));
     if (after == before) return;
 
-    // Markers 0-20 (bookmarks and the like) by line; 21-24 are the change
-    // history, which the replacement itself updates.
-    constexpr unsigned kKeep = (1u << 21) - 1;
-    QVector<QPair<long, unsigned>> marks;
-    for (long l = long(SendScintilla(SCI_MARKERNEXT, 0UL, long(kKeep))); l >= 0;
-         l = long(SendScintilla(SCI_MARKERNEXT, (unsigned long)(l + 1), long(kKeep))))
-        marks.append({l, unsigned(SendScintilla(SCI_MARKERGET, (unsigned long)l)) & kKeep});
+    // Every line keeps its number: the markers go back by line.
+    const QVector<QPair<long, unsigned>> marks = lineMarkers();
     auto where = [this](long pos) {
         const long line = long(SendScintilla(SCI_LINEFROMPOSITION, (unsigned long)pos));
         return qMakePair(line, pos - long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)line)));
@@ -929,16 +1066,17 @@ void Editor::convertEols(EolMode mode) {
     const long firstLine = long(SendScintilla(SCI_GETFIRSTVISIBLELINE));
     const long xOffset = long(SendScintilla(SCI_GETXOFFSET));
 
+    // The two container actions tell undo and redo where the replacement
+    // starts and ends (eolUndoStep).
     SendScintilla(SCI_BEGINUNDOACTION);
+    SendScintilla(SCI_ADDUNDOACTION, (unsigned long)kEolStepStart, 0L);
     SendScintilla(SCI_TARGETWHOLEDOCUMENT);
     SendScintilla(SCI_REPLACETARGET, uintptr_t(after.size()), after.constData());
+    SendScintilla(SCI_ADDUNDOACTION, (unsigned long)kEolStepEnd, 0L);
     SendScintilla(SCI_ENDUNDOACTION);
 
     // The removed lines' markers all landed on line 0.
-    for (int m = 0; m < 21; ++m) SendScintilla(SCI_MARKERDELETEALL, (unsigned long)m);
-    for (const auto &mk : qAsConst(marks))
-        for (int m = 0; m < 21; ++m)
-            if (mk.second & (1u << m)) SendScintilla(SCI_MARKERADD, (unsigned long)mk.first, long(m));
+    setLineMarkers(marks);
     auto back = [this](const QPair<long, long> &at) {
         const long start = long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)at.first));
         const long end = long(SendScintilla(SCI_GETLINEENDPOSITION, (unsigned long)at.first));
@@ -1120,6 +1258,7 @@ uint decodeUtf8At(const char *d, long n, long i, int *len) {
 // trackCompletionWords), so a key costs the same in a 10 MB document as in
 // a small one.
 bool Editor::showUnicodeWordCompletion(bool fromTyping, int typedKeys) {
+    settleChange();
     if (autoCompletionSource() == QsciScintilla::AcsNone && fromTyping) return false;
     if (SendScintilla(SCI_GETSELECTIONEMPTY) == 0) return false;
     const long caret = SendScintilla(SCI_GETCURRENTPOS);
@@ -1855,7 +1994,18 @@ bool Editor::joinerBridgeAt(long pos) const {
            !UnicodeText::isJoiner(next.at(0));
 }
 
+namespace {
+// Finishes a masked change when the event that made it returns.
+struct SettleOnReturn {
+    QPointer<Editor> e;  // a key may close the tab
+    ~SettleOnReturn() {
+        if (e) e->settleChange();
+    }
+};
+}  // namespace
+
 void Editor::keyPressEvent(QKeyEvent *event) {
+    const SettleOnReturn settle{this};
     const Qt::KeyboardModifiers cmd = Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
     // Suggestions after a word picked from the typing popup with Enter: the
     // next Enter is still a new line (Tab or a click takes a suggestion, and
@@ -1978,6 +2128,7 @@ QVariant Editor::inputMethodQuery(Qt::InputMethodQuery query) const {
 }
 
 void Editor::inputMethodEvent(QInputMethodEvent *event) {
+    const SettleOnReturn settle{this};
     const QStringList cps = codePoints(event->commitString());
     // An IME may ask to replace text around the caret first (phonetic Hindi
     // input rewrites the previous syllable this way). Its offsets are UTF-16
@@ -2299,6 +2450,8 @@ void Editor::bulkLoad(const char *utf8, qint64 len, const QString &language, boo
 
 Editor::BulkState Editor::beginBulk(qint64 len, const QString &language) {
     NpTypingFlush::before(this);
+    settleChange();
+    ++m_bulkDepth;
     BulkState st;
     st.prevLoading = m_loadingFile;
     m_loadingFile = true;
@@ -2308,7 +2461,6 @@ Editor::BulkState Editor::beginBulk(qint64 len, const QString &language) {
     // accessibility plus a copy for the signal, which tripled the peak
     // memory of a load. The masks gate only notifications; Scintilla's own
     // bookkeeping (lines, selection, layout) still runs.
-    st.prevMask = SendScintilla(SCI_GETMODEVENTMASK);
     st.prevUndo = SendScintilla(SCI_GETUNDOCOLLECTION) != 0;
     st.readOnly = SendScintilla(SCI_GETREADONLY) != 0;
     // New text ends a long-line view; the read-only state was the view's.
@@ -2352,7 +2504,8 @@ void Editor::endBulk(const BulkState &st, bool markModified) {
         roomAtStart();
         SendScintilla(SCI_EMPTYUNDOBUFFER);
     }
-    SendScintilla(SCI_SETMODEVENTMASK, (unsigned long)st.prevMask);
+    --m_bulkDepth;
+    applyChangeMask();
     if (st.readOnly) SendScintilla(SCI_SETREADONLY, 1UL);
 
     // The top of the document, as a fresh open should show it.
@@ -3909,6 +4062,7 @@ void Editor::notifyJournalReplaced(const char *utf8, qint64 len, bool modified) 
 }
 
 void Editor::onSavePointReached() {
+    settleChange();  // an undo back to the save point: its last step
     // A save point that whoever set it did not describe (setModified(false)
     // on some other text) is a text nothing outside the buffer holds. Undo
     // and redo arrive back at the one described last.

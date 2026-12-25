@@ -28,6 +28,14 @@ constexpr qint64 kWrapMaxBytes = 2 * kMiB;
 // this; the editor's own word completion, a bounded read per key, stays on.
 constexpr qint64 kAutoCompleteMaxBytes = 2 * kMiB;
 
+// QScintilla answers every insert and delete notification by counting each
+// character before the change (for its accessible, read by nothing unless a
+// screen reader runs): about 4.6 ms per MB before the caret, 23 ms a key at
+// the end of 5 MB, 1 s at the end of 200 MB. Above this, while no assistive
+// technology is active, those notifications are masked and the editor
+// finishes each change itself (Editor::settleChange()).
+constexpr qint64 kQuietChangesBytes = 2 * kMiB;
+
 // Above this a document is "large": plain text (no lexer), no brace
 // matching, no indent guides, no edge line. A lexer styles lazily, but a jump
 // to the end styles everything at about 25-40 ms per MB (0.4 s at 16 MB,

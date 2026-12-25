@@ -19,12 +19,19 @@
 //                    count on the GUI thread finds.
 //   accessibility    With no screen reader running, scrolling and moving the
 //                    caret deep in a 20 MB file cost what they cost at the
-//                    top; once one starts, editors read their text to it.
+//                    top; once one starts, editors read their text to it, and
+//                    once it stops the cost is back to the top's.
 //   fonts            The installed font families are read once per process,
 //                    not once per file opened.
 //   emoji            Typing in the emoji search refills the grid once the
 //                    typing pauses, not on every letter; Enter and Down right
 //                    after typing still act on what was typed.
+//   typing_end       A key at the end of a 32 MB file costs what one at the top
+//                    costs (QScintilla counted every character before each
+//                    change for its accessible); the journal, change history,
+//                    word completion, textChanged and linesChanged still get
+//                    every change; a screen reader gets the changes (and their
+//                    text events) again the moment it starts, and stops.
 //
 // Operation counts, and ratios of times measured in the same run, rather
 // than absolute times (find_all adds a generous 3 s ceiling). Fixtures are
@@ -33,6 +40,7 @@
 #include "mainwindow.h"
 #include "config.h"
 #include "editor.h"
+#include "edit_journal.h"
 #include "emoji_picker.h"
 #include "findreplace.h"
 #include "fonts.h"
@@ -40,7 +48,9 @@
 #include "projectsearch.h"
 #include "rustbridge.h"
 #include "searchresults.h"
+#include "tabmanager.h"
 #include "text_search.h"
+#include "text_commit.h"
 
 #include <QAbstractItemModel>
 #include <QAccessible>
@@ -1047,7 +1057,24 @@ static int runAccessibility() {
     QAccessibleInterface *bigRead = QAccessible::queryAccessibleInterface(big);
     EXPECT("an editor shown before it started reads its text too",
            bigRead && bigRead->textInterface());
+
+    std::printf("-- and stops\n");
     QAccessible::setActive(false);
+    if (TabManager *tabs = mw.findChild<TabManager *>())
+        tabs->setCurrentWidget(big); // shown, so its caret is reported
+    settle();
+    const QPair<double, double> after = stepCosts(big, lines / 2);
+    std::printf("     20 MB, middle: scroll step %.2f ms, caret step %.2f ms\n", after.first,
+                after.second);
+    EXPECT(said("a caret step in the middle costs under 3x one at the top again",
+                QStringLiteral("%1 vs %2 ms")
+                    .arg(after.second, 0, 'f', 2)
+                    .arg(top.second, 0, 'f', 2)),
+           after.second < 3 * qMax(top.second, 2.0));
+    QAccessibleInterface *plainAgain = QAccessible::queryAccessibleInterface(big);
+    EXPECT("its accessible is the plain one again (no text)",
+           plainAgain && plainAgain->role() == QAccessible::EditableText &&
+               !plainAgain->textInterface());
     mw.close();
     return 0;
 }
@@ -1218,6 +1245,206 @@ static int runEmoji() {
     return 0;
 }
 
+// ═══════════════════════════════════════════════════════════════════════
+// typing_end
+// ═══════════════════════════════════════════════════════════════════════
+
+// Insert and delete notifications that reach the editor. QScintilla sends a
+// screen reader its text event from each one (counting the characters before
+// it first); without a platform accessibility (offscreen) Qt drops the event
+// itself, so the notification is what this test sees of that path.
+struct ChangeCounts {
+    int notices = 0;  // SC_MOD_INSERTTEXT / DELETETEXT delivered
+    int textChanged = 0;
+    int linesChanged = 0;
+};
+
+// Median ms of one key (press, release, the events after it) at `pos`.
+static double keyCost(Editor *e, long pos, int keys, Qt::Key key = Qt::Key_Q) {
+    e->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, pos);
+    e->SendScintilla(QsciScintillaBase::SCI_SCROLLCARET);
+    e->repaint();
+    settle();
+    QVector<double> ms;
+    for (int i = 0; i < keys; ++i) {
+        QElapsedTimer t;
+        t.start();
+        QTest::keyClick(e, key);
+        e->repaint();
+        QCoreApplication::processEvents();
+        ms.append(t.nsecsElapsed() / 1e6);
+    }
+    std::sort(ms.begin(), ms.end());
+    return ms[ms.size() / 2];
+}
+
+static int runTypingEnd() {
+    watchdog(280, "typing_end");
+    QTemporaryDir dir;
+    MainWindow mw;
+    mw.resize(1000, 700);
+    mw.show();
+    settle();
+    EditJournals *journals = mw.editJournals();
+    EXPECT("the window journals its tabs", journals != nullptr);
+    if (!journals)
+        return 1;
+    journals->setQuietMs(600000); // records only, no copy in a pause
+
+    const QString path = dir.path() + QStringLiteral("/big.csv");
+    {
+        QByteArray text;
+        text.reserve(33 * 1024 * 1024);
+        for (int i = 0; text.size() < 32 * 1024 * 1024; ++i)
+            text += QByteArray::number(i) + ",alpha,\xe0\xa4\xa8\xe0\xa4\xae," +
+                    QByteArray::number(i * 7) + ",ok\n";
+        QFile f(path);
+        f.open(QIODevice::WriteOnly);
+        f.write(text);
+    }
+    mw.openFile(path);
+    Editor *e = mw.currentEditor();
+    EXPECT("the 32 MB file opened", e && e->filePath() == path);
+    if (!e)
+        return 1;
+    e->setFocus();
+    settle();
+    ChangeCounts n;
+    QObject::connect(e, &QsciScintillaBase::SCN_MODIFIED, e, [&n](int, int type) {
+        if (type & (QsciScintillaBase::SC_MOD_INSERTTEXT | QsciScintillaBase::SC_MOD_DELETETEXT))
+            ++n.notices;
+    });
+    QObject::connect(e, &QsciScintilla::textChanged, e, [&n]() { ++n.textChanged; });
+    QObject::connect(e, &QsciScintilla::linesChanged, e, [&n]() { ++n.linesChanged; });
+
+    std::printf("-- no assistive technology active\n");
+    EXPECT("a 32 MB document's insert and delete notifications are masked", e->changesMasked());
+    const long len = long(e->SendScintilla(QsciScintillaBase::SCI_GETLENGTH));
+    const double top = keyCost(e, 0, 9), mid = keyCost(e, len / 2, 9),
+                 end = keyCost(e, long(e->SendScintilla(QsciScintillaBase::SCI_GETLENGTH)), 9);
+    std::printf("     32 MB: a key costs %.2f ms at the top, %.2f ms in the middle, %.2f ms at "
+                "the end\n",
+                top, mid, end);
+    EXPECT(said("a key at the end costs under 3x one at the top",
+                QStringLiteral("%1 vs %2 ms").arg(end, 0, 'f', 2).arg(top, 0, 'f', 2)),
+           end < 3 * qMax(top, 1.0));
+    EXPECT(said("and in the middle",
+                QStringLiteral("%1 vs %2 ms").arg(mid, 0, 'f', 2).arg(top, 0, 'f', 2)),
+           mid < 3 * qMax(top, 1.0));
+    EXPECT(said("27 keys, no insert notification reached QScintilla's accessible path",
+                QStringLiteral("%1 notifications").arg(n.notices)),
+           n.notices == 0);
+    EXPECT(said("every key still told textChanged", QStringLiteral("%1 of 27").arg(n.textChanged)),
+           n.textChanged == 27);
+
+    std::printf("-- every change still reaches what an insert or delete feeds\n");
+    const QString id = journals->idFor(e);
+    const auto journalHasText = [&]() {
+        journals->waitForWriter();
+        NpJournal::Recovered rec;
+        return !id.isEmpty() && NpJournal::recover(journals->directory(), id, &rec) &&
+               rec.doc == e->documentBytes();
+    };
+    EXPECT("the journal replays to the text", journalHasText());
+    EXPECT("in step", journals->statsFor(e).mismatches == 0 && !journals->statsFor(e).failed);
+    const long endLine = long(e->lines()) - 1;
+    EXPECT("change history marks the typed line",
+           (e->markersAtLine(int(endLine)) & (1 << 23)) && e->modifiedLineCount() >= 3);
+    n = ChangeCounts();
+    e->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    QTest::keyClick(e, Qt::Key_Return);
+    QTest::keyClick(e, Qt::Key_X);
+    QTest::keyClick(e, Qt::Key_Backspace);
+    QTest::keyClick(e, Qt::Key_Backspace);
+    settle();
+    EXPECT(said("Enter, a key, two Backspaces: four textChanged, two linesChanged",
+                QStringLiteral("%1, %2").arg(n.textChanged).arg(n.linesChanged)),
+           n.textChanged == 4 && n.linesChanged == 2 && n.notices == 0);
+    const QByteArray pasted = "first,\xe0\xa4\x95\nsecond\nthird\n";
+    e->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    e->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, 0UL, pasted.constData());
+    settle();
+    const int lastLine = e->lines() - 1;
+    EXPECT("a three-line paste by code: its lines are marked, linesChanged said",
+           (e->markersAtLine(lastLine - 1) & (1 << 23)) &&
+               (e->markersAtLine(lastLine - 3) & (1 << 23)) && n.linesChanged == 3);
+    e->SendScintilla(QsciScintillaBase::SCI_UNDO);
+    e->SendScintilla(QsciScintillaBase::SCI_REDO);
+    e->SendScintilla(QsciScintillaBase::SCI_UNDO);
+    EXPECT("undo, redo, undo: the journal has each", journalHasText());
+    // A word the phonetic composer or the emoji picker commits goes in once.
+    const QByteArray beforeCommit = e->documentBytes();
+    e->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    const NpTextCommit::Path pathTaken = NpTextCommit::commit(e, u("नमस्ते"));
+    settle();
+    EXPECT(said("a committed Hindi word goes in once, by key events",
+                QString::fromUtf8(e->documentBytes().mid(beforeCommit.size()))),
+           e->documentBytes() == beforeCommit + u("नमस्ते").toUtf8() &&
+               pathTaken == NpTextCommit::Path::KeyEvents);
+    e->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    QTest::keyClick(e, Qt::Key_Return);
+    settle();
+    EXPECT("the journal has all of it, in step",
+           journalHasText() && journals->statsFor(e).mismatches == 0);
+
+    std::printf("-- a screen reader starts\n");
+    n = ChangeCounts();
+    QAccessible::setActive(true);
+    EXPECT("its notifications come back at once", !e->changesMasked());
+    e->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    for (int i = 0; i < 3; ++i)
+        QTest::keyClick(e, Qt::Key_Z);
+    QTest::keyClick(e, Qt::Key_Backspace);
+    settle();
+    EXPECT(said("3 keys and a Backspace: 4 notifications (each a text event), 4 textChanged",
+                QStringLiteral("%1, %2").arg(n.notices).arg(n.textChanged)),
+           n.notices == 4 && n.textChanged == 4);
+    {
+        QAccessibleInterface *ai = QAccessible::queryAccessibleInterface(e);
+        QAccessibleTextInterface *ti = ai ? ai->textInterface() : nullptr;
+        const int count = ti ? ti->characterCount() : 0;
+        EXPECT("it reads the text up to the last key",
+               ti && ti->text(count - 3, count) == QStringLiteral("\nzz"));
+    }
+    EXPECT("the journal has them", journalHasText());
+
+    std::printf("-- and stops\n");
+    QAccessible::setActive(false);
+    n = ChangeCounts();
+    EXPECT("masked again", e->changesMasked());
+    const double endAfter =
+        keyCost(e, long(e->SendScintilla(QsciScintillaBase::SCI_GETLENGTH)), 9);
+    EXPECT(said("a key at the end is fast again (the reader's accessible went with it)",
+                QStringLiteral("%1 vs %2 ms").arg(endAfter, 0, 'f', 2).arg(top, 0, 'f', 2)),
+           endAfter < 3 * qMax(top, 1.0));
+    EXPECT(said("9 keys: no notification, 9 textChanged",
+                QStringLiteral("%1, %2").arg(n.notices).arg(n.textChanged)),
+           n.notices == 0 && n.textChanged == 9);
+    EXPECT("the journal has them", journalHasText());
+
+    std::printf("-- across the size\n");
+    Editor *small = freshTab(mw);
+    setBytes(small, QByteArray(1024 * 1024, 'a'));
+    settle();
+    const bool smallPlain = !small->changesMasked();
+    small->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    const QByteArray more(1536 * 1024, 'b');
+    small->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, 0UL, more.constData());
+    settle();
+    const bool grownMasked = small->changesMasked();
+    small->SendScintilla(QsciScintillaBase::SCI_UNDO);
+    settle();
+    EXPECT(said("1 MB plain; a paste to 2.5 MB masks; its undo unmasks",
+                QStringLiteral("%1 %2 %3")
+                    .arg(smallPlain)
+                    .arg(grownMasked)
+                    .arg(!small->changesMasked())),
+           smallPlain && grownMasked && !small->changesMasked());
+
+    mw.close();
+    return 0;
+}
+
 int main(int argc, char *argv[]) {
     QTemporaryDir cfg;
     qputenv("HOME", cfg.path().toUtf8());
@@ -1245,7 +1472,8 @@ int main(int argc, char *argv[]) {
         {QStringLiteral("accessibility"), runAccessibility},
         {QStringLiteral("hindi"), runHindi},
         {QStringLiteral("fonts"), runFonts},
-        {QStringLiteral("emoji"), runEmoji}};
+        {QStringLiteral("emoji"), runEmoji},
+        {QStringLiteral("typing_end"), runTypingEnd}};
     if (!sections.contains(section)) {
         std::printf("usage: test_perf_v0141 <%s>\n",
                     qPrintable(QStringList(sections.keys()).join('|')));

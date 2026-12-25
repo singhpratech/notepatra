@@ -62,6 +62,7 @@
 
 #include <chrono>
 #include <functional>
+#include <limits>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -243,11 +244,12 @@ static QVector<Step> makeScript(quint32 seed, const Scenario &sc) {
     return out;
 }
 
-// In a big document the edits stay in its first 4 MB: QScintilla 2.14 spends
-// time in proportion to a change's position on every change (it counts the
-// characters before it for an accessibility event), which would make one
-// step at the end of 200 MB take a second.
-static constexpr long kBigSpan = 4L * 1024 * 1024;
+// In a big document the edits go anywhere, its end too. QScintilla 2.14
+// counts the characters before every change for an accessibility event (a
+// second a step at the end of 200 MB), so with no assistive technology
+// active the editor masks those notifications and finishes each change
+// itself (Editor::settleChange()): these steps go through that path.
+static constexpr long kBigSpan = std::numeric_limits<long>::max();
 
 static long snapPos(Editor *e, long p) {
     const long len = long(e->SendScintilla(QsciScintilla::SCI_GETLENGTH));
@@ -1000,6 +1002,21 @@ int main(int argc, char *argv[]) {
         EXPECT("one undo brings the CR LF back, and the journal has it",
                m->documentBytes().count("\r\n") > 50000 && NpJournal::recover(dir, mid, &rec) &&
                    rec.doc == m->documentBytes());
+        EXPECT("and the bookmark stays on its line through the undo",
+               (m->markersAtLine(100) & 1) && !(m->markersAtLine(0) & 1));
+        m->SendScintilla(QsciScintilla::SCI_REDO);
+        EXPECT("redo: LF again, the bookmark still on its line",
+               !m->documentBytes().contains('\r') && (m->markersAtLine(100) & 1) &&
+                   !(m->markersAtLine(0) & 1));
+        m->SendScintilla(QsciScintilla::SCI_UNDO);
+        EXPECT("undo again: CR LF, the bookmark on its line",
+               m->documentBytes().count("\r\n") > 50000 && (m->markersAtLine(100) & 1) &&
+                   !(m->markersAtLine(0) & 1));
+        m->markerDelete(100, 0);
+        j->waitForWriter();
+        rec = NpJournal::Recovered();
+        EXPECT("the journal followed the redo and undo",
+               NpJournal::recover(dir, mid, &rec) && rec.doc == m->documentBytes());
         EXPECT("still in step", j->statsFor(m).mismatches == 0);
 
         // d2. Many small changes: past 50 000 records the journal folds them
@@ -1181,6 +1198,50 @@ int main(int argc, char *argv[]) {
             r->SendScintilla(QsciScintilla::SCI_REDO);
             EXPECT("redo, and the journal has it", r->documentBytes() == after && journalHas(after));
             EXPECT("Replace All kept the journal in step", j->statsFor(r).mismatches == 0);
+        }
+
+        // k. The file under an unsaved journal changes on disk while the
+        // window is minimized (its prompt waits): the watcher's signal alone
+        // moves the journal onto its own copy, and it replays. Last: the
+        // window stays minimized until it is deleted (no prompt).
+        {
+            const QString wPath = QFileInfo(files.filePath("watched.csv")).absoluteFilePath();
+            writeFile(wPath, makeCsv(3 * MiB));
+            mw->openFile(wPath);
+            Editor *w = tabFor(tm, wPath);
+            EXPECT("the watched 3 MB file opened", w != nullptr);
+            if (!w) return 1;
+            j->setQuietMs(600000);  // no copy from a pause
+            w->SendScintilla(QsciScintilla::SCI_GOTOPOS, snapPos(w, 1000));
+            w->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "UNSAVED\n");
+            j->waitForWriter();
+            const QString wid = j->idFor(w);
+            EXPECT("its journal's base is the file", !wid.isEmpty() && j->statsFor(w).fileBase);
+            for (QFileSystemWatcher *fw : mw->findChildren<QFileSystemWatcher *>())
+                fw->blockSignals(false);
+            mw->showMinimized();
+            pump(50);
+            {
+                QFile f(wPath);
+                f.open(QIODevice::Append);
+                f.write("written by another program\n");
+            }
+            QElapsedTimer wt;
+            wt.start();
+            while (j->statsFor(w).fileBase && wt.elapsed() < 5000) pump(20);
+            j->waitForWriter();
+            rec = NpJournal::Recovered();
+            EXPECT("the watcher's signal moved the journal onto its own copy (" +
+                       QByteArray::number(wt.elapsed()) + " ms)",
+                   !j->statsFor(w).fileBase && j->statsFor(w).embedded);
+            EXPECT("and it replays to the unsaved text, not refused",
+                   NpJournal::recover(dir, wid, &rec) && rec.doc == w->documentBytes() &&
+                       rec.header.kind == NpJournal::BaseEmbedded &&
+                       w->documentBytes().contains("UNSAVED"));
+            EXPECT("the change on disk waits for the window (no prompt while minimized)",
+                   mw->isMinimized() && !QApplication::activeModalWidget());
+            for (QFileSystemWatcher *fw : mw->findChildren<QFileSystemWatcher *>())
+                fw->blockSignals(true);
         }
 
         delete mw;

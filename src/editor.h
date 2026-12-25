@@ -140,6 +140,19 @@ public:
     // True when Config wants word wrap but this document is too big for it.
     bool wrapHeldOff() const;
 
+    // Over NpLargeDoc::kQuietChangesBytes, while no assistive technology is
+    // active, Scintilla's insert and delete notifications are masked (see
+    // large_doc.h). The editor takes each change from its before-change
+    // notice and finishes it once the change is in: at the next change, at
+    // the end of the key or input-method event, at a save point, before a
+    // journal flush or bulk load, and from the event loop. What an insert or
+    // delete feeds (journal, change history, word completion, textChanged,
+    // linesChanged, size limits) gets it there.
+    Q_INVOKABLE void settleChange();
+    // The mask for the document's size and the assistive technology now.
+    void applyChangeMask();
+    bool changesMasked() const { return m_changesMasked; }
+
     // Long-line view. Scintilla lays out a whole line to draw any part of
     // it, so a file with a line over NpLargeDoc::kLongLineBytes (a 200 MB
     // one-line JSON took over a minute per key) opens read-only with its
@@ -394,6 +407,23 @@ private:
     QString m_themeName;
     int m_sizeClass = 0;  // see sizeClass()
     int m_heldCompletion = -1;  // completion source applySizeLimitsFor() held back
+    // settleChange(): the change in the document whose notification was
+    // masked, until it is finished.
+    struct PendingChange {
+        bool on = false;
+        bool insert = false;
+        int type = 0;  // its before-change notice's flags
+        long pos = 0;
+        long len = 0;
+        int linesBefore = 0;
+    };
+    PendingChange m_pendingChange;
+    class QTimer *m_settleTimer = nullptr;
+    bool m_changesMasked = false;
+    bool m_overQuietSize = false;  // over kQuietChangesBytes, as of applySizeLimitsFor()
+    int m_bulkDepth = 0;
+    long m_fullModMask = 0;  // Scintilla's own mask, everything
+    void onChangeNotice(int pos, int type, const char *text, int length);
     static int sizeClassFor(qint64 bytes);
     void applySizeLimitsFor(qint64 bytes);
     // bulkLoad() in steps: beginBulk() empties the document and sets the
@@ -401,7 +431,6 @@ private:
     // back what beginBulk() turned off.
     struct BulkState {
         bool prevLoading = false;
-        long prevMask = 0;
         bool prevUndo = true;
         bool readOnly = false;
     };
@@ -449,6 +478,13 @@ private:
     JournalBase m_journalBase;
     qint64 m_journalBaseStamp = 0;  // m_editStamp when m_journalBase was set
     bool m_lastChangeUndoRedo = false;
+    // Markers 0-20 by line (bookmarks and the like; 21-24 are the change
+    // history). convertEols keeps them, and so do its undo and redo: it
+    // brackets its replacement with two container undo actions.
+    QVector<QPair<long, unsigned>> lineMarkers() const;
+    void setLineMarkers(const QVector<QPair<long, unsigned>> &marks);
+    void eolUndoStep(int token, int type);
+    QVector<QPair<long, unsigned>> m_eolStepMarkers;
     void setJournalBase(const JournalBase &base);
     void notifyJournalReplaced(const char *utf8, qint64 len, bool modified);
     qint64 m_altXStamp = -1;
@@ -457,8 +493,15 @@ private:
     QString m_altXChar;
 
 public:
-    int modifiedLineCount() const { return m_modifiedLines.size(); }
-    int savedLineCount() const { return m_savedLines.size(); }
+    // A change whose notification was masked is counted first.
+    int modifiedLineCount() const {
+        const_cast<Editor *>(this)->settleChange();
+        return m_modifiedLines.size();
+    }
+    int savedLineCount() const {
+        const_cast<Editor *>(this)->settleChange();
+        return m_savedLines.size();
+    }
 
 private:
     bool m_showDocumentRulers = false;
