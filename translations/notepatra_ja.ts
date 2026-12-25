@@ -4316,6 +4316,46 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <source>Un&amp;comment Block</source>
         <translation type="vanished">ブロックのコメントを解除(&amp;E)</translation>
     </message>
+    <message>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>「%1」を開くには約 %2 のメモリが必要ですが、現在の空きは %3 です。システムが遅くなったり、ほかのプログラムが終了されたりすることがあります。
+
+それでも開きますか?</translation>
+    </message>
+    <message>
+        <source>Format JSON</source>
+        <translation>JSON を整形</translation>
+    </message>
+    <message>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>JSON を短い編集可能な行に整形します。ファイルは保存したときにだけ変更されます。</translation>
+    </message>
+    <message>
+        <source>Edit anyway</source>
+        <translation>それでも編集</translation>
+    </message>
+    <message>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>長い行を切らずに表示し、編集できるようにします。エディターが長時間応答しなくなることがあります。</translation>
+    </message>
+    <message>
+        <source>Formatting the JSON...</source>
+        <translation>JSON を整形しています...</translation>
+    </message>
+    <message>
+        <source>The JSON was not formatted: %1</source>
+        <translation>JSON は整形されませんでした: %1</translation>
+    </message>
+    <message>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>このファイルには %1 の行があります。編集すると非常に遅くなるため、読み取り専用で短い行に区切って表示しています。</translation>
+    </message>
+    <message>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>区切りは画面上だけのものです。保存やコピーではファイル本来のテキストが使われます。区切りをまたぐテキストは検索で見つかりません。</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
@@ -9209,6 +9249,14 @@ Notepatra v%1</translation>
         <source>Later</source>
         <translation>後で</translation>
     </message>
+    <message>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>%1 MB を超えるファイルでは折り返しはオフのままです。折り返すとエディターが固まるためです。</translation>
+    </message>
+    <message>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>タブ「%1」の未保存のテキストを復元できませんでした。復元用ファイルが見つかりません。</translation>
+    </message>
 </context>
 <context>
     <name>McpBridge</name>
@@ -11428,7 +11476,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>起動時に [ようこそ] タブを表示 (復元するセッションファイルがない場合)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>アクセシビリティ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>スクリーンリーダー対応:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>常にオン</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>自動では、システムがスクリーンリーダーの実行を報告している間は各エディターの全文をスクリーンリーダーに渡し、それ以外のときは非常に大きなファイルでも高速に保ちます。支援技術が検出されない場合は常にオンを選んでください。その場合、非常に大きなファイルでの入力は遅くなります。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>全般</translation>
     </message>

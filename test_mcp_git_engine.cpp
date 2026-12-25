@@ -386,6 +386,81 @@ int main(int argc, char *argv[]) {
     EXPECT("one entry in detail: the git commands it ran",
            ok(r) && res(r).value("entry").toObject().value("commands").toArray().size() >= 1);
 
+    // A refspec is not a branch name: "+main:keep" would force-move the
+    // local branch keep (its commit lost) behind a card about pulling.
+    {
+        gitIn(repo, {"branch", "keep", "HEAD~1"});
+        const QString keepTip = gitIn(repo, {"rev-parse", "keep"});
+        for (const QString &bad : {QStringLiteral("+main:keep"), QStringLiteral("main:keep"),
+                                   QStringLiteral(":keep")}) {
+            for (const QString &mode : {QStringLiteral("ff_only"), QStringLiteral("merge")}) {
+                send("git_pull", {{"remote", "origin"}, {"branch", bad}, {"mode", mode}});
+                QFrame *card = liveCard(3000);
+                if (card)
+                    card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+                const QJsonObject pr = readObj(60000);
+                EXPECT(qPrintable(QStringLiteral("git_pull branch '%1' (%2) is refused before a "
+                                                 "card, keep is untouched")
+                                      .arg(bad, mode)),
+                       !card && !ok(pr) && kindOf(pr) == "invalid_arguments" &&
+                           gitIn(repo, {"rev-parse", "keep"}) == keepTip);
+            }
+        }
+        gitIn(repo, {"branch", "-D", "keep"});
+    }
+
+    // The push card names the branch the push really updates. With an
+    // upstream of a different name on the same remote, git_push with
+    // remote set pushes to the upstream, so the card must say so.
+    {
+        gitIn(repo, {"checkout", "-q", "-b", "local-name"});
+        gitIn(repo, {"push", "-q", "-u", "origin", "local-name:server-name"});
+        writeFile(repo + "/push-card.txt", "x\n");
+        gitIn(repo, {"add", "push-card.txt"});
+        gitIn(repo, {"commit", "-q", "-m", "push card"});
+        const QString tip = gitIn(repo, {"rev-parse", "HEAD"});
+        r = approve("git_push", {{"remote", "origin"}});
+        const bool wentToUpstream =
+            gitIn(base, {"--git-dir", bare, "rev-parse", "server-name"}) == tip;
+        EXPECT("git_push with remote set: the card names the branch that was updated",
+               ok(r) && wentToUpstream && g_cardDesc.contains("origin/server-name") &&
+                   !g_cardDesc.contains("origin/local-name"));
+        gitIn(repo, {"checkout", "-q", "main"});
+    }
+
+    // A card describes the branch as it was when shown. If the user switches
+    // branch before approving, the approved change must not land on the
+    // other branch (its commits would leave it behind a card about main).
+    {
+        const QString mainTip = gitIn(repo, {"rev-parse", "main"});
+        const QString target = gitIn(repo, {"rev-parse", "main~1"});
+        gitIn(repo, {"checkout", "-q", "-b", "card-other"});
+        writeFile(repo + "/card-other.txt", "other work\n");
+        gitIn(repo, {"add", "card-other.txt"});
+        gitIn(repo, {"commit", "-q", "-m", "other work"});
+        const QString otherTip = gitIn(repo, {"rev-parse", "HEAD"});
+        gitIn(repo, {"checkout", "-q", "main"});
+        send("git_reset", {{"target", target}, {"mode", "soft"}});
+        QFrame *card = liveCard(15000);
+        const QString desc =
+            card ? card->findChild<QLabel *>(QStringLiteral("mcpApprovalDesc"))->text() : QString();
+        gitIn(repo, {"checkout", "-q", "card-other"}); // while the card waits
+        if (card)
+            card->findChild<QPushButton *>(QStringLiteral("mcpApproveBtn"))->click();
+        const QJsonObject rr = readObj(60000);
+        pump(30);
+        EXPECT("an approved reset never moves a branch its card didn't name",
+               card && desc.contains("'main'") && !ok(rr) &&
+                   gitIn(repo, {"rev-parse", "card-other"}) == otherTip &&
+                   gitIn(repo, {"rev-parse", "main"}) == mainTip);
+        if (ok(rr) || !card)
+            std::printf("         card: %s\n         reply: %s\n", qPrintable(desc),
+                        QJsonDocument(rr).toJson(QJsonDocument::Compact).constData());
+        gitIn(repo, {"checkout", "-q", "-f", "main"});
+        gitIn(repo, {"reset", "-q", "--hard", mainTip});
+        gitIn(repo, {"branch", "-D", "card-other"});
+    }
+
     // ── history ──
     r = call("git_history", {{"limit", 1}});
     EXPECT("git_history pages too", ok(r) && res(r).value("commits").toArray().size() == 1 &&

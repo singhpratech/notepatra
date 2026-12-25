@@ -66,6 +66,10 @@ struct Req {
     QString root;          // the repository the card names
     bool approved = false; // running after Approve
     bool answered = false;
+    // HEAD as the card was built on it (from the last status read before
+    // Approve); the approved change is refused if it moved meanwhile.
+    bool headSeen = false;
+    QString headBranch, headOid;
     bool alive() const {
         return !answered && b && c && c->state() == QLocalSocket::ConnectedState;
     }
@@ -499,7 +503,34 @@ void ask(const R &r, const QString &desc, const QString &preview, const QString 
                 return;
             }
         }
-        run(done);
+        if (!r->headSeen || !r->e) {
+            run(done);
+            return;
+        }
+        // The card was about this branch at this commit: if either moved
+        // while it waited (a switch, a commit), the change would land
+        // somewhere the card didn't describe.
+        r->e->status([r, run, done](const GitStatus &s) {
+            const QString branch = s.detached ? QString() : s.branch;
+            if (s.ok && branch == r->headBranch && s.headOid == r->headOid) {
+                run(done);
+                return;
+            }
+            auto where = [](const QString &b, const QString &oid) {
+                return (b.isEmpty() ? QStringLiteral("detached HEAD") : QLatin1Char('\'') + b +
+                                                                         QLatin1Char('\'')) +
+                       QStringLiteral(" at ") + (oid.isEmpty() ? QStringLiteral("no commit")
+                                                               : oid.left(7));
+            };
+            done(errDetail(QLatin1String(GitErrorKind::Refused),
+                           QStringLiteral("Check the repository with git_repo_info, then call "
+                                          "again if the change is still wanted.")),
+                 s.ok ? QStringLiteral("the branch changed while the card was waiting (it was "
+                                       "%1, now %2); nothing was changed")
+                            .arg(where(r->headBranch, r->headOid), where(branch, s.headOid))
+                      : QStringLiteral("couldn't re-check the repository after approval; "
+                                       "nothing was changed"));
+        });
     });
 }
 
@@ -545,6 +576,11 @@ void withStatus(const R &r, std::function<void(const Work &)> go) {
             fail(r, QLatin1String(GitErrorKind::Failed),
                  s.error.isEmpty() ? QStringLiteral("git status failed") : s.error);
             return;
+        }
+        if (!r->approved) {
+            r->headSeen = true;
+            r->headBranch = s.detached ? QString() : s.branch;
+            r->headOid = s.headOid;
         }
         go(workOf(s));
     });
@@ -1248,6 +1284,15 @@ void verbPull(const R &r) {
         err = argRef(r->a, "branch", false, &branch);
     if (err.isEmpty() && !branch.isEmpty() && remote.isEmpty())
         err = QStringLiteral("branch needs remote (the server the branch is on)");
+    // One branch name, never a refspec: "+main:other" would force-move the
+    // local branch "other".
+    if (err.isEmpty() && !branch.isEmpty() &&
+        (branch.startsWith(QLatin1Char('+')) || branch.contains(QLatin1Char(':')) ||
+         branch.contains(QLatin1Char('*')) || branch.contains(QLatin1Char('^')) ||
+         branch.contains(QLatin1Char('~')) || branch.contains(QLatin1Char('?')) ||
+         branch.contains(QLatin1Char('[')) || branch.contains(QLatin1Char('\\')) ||
+         branch.contains(QLatin1String("..")) || branch.contains(QLatin1String("@{"))))
+        err = QStringLiteral("branch must be a plain branch name on the server, not a refspec");
     if (err.isEmpty() && !remote.isEmpty() && !validRemoteName(remote))
         err = QStringLiteral("invalid remote name: %1").arg(Card::sanitize(remote));
     if (!err.isEmpty())
@@ -1362,9 +1407,12 @@ void verbPush(const R &r) {
                                     QStringLiteral("there are several remotes; name the one to "
                                                    "push to"),
                                     QStringLiteral("Call git_push again with remote set."));
-                    const QString dest = (remote.isEmpty() && !upstream.isEmpty())
-                                             ? upstream
-                                             : target + QLatin1Char('/') + local;
+                    // As the engine decides: the upstream's branch when the push
+                    // goes to the upstream's remote, else the same name.
+                    const QString dest =
+                        (!upstream.isEmpty() && upstream.startsWith(target + QLatin1Char('/')))
+                            ? upstream
+                            : target + QLatin1Char('/') + local;
                     const QString desc =
                         setUp ? McpBridge::tr("git push -u: send '%1' to '%2' in %3 and link "
                                               "them (network; never forced)")

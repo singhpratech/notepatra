@@ -337,7 +337,7 @@ void MainWindow::installMcpControlHost(McpEditorHost &host) {
             }
             const int t = tabIndexForPath(abs);
             Editor *ed = t >= 0 ? m_tabs->editorAt(t) : nullptr;
-            const QString text = ed ? ed->text() : readUtf8(abs, err);
+            const QString text = ed ? ed->fileText() : readUtf8(abs, err);
             if (!err->isEmpty()) return out;
             out[QStringLiteral("path")] = rel;
             out[QStringLiteral("regions")] = regionsJson(text, MergeHelper::scanConflicts(text));

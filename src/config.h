@@ -95,6 +95,11 @@ public:
     // the tab itself, or via View menu.
     bool showWelcomeOnStartup = true;
 
+    // v0.1.141 — Preferences > General > Accessibility, "Screen-reader
+    // support": "automatic" (full support while the platform says assistive
+    // technology runs, see np_a11y.h) or "always".
+    QString screenReaderSupport = "automatic";
+
     // v0.1.139 — interface language: "en" (source, the default) or the code
     // of a bundled translation (notepatra_<code>.qm, see ui_language.h). Read
     // once at startup; an unknown code falls back to English.
@@ -355,6 +360,10 @@ public:
         showBookmarkMargin = o.value("showBookmarkMargin").toBool(showBookmarkMargin);
         defaultEol = o.value("defaultEol").toString(defaultEol);
         showWelcomeOnStartup = o.value("showWelcomeOnStartup").toBool(showWelcomeOnStartup);
+        screenReaderSupport = o.value("screenReaderSupport").toString(screenReaderSupport) ==
+                                      QLatin1String("always")
+                                  ? QStringLiteral("always")
+                                  : QStringLiteral("automatic");
         uiLanguage = o.value("uiLanguage").toString(uiLanguage);
         uiNumerals = o.value("uiNumerals").toString(uiNumerals);
         typingScheme = o.value("typingScheme").toString(typingScheme);
@@ -474,6 +483,7 @@ public:
         o["showBookmarkMargin"] = showBookmarkMargin;
         o["defaultEol"] = defaultEol;
         o["showWelcomeOnStartup"] = showWelcomeOnStartup;
+        o["screenReaderSupport"] = screenReaderSupport;
         o["uiLanguage"] = uiLanguage;
         o["uiNumerals"] = uiNumerals;
         o["typingScheme"] = typingScheme;
@@ -538,6 +548,11 @@ public:
         // that loses every setting and key. A read-only directory, or a
         // config.json symlinked into one, is reported, not silently ignored.
         const QString path = configPath();
+        const QByteArray bytes = QJsonDocument(o).toJson();
+        // Nothing changed (the autosave tick asks every few seconds): no
+        // rewrite, no fsync. Compared with the file itself, so one changed or
+        // loosened behind the app's back is still rewritten (and tightened).
+        if (unchangedOnDisk(path, bytes)) return;
         QSaveFile f(path);
         if (!f.open(QIODevice::WriteOnly)) {
             qWarning("Notepatra: settings not saved: cannot write %s: %s",
@@ -547,7 +562,6 @@ public:
 #ifndef Q_OS_WIN
         f.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);  // holds API keys
 #endif
-        const QByteArray bytes = QJsonDocument(o).toJson();
         if (f.write(bytes) != bytes.size()) {
             f.cancelWriting();
             qWarning("Notepatra: settings not saved: short write to %s",
@@ -557,6 +571,19 @@ public:
         if (!f.commit())
             qWarning("Notepatra: settings not saved: cannot replace %s: %s",
                      qPrintable(QDir::toNativeSeparators(path)), qPrintable(f.errorString()));
+    }
+
+    // `path` holds exactly `bytes`, owner-only on Unix.
+    static bool unchangedOnDisk(const QString &path, const QByteArray &bytes) {
+        QFile cur(path);
+        if (cur.size() != bytes.size() || !cur.open(QIODevice::ReadOnly)) return false;
+#ifndef Q_OS_WIN
+        const QFileDevice::Permissions loose =
+            QFileDevice::ReadGroup | QFileDevice::WriteGroup | QFileDevice::ExeGroup |
+            QFileDevice::ReadOther | QFileDevice::WriteOther | QFileDevice::ExeOther;
+        if (cur.permissions() & loose) return false;
+#endif
+        return cur.readAll() == bytes;
     }
 
     // Owner-only (0600) on Unix; Windows ACLs are left alone.

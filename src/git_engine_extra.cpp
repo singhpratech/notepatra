@@ -92,7 +92,7 @@ void GitEngine::pullFastForwardOnly(const QString &remote, const QString &branch
         QStringLiteral("pull"), tr("Pull (Get latest, fast-forward only)"), src,
         [remote, branch](GitJobContext &ctx, GitOutcome &o) {
             if ((!remote.isEmpty() && !validRemoteName(remote)) ||
-                (!branch.isEmpty() && !safeArg(branch)) ||
+                (!branch.isEmpty() && !plainBranchArg(ctx, branch)) ||
                 (remote.isEmpty() && !branch.isEmpty())) {
                 fail(o, QLatin1String(GitErrorKind::Refused), tr("Unknown server or branch."));
                 return;

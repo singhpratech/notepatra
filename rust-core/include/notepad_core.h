@@ -24,6 +24,7 @@ typedef struct {
     int status;         /* 0=ok, 1=binary, 2=too_large, 3=error, 4=oom */
     char *error_msg;    /* Error message if status != 0 */
     int truncated;      /* 1 if file was truncated */
+    uint64_t max_line_len; /* longest line of text, in bytes (breaks not counted) */
 } FileLoadResult;
 
 typedef struct {
@@ -143,6 +144,11 @@ TextResult npc_format_sql_compact(const char *text, size_t len, int indent_width
  * is returned UNCHANGED; npc_json_parse_error says why. indent is clamped to
  * 0..16. */
 TextResult npc_format_json(const char *text, size_t len, int indent);
+/* Format for the long-line view: no 50 MB input limit, output capped at
+ * max_out bytes. *ok = 1: the result is the formatted text; *ok = 0: the
+ * result says why not (parse error or size). Free with npc_free_text_result. */
+TextResult npc_format_json_capped(const char *text, size_t len, int indent, uint64_t max_out,
+                                  int *ok);
 TextResult npc_minify_json(const char *text, size_t len);
 /* Strict validation: empty text = valid JSON, otherwise
  * "line L, column C: <what was found, what was expected>". */

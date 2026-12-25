@@ -20,6 +20,8 @@
 //    including Qt's own Cancel button.
 // Config writes go to a throwaway HOME / XDG_CONFIG_HOME / APPDATA.
 
+#include <QAbstractButton>
+#include <QAbstractSpinBox>
 #include <QApplication>
 #include <QComboBox>
 #include <QDialogButtonBox>
@@ -462,6 +464,77 @@ private slots:
         }
         QApplication::setFont(appFont);
         QVERIFY2(clipped.isEmpty(), qPrintable(clipped.join(QLatin1Char('\n'))));
+    }
+
+    // At the dialog's own (minimum) size, in every language, no page is
+    // crushed: every control gets the height it asks for, and a wrapped note
+    // the height its text needs at the width it is given. A taller General
+    // page once squeezed the Language combos to half height, because the
+    // dialog's minimum left out what the wrapped notes need.
+    void preferencesPagesNotSqueezed() {
+        if (noRealFonts())
+            QSKIP("no fonts in this platform plugin: text heights not checked");
+        QStringList codes{UiLanguage::englishCode()};
+        for (const UiLanguage::Language &l : UiLanguage::availableLanguages()) codes << l.code;
+        QStringList squeezed;
+        int controls = 0, notes = 0;
+        for (const QString &code : codes) {
+            UiLanguage::install(*qApp, code);
+            PreferencesDialog dlg;
+            // Events handled before the dialog is shown (its layout requests)
+            // leave the minimum alone: the pages have no real width yet.
+            const QSize built = dlg.minimumSize();
+            QApplication::processEvents();
+            QVERIFY2(dlg.minimumSize() == built,
+                     qPrintable(QStringLiteral("%1: minimum %2x%3 before showing, %4x%5 built")
+                                    .arg(code).arg(dlg.minimumWidth()).arg(dlg.minimumHeight())
+                                    .arg(built.width()).arg(built.height())));
+            dlg.resize(dlg.minimumSize());
+            dlg.show();
+            QApplication::processEvents();
+            auto *tabs = dlg.findChild<QTabWidget *>();
+            QVERIFY(tabs);
+            qInfo("%s: dialog %dx%d", qPrintable(code), dlg.width(), dlg.height());
+            for (int i = 0; i < tabs->count(); ++i) {
+                tabs->setCurrentIndex(i);
+                QApplication::processEvents();
+                QWidget *page = tabs->widget(i);
+                const int hfw = page->heightForWidth(page->width());
+                if (hfw > page->height())
+                    squeezed << QStringLiteral("%1, tab \"%2\": the page is %3 px, needs %4")
+                                    .arg(code, tabs->tabText(i))
+                                    .arg(page->height()).arg(hfw);
+                for (QWidget *w : tabs->widget(i)->findChildren<QWidget *>()) {
+                    if (!w->isVisible()) continue;
+                    // A spin box's or combo box's own line edit is sized by its owner.
+                    QWidget *owner = w->parentWidget();
+                    if (qobject_cast<QAbstractSpinBox *>(owner) || qobject_cast<QComboBox *>(owner))
+                        continue;
+                    int need = -1;
+                    auto *label = qobject_cast<QLabel *>(w);
+                    if (label && label->wordWrap() && !label->text().isEmpty()) {
+                        need = label->heightForWidth(label->width());
+                        ++notes;
+                    } else if (qobject_cast<QComboBox *>(w) || qobject_cast<QAbstractButton *>(w)
+                               || qobject_cast<QAbstractSpinBox *>(w)
+                               || qobject_cast<QLineEdit *>(w)) {
+                        need = w->minimumSizeHint().height();
+                        ++controls;
+                    }
+                    if (need > 0 && w->height() < need)
+                        squeezed << QStringLiteral("%1, tab \"%2\": %3 \"%4\" is %5 px, needs %6")
+                                        .arg(code, tabs->tabText(i),
+                                             QString::fromLatin1(w->metaObject()->className()),
+                                             (label ? label->text()
+                                                    : w->property("text").toString()).left(40))
+                                        .arg(w->height()).arg(need);
+                }
+            }
+        }
+        // Vacuity guard: the walk reached the pages' controls and notes.
+        QVERIFY2(controls > 100 && notes >= 2 * codes.size(),
+                 qPrintable(QStringLiteral("%1 controls, %2 notes").arg(controls).arg(notes)));
+        QVERIFY2(squeezed.isEmpty(), qPrintable(squeezed.join(QLatin1Char('\n'))));
     }
 
     void preferencesInJapanese() {

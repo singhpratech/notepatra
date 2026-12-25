@@ -13,6 +13,7 @@
 #include "path_denylist.h"
 #include "ai_tools.h"
 #include "ai_context_budget.h"
+#include "network_policy.h"
 #include <QSpinBox>
 #include <QSignalBlocker>
 #include "chartrender.h"
@@ -86,6 +87,10 @@
 #include <QStandardPaths>
 #include <QTextDocument>
 #include <QUrl>
+#include <QDialog>
+#include <QFontDatabase>
+#include <QDialogButtonBox>
+#include <QHideEvent>
 
 #include <memory>
 
@@ -639,8 +644,11 @@ AIPanel::AIPanel(QWidget *parent) : QWidget(parent) {
     // Quitting: approved changes that have not started do not run, and the
     // conversation records what happened to each.
     if (QCoreApplication::instance())
-        connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this,
-                [this]() { closeApprovedChanges(/*record=*/true); });
+        connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit, this, [this]() {
+            // A project command ends with the application: its whole tree.
+            stopRunningCommands(QStringLiteral("quit"), /*now=*/true);
+            closeApprovedChanges(/*record=*/true);
+        });
     // Make the panel comfortably wide so chat bubbles render properly.
     // Like a real chat app — narrow chat looks cramped.
     setMinimumWidth(420);
@@ -2807,6 +2815,10 @@ void AIPanel::setWorkspaceContext(const QString &selectedText,
         // a structured cancel BEFORE the transcript is reloaded/re-rendered.
         if (!m_openApprovals.isEmpty())
             cancelPendingWriteApprovals(QStringLiteral("workspace-changed"));
+        // Project commands ran in the old folder: stopped, their cards and
+        // "allow again" grants forgotten with that conversation.
+        stopRunningCommands(QStringLiteral("turn-ended"));
+        forgetCommandCards(nullptr);
         updateChatHistoryPath();
         if (!m_chatHistoryPath.isEmpty() && QFileInfo::exists(m_chatHistoryPath)) {
             loadChatHistory();
@@ -3088,6 +3100,27 @@ bool AIPanel::eventFilter(QObject *obj, QEvent *evt) {
     // which of the three buttons currently holds focus: Enter = Approve,
     // Esc = Deny. The card is matched back to its record via the button's
     // parent so multiple open cards each resolve independently.
+    // A project-command card: Esc = Don't run from anywhere in it; Enter runs
+    // only from the Run button itself (Enter in the command field edits it).
+    if (evt->type() == QEvent::KeyPress && obj->isWidgetType()
+        && obj->objectName() == QLatin1String("commandApprovalCard")) {
+        auto *ke = static_cast<QKeyEvent *>(evt);
+        const int key = ke->key();
+        for (const auto &pa : qAsConst(m_openApprovals)) {
+            if (!pa || pa->kind != PendingApproval::Kind::Command || !pa->approveBtn
+                || pa->approveBtn->parentWidget() != obj || !pa->decided || *pa->decided)
+                continue;
+            if (key == Qt::Key_Escape) {
+                resolveCommandApproval(pa, false);
+                return true;
+            }
+            if ((key == Qt::Key_Return || key == Qt::Key_Enter)
+                && QApplication::focusWidget() == pa->approveBtn) {
+                if (pa->approveBtn->isEnabled()) resolveCommandApproval(pa, true);
+                return true;
+            }
+        }
+    }
     if (evt->type() == QEvent::KeyPress && obj->isWidgetType()
         && obj->objectName() == QLatin1String("writeApprovalCard")) {
         auto *ke = static_cast<QKeyEvent*>(evt);
@@ -3504,6 +3537,8 @@ void AIPanel::stopActiveRun() {
         if (!turnActive()) settleStopButton();
         return;
     }
+    // A project command the agent runs ends with everything it started.
+    stopRunningCommands(QStringLiteral("user"));
     if (m_ollama) m_ollama->cancel();
     endTurnNow(QStringLiteral("run-stopped"));
 }
@@ -3943,6 +3978,10 @@ void AIPanel::sendPrompt(const QString &action) {
     const bool promptWriteTools =
         codingMode && (m_chatModeSegment == ChatModeSegment::Compose
                        || m_chatModeSegment == ChatModeSegment::Agent);
+    // run_project_command: the Agent segment only, with tools and a project
+    // folder (willUseTools needs the folder).
+    const bool commandToolOffered =
+        codingMode && m_chatModeSegment == ChatModeSegment::Agent && willUseTools;
     QString systemPrompt;
     if (intent == AiSystemPrompt::Intent::DataAnalyst) {
         // Pull .notepatra/data-analyst.md (if present) so the model gets
@@ -4007,7 +4046,7 @@ void AIPanel::sendPrompt(const QString &action) {
             intent, m_language, willUseTools, projectCtx, composerActive, promptWriteTools);
     } else {
         systemPrompt = AiSystemPrompt::build(intent, m_language, willUseTools, composerActive,
-                                             promptWriteTools);
+                                             promptWriteTools, commandToolOffered);
     }
 
     // v0.1.40 — JSON / HTML / SQL "fix my X" intent detection. When the
@@ -4419,6 +4458,10 @@ void AIPanel::sendPrompt(const QString &action) {
                 }
                 toolsForRequest = filtered;
             }
+            // The Agent segment also offers run_project_command (approved
+            // per command on its card). No other surface has it.
+            if (codingMode && m_chatModeSegment == ChatModeSegment::Agent)
+                toolsForRequest.append(AgentCommand::toolDefinition());
             m_toolsActiveThisTurn = true;
             m_lastSystemPromptForTools = systemPrompt;
             m_lastToolsArray = toolsForRequest;
@@ -4552,6 +4595,9 @@ void AIPanel::clearChat() {
             ++i;
         }
     }
+    // The cleared conversation's project-command cards and "allow again"
+    // grants go with it (abandonTurnWork above stopped a running command).
+    forgetCommandCards(&activeMessages());
     settleStopButton();
     // v0.1.111 — clearing the chat deletes any open approval card; trip its
     // decided flag + reset the gate counters so nothing strands.
@@ -5028,6 +5074,20 @@ void AIPanel::renderTranscript() {
     };
     // A turn's context notice comes after the turn (before the next user
     // message, or at the end).
+    // Project commands that ran: each card follows its turn's question (one
+    // whose question is gone goes to the end).
+    QHash<int, QVector<QSharedPointer<PendingApproval>>> commandsAt;
+    for (const auto &pa : qAsConst(m_commandCards)) {
+        if (!pa || !pa->command || pa->command->conversation != &msgs) continue;
+        const CommandRun &cr = *pa->command;
+        int at = -1;
+        if (cr.userIndex >= 0 && cr.userIndex < msgs.size()
+            && msgs.at(cr.userIndex).role == ChatMessage::User && msgs.at(cr.userIndex).text == cr.userText)
+            at = cr.userIndex;
+        for (int i = msgs.size() - 1; at < 0 && i >= 0; --i)
+            if (msgs.at(i).role == ChatMessage::User && msgs.at(i).text == cr.userText) at = i;
+        commandsAt[at].append(pa);
+    }
     QString pendingNote;
     int pendingNoteIndex = -1;
     auto flushNote = [&]() {
@@ -5042,6 +5102,7 @@ void AIPanel::renderTranscript() {
         if (m.role == ChatMessage::User) {
             flushNote();
             aiAddUserBubble(m_chatLayout, m.displayText.isEmpty() ? m.text : m.displayText, pal);
+            for (const auto &pa : commandsAt.value(i)) renderCommandCard(pa);
             pendingNote = m.contextNote;
             pendingNoteIndex = i;
         } else if (m.role == ChatMessage::Error) {
@@ -5101,6 +5162,7 @@ void AIPanel::renderTranscript() {
     for (const auto &run : qAsConst(m_runningMutations))
         if (run && run->history == &activeMessages())
             renderApprovalCard(run->pa);
+    for (const auto &pa : commandsAt.value(-1)) renderCommandCard(pa);
     for (const auto &n : qAsConst(m_lateNotices))
         if (n.first == &activeMessages()) renderContextNotice(n.second);
 
@@ -6609,7 +6671,8 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
     if (m_repeatGuard.shouldRefuse(repeatSig)) {
         m_repeatGuard.recordFailure(repeatSig);
         queueRefusal(QStringLiteral("repeated_call"),
-                     AgentRepeatGuard::repeatedFailureMessage(toolSurface()));
+                     AgentRepeatGuard::repeatedFailureMessage(toolSurface(),
+                                                              AgentCommand::isCommandTool(name)));
         m_lastToolErrorText = name + QStringLiteral(
             " — repeated_call: identical call already failed twice; not executed again");
         m_turnToolActions.append(name + QStringLiteral(" — refused (repeated_call)"));
@@ -6673,6 +6736,13 @@ void AIPanel::handleToolCall(const QString &id, const QString &name,
         noteToolOutcome(repeatSig, true,
                         name + QStringLiteral(" — malformed_args: ") + perr);
         m_turnToolActions.append(name + QStringLiteral(" — ✗ malformed_args"));
+        return;
+    }
+
+    // A project command: approved on its own card, run asynchronously; its
+    // result is queued when it ends (handleCommandToolCall).
+    if (AgentCommand::isCommandTool(name)) {
+        handleCommandToolCall(id, args, repeatSig);
         return;
     }
 
@@ -7160,6 +7230,10 @@ void AIPanel::enqueueSqlApproval(const QString &id, const QString &name,
 // (with its stable `decided` flag) persists; only the widget is rebuilt.
 void AIPanel::renderApprovalCard(const QSharedPointer<PendingApproval> &pa) {
     if (!m_chatLayout || !pa) return;
+    if (pa->kind == PendingApproval::Kind::Command) {
+        renderCommandCard(pa);
+        return;
+    }
     // A decided card is shown again only while its approved change runs.
     if (pa->decided && *pa->decided && pa->liveStatus.isEmpty()) return;
     const AiPalette pal = aiPalette();
@@ -7698,6 +7772,14 @@ AIPanel::~AIPanel() {
     }
     m_recordProcess = nullptr;
     m_transcribeProcess = nullptr;
+    // A project command still running: its whole tree is killed now, and
+    // its runner reports to nobody.
+    for (const auto &pa : qAsConst(m_commandCards)) {
+        if (!pa || !pa->command || !pa->command->runner) continue;
+        AgentCommand::ProcessRunner *r = pa->command->runner;
+        QObject::disconnect(r, nullptr, this, nullptr);
+        delete r;
+    }
     // A query's wait ends now; it touches nothing of the panel after this.
     if (m_dbWaitLoop) m_dbWaitLoop->quit();
     closeApprovedChanges(/*record=*/false);
@@ -7706,7 +7788,7 @@ AIPanel::~AIPanel() {
 bool AIPanel::stoppableMutations() const {
     for (const auto &run : m_runningMutations)
         if (run && !run->stopRequested) return true;
-    return false;
+    return commandsStoppable();
 }
 
 void AIPanel::settleStopButton() {
@@ -7791,11 +7873,13 @@ void AIPanel::closeApprovedChanges(bool record) {
     saveChatHistoryNow();
 }
 
+// Approved work of this turn still running: data changes and project
+// commands. The turn waits for each (its outcome is the tool result).
 int AIPanel::mutationsOfThisTurn() const {
     int n = 0;
     for (const auto &run : m_runningMutations)
         if (run && !run->movedOn && run->serial == m_turnSerial) ++n;
-    return n;
+    return n + commandsRunningOfThisTurn();
 }
 
 void AIPanel::setApprovalLiveStatus(const QSharedPointer<PendingApproval> &pa,
@@ -8237,7 +8321,8 @@ void AIPanel::noteToolOutcome(const QString &sig, bool isError,
     }
     m_lastToolErrorText = errorText;
     if (m_repeatGuard.recordFailure(sig) == AgentRepeatGuard::Note::NudgeOnce)
-        m_pendingSystemNudge = AgentRepeatGuard::repeatedFailureNudge(toolSurface());
+        m_pendingSystemNudge = AgentRepeatGuard::repeatedFailureNudge(
+            toolSurface(), sig.startsWith(QLatin1String(AgentCommand::kToolName) + QLatin1Char('\n')));
 }
 
 AgentRepeatGuard::Surface AIPanel::toolSurface() const {
@@ -8339,6 +8424,10 @@ void AIPanel::runQueuedToolCalls() {
 
 void AIPanel::abandonTurnWork() {
     markMutationsMovedOn(false);
+    // A project command belongs to its turn: leaving the turn (Stop, a new
+    // question, Clear, a switch, an error) stops it and all it started.
+    stopRunningCommands(QStringLiteral("turn-ended"));
+    m_commandsThisTurn = 0;
     m_roundBreakPending = false;
     ++m_turnSerial;
     m_queuedToolCalls.clear();
@@ -9432,6 +9521,14 @@ void AIPanel::chatModeSelectorChanged(int segment) {
                 || prevSegment == ChatModeSegment::Agent)
             && !m_openApprovals.isEmpty())
         endTurnNow(QStringLiteral("segment-switched"));
+    // Project commands exist in the Agent segment only: leaving it ends a
+    // turn that waits on a command card or a running command.
+    if (prevSegment == ChatModeSegment::Agent && m_chatModeSegment != ChatModeSegment::Agent) {
+        bool commandOpen = commandsRunningOfThisTurn() > 0;
+        for (const auto &pa : qAsConst(m_openApprovals))
+            commandOpen = commandOpen || (pa && pa->kind == PendingApproval::Kind::Command);
+        if (commandOpen) endTurnNow(QStringLiteral("segment-switched"));
+    }
     // A question waiting to be sent was asked in the segment just left: as
     // on a mode switch, it is not sent and comes back to the input.
     if (m_chatModeSegment != prevSegment && !m_heldSendKey.isEmpty()) {
@@ -10093,4 +10190,690 @@ void AIPanel::openChartsPackInstall() {
     if (box.clickedButton() == openBtn) {
         QDesktopServices::openUrl(QUrl(releasesUrl));
     }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// Project commands (run_project_command, Agent segment only)
+//
+// The model asks; the user decides on a card that shows the exact command
+// (editable), its folder, its timeout, what it may do that deserves a second
+// look and where its output goes. Nothing runs before Run is pressed, unless
+// the user ticked "allow this exact command again in this conversation" for
+// that same command and folder earlier (and nothing in it warns). It runs
+// asynchronously; its turn waits for it (mutationsOfThisTurn); Stop, leaving
+// the turn, closing the panel and quitting end it with its whole tree.
+// ═══════════════════════════════════════════════════════════════════════
+
+namespace {
+// The live view keeps at most this much text; past it, the start goes.
+constexpr int kCommandShownMax = 1 << 20;
+constexpr int kCommandShownKeep = 1 << 19;
+// Cards of commands that ran, kept across every conversation.
+constexpr int kCommandCardsKept = 40;
+
+QString commandSummary(const QString &command) {
+    QString c = command.simplified();
+    if (c.size() > 80) c = c.left(77) + QStringLiteral("...");
+    return QStringLiteral("(") + c + QStringLiteral(")");
+}
+
+QString monoStyle(const AiPalette &pal) {
+    return QStringLiteral(
+               "background:%1; color:%2; border:1px solid %3; border-radius:4px; "
+               "font-family:'JetBrains Mono','Cascadia Code','Consolas',monospace; font-size:11px;")
+        .arg(pal.codeBg, pal.codeFg, pal.assistBorder);
+}
+}  // namespace
+
+QString AIPanel::commandAllowKey(const void *conversation, const QString &folderAbs,
+                                 const QString &command) const {
+    return QString::number(quintptr(conversation), 16) + QLatin1Char('\n') + folderAbs
+           + QLatin1Char('\n') + command.trimmed();
+}
+
+QString AIPanel::commandCloudNote() const {
+    if (!m_ollama) return QString();
+    const QUrl url(m_ollama->baseUrl());
+    if (!url.host().isEmpty() && !NotepatraNetworkPolicy::isPrivateNetworkHost(url))
+        //: %1 = host name of the AI service, such as openrouter.ai
+        return tr("Its output will be sent to the AI service at %1.").arg(url.host());
+    const QString model = m_ollama->model();
+    if (model.endsWith(QLatin1String(":cloud")) || model.endsWith(QLatin1String("-cloud")))
+        //: %1 = model name
+        return tr("Its output will be sent to Ollama's cloud service, where the model %1 runs.")
+            .arg(model);
+    return QString();
+}
+
+void AIPanel::handleCommandToolCall(const QString &id, const QJsonObject &args, const QString &sig) {
+    const QString name = QString::fromLatin1(AgentCommand::kToolName);
+    const QString summary = commandSummary(args.value(QStringLiteral("command")).toString());
+    const AiPalette pal = aiPalette();
+    // A call that gets no card: its result says why, and nothing runs.
+    auto refuse = [&](const QString &kind, const QString &msg, const QString &shown, bool failure) {
+        QJsonObject body{{QStringLiteral("ok"), false},
+                         {QStringLiteral("error_kind"), kind},
+                         {QStringLiteral("message"), msg}};
+        QJsonObject payload;
+        payload["id"] = id;
+        payload["name"] = name;
+        payload["args"] = args;
+        payload["content"] = QString::fromUtf8(QJsonDocument(body).toJson(QJsonDocument::Compact));
+        m_pendingToolResults.append(payload);
+        aiAddToolCallCard(m_chatLayout, name, summary, shown, true, pal);
+        if (failure) noteToolOutcome(sig, true, name + summary + QStringLiteral(" — ") + kind + QStringLiteral(": ") + msg);
+        m_turnToolActions.append(name + summary + QStringLiteral(" — not run (") + kind + QStringLiteral(")"));
+    };
+    const bool agentSegment = m_codingMode && m_codingMode->isChecked()
+                              && m_chatModeSegment == ChatModeSegment::Agent;
+    if (!agentSegment || m_workspaceRoot.isEmpty()) {
+        refuse(QStringLiteral("denied"),
+               QStringLiteral("run_project_command is available only in the Agent segment of Coding "
+                              "mode with a project folder open. Nothing was run."),
+               tr("✗ not available in this mode"), true);
+        return;
+    }
+    if (m_repeatGuard.commandDeclined(sig)) {
+        refuse(QStringLiteral("repeated_call"), AgentRepeatGuard::declinedCommandMessage(),
+               tr("✗ already declined"), false);
+        return;
+    }
+    const AgentRepeatGuard::CommandRepeat again = m_repeatGuard.commandRepeat(sig);
+    if (again != AgentRepeatGuard::CommandRepeat::None) {
+        refuse(QStringLiteral("repeated_call"),
+               AgentRepeatGuard::repeatedCommandMessage(again == AgentRepeatGuard::CommandRepeat::Failed),
+               tr("✗ already ran; nothing changed since"), true);
+        return;
+    }
+    if (m_commandsThisTurn >= AgentCommand::kMaxCommandsPerTurn) {
+        refuse(QStringLiteral("command_limit"),
+               QStringLiteral("This turn already asked for %1 commands, the most one turn may ask for. "
+                              "Nothing was run. Answer from the results you have and say what you "
+                              "would run next.")
+                   .arg(AgentCommand::kMaxCommandsPerTurn),
+               tr("✗ command limit for this turn"), false);
+        return;
+    }
+    AgentCommand::Request req;
+    QString kind, msg;
+    if (!AgentCommand::parseRequest(args, m_workspaceRoot, &req, &kind, &msg)) {
+        refuse(kind, msg, QStringLiteral("✗ ") + kind, true);
+        return;
+    }
+    ++m_commandsThisTurn;
+
+    auto run = QSharedPointer<CommandRun>::create();
+    run->req = req;
+    run->requested = req.command;
+    run->ran = req.command;
+    run->sig = sig;
+    run->cloudNote = commandCloudNote();
+    QVector<ChatMessage> *history = m_turnMessages ? m_turnMessages : &activeMessages();
+    run->conversation = history;
+    run->userIndex = m_turnMessages ? m_turnUserIndex : -1;
+    if (run->userIndex >= 0 && run->userIndex < history->size())
+        run->userText = history->at(run->userIndex).text;
+
+    auto pa = QSharedPointer<PendingApproval>::create();
+    pa->kind = PendingApproval::Kind::Command;
+    pa->serial = m_turnSerial;
+    pa->id = id;
+    pa->name = name;
+    pa->args = args;
+    pa->argsSummary = summary;
+    pa->decided = QSharedPointer<bool>::create(false);
+    pa->command = run;
+
+    // The user allowed this exact command in this folder again earlier in
+    // this conversation, and nothing in it warns: it runs, on a card with
+    // Stop, without asking again.
+    if (m_allowedCommands.contains(commandAllowKey(run->conversation, req.folderAbs, req.command))
+        && AgentCommand::assessRisk(req.command, req.workspace, req.folderAbs).isEmpty()) {
+        *pa->decided = true;
+        run->autoAllowed = true;
+        startCommandRun(pa);
+        return;
+    }
+    m_openApprovals.append(pa);
+    m_pendingWriteApprovals = m_openApprovals.size();
+    renderCommandCard(pa);
+}
+
+void AIPanel::renderCommandCard(const QSharedPointer<PendingApproval> &pa) {
+    if (!m_chatLayout || !pa || !pa->command) return;
+    const QSharedPointer<CommandRun> run = pa->command;
+    using State = CommandRun::State;
+    const bool waiting = run->state == State::Waiting && pa->decided && !*pa->decided;
+    const AiPalette pal = aiPalette();
+
+    // A card already on screen is replaced in place.
+    int insertAt = m_chatLayout->count() - 1;
+    if (pa->statusLbl) {
+        QWidget *oldRow = pa->statusLbl->parentWidget() ? pa->statusLbl->parentWidget()->parentWidget()
+                                                        : nullptr;
+        const int idx = oldRow ? m_chatLayout->indexOf(oldRow) : -1;
+        if (idx >= 0) {
+            insertAt = idx;
+            m_chatLayout->removeWidget(oldRow);
+            oldRow->hide();
+            oldRow->deleteLater();
+        }
+    }
+
+    auto *card = new QFrame(m_chatContent);
+    card->setObjectName(QStringLiteral("commandApprovalCard"));
+    // Never taller than its content: the text boxes inside are Expanding, which
+    // would otherwise make the card take the free height of a short
+    // conversation and spread it as gaps between its lines. Its row takes
+    // that height instead, below the card (see the row further down).
+    card->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Maximum);
+    card->setStyleSheet(QString("#commandApprovalCard { background:%1; border:1px solid %2; "
+                                "border-left:3px solid %3; border-radius:8px; }")
+                            .arg(pal.assistBg, pal.assistBorder, pal.accent));
+    auto *lay = new QVBoxLayout(card);
+    lay->setContentsMargins(10, 8, 10, 8);
+    lay->setSpacing(6);
+
+    auto *hdr = new QLabel(card);
+    hdr->setTextFormat(Qt::RichText);
+    hdr->setWordWrap(true);
+    //: Header of a project-command card. %1 = folder relative to the project
+    //: ("." is its top folder); %n = seconds before the command is stopped.
+    const QString where = tr("in %1 · stopped after %n s if still running", nullptr, run->req.timeoutSec)
+                              .arg(run->req.folderShown);
+    hdr->setText(QStringLiteral("<b>%1</b> &nbsp; <span style='color:%2;'>%3</span>")
+                     .arg(pa->name.toHtmlEscaped(), pal.muted, where.toHtmlEscaped()));
+    hdr->setStyleSheet(QString("color:%1; background:transparent;").arg(pal.headerFg));
+    lay->addWidget(hdr);
+
+    QString subText;
+    if (waiting)
+        subText = tr("The agent wants to run this command in your project. Check it, edit it if "
+                     "needed, then choose Run or Don't run.");
+    else if (run->autoAllowed)
+        subText = tr("Ran without asking: you allowed this exact command again in this conversation.");
+    else if (run->ran != run->requested && run->state != State::Declined)
+        subText = tr("You edited the command before it ran.");
+    if (!subText.isEmpty()) {
+        auto *sub = new QLabel(subText, card);
+        sub->setStyleSheet(QString("color:%1; background:transparent; font-size:11px;").arg(pal.muted));
+        sub->setWordWrap(true);
+        lay->addWidget(sub);
+    }
+
+    auto *edit = new QPlainTextEdit(card);
+    edit->setObjectName(QStringLiteral("commandText"));
+    edit->setPlainText(run->ran);
+    edit->setReadOnly(!waiting);
+    edit->setTabChangesFocus(true);
+    edit->setStyleSheet(QStringLiteral("QPlainTextEdit{") + monoStyle(pal) + QStringLiteral("padding:2px 4px;}"));
+    edit->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    {
+        const int lines = qBound(1, run->ran.count(QLatin1Char('\n')) + 1, 4);
+        edit->setFixedHeight(edit->fontMetrics().lineSpacing() * lines + 16);
+    }
+    lay->addWidget(edit);
+
+    auto *shellLbl = new QLabel(card);
+    shellLbl->setWordWrap(true);
+    shellLbl->setTextFormat(Qt::PlainText);
+    //: %1 = shell name (bash, zsh, pwsh, cmd...); %2 = full folder path
+    shellLbl->setText(tr("Runs with %1 in %2. It gets no keyboard input.")
+                          .arg(run->runner ? run->runner->shell().display : npDetectShell().display,
+                               QDir::toNativeSeparators(run->req.folderAbs)));
+    shellLbl->setStyleSheet(QString("color:%1; background:transparent; font-size:11px;").arg(pal.muted));
+    lay->addWidget(shellLbl);
+
+    auto *warn = new QLabel(card);
+    warn->setWordWrap(true);
+    warn->setTextFormat(Qt::PlainText);
+    warn->setObjectName(QStringLiteral("commandWarning"));
+    warn->setStyleSheet(QString("color:%1; background:transparent; font-weight:600;").arg(pal.errFg));
+    lay->addWidget(warn);
+
+    if (!run->cloudNote.isEmpty()) {
+        auto *cloud = new QLabel(run->cloudNote, card);
+        cloud->setWordWrap(true);
+        cloud->setObjectName(QStringLiteral("commandCloudNote"));
+        cloud->setStyleSheet(QString("color:%1; background:transparent; font-size:11px;").arg(pal.muted));
+        lay->addWidget(cloud);
+    }
+
+    QCheckBox *allow = nullptr;
+    if (waiting) {
+        allow = new QCheckBox(tr("Allow this exact command again in this conversation"), card);
+        allow->setObjectName(QStringLiteral("commandAllowAgain"));
+        allow->setChecked(run->allowAgain);
+        allow->setStyleSheet(QString("color:%1; background:transparent;").arg(pal.inputText));
+        lay->addWidget(allow);
+        connect(allow, &QCheckBox::toggled, this, [run](bool on) { run->allowAgain = on; });
+    }
+
+    auto *status = new QLabel(card);
+    status->setObjectName(QStringLiteral("commandStatus"));
+    status->setTextFormat(Qt::RichText);
+    status->setWordWrap(true);
+    status->setStyleSheet(QStringLiteral("background:transparent; font-weight:600;"));
+    lay->addWidget(status);
+
+    QPlainTextEdit *view = nullptr;
+    if (run->state == State::Running || run->state == State::Done) {
+        view = new QPlainTextEdit(card);
+        view->setObjectName(QStringLiteral("commandOutput"));
+        view->setReadOnly(true);
+        view->setLineWrapMode(QPlainTextEdit::NoWrap);
+        view->setMaximumBlockCount(5000);
+        view->setUndoRedoEnabled(false);
+        view->setStyleSheet(QStringLiteral("QPlainTextEdit{") + monoStyle(pal) + QStringLiteral("}"));
+        view->setMinimumHeight(90);
+        view->setMaximumHeight(240);
+        QString text = run->shown;
+        if (run->shownCut)
+            text.prepend(tr("[earlier output is not shown here; Open full output has all of it]")
+                         + QLatin1Char('\n'));
+        view->setPlainText(text);
+        view->moveCursor(QTextCursor::End);
+        lay->addWidget(view);
+    }
+
+    auto *btnRow = new QHBoxLayout;
+    btnRow->setSpacing(6);
+    const QString plainBtn = QString("QPushButton{background:%1;color:%2;border:1px solid %3;border-radius:6px;"
+                                     "padding:4px 10px;} QPushButton:hover{background:%4;}")
+                                 .arg(pal.btnBg, pal.inputText, pal.btnBorder, pal.btnHover);
+    QPushButton *runBtn = nullptr, *noBtn = nullptr, *stopBtn = nullptr, *logBtn = nullptr;
+    if (waiting) {
+        runBtn = new QPushButton(tr("Run"), card);
+        runBtn->setObjectName(QStringLiteral("commandRun"));
+        runBtn->setStyleSheet(QString("QPushButton{background:%1;color:#ffffff;border:1px solid %1;"
+                                      "border-radius:6px;padding:4px 10px;font-weight:600;} "
+                                      "QPushButton:hover{background:%1;} QPushButton:disabled{background:%2;"
+                                      "border-color:%2;}")
+                                  .arg(pal.accent, pal.muted));
+        noBtn = new QPushButton(tr("Don't run"), card);
+        noBtn->setObjectName(QStringLiteral("commandDontRun"));
+        noBtn->setStyleSheet(plainBtn);
+        runBtn->setFocusPolicy(Qt::StrongFocus);
+        noBtn->setFocusPolicy(Qt::StrongFocus);
+        btnRow->addWidget(runBtn);
+        btnRow->addStretch(1);
+        btnRow->addWidget(noBtn);
+        QWidget::setTabOrder(edit, runBtn);
+        QWidget::setTabOrder(runBtn, noBtn);
+        connect(runBtn, &QPushButton::clicked, this, [this, pa]() { resolveCommandApproval(pa, true); });
+        connect(noBtn, &QPushButton::clicked, this, [this, pa]() { resolveCommandApproval(pa, false); });
+        connect(edit, &QPlainTextEdit::textChanged, this, [this, pa, edit]() {
+            if (!pa->command || !pa->decided || *pa->decided) return;
+            pa->command->ran = edit->toPlainText();
+            refreshCommandCardWidgets(pa);
+        });
+    } else if (run->state == State::Running) {
+        stopBtn = new QPushButton(tr("Stop"), card);
+        stopBtn->setObjectName(QStringLiteral("commandStop"));
+        stopBtn->setStyleSheet(plainBtn);
+        btnRow->addWidget(stopBtn);
+        btnRow->addStretch(1);
+        connect(stopBtn, &QPushButton::clicked, this, [this, pa]() {
+            if (!pa->command || !pa->command->runner) return;
+            pa->command->runner->stop(QStringLiteral("user"));
+            refreshCommandCardWidgets(pa);
+        });
+    } else if (run->state == State::Done && !run->logPath.isEmpty() && QFileInfo::exists(run->logPath)) {
+        logBtn = new QPushButton(tr("Open full output"), card);
+        logBtn->setObjectName(QStringLiteral("commandOpenLog"));
+        logBtn->setStyleSheet(plainBtn);
+        btnRow->addWidget(logBtn);
+        btnRow->addStretch(1);
+        const QString path = run->logPath;
+        connect(logBtn, &QPushButton::clicked, this, [this, path]() { showCommandLog(path); });
+    }
+    if (btnRow->count() > 0) lay->addLayout(btnRow);
+    else delete btnRow;
+
+    auto *row = new QWidget(m_chatContent);
+    row->setStyleSheet(QStringLiteral("background:transparent;"));
+    // The transcript can be shorter than the view; its free height then goes
+    // below the card rather than into the user's question above it.
+    row->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
+    auto *rowLay = new QVBoxLayout(row);
+    rowLay->setContentsMargins(0, 0, 0, 12);
+    rowLay->setSpacing(0);
+    rowLay->addWidget(card);
+    rowLay->addStretch(1);
+    m_chatLayout->insertWidget(qBound(0, insertAt, m_chatLayout->count() - 1), row);
+
+    pa->statusLbl = status;
+    pa->approveBtn = runBtn;
+    pa->rejectBtn = noBtn;
+    pa->allBtn = nullptr;
+    run->edit = edit;
+    run->view = view;
+    run->warnLbl = warn;
+    run->allowBox = allow;
+    run->stopBtn = stopBtn;
+    run->logBtn = logBtn;
+    refreshCommandCardWidgets(pa);
+    card->installEventFilter(this);
+}
+
+// The parts of a command card that follow its state and its text: the
+// warning line, the "allow again" tick, Run, and the status line.
+void AIPanel::refreshCommandCardWidgets(const QSharedPointer<PendingApproval> &pa) {
+    if (!pa || !pa->command) return;
+    const QSharedPointer<CommandRun> run = pa->command;
+    using State = CommandRun::State;
+    const bool waiting = run->state == State::Waiting && pa->decided && !*pa->decided;
+    const AiPalette pal = aiPalette();
+    const QString okFg = aiIsDark() ? QStringLiteral("#9BD9A0") : QStringLiteral("#1B5E20");
+    const QVector<AgentCommand::Risk> risks =
+        AgentCommand::assessRisk(run->ran, run->req.workspace, run->req.folderAbs);
+    if (run->warnLbl) {
+        QStringList parts;
+        for (const AgentCommand::Risk &r : risks) parts << r.text;
+        //: %1 = what the command may do, such as "deletes files outside the project folder"
+        //: (several are separated by semicolons)
+        run->warnLbl->setText(parts.isEmpty() ? QString()
+                                              : tr("Look closely before running it: this command %1.")
+                                                    .arg(parts.join(QStringLiteral("; "))));
+        run->warnLbl->setVisible(!parts.isEmpty());
+    }
+    if (run->allowBox) {
+        // A command with a warning is never allowed to run unasked.
+        run->allowBox->setVisible(waiting && risks.isEmpty());
+        if (!risks.isEmpty()) run->allowBox->setChecked(false);
+    }
+    QString why;
+    const bool usable = AgentCommand::commandTextUsable(run->ran, &why);
+    if (pa->approveBtn) {
+        pa->approveBtn->setEnabled(waiting && usable);
+        pa->approveBtn->setToolTip(usable ? QString() : tr("Type a command to run."));
+    }
+    if (pa->rejectBtn) pa->rejectBtn->setEnabled(waiting);
+    if (!pa->statusLbl) return;
+    QString text;
+    switch (run->state) {
+    case State::Waiting:
+        break;
+    case State::Running:
+        text = run->runner && run->runner->stopRequested()
+                   ? tr("Stopping… (ending it and everything it started)")
+                   : tr("Running… Stop ends it and everything it started.");
+        break;
+    case State::Done:
+        text = run->outcome;
+        break;
+    case State::Declined:
+        text = QStringLiteral("<span style='color:%1;'>%2</span>")
+                   .arg(pal.errFg, tr("✗ Not run: you chose Don't run.").toHtmlEscaped());
+        break;
+    case State::Cancelled:
+        text = tr("Cancelled.");
+        break;
+    }
+    Q_UNUSED(okFg);
+    pa->statusLbl->setText(text);
+    pa->statusLbl->setVisible(!text.isEmpty());
+}
+
+void AIPanel::resolveCommandApproval(const QSharedPointer<PendingApproval> &pa, bool runIt) {
+    if (!pa || !pa->command || !pa->decided || *pa->decided) return;
+    if (pa->serial != m_turnSerial) return;  // its turn is over (the card was cancelled)
+    const QSharedPointer<CommandRun> run = pa->command;
+    if (runIt) {
+        if (run->edit) run->ran = run->edit->toPlainText();
+        run->ran = run->ran.trimmed();
+        if (!AgentCommand::commandTextUsable(run->ran)) return;  // Run is disabled then
+    }
+    *pa->decided = true;
+    m_openApprovals.removeOne(pa);
+    m_pendingWriteApprovals = m_openApprovals.size();
+    if (!runIt) {
+        run->state = CommandRun::State::Declined;
+        if (run->edit) run->edit->setReadOnly(true);
+        if (run->allowBox) run->allowBox->setVisible(false);
+        rememberCommandCard(pa);  // the transcript keeps what was declined
+        refreshCommandCardWidgets(pa);
+        m_repeatGuard.recordCommandDeclined(run->sig);
+        QJsonObject body{{QStringLiteral("ok"), false},
+                         {QStringLiteral("error_kind"), QStringLiteral("user_rejected")},
+                         {QStringLiteral("message"),
+                          QStringLiteral("The user declined to run this command (%1). Nothing was run. "
+                                         "Continue without it and do not ask for it again; if its "
+                                         "result matters, tell the user what you wanted to check.")
+                              .arg(run->requested)}};
+        m_turnToolActions.append(pa->name + pa->argsSummary + QStringLiteral(" — declined by the user"));
+        QJsonObject payload;
+        payload["id"] = pa->id;
+        payload["name"] = pa->name;
+        payload["args"] = pa->args;
+        payload["content"] = QString::fromUtf8(QJsonDocument(body).toJson(QJsonDocument::Compact));
+        m_pendingToolResults.append(payload);
+        maybeResumeAfterApprovals();
+        return;
+    }
+    const bool warned =
+        !AgentCommand::assessRisk(run->ran, run->req.workspace, run->req.folderAbs).isEmpty();
+    run->allowAgain = run->allowBox && run->allowBox->isChecked() && !warned;
+    if (run->allowAgain)
+        m_allowedCommands.insert(commandAllowKey(run->conversation, run->req.folderAbs, run->ran));
+    startCommandRun(pa);
+}
+
+void AIPanel::rememberCommandCard(const QSharedPointer<PendingApproval> &pa) {
+    if (!m_commandCards.contains(pa)) m_commandCards.append(pa);
+    // Bounded: the oldest ended cards go first.
+    for (int i = 0; m_commandCards.size() > kCommandCardsKept && i < m_commandCards.size();) {
+        const auto &old = m_commandCards.at(i);
+        if (old && old->command && old->command->state == CommandRun::State::Running) {
+            ++i;
+            continue;
+        }
+        m_commandCards.remove(i);
+    }
+}
+
+void AIPanel::startCommandRun(const QSharedPointer<PendingApproval> &pa) {
+    const QSharedPointer<CommandRun> run = pa->command;
+    run->state = CommandRun::State::Running;
+    rememberCommandCard(pa);
+    auto *runner = new AgentCommand::ProcessRunner(this);
+    run->runner = runner;
+    connect(runner, &AgentCommand::ProcessRunner::outputAvailable, this,
+            [this, pa]() { takeCommandOutput(pa); });
+    connect(runner, &AgentCommand::ProcessRunner::finished, this, [this, pa]() { finishCommandRun(pa); });
+    runner->start(run->ran, run->req.folderAbs, run->req.timeoutSec);
+    renderCommandCard(pa);  // the card now shows the live output and Stop
+    // Stop ends the turn (and the command) while the turn waits on it.
+    if (m_stopBtn) m_stopBtn->setEnabled(true);
+}
+
+void AIPanel::takeCommandOutput(const QSharedPointer<PendingApproval> &pa) {
+    if (!pa || !pa->command || !pa->command->runner) return;
+    const QSharedPointer<CommandRun> run = pa->command;
+    const QString chunk = run->runner->takePendingDisplay();
+    if (chunk.isEmpty()) return;
+    run->shown += chunk;
+    bool reset = false;
+    if (run->shown.size() > kCommandShownMax) {
+        int cut = run->shown.size() - kCommandShownKeep;
+        const int nl = run->shown.indexOf(QLatin1Char('\n'), cut);
+        if (nl >= 0 && nl - cut < 4096) cut = nl + 1;
+        run->shown.remove(0, cut);
+        run->shownCut = true;
+        reset = true;
+    }
+    QPlainTextEdit *view = run->view;
+    if (!view) return;
+    QScrollBar *bar = view->verticalScrollBar();
+    const bool atEnd = !bar || bar->value() >= bar->maximum() - 2;
+    if (reset) {
+        view->setPlainText(tr("[earlier output is not shown here; Open full output has all of it]")
+                           + QLatin1Char('\n') + run->shown);
+    } else {
+        QTextCursor c(view->document());
+        c.movePosition(QTextCursor::End);
+        c.insertText(chunk);
+    }
+    if (atEnd && bar) bar->setValue(bar->maximum());
+}
+
+void AIPanel::finishCommandRun(const QSharedPointer<PendingApproval> &pa) {
+    if (!pa || !pa->command) return;
+    const QSharedPointer<CommandRun> run = pa->command;
+    if (run->state != CommandRun::State::Running || !run->runner) return;
+    takeCommandOutput(pa);
+    AgentCommand::ProcessRunner *runner = run->runner;
+    const AgentCommand::Outcome o = runner->outcome();
+    run->state = CommandRun::State::Done;
+    run->logPath = o.logPath;
+    run->runner = nullptr;
+    runner->deleteLater();
+
+    const AiPalette pal = aiPalette();
+    const QString okFg = aiIsDark() ? QStringLiteral("#9BD9A0") : QStringLiteral("#1B5E20");
+    const bool ok = o.started && !o.timedOut && !o.stopped && !o.crashed && o.exitCode == 0;
+    const QString secs = QString::number(o.durationMs / 1000.0, 'f', 1);
+    QString line;
+    if (!o.started)
+        //: %1 = shell name, %2 = the system's reason
+        line = tr("✗ Could not start %1: %2").arg(o.shell, o.startError);
+    else if (o.timedOut)
+        line = tr("✗ Timed out after %n s; it was stopped with everything it started.", nullptr,
+                  run->req.timeoutSec);
+    else if (o.stopped && o.stopReason == QLatin1String("panel-closed"))
+        line = tr("Stopped after %1 s: the AI panel was closed.").arg(secs);
+    else if (o.stopped)
+        line = tr("Stopped after %1 s.").arg(secs);
+    else if (o.crashed)
+        line = tr("✗ Ended abnormally after %1 s.").arg(secs);
+    else if (o.exitCode == 0)
+        line = tr("✓ Finished in %1 s (exit code 0).").arg(secs);
+    else
+        line = tr("✗ Exit code %1 after %2 s.").arg(o.exitCode).arg(secs);
+    run->outcome = QStringLiteral("<span style='color:%1;'>%2</span>")
+                       .arg(ok ? okFg : pal.errFg, line.toHtmlEscaped());
+    if (run->conversation == &activeMessages() && run->view) renderCommandCard(pa);
+
+    // Its turn still waits for it: the outcome is the tool result.
+    if (pa->serial == m_turnSerial) {
+        const int cap = m_ollama ? m_ollama->toolResultTokenCap() : 0;
+        const QString content = AgentCommand::resultContent(
+            run->req, run->requested, run->ran, o,
+            cap > 0 ? qMax(AiContextBudget::kMinToolResultTokens, cap - 16) : 0);
+        m_repeatGuard.recordCommandRun(run->sig, ok);
+        QString what;
+        if (!o.started) what = QStringLiteral("could not start");
+        else if (o.timedOut) what = QStringLiteral("timed out");
+        else if (o.stopped) what = QStringLiteral("stopped");
+        else what = QStringLiteral("exit code %1").arg(o.exitCode);
+        if (ok) noteToolOutcome(run->sig, false, QString());
+        else noteToolOutcome(run->sig, true, pa->name + pa->argsSummary + QStringLiteral(" — ") + what);
+        m_turnToolActions.append(pa->name + pa->argsSummary + QStringLiteral(" — ") + what);
+        QJsonObject payload;
+        payload["id"] = pa->id;
+        payload["name"] = pa->name;
+        payload["args"] = pa->args;
+        payload["content"] = content;
+        m_pendingToolResults.append(payload);
+        maybeResumeAfterApprovals();
+    }
+    if (!turnActive()) settleStopButton();
+}
+
+void AIPanel::stopRunningCommands(const QString &reason, bool now) {
+    for (const auto &pa : qAsConst(m_commandCards)) {
+        if (!pa || !pa->command || pa->command->state != CommandRun::State::Running) continue;
+        AgentCommand::ProcessRunner *r = pa->command->runner;
+        if (!r || !r->isRunning()) continue;
+        if (now) r->killNow(reason);
+        else r->stop(reason);
+        refreshCommandCardWidgets(pa);
+    }
+}
+
+int AIPanel::commandsRunningOfThisTurn() const {
+    int n = 0;
+    for (const auto &pa : m_commandCards)
+        if (pa && pa->command && pa->command->state == CommandRun::State::Running
+            && pa->serial == m_turnSerial)
+            ++n;
+    return n;
+}
+
+bool AIPanel::commandsStoppable() const {
+    for (const auto &pa : m_commandCards)
+        if (pa && pa->command && pa->command->state == CommandRun::State::Running
+            && pa->command->runner && !pa->command->runner->stopRequested())
+            return true;
+    return false;
+}
+
+void AIPanel::forgetCommandCards(const void *conversation) {
+    for (int i = m_commandCards.size() - 1; i >= 0; --i) {
+        const auto &pa = m_commandCards.at(i);
+        if (!pa || !pa->command) {
+            m_commandCards.remove(i);
+            continue;
+        }
+        if (conversation && pa->command->conversation != conversation) continue;
+        if (pa->command->state == CommandRun::State::Running) {
+            // Still ending (it was stopped): kept until it has, drawn nowhere.
+            pa->command->conversation = nullptr;
+            continue;
+        }
+        m_commandCards.remove(i);
+    }
+    if (!conversation) {
+        m_allowedCommands.clear();
+        return;
+    }
+    const QString prefix = QString::number(quintptr(conversation), 16) + QLatin1Char('\n');
+    for (auto it = m_allowedCommands.begin(); it != m_allowedCommands.end();) {
+        if (it->startsWith(prefix)) it = m_allowedCommands.erase(it);
+        else ++it;
+    }
+}
+
+void AIPanel::showCommandLog(const QString &path) {
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) {
+        setStatus(tr("The saved output could not be opened: %1").arg(QDir::toNativeSeparators(path)), true);
+        return;
+    }
+    const QString text = QString::fromUtf8(f.readAll());
+    auto *dlg = new QDialog(this);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setObjectName(QStringLiteral("commandLogViewer"));
+    dlg->setWindowTitle(tr("Command output"));
+    auto *lay = new QVBoxLayout(dlg);
+    auto *pathLbl = new QLabel(QDir::toNativeSeparators(path), dlg);
+    pathLbl->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    lay->addWidget(pathLbl);
+    auto *view = new QPlainTextEdit(dlg);
+    view->setReadOnly(true);
+    view->setLineWrapMode(QPlainTextEdit::NoWrap);
+    view->setUndoRedoEnabled(false);
+    view->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+    view->setPlainText(text);
+    lay->addWidget(view, 1);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, dlg);
+    connect(buttons, &QDialogButtonBox::rejected, dlg, &QDialog::close);
+    lay->addWidget(buttons);
+    dlg->resize(820, 560);
+    dlg->setModal(false);
+    dlg->show();
+}
+
+void AIPanel::hideEvent(QHideEvent *event) {
+    QWidget::hideEvent(event);
+    if (event->spontaneous() || !commandsStoppable()) return;
+    // Decided once the hide has settled: the panel itself is closed while
+    // its window still shows (a minimised or closing window is not a close
+    // of the panel; quitting is handled on its own).
+    QTimer::singleShot(0, this, [this]() {
+        if (isVisible()) return;
+        QWidget *top = window();
+        if (top && top != this && (!top->isVisible() || top->isMinimized())) return;
+        stopRunningCommands(QStringLiteral("panel-closed"));
+    });
 }
