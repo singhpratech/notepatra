@@ -26,7 +26,7 @@ use std::borrow::Cow;
 use std::cell::Cell as StdCell;
 use std::collections::HashMap;
 use std::fmt::Write as _;
-use std::io::{self, BufReader, Cursor, Read};
+use std::io::{self, BufRead, BufReader, Cursor, Read};
 use std::ops::Range;
 use std::time::{Duration, Instant};
 use zip::result::ZipError;
@@ -574,12 +574,14 @@ fn find_entry(zip: &Zip<'_>, name: &str) -> Option<usize> {
 
 /// Streaming XML over one zip entry.
 struct XmlIn<'a> {
-    r: Reader<BufReader<Box<dyn Read + 'a>>>,
+    r: Reader<Box<dyn BufRead + 'a>>,
     buf: Vec<u8>,
     depth: usize,
     max_depth: usize,
     budget: &'a Budget,
     part: String,
+    /// Start / empty-element tags read so far.
+    elements: u64,
 }
 
 impl<'a> XmlIn<'a> {
@@ -606,6 +608,7 @@ impl<'a> XmlIn<'a> {
         };
         let d = match &ev {
             Event::Start(_) => {
+                self.elements += 1;
                 self.depth += 1;
                 if self.depth > self.max_depth {
                     return Err(fail(
@@ -623,7 +626,10 @@ impl<'a> XmlIn<'a> {
                 self.depth = self.depth.saturating_sub(1);
                 d
             }
-            Event::Empty(_) => self.depth + 1,
+            Event::Empty(_) => {
+                self.elements += 1;
+                self.depth + 1
+            }
             _ => self.depth,
         };
         Ok((ev, d))
@@ -645,19 +651,61 @@ fn with_part<T>(
     if file.size() > budget.left.get() {
         return Err(budget.error());
     }
-    let limited: Box<dyn Read + '_> = Box::new(Limited {
-        inner: file,
-        budget,
-    });
+    let mut raw = BufReader::with_capacity(
+        64 * 1024,
+        Limited {
+            inner: file,
+            budget,
+        },
+    );
+    // XML parts may be UTF-16 (ECMA-376 Part 2, 8.1.4); quick-xml reads
+    // UTF-8, so a UTF-16 part (it must start with a BOM) is transcoded.
+    let utf16 = match raw.fill_buf() {
+        Ok(b) if b.starts_with(&[0xFF, 0xFE]) => Some(encoding_rs::UTF_16LE),
+        Ok(b) if b.starts_with(&[0xFE, 0xFF]) => Some(encoding_rs::UTF_16BE),
+        _ => None,
+    };
+    let source: Box<dyn BufRead + '_> = match utf16 {
+        Some(enc) => Box::new(BufReader::with_capacity(
+            64 * 1024,
+            encoding_rs_io::DecodeReaderBytesBuilder::new()
+                .encoding(Some(enc))
+                .build(raw),
+        )),
+        None => Box::new(raw),
+    };
     let mut x = XmlIn {
-        r: Reader::from_reader(BufReader::with_capacity(64 * 1024, limited)),
+        r: Reader::from_reader(source),
         buf: Vec::with_capacity(4096),
         depth: 0,
         max_depth: lim.max_depth,
         budget,
         part: name.trim_start_matches('/').to_string(),
+        elements: 0,
     };
     f(&mut x).map(Some)
+}
+
+/// `with_part` for the part that holds the content (document.xml,
+/// workbook.xml, content.xml): one with no element at all (zero bytes, a
+/// lone declaration) is damaged, not an empty document.
+fn with_main_part<T>(
+    zip: &mut Zip<'_>,
+    name: &str,
+    budget: &Budget,
+    lim: &Limits,
+    f: impl FnOnce(&mut XmlIn<'_>) -> Result<T, OfficeError>,
+) -> Result<Option<T>, OfficeError> {
+    with_part(zip, name, budget, lim, |x| {
+        let out = f(x)?;
+        if x.elements == 0 {
+            return Err(fail(
+                "malformed",
+                format!("{}: the part is empty (no XML content)", x.part),
+            ));
+        }
+        Ok(out)
+    })
 }
 
 /// Raw bytes of a small entry (mimetype), at most `max` bytes.
@@ -943,7 +991,7 @@ fn parse_xlsx(
     lim: &Limits,
 ) -> Result<Workbook, OfficeError> {
     // Workbook: sheet names and relationship ids, in tab order.
-    let listed = with_part(zip, main, budget, lim, |x| {
+    let listed = with_main_part(zip, main, budget, lim, |x| {
         let mut out: Vec<(String, String)> = Vec::new();
         loop {
             let (ev, _) = x.next()?;
@@ -1845,7 +1893,7 @@ fn parse_docx(
         .unwrap_or_else(|| resolve_target(&base, "styles.xml"));
     let styles = with_part(zip, &styles_path, budget, lim, parse_docx_styles)?.unwrap_or_default();
 
-    let items = with_part(zip, main, budget, lim, |x| parse_docx_body(x, &styles, lim))?
+    let items = with_main_part(zip, main, budget, lim, |x| parse_docx_body(x, &styles, lim))?
         .ok_or_else(|| fail("malformed", "the document part is missing"))?;
     Ok(Document {
         format: Format::Docx,
@@ -2148,7 +2196,7 @@ fn parse_odt(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Documen
         Ok(st)
     })?
     .unwrap_or_default();
-    let items = with_part(zip, "content.xml", budget, lim, |x| {
+    let items = with_main_part(zip, "content.xml", budget, lim, |x| {
         let budget = x.budget;
         let mut b = DocBuilder::new(lim);
         b.odf = true;
@@ -2278,7 +2326,7 @@ fn ods_repeat(e: &BytesStart<'_>, name: &str) -> u64 {
 
 fn parse_ods(zip: &mut Zip<'_>, budget: &Budget, lim: &Limits) -> Result<Workbook, OfficeError> {
     check_odf_encryption(zip, budget, lim)?;
-    let sheets = with_part(zip, "content.xml", budget, lim, |x| {
+    let sheets = with_main_part(zip, "content.xml", budget, lim, |x| {
         let budget = x.budget;
         let mut sheets: Vec<Sheet> = Vec::new();
         let mut cur: Option<Sheet> = None;

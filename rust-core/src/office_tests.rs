@@ -1909,3 +1909,67 @@ fn ods_repeat_overflow_drops_the_cell() {
     ok(&v);
     assert_eq!(v["sheets"][0]["cell_count"], 0, "{v}");
 }
+
+/// F22: OPC allows XML parts in UTF-16 (ECMA-376 Part 2, 8.1.4), but a
+/// UTF-16 part read as "damaged XML". It is now decoded (BOM sniffed).
+#[test]
+fn utf16_parts_read_like_utf8() {
+    let xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-16\"?><w:document xmlns:w=\"{NS_W}\"><w:body>{}{}</w:body></w:document>",
+        wp("héllo 日本語"),
+        wp("second")
+    );
+    let utf8 = read(&docx_paras(&["héllo 日本語", "second"]));
+    for be in [false, true] {
+        let mut bytes: Vec<u8> = if be {
+            vec![0xFE, 0xFF]
+        } else {
+            vec![0xFF, 0xFE]
+        };
+        for u in xml.encode_utf16() {
+            bytes.extend_from_slice(&if be { u.to_be_bytes() } else { u.to_le_bytes() });
+        }
+        let d = zip_of(&[
+            entry("_rels/.rels", package_rels("word/document.xml")),
+            entry("word/document.xml", bytes),
+        ]);
+        let v = read(&d);
+        ok(&v);
+        assert_eq!(items_of(&v), items_of(&utf8), "be={be}: {v}");
+    }
+}
+
+/// F23: a zero-length (or element-free) main part read as an empty
+/// document, so a damaged file compared as "everything removed". The main
+/// part (document.xml, workbook.xml, content.xml) must hold an element.
+#[test]
+fn empty_main_part_is_damaged() {
+    let docx_empty = zip_of(&[
+        entry("_rels/.rels", package_rels("word/document.xml")),
+        entry("word/document.xml", ""),
+    ]);
+    let xlsx_empty = zip_of(&[
+        entry("_rels/.rels", package_rels("xl/workbook.xml")),
+        entry("xl/workbook.xml", "<?xml version=\"1.0\"?>  "),
+    ]);
+    let mut m = entry("mimetype", "application/vnd.oasis.opendocument.text");
+    m.deflate = false;
+    let odt_empty = zip_of(&[m, entry("content.xml", "")]);
+    let mut m = entry("mimetype", "application/vnd.oasis.opendocument.spreadsheet");
+    m.deflate = false;
+    let ods_empty = zip_of(&[m, entry("content.xml", "<!-- nothing -->")]);
+    for (name, f) in [
+        ("document.xml", &docx_empty),
+        ("workbook.xml", &xlsx_empty),
+        ("content.xml", &odt_empty),
+        ("content.xml", &ods_empty),
+    ] {
+        let v = read(f);
+        assert_eq!(code(&v), "malformed", "{name}: {v}");
+        assert!(v["error"].as_str().unwrap().contains(name), "{v}");
+    }
+    // An empty but well-formed document is still fine.
+    let v = read(&docx(""));
+    ok(&v);
+    assert_eq!(v["item_count"], 0);
+}
