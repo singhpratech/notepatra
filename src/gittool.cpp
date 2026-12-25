@@ -830,6 +830,21 @@ QWidget *GitToolWidget::buildCenter() {
         m_historyInfo->setText(m_historyModel->hasMore()
                                    ? tr("%n commit(s) loaded, more as you scroll", nullptr, total)
                                    : tr("%n commit(s)", nullptr, total));
+        if (m_keepArmed) {
+            // The first page after a reload: select the commit shown before
+            // (or the one just made), if it is still there.
+            m_keepArmed = false;
+            const QString keep = m_keepOid;
+            m_keepOid.clear();
+            const int row = m_historyModel->rowOf(keep);
+            if (row >= 0) {
+                m_history->setCurrentIndex(
+                    m_historyModel->index(row, GitHistoryModel::ColSubject));
+                return;
+            }
+            if (!keep.isEmpty() && keep == m_detailsOid)
+                showCommitDetails(QString());
+        }
         if (m_detailsOid.isEmpty() && total > 0 && !m_history->currentIndex().isValid())
             m_history->setCurrentIndex(m_historyModel->index(0, GitHistoryModel::ColSubject));
     });
@@ -1405,6 +1420,8 @@ void GitToolWidget::openFolder(const QString &dirIn) {
     m_stashes.clear();
     m_statusFailed = false;
     m_detailsOid.clear();
+    m_keepOid.clear(); // nothing of the last repository to select here
+    m_keepArmed = false;
     m_simpleOid.clear();
     if (dir.isEmpty()) {
         showNotRepo(QString());
@@ -1760,26 +1777,25 @@ GitEngine *GitToolWidget::helperEngine() {
 void GitToolWidget::reloadHistory() {
     if (!m_engine)
         return;
-    const QString keep = m_detailsOid;
+    // Keep showing the selected commit if it is still there (a commit just
+    // made, waiting to be selected, goes first).
+    if (m_keepOid.isEmpty())
+        m_keepOid = m_detailsOid;
+    m_keepArmed = true;
     m_historyModel->reload();
     m_timelineModel->reload();
-    // Keep showing the selected commit if it is still there.
-    if (!keep.isEmpty()) {
-        QPointer<GitToolWidget> self(this);
-        QMetaObject::Connection *c = new QMetaObject::Connection;
-        *c = connect(m_historyModel, &GitHistoryModel::pageLoaded, this, [self, keep, c]() {
-            QObject::disconnect(*c);
-            delete c;
-            if (!self)
-                return;
-            const int row = self->m_historyModel->rowOf(keep);
-            if (row >= 0)
-                self->m_history->setCurrentIndex(
-                    self->m_historyModel->index(row, GitHistoryModel::ColSubject));
-            else
-                self->showCommitDetails(QString());
-        });
+}
+
+void GitToolWidget::selectCommitWhenLoaded(const QString &oid) {
+    if (oid.isEmpty())
+        return;
+    const int row = m_historyModel->rowOf(oid);
+    if (row >= 0 && !m_keepArmed) {
+        m_history->setCurrentIndex(m_historyModel->index(row, GitHistoryModel::ColSubject));
+        return;
     }
+    // Not loaded yet: the reload that the new commit brings selects it.
+    m_keepOid = oid;
 }
 
 void GitToolWidget::applyStatus() {
@@ -2751,6 +2767,8 @@ void GitToolWidget::commitNow(bool andPush) {
             // Keep a next message typed while the commit ran.
             if (self->m_commitMsg->toPlainText().trimmed() == msg)
                 self->m_commitMsg->clear();
+            // History shows what was just saved.
+            self->selectCommitWhenLoaded(o.data.value(QStringLiteral("oid")).toString());
             if (andPush)
                 self->push();
         });

@@ -659,8 +659,31 @@ int main(int argc, char **argv) {
     put(repo, "p.txt", "p\n");
     g_tool->refreshAll();
     settle();
+    {
+        // Looking at an older commit while committing: History moves to the new one.
+        auto *hv = child<QTreeView>("historyView");
+        waitFor([hv]() { return hv->model()->rowCount() >= 2; }, 10000);
+        hv->setCurrentIndex(hv->model()->index(1, GitHistoryModel::ColSubject));
+        settle();
+        check("an older commit is shown (precondition)",
+              child<QLabel>("detailsSubject")->text() != "pushed one" &&
+                  hv->currentIndex().row() == 1,
+              child<QLabel>("detailsSubject")->text());
+    }
     child<QPlainTextEdit>("commitMessage")->setPlainText("pushed one");
     act([]() { child<QPushButton>("commitBtn")->click(); });
+    {
+        auto *hv = child<QTreeView>("historyView");
+        waitFor([]() { return child<QLabel>("detailsSubject")->text() == "pushed one"; }, 5000);
+        const QModelIndex cur = hv->currentIndex();
+        check("after Commit, History selects the new commit and shows it",
+              cur.isValid() && cur.row() == 0 &&
+                  cur.data(GitHistoryModel::OidRole).toString() == rev(repo, "HEAD") &&
+                  child<QLabel>("detailsSubject")->text() == "pushed one",
+              QString("row %1, details \"%2\"")
+                  .arg(cur.row())
+                  .arg(child<QLabel>("detailsSubject")->text()));
+    }
     check("Push reads Push (Upload) once main has an upstream",
           pushBtn->text() == QApplication::translate("GitToolWidget", "Push (Upload)"),
           pushBtn->text());
@@ -1344,6 +1367,53 @@ int main(int argc, char **argv) {
         } else {
             check("history view, versions list and models found", false);
         }
+        g_tool->openFolder(repo);
+        settle();
+    }
+    // ---- end section ----
+
+    // ---- section: history-switch-repo ----
+    // A refresh that keeps the selected commit, then another repository opens
+    // before its first page lands: the new repository's commit stays shown.
+    // The keep-this-commit hook outlived the dropped page and cleared it.
+    std::printf("== opening another repository while History reloads ==\n");
+    {
+        const QString other = base + "/other repo";
+        QDir().mkpath(other);
+        git(other, {"init", "-q"});
+        put(other, "o.txt", "o\n");
+        git(other, {"add", "-A"});
+        git(other, {"commit", "-q", "-m", "other one"});
+        put(other, "o.txt", "o2\n");
+        git(other, {"commit", "-q", "-am", "other two"});
+        g_tool->setMode(GitToolWidget::Full);
+        auto *hv = child<QTreeView>("historyView");
+        auto *subject = child<QLabel>("detailsSubject");
+        waitFor([hv]() { return hv->model()->rowCount() >= 2; }, 10000);
+        hv->setCurrentIndex(hv->model()->index(1, GitHistoryModel::ColSubject));
+        settle();
+        const QString was = subject->text();
+        emit g_tool->engine()->refsChanged(); // a refresh starts...
+        g_tool->openFolder(other);            // ...and another repository opens
+        waitFor([subject]() { return subject->text() == "other two"; }, 10000);
+        settle();
+        pump(300);
+        check("the other repository's newest commit is selected and shown",
+              hv->currentIndex().row() == 0 && subject->text() == "other two" &&
+                  !subject->isHidden(),
+              QString("row %1, details \"%2\" (before: \"%3\")")
+                  .arg(hv->currentIndex().row())
+                  .arg(subject->text(), was));
+        // A refresh in the new repository still keeps the commit you picked.
+        hv->setCurrentIndex(hv->model()->index(1, GitHistoryModel::ColSubject));
+        settle();
+        g_tool->refreshAll();
+        emit g_tool->engine()->refsChanged();
+        settle();
+        pump(200);
+        check("a refresh keeps the selected commit",
+              hv->currentIndex().row() == 1 && subject->text() == "other one",
+              QString("row %1, details \"%2\"").arg(hv->currentIndex().row()).arg(subject->text()));
         g_tool->openFolder(repo);
         settle();
     }

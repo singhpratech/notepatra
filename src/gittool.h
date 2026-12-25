@@ -158,6 +158,7 @@ class GitToolWidget : public QWidget {
     void refreshStatus();
     void refreshRefs();
     void reloadHistory();
+    void selectCommitWhenLoaded(const QString &oid);
     void reloadActivity();
     void applyStatus();
     void fillSidebar();
@@ -222,6 +223,10 @@ class GitToolWidget : public QWidget {
     GitIdentity m_identity;
     bool m_hasIdentity = false;
     QString m_detailsOid;
+    // The commit to select when History's first page lands after a reload
+    // (the one shown before, or a new commit); armed by reloadHistory.
+    QString m_keepOid;
+    bool m_keepArmed = false;
     QString m_simpleOid;
     int m_refreshGen = 0;
     int m_refreshPending = 0;
