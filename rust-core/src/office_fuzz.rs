@@ -725,7 +725,7 @@ fn gen_ods(r: &mut Rng) -> Vec<Entry> {
                     3 => "<table:covered-table-cell/>".to_string(),
                     4 => format!("<table:table-cell{crep} office:value-type=\"date\" office:date-value=\"2026-12-25\"/>"),
                     5 => format!("<table:table-cell{crep}/>"),
-                    _ => format!("<table:table-cell table:formula=\"of:=1/0\" office:value-type=\"\" calcext:value-type=\"error\"><text:p>#DIV/0!</text:p></table:table-cell>"),
+                    _ => "<table:table-cell table:formula=\"of:=1/0\" office:value-type=\"\" calcext:value-type=\"error\"><text:p>#DIV/0!</text:p></table:table-cell>".to_string(),
                 };
                 body.push_str(&c);
             }

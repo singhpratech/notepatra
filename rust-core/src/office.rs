@@ -661,8 +661,8 @@ fn with_part<T>(
     // XML parts may be UTF-16 (ECMA-376 Part 2, 8.1.4); quick-xml reads
     // UTF-8, so a UTF-16 part (it must start with a BOM) is transcoded.
     let utf16 = match raw.fill_buf() {
-        Ok(b) if b.starts_with(&[0xFF, 0xFE]) => Some(encoding_rs::UTF_16LE),
-        Ok(b) if b.starts_with(&[0xFE, 0xFF]) => Some(encoding_rs::UTF_16BE),
+        Ok([0xFF, 0xFE, ..]) => Some(encoding_rs::UTF_16LE),
+        Ok([0xFE, 0xFF, ..]) => Some(encoding_rs::UTF_16BE),
         _ => None,
     };
     let source: Box<dyn BufRead + '_> = match utf16 {
