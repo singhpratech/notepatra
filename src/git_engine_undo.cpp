@@ -1172,6 +1172,11 @@ void GitEngine::rewrite(const QVector<GitRewriteStep> &steps, bool allowPushed, 
             }
             ctx.protect(o.entry.id, QStringLiteral("backup"), head);
             o.data[QStringLiteral("backup")] = head;
+            // rebase -i --root starts from the empty tree without writing it,
+            // so commits and refs made while paused point at a missing object.
+            if (base.isEmpty())
+                ctx.git({QStringLiteral("hash-object"), QStringLiteral("-t"), QStringLiteral("tree"),
+                         QStringLiteral("-w"), QStringLiteral("--stdin")});
             GitRunOptions ro;
             ro.timeoutMs = 300000;
             // git runs the sequence editor through sh with the todo path as
