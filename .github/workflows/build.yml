@@ -83,6 +83,16 @@ jobs:
           cd build
           QT_QPA_PLATFORM=offscreen ctest --output-on-failure
 
+      # The wire, model and tool tests again with the pseudo-locale installed:
+      # a failure or a ⟦ ⟧ marker in their output means UI translation reached
+      # text that must stay English (MCP replies, tool results, model prompts,
+      # commit messages, files).
+      - name: Translation leak check (en_XA)
+        run: |
+          cd build
+          cmake --build . --parallel "$(nproc)" --target notepatra_pseudo
+          bash ../scripts/i18n-suite.sh en_XA --build . --leak
+
       # v0.1.118 — MCP sidecar; ships as notepatra-mcp-linux-x64.tar.gz.
       #
       # ORDERING LAW (all four platform jobs): `cargo test --features remote`
