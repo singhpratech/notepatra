@@ -782,7 +782,9 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
     // HTTPS details
     m_httpsBox = new QFrame;
     m_httpsBox->setObjectName(QStringLiteral("gitCard"));
-    auto *hl = new QFormLayout(m_httpsBox);
+    auto *hcol = new QVBoxLayout(m_httpsBox);
+    auto *hl = new QFormLayout;
+    hcol->addLayout(hl);
     m_user = new QLineEdit;
     m_user->setObjectName(QStringLiteral("httpsUser"));
     m_user->setPlaceholderText(tr("optional"));
@@ -793,9 +795,11 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
                               "password or token after the first use. Notepatra never stores "
                               "it."));
     hl->addRow(QString(), m_remember);
-    hl->addRow(QString(), mutedLabel(tr("Most hosts want an access token instead of your "
-                                        "password. Git asks for it the first time you fetch or "
-                                        "push; Notepatra never sees or stores it.")));
+    // Under the form, not in a row: a form row's wrapped text can be laid
+    // out taller than its lines (seen in Japanese).
+    hcol->addWidget(mutedLabel(tr("Most hosts want an access token instead of your "
+                                  "password. Git asks for it the first time you fetch or "
+                                  "push; Notepatra never sees or stores it.")));
     lay->addWidget(m_httpsBox);
 
     // SSH details

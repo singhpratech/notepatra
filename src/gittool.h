@@ -311,6 +311,7 @@ class GitToolWidget : public QWidget {
     QWidget *m_changesPane = nullptr;
     bool m_vsplitMoved = false; // the user dragged it: keep their sizes
     bool m_centerMoved = false;
+    bool m_bottomMoved = false; // log | terminal
     bool m_fitQueued = false;
     QStackedWidget *m_stack = nullptr;
     QWidget *m_fullPage = nullptr;

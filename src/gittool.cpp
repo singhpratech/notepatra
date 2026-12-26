@@ -539,6 +539,7 @@ void GitToolWidget::buildUi() {
             setBottomRolledUp(false);
     });
     connect(m_centerSplit, &QSplitter::splitterMoved, this, [this]() { m_centerMoved = true; });
+    connect(m_bottomSplit, &QSplitter::splitterMoved, this, [this]() { m_bottomMoved = true; });
     m_stack->setCurrentIndex(PageNotRepo);
 }
 
@@ -2055,6 +2056,9 @@ void GitToolWidget::fitPanes() {
             files = qMax(filesWant, sh - histWant);
         m_centerSplit->setSizes({sh - files, files});
     }
+    // As at a fresh start, whatever languages came before.
+    if (!m_bottomMoved)
+        m_bottomSplit->setSizes({620, 420});
 }
 
 void GitToolWidget::setBottomRolledUp(bool up) {
