@@ -1027,7 +1027,7 @@ static QPair<double, double> stepCosts(Editor *e, long line) {
     for (int i = 0; i < 9; ++i) {
         QElapsedTimer t;
         t.start();
-        e->SendScintilla(QsciScintillaBase::SCI_LINESCROLL, 0UL, (i % 2) ? -3L : 3L);
+        e->SendScintilla(QsciScintillaBase::SCI_LINESCROLL, uintptr_t(0), (i % 2) ? -3L : 3L);
         e->repaint();
         QCoreApplication::processEvents();
         scroll.append(t.nsecsElapsed() / 1e6);
@@ -1078,19 +1078,19 @@ static int runAccessibility() {
         mid.second < 3 * qMax(top.second, 2.0));
 
     std::printf("-- a screen reader starts\n");
-    Editor *small = freshTab(mw);
-    setBytes(small, u("नमस्ते ab\ncd \xF0\x9F\x98\x80 ef").toUtf8());
-    small->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, long(u("नमस्ते ").toUtf8().size()));
+    Editor *smallEd = freshTab(mw);
+    setBytes(smallEd, u("नमस्ते ab\ncd \xF0\x9F\x98\x80 ef").toUtf8());
+    smallEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, long(u("नमस्ते ").toUtf8().size()));
     settle();
     screenReader(true);
-    QAccessibleInterface *read = QAccessible::queryAccessibleInterface(small);
+    QAccessibleInterface *read = QAccessible::queryAccessibleInterface(smallEd);
     QAccessibleTextInterface *ti = read ? read->textInterface() : nullptr;
     EXPECT("the editor's accessible reads its text", ti != nullptr);
     // QScintilla's accessible learns the caret at the next update.
-    small->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 0L);
-    small->repaint();
-    small->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, long(u("नमस्ते ").toUtf8().size()));
-    small->repaint();
+    smallEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, 0L);
+    smallEd->repaint();
+    smallEd->SendScintilla(QsciScintillaBase::SCI_GOTOPOS, long(u("नमस्ते ").toUtf8().size()));
+    smallEd->repaint();
     settle();
     if (ti) {
         const QString all = ti->text(0, ti->characterCount());
@@ -1407,7 +1407,7 @@ static int runTypingEnd() {
            n.textChanged == 4 && n.linesChanged == 2 && n.notices == 0);
     const QByteArray pasted = "first,\xe0\xa4\x95\nsecond\nthird\n";
     e->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
-    e->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, 0UL, pasted.constData());
+    e->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, uintptr_t(0), pasted.constData());
     settle();
     const int lastLine = e->lines() - 1;
     EXPECT("a three-line paste by code: its lines are marked, linesChanged said",
@@ -1468,23 +1468,23 @@ static int runTypingEnd() {
     EXPECT("the journal has them", journalHasText());
 
     std::printf("-- across the size\n");
-    Editor *small = freshTab(mw);
-    setBytes(small, QByteArray(1024 * 1024, 'a'));
+    Editor *smallEd = freshTab(mw);
+    setBytes(smallEd, QByteArray(1024 * 1024, 'a'));
     settle();
-    const bool smallPlain = !small->changesMasked();
-    small->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
+    const bool smallPlain = !smallEd->changesMasked();
+    smallEd->SendScintilla(QsciScintillaBase::SCI_DOCUMENTEND);
     const QByteArray more(1536 * 1024, 'b');
-    small->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, 0UL, more.constData());
+    smallEd->SendScintilla(QsciScintillaBase::SCI_REPLACESEL, uintptr_t(0), more.constData());
     settle();
-    const bool grownMasked = small->changesMasked();
-    small->SendScintilla(QsciScintillaBase::SCI_UNDO);
+    const bool grownMasked = smallEd->changesMasked();
+    smallEd->SendScintilla(QsciScintillaBase::SCI_UNDO);
     settle();
     EXPECT(said("1 MB plain; a paste to 2.5 MB masks; its undo unmasks",
                 QStringLiteral("%1 %2 %3")
                     .arg(smallPlain)
                     .arg(grownMasked)
-                    .arg(!small->changesMasked())),
-           smallPlain && grownMasked && !small->changesMasked());
+                    .arg(!smallEd->changesMasked())),
+           smallPlain && grownMasked && !smallEd->changesMasked());
 
     mw.close();
     return 0;

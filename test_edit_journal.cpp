@@ -282,10 +282,10 @@ static void replaceIn(Editor *e, const Step &s, bool bigDoc) {
     } else {
         long head = 1;
         while (head < bytes.size() && (uchar(bytes.at(int(head))) & 0xC0) == 0x80) ++head;
-        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, 0UL, 0L);
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, uintptr_t(0), 0L);
         e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(head), bytes.constData());
-        e->SendScintilla(QsciScintilla::SCI_DELETERANGE, (unsigned long)head, len);
-        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, (unsigned long)head, head);
+        e->SendScintilla(QsciScintilla::SCI_DELETERANGE, uintptr_t(head), len);
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, uintptr_t(head), head);
         e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size() - head),
                          bytes.constData() + head);
     }
@@ -298,7 +298,7 @@ static void applyStep(Editor *e, const Step &s, bool bigDoc, const std::function
     const long len = bigDoc ? qMin(docLen, kBigSpan) : docLen;
     switch (s.kind) {
     case Step::Type:
-        e->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, s.text.constData());
+        e->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), s.text.constData());
         break;
     case Step::Back:
         for (int i = 0; i < s.n; ++i) e->SendScintilla(QsciScintilla::SCI_DELETEBACK);
@@ -313,7 +313,7 @@ static void applyStep(Editor *e, const Step &s, bool bigDoc, const std::function
         e->SendScintilla(QsciScintilla::SCI_SETEMPTYSELECTION, snapPos(e, long(s.f * len)));
         break;
     case Step::Paste:
-        e->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, s.text.constData());
+        e->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), s.text.constData());
         break;
     case Step::Replace:
         replaceIn(e, s, bigDoc);
@@ -323,7 +323,7 @@ static void applyStep(Editor *e, const Step &s, bool bigDoc, const std::function
         break;
     case Step::Remote: {
         const long at = snapPos(e, long(s.f * len));
-        e->SendScintilla(QsciScintilla::SCI_INSERTTEXT, (unsigned long)at, s.text.constData());
+        e->SendScintilla(QsciScintilla::SCI_INSERTTEXT, uintptr_t(at), s.text.constData());
         const long now = bigDoc ? len : long(e->SendScintilla(QsciScintilla::SCI_GETLENGTH));
         const long d = snapPos(e, long(s.g * now));
         const long d2 = snapPos(e, d + s.n);
@@ -927,7 +927,7 @@ int main(int argc, char *argv[]) {
             }
         if (!u) return 1;
         EXPECT("an untitled tab is not journaled while unmodified", j->idFor(u).isEmpty());
-        u->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "hello \xe0\xa4\xa8\r\nworld");
+        u->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), "hello \xe0\xa4\xa8\r\nworld");
         const QString uid = j->idFor(u);
         EXPECT("typing starts its journal", !uid.isEmpty());
         u->SendScintilla(QsciScintilla::SCI_DELETEBACK);
@@ -950,7 +950,7 @@ int main(int argc, char *argv[]) {
         if (!m) return 1;
         j->setQuietMs(600000);  // no copy yet
         m->SendScintilla(QsciScintilla::SCI_GOTOPOS, snapPos(m, 100));
-        m->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "TYPED\r\n");
+        m->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), "TYPED\r\n");
         const QString mid = j->idFor(m);
         EXPECT("its journal's base is the file (no copy of 3 MB)",
                !mid.isEmpty() && j->statsFor(m).fileBase);
@@ -1028,7 +1028,7 @@ int main(int argc, char *argv[]) {
         }
         if (!many) return 1;
         for (int i = 0; i < 51000; ++i)
-            many->SendScintilla(QsciScintilla::SCI_INSERTTEXT, 0UL, i % 50 ? "x" : "\n");
+            many->SendScintilla(QsciScintilla::SCI_INSERTTEXT, uintptr_t(0), i % 50 ? "x" : "\n");
         j->waitForWriter();
         const QString manyId = j->idFor(many);
         rec = NpJournal::Recovered();
@@ -1058,7 +1058,7 @@ int main(int argc, char *argv[]) {
         EXPECT("saved: no journal", !m->isModified() && j->idFor(m).isEmpty() &&
                                          journalFiles(dir, mid).isEmpty());
         m->SendScintilla(QsciScintilla::SCI_GOTOPOS, snapPos(m, 10));
-        m->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "after save ");
+        m->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), "after save ");
         j->waitForWriter();
         rec = NpJournal::Recovered();
         EXPECT("an edit after the save replays onto the saved file",
@@ -1099,9 +1099,9 @@ int main(int argc, char *argv[]) {
         }
         EXPECT("File > New", s2 && s2 != u);
         if (!s2) return 1;
-        s2->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "abc");
+        s2->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), "abc");
         j->waitForWriter();
-        s2->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "def");
+        s2->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), "def");
         j->waitForWriter();
         const QString sid = j->idFor(s2);
         const QStringList sf = journalFiles(dir, sid);
@@ -1154,7 +1154,7 @@ int main(int argc, char *argv[]) {
             QByteArray body = "\xe0\xa4\xa8 ";
             for (int i = 0; body.size() < 200 * 1024; ++i)
                 body += "alpha " + QByteArray::number(i) + " beta\n";
-            r->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, body.constData());
+            r->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), body.constData());
             r->SendScintilla(QsciScintilla::SCI_GOTOPOS, 5000L);
             const QString rid = j->idFor(r);
             auto *dlg = new FindReplaceDialog(mw);  // the window deletes it
@@ -1213,7 +1213,7 @@ int main(int argc, char *argv[]) {
             if (!w) return 1;
             j->setQuietMs(600000);  // no copy from a pause
             w->SendScintilla(QsciScintilla::SCI_GOTOPOS, snapPos(w, 1000));
-            w->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "UNSAVED\n");
+            w->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), "UNSAVED\n");
             j->waitForWriter();
             const QString wid = j->idFor(w);
             EXPECT("its journal's base is the file", !wid.isEmpty() && j->statsFor(w).fileBase);
@@ -1384,7 +1384,7 @@ int main(int argc, char *argv[]) {
             qint64 total = 0;
             for (int i = 0; i < keys; ++i) {
                 kt.start();
-                e5->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "k");
+                e5->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), "k");
                 QApplication::processEvents();
                 total += kt.nsecsElapsed();
             }
@@ -1425,7 +1425,7 @@ int main(int argc, char *argv[]) {
                 gap.restart();
                 QElapsedTimer kt;
                 kt.start();
-                eb->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, keys % 9 ? "z" : "\r\n");
+                eb->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), keys % 9 ? "z" : "\r\n");
                 if (kt.elapsed() >= 20)
                     std::printf("     slow REPLACESEL: %lld ms at key %d\n", (long long)kt.elapsed(), keys);
                 QApplication::processEvents();
@@ -1477,7 +1477,7 @@ int main(int argc, char *argv[]) {
                worstCopy < 50);
         QElapsedTimer kt;
         kt.start();
-        eb->SendScintilla(QsciScintilla::SCI_REPLACESEL, 0UL, "q");
+        eb->SendScintilla(QsciScintilla::SCI_REPLACESEL, uintptr_t(0), "q");
         QApplication::processEvents();
         const qint64 duringCopy = kt.elapsed();
         EXPECT("a key while the copy runs takes < 50 ms (" + QByteArray::number(duringCopy) +

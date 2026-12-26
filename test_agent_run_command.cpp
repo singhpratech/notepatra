@@ -492,12 +492,12 @@ static void testOutputPipeline() {
               && !r.value("timed_out").toBool() && r.value("output_lines").toInt() == 50000 && r.value("lines_omitted").toInt() > 0);
     check("the output keeps the first and the last line",
           r.value("output").toString().startsWith(QLatin1String("head line 1 ")) && r.value("output").toString().endsWith(QLatin1String("error: the final line that matters")));
-    const QString small = AgentCommand::resultContent(req, req.command, req.command, o, 400);
-    const QJsonObject smallR = parseObj(small).value("result").toObject();
-    check("fitted to a 400-token cap", AiContextBudget::resultTokens(small) <= 400);
-    check("... still with the last line", smallR.value("output").toString().endsWith(QLatin1String("error: the final line that matters")));
-    check("... and an omitted-lines marker", smallR.value("output").toString().contains(QLatin1String("lines omitted")));
-    check("the host's own shrink leaves it alone", AiContextBudget::shrinkToolResult(small, 400) == small);
+    const QString fitted = AgentCommand::resultContent(req, req.command, req.command, o, 400);
+    const QJsonObject fittedR = parseObj(fitted).value("result").toObject();
+    check("fitted to a 400-token cap", AiContextBudget::resultTokens(fitted) <= 400);
+    check("... still with the last line", fittedR.value("output").toString().endsWith(QLatin1String("error: the final line that matters")));
+    check("... and an omitted-lines marker", fittedR.value("output").toString().contains(QLatin1String("lines omitted")));
+    check("the host's own shrink leaves it alone", AiContextBudget::shrinkToolResult(fitted, 400) == fitted);
     // A tighter cut by the host (a full conversation in a small window) keeps
     // the shape and the end of the output, not just its start.
     {
