@@ -6184,23 +6184,22 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+151"/>
+        <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2046"/>
+        <location line="+2047"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>यह फ़ोल्डर git रिपॉज़िटरी नहीं है।</translation>
     </message>
     <message>
-        <location line="-2736"/>
         <source>The %1 it started is still in progress: Continue or Abort it.</source>
-        <translation>इसका शुरू किया गया %1 अब भी चल रहा है: &quot;जारी रखें&quot; या &quot;निरस्त करें&quot; चुनें।</translation>
+        <translation type="vanished">इसका शुरू किया गया %1 अब भी चल रहा है: &quot;जारी रखें&quot; या &quot;निरस्त करें&quot; चुनें।</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-2733"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git की लॉक फ़ाइल %1 अब भी मौजूद है। अगर कोई git प्रोग्राम नहीं चल रहा, तो इसे हटाएँ, फिर आगे बढ़ें।</translation>
     </message>
@@ -6270,7 +6269,7 @@ Open it anyway?</source>
     <message>
         <location line="+18"/>
         <location line="+841"/>
-        <location line="+534"/>
+        <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
@@ -6279,7 +6278,7 @@ Open it anyway?</source>
         <translation>अज्ञात कमिट %1।</translation>
     </message>
     <message>
-        <location line="-1428"/>
+        <location line="-1429"/>
         <source>Choose a file inside the repository.</source>
         <translation>रिपॉज़िटरी के अंदर की कोई फ़ाइल चुनें।</translation>
     </message>
@@ -6503,12 +6502,12 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+63"/>
         <location line="+79"/>
-        <location line="+856"/>
+        <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>कोई फ़ाइल नहीं चुनी गई।</translation>
     </message>
     <message>
-        <location line="-985"/>
+        <location line="-986"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>स्टेज करना</translation>
@@ -6658,16 +6657,11 @@ Open it anyway?</source>
         <translation>सभी बदलाव मिटाएँ</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+96"/>
-        <location line="+130"/>
-        <location filename="../src/git_engine_extra.cpp" line="-11"/>
-        <location filename="../src/git_engine_undo.cpp" line="+818"/>
         <source>Finish or abort the %1 in progress first.</source>
-        <translation>पहले चल रहे %1 को पूरा करें या निरस्त करें।</translation>
+        <translation type="vanished">पहले चल रहे %1 को पूरा करें या निरस्त करें।</translation>
     </message>
     <message>
-        <location line="-210"/>
+        <location line="+22"/>
         <source>There are no changes to discard.</source>
         <translation>मिटाने के लिए कोई बदलाव नहीं है।</translation>
     </message>
@@ -6805,7 +6799,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="-312"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
         <source>Nothing was changed.</source>
         <translation>कुछ नहीं बदला गया।</translation>
     </message>
@@ -6833,22 +6827,20 @@ Open it anyway?</source>
         <translation>आपकी मौजूदा फ़ाइलें संचित करना</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Saved before restoring %1</source>
-        <translation>%1 वापस लाने से पहले संचित किया</translation>
+        <translation type="vanished">%1 वापस लाने से पहले संचित किया</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+17"/>
         <source>Restoring</source>
         <translation>वापस लाना</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Restored the version %1</source>
-        <translation>संस्करण %1 वापस लाया गया</translation>
+        <translation type="vanished">संस्करण %1 वापस लाया गया</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>आपकी फ़ाइलें वैसी हो गई हैं जैसी %1 में थीं, और नए संस्करण के रूप में संचित हैं। बीच के संस्करण बने रहते हैं।</translation>
     </message>
@@ -6896,7 +6888,7 @@ Open it anyway?</source>
     <message>
         <location line="+6"/>
         <location line="+54"/>
-        <location filename="../src/git_engine_extra.cpp" line="-128"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
         <source>There is no stash %1.</source>
         <translation>स्टैश %1 मौजूद नहीं है।</translation>
     </message>
@@ -14777,9 +14769,13 @@ Staged files:
         </translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation>कमिट ID बदल जाती हैं। एक बैकअप रखा जाता है, इसलिए Git टूल में &quot;पूर्ववत करें&quot; (या git_undo) इतिहास वापस ले आता है।</translation>
+        <translation type="vanished">कमिट ID बदल जाती हैं। एक बैकअप रखा जाता है, इसलिए Git टूल में &quot;पूर्ववत करें&quot; (या git_undo) इतिहास वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>कमिट ID बदल जाती हैं। एक बैकअप रखा जाता है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) इतिहास वापस ले आता है।</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>

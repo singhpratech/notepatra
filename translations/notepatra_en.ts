@@ -340,7 +340,7 @@
 <context>
     <name>GitEngine</name>
     <message numerus="yes">
-        <location filename="../src/git_engine.cpp" line="+2360"/>
+        <location filename="../src/git_engine.cpp" line="+2359"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>The server didn&apos;t answer within %n second. Check the address and your network, then try again.</numerusform>
@@ -412,7 +412,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+578"/>
+        <location line="+579"/>
         <source>%n file(s) have conflicts. Pick a side for each (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</source>
         <translation>
             <numerusform>%n file has conflicts. Pick a side (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</numerusform>

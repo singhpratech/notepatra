@@ -6146,23 +6146,22 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+151"/>
+        <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2046"/>
+        <location line="+2047"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>이 폴더는 git 저장소가 아닙니다.</translation>
     </message>
     <message>
-        <location line="-2736"/>
         <source>The %1 it started is still in progress: Continue or Abort it.</source>
-        <translation>이 작업이 시작한 %1이(가) 아직 진행 중입니다. [계속]하거나 [중단]하세요.</translation>
+        <translation type="vanished">이 작업이 시작한 %1이(가) 아직 진행 중입니다. [계속]하거나 [중단]하세요.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-2733"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git 잠금 파일 %1이(가) 아직 남아 있습니다. 실행 중인 git 프로그램이 없다면 삭제한 다음 계속하세요.</translation>
     </message>
@@ -6230,7 +6229,7 @@ Open it anyway?</source>
     <message>
         <location line="+18"/>
         <location line="+841"/>
-        <location line="+534"/>
+        <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
@@ -6239,7 +6238,7 @@ Open it anyway?</source>
         <translation>알 수 없는 커밋 %1입니다.</translation>
     </message>
     <message>
-        <location line="-1428"/>
+        <location line="-1429"/>
         <source>Choose a file inside the repository.</source>
         <translation>저장소 안의 파일을 선택하세요.</translation>
     </message>
@@ -6462,12 +6461,12 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+63"/>
         <location line="+79"/>
-        <location line="+856"/>
+        <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>선택된 파일이 없습니다.</translation>
     </message>
     <message>
-        <location line="-985"/>
+        <location line="-986"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>스테이징하는 중</translation>
@@ -6611,16 +6610,11 @@ Open it anyway?</source>
         <translation>모든 변경 내용 버리기</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+96"/>
-        <location line="+130"/>
-        <location filename="../src/git_engine_extra.cpp" line="-11"/>
-        <location filename="../src/git_engine_undo.cpp" line="+818"/>
         <source>Finish or abort the %1 in progress first.</source>
-        <translation>먼저 진행 중인 %1을(를) 완료하거나 중단하세요.</translation>
+        <translation type="vanished">먼저 진행 중인 %1을(를) 완료하거나 중단하세요.</translation>
     </message>
     <message>
-        <location line="-210"/>
+        <location line="+22"/>
         <source>There are no changes to discard.</source>
         <translation>버릴 변경 내용이 없습니다.</translation>
     </message>
@@ -6758,7 +6752,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="-312"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
         <source>Nothing was changed.</source>
         <translation>아무것도 변경되지 않았습니다.</translation>
     </message>
@@ -6786,22 +6780,20 @@ Open it anyway?</source>
         <translation>현재 파일을 저장하는 중</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Saved before restoring %1</source>
-        <translation>%1 복원 전 저장</translation>
+        <translation type="vanished">%1 복원 전 저장</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+17"/>
         <source>Restoring</source>
         <translation>복원하는 중</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Restored the version %1</source>
-        <translation>버전 %1을(를) 복원함</translation>
+        <translation type="vanished">버전 %1을(를) 복원함</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>파일을 %1 당시 상태로 되돌려 새 버전으로 저장했습니다. 그 사이의 버전은 그대로 보관됩니다.</translation>
     </message>
@@ -6849,7 +6841,7 @@ Open it anyway?</source>
     <message>
         <location line="+6"/>
         <location line="+54"/>
-        <location filename="../src/git_engine_extra.cpp" line="-128"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
         <source>There is no stash %1.</source>
         <translation>스태시 %1이(가) 없습니다.</translation>
     </message>
@@ -14696,9 +14688,13 @@ Staged files:
         </translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation>커밋 ID가 바뀝니다. 백업이 보관되므로 Git 도구의 [실행 취소](또는 git_undo)로 기록을 되돌릴 수 있습니다.</translation>
+        <translation type="vanished">커밋 ID가 바뀝니다. 백업이 보관되므로 Git 도구의 [실행 취소](또는 git_undo)로 기록을 되돌릴 수 있습니다.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>커밋 ID가 바뀝니다. 백업이 보관되므로 Tahni의 [실행 취소](또는 git_undo)로 기록을 되돌릴 수 있습니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>

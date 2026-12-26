@@ -6207,23 +6207,22 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+151"/>
+        <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2046"/>
+        <location line="+2047"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>Esta carpeta no es un repositorio git.</translation>
     </message>
     <message>
-        <location line="-2736"/>
         <source>The %1 it started is still in progress: Continue or Abort it.</source>
-        <translation>La operación que inició (%1) sigue en curso: continúala o abórtala.</translation>
+        <translation type="vanished">La operación que inició (%1) sigue en curso: continúala o abórtala.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-2733"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>El archivo de bloqueo de git %1 sigue ahí. Si no hay ningún programa de git en ejecución, elimínalo y continúa.</translation>
     </message>
@@ -6293,7 +6292,7 @@ Open it anyway?</source>
     <message>
         <location line="+18"/>
         <location line="+841"/>
-        <location line="+534"/>
+        <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
@@ -6302,7 +6301,7 @@ Open it anyway?</source>
         <translation>Commit desconocido: %1.</translation>
     </message>
     <message>
-        <location line="-1428"/>
+        <location line="-1429"/>
         <source>Choose a file inside the repository.</source>
         <translation>Elige un archivo dentro del repositorio.</translation>
     </message>
@@ -6526,12 +6525,12 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+63"/>
         <location line="+79"/>
-        <location line="+856"/>
+        <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>No se eligió ningún archivo.</translation>
     </message>
     <message>
-        <location line="-985"/>
+        <location line="-986"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>Preparando</translation>
@@ -6681,16 +6680,11 @@ Open it anyway?</source>
         <translation>Descartar todos los cambios</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+96"/>
-        <location line="+130"/>
-        <location filename="../src/git_engine_extra.cpp" line="-11"/>
-        <location filename="../src/git_engine_undo.cpp" line="+818"/>
         <source>Finish or abort the %1 in progress first.</source>
-        <translation>Termina o aborta primero la operación en curso (%1).</translation>
+        <translation type="vanished">Termina o aborta primero la operación en curso (%1).</translation>
     </message>
     <message>
-        <location line="-210"/>
+        <location line="+22"/>
         <source>There are no changes to discard.</source>
         <translation>No hay cambios que descartar.</translation>
     </message>
@@ -6829,7 +6823,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="-312"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
         <source>Nothing was changed.</source>
         <translation>No se cambió nada.</translation>
     </message>
@@ -6857,22 +6851,20 @@ Open it anyway?</source>
         <translation>Guardando tus archivos actuales</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Saved before restoring %1</source>
-        <translation>Guardado antes de restaurar %1</translation>
+        <translation type="vanished">Guardado antes de restaurar %1</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+17"/>
         <source>Restoring</source>
         <translation>Restaurando</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Restored the version %1</source>
-        <translation>Se restauró la versión %1</translation>
+        <translation type="vanished">Se restauró la versión %1</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>Tus archivos vuelven a estar como en %1, guardados como una versión nueva. Las versiones intermedias se conservan.</translation>
     </message>
@@ -6921,7 +6913,7 @@ Open it anyway?</source>
     <message>
         <location line="+6"/>
         <location line="+54"/>
-        <location filename="../src/git_engine_extra.cpp" line="-128"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
         <source>There is no stash %1.</source>
         <translation>No hay ningún stash %1.</translation>
     </message>
@@ -14817,9 +14809,13 @@ Archivos preparados:
         </translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation>Los ids de los commits cambian. Se guarda una copia de seguridad, así que Deshacer en la herramienta Git (o git_undo) restaura el historial.</translation>
+        <translation type="vanished">Los ids de los commits cambian. Se guarda una copia de seguridad, así que Deshacer en la herramienta Git (o git_undo) restaura el historial.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>Los ids de los commits cambian. Se guarda una copia de seguridad, así que Deshacer en Tahni (o git_undo) restaura el historial.</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>

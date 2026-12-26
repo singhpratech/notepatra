@@ -2017,8 +2017,8 @@ void verbRewrite(const R &r) {
                               nullptr, int(steps.size()))
                     .arg(shownName(plan.value(QLatin1String("branch")).toString()), shownRepo(r))
                     .arg(after);
-            QString warn = McpBridge::tr("Commit ids change. A backup is kept, so Undo in the Git "
-                                         "tool (or git_undo) puts the history back.");
+            QString warn = McpBridge::tr("Commit ids change. A backup is kept, so Undo in Tahni "
+                                         "(or git_undo) puts the history back.");
             if (pushed > 0)
                 warn += QLatin1Char(' ') +
                         McpBridge::tr("%n of these commits are already on the server.", nullptr,

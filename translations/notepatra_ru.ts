@@ -6220,23 +6220,22 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+151"/>
+        <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2046"/>
+        <location line="+2047"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>Эта папка не является git-репозиторием.</translation>
     </message>
     <message>
-        <location line="-2736"/>
         <source>The %1 it started is still in progress: Continue or Abort it.</source>
-        <translation>Начатая операция (%1) ещё не завершена: продолжите или прервите её.</translation>
+        <translation type="vanished">Начатая операция (%1) ещё не завершена: продолжите или прервите её.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-2733"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>Файл блокировки git %1 всё ещё на месте. Если ни одна программа git не запущена, удалите его и продолжайте.</translation>
     </message>
@@ -6308,7 +6307,7 @@ Open it anyway?</source>
     <message>
         <location line="+18"/>
         <location line="+841"/>
-        <location line="+534"/>
+        <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
@@ -6317,7 +6316,7 @@ Open it anyway?</source>
         <translation>Неизвестный коммит %1.</translation>
     </message>
     <message>
-        <location line="-1428"/>
+        <location line="-1429"/>
         <source>Choose a file inside the repository.</source>
         <translation>Выберите файл внутри репозитория.</translation>
     </message>
@@ -6542,12 +6541,12 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+63"/>
         <location line="+79"/>
-        <location line="+856"/>
+        <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>Файлы не выбраны.</translation>
     </message>
     <message>
-        <location line="-985"/>
+        <location line="-986"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>Индексирование</translation>
@@ -6703,16 +6702,11 @@ Open it anyway?</source>
         <translation>Отбросить все изменения</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+96"/>
-        <location line="+130"/>
-        <location filename="../src/git_engine_extra.cpp" line="-11"/>
-        <location filename="../src/git_engine_undo.cpp" line="+818"/>
         <source>Finish or abort the %1 in progress first.</source>
-        <translation>Сначала завершите или прервите текущую операцию (%1).</translation>
+        <translation type="vanished">Сначала завершите или прервите текущую операцию (%1).</translation>
     </message>
     <message>
-        <location line="-210"/>
+        <location line="+22"/>
         <source>There are no changes to discard.</source>
         <translation>Нет изменений, которые можно отбросить.</translation>
     </message>
@@ -6850,7 +6844,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="-312"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
         <source>Nothing was changed.</source>
         <translation>Ничего не изменено.</translation>
     </message>
@@ -6878,22 +6872,20 @@ Open it anyway?</source>
         <translation>Сохранение текущих файлов</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Saved before restoring %1</source>
-        <translation>Сохранено перед восстановлением %1</translation>
+        <translation type="vanished">Сохранено перед восстановлением %1</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+17"/>
         <source>Restoring</source>
         <translation>Восстановление</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Restored the version %1</source>
-        <translation>Восстановлена версия %1</translation>
+        <translation type="vanished">Восстановлена версия %1</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>Ваши файлы снова такие, какими были в %1, и сохранены как новая версия. Промежуточные версии сохраняются.</translation>
     </message>
@@ -6941,7 +6933,7 @@ Open it anyway?</source>
     <message>
         <location line="+6"/>
         <location line="+54"/>
-        <location filename="../src/git_engine_extra.cpp" line="-128"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
         <source>There is no stash %1.</source>
         <translation>Спрятанных изменений %1 нет.</translation>
     </message>
@@ -14855,9 +14847,13 @@ Staged files:
         </translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation>ID коммитов изменятся. Сохраняется резервная копия, поэтому «Отменить» в инструменте Git (или git_undo) вернёт историю.</translation>
+        <translation type="vanished">ID коммитов изменятся. Сохраняется резервная копия, поэтому «Отменить» в инструменте Git (или git_undo) вернёт историю.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>ID коммитов изменятся. Сохраняется резервная копия, поэтому «Отменить» в Tahni (или git_undo) вернёт историю.</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>

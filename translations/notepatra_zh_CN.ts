@@ -6146,23 +6146,22 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+151"/>
+        <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2046"/>
+        <location line="+2047"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>此文件夹不是 git 仓库。</translation>
     </message>
     <message>
-        <location line="-2736"/>
         <source>The %1 it started is still in progress: Continue or Abort it.</source>
-        <translation>它启动的 %1 仍在进行中：请继续或中止它。</translation>
+        <translation type="vanished">它启动的 %1 仍在进行中：请继续或中止它。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-2733"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git 的锁文件 %1 仍然存在。如果没有 git 程序在运行，请删除它，然后继续。</translation>
     </message>
@@ -6230,7 +6229,7 @@ Open it anyway?</source>
     <message>
         <location line="+18"/>
         <location line="+841"/>
-        <location line="+534"/>
+        <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
@@ -6239,7 +6238,7 @@ Open it anyway?</source>
         <translation>未知的提交 %1。</translation>
     </message>
     <message>
-        <location line="-1428"/>
+        <location line="-1429"/>
         <source>Choose a file inside the repository.</source>
         <translation>请选择仓库内的文件。</translation>
     </message>
@@ -6462,12 +6461,12 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+63"/>
         <location line="+79"/>
-        <location line="+856"/>
+        <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>未选择任何文件。</translation>
     </message>
     <message>
-        <location line="-985"/>
+        <location line="-986"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>正在暂存</translation>
@@ -6611,16 +6610,11 @@ Open it anyway?</source>
         <translation>放弃所有更改</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+96"/>
-        <location line="+130"/>
-        <location filename="../src/git_engine_extra.cpp" line="-11"/>
-        <location filename="../src/git_engine_undo.cpp" line="+818"/>
         <source>Finish or abort the %1 in progress first.</source>
-        <translation>请先完成或中止正在进行的 %1。</translation>
+        <translation type="vanished">请先完成或中止正在进行的 %1。</translation>
     </message>
     <message>
-        <location line="-210"/>
+        <location line="+22"/>
         <source>There are no changes to discard.</source>
         <translation>没有可放弃的更改。</translation>
     </message>
@@ -6758,7 +6752,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="-312"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
         <source>Nothing was changed.</source>
         <translation>未做任何更改。</translation>
     </message>
@@ -6786,22 +6780,20 @@ Open it anyway?</source>
         <translation>正在保存你当前的文件</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Saved before restoring %1</source>
-        <translation>恢复 %1 前保存</translation>
+        <translation type="vanished">恢复 %1 前保存</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+17"/>
         <source>Restoring</source>
         <translation>正在恢复</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Restored the version %1</source>
-        <translation>已恢复版本 %1</translation>
+        <translation type="vanished">已恢复版本 %1</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>你的文件已恢复为 %1 中的样子，并已保存为新版本。中间的各个版本仍会保留。</translation>
     </message>
@@ -6849,7 +6841,7 @@ Open it anyway?</source>
     <message>
         <location line="+6"/>
         <location line="+54"/>
-        <location filename="../src/git_engine_extra.cpp" line="-128"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
         <source>There is no stash %1.</source>
         <translation>不存在贮藏 %1。</translation>
     </message>
@@ -14696,9 +14688,13 @@ Staged files:
         </translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation>提交 ID 会改变。已保留备份，因此在 Git 工具中撤销（或使用 git_undo）可以恢复历史。</translation>
+        <translation type="vanished">提交 ID 会改变。已保留备份，因此在 Git 工具中撤销（或使用 git_undo）可以恢复历史。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>提交 ID 会改变。已保留备份，因此在 Tahni 中撤销（或使用 git_undo）可以恢复历史。</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>

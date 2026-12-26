@@ -6146,23 +6146,22 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+151"/>
+        <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2046"/>
+        <location line="+2047"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>このフォルダーは git リポジトリではありません。</translation>
     </message>
     <message>
-        <location line="-2736"/>
         <source>The %1 it started is still in progress: Continue or Abort it.</source>
-        <translation>それが開始した %1 はまだ進行中です。[続行] または [中止] を選んでください。</translation>
+        <translation type="vanished">それが開始した %1 はまだ進行中です。[続行] または [中止] を選んでください。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="-2733"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git のロックファイル %1 がまだ残っています。git プログラムが何も実行されていない場合は、それを削除してから続けてください。</translation>
     </message>
@@ -6230,7 +6229,7 @@ Open it anyway?</source>
     <message>
         <location line="+18"/>
         <location line="+841"/>
-        <location line="+534"/>
+        <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
@@ -6239,7 +6238,7 @@ Open it anyway?</source>
         <translation>不明なコミット %1 です。</translation>
     </message>
     <message>
-        <location line="-1428"/>
+        <location line="-1429"/>
         <source>Choose a file inside the repository.</source>
         <translation>リポジトリ内のファイルを選んでください。</translation>
     </message>
@@ -6462,12 +6461,12 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+63"/>
         <location line="+79"/>
-        <location line="+856"/>
+        <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>ファイルが選択されていません。</translation>
     </message>
     <message>
-        <location line="-985"/>
+        <location line="-986"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>ステージしています</translation>
@@ -6611,16 +6610,11 @@ Open it anyway?</source>
         <translation>すべての変更を破棄</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <location line="+96"/>
-        <location line="+130"/>
-        <location filename="../src/git_engine_extra.cpp" line="-11"/>
-        <location filename="../src/git_engine_undo.cpp" line="+818"/>
         <source>Finish or abort the %1 in progress first.</source>
-        <translation>先に進行中の %1 を完了または中止してください。</translation>
+        <translation type="vanished">先に進行中の %1 を完了または中止してください。</translation>
     </message>
     <message>
-        <location line="-210"/>
+        <location line="+22"/>
         <source>There are no changes to discard.</source>
         <translation>破棄する変更はありません。</translation>
     </message>
@@ -6758,7 +6752,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="-312"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
         <source>Nothing was changed.</source>
         <translation>何も変更されませんでした。</translation>
     </message>
@@ -6786,22 +6780,20 @@ Open it anyway?</source>
         <translation>現在のファイルを保存しています</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Saved before restoring %1</source>
-        <translation>%1 の復元前に保存</translation>
+        <translation type="vanished">%1 の復元前に保存</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+17"/>
         <source>Restoring</source>
         <translation>復元しています</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Restored the version %1</source>
-        <translation>バージョン %1 を復元しました</translation>
+        <translation type="vanished">バージョン %1 を復元しました</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+18"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>ファイルを %1 の状態に戻し、新しいバージョンとして保存しました。その間のバージョンも残っています。</translation>
     </message>
@@ -6849,7 +6841,7 @@ Open it anyway?</source>
     <message>
         <location line="+6"/>
         <location line="+54"/>
-        <location filename="../src/git_engine_extra.cpp" line="-128"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
         <source>There is no stash %1.</source>
         <translation>スタッシュ %1 はありません。</translation>
     </message>
@@ -14696,9 +14688,13 @@ Staged files:
         </translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation>コミット ID が変わります。バックアップが保持されるので、Git ツールの [元に戻す] (または git_undo) で履歴を元に戻せます。</translation>
+        <translation type="vanished">コミット ID が変わります。バックアップが保持されるので、Git ツールの [元に戻す] (または git_undo) で履歴を元に戻せます。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>コミット ID が変わります。バックアップが保持されるので、Tahni の [元に戻す] (または git_undo) で履歴を元に戻せます。</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
