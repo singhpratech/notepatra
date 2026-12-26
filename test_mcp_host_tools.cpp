@@ -504,6 +504,9 @@ int main(int argc, char *argv[]) {
                               .arg(diffShown.join(" | "))),
                diffShown.contains(QStringLiteral("\u1E8A[Diff: %1]").arg("\u1E8A[Format]")) &&
                    diffShown.contains(QStringLiteral("\u1E8A[%1: your changes]").arg("a.txt")));
+        EXPECT(qPrintable(QStringLiteral("list_open_tabs names the Tahni tab in English (%1)")
+                              .arg(diffWire.join(" | "))),
+               diffWire.contains("Tahni"));
         EXPECT(qPrintable(QStringLiteral("list_open_tabs names Diff tabs in English (%1)")
                               .arg(diffWire.join(" | "))),
                diffWire.contains("Diff: Format") && diffWire.contains("a.txt: your changes") &&

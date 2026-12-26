@@ -289,6 +289,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "diagram/diagram_view.h"
 // v0.1.119 — MCP depth verbs reuse the real app code paths.
 #include "git_tools.h"
+#include "gittool.h"
 #include "ai_tools.h"
 #include "dbconnections.h"
 #include "tool_colors.h"
@@ -1982,6 +1983,13 @@ MainWindow::MainWindow(bool standaloneNoSession)
         host.tabTitle = [this](int i) {
             const QString shown = m_tabs->tabText(i);
             const QWidget *w = m_tabs->widget(i);
+            // Tahni names its tab from the repository: the same in English.
+            if (auto *g = qobject_cast<const GitToolWidget *>(w)) {
+                const QString root = g->engine() ? g->engine()->root() : QString();
+                return root.isEmpty()
+                           ? QStringLiteral("Tahni")
+                           : QStringLiteral("Tahni \u00B7 %1").arg(QFileInfo(root).fileName());
+            }
             const QString key = w ? w->property(kToolKeyProp).toString() : QString();
             if (!key.isEmpty() &&
                 shown == QCoreApplication::translate("MainWindow", key.toUtf8().constData()))

@@ -8,6 +8,7 @@
 #include "gittool_dialogs.h"
 #include "rustbridge.h"
 #include "terminal.h"
+#include "ui_retranslate.h"
 #include "unicode_text.h"
 
 #include <QApplication>
@@ -440,6 +441,7 @@ GitToolWidget::GitToolWidget(QWidget *parent) : QWidget(parent) {
     setGuideVisible(!s.value(QStringLiteral("GitTool/guideHidden"), false).toBool());
     m_activity->viewport()->installEventFilter(this);
     m_bottomSplit->installEventFilter(this);
+    updateActivityButtons(); // Undo says what it needs, from the start
     fitTexts();
 }
 
@@ -1219,13 +1221,17 @@ QWidget *GitToolWidget::buildCenter() {
     m_commitPushBtn = button(tr("Commit && Push"),
                              tr("Save a version and upload it to the server in one go."),
                              QStringLiteral("commitPushBtn"));
-    m_commitBtn = button(tr("Commit (Save version)"),
-                         tr("Save the ticked files as a new version with your message "
-                            "(git commit). Nothing ticked: every change goes in. %1 in the "
-                            "message does the same.")
-                             .arg(QKeySequence(Qt::CTRL | Qt::Key_Return)
-                                      .toString(QKeySequence::NativeText)),
-                         QStringLiteral("commitBtn"), QStringLiteral("primary"));
+    // The key's name is in the language in effect: set again after a switch.
+    const auto commitTip = []() {
+        return tr("Save the ticked files as a new version with your message (git commit). "
+                  "Nothing ticked: every change goes in. %1 in the message does the same.")
+            .arg(QKeySequence(Qt::CTRL | Qt::Key_Return).toString(QKeySequence::NativeText));
+    };
+    m_commitBtn = button(tr("Commit (Save version)"), commitTip(), QStringLiteral("commitBtn"),
+                         QStringLiteral("primary"));
+    UiRetranslate::afterSwitch(m_commitBtn, [btn = m_commitBtn, commitTip]() {
+        btn->setToolTip(commitTip());
+    });
     cr->addWidget(m_commitBtn);
     cr->addWidget(m_commitPushBtn);
     cr->addStretch();
@@ -1844,9 +1850,10 @@ void GitToolWidget::changeEvent(QEvent *e) {
     // After the texts are swapped (the language switch walks the widgets
     // once this event is handled).
     scheduleTextFit();
-    updateHistoryCount();
-    if (m_engine)
+    if (m_engine) { // no repository: no history to count (as at a fresh start)
+        updateHistoryCount();
         applyStatus();
+    }
     updateActivityButtons();
 }
 
