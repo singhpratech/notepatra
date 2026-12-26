@@ -24,7 +24,6 @@
 #include "terminal.h"
 #include "aipanel.h"
 #include "restclient.h"
-#include "gitpanel.h"
 #include "sqlfmtpanel.h"
 #include "searchresults.h"
 #include "welcome.h"
@@ -48,6 +47,7 @@ class TypingComposer;
 class QActionGroup;
 class EmojiPicker;
 struct McpEditorHost;
+namespace DbConnections { class QueryInterruptToken; }
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -127,7 +127,14 @@ public:
     void runStartupNow();
 
     // Public so the session-autosave contract test can drive ticks directly.
-    void saveSession();
+    // `closing` (close, quit): big unsaved buffers are written now, on this
+    // thread, instead of by the background writer (session_snapshot.h).
+    void saveSession(bool closing = false);
+    // Big unsaved buffers' snapshot files (tests wait on its writes).
+    class SessionSnapshots *sessionSnapshots() const { return m_snapshots; }
+    // Every unsaved buffer's edit journal (edit_journal.h); none in a
+    // session-less window.
+    class EditJournals *editJournals() const { return m_journals; }
     // Connect QCoreApplication::aboutToQuit to saveSession(). main() calls it
     // once; a function rather than an inline connect so a test can install
     // the same hook and prove a quit with no close event keeps the edits.
@@ -183,7 +190,7 @@ public:
 signals:
     // Emitted after applyThemeToAll() has updated Config::theme +
     // the Scintilla editors + statusbar + Welcome + main-window stylesheet.
-    // Theme-aware panels (AIPanel, ProjectSearch, RestClient, GitPanel,
+    // Theme-aware panels (AIPanel, ProjectSearch, RestClient, GitToolWidget,
     // Compare, PreviewPane, HexEditor, Terminal) listen for this so
     // they can re-render against the new palette without an app restart.
     void themeChanged();
@@ -237,6 +244,8 @@ private:
     QSet<QString> m_fileChangePromptOpen;
     QHash<QString, qint64> m_fileChangePromptClosedMs;
     QSet<QString> m_fileChangeRecheckPending;
+    // Paths seen missing once; looked at again before calling them deleted.
+    QSet<QString> m_fileGoneRechecked;
     QSet<QString> m_deferredFileChangePaths;
     // One watcher prompt at a time across ALL paths — a second fileChanged
     // delivered into the first prompt's nested event loop stacked another
@@ -244,6 +253,20 @@ private:
     bool m_anyFileChangePromptOpen = false;
     void drainDeferredFileChanges();
     int tabIndexForPath(const QString &path) const;
+    // Changes made by the Git tool's own actions (buttons, MCP; not the
+    // terminal): an unmodified tab reloads quietly, keeping its place, and a
+    // modified one asks without leaving the tab the user is on.
+    struct GitChangeSeen {
+        QDateTime at;  // when the watcher saw the change
+        QString lastEntry;  // the id of the newest activity entry then (ids sort by time)
+        QDateTime since;  // gives up waiting two minutes after this
+        bool settled = false;  // the repository was idle at the last look
+        bool polling = false;  // a look again is scheduled
+    };
+    QHash<QString, GitChangeSeen> m_gitChangeSeen;
+    bool waitForGitAction(const QString &path);
+    bool changedByOwnGitAction(const QString &path);
+    bool reloadKeepingPlace(Editor *editor, const QString &path);
 
     TabManager *m_tabs;
     NppStatusBar *m_statusBar;
@@ -283,7 +306,7 @@ private:
     // Welcome tab's feature cards so they can click straight into
     // AI Assistant / Terminal / Compare etc.
     void triggerMenuAction(const QString &actionId);
-    // Shared picker used by both "Compare (inbuilt)" and "ComparePlus" menu
+    // Shared picker used by the Compare menu
     // entries — pops a 2-step picker for LEFT/RIGHT (any open tab or any
     // file on disk), then opens a CompareWidget tab with the chosen pair.
     void openComparePicker(const QString &tabLabel);
@@ -320,6 +343,31 @@ private:
     bool m_standaloneNoSession = false;
     // Compact metadata fingerprint of the last session.json actually written.
     QByteArray m_lastSessionMeta;
+    class SessionSnapshots *m_snapshots = nullptr;
+    class EditJournals *m_journals = nullptr;
+    // The journal the next editor attached continues (a restored tab).
+    struct JournalIdentity {
+        QString id;
+        quint64 generation = 1;
+        quint64 seq = 1;
+    };
+    JournalIdentity m_nextJournal;
+    // Starts the journals (a session-backed window, once its restore ran)
+    // and attaches every editor tab.
+    void ensureJournals();
+    void attachJournal(class Editor *e);
+    // Journals no session entry names that are newer than session.json: tabs
+    // made or first changed after its last write. They come back as tabs.
+    void restoreOrphanJournals(const QSet<QString> &claimed, qint64 sessionWriteMs);
+    // restoreSession() is opening tabs: openFile() leaves the recent-files
+    // save to the end of the restore (one config write, not one per tab).
+    bool m_restoringSession = false;
+    // The tab bookkeeping openFile() does once `editor` holds `path`.
+    void addFileTab(class Editor *editor, const QString &path);
+    // A modified file-backed tab from the session, with its unsaved text,
+    // without reading the file (that text replaces it anyway).
+    class Editor *openFileWithText(const QString &path, const QByteArray &utf8,
+                                   const QString &encoding, const QString &eolName);
     // restoreSession() skipped because a LIVE instance owns the .restoring
     // marker — runStartupNow must not overwrite or remove that marker.
     bool m_restoreSkippedLiveOwner = false;
@@ -397,7 +445,6 @@ private:
     // about cross-file questions like Cursor / Copilot.
     void populateAiContext(AIPanel *panel);
     RestClient *m_restClient = nullptr;
-    GitPanel *m_gitPanel = nullptr;
     SqlFmtPanel *m_sqlFmtPanel = nullptr;
     SearchResultsPanel *m_searchResults = nullptr;
     QSplitter *m_vertSplitter = nullptr;
@@ -420,7 +467,9 @@ private:
     void installMcpControlHost(McpEditorHost &host);
     std::function<RestClient *()> m_newRestTab; // Features > REST Client's tab factory
     // run_sql csv_path in Lite: CsvAnalyst::loadIntoSqlite, then the query (already gated).
-    static QJsonObject mcpQueryCsvSqlite(const QString &csv, const QString &sql, QString *err);
+    // token (worker thread) stops the load and interrupts the query.
+    static QJsonObject mcpQueryCsvSqlite(const QString &csv, const QString &sql, QString *err,
+                                         DbConnections::QueryInterruptToken *token = nullptr);
     QAction *m_passwordAct = nullptr;  // truthful checked-state
     // Preview pane beside the editor tabs (Markdown / HTML / .ipynb / SQL cells).
     QPointer<PreviewPane> m_previewPane;
@@ -430,6 +479,8 @@ private:
     void rememberPreviewPaneState();
     QPointer<Editor> m_lastEditor;     // last EDITOR tab; tool panels hand back to it
     int newPasswordTab();                                          // Tools->Password Generator
+    // Tools > Git: the Git tool tab for the current file's repository (mainwindow_gittool.cpp).
+    void openGitToolTab();
     void onNoterTrayMessageClicked();
 
     // Macro recording/playback

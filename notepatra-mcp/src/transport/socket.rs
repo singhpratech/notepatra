@@ -74,7 +74,14 @@ const SLOW_READS: &[&str] = &[
     "search_notes",
     "hex_dump",
     "git_diff",
+    "git_activity",
+    "git_history",
+    "git_repo_info",
 ];
+/// v0.1.141: git writes run through the Git engine after the card: a clone,
+/// a push or pull, a rebase or a commit's hooks can run for minutes (the
+/// engine stops network commands that go quiet for 120 s on its own).
+const GIT_WRITE_TIMEOUT: Duration = Duration::from_secs(900);
 /// How often a wait on the approval card is reported as MCP progress.
 const PROGRESS_TICK: Duration = Duration::from_secs(5);
 
@@ -126,6 +133,8 @@ pub struct SocketEditor {
     base_timeout: Duration,
     search_timeout: Duration,
     approval_timeout: Duration,
+    /// Card wait plus the git engine's own run time (v0.1.141).
+    git_write_timeout: Duration,
     /// Reports a long approval wait as MCP progress (v0.1.133, D16).
     progress: Option<ProgressHook>,
     progress_tick: Duration,
@@ -179,6 +188,7 @@ impl SocketEditor {
             base_timeout: DEFAULT_TIMEOUT,
             search_timeout: SEARCH_TIMEOUT,
             approval_timeout: APPROVAL_TIMEOUT,
+            git_write_timeout: GIT_WRITE_TIMEOUT,
             progress: None,
             progress_tick: PROGRESS_TICK,
             #[cfg(any(unix, windows))]
@@ -194,9 +204,10 @@ impl SocketEditor {
     }
 
     /// Overrides the approval-window read timeout for the write verbs
-    /// (tests shrink it to keep suites fast).
+    /// (tests shrink it to keep suites fast). The git write timeout follows.
     pub fn with_approval_timeout(mut self, approval: Duration) -> Self {
         self.approval_timeout = approval;
+        self.git_write_timeout = approval;
         self
     }
 
@@ -245,6 +256,8 @@ impl SocketEditor {
             self.search_timeout
         } else if verb == "test_connection" || verb == "describe_table" {
             DB_READ_TIMEOUT.max(self.base_timeout)
+        } else if card && verb.starts_with("git_") {
+            self.git_write_timeout
         } else if card {
             // The editor holds the response until the user answers the
             // approval card (up to 120 s) — wait it out.
@@ -360,6 +373,21 @@ fn parse_response(resp: &str, id: u64, verb: &str) -> Result<Value, TransportErr
     }
     match v.get("ok").and_then(Value::as_bool) {
         Some(true) => Ok(v.get("result").cloned().unwrap_or(Value::Null)),
+        // v0.1.141: a git verb's failure carries error_kind (and maybe
+        // next_step, activity_id, options, ...). Those fields travel as a
+        // JSON object in the error text; tools/git.rs parses it back.
+        Some(false) if v.get("error_kind").and_then(Value::as_str).is_some() => {
+            let mut o = v.as_object().cloned().unwrap_or_default();
+            o.remove("id");
+            o.remove("ok");
+            if !o.get("error").is_some_and(Value::is_string) {
+                o.insert(
+                    "error".into(),
+                    Value::String("editor reported an unspecified error".into()),
+                );
+            }
+            Err(TransportError(Value::Object(o).to_string()))
+        }
         Some(false) => Err(TransportError(
             v.get("error")
                 .and_then(Value::as_str)
@@ -1424,6 +1452,31 @@ mod tests {
         let name = mcp_server_name("/home/someone");
         assert_eq!(name, format!("{}-mcp", server_name("/home/someone")));
         assert!(name.ends_with("-mcp"));
+    }
+
+    #[test]
+    fn structured_errors_travel_as_json_only_with_error_kind() {
+        let plain = r#"{"id":3,"ok":false,"error":"denied by user"}"#;
+        assert_eq!(
+            parse_response(plain, 3, "git_stage").unwrap_err().0,
+            "denied by user"
+        );
+        let rich = r#"{"id":4,"ok":false,"error":"x","error_kind":"needs_confirm","options":[1]}"#;
+        let e = parse_response(rich, 4, "git_undo").unwrap_err().0;
+        let v: Value = serde_json::from_str(&e).unwrap();
+        assert_eq!(v["error"], "x");
+        assert_eq!(v["error_kind"], "needs_confirm");
+        assert_eq!(v["options"], serde_json::json!([1]));
+        assert!(v.get("id").is_none() && v.get("ok").is_none());
+    }
+
+    #[test]
+    fn git_writes_wait_longer_than_the_card() {
+        let ed = SocketEditor::with_socket_path("/nonexistent/x.sock");
+        assert_eq!(ed.git_write_timeout, GIT_WRITE_TIMEOUT);
+        assert!(GIT_WRITE_TIMEOUT > APPROVAL_TIMEOUT);
+        let ed = ed.with_approval_timeout(Duration::from_secs(2));
+        assert_eq!(ed.git_write_timeout, Duration::from_secs(2));
     }
 
     #[cfg(unix)]

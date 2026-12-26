@@ -344,9 +344,10 @@ void RestClient::applyPalette() {
     const QString secondaryBtn = QString(
         "QPushButton { background: %1; color: %2; border: 1px solid %3; border-radius: 4px; "
         "padding: 3px 12px; font-size: 11px; }"
-        "QPushButton:hover { background: %4; border-color: %5; color: %5; }"
+        "QPushButton:hover { background: %4; border-color: %5; color: %7; }"
         "QPushButton:disabled { color: %6; border-color: %3; background: transparent; }")
-        .arg(pal.btnBg, pal.btnFg, pal.btnBorder, pal.btnHover, pal.accent, pal.textMuted);
+        .arg(pal.btnBg, pal.btnFg, pal.btnBorder, pal.btnHover, pal.accent, pal.textMuted,
+             pal.accentText);
     const QString textQss = QString(
         "QPlainTextEdit { background: %1; color: %2; border: none; padding: 8px; "
         "font-size: 12px; selection-background-color: %3; selection-color: %4; }"
@@ -360,14 +361,14 @@ void RestClient::applyPalette() {
         // No font-size here: setTabLabelFont() sizes the label on the bar.
         "QTabBar::tab { background: transparent; color: %2; padding: 6px 16px; border: none; "
         "margin-right: 2px; }"
-        "QTabBar::tab:selected { color: %3; border-bottom: 2px solid %3; }"
+        "QTabBar::tab:selected { color: %5; border-bottom: 2px solid %3; }"
         "QTabBar::tab:hover:!selected { color: %4; }")
-        .arg(pal.chromeBg, pal.textMuted, pal.accent, pal.text);
+        .arg(pal.chromeBg, pal.textMuted, pal.accent, pal.text, pal.accentText);
 
     m_headerHost->setStyleSheet(QString("background: %1; border-bottom: 1px solid %2;")
                                     .arg(pal.chromeBg, pal.border));
     m_header->setStyleSheet(QString("font-weight: 600; color: %1; font-size: 12px; "
-                                    "letter-spacing: 0.04em; border: none;").arg(pal.accent));
+                                    "letter-spacing: 0.04em; border: none;").arg(pal.accentText));
     m_envLabel->setStyleSheet(QString("color: %1; font-size: 11px; border: none;").arg(pal.textMuted));
     m_envCombo->setStyleSheet(comboQss);
 
@@ -378,7 +379,7 @@ void RestClient::applyPalette() {
         "QComboBox:hover { border-color: %4; }"
         "QComboBox QAbstractItemView { background: %1; color: %5; "
         "selection-background-color: %6; border: 1px solid %3; }")
-        .arg(pal.inputBg, pal.accent, pal.inputBorder, pal.inputFocus, pal.inputFg, pal.selectionBg));
+        .arg(pal.inputBg, pal.accentText, pal.inputBorder, pal.inputFocus, pal.inputFg, pal.selectionBg));
     m_urlInput->setStyleSheet(QString(
         "QLineEdit { background: %1; color: %2; border: 1px solid %3; border-radius: 6px; "
         "padding: 6px 12px; font-size: 13px; selection-background-color: %4; selection-color: %5; }"
@@ -405,9 +406,9 @@ void RestClient::applyPalette() {
         "QTabBar { background: %1; }"
         "QTabBar::tab { background: transparent; color: %3; padding: 6px 16px; border: none; "
         "margin-right: 2px; }"
-        "QTabBar::tab:selected { color: %4; border-bottom: 2px solid %4; }"
+        "QTabBar::tab:selected { color: %6; border-bottom: 2px solid %4; }"
         "QTabBar::tab:hover:!selected { color: %5; }")
-        .arg(pal.bg, pal.border, pal.textMuted, pal.accent, pal.text));
+        .arg(pal.bg, pal.border, pal.textMuted, pal.accent, pal.text, pal.accentText));
     if (QWidget *corner = m_reqTabs->cornerWidget())
         corner->setStyleSheet(QString("background: %1;").arg(pal.bg));
     m_headersInput->setStyleSheet(textQss);
@@ -458,7 +459,7 @@ void RestClient::setBadge(const QString &text, const QString &role) {
     const NpPalette pal = npPalette();
     m_badgeRole = role;
     const QString color = role == QLatin1String("success") ? pal.successFg
-                        : role == QLatin1String("accent")  ? pal.accent
+                        : role == QLatin1String("accent")  ? pal.accentText
                         : role == QLatin1String("warning") ? pal.warningFg
                         : role == QLatin1String("error")   ? pal.errorFg
                                                            : pal.textMuted;
@@ -1183,12 +1184,12 @@ void RestClient::openImportDialog() {
         "padding: 6px; selection-background-color: %6; selection-color: %7; }"
         "QPushButton { background: %8; color: %9; border: 1px solid %10; border-radius: 4px; "
         "padding: 4px 14px; min-width: 70px; }"
-        "QPushButton:hover { border-color: %11; color: %11; }"
+        "QPushButton:hover { border-color: %11; color: %12; }"
         "QMenu { background: %3; color: %4; border: 1px solid %5; }"
         "QMenu::item:selected { background: %6; color: %7; }")
         .arg(pal.bg, pal.textMuted, pal.inputBg, pal.inputFg, pal.inputBorder, pal.selectionBg,
              pal.selectionFg, pal.btnBg, pal.btnFg)
-        .arg(pal.btnBorder, pal.accent));
+        .arg(pal.btnBorder, pal.accent, pal.accentText));
     auto *lay = new QVBoxLayout(dlg);
     auto *hint = new QLabel(tr("Paste a curl command (bash or Windows cmd). Files (-d @file) are "
                                "never read, and -k does not turn certificate checks off."));

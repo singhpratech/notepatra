@@ -497,6 +497,11 @@ void ProjectSearchWorker::search(const Params &p) {
                 int lastLineNum = -1;
                 QString cachedLineContent;
                 int cachedLineStart = 0;
+                // Columns count UTF-16 units from the line start. Hits on one
+                // line come in order, so each column continues from the last
+                // hit's instead of decoding the line from its start again
+                // (hits x line length on a long minified line).
+                int colFromPos = 0, colAtPos = 0;
                 for (const HitPair &h : hits) {
                     if (m_cancel.load()) break;
                     auto it = std::upper_bound(lineStarts.begin(), lineStarts.end(),
@@ -513,9 +518,18 @@ void ProjectSearchWorker::search(const Params &p) {
                             raw.mid(lineStart, lineEnd - lineStart));
                         cachedLineStart = lineStart;
                         lastLineNum = lineNum;
+                        colFromPos = lineStart;
+                        colAtPos = 0;
                     }
-                    int col = QString::fromUtf8(
-                        raw.mid(cachedLineStart, h.bytePos - cachedLineStart)).size();
+                    const int bytePos = int(h.bytePos);
+                    if (bytePos < colFromPos) {
+                        colFromPos = cachedLineStart;
+                        colAtPos = 0;
+                    }
+                    colAtPos += QString::fromUtf8(raw.constData() + colFromPos,
+                                                  bytePos - colFromPos).size();
+                    colFromPos = bytePos;
+                    const int col = colAtPos;
                     ProjectSearchMatch pm;
                     pm.filePath    = path;
                     pm.lineNumber  = lineNum;
@@ -690,21 +704,34 @@ static bool psearchIsDark() { return npIsDarkTheme(); }  // "System" resolved
 
 struct PSearchPalette {
     QString bg, cardBg, inputBg, inputBorder, accent, textPrimary, textSecondary, textMuted, highlight;
+    QString accentText;  // accent as text: AA on bg, cardBg and inputBg
 };
 
 static PSearchPalette psearchPalette() {
     if (psearchIsDark()) {
         return {
             "#1E1E1E", "#252526", "#2D2D2F", "#3E3E42",
-            "#CC785C", "#E8E6E3", "#B8B5B1", "#6C6C6C",
-            "#FFE066"
+            npBrandOrange(), "#E8E6E3", "#B8B5B1", "#6C6C6C",
+            "#FFE066", npBrandOrangeText()
         };
     }
     return {
         "#FAF9F5", "#FFFFFF", "#FFFFFF", "#D4D1C4",
-        "#CC785C", "#141413", "#54524E", "#8E8C88",
-        "#FFF2A8"
+        npBrandOrange(), "#141413", "#54524E", "#8E8C88",
+        "#FFF2A8", npBrandOrangeText()
     };
+}
+
+// Cancel and Clear history: an outlined button with an orange label. The
+// label is the accent's text shade (AA on every theme); a disabled one is
+// the secondary text colour, still readable.
+static QString outlinedAccentButtonStyle(const PSearchPalette &p, const char *padding) {
+    return QString("QPushButton { background: transparent; color: %1; font-weight: 600; "
+                   "border: 1px solid %2; border-radius: 8px; padding: %5; }"
+                   "QPushButton:hover { border-color: %3; color: %1; }"
+                   "QPushButton:disabled { color: %4; border-color: %2; }")
+        .arg(p.accentText, p.inputBorder, p.accent, p.textSecondary,
+             QString::fromLatin1(padding));
 }
 
 } // namespace
@@ -931,8 +958,8 @@ void ProjectSearch::buildUi() {
     m_browseBtn->setStyleSheet(QString(
         "QPushButton { background: transparent; color: %1; "
         "border: 1px solid %2; border-radius: 6px; padding: 6px 14px; }"
-        "QPushButton:hover { border-color: %3; color: %3; }"
-    ).arg(p.textPrimary, p.inputBorder, p.accent));
+        "QPushButton:hover { border-color: %3; color: %4; }"
+    ).arg(p.textPrimary, p.inputBorder, p.accent, p.accentText));
     folderRow->addWidget(m_browseBtn);
     root->addLayout(folderRow);
 
@@ -1033,25 +1060,13 @@ void ProjectSearch::buildUi() {
         "QPushButton:disabled { background: #B8B5B1; color: #6C6C6C; }"
     ).arg(p.accent));
 
-    // v0.1.51 — Cancel + Clear history button labels in a strong orange
-    // (#E67E22) that's visible on Light, Dark, and Monokai themes. The
-    // previous styling used `p.textPrimary` (dark grey on Light, light
-    // grey on Dark) for the enabled state and `#AAA` for disabled, which
-    // made the labels nearly invisible on Light when disabled. Orange
-    // gives high contrast on every theme background.
-    const QString orangeFg     = QStringLiteral("#E67E22");
-    const QString orangeHover  = QStringLiteral("#FFA94D");
-    const QString orangeMuted  = QStringLiteral("#C97B3F");
-
+    // Cancel + Clear history labels in the accent's text shade: orange,
+    // and at least 4.5:1 on Light, Dark and Monokai (the earlier #E67E22
+    // was 2.9:1 on Light).
     m_cancelBtn = new QPushButton(tr("Cancel"));
     m_cancelBtn->setCursor(Qt::PointingHandCursor);
     m_cancelBtn->setEnabled(false);
-    m_cancelBtn->setStyleSheet(QString(
-        "QPushButton { background: transparent; color: %1; font-weight: 600; "
-        "border: 1px solid %2; border-radius: 8px; padding: 10px 24px; }"
-        "QPushButton:hover { border-color: %3; color: %3; }"
-        "QPushButton:disabled { color: %4; border-color: %4; }"
-    ).arg(orangeFg, p.inputBorder, orangeHover, orangeMuted));
+    m_cancelBtn->setStyleSheet(outlinedAccentButtonStyle(p, "10px 24px"));
 
     // v0.1.44 — Clear history wipes every stacked session in the
     // results tree. Disabled until at least one session exists.
@@ -1059,12 +1074,7 @@ void ProjectSearch::buildUi() {
     m_clearHistoryBtn->setCursor(Qt::PointingHandCursor);
     m_clearHistoryBtn->setEnabled(false);
     m_clearHistoryBtn->setToolTip(tr("Remove every stacked search session"));
-    m_clearHistoryBtn->setStyleSheet(QString(
-        "QPushButton { background: transparent; color: %1; font-weight: 600; "
-        "border: 1px solid %2; border-radius: 8px; padding: 10px 16px; }"
-        "QPushButton:hover { border-color: %3; color: %3; }"
-        "QPushButton:disabled { color: %4; border-color: %4; }"
-    ).arg(orangeFg, p.inputBorder, orangeHover, orangeMuted));
+    m_clearHistoryBtn->setStyleSheet(outlinedAccentButtonStyle(p, "10px 16px"));
     connect(m_clearHistoryBtn, &QPushButton::clicked, this, [this]() {
         m_results->clear();
         m_sessions.clear();
@@ -1123,7 +1133,7 @@ void ProjectSearch::buildUi() {
     m_results->setUniformRowHeights(true);
     m_results->setAlternatingRowColors(false);
     // v0.1.93 — reverse the v0.1.44 "one scroll" design. User asked for the
-    // Notepad++ pattern: results panel has its OWN scrollbar that appears
+    // results panel to have its OWN scrollbar that appears
     // automatically when content overflows. Internal scrollbars now on
     // AsNeeded (Qt default); tree gets a sensible expanding height inside
     // its slot of the outer QScrollArea + splitter.
@@ -1139,7 +1149,7 @@ void ProjectSearch::buildUi() {
     m_results->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
     // v0.1.93 — give the tree a fair share of vertical space and let it
     // expand. Outer QScrollArea still scrolls the WHOLE page if needed; the
-    // tree's own scrollbar handles result-list overflow (Notepad++ pattern).
+    // tree's own scrollbar handles result-list overflow.
     m_results->setMinimumHeight(400);
     root->addWidget(m_results, /*stretch*/ 1);
 
@@ -1255,8 +1265,8 @@ void ProjectSearch::applyPalette() {
         m_browseBtn->setStyleSheet(QString(
             "QPushButton { background: transparent; color: %1; "
             "border: 1px solid %2; border-radius: 6px; padding: 6px 14px; }"
-            "QPushButton:hover { border-color: %3; color: %3; }"
-        ).arg(p.textPrimary, p.inputBorder, p.accent));
+            "QPushButton:hover { border-color: %3; color: %4; }"
+        ).arg(p.textPrimary, p.inputBorder, p.accent, p.accentText));
     }
     if (m_globLabel) {
         m_globLabel->setStyleSheet(QString(
@@ -1281,23 +1291,10 @@ void ProjectSearch::applyPalette() {
             "QPushButton:disabled { background: #B8B5B1; color: #6C6C6C; }"
         ).arg(p.accent));
     }
-    if (m_cancelBtn) {
-        // v0.1.51 — orange label visible on every theme.
-        m_cancelBtn->setStyleSheet(QString(
-            "QPushButton { background: transparent; color: #E67E22; font-weight: 600; "
-            "border: 1px solid %1; border-radius: 8px; padding: 10px 24px; }"
-            "QPushButton:hover { border-color: #FFA94D; color: #FFA94D; }"
-            "QPushButton:disabled { color: #C97B3F; border-color: #C97B3F; }"
-        ).arg(p.inputBorder));
-    }
-    if (m_clearHistoryBtn) {
-        m_clearHistoryBtn->setStyleSheet(QString(
-            "QPushButton { background: transparent; color: #E67E22; font-weight: 600; "
-            "border: 1px solid %1; border-radius: 8px; padding: 10px 16px; }"
-            "QPushButton:hover { border-color: #FFA94D; color: #FFA94D; }"
-            "QPushButton:disabled { color: #C97B3F; border-color: #C97B3F; }"
-        ).arg(p.inputBorder));
-    }
+    if (m_cancelBtn)
+        m_cancelBtn->setStyleSheet(outlinedAccentButtonStyle(p, "10px 24px"));
+    if (m_clearHistoryBtn)
+        m_clearHistoryBtn->setStyleSheet(outlinedAccentButtonStyle(p, "10px 16px"));
     if (m_progressBar) {
         m_progressBar->setStyleSheet(QString(
             "QProgressBar { background: %1; border: none; border-radius: 3px; }"
@@ -1405,7 +1402,7 @@ void ProjectSearch::startSearch() {
     sf.setBold(true);
     sf.setPointSize(sf.pointSize() + 1);
     m_currentSession->setFont(0, sf);
-    m_currentSession->setForeground(0, QBrush(QColor(pal.accent)));
+    m_currentSession->setForeground(0, QBrush(QColor(pal.accentText)));
     m_currentSession->setExpanded(true);
     m_sessions.append(m_currentSession);
     m_perSessionFiles.insert(m_currentSession, {});
@@ -1625,7 +1622,7 @@ void ProjectSearch::onFileNameMatch(const QString &filePath) {
     if (!m_currentSession) return;
     const auto p = psearchPalette();
     auto &fileMap = m_perSessionFiles[m_currentSession];
-    auto *parent = fileParent(m_currentSession, fileMap, filePath, p.accent);
+    auto *parent = fileParent(m_currentSession, fileMap, filePath, p.accentText);
     auto *child = new QTreeWidgetItem(parent);
     child->setText(0, QStringLiteral("      ↳ ") + tr("filename matches query"));
     child->setData(0, Qt::UserRole, filePath);
@@ -1648,7 +1645,7 @@ void ProjectSearch::onMatches(const QVector<ProjectSearchMatch> &matches) {
     if (!m_currentSession) return;
     const auto p = psearchPalette();
     auto &fileMap = m_perSessionFiles[m_currentSession];
-    auto *parent = fileParent(m_currentSession, fileMap, matches.first().filePath, p.accent);
+    auto *parent = fileParent(m_currentSession, fileMap, matches.first().filePath, p.accentText);
 
     // v0.1.93 — show per-line relevance % only in match-all-words mode
     // with 2+ tokens. Phrase / regex / single-word searches don't need
@@ -1964,8 +1961,9 @@ void ProjectSearch::onFinished(int totalMatches, int totalFiles,
     }
 
     // v0.1.44 — stamp the session header with the final result so the
-    // collapsed history reads at a glance. Format mirrors Notepad++:
-    //   🔎  "pwd"  — 5 hits in 1 file · 12:34:07 · /path
+    // collapsed history reads at a glance. Our own row format: query, option
+    // flags, hit summary, time, folder:
+    //   "pwd"  Aa W — 5 hits in 1 file · 12:34:07 · /path
     if (m_currentSession) {
         // Pull the original query string + flags + folder out of the
         // existing label by re-deriving from the inputs (cheaper than

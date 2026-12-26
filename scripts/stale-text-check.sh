@@ -34,7 +34,7 @@ cd "$(dirname "$0")/.."
 LEXER_COUNT=82
 FILE_EXT_COUNT=238
 BACKEND_COUNT=6
-MCP_TOOL_COUNT=119
+MCP_TOOL_COUNT=136
 # UI languages: English (the source language) + one per translations/notepatra_*.ts
 # (v0.1.139: zh_CN, ja, ko, hi, fr, es, de, pt_BR, ru). Derived below; no docs
 # surface quotes it yet, so a new docs mention gets an assert_contains next to
@@ -510,34 +510,41 @@ fi
 
 echo
 echo "── GitHub repo description (gh) ──"
+# The About text shows in GitHub search and is what indexers quote. It drifted
+# for 20 releases (13 MB, 49 MCP tools) because only three counts were
+# checked. During development the counts run ahead of the published text, so
+# mismatches warn with the exact phrases; on the tagged release commit (or
+# with NP_DESC_STRICT=1, the post-publish check) they fail.
 if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
     desc="$(gh repo view singhpratech/notepatra --json description --jq .description 2>/dev/null || true)"
+    np_ver="$(grep -oE '^project\(Notepatra VERSION [0-9.]+' CMakeLists.txt | grep -oE '[0-9.]+$')"
+    desc_strict=0
+    [[ "${NP_DESC_STRICT:-0}" == "1" ]] && desc_strict=1
+    git tag --points-at HEAD 2>/dev/null | grep -qx "v$np_ver" && desc_strict=1
     if [[ -z "$desc" ]]; then
         echo "  ⚠ skipping — could not fetch repo description"
     else
-        if echo "$desc" | grep -qF "$FILE_EXT_COUNT file extensions"; then
-            printf "  ✓ repo description mentions %s file extensions\n" "$FILE_EXT_COUNT"
-            PASS=$((PASS + 1))
-        else
-            printf "  ✗ repo description has stale file-extension count\n      current: %s\n      expected to contain: %s file extensions\n" \
-                   "$desc" "$FILE_EXT_COUNT"
-            FAIL=$((FAIL + 1))
-        fi
-        if echo "$desc" | grep -qF "$LEXER_COUNT language lexers"; then
-            printf "  ✓ repo description mentions %s language lexers\n" "$LEXER_COUNT"
-            PASS=$((PASS + 1))
-        else
-            printf "  ✗ repo description has stale lexer count\n      expected to contain: %s language lexers\n" \
-                   "$LEXER_COUNT"
-            FAIL=$((FAIL + 1))
-        fi
-        if echo "$desc" | grep -qF "$BACKEND_COUNT AI backends"; then
-            printf "  ✓ repo description mentions %s AI backends\n" "$BACKEND_COUNT"
-            PASS=$((PASS + 1))
-        else
-            printf "  ✗ repo description has stale backend count\n      expected to contain: %s AI backends\n" \
-                   "$BACKEND_COUNT"
-            FAIL=$((FAIL + 1))
+        desc_miss=0
+        desc_want() {   # $1 label, $2 exact phrase
+            if echo "$desc" | grep -qF "$2"; then
+                printf "  ✓ repo description mentions %s\n" "$2"
+                PASS=$((PASS + 1))
+            elif [[ $desc_strict -eq 1 ]]; then
+                printf "  ✗ repo description has a stale %s\n      expected to contain: %s\n" "$1" "$2"
+                FAIL=$((FAIL + 1)); desc_miss=1
+            else
+                printf "  ⚠ at release the description must contain: %s\n" "$2"
+                desc_miss=1
+            fi
+        }
+        desc_want "file-extension count" "$FILE_EXT_COUNT file extensions"
+        desc_want "lexer count" "$LEXER_COUNT language lexers"
+        desc_want "backend count" "$BACKEND_COUNT AI backends"
+        desc_want "MCP tool count" "${MCP_TOOL_COUNT}-tool MCP server"
+        desc_want "interface-language count" "interface in $UI_LANGUAGE_COUNT languages"
+        if [[ $desc_miss -eq 1 ]]; then
+            echo "      current: $desc"
+            echo "      fix: gh repo edit singhpratech/notepatra --description '<text with the phrases above>'"
         fi
     fi
 else

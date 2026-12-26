@@ -2,12 +2,14 @@
 
 #include "terminal.h"
 #include "terminal_cd.h"
+#include "shell_choice.h"
 #include "fonts.h"
 #include "theme_detect.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QFont>
+#include <QFontMetrics>
 #include <QDir>
 #include <QFileInfo>
 #include <QScrollBar>
@@ -19,61 +21,22 @@
 #include <QClipboard>
 #include <QStandardPaths>
 #include <QTimer>
+#include <QAbstractTextDocumentLayout>
+#include <cmath>
+#include <QResizeEvent>
+#include <QTextLayout>
+#include <QTextBlock>
+#include <QStyleOptionFrame>
+#include <QStyle>
 
 namespace {
 
-// Pick the user's actual shell rather than a hardcoded /bin/bash.
-//
-// Resolution order:
-//   1. $SHELL env var (respects user's preference — /bin/zsh for modern
-//      macOS users, /usr/bin/fish for fish lovers, /bin/bash for Linux
-//      defaults, etc.)
-//   2. Platform default (zsh on macOS since Catalina 2019, pwsh→cmd on
-//      Windows, bash on Linux)
-//   3. Final fallback: sh
-//
-// Returns a {exePath, invocationFlag} pair where invocationFlag is what
-// we pass before the command string (-c for POSIX shells, /c for cmd.exe,
-// -Command for PowerShell).
-struct ShellInfo {
-    QString path;     // full path to the shell binary
-    QString flag;     // -c  /  /c  /  -Command
-    QString display;  // "bash" / "zsh" / "fish" / "pwsh" / "cmd"
-};
+// Pick the user's actual shell rather than a hardcoded /bin/bash: the
+// resolution order lives in shell_choice.h, shared with the Agent's
+// approved project commands so a command runs the same in both places.
+using ShellInfo = NpShellChoice;
 
-static ShellInfo detectShell() {
-    const QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-
-#ifdef Q_OS_WIN
-    // Prefer modern PowerShell (pwsh) if installed, else Windows
-    // PowerShell, else cmd.exe. $COMSPEC is the Windows equivalent of
-    // $SHELL and points to cmd.exe by default.
-    if (QFileInfo::exists("C:/Program Files/PowerShell/7/pwsh.exe"))
-        return {"C:/Program Files/PowerShell/7/pwsh.exe", "-Command", "pwsh"};
-    if (QFileInfo::exists("C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"))
-        return {"C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe",
-                "-Command", "powershell"};
-    const QString cs = env.value("COMSPEC", "C:/Windows/System32/cmd.exe");
-    return {cs, "/c", QFileInfo(cs).baseName().toLower()};
-#else
-    // Honour $SHELL if the user has a login shell configured. This is
-    // the single source of truth users expect — if they've set fish in
-    // chsh, the terminal tab should run fish.
-    const QString shellEnv = env.value("SHELL");
-    if (!shellEnv.isEmpty() && QFileInfo::exists(shellEnv)) {
-        return {shellEnv, "-c", QFileInfo(shellEnv).baseName()};
-    }
-
-#ifdef Q_OS_MAC
-    // macOS default since Catalina (2019).
-    if (QFileInfo::exists("/bin/zsh")) return {"/bin/zsh", "-c", "zsh"};
-#endif
-    if (QFileInfo::exists("/bin/bash")) return {"/bin/bash", "-c", "bash"};
-    if (QFileInfo::exists("/usr/bin/fish")) return {"/usr/bin/fish", "-c", "fish"};
-    // POSIX floor
-    return {"/bin/sh", "-c", "sh"};
-#endif
-}
+static ShellInfo detectShell() { return npDetectShell(); }
 
 // ═══════════════════════════════════════════════════════════════════════
 // ANSI escape-sequence → HTML converter.
@@ -302,6 +265,67 @@ static QString ansiToHtml(const QString &raw) {
 
 } // namespace
 
+// The output view shows whole lines: when it follows the newest output (at
+// the end), a band above the text takes up the part of a line that would
+// show cut in half at the top.
+class TerminalOutputView : public QTextEdit {
+public:
+    explicit TerminalOutputView(QWidget *parent = nullptr) : QTextEdit(parent) {
+        connect(document()->documentLayout(), &QAbstractTextDocumentLayout::documentSizeChanged,
+                this, [this]() { queueSnap(); });
+    }
+
+protected:
+    void resizeEvent(QResizeEvent *e) override {
+        QTextEdit::resizeEvent(e);
+        queueSnap();
+    }
+
+private:
+    void queueSnap() {
+        if (m_queued)
+            return;
+        m_queued = true;
+        QTimer::singleShot(0, this, [this]() {
+            m_queued = false;
+            snap();
+        });
+    }
+    void snap() {
+        QScrollBar *sb = verticalScrollBar();
+        const bool atEnd = sb->value() >= sb->maximum();
+        const int raw = viewport()->height() + m_extra; // the view without the band
+        const qreal docH = document()->size().height();
+        int extra = 0;
+        if (docH > raw) {
+            // The top of the view at the end, without the band, and the line there.
+            const qreal top = docH - raw;
+            QAbstractTextDocumentLayout *dl = document()->documentLayout();
+            const QTextBlock b = document()->findBlock(dl->hitTest(QPointF(2, top), Qt::FuzzyHit));
+            if (b.isValid() && b.layout()) {
+                const qreal y0 = dl->blockBoundingRect(b).top();
+                for (int i = 0; i < b.layout()->lineCount(); ++i) {
+                    const QTextLine l = b.layout()->lineAt(i);
+                    const qreal lt = y0 + l.y(), lb = lt + l.height();
+                    if (top < lb) {
+                        if (top > lt + 0.5)
+                            extra = qMax(0, int(std::ceil(lb - top)));
+                        break;
+                    }
+                }
+            }
+        }
+        if (extra != m_extra) {
+            m_extra = extra;
+            setViewportMargins(0, extra, 0, 0);
+        }
+        if (atEnd)
+            sb->setValue(sb->maximum());
+    }
+    int m_extra = 0;
+    bool m_queued = false;
+};
+
 TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     m_cwd = QDir::homePath();
 
@@ -320,39 +344,52 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     m_header->setStyleSheet("QLabel { font-weight: 600; padding: 4px 6px; }");
     layout->addWidget(m_header);
 
-    m_output = new QTextEdit;
+    m_output = new TerminalOutputView;
     m_output->setReadOnly(true);
     QFont mono = notepatraCodeFont();
     m_output->setFont(mono);
+    // Two whole lines at least, so a terminal fits in a short panel too:
+    // the lines, the document's margin above and below them, and the style
+    // sheet's padding (8 px above and below, see applyPalette).
+    m_output->setMinimumHeight(QFontMetrics(mono).lineSpacing() * 2 +
+                               2 * int(m_output->document()->documentMargin()) + 16 + 2);
     layout->addWidget(m_output, 1);
 
     // Colourful zsh-ish prompt: ❯ in accent, directory name in warm tone,
     // inside a rounded pill that spans the full terminal width. Chrome
     // colours come from the shared palette so Light theme gets a pale pill.
-    auto *inputRow = new QHBoxLayout;
-    inputRow->setContentsMargins(8, 6, 8, 8);
-    inputRow->setSpacing(0);
+    // Stop and Copy Output move to a second row only when a short command
+    // would not fit beside them (relayoutInput).
+    auto *inputBox = new QVBoxLayout;
+    inputBox->setContentsMargins(8, 6, 8, 8);
+    inputBox->setSpacing(6);
+    m_inputRow = new QHBoxLayout;
+    m_inputRow->setSpacing(0);
+    m_buttonRow = new QHBoxLayout;
+    m_buttonRow->setSpacing(6);
+    m_buttonRow->addStretch(1);
 
     m_promptLabel = new QLabel();
     m_promptLabel->setFont(mono);
-    inputRow->addWidget(m_promptLabel);
+    m_inputRow->addWidget(m_promptLabel);
 
     m_input = new QLineEdit;
     m_input->setFont(mono);
-    m_input->setPlaceholderText(tr("Type a command and press Enter…"));
-    inputRow->addWidget(m_input, 1);
+    m_input->setPlaceholderText(inputHint());
+    m_inputRow->addWidget(m_input, 1);
     updatePrompt();
     m_stopBtn = new QPushButton(tr("Stop"));
-    m_stopBtn->setFixedHeight(26);
-    m_stopBtn->setFixedWidth(50);
+    // No set sizes: an explicit minimum lets a layout squeeze a button below
+    // its text (longer translations, taller scripts, the style sheet's
+    // padding); the size hint already covers all of them.
     m_stopBtn->setEnabled(false);
     m_stopBtn->setToolTip(tr("Terminate the running command"));
-    inputRow->addWidget(m_stopBtn);
+    m_inputRow->addWidget(m_stopBtn);
     m_copyBtn = new QPushButton(tr("Copy Output"));
-    m_copyBtn->setFixedHeight(26);
-    m_copyBtn->setFixedWidth(90);
-    inputRow->addWidget(m_copyBtn);
-    layout->addLayout(inputRow);
+    m_inputRow->addWidget(m_copyBtn);
+    inputBox->addLayout(m_inputRow);
+    inputBox->addLayout(m_buttonRow);
+    layout->addLayout(inputBox);
 
     applyPalette();
 
@@ -388,6 +425,7 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
         m_output->setTextCursor(cur);
         if (!remaining.isEmpty()) {
             m_output->insertHtml(ansiToHtml(remaining));
+            noteOutput(remaining);
         }
         m_output->insertHtml(tr("<br><span style='color:#808080;'>[exit %1]</span><br>").arg(code));
         m_output->verticalScrollBar()->setValue(m_output->verticalScrollBar()->maximum());
@@ -400,6 +438,9 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
         }
         m_input->setEnabled(true);
         m_input->setFocus();
+        const QString cmd = m_runningCmd;
+        m_runningCmd.clear();
+        if (!cmd.isEmpty()) emit commandFinished(cmd, code, m_cmdOutput);
     });
 
     connect(m_input, &QLineEdit::returnPressed, this, &TerminalWidget::onCommandEntered);
@@ -584,6 +625,8 @@ void TerminalWidget::runCommand(const QString &cmd) {
         // discards the typescript file we don't need.
         m_process->start(scriptBin, {"-q", "-c", cmd, "/dev/null"});
 #endif
+        m_runningCmd = cmd;
+        m_cmdOutput.clear();
         m_interactive = true;
         m_interactiveCmdName = cmd.section(' ', 0, 0);
         // Keep input enabled so stdin can be fed — change the prompt to
@@ -631,7 +674,14 @@ void TerminalWidget::runCommand(const QString &cmd) {
     m_process->setProcessEnvironment(env);
 
     m_stream.reset();
+    m_runningCmd = cmd;
+    m_cmdOutput.clear();
     m_process->start(si.path, {si.flag, cmd});
+}
+
+void TerminalWidget::noteOutput(const QString &text) {
+    m_cmdOutput += text;
+    if (m_cmdOutput.size() > 8000) m_cmdOutput = m_cmdOutput.right(8000);
 }
 
 void TerminalWidget::updatePrompt() {
@@ -646,7 +696,9 @@ void TerminalWidget::updatePrompt() {
     QString tail = parts.size() > 2 ? ".../" + parts.mid(parts.size() - 2).join('/')
                                      : path;
     if (tail.isEmpty()) tail = "/";
-    m_promptLabel->setText(QString("%1 ❯ ").arg(tail));
+    m_promptFull = QString("%1 ❯ ").arg(tail);
+    m_promptLabel->setText(m_promptFull);
+    relayoutInput();
 }
 
 void TerminalWidget::onReadyRead() {
@@ -654,6 +706,7 @@ void TerminalWidget::onReadyRead() {
     if (data.isEmpty()) return;
     const QString text = m_stream.feed(data);
     if (text.isEmpty()) return;
+    noteOutput(text);
     // Parse ANSI escape sequences so ls / grep / git / cargo output
     // renders in colour rather than showing "\033[32m" gibberish.
     const QString html = ansiToHtml(text);
@@ -698,7 +751,7 @@ void TerminalWidget::applyPalette() {
             "font-weight: 600; background: %1; color: %2; "
             "padding: 3px 10px; border-bottom: 1px solid %3; "
             "font-size: 11px; letter-spacing: 0.05em;")
-            .arg(pal.chromeBg, pal.accent, pal.border));
+            .arg(pal.chromeBg, pal.accentText, pal.border));
     }
 
     // VS-Code-ish "Integrated Terminal" — intentionally dark in both
@@ -723,7 +776,7 @@ void TerminalWidget::applyPalette() {
             "padding: 6px 10px 6px 12px; border-top-left-radius: 6px; "
             "border-bottom-left-radius: 6px; border: 1px solid %3; "
             "border-right: none;")
-            .arg(pal.inputBg, pal.accent, pal.inputBorder));
+            .arg(pal.inputBg, pal.accentText, pal.inputBorder));
     }
 
     if (m_input) {
@@ -746,6 +799,78 @@ void TerminalWidget::applyPalette() {
         .arg(pal.btnBg, pal.btnFg, pal.btnBorder, pal.btnHover);
     if (m_copyBtn) m_copyBtn->setStyleSheet(btnQss);
     if (m_stopBtn) m_stopBtn->setStyleSheet(btnQss);
+    relayoutInput(); // the new padding
+}
+
+QString TerminalWidget::inputHint() const {
+    return tr("Type a command and press Enter…");
+}
+
+void TerminalWidget::resizeEvent(QResizeEvent *e) {
+    QWidget::resizeEvent(e);
+    relayoutInput();
+}
+
+void TerminalWidget::changeEvent(QEvent *e) {
+    QWidget::changeEvent(e);
+    if (e->type() == QEvent::LanguageChange || e->type() == QEvent::FontChange ||
+        e->type() == QEvent::StyleChange)
+        QTimer::singleShot(0, this, [this]() { relayoutInput(); });
+}
+
+// Stop and Copy Output sit beside the command line, below it only when
+// even a short command would not fit there. The hint shows only whole: when
+// the line is too short for it, it moves to the tooltip. A long folder in
+// the prompt keeps its end ("…/repo ❯"), the whole path in the tooltip.
+void TerminalWidget::relayoutInput() {
+    if (!m_input || !m_inputRow || !m_stopBtn || !m_copyBtn)
+        return;
+    const QString hint = inputHint();
+    const int room = width() - 16;
+    QStyleOptionFrame opt;
+    opt.initFrom(m_input);
+    opt.rect = QRect(0, 0, 400, m_input->height());
+    opt.lineWidth = m_input->style()->pixelMetric(QStyle::PM_DefaultFrameWidth, &opt, m_input);
+    const QRect inner = m_input->style()->subElementRect(QStyle::SE_LineEditContents, &opt,
+                                                         m_input);
+    const int chrome = 400 - inner.width() + 4 + m_input->textMargins().left() +
+                       m_input->textMargins().right();
+    const QFontMetrics fm = m_input->fontMetrics();
+    const int hintW = fm.horizontalAdvance(hint) + chrome + 2;
+    const int shortest = fm.horizontalAdvance(QLatin1Char('x')) * 8 + chrome;
+    const int buttons = m_stopBtn->sizeHint().width() + m_copyBtn->sizeHint().width();
+    const QFontMetrics pfm(m_promptLabel->font());
+    const int pchrome = qMax(0, m_promptLabel->sizeHint().width() -
+                                    pfm.horizontalAdvance(m_promptLabel->text()));
+    const int promptFull = pchrome + pfm.horizontalAdvance(m_promptFull);
+    const int promptMin =
+        qMin(promptFull, pchrome + pfm.horizontalAdvance(QLatin1Char('x')) * 10);
+    const bool oneRow = promptMin + shortest + buttons <= room;
+    if (m_inputRow->indexOf(m_stopBtn) >= 0 && !oneRow) {
+        m_inputRow->removeWidget(m_stopBtn);
+        m_inputRow->removeWidget(m_copyBtn);
+        m_buttonRow->addWidget(m_stopBtn);
+        m_buttonRow->addWidget(m_copyBtn);
+    } else if (m_buttonRow->indexOf(m_stopBtn) >= 0 && oneRow) {
+        m_buttonRow->removeWidget(m_stopBtn);
+        m_buttonRow->removeWidget(m_copyBtn);
+        m_inputRow->addWidget(m_stopBtn);
+        m_inputRow->addWidget(m_copyBtn);
+    }
+    const int promptRoom = room - shortest - (oneRow ? buttons : 0);
+    QString shown = m_promptFull;
+    if (promptFull > promptRoom)
+        shown = pfm.elidedText(m_promptFull, Qt::ElideLeft,
+                               qMax(promptRoom - pchrome,
+                                    pfm.horizontalAdvance(QLatin1Char('x')) * 6));
+    if (m_promptLabel->text() != shown)
+        m_promptLabel->setText(shown);
+    m_promptLabel->setToolTip(shown == m_promptFull ? QString()
+                                                    : QDir::toNativeSeparators(m_cwd));
+    const int prompt = pchrome + pfm.horizontalAdvance(shown);
+    const bool hintFits = prompt + hintW + (oneRow ? buttons : 0) <= room;
+    m_input->setPlaceholderText(hintFits ? hint : QString());
+    m_input->setToolTip(hintFits ? QString() : hint);
 }
 
 void TerminalWidget::onThemeChanged() {

@@ -4,17 +4,17 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+392"/>
+        <location filename="../src/aipanel.cpp" line="+404"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ कोड कॉपी करें&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+323"/>
+        <location line="+330"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>AI पैनल को पूरी विंडो में फैलाएँ। वापस पहले जैसा करने के लिए फिर से क्लिक करें। (F11)</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Close the AI dock (session stays — press Reset to clear chat)</source>
         <translation>AI डॉक बंद करें (सत्र बना रहता है — चैट साफ़ करने के लिए &quot;रीसेट करें&quot; दबाएँ)</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8219"/>
+        <location line="+8337"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>कोडिंग मोड · जैसे इस फ़ंक्शन को रीफ़ैक्टर करें / टाइप जोड़ें / TypeScript में अनुवाद करें</translation>
     </message>
     <message>
-        <location line="-8218"/>
-        <location line="+8219"/>
+        <location line="-8336"/>
+        <location line="+8337"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>डेटा मोड · जैसे इस CSV का सारांश दें / शीर्ष 10 ग्राहक दिखाएँ / महीने के हिसाब से राजस्व का चार्ट</translation>
     </message>
     <message>
-        <location line="-8218"/>
-        <location line="+8219"/>
+        <location line="-8336"/>
+        <location line="+8337"/>
         <source>Type a message and press Enter to send…</source>
         <translation>संदेश टाइप करें और भेजने के लिए Enter दबाएँ…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक [लागू करें] बटन से पेस्ट करने में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="-7936"/>
+        <location line="-8054"/>
         <source>Manage Connections…</source>
         <translation>कनेक्शन प्रबंधित करें…</translation>
     </message>
@@ -208,7 +208,7 @@
         <translation>किसी भी संचित DB कनेक्शन से टेबल/स्तंभ ज़रूरत पड़ने पर लोड करें। अगले AI प्रश्न के लिए किसी टेबल का स्कीमा पिन करने हेतु उस पर राइट-क्लिक करें।</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+160"/>
         <location line="+128"/>
         <source>▸ Quick actions</source>
         <translation>▸ त्वरित क्रियाएँ</translation>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1497"/>
+        <location line="+1526"/>
         <source>none sent</source>
         <translation>कुछ नहीं भेजा गया</translation>
     </message>
     <message>
-        <location line="-1472"/>
+        <location line="-1501"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>छवि, PDF, DOCX, PPTX, कोड या कोई भी टेक्स्ट फ़ाइल संदर्भ के रूप में संलग्न करें</translation>
     </message>
@@ -342,11 +342,12 @@
     </message>
     <message>
         <location line="+15"/>
+        <location line="+8476"/>
         <source>Stop</source>
         <translation>रोकें</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="-8410"/>
         <source>Ask</source>
         <comment>AI segment: read-only</comment>
         <translation>पूछें</translation>
@@ -380,12 +381,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2776"/>
+        <location line="+2850"/>
         <source>AI request failed.</source>
         <translation>AI अनुरोध विफल रहा।</translation>
     </message>
     <message>
-        <location line="-2742"/>
+        <location line="-2816"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● लोड किया गया: %1</translation>
@@ -551,7 +552,7 @@ GGUF का URL: %5</translation>
         <translation>`ollama serve` चलाएँ (या Ollama ऐप शुरू करें); फिर रीफ़्रेश करने के लिए ↻ पर क्लिक करें</translation>
     </message>
     <message>
-        <location line="+151"/>
+        <location line="+159"/>
         <source>AI client not ready</source>
         <translation>AI क्लाइंट तैयार नहीं है</translation>
     </message>
@@ -606,7 +607,7 @@ GGUF का URL: %5</translation>
         <translation>अटैचमेंट हटाया गया</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+80"/>
         <source>Speech-to-text is still transcribing the last recording</source>
         <translation>बोलकर लिखें (STT) अभी पिछली रिकॉर्डिंग को टेक्स्ट में बदल रहा है</translation>
     </message>
@@ -793,7 +794,7 @@ GGUF का URL: %5</translation>
         <translation>बंद करें</translation>
     </message>
     <message>
-        <location line="+275"/>
+        <location line="+277"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>AI पैनल तैयार नहीं है — थोड़ी देर में फिर से प्रयास करें</translation>
     </message>
@@ -849,7 +850,7 @@ GGUF का URL: %5</translation>
         <translation>जिस कोड पर यह क्रिया चलानी है, उसे चुनें और फिर से प्रयास करें। AI आपकी फ़ाइल का बाकी हिस्सा तब तक नहीं देख सकता, जब तक आप कोडिंग मोड पर जाकर “खुली फ़ाइल अपने-आप संलग्न करें” चालू न करें।</translation>
     </message>
     <message>
-        <location line="+263"/>
+        <location line="+267"/>
         <source>Explain this code:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Explain quick action; the code follows.</extracomment>
         <translation>यह कोड समझाएँ:</translation>
@@ -916,7 +917,7 @@ GGUF का URL: %5</translation>
         </translation>
     </message>
     <message>
-        <location line="+349"/>
+        <location line="+356"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>AI सहायक का सत्र रीसेट किया गया (केवल सक्रिय मोड)</translation>
     </message>
@@ -931,7 +932,7 @@ GGUF का URL: %5</translation>
         <translation>बोली रिकॉर्ड करें और whisper CLI से लोकल रूप से टेक्स्ट में बदलें</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+79"/>
         <location line="+83"/>
         <source>⧉ copy</source>
         <translation>⧉ कॉपी</translation>
@@ -943,18 +944,18 @@ GGUF का URL: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1230"/>
+        <location line="+1251"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 टोकन · %2 टोकन/सेकंड · %3 सेकंड</translation>
     </message>
     <message>
-        <location line="-1225"/>
-        <location line="+1230"/>
+        <location line="-1246"/>
+        <location line="+1251"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 टोकन · %2 सेकंड</translation>
     </message>
     <message>
-        <location line="-1226"/>
+        <location line="-1247"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1 सेकंड</translation>
     </message>
@@ -974,15 +975,15 @@ GGUF का URL: %5</translation>
         <translation>✓ जवाब क्लिपबोर्ड पर कॉपी किया गया</translation>
     </message>
     <message>
-        <location line="-1335"/>
-        <location line="+1540"/>
-        <location line="+3220"/>
+        <location line="-1362"/>
+        <location line="+1583"/>
+        <location line="+3253"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — संदर्भ के रूप में शामिल किया जाएगा। हटाने के लिए चिप पर क्लिक करें।</translation>
     </message>
     <message>
-        <location line="-7455"/>
+        <location line="-7565"/>
         <source>(detecting…)</source>
         <extracomment>AI panel model box while the model list is being fetched.</extracomment>
         <translation>(खोजा जा रहा है…)</translation>
@@ -998,12 +999,12 @@ GGUF का URL: %5</translation>
         <translation>AI सेटिंग्स: संदर्भ सीमा</translation>
     </message>
     <message>
-        <location line="+2451"/>
+        <location line="+2483"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>नहीं भेजा गया: सर्वर की प्रतीक्षा के दौरान आपने इसे रोक दिया; आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+44"/>
         <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
@@ -1031,22 +1032,22 @@ GGUF का URL: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5727"/>
+        <location line="+5811"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>नहीं भेजा गया: आपका प्रश्न प्रतीक्षा में था, तभी पूछें/कंपोज़/एजेंट का चयन बदल गया; वह वापस इनपुट में है।</translation>
     </message>
     <message>
-        <location line="-5547"/>
+        <location line="-5631"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>आपका प्रश्न प्रतीक्षा में था, तभी मॉडल बदल गया; कुछ भी नहीं भेजा गया। आपका प्रश्न वापस इनपुट में है।</translation>
     </message>
     <message>
-        <location line="+750"/>
+        <location line="+761"/>
         <source>AI Assistant session reset (active mode only).</source>
         <translation>AI सहायक का सत्र रीसेट किया गया (केवल सक्रिय मोड)।</translation>
     </message>
     <message>
-        <location line="+597"/>
+        <location line="+629"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ संलग्न किया गया (ड्रॉप): %1 (%2)</translation>
@@ -1180,7 +1181,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  मॉडल:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+79"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(couldn&apos;t read git)&lt;/i&gt;</source>
         <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(git नहीं पढ़ा जा सका)&lt;/i&gt;</translation>
     </message>
@@ -1432,7 +1433,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>यह प्रॉम्प्ट इनपुट में डालने के लिए क्लिक करें</translation>
     </message>
     <message>
-        <location line="+104"/>
+        <location line="+105"/>
         <source>(tool budget used up)</source>
         <translation>(टूल बजट खत्म)</translation>
     </message>
@@ -1452,7 +1453,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>छोड़ा गया</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+22"/>
         <location line="+11"/>
         <source>(repeated call)</source>
         <translation>(दोहराई गई कॉल)</translation>
@@ -1468,12 +1469,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>(गलत आर्ग्युमेंट)</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+60"/>
         <source>✗ denied (read-only mode)</source>
         <translation>✗ अस्वीकृत (केवल-पठन मोड)</translation>
     </message>
     <message>
-        <location line="+461"/>
+        <location line="+465"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifies data&lt;/span&gt;</source>
         <extracomment>%1 = tool name, %3 = connection or CSV file; %2/%4 are colours</extracomment>
         <translation>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;डेटा बदलता है&lt;/span&gt;</translation>
@@ -1505,11 +1506,12 @@ Context: %3 tokens · Pricing: %4</source>
     </message>
     <message>
         <location line="+81"/>
+        <location line="+3086"/>
         <source>Cancelled.</source>
         <translation>रद्द किया गया।</translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="-2967"/>
         <source>Waiting for %1…</source>
         <translation>%1 की प्रतीक्षा की जा रही है…</translation>
     </message>
@@ -1519,7 +1521,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>एक क्वेरी ने %1 की प्रतीक्षा की, और वह नहीं चली।</translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+191"/>
         <source>Stopping… waiting for the database to report what happened.</source>
         <translation>रोका जा रहा है… डेटाबेस के यह बताने की प्रतीक्षा है कि क्या हुआ।</translation>
     </message>
@@ -1628,7 +1630,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>किसी दूसरे मोड की बातचीत का एक स्वीकृत बदलाव पूरा हो गया है; उसका परिणाम वहीं दिखाया गया है।</translation>
     </message>
     <message>
-        <location line="+199"/>
+        <location line="+204"/>
         <source>AI client unavailable — tool-call results dropped.</source>
         <translation>AI क्लाइंट उपलब्ध नहीं — टूल-कॉल के परिणाम छोड़ दिए गए।</translation>
     </message>
@@ -1896,11 +1898,194 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>डिफ़ॉल्ट (%1)</translation>
     </message>
     <message>
+        <location line="+765"/>
+        <source>Its output will be sent to the AI service at %1.</source>
+        <extracomment>%1 = host name of the AI service, such as openrouter.ai</extracomment>
+        <translation>इसका आउटपुट %1 पर मौजूद AI सेवा को भेजा जाएगा।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Its output will be sent to Ollama&apos;s cloud service, where the model %1 runs.</source>
+        <extracomment>%1 = model name</extracomment>
+        <translation>इसका आउटपुट Ollama की क्लाउड सेवा को भेजा जाएगा, जहाँ मॉडल %1 चलता है।</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>✗ not available in this mode</source>
+        <translation>✗ इस मोड में उपलब्ध नहीं</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>✗ already declined</source>
+        <translation>✗ पहले ही अस्वीकार किया जा चुका है</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>✗ already ran; nothing changed since</source>
+        <translation>✗ पहले ही चल चुका है; तब से कुछ नहीं बदला</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>✗ command limit for this turn</source>
+        <translation>✗ इस बारी के लिए कमांड की सीमा पूरी</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+95"/>
+        <source>%n min</source>
+        <extracomment>Time limit of a project command, shown after &quot;time limit&quot;</extracomment>
+        <translation>
+            <numerusform>%n मिनट</numerusform>
+            <numerusform>%n मिनट</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n s</source>
+        <translation>
+            <numerusform>%n सेकंड</numerusform>
+            <numerusform>%n सेकंड</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>in %1 · time limit %2</source>
+        <extracomment>Heading of a project-command card, after its title. %1 = folder name (the project&apos;s name for its top folder); %2 = time limit, such as &quot;2 min&quot;</extracomment>
+        <translation>%1 में · समय सीमा %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Run a command</source>
+        <extracomment>Title of the card where the user approves a command the AI agent wants to run</extracomment>
+        <translation>कमांड चलाएँ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The agent wants to run this command in your project. Check it, edit it if needed, then choose Run or Don&apos;t run.</source>
+        <translation>एजेंट आपके प्रोजेक्ट में यह कमांड चलाना चाहता है। इसे जाँचें, ज़रूरत हो तो बदलें, फिर &quot;चलाएँ&quot; या &quot;न चलाएँ&quot; चुनें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ran without asking: you allowed this exact command again in this conversation.</source>
+        <translation>बिना पूछे चलाया गया: आपने इस बातचीत में ठीक यही कमांड फिर से चलाने की अनुमति दी थी।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You edited the command before it ran.</source>
+        <translation>चलने से पहले आपने कमांड में बदलाव किया।</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Runs with %1 in %2. It gets no keyboard input.</source>
+        <extracomment>%1 = shell name (bash, zsh, pwsh, cmd...); %2 = full folder path</extracomment>
+        <translation>%2 में %1 से चलती है। इसे कीबोर्ड इनपुट नहीं मिलता।</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Allow this exact command again in this conversation</source>
+        <translation>इस बातचीत में ठीक यही कमांड फिर से चलने दें</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <location line="+236"/>
+        <source>[earlier output is not shown here; Open full output has all of it]</source>
+        <translation>[पहले का आउटपुट यहाँ नहीं दिखाया गया; &quot;पूरा आउटपुट खोलें&quot; में सब है]</translation>
+    </message>
+    <message>
+        <location line="-222"/>
+        <source>Run</source>
+        <translation>चलाएँ</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Don&apos;t run</source>
+        <translation>न चलाएँ</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Open full output</source>
+        <translation>पूरा आउटपुट खोलें</translation>
+    </message>
+    <message>
+        <location line="+52"/>
+        <source>Look closely before running it: this command %1.</source>
+        <extracomment>%1 = what the command may do, such as &quot;deletes files outside the project folder&quot; (several are separated by semicolons)</extracomment>
+        <translation>चलाने से पहले ध्यान से देखें: यह कमांड %1।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Type a command to run.</source>
+        <translation>चलाने के लिए कमांड टाइप करें।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Stopping… (ending it and everything it started)</source>
+        <translation>रोका जा रहा है… (यह और इसकी शुरू की गई हर चीज़ बंद हो रही है)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Running… Stop ends it and everything it started.</source>
+        <translation>चल रही है… &quot;रोकें&quot; इसे और इसकी शुरू की गई हर चीज़ को बंद कर देता है।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>✗ Not run: you chose Don&apos;t run.</source>
+        <translation>✗ नहीं चलाई गई: आपने &quot;न चलाएँ&quot; चुना।</translation>
+    </message>
+    <message>
+        <location line="+132"/>
+        <source>✗ Could not start %1: %2</source>
+        <extracomment>%1 = shell name, %2 = the system&apos;s reason</extracomment>
+        <translation>✗ %1 शुरू नहीं हो सका: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>✗ Timed out after %n s; it was stopped with everything it started.</source>
+        <translation>
+            <numerusform>✗ %n सेकंड बाद समय समाप्त; इसे इसकी शुरू की गई हर चीज़ के साथ रोक दिया गया।</numerusform>
+            <numerusform>✗ %n सेकंड बाद समय समाप्त; इसे इसकी शुरू की गई हर चीज़ के साथ रोक दिया गया।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stopped after %1 s: the AI panel was closed.</source>
+        <translation>%1 सेकंड बाद रोकी गई: AI पैनल बंद कर दिया गया था।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Stopped after %1 s.</source>
+        <translation>%1 सेकंड बाद रोकी गई।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✗ Ended abnormally after %1 s.</source>
+        <translation>✗ %1 सेकंड बाद असामान्य रूप से बंद हुई।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✓ Finished in %1 s (exit code 0).</source>
+        <translation>✓ %1 सेकंड में पूरी हुई (एग्ज़िट कोड 0)।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✗ Exit code %1 after %2 s.</source>
+        <translation>✗ %2 सेकंड बाद एग्ज़िट कोड %1।</translation>
+    </message>
+    <message>
+        <location line="+88"/>
+        <source>The saved output could not be opened: %1</source>
+        <translation>संचित आउटपुट नहीं खुल सका: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Command output</source>
+        <translation>कमांड आउटपुट</translation>
+    </message>
+    <message>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
         <translation type="vanished">केवल लोकल Ollama मॉडल। डिफ़ॉल्ट: %1 टोकन (साधारण चैट के पहले संदेश के लिए %2, जिसका जवाब Ollama एक ही प्रॉम्प्ट के रूप में देता है), या मॉडल की अपनी प्रशिक्षित विंडो, अगर वह छोटी है; Modelfile में इससे बड़ा num_ctx हो तो वह भी उपयोग होता है। कोई मान सेट करें ताकि सहायक इस सीमा तक मॉडल की विंडो का उपयोग कर सके। बड़ी विंडो से मॉडल ज़्यादा देख पाता है और ज़्यादा मेमोरी लगती है। डिफ़ॉल्ट से छोटा Modelfile num_ctx इसे कम नहीं करता: उसके लिए यहाँ छोटी सीमा सेट करें। क्लाउड और अन्य सर्वर वही विंडो उपयोग करते हैं जो वे बताते हैं।</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="-1292"/>
         <source>Compose · proposed edits land in the Edit Plan for review</source>
         <translation>कंपोज़ · प्रस्तावित बदलाव समीक्षा के लिए एडिट प्लान में आते हैं</translation>
     </message>
@@ -2025,27 +2210,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
-        <location line="-2890"/>
+        <location line="-2913"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>यह क्वेरी डेटा बदलती है। चलने से पहले SQL की समीक्षा करें।</translation>
     </message>
     <message>
-        <location line="-5950"/>
+        <location line="-6045"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>कोडिंग मोड चालू रहते अक्षम — कोडिंग मोड केवल कोड वाला आउटपुट देता है, इसलिए तर्क वाले ब्लॉक &quot;कर्सर पर डालें&quot; / &quot;चयन बदलें&quot; में बाधा डालेंगे। थिंकिंग मोड इस्तेमाल करने के लिए चैट या डेटा पर जाएँ।</translation>
     </message>
     <message>
-        <location line="+2208"/>
+        <location line="+2240"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>कुछ भी पहले नहीं जोड़ा जाता — &quot;खुली फ़ाइल अपने-आप संलग्न करें&quot; बंद है, या यह संदेश वर्कस्पेस संदर्भ को ट्रिगर नहीं करता।</translation>
     </message>
     <message>
-        <location line="+2418"/>
+        <location line="+2468"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;सुझाव: एडिटर में &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · कई फ़ाइलों के बदलावों के लिए &lt;b&gt;कंपोज़&lt;/b&gt; (कोडिंग मोड)&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1325"/>
+        <location line="+1338"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>एजेंट यह फ़ाइल लिखना चाहता है। डिस्क पर लिखे जाने से पहले समीक्षा करें।</translation>
     </message>
@@ -2070,12 +2255,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>अस्वीकार करें</translation>
     </message>
     <message>
-        <location line="+2149"/>
+        <location line="+2164"/>
         <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
         <translation>केवल लोकल Ollama मॉडल। डिफ़ॉल्ट: %1 टोकन, या मॉडल की अपनी प्रशिक्षित विंडो, अगर वह छोटी है; Modelfile में इससे बड़ा num_ctx हो तो वह भी उपयोग होता है। कोई मान सेट करें ताकि सहायक इस सीमा तक मॉडल की विंडो का उपयोग कर सके। बड़ी विंडो से मॉडल ज़्यादा देख पाता है और ज़्यादा मेमोरी लगती है। डिफ़ॉल्ट से छोटा Modelfile num_ctx इसे कम नहीं करता: उसके लिए यहाँ छोटी सीमा सेट करें। क्लाउड और अन्य सर्वर वही विंडो उपयोग करते हैं जो वे बताते हैं।</translation>
     </message>
     <message>
-        <location line="+244"/>
+        <location line="+252"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>कंपोज़ लागू: %1 लिखी गईं, %2 विफल:</translation>
     </message>
@@ -2103,6 +2288,97 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+1"/>
         <source>Skip changed files</source>
         <translation>बदली हुई फ़ाइलें छोड़ें</translation>
+    </message>
+</context>
+<context>
+    <name>AgentCommand</name>
+    <message>
+        <location filename="../src/agent_command.cpp" line="+450"/>
+        <source>asks for administrator (root) rights</source>
+        <translation>एडमिनिस्ट्रेटर (root) अधिकार माँगती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>deletes files outside the project folder</source>
+        <translation>प्रोजेक्ट फ़ोल्डर के बाहर की फ़ाइलें हटाती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>deletes everything in the project folder</source>
+        <translation>प्रोजेक्ट फ़ोल्डर में सब कुछ हटाती है</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deletes a path built from a variable, which may expand to something unexpected</source>
+        <translation>किसी वेरिएबल से बना पथ हटाती है, जिसका मान कुछ अनपेक्षित निकल सकता है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>runs a script downloaded from the internet</source>
+        <translation>इंटरनेट से डाउनलोड की गई स्क्रिप्ट चलाती है</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>force-pushes or deletes branches on a remote repository</source>
+        <translation>रिमोट रिपॉज़िटरी पर ब्रांच फ़ोर्स-पुश करती है या हटाती है</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>throws away uncommitted changes or git history</source>
+        <translation>अनकमिटेड बदलाव या git इतिहास मिटा देती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>can erase or reformat a disk</source>
+        <translation>डिस्क मिटा सकती है या फिर से फ़ॉर्मेट कर सकती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>shuts down or restarts the computer</source>
+        <translation>कंप्यूटर बंद या रीस्टार्ट करती है</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>changes file permissions broadly or outside the project folder</source>
+        <translation>फ़ाइल अनुमतियाँ बड़े पैमाने पर या प्रोजेक्ट फ़ोल्डर के बाहर बदलती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ends other programs running on this computer</source>
+        <translation>इस कंप्यूटर पर चल रहे दूसरे प्रोग्राम बंद करती है</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>starts processes without limit and can freeze the computer</source>
+        <translation>बिना किसी सीमा के प्रोसेस शुरू करती है और कंप्यूटर को अटका सकती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>writes files outside the project folder</source>
+        <translation>प्रोजेक्ट फ़ोल्डर के बाहर फ़ाइलें लिखती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>reads or uses a credentials file</source>
+        <translation>क्रेडेंशियल फ़ाइल पढ़ती है या इस्तेमाल करती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>publishes to a public registry or release page</source>
+        <translation>किसी सार्वजनिक रजिस्ट्री या रिलीज़ पेज पर प्रकाशित करती है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>reaches the network (downloads or uploads)</source>
+        <translation>नेटवर्क से जुड़ती है (डाउनलोड या अपलोड)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1032"/>
+        <source>[%n characters of output were not shown here; Open full output has everything]</source>
+        <translation>
+            <numerusform>[आउटपुट का %n वर्ण यहाँ नहीं दिखाया गया; &quot;पूरा आउटपुट खोलें&quot; में सब कुछ है]</numerusform>
+            <numerusform>[आउटपुट के %n वर्ण यहाँ नहीं दिखाए गए; &quot;पूरा आउटपुट खोलें&quot; में सब कुछ है]</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2965,7 +3241,7 @@ No differences found.</source>
 <context>
     <name>DbConnectionsDialog</name>
     <message>
-        <location filename="../src/dbconnections.cpp" line="+2703"/>
+        <location filename="../src/dbconnections.cpp" line="+2717"/>
         <source>Database Connections</source>
         <translation>डेटाबेस कनेक्शन</translation>
     </message>
@@ -3990,7 +4266,7 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>DuckDb</name>
     <message>
-        <location filename="../src/ai_tools.cpp" line="+2031"/>
+        <location filename="../src/ai_tools.cpp" line="+2032"/>
         <source>an approved change from the AI assistant</source>
         <translation>AI सहायक का एक स्वीकृत बदलाव</translation>
     </message>
@@ -4000,7 +4276,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>AI सहायक की एक क्वेरी</translation>
     </message>
     <message>
-        <location filename="../src/dbconnections.cpp" line="-880"/>
+        <location filename="../src/dbconnections.cpp" line="-894"/>
         <source>a table listing</source>
         <translation>टेबलों की सूची लाने वाली क्वेरी</translation>
     </message>
@@ -4042,16 +4318,16 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>डेटाबेस फ़ाइल (%1 इसमें लिखने की प्रतीक्षा में है)</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2467"/>
-        <location line="+290"/>
-        <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+904"/>
-        <location line="+146"/>
+        <location filename="../src/mcp_host_control.cpp" line="+755"/>
+        <location line="+81"/>
+        <location line="+36"/>
+        <location line="+36"/>
+        <location line="+224"/>
         <source>a query from an MCP client</source>
         <translation>किसी MCP क्लाइंट की क्वेरी</translation>
     </message>
     <message>
-        <location filename="../src/mcp_host_control.cpp" line="-1"/>
+        <location line="-1"/>
         <source>a change approved for an MCP client</source>
         <translation>किसी MCP क्लाइंट के लिए स्वीकृत बदलाव</translation>
     </message>
@@ -4135,13 +4411,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+318"/>
+        <location filename="../src/editor.cpp" line="+335"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 पिक्सेल, %2 पिक्सेल</translation>
     </message>
     <message numerus="yes">
-        <location line="+287"/>
+        <location line="+512"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4150,7 +4426,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+670"/>
+        <location line="+859"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>1F525 जैसा कोई हेक्स कोड या एक वर्ण चुनें।</translation>
     </message>
@@ -4195,17 +4471,18 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>दस्तावेज़ केवल-पठन है।</translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+550"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>&quot;%1&quot; नहीं खोली गई: %2 GB आपकी %3 GB मेमोरी सीमा से ज़्यादा है। प्रेफ़रेंसेज़ → संपादन → बड़ी फ़ाइलें में सीमा बढ़ाएँ, फिर फ़ाइल दोबारा खोलें।</translation>
     </message>
     <message>
         <location line="+8"/>
+        <location line="+22"/>
         <source>Large file</source>
         <translation>बड़ी फ़ाइल</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-21"/>
         <source>&quot;%1&quot; is %2 GB, larger than your %3 GB memory limit.
 
 Notepatra can open it, but loading needs roughly that much free RAM and may be slow or fail on a low-memory system. You can raise the limit in Preferences → Editing → Large files.
@@ -4218,7 +4495,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 फिर भी खोलें?</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+39"/>
         <source>&quot;%1&quot;: %2</source>
         <translation>&quot;%1&quot;: %2</translation>
     </message>
@@ -4228,7 +4505,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>त्रुटि</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+669"/>
         <source>Unknown encoding</source>
         <translation>अज्ञात एन्कोडिंग</translation>
     </message>
@@ -4238,12 +4515,12 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>%1 के लिए कोडेक नहीं मिला। UTF-8 इस्तेमाल किया जा रहा है।</translation>
     </message>
     <message>
-        <location line="+182"/>
+        <location line="+198"/>
         <source>Pixel rulers</source>
         <translation>पिक्सेल रूलर</translation>
     </message>
     <message>
-        <location line="+609"/>
+        <location line="+614"/>
         <source>&amp;Undo</source>
         <translation>पूर्ववत करें (&amp;U)</translation>
     </message>
@@ -4333,11 +4610,60 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <source>Un&amp;comment Block</source>
         <translation type="vanished">ब्लॉक से टिप्पणी हटाएँ (&amp;C)</translation>
     </message>
+    <message>
+        <location line="-1574"/>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>&quot;%1&quot; खोलने में लगभग %2 मेमोरी लगेगी, और अभी %3 खाली है। सिस्टम धीमा हो सकता है या दूसरे प्रोग्राम बंद कर सकता है।
+
+फिर भी खोलें?</translation>
+    </message>
+    <message>
+        <location line="+505"/>
+        <source>Format JSON</source>
+        <translation>JSON फ़ॉर्मैट करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>JSON को छोटी, संपादन-योग्य पंक्तियों में फ़ॉर्मैट करें। फ़ाइल तभी बदलेगी जब आप सहेजेंगे।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Edit anyway</source>
+        <translation>फिर भी संपादित करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>लंबी पंक्तियाँ पूरी दिखाएँ और संपादन की अनुमति दें। एडिटर काफ़ी देर तक जवाब देना बंद कर सकता है।</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Formatting the JSON...</source>
+        <translation>JSON फ़ॉर्मैट हो रहा है...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The JSON was not formatted: %1</source>
+        <translation>JSON फ़ॉर्मैट नहीं हुआ: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>इस फ़ाइल में %1 की एक पंक्ति है। इसे संपादित करना बहुत धीमा होगा, इसलिए यह केवल पढ़ने के लिए, छोटी पंक्तियों में कटी हुई दिखाई गई है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>ये कट सिर्फ़ स्क्रीन पर हैं: सहेजने और कॉपी करने पर फ़ाइल का अपना टेक्स्ट ही रहता है। खोज किसी कट के आर-पार जाने वाला टेक्स्ट नहीं ढूँढती।</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
     <message>
-        <location filename="../src/emoji_picker.cpp" line="+299"/>
+        <location filename="../src/emoji_picker.cpp" line="+320"/>
         <source>Recent</source>
         <translation>हाल के</translation>
     </message>
@@ -4484,7 +4810,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>इन्हें रंगीन देखने के लिए कोई रंगीन इमोजी फ़ॉन्ट इंस्टॉल करें।</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+178"/>
         <source>No matches</source>
         <translation>कोई मिलान नहीं</translation>
     </message>
@@ -4530,7 +4856,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+211"/>
+        <location filename="../src/findreplace.cpp" line="+271"/>
         <source>Find / Replace</source>
         <translation>ढूँढें / बदलें</translation>
     </message>
@@ -4660,12 +4986,12 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <location line="+87"/>
         <location line="+92"/>
         <location line="+47"/>
-        <location line="+46"/>
+        <location line="+47"/>
         <source>Close</source>
         <translation>बंद करें</translation>
     </message>
     <message>
-        <location line="-229"/>
+        <location line="-230"/>
         <source>Replace with:</source>
         <translation>इससे बदलें:</translation>
     </message>
@@ -4764,7 +5090,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>सभी चिह्न हटाएँ</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>All marks cleared</source>
         <translation>सभी चिह्न हटा दिए गए</translation>
     </message>
@@ -4795,12 +5121,12 @@ Notepatra इसे खोल सकता है, पर लोड करने
     </message>
     <message>
         <location line="+62"/>
-        <location line="+213"/>
+        <location line="+194"/>
         <source>No editor tab active</source>
         <translation>कोई एडिटर टैब सक्रिय नहीं है</translation>
     </message>
     <message>
-        <location line="-208"/>
+        <location line="-189"/>
         <source>Type something to find</source>
         <translation>ढूँढने के लिए कुछ टाइप करें</translation>
     </message>
@@ -4845,7 +5171,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>कहीं नहीं मिला: &quot;%1&quot;</translation>
     </message>
     <message numerus="yes">
-        <location line="+476"/>
+        <location line="+456"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>%n में से पहली %1 जगहें चिह्नित की गईं — बड़ी फ़ाइलों पर प्रदर्शन के लिए सीमित</numerusform>
@@ -4865,12 +5191,12 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation type="vanished">गिनती: &quot;%2&quot; के %1 मिलान</translation>
     </message>
     <message>
-        <location line="-438"/>
+        <location line="-418"/>
         <source>Untitled</source>
         <translation>बिना शीर्षक</translation>
     </message>
     <message numerus="yes">
-        <location line="+32"/>
+        <location line="+21"/>
         <source>Find All in Current Document: %n hit(s)</source>
         <translation>
             <numerusform>वर्तमान दस्तावेज़ में सभी ढूँढें: %n मिलान</numerusform>
@@ -4878,14 +5204,14 @@ Notepatra इसे खोल सकता है, पर लोड करने
         </translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+46"/>
         <source>Find All in All Opened: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>सभी खुली फ़ाइलों में सभी ढूँढें: %2 में %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+293"/>
+        <location line="+290"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n मिलान</numerusform>
@@ -4893,8 +5219,8 @@ Notepatra इसे खोल सकता है, पर लोड करने
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-292"/>
-        <location line="+198"/>
+        <location line="-289"/>
+        <location line="+195"/>
         <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
@@ -4923,13 +5249,13 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>फ़ाइलों में ढूँढें: %2 में %1</translation>
     </message>
     <message>
-        <location line="-207"/>
+        <location line="-205"/>
         <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>1 जगह बदला गया — अगला मिलान चुना गया</translation>
     </message>
     <message>
-        <location line="-723"/>
+        <location line="-704"/>
         <source>No&amp;rmal</source>
         <translation>सामान्य (&amp;R)</translation>
     </message>
@@ -4939,7 +5265,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>. नई पंक्ति से भी मेल खाए (&amp;I)</translation>
     </message>
     <message numerus="yes">
-        <location line="+488"/>
+        <location line="+489"/>
         <source>Count: %n match(es) for &quot;%1&quot;</source>
         <translation>
             <numerusform>गिनती: &quot;%1&quot; का %n मिलान</numerusform>
@@ -4947,7 +5273,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         </translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+161"/>
         <source>This match depends on the text around it and cannot be replaced on its own; use Replace All</source>
         <translation>यह मिलान अपने आसपास के टेक्स्ट पर निर्भर है और अकेले नहीं बदला जा सकता; &quot;सभी बदलें&quot; इस्तेमाल करें</translation>
     </message>
@@ -4983,7 +5309,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         </translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+131"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>फ़ाइलों में ढूँढें: &quot;%1&quot; के लिए 0 मिलान</translation>
     </message>
@@ -5179,7 +5505,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+144"/>
+        <location filename="../src/fmtpanel.cpp" line="+147"/>
         <source>Show Diff</source>
         <translation>डिफ़ दिखाएँ</translation>
     </message>
@@ -5346,7 +5672,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>कोई संरचनात्मक बदलाव नहीं</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+82"/>
         <source>[%1] %2: %3 → %4 chars (%5)</source>
         <extracomment>Session-log entry: [time] action: before → after chars (delta).</extracomment>
         <translation>[%1] %2: %3 → %4 वर्ण (%5)</translation>
@@ -5420,325 +5746,4902 @@ Notepatra इसे खोल सकता है, पर लोड करने
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
+    <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+111"/>
-        <source>SOURCE CONTROL</source>
-        <translation>सोर्स कंट्रोल</translation>
+        <location filename="../src/gittool_dialogs.cpp" line="+672"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+</context>
+<context>
+    <name>GitConnectDialog</name>
+    <message>
+        <location line="+58"/>
+        <source>Clone a repository</source>
+        <translation>रिपॉज़िटरी क्लोन करें</translation>
     </message>
     <message>
-        <location line="+8"/>
-        <source>git not found — install git to enable SCM</source>
-        <translation>git नहीं मिला — SCM सक्षम करने के लिए git इंस्टॉल करें</translation>
+        <location line="+0"/>
+        <source>Connect to a server</source>
+        <translation>सर्वर से कनेक्ट करें</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Copies a repository from a server, or from another folder, onto this computer with its whole history. Paste the address from the host&apos;s Code or Clone button.</source>
+        <translation>किसी सर्वर या दूसरे फ़ोल्डर से रिपॉज़िटरी को उसके पूरे इतिहास के साथ इस कंप्यूटर पर कॉपी करता है। पता होस्ट के Code या Clone बटन से पेस्ट करें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A remote is the copy of this repository on a server (GitHub, GitLab, your company&apos;s server). Paste the address from the host&apos;s Code or Clone button.</source>
+        <translation>रिमोट इस रिपॉज़िटरी की वह कॉपी है जो किसी सर्वर (GitHub, GitLab, आपकी कंपनी का सर्वर) पर है। पता होस्ट के Code या Clone बटन से पेस्ट करें।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>A short name for this server. &quot;origin&quot; is the usual name for the main one.</source>
+        <translation>इस सर्वर का छोटा नाम। मुख्य सर्वर का आम नाम &quot;origin&quot; होता है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name:</source>
+        <translation>नाम:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Repository address</source>
+        <translation>रिपॉज़िटरी का पता</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Address:</source>
+        <translation>पता:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Sign in with:</source>
+        <translation>साइन इन का तरीका:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>HTTPS (user name + token)</source>
+        <translation>HTTPS (उपयोगकर्ता नाम + टोकन)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Works everywhere. Git asks for your password or access token the first time.</source>
+        <translation>हर जगह काम करता है। पहली बार Git आपका पासवर्ड या एक्सेस टोकन माँगता है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>SSH (key)</source>
+        <translation>SSH (कुंजी)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Uses a key on this computer; no password to type once the key is added to your account.</source>
+        <translation>इस कंप्यूटर पर रखी कुंजी इस्तेमाल करता है; कुंजी आपके खाते में जुड़ जाने के बाद पासवर्ड टाइप नहीं करना पड़ता।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>optional</source>
+        <translation>वैकल्पिक</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>User name:</source>
+        <translation>उपयोगकर्ता नाम:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remember me on this computer</source>
+        <translation>इस कंप्यूटर पर मुझे याद रखें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
+        <translation>आपके सिस्टम का git क्रेडेंशियल मैनेजर चालू करता है, जो पहली बार के बाद पासवर्ड या टोकन रख लेता है। Notepatra इसे कभी संचित नहीं करता।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
+        <translation>ज़्यादातर होस्ट आपके पासवर्ड की जगह एक्सेस टोकन माँगते हैं। पहली बार फ़ेच या पुश करने पर Git उसे माँगता है; Notepatra उसे न कभी देखता है, न संचित करता है।</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Create a key with Key Gen</source>
+        <translation>पासवर्ड जनरेटर से कुंजी बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Opens Notepatra&apos;s Key Gen on its SSH key page.</source>
+        <translation>Notepatra का पासवर्ड जनरेटर उसके SSH कुंजी पेज पर खोलता है।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copy public key</source>
+        <translation>सार्वजनिक कुंजी कॉपी करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copies the public half of the key, to paste into your host&apos;s settings.</source>
+        <translation>कुंजी का सार्वजनिक हिस्सा कॉपी करता है, ताकि आप उसे अपने होस्ट की सेटिंग्स में पेस्ट कर सकें।</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Public key copied. Paste it into your host&apos;s SSH key settings.</source>
+        <translation>सार्वजनिक कुंजी कॉपी हो गई। इसे अपने होस्ट की SSH कुंजी सेटिंग्स में पेस्ट करें।</translation>
     </message>
     <message>
         <location line="+12"/>
-        <location line="+668"/>
-        <source>⎇  no repo</source>
-        <translation>⎇  कोई रिपॉज़िटरी नहीं</translation>
+        <source>Save in:</source>
+        <translation>यहाँ संचित करें:</translation>
     </message>
     <message>
-        <location line="-665"/>
+        <location line="+6"/>
+        <source>Browse...</source>
+        <translation>ब्राउज़ करें...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose the folder to clone into.</source>
+        <translation>वह फ़ोल्डर चुनें जिसमें क्लोन करना है।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Clone into</source>
+        <translation>इसमें क्लोन करें</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Test connection</source>
+        <translation>कनेक्शन जाँचें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Checks that the address works and that you can sign in, without changing anything.</source>
+        <translation>बिना कुछ बदले जाँचता है कि पता काम करता है और आप साइन इन कर सकते हैं।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+154"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="-152"/>
+        <location line="+154"/>
+        <source>Close without changing anything.</source>
+        <translation>बिना कुछ बदले बंद करें।</translation>
+    </message>
+    <message>
+        <location line="-153"/>
+        <source>Clone</source>
+        <translation>क्लोन करें</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Connect</source>
+        <translation>कनेक्ट करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copies the repository and opens the folder.</source>
+        <translation>रिपॉज़िटरी कॉपी करता है और फ़ोल्डर खोलता है।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Adds the server as a remote of this repository.</source>
+        <translation>सर्वर को इस रिपॉज़िटरी के रिमोट के रूप में जोड़ता है।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Paste the repository&apos;s address first.</source>
+        <translation>पहले रिपॉज़िटरी का पता पेस्ट करें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Give the remote a name, for example origin.</source>
+        <translation>रिमोट को कोई नाम दें, जैसे origin।</translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>Paste an https:// or git@ address.</source>
+        <translation>https:// या git@ वाला पता पेस्ट करें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A repository in a folder on this computer: no sign-in needed.</source>
+        <translation>इस कंप्यूटर के किसी फ़ोल्डर में रखी रिपॉज़िटरी: साइन इन की ज़रूरत नहीं।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Host: %1 · Protocol: %2</source>
+        <translation>होस्ट: %1 · प्रोटोकॉल: %2</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>No SSH key found in %1. Create one with Key Gen, then add its public half to your account.</source>
+        <translation>%1 में कोई SSH कुंजी नहीं मिली। पासवर्ड जनरेटर से एक बनाएँ, फिर उसका सार्वजनिक हिस्सा अपने खाते में जोड़ें।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Key in use: %1</source>
+        <translation>इस्तेमाल हो रही कुंजी: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Open %1&apos;s Add SSH key page</source>
+        <translation>%1 का &quot;SSH कुंजी जोड़ें&quot; पेज खोलें</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Stop</source>
+        <translation>रोकें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stop the check or the download now.</source>
+        <translation>जाँच या डाउनलोड अभी रोकें।</translation>
+    </message>
+</context>
+<context>
+    <name>GitEngine</name>
+    <message>
+        <location filename="../src/git_engine.cpp" line="+153"/>
+        <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
+        <translation>पते में पासवर्ड है, और Notepatra पासवर्ड की कोई कॉपी नहीं रखता, इसलिए इसे यहाँ पूर्ववत नहीं किया जा सकता। ज़रूरत हो तो सर्वर सेटिंग्स में पता बदलें।</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Another git program is working in this repository right now (it holds a lock file). Wait for it to finish, then try again. If no git program is running, the lock was left behind by a crash: delete %1, then try again.</source>
+        <translation>इस समय कोई दूसरा git प्रोग्राम इस रिपॉज़िटरी में काम कर रहा है (उसने एक लॉक फ़ाइल ले रखी है)। उसके पूरा होने का इंतज़ार करें, फिर से प्रयास करें। अगर कोई git प्रोग्राम नहीं चल रहा, तो लॉक किसी क्रैश के बाद छूट गया है: %1 हटाएँ, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>the .lock file git names</source>
+        <translation>वह .lock फ़ाइल जिसका नाम git बताता है</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
+        <translation>इस कंप्यूटर पर सर्वर की SSH कुंजी पर अभी भरोसा नहीं किया गया है। उसे स्वीकार करने के लिए एक बार टर्मिनल से (ssh -T) कनेक्ट करें, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The server needs you to sign in. Set up an SSH key, or turn on &quot;Remember me&quot; so git&apos;s credential manager can ask you once, then try again.</source>
+        <translation>सर्वर चाहता है कि आप साइन इन करें। SSH कुंजी सेट करें, या &quot;मुझे याद रखें&quot; चालू करें ताकि git का क्रेडेंशियल मैनेजर आपसे एक बार पूछ ले, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Couldn&apos;t reach the server. Check the address and your connection, then try again.</source>
+        <translation>सर्वर तक नहीं पहुँच सके। पता और अपना कनेक्शन जाँचें, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Git couldn&apos;t find that repository, branch or file. Check the name or address.</source>
+        <translation>Git को वह रिपॉज़िटरी, ब्रांच या फ़ाइल नहीं मिली। नाम या पता जाँचें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Some files have conflicts. Pick a side for each file (or edit it), mark it resolved, then Continue. Or Abort to go back.</source>
+        <translation>कुछ फ़ाइलों में कॉन्फ़्लिक्ट हैं। हर फ़ाइल के लिए एक पक्ष चुनें (या उसे संपादित करें), उसे हल किया हुआ चिह्नित करें, फिर &quot;जारी रखें&quot; दबाएँ। या वापस जाने के लिए &quot;निरस्त करें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Some files still have conflicts. Resolve or discard them first, then try again.</source>
+        <translation>कुछ फ़ाइलों में अब भी कॉन्फ़्लिक्ट हैं। पहले उन्हें हल करें या उनके बदलाव मिटाएँ, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Your unsaved changes to some files would be overwritten. Commit (Save version), stash or discard them first.</source>
+        <translation>कुछ फ़ाइलों में आपके असंचित बदलाव ओवरराइट हो जाएँगे। पहले उन्हें कमिट (संस्करण संचित करें), स्टैश करें या मिटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The server has newer commits than you. Pull (Get latest) first, then push again.</source>
+        <translation>सर्वर पर आपसे नए कमिट हैं। पहले पुल (नवीनतम लाएँ) करें, फिर से पुश करें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The server branch changed since Notepatra last looked, so nothing was changed there. Fetch, check what changed, then decide again.</source>
+        <translation>Notepatra के पिछली बार देखने के बाद सर्वर की ब्रांच बदल गई, इसलिए वहाँ कुछ नहीं बदला गया। फ़ेच करें, देखें क्या बदला, फिर से तय करें।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Git isn&apos;t installed or isn&apos;t on the PATH. Install git, then restart Notepatra.</source>
+        <translation>Git इंस्टॉल नहीं है या PATH में नहीं है। git इंस्टॉल करें, फिर Notepatra रीस्टार्ट करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 was cancelled.</source>
+        <translation>%1 रद्द कर दिया गया।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 took too long and was stopped.</source>
+        <translation>%1: बहुत समय लगा, इसलिए रोक दिया गया।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>%1 failed: %2</source>
+        <translation>%1 विफल: %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../src/git_engine_undo.cpp" line="+281"/>
+        <source>Git said: %1</source>
+        <translation>Git का संदेश: %1</translation>
+    </message>
+    <message>
+        <location line="+86"/>
+        <source>git could not be started</source>
+        <translation>git शुरू नहीं हो सका</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(stopped: took too long)</source>
+        <translation>(रोका गया: बहुत समय लगा)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(cancelled)</source>
+        <translation>(रद्द किया गया)</translation>
+    </message>
+    <message>
+        <location line="+153"/>
+        <source>it stopped with status %1</source>
+        <translation>यह स्थिति कोड %1 के साथ रुका</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>Patches are being applied (git am) in this repository. Finish with git am --continue, or stop with git am --abort, then try again.</source>
+        <translation>इस रिपॉज़िटरी में पैच लागू किए जा रहे हैं (git am)। git am --continue से पूरा करें, या git am --abort से रोकें, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A merge is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>एक मर्ज चल रहा है। पहले इसे पूरा करें (&quot;जारी रखें&quot;) या निरस्त करें, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A rebase or history rewrite is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>एक रीबेस या इतिहास को दोबारा लिखने का काम चल रहा है। पहले इसे पूरा करें (&quot;जारी रखें&quot;) या निरस्त करें, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A cherry-pick is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>एक चेरी-पिक चल रहा है। पहले इसे पूरा करें (&quot;जारी रखें&quot;) या निरस्त करें, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A revert is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>एक रिवर्ट चल रहा है। पहले इसे पूरा करें (&quot;जारी रखें&quot;) या निरस्त करें, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A bisect is in progress (git bisect). End it with git bisect reset first, then try again.</source>
+        <translation>एक बाइसेक्ट चल रहा है (git bisect)। पहले git bisect reset से इसे खत्म करें, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+185"/>
+        <source>the saved versions are no longer in the repository (a clean-up such as git gc removed them), so nothing was changed</source>
+        <translation>संचित संस्करण अब रिपॉज़िटरी में नहीं हैं (git gc जैसी किसी सफ़ाई ने उन्हें हटा दिया), इसलिए कुछ नहीं बदला गया</translation>
+    </message>
+    <message>
+        <location line="+515"/>
+        <source>%1 is a folder now (it was a file). Move it out of the way first; nothing was changed.</source>
+        <translation>%1 अब एक फ़ोल्डर है (पहले यह फ़ाइल थी)। पहले इसे कहीं और ले जाएँ; कुछ नहीं बदला गया।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 is a file now (it was a folder). Move it out of the way first; nothing was changed.</source>
+        <translation>%1 अब एक फ़ाइल है (पहले यह फ़ोल्डर था)। पहले इसे कहीं और ले जाएँ; कुछ नहीं बदला गया।</translation>
+    </message>
+    <message>
+        <location line="+186"/>
+        <source>both deleted</source>
+        <translation>दोनों ने हटाया</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>added by us</source>
+        <translation>हमने जोड़ा</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deleted by them</source>
+        <translation>उन्होंने हटाया</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>added by them</source>
+        <translation>उन्होंने जोड़ा</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deleted by us</source>
+        <translation>हमने हटाया</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>both added</source>
+        <translation>दोनों ने जोड़ा</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>both modified</source>
+        <translation>दोनों ने बदला</translation>
+    </message>
+    <message>
+        <location line="+169"/>
+        <source>The folder doesn&apos;t exist.</source>
+        <translation>फ़ोल्डर मौजूद नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+552"/>
+        <source>Git isn&apos;t installed or isn&apos;t on the PATH.</source>
+        <translation>Git इंस्टॉल नहीं है या PATH में नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+150"/>
+        <location line="+221"/>
+        <location line="+13"/>
+        <location line="+261"/>
+        <location line="+90"/>
+        <location line="+2047"/>
+        <location filename="../src/git_engine_extra.cpp" line="+171"/>
+        <source>This folder isn&apos;t a git repository.</source>
+        <translation>यह फ़ोल्डर git रिपॉज़िटरी नहीं है।</translation>
+    </message>
+    <message>
+        <source>The %1 it started is still in progress: Continue or Abort it.</source>
+        <translation type="vanished">इसका शुरू किया गया %1 अब भी चल रहा है: &quot;जारी रखें&quot; या &quot;निरस्त करें&quot; चुनें।</translation>
+    </message>
+    <message>
+        <location line="-2733"/>
+        <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
+        <translation>git की लॉक फ़ाइल %1 अब भी मौजूद है। अगर कोई git प्रोग्राम नहीं चल रहा, तो इसे हटाएँ, फिर आगे बढ़ें।</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Notepatra stopped while this was running (it was closed or crashed).</source>
+        <translation>यह चलते समय Notepatra रुक गया (उसे बंद किया गया या वह क्रैश हो गया)।</translation>
+    </message>
+    <message>
+        <location line="+160"/>
+        <source>Once it is done, Undo again finishes the job.</source>
+        <translation>उसके बाद फिर से &quot;पूर्ववत करें&quot; दबाने पर काम पूरा हो जाएगा।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Your post-checkout hook reported a problem afterwards (what was done stands): %1</source>
+        <translation>बाद में आपके post-checkout hook ने एक समस्या बताई (जो किया गया वह बना रहेगा): %1</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Nothing changed, so there is nothing to undo.</source>
+        <translation>कुछ नहीं बदला, इसलिए पूर्ववत करने को कुछ नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The action failed, so there is nothing to undo.</source>
+        <translation>क्रिया विफल रही, इसलिए पूर्ववत करने को कुछ नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+74"/>
+        <location filename="../src/git_engine_undo.cpp" line="+14"/>
+        <source>That activity entry no longer exists.</source>
+        <translation>गतिविधि की वह प्रविष्टि अब मौजूद नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../src/git_engine_undo.cpp" line="+2"/>
+        <source>This was already undone.</source>
+        <translation>इसे पहले ही पूर्ववत किया जा चुका है।</translation>
+    </message>
+    <message>
+        <location line="+251"/>
+        <source>Enter a server address.</source>
+        <translation>सर्वर का पता दर्ज करें।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
+        <translation>
+            <numerusform>सर्वर ने %n सेकंड में जवाब नहीं दिया। पता और अपना नेटवर्क जाँचें, फिर से प्रयास करें।</numerusform>
+            <numerusform>सर्वर ने %n सेकंड में जवाब नहीं दिया। पता और अपना नेटवर्क जाँचें, फिर से प्रयास करें।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Connection test</source>
+        <translation>कनेक्शन जाँच</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Connected. The server has %n branch(es).</source>
+        <translation>
+            <numerusform>कनेक्ट हो गया। सर्वर पर %n ब्रांच है।</numerusform>
+            <numerusform>कनेक्ट हो गया। सर्वर पर %n ब्रांच हैं।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+841"/>
+        <location line="+535"/>
+        <location line="+22"/>
+        <location line="+121"/>
+        <location filename="../src/git_engine_extra.cpp" line="+16"/>
+        <location filename="../src/git_engine_undo.cpp" line="+1088"/>
+        <source>Unknown commit %1.</source>
+        <translation>अज्ञात कमिट %1।</translation>
+    </message>
+    <message>
+        <location line="-1429"/>
+        <source>Choose a file inside the repository.</source>
+        <translation>रिपॉज़िटरी के अंदर की कोई फ़ाइल चुनें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 doesn&apos;t exist in your files.</source>
+        <translation>%1 आपकी फ़ाइलों में मौजूद नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+22"/>
+        <source>%1 is too big to show here.</source>
+        <translation>%1 यहाँ दिखाने के लिए बहुत बड़ी है।</translation>
+    </message>
+    <message>
+        <location line="-11"/>
+        <source>Unknown revision %1.</source>
+        <translation>अज्ञात रिविज़न %1।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 isn&apos;t in that version.</source>
+        <translation>%1 उस संस्करण में नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Switch to %1 (checkout)</source>
+        <translation>%1 पर जाएँ (checkout)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There is no branch, tag or commit named &quot;%1&quot;.</source>
+        <translation>&quot;%1&quot; नाम की कोई ब्रांच, टैग या कमिट नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Switching to %1</source>
+        <translation>%1 पर जाना</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>You&apos;re now on branch %1. Your files show that branch&apos;s version.</source>
+        <translation>अब आप ब्रांच %1 पर हैं। आपकी फ़ाइलें उस ब्रांच का संस्करण दिखाती हैं।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You&apos;re now looking at %1 directly (no branch). Create a branch here if you want to keep new commits.</source>
+        <translation>अब आप सीधे %1 देख रहे हैं (कोई ब्रांच नहीं)। नए कमिट रखने हों तो यहाँ एक ब्रांच बनाएँ।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Switch back to %1.</source>
+        <translation>वापस %1 पर जाएँ।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Create branch %1</source>
+        <translation>ब्रांच %1 बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&quot;%1&quot; can&apos;t be a branch name. Use letters, numbers, - and /, without spaces.</source>
+        <translation>&quot;%1&quot; ब्रांच का नाम नहीं हो सकता। बिना स्पेस के अक्षर, अंक, - और / इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>A branch named %1 already exists.</source>
+        <translation>%1 नाम की ब्रांच पहले से मौजूद है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Unknown starting point.</source>
+        <translation>अज्ञात शुरुआती बिंदु।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Creating branch %1</source>
+        <translation>ब्रांच %1 बनाना</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Made a new branch %1 and switched to it. New commits go there.</source>
+        <translation>नई ब्रांच %1 बनाई और उस पर चले गए। नए कमिट वहीं जाएँगे।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Made a new branch %1 at %2.</source>
+        <translation>%2 पर नई ब्रांच %1 बनाई।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Delete branch %1 again.</source>
+        <translation>ब्रांच %1 फिर से हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Rename branch %1 to %2</source>
+        <translation>ब्रांच %1 का नाम बदलकर %2 करें</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&quot;%1&quot; can&apos;t be a branch name.</source>
+        <translation>&quot;%1&quot; ब्रांच का नाम नहीं हो सकता।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Renaming branch %1</source>
+        <translation>ब्रांच %1 का नाम बदलना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch %1 is now called %2.</source>
+        <translation>ब्रांच %1 का नाम अब %2 है।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rename %1 back to %2.</source>
+        <translation>%1 का नाम वापस %2 करें।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete branch %1</source>
+        <translation>ब्रांच %1 हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+108"/>
+        <source>There is no local branch named %1.</source>
+        <translation>%1 नाम की कोई लोकल ब्रांच नहीं है।</translation>
+    </message>
+    <message>
+        <location line="-96"/>
+        <source>Branch %1 has commits that no other branch has. Delete it anyway? (Undo can bring it back.)</source>
+        <translation>ब्रांच %1 में ऐसे कमिट हैं जो किसी और ब्रांच में नहीं हैं। फिर भी हटाएँ? (&quot;पूर्ववत करें&quot; से यह वापस आ सकती है।)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../src/git_engine_undo.cpp" line="-831"/>
+        <source>Deleting branch %1</source>
+        <translation>ब्रांच %1 हटाना</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Deleted branch %1 (it was at %2). Its commits are kept for Undo.</source>
+        <translation>ब्रांच %1 हटाई गई (यह %2 पर थी)। इसके कमिट &quot;पूर्ववत करें&quot; के लिए रखे गए हैं।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Bring branch %1 back at %2.</source>
+        <translation>ब्रांच %1 को %2 पर वापस लाएँ।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Track %1 as %2</source>
+        <translation>%1 को %2 के रूप में ट्रैक करें</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>There is no server branch %1. Fetch first.</source>
+        <translation>सर्वर पर %1 नाम की कोई ब्रांच नहीं है। पहले फ़ेच करें।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Can&apos;t use %1 as the local branch name (it is taken or invalid).</source>
+        <translation>%1 को लोकल ब्रांच का नाम नहीं बना सकते (यह पहले से लिया हुआ है या अमान्य है)।</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Tracking %1</source>
+        <translation>%1 ट्रैक करना</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Made local branch %1 that follows %2 on the server.</source>
+        <translation>लोकल ब्रांच %1 बनाई, जो सर्वर पर %2 को फ़ॉलो करती है।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Delete local branch %1 again.</source>
+        <translation>लोकल ब्रांच %1 फिर से हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Link %1 to %2</source>
+        <translation>%1 को %2 से जोड़ें</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Linking %1</source>
+        <translation>%1 को जोड़ना</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 no longer follows a server branch.</source>
+        <translation>%1 अब किसी सर्वर ब्रांच को फ़ॉलो नहीं करती।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 now follows %2: Pull and Push use it.</source>
+        <translation>%1 अब %2 को फ़ॉलो करती है: पुल और पुश इसी का इस्तेमाल करते हैं।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Put back %1&apos;s previous link.</source>
+        <translation>%1 का पिछला लिंक वापस लगाएँ।</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>Stage %1</source>
+        <translation>%1 स्टेज करें</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Stage %n file(s)</source>
+        <translation>
+            <numerusform>%n फ़ाइल स्टेज करें</numerusform>
+            <numerusform>%n फ़ाइलें स्टेज करें</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+63"/>
+        <location line="+79"/>
+        <location line="+857"/>
+        <source>No files were chosen.</source>
+        <translation>कोई फ़ाइल नहीं चुनी गई।</translation>
+    </message>
+    <message>
+        <location line="-986"/>
+        <location line="+28"/>
+        <source>Staging</source>
+        <translation>स्टेज करना</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-24"/>
+        <source>Marked %n file(s) to go into the next commit.</source>
+        <translation>
+            <numerusform>%n फ़ाइल को अगले कमिट में शामिल करने के लिए चिह्नित किया।</numerusform>
+            <numerusform>%n फ़ाइलों को अगले कमिट में शामिल करने के लिए चिह्नित किया।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+28"/>
+        <source>Unstage them again.</source>
+        <translation>इन्हें फिर से अनस्टेज करें।</translation>
+    </message>
+    <message>
+        <location line="-21"/>
+        <source>Stage all changes</source>
+        <translation>सभी बदलाव स्टेज करें</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There are no changes to stage.</source>
+        <translation>स्टेज करने के लिए कोई बदलाव नहीं है।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+11"/>
+        <source>Marked all changes (%n file(s)) to go into the next commit.</source>
+        <translation>
+            <numerusform>सभी बदलाव (%n फ़ाइल) अगले कमिट में शामिल करने के लिए चिह्नित किए।</numerusform>
+            <numerusform>सभी बदलाव (%n फ़ाइलें) अगले कमिट में शामिल करने के लिए चिह्नित किए।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Unstage %1</source>
+        <translation>%1 अनस्टेज करें</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Unstage %n file(s)</source>
+        <translation>
+            <numerusform>%n फ़ाइल अनस्टेज करें</numerusform>
+            <numerusform>%n फ़ाइलें अनस्टेज करें</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <location line="+38"/>
+        <source>Unstaging</source>
+        <translation>अनस्टेज करना</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-35"/>
+        <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
+        <translation>
+            <numerusform>%n फ़ाइल अगले कमिट से बाहर की। फ़ाइल में आपके बदलाव बने रहते हैं।</numerusform>
+            <numerusform>%n फ़ाइलें अगले कमिट से बाहर कीं। फ़ाइलों में आपके बदलाव बने रहते हैं।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+36"/>
+        <source>Stage them again.</source>
+        <translation>इन्हें फिर से स्टेज करें।</translation>
+    </message>
+    <message>
+        <location line="-29"/>
+        <source>Unstage everything</source>
+        <translation>सब कुछ अनस्टेज करें</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Nothing is staged.</source>
+        <translation>कुछ भी स्टेज नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Nothing is staged now. The files keep your changes.</source>
+        <translation>अब कुछ भी स्टेज नहीं है। फ़ाइलों में आपके बदलाव बने रहते हैं।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Discard changes to %1</source>
+        <translation>%1 के बदलाव मिटाएँ</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Discard changes to %n file(s)</source>
+        <translation>
+            <numerusform>%n फ़ाइल के बदलाव मिटाएँ</numerusform>
+            <numerusform>%n फ़ाइलों के बदलाव मिटाएँ</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Those files have no changes to discard.</source>
+        <translation>उन फ़ाइलों में मिटाने के लिए कोई बदलाव नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+111"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing was discarded: %1</source>
+        <translation>पहले सुरक्षा कॉपी संचित नहीं हो सकी, इसलिए कुछ नहीं मिटाया गया: %1</translation>
+    </message>
+    <message>
+        <location line="-86"/>
+        <source>Bring the discarded changes back from the safety copy.</source>
+        <translation>मिटाए गए बदलाव सुरक्षा कॉपी से वापस लाएँ।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+121"/>
+        <source>Part of it was done before git stopped; Undo brings it all back from the safety copy.</source>
+        <translation>git के रुकने से पहले इसका कुछ हिस्सा हो चुका था; &quot;पूर्ववत करें&quot; सुरक्षा कॉपी से सब कुछ वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="-109"/>
+        <location line="+103"/>
+        <source>Discarding</source>
+        <translation>बदलाव मिटाना</translation>
+    </message>
+    <message>
+        <location line="-76"/>
+        <source>Deleting new files</source>
+        <translation>नई फ़ाइलें हटाना</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>Threw away the changes to %n file(s); they match the last commit again. A safety copy is kept, so Undo brings the changes back.</source>
+        <translation>
+            <numerusform>%n फ़ाइल के बदलाव मिटा दिए; वह फिर से पिछले कमिट जैसी है। एक सुरक्षा कॉपी रखी गई है, इसलिए &quot;पूर्ववत करें&quot; बदलाव वापस ले आता है।</numerusform>
+            <numerusform>%n फ़ाइलों के बदलाव मिटा दिए; वे फिर से पिछले कमिट जैसी हैं। एक सुरक्षा कॉपी रखी गई है, इसलिए &quot;पूर्ववत करें&quot; बदलाव वापस ले आता है।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There were no changes to keep a copy of.</source>
+        <translation>कॉपी रखने के लिए कोई बदलाव नहीं था।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Discard all changes</source>
+        <translation>सभी बदलाव मिटाएँ</translation>
+    </message>
+    <message>
+        <source>Finish or abort the %1 in progress first.</source>
+        <translation type="vanished">पहले चल रहे %1 को पूरा करें या निरस्त करें।</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>There are no changes to discard.</source>
+        <translation>मिटाने के लिए कोई बदलाव नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Bring every discarded change back from the safety copy.</source>
+        <translation>मिटाया गया हर बदलाव सुरक्षा कॉपी से वापस लाएँ।</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Threw away every change, new files too. A safety copy is kept, so Undo brings it all back.</source>
+        <translation>हर बदलाव मिटा दिया, नई फ़ाइलें भी। एक सुरक्षा कॉपी रखी गई है, इसलिए &quot;पूर्ववत करें&quot; सब कुछ वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Threw away every change to tracked files. A safety copy is kept, so Undo brings it all back.</source>
+        <translation>ट्रैक की गई फ़ाइलों का हर बदलाव मिटा दिया। एक सुरक्षा कॉपी रखी गई है, इसलिए &quot;पूर्ववत करें&quot; सब कुछ वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Reset to %1 (%2)</source>
+        <translation>%1 पर रीसेट करें (%2)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown reset mode %1.</source>
+        <translation>अज्ञात रीसेट मोड %1।</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing was reset: %1</source>
+        <translation>पहले सुरक्षा कॉपी संचित नहीं हो सकी, इसलिए कुछ भी रीसेट नहीं किया गया: %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Reset</source>
+        <translation>रीसेट</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Moved the branch back to %1. Undo moves it forward again.</source>
+        <translation>ब्रांच को वापस %1 पर ले गए। &quot;पूर्ववत करें&quot; इसे फिर से आगे ले जाता है।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Move the branch back to %1.</source>
+        <translation>ब्रांच को वापस %1 पर ले जाएँ।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Amend the last commit</source>
+        <translation>पिछला कमिट संशोधित करें</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Commit (Save version)</source>
+        <translation>कमिट (संस्करण संचित करें)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Write a short note saying what changed.</source>
+        <translation>एक छोटा नोट लिखें कि क्या बदला।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>There is no commit to amend yet.</source>
+        <translation>संशोधित करने के लिए अभी कोई कमिट नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+86"/>
+        <source>Couldn&apos;t write the commit message: %1</source>
+        <translation>कमिट संदेश नहीं लिखा जा सका: %1</translation>
+    </message>
+    <message>
+        <location line="-71"/>
+        <source>Nothing is staged. Stage the files to save first.</source>
+        <translation>कुछ भी स्टेज नहीं है। जो फ़ाइलें संचित करनी हैं, पहले उन्हें स्टेज करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+78"/>
+        <source>Git needs your name and email before the first commit. Set them in the Identity step.</source>
+        <translation>पहले कमिट से पहले Git को आपका नाम और ईमेल चाहिए। इन्हें पहचान वाले चरण में सेट करें।</translation>
+    </message>
+    <message>
+        <location line="-74"/>
+        <source>Commit</source>
+        <translation>कमिट</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Replaced the last commit with %1 (new note and staged files).</source>
+        <translation>पिछले कमिट की जगह %1 रखा (नया नोट और स्टेज्ड फ़ाइलें)।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Saved a version %1 on %2 with your note. It is only on this computer until you Push.</source>
+        <translation>आपके नोट के साथ %2 पर संस्करण %1 संचित किया। पुश करने तक यह सिर्फ़ इस कंप्यूटर पर है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(no branch)</source>
+        <translation>(कोई ब्रांच नहीं)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Put the commit back as it was before the amend; the amended changes stay staged.</source>
+        <translation>कमिट को संशोधन से पहले जैसा कर दें; संशोधित बदलाव स्टेज्ड रहते हैं।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Take the commit back; its changes stay staged, nothing is lost.</source>
+        <translation>कमिट वापस लें; उसके बदलाव स्टेज्ड रहते हैं, कुछ नहीं खोता।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Restore version %1</source>
+        <translation>संस्करण %1 वापस लाएँ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown version %1.</source>
+        <translation>अज्ञात संस्करण %1।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Some files still have conflicts. Resolve them (or discard them) first, then restore.</source>
+        <translation>कुछ फ़ाइलों में अब भी कॉन्फ़्लिक्ट हैं। पहले उन्हें हल करें (या उनके बदलाव मिटाएँ), फिर वापस लाएँ।</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Saving a version</source>
+        <translation>संस्करण संचित करना</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
+        <source>Nothing was changed.</source>
+        <translation>कुछ नहीं बदला गया।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Not everything could be put back yet. Undo puts your files, staging and branch back as they were.</source>
+        <translation>अभी सब कुछ वापस नहीं लाया जा सका। &quot;पूर्ववत करें&quot; आपकी फ़ाइलें, स्टेजिंग और ब्रांच पहले जैसी कर देता है।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Put your files, staging and branch back as they were before the restore.</source>
+        <translation>अपनी फ़ाइलें, स्टेजिंग और ब्रांच वैसी कर दें जैसी वापस लाने से पहले थीं।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location filename="../src/git_engine_undo.cpp" line="-443"/>
+        <location line="+81"/>
+        <location line="+839"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing changed: %1</source>
+        <translation>पहले सुरक्षा कॉपी संचित नहीं हो सकी, इसलिए कुछ नहीं बदला: %1</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Saving your current files</source>
+        <translation>आपकी मौजूदा फ़ाइलें संचित करना</translation>
+    </message>
+    <message>
+        <source>Saved before restoring %1</source>
+        <translation type="vanished">%1 वापस लाने से पहले संचित किया</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Restoring</source>
+        <translation>वापस लाना</translation>
+    </message>
+    <message>
+        <source>Restored the version %1</source>
+        <translation type="vanished">संस्करण %1 वापस लाया गया</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
+        <translation>आपकी फ़ाइलें वैसी हो गई हैं जैसी %1 में थीं, और नए संस्करण के रूप में संचित हैं। बीच के संस्करण बने रहते हैं।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Go back to your files as they were before the restore.</source>
+        <translation>फ़ाइलों को वैसा कर दें जैसी वे वापस लाने से पहले थीं।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Stash changes (put aside)</source>
+        <translation>बदलाव स्टैश करें (अलग रखें)</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>There are no changes to stash.</source>
+        <translation>स्टैश करने के लिए कोई बदलाव नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+12"/>
+        <source>Stash</source>
+        <translation>स्टैश</translation>
+    </message>
+    <message>
+        <location line="-5"/>
+        <source>Put your changes aside; your files match the last commit now. Pop the stash to bring them back.</source>
+        <translation>आपके बदलाव अलग रख दिए; अब आपकी फ़ाइलें पिछले कमिट जैसी हैं। उन्हें वापस लाने के लिए स्टैश पॉप करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Your changes were put in a stash before git stopped. Undo brings them back.</source>
+        <translation>git के रुकने से पहले आपके बदलाव एक स्टैश में रख दिए गए थे। &quot;पूर्ववत करें&quot; उन्हें वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Bring the stashed changes back (pop).</source>
+        <translation>स्टैश किए गए बदलाव वापस लाएँ (pop)।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pop stash %1 (bring back)</source>
+        <translation>स्टैश %1 पॉप करें (वापस लाएँ)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+54"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
+        <source>There is no stash %1.</source>
+        <translation>स्टैश %1 मौजूद नहीं है।</translation>
+    </message>
+    <message>
+        <location line="-37"/>
+        <source>Pop stash</source>
+        <translation>स्टैश पॉप</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../src/git_engine_extra.cpp" line="+25"/>
+        <source>The stash conflicts with your files. It is still kept. Fix the conflicts or Undo to go back.</source>
+        <translation>स्टैश आपकी फ़ाइलों से टकराता है। वह अब भी रखा हुआ है। कॉन्फ़्लिक्ट ठीक करें या वापस जाने के लिए &quot;पूर्ववत करें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Put your files back as before the pop.</source>
+        <translation>अपनी फ़ाइलें पॉप से पहले जैसी कर दें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Brought the stashed changes back into your files and removed the stash.</source>
+        <translation>स्टैश किए गए बदलाव आपकी फ़ाइलों में वापस लाए और स्टैश हटा दिया।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Put the changes back into the stash.</source>
+        <translation>बदलाव वापस स्टैश में रखें।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete stash %1</source>
+        <translation>स्टैश %1 हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Delete stash</source>
+        <translation>स्टैश हटाना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted the stash &quot;%1&quot;. A copy is kept for Undo.</source>
+        <translation>स्टैश &quot;%1&quot; हटा दिया। &quot;पूर्ववत करें&quot; के लिए एक कॉपी रखी गई है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Put the stash back.</source>
+        <translation>स्टैश वापस रखें।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+39"/>
+        <source>%n file(s) have conflicts. Pick a side for each (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</source>
+        <translation>
+            <numerusform>%n फ़ाइल में कॉन्फ़्लिक्ट है। उसके लिए एक पक्ष चुनें (या उसे संपादित करें), उसे हल किया हुआ चिह्नित करें, फिर &quot;जारी रखें&quot; दबाएँ। या &quot;निरस्त करें&quot; या &quot;पूर्ववत करें&quot; दबाएँ।</numerusform>
+            <numerusform>%n फ़ाइलों में कॉन्फ़्लिक्ट हैं। हर फ़ाइल के लिए एक पक्ष चुनें (या उसे संपादित करें), उसे हल किया हुआ चिह्नित करें, फिर &quot;जारी रखें&quot; दबाएँ। या &quot;निरस्त करें&quot; या &quot;पूर्ववत करें&quot; दबाएँ।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Abort and go back to how things were before.</source>
+        <translation>निरस्त करें और सब कुछ पहले जैसा कर दें।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_extra.cpp" line="+68"/>
+        <source>Already up to date; nothing changed.</source>
+        <translation>पहले से अप-टू-डेट है; कुछ नहीं बदला।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_extra.cpp" line="+13"/>
+        <source>Move %1 back to %2 (your uncommitted work is kept).</source>
+        <translation>%1 को वापस %2 पर ले जाएँ (आपका अनकमिटेड काम बना रहता है)।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Merge %1 into the current branch</source>
+        <translation>%1 को वर्तमान ब्रांच में मर्ज करें</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Unknown branch or commit %1.</source>
+        <translation>अज्ञात ब्रांच या कमिट %1।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Merge</source>
+        <translation>मर्ज</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Brought the changes from %1 into this branch.</source>
+        <translation>%1 के बदलाव इस ब्रांच में ले आए।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Revert %1 (undo it with a new commit)</source>
+        <translation>%1 रिवर्ट करें (नए कमिट से इसे पलटें)</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location filename="../src/git_engine_undo.cpp" line="-487"/>
+        <source>Revert</source>
+        <translation>रिवर्ट</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Made a new commit that undoes %1. History is kept, so this is safe even after a push.</source>
+        <translation>एक नया कमिट बनाया जो %1 को पलट देता है। इतिहास बना रहता है, इसलिए पुश के बाद भी यह सुरक्षित है।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Copy commit %1 here (cherry-pick)</source>
+        <translation>कमिट %1 यहाँ कॉपी करें (cherry-pick)</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Cherry-pick</source>
+        <translation>चेरी-पिक</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copied the changes of %1 onto this branch as a new commit.</source>
+        <translation>%1 के बदलाव नए कमिट के रूप में इस ब्रांच पर कॉपी किए।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Resolve %1 (keep %2)</source>
+        <translation>%1 हल करें (%2 रखें)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Choose ours or theirs.</source>
+        <translation>हमारा या उनका चुनें।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 has no conflict.</source>
+        <translation>%1 में कोई कॉन्फ़्लिक्ट नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Couldn&apos;t save a safety copy of %1 first, so nothing changed: %2</source>
+        <translation>पहले %1 की सुरक्षा कॉपी संचित नहीं हो सकी, इसलिए कुछ नहीं बदला: %2</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Resolving %1</source>
+        <translation>%1 हल करना</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Kept your version of %1 and marked it resolved.</source>
+        <translation>%1 का आपका संस्करण रखा और उसे हल किया हुआ चिह्नित किया।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Took the incoming version of %1 and marked it resolved.</source>
+        <translation>%1 का आने वाला संस्करण लिया और उसे हल किया हुआ चिह्नित किया।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Put the conflict back in %1, with the file as it was.</source>
+        <translation>%1 में कॉन्फ़्लिक्ट वापस लाएँ, फ़ाइल को पहले जैसा करके।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>Mark %n file(s) resolved</source>
+        <translation>
+            <numerusform>%n फ़ाइल को हल किया हुआ चिह्नित करें</numerusform>
+            <numerusform>%n फ़ाइलों को हल किया हुआ चिह्नित करें</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Marking resolved</source>
+        <translation>हल किया हुआ चिह्नित करना</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Marked %n file(s) as resolved with their current content.</source>
+        <translation>
+            <numerusform>%n फ़ाइल को उसकी मौजूदा सामग्री के साथ हल किया हुआ चिह्नित किया।</numerusform>
+            <numerusform>%n फ़ाइलों को उनकी मौजूदा सामग्री के साथ हल किया हुआ चिह्नित किया।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Mark them as conflicted again; their content stays as it is.</source>
+        <translation>इन्हें फिर से कॉन्फ़्लिक्ट वाला चिह्नित करें; इनकी सामग्री जैसी है वैसी रहती है।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Create tag %1</source>
+        <translation>टैग %1 बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&quot;%1&quot; can&apos;t be a tag name.</source>
+        <translation>&quot;%1&quot; टैग का नाम नहीं हो सकता।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tag %1 already exists.</source>
+        <translation>टैग %1 पहले से मौजूद है।</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Creating tag %1</source>
+        <translation>टैग %1 बनाना</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Labelled %1 as %2.</source>
+        <translation>%1 पर टैग %2 लगाया।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Delete tag %1 again.</source>
+        <translation>टैग %1 फिर से हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete tag %1</source>
+        <translation>टैग %1 हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>There is no tag %1.</source>
+        <translation>टैग %1 मौजूद नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location filename="../src/git_engine_undo.cpp" line="-177"/>
+        <source>Deleting tag %1</source>
+        <translation>टैग %1 हटाना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1 on this computer.</source>
+        <translation>इस कंप्यूटर पर टैग %1 हटाया।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Bring tag %1 back.</source>
+        <translation>टैग %1 वापस लाएँ।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Push tag %1 to %2</source>
+        <translation>टैग %1 को %2 पर पुश करें</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown remote or tag.</source>
+        <translation>अज्ञात रिमोट या टैग।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Pushing tag %1</source>
+        <translation>टैग %1 पुश करना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Uploaded tag %1 to %2.</source>
+        <translation>टैग %1 को %2 पर अपलोड किया।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Delete tag %1 from %2.</source>
+        <translation>%2 से टैग %1 हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag from the server</source>
+        <translation>सर्वर से टैग हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Others may already have downloaded it.</source>
+        <translation>हो सकता है दूसरों ने इसे पहले ही डाउनलोड कर लिया हो।</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Add server %1</source>
+        <translation>सर्वर %1 जोड़ें</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Use a simple name (like origin) and the repository&apos;s address.</source>
+        <translation>एक आसान नाम (जैसे origin) और रिपॉज़िटरी का पता इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Adding server %1</source>
+        <translation>सर्वर %1 जोड़ना</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A server named %1 already exists.</source>
+        <translation>%1 नाम का सर्वर पहले से मौजूद है।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This repository now knows the server %1 as &quot;%2&quot;. Fetch or Push to use it.</source>
+        <translation>यह रिपॉज़िटरी अब सर्वर %1 को &quot;%2&quot; नाम से जानती है। इसे इस्तेमाल करने के लिए फ़ेच या पुश करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Remove server %1 again.</source>
+        <translation>सर्वर %1 फिर से हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Remove server %1</source>
+        <translation>सर्वर %1 हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unknown server %1.</source>
+        <translation>अज्ञात सर्वर %1।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>There is no server named %1.</source>
+        <translation>%1 नाम का कोई सर्वर नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <location filename="../src/git_engine_undo.cpp" line="+29"/>
+        <source>Removing server %1</source>
+        <translation>सर्वर %1 हटाना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This repository no longer knows the server %1. Nothing on the server changed.</source>
+        <translation>यह रिपॉज़िटरी अब सर्वर %1 को नहीं जानती। सर्वर पर कुछ नहीं बदला।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Add server %1 back as it was.</source>
+        <translation>सर्वर %1 को पहले जैसा वापस जोड़ें।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Rename server %1 to %2</source>
+        <translation>सर्वर %1 का नाम बदलकर %2 करें</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Use a simple name like origin.</source>
+        <translation>origin जैसा कोई आसान नाम इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Renaming server %1</source>
+        <translation>सर्वर %1 का नाम बदलना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Server %1 is now called %2.</source>
+        <translation>सर्वर %1 का नाम अब %2 है।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rename server %1 back to %2.</source>
+        <translation>सर्वर %1 का नाम वापस %2 करें।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Change the address of %1</source>
+        <translation>%1 का पता बदलें</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter the repository&apos;s address.</source>
+        <translation>रिपॉज़िटरी का पता दर्ज करें।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Changing the address of %1</source>
+        <translation>%1 का पता बदलना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 now points to %2.</source>
+        <translation>%1 अब %2 की ओर इशारा करता है।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Point %1 back to %2.</source>
+        <translation>%1 को फिर से %2 की ओर करें।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Fetch (Check the server for news)</source>
+        <translation>फ़ेच (सर्वर पर नया देखें)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Fetch</source>
+        <translation>फ़ेच</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Downloaded what&apos;s new on the servers. Your files and branches didn&apos;t change; Pull to bring changes in.</source>
+        <translation>सर्वरों पर जो नया है, वह डाउनलोड किया। आपकी फ़ाइलें और ब्रांच नहीं बदलीं; बदलाव लाने के लिए पुल करें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fetch only downloads; nothing of yours changed.</source>
+        <translation>फ़ेच सिर्फ़ डाउनलोड करता है; आपका कुछ नहीं बदला।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pull (Get latest)</source>
+        <translation>पुल (नवीनतम लाएँ)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+174"/>
+        <location filename="../src/git_engine_extra.cpp" line="-57"/>
+        <source>Unknown server or branch.</source>
+        <translation>अज्ञात सर्वर या ब्रांच।</translation>
+    </message>
+    <message>
+        <location line="-169"/>
+        <location line="+47"/>
+        <location filename="../src/git_engine_extra.cpp" line="+6"/>
+        <source>You&apos;re not on a branch. Switch to a branch first.</source>
+        <translation>आप किसी ब्रांच पर नहीं हैं। पहले किसी ब्रांच पर जाएँ।</translation>
+    </message>
+    <message>
+        <location line="-31"/>
+        <location filename="../src/git_engine_extra.cpp" line="+19"/>
+        <source>This branch isn&apos;t linked to a server branch yet. Push it with &quot;link to server&quot; first, or choose the server and branch to pull.</source>
+        <translation>यह ब्रांच अभी किसी सर्वर ब्रांच से जुड़ी नहीं है। पहले इसे &quot;सर्वर से जोड़ें&quot; के साथ पुश करें, या पुल करने के लिए सर्वर और ब्रांच चुनें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location filename="../src/git_engine_extra.cpp" line="+14"/>
+        <source>Pull</source>
+        <translation>पुल</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Got the latest changes from the server and merged them into your branch.</source>
+        <translation>सर्वर से नवीनतम बदलाव लाए और उन्हें आपकी ब्रांच में मर्ज किया।</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Push (Upload)</source>
+        <translation>पुश (अपलोड करें)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>There is no local branch %1 (make a commit first).</source>
+        <translation>%1 नाम की कोई लोकल ब्रांच नहीं है (पहले एक कमिट करें)।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Add a server first (Connect a host), then push.</source>
+        <translation>पहले एक सर्वर जोड़ें (&quot;होस्ट कनेक्ट करें&quot;), फिर पुश करें।</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <location filename="../src/git_engine_undo.cpp" line="+170"/>
+        <source>Push</source>
+        <translation>पुश</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The server already had everything; nothing was uploaded.</source>
+        <translation>सर्वर पर सब कुछ पहले से था; कुछ भी अपलोड नहीं किया गया।</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Uploaded branch %1 to %2 as a new branch there.</source>
+        <translation>ब्रांच %1 को %2 पर नई ब्रांच के रूप में अपलोड किया।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Uploaded your new commits on %1 to %2 (%3 to %4).</source>
+        <translation>%1 पर आपके नए कमिट %2 पर अपलोड किए (%3 से %4)।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>A push can&apos;t be taken back silently. Choose Revert and push (safe), or move the server back.</source>
+        <translation>पुश को चुपचाप वापस नहीं लिया जा सकता। &quot;रिवर्ट करके पुश करें (सुरक्षित)&quot; चुनें, या सर्वर को वापस ले जाएँ।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Revert and push (safe)</source>
+        <translation>रिवर्ट करके पुश करें (सुरक्षित)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Makes new commits that undo the uploaded ones and uploads them. History is kept, so nobody&apos;s copy breaks.</source>
+        <translation>नए कमिट बनाता है जो अपलोड किए गए कमिट को पलटते हैं, और उन्हें अपलोड करता है। इतिहास बना रहता है, इसलिए किसी की कॉपी नहीं टूटती।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Delete the branch from the server</source>
+        <translation>सर्वर से ब्रांच हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move the server back</source>
+        <translation>सर्वर को वापस ले जाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Deletes %1 on %2. Anyone who already downloaded it keeps a copy.</source>
+        <translation>%2 पर %1 हटाता है। जिसने इसे पहले ही डाउनलोड कर लिया है, उसके पास एक कॉपी रहती है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Moves %1 on %2 back to %3 with --force-with-lease. Anyone who already downloaded the new commits will have problems; use only if nobody else uses this branch.</source>
+        <translation>--force-with-lease से %2 पर %1 को वापस %3 पर ले जाता है। जिसने नए कमिट पहले ही डाउनलोड कर लिए हैं, उसे दिक्कत होगी; इसे तभी इस्तेमाल करें जब यह ब्रांच कोई और इस्तेमाल न करता हो।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Delete %1 from server %2</source>
+        <translation>सर्वर %2 से %1 हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Deleting %1 from the server</source>
+        <translation>सर्वर से %1 हटाना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted branch %1 on %2.</source>
+        <translation>%2 पर ब्रांच %1 हटाई।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Notepatra had no copy of that branch (fetch first next time), so it can&apos;t be put back.</source>
+        <translation>Notepatra के पास उस ब्रांच की कोई कॉपी नहीं थी (अगली बार पहले फ़ेच करें), इसलिए इसे वापस नहीं लाया जा सकता।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Upload branch %1 to %2 again at %3.</source>
+        <translation>ब्रांच %1 को %3 पर फिर से %2 पर अपलोड करें।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Clone %1</source>
+        <translation>%1 क्लोन करें</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Choose a repository address and an empty or new folder.</source>
+        <translation>रिपॉज़िटरी का पता और एक खाली या नया फ़ोल्डर चुनें।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Clone</source>
+        <translation>क्लोन</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Downloaded the repository into %1.</source>
+        <translation>रिपॉज़िटरी %1 में डाउनलोड की।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>To undo a clone, delete the folder %1.</source>
+        <translation>क्लोन को पूर्ववत करने के लिए फ़ोल्डर %1 हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Turn on versions for this folder (git init)</source>
+        <translation>इस फ़ोल्डर के लिए संस्करण चालू करें (git init)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Choose an existing folder.</source>
+        <translation>कोई मौजूदा फ़ोल्डर चुनें।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Versions are already on for this folder.</source>
+        <translation>इस फ़ोल्डर के लिए संस्करण पहले से चालू हैं।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Turning on versions</source>
+        <translation>संस्करण चालू करना</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>This folder now keeps versions. Nothing is saved yet: save a version to start the timeline.</source>
+        <translation>यह फ़ोल्डर अब संस्करण रखता है। अभी कुछ संचित नहीं है: टाइमलाइन शुरू करने के लिए एक संस्करण संचित करें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>To turn versions off again, delete the hidden .git folder in %1.</source>
+        <translation>संस्करण फिर से बंद करने के लिए %1 में छिपा .git फ़ोल्डर हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Set your name and email</source>
+        <translation>अपना नाम और ईमेल सेट करें</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter your name and an email address.</source>
+        <translation>अपना नाम और ईमेल पता दर्ज करें।</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Setting your identity</source>
+        <translation>आपकी पहचान सेट करना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Your commits will be signed as %1 &lt;%2&gt;.</source>
+        <translation>आपके कमिट %1 &lt;%2&gt; के नाम से होंगे।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Put back the previous name and email.</source>
+        <translation>पिछला नाम और ईमेल वापस लगाएँ।</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Remember me (sign-in)</source>
+        <translation>मुझे याद रखें (साइन इन)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Setting up sign-in</source>
+        <translation>साइन इन सेट करना</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Git will remember your sign-in in memory for an hour. No keychain helper was found on this computer; nothing is written to disk.</source>
+        <translation>Git आपका साइन इन एक घंटे तक मेमोरी में याद रखेगा। इस कंप्यूटर पर कोई keychain helper नहीं मिला; डिस्क पर कुछ नहीं लिखा जाता।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Git will remember your sign-in in this computer&apos;s keychain (%1). Notepatra never stores passwords or tokens itself.</source>
+        <translation>Git आपका साइन इन इस कंप्यूटर के keychain (%1) में याद रखेगा। Notepatra खुद कभी पासवर्ड या टोकन संचित नहीं करता।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Put back the previous sign-in setting.</source>
+        <translation>साइन इन की पिछली सेटिंग वापस लगाएँ।</translation>
+    </message>
+    <message>
+        <location filename="../src/git_engine_extra.cpp" line="-94"/>
+        <source>Apply stash %1 (keep it)</source>
+        <translation>स्टैश %1 लागू करें (उसे रखें)</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Put your files back as before the apply (the stash stays in the list).</source>
+        <translation>अपनी फ़ाइलें लागू करने से पहले जैसी कर दें (स्टैश सूची में बना रहता है)।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Apply stash</source>
+        <translation>स्टैश लागू करना</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Brought the stashed changes back into your files. The stash is still in the list.</source>
+        <translation>स्टैश किए गए बदलाव आपकी फ़ाइलों में वापस लाए। स्टैश अब भी सूची में है।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Pull (Get latest, fast-forward only)</source>
+        <translation>पुल (नवीनतम लाएँ, सिर्फ़ फ़ास्ट-फ़ॉरवर्ड)</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Your branch and the server&apos;s branch have both moved on, so a fast-forward isn&apos;t possible. Nothing changed. Pull with a merge to combine them.</source>
+        <translation>आपकी ब्रांच और सर्वर की ब्रांच दोनों आगे बढ़ चुकी हैं, इसलिए फ़ास्ट-फ़ॉरवर्ड संभव नहीं है। कुछ नहीं बदला। दोनों को मिलाने के लिए मर्ज के साथ पुल करें।</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Moved %1 forward to the server&apos;s latest commit.</source>
+        <translation>%1 को सर्वर के नवीनतम कमिट तक आगे बढ़ाया।</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <location filename="../src/git_engine_undo.cpp" line="+295"/>
+        <source>Switch to a branch first.</source>
+        <translation>पहले किसी ब्रांच पर जाएँ।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../src/git_engine_undo.cpp" line="+9"/>
+        <source>Select the commits to change.</source>
+        <translation>बदलने वाले कमिट चुनें।</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <location filename="../src/git_engine_undo.cpp" line="+23"/>
+        <source>Select a continuous run of commits that ends with the newest one.</source>
+        <translation>लगातार कमिट चुनें, जो सबसे नए कमिट पर खत्म हों।</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location filename="../src/git_engine_undo.cpp" line="+14"/>
+        <source>These commits include a merge. Rewriting merges isn&apos;t supported; pick newer commits.</source>
+        <translation>इन कमिट में एक मर्ज शामिल है। मर्ज को दोबारा लिखना समर्थित नहीं है; नए कमिट चुनें।</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <location filename="../src/git_engine_undo.cpp" line="+62"/>
+        <source>A squashed commit needs a kept commit before it to join.</source>
+        <translation>स्क्वैश किए गए कमिट के पहले कोई रखा गया कमिट होना चाहिए, जिसमें वह जुड़ सके।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_undo.cpp" line="+12"/>
+        <source>Write the new message for %1.</source>
+        <translation>%1 के लिए नया संदेश लिखें।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location filename="../src/git_engine_undo.cpp" line="+10"/>
+        <source>The very first commit can&apos;t be split.</source>
+        <translation>सबसे पहला कमिट बाँटा नहीं जा सकता।</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <location filename="../src/git_engine_undo.cpp" line="+20"/>
+        <source>At least one commit must stay.</source>
+        <translation>कम से कम एक कमिट रहना चाहिए।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+21"/>
+        <source>%n commit(s) after the rewrite.</source>
+        <translation>
+            <numerusform>दोबारा लिखने के बाद %n कमिट।</numerusform>
+            <numerusform>दोबारा लिखने के बाद %n कमिट।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/git_engine_undo.cpp" line="-1439"/>
+        <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
+        <translation>पिछली ब्रांच में अभी कोई कमिट नहीं था, इसलिए Notepatra उस पर वापस नहीं जा सकता।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Switching back</source>
+        <translation>वापस जाना</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Already back at %1.</source>
+        <translation>पहले से ही %1 पर वापस हैं।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+250"/>
+        <source>Switch back to %1 first, then Undo.</source>
+        <translation>पहले वापस %1 पर जाएँ, फिर &quot;पूर्ववत करें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="-245"/>
+        <source>The branch has moved since (newer commits). Undo the newer actions first.</source>
+        <translation>तब से ब्रांच आगे बढ़ चुकी है (नए कमिट)। पहले नई क्रियाएँ पूर्ववत करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>These commits are already on the server, so they can&apos;t be taken back quietly. Use Revert instead.</source>
+        <translation>ये कमिट पहले से सर्वर पर हैं, इसलिए इन्हें चुपचाप वापस नहीं लिया जा सकता। इसकी जगह &quot;रिवर्ट&quot; इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Moving back</source>
+        <translation>वापस ले जाना</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Moved back, but couldn&apos;t put your staged changes back: %1</source>
+        <translation>वापस ले गए, पर आपके स्टेज्ड बदलाव वापस नहीं लगा सके: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Moved %1 back to %2. Uncommitted work was kept.</source>
+        <translation>%1 को वापस %2 पर ले गए। अनकमिटेड काम बना रहा।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Restoring settings</source>
+        <translation>सेटिंग्स वापस लगाना</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Put the previous settings back.</source>
+        <translation>पिछली सेटिंग्स वापस लगाएँ।</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Putting the staged changes back</source>
+        <translation>स्टेज्ड बदलाव वापस लगाना</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>History is back, but some of your changes couldn&apos;t be put back from the safety copy (%1): %2</source>
+        <translation>इतिहास वापस आ गया, पर आपके कुछ बदलाव सुरक्षा कॉपी (%1) से वापस नहीं लगाए जा सके: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+14"/>
+        <source>%n file(s) have conflicts. Fix them, mark them resolved, then Continue. Or Abort / Undo to go back.</source>
+        <translation>
+            <numerusform>%n फ़ाइल में कॉन्फ़्लिक्ट है। उसे ठीक करें, हल किया हुआ चिह्नित करें, फिर &quot;जारी रखें&quot; दबाएँ। या वापस जाने के लिए &quot;निरस्त करें&quot; / &quot;पूर्ववत करें&quot;।</numerusform>
+            <numerusform>%n फ़ाइलों में कॉन्फ़्लिक्ट हैं। उन्हें ठीक करें, हल किया हुआ चिह्नित करें, फिर &quot;जारी रखें&quot; दबाएँ। या वापस जाने के लिए &quot;निरस्त करें&quot; / &quot;पूर्ववत करें&quot;।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Stopped at %1 so you can split it: its changes are now unstaged. Stage and commit them in parts, then Continue.</source>
+        <translation>%1 पर रुके ताकि आप इसे बाँट सकें: इसके बदलाव अब अनस्टेज्ड हैं। उन्हें हिस्सों में स्टेज और कमिट करें, फिर &quot;जारी रखें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The rewrite is paused. Continue when ready, or Abort.</source>
+        <translation>दोबारा लिखना रुका हुआ है। तैयार हों तो &quot;जारी रखें&quot; दबाएँ, या &quot;निरस्त करें&quot;।</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>Choose how to undo this: %1.</source>
+        <translation>इसे पूर्ववत करने का तरीका चुनें: %1।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1: %2 Confirm to go ahead.</source>
+        <translation>%1: %2 आगे बढ़ने के लिए पुष्टि करें।</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>An undo can&apos;t be undone from here; do the action again if you need it.</source>
+        <translation>पूर्ववत की गई क्रिया को यहाँ से पूर्ववत नहीं किया जा सकता; ज़रूरत हो तो क्रिया फिर से करें।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>The branch has moved since this commit. Undo the newer actions first.</source>
+        <translation>इस कमिट के बाद ब्रांच आगे बढ़ चुकी है। पहले नई क्रियाएँ पूर्ववत करें।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>This commit is already on the server, so it can&apos;t be taken back quietly. Use Revert to undo it with a new commit.</source>
+        <translation>यह कमिट पहले से सर्वर पर है, इसलिए इसे चुपचाप वापस नहीं लिया जा सकता। नए कमिट से इसे पलटने के लिए &quot;रिवर्ट&quot; इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Undo commit</source>
+        <translation>कमिट पूर्ववत करना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Took the commit back. Its changes are staged, so nothing is lost.</source>
+        <translation>कमिट वापस लिया। इसके बदलाव स्टेज्ड हैं, इसलिए कुछ नहीं खोया।</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Putting the staging back</source>
+        <translation>स्टेजिंग वापस लगाना</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+43"/>
+        <source>Your files, staging and branch are back as they were before the restore.</source>
+        <translation>आपकी फ़ाइलें, स्टेजिंग और ब्रांच वैसी हो गई हैं जैसी वापस लाने से पहले थीं।</translation>
+    </message>
+    <message>
+        <location line="-36"/>
+        <source>Another %1 is in progress now, not the one this entry started. Finish or abort it first.</source>
+        <translation>अभी कोई दूसरा %1 चल रहा है, वह नहीं जो इस प्रविष्टि ने शुरू किया था। पहले उसे पूरा करें या निरस्त करें।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+913"/>
+        <location line="+17"/>
+        <source>Abort</source>
+        <translation>निरस्त करना</translation>
+    </message>
+    <message>
+        <location line="-907"/>
+        <source>Going back before the saved version</source>
+        <translation>संचित संस्करण से पहले की स्थिति पर लौटना</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Another rebase is in progress now, not this rewrite. Finish or abort it first.</source>
+        <translation>अभी कोई दूसरा रीबेस चल रहा है, यह दोबारा लिखने वाला नहीं। पहले उसे पूरा करें या निरस्त करें।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Abort the rewrite</source>
+        <translation>दोबारा लिखना निरस्त करें</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Stopped the rewrite; history is as before.</source>
+        <translation>दोबारा लिखना रोक दिया; इतिहास पहले जैसा है।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>History is back as it was before the rewrite (%1).</source>
+        <translation>इतिहास दोबारा लिखने से पहले जैसा हो गया है (%1)।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location line="+44"/>
+        <source>Switched back, but couldn&apos;t restore your changes: %1</source>
+        <translation>वापस चले गए, पर आपके बदलाव वापस नहीं ला सके: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Switched back.</source>
+        <translation>वापस चले गए।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Branch %1 has new commits since; delete it yourself if you mean to.</source>
+        <translation>तब से ब्रांच %1 में नए कमिट आ गए हैं; अगर आप सच में चाहते हैं तो इसे खुद हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Branch %1 is already gone.</source>
+        <translation>ब्रांच %1 पहले ही हट चुकी है।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Deleted branch %1 again.</source>
+        <translation>ब्रांच %1 फिर से हटाई।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Renaming back</source>
+        <translation>नाम वापस बदलना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch is called %1 again.</source>
+        <translation>ब्रांच का नाम फिर से %1 है।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A branch named %1 exists again, so it wasn&apos;t replaced.</source>
+        <translation>%1 नाम की ब्रांच फिर से मौजूद है, इसलिए उसे बदला नहीं गया।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Branch %1 is back at %2.</source>
+        <translation>ब्रांच %1 वापस %2 पर है।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Couldn&apos;t restore the staging area: %1</source>
+        <translation>स्टेजिंग एरिया वापस नहीं लाया जा सका: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The staging area is back as it was.</source>
+        <translation>स्टेजिंग एरिया पहले जैसा हो गया है।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The branch has moved since. Switch back to the commit you were on (%1) first.</source>
+        <translation>तब से ब्रांच आगे बढ़ चुकी है। पहले उस कमिट (%1) पर वापस जाएँ जिस पर आप थे।</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <location line="+158"/>
+        <source>Couldn&apos;t restore the files: %1</source>
+        <translation>फ़ाइलें वापस नहीं लाई जा सकीं: %1</translation>
+    </message>
+    <message>
+        <location line="-155"/>
+        <source>Brought the discarded changes back.</source>
+        <translation>मिटाए गए बदलाव वापस लाए।</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location line="+120"/>
+        <source>The branch has moved since. Undo the newer actions first.</source>
+        <translation>तब से ब्रांच आगे बढ़ चुकी है। पहले नई क्रियाएँ पूर्ववत करें।</translation>
+    </message>
+    <message>
+        <location line="-96"/>
+        <source>Undo reset</source>
+        <translation>रीसेट पूर्ववत करना</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Moved back, but couldn&apos;t restore your changes: %1</source>
+        <translation>वापस ले गए, पर आपके बदलाव वापस नहीं ला सके: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The branch is back at %1.</source>
+        <translation>ब्रांच वापस %1 पर है।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>That stash is gone, so there is nothing to bring back.</source>
+        <translation>वह स्टैश अब नहीं है, इसलिए वापस लाने को कुछ नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Bringing the stash back</source>
+        <translation>स्टैश वापस लाना</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Your files were left as they were; the stash is still there.</source>
+        <translation>आपकी फ़ाइलें जैसी थीं वैसी छोड़ दी गईं; स्टैश अब भी मौजूद है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Your files could not be put back (%1); the safety copy has them.</source>
+        <translation>आपकी फ़ाइलें वापस नहीं लाई जा सकीं (%1); वे सुरक्षा कॉपी में हैं।</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your stashed changes are back in your files, but not staged: what was staged no longer fits. A copy of the stash is kept (%1).</source>
+        <translation>स्टैश किए गए आपके बदलाव फ़ाइलों में वापस आ गए हैं, पर स्टेज्ड नहीं हैं: जो स्टेज्ड था वह अब फ़िट नहीं बैठता। स्टैश की एक कॉपी रखी गई है (%1)।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Your stashed changes are back in your files.</source>
+        <translation>स्टैश किए गए आपके बदलाव फ़ाइलों में वापस आ गए हैं।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The stash had been removed from the list outside Notepatra; it was brought back from the copy Notepatra keeps.</source>
+        <translation>स्टैश को Notepatra के बाहर सूची से हटा दिया गया था; उसे Notepatra की रखी कॉपी से वापस लाया गया।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+27"/>
+        <source>Putting the stash back</source>
+        <translation>स्टैश वापस रखना</translation>
+    </message>
+    <message>
+        <location line="-6"/>
+        <source>The changes are back in the stash and your files are as before.</source>
+        <translation>बदलाव वापस स्टैश में हैं और आपकी फ़ाइलें पहले जैसी हैं।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>The stash is back (at the top of the list).</source>
+        <translation>स्टैश वापस आ गया है (सूची में सबसे ऊपर)।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The merge (or rebase, cherry-pick, revert) is finished, so the conflict can&apos;t come back.</source>
+        <translation>मर्ज (या रीबेस, चेरी-पिक, रिवर्ट) पूरा हो चुका है, इसलिए कॉन्फ़्लिक्ट वापस नहीं आ सकता।</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Putting the conflict back</source>
+        <translation>कॉन्फ़्लिक्ट वापस लाना</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Marked as conflicted again; the files are as you left them.</source>
+        <translation>फिर से कॉन्फ़्लिक्ट वाला चिह्नित किया; फ़ाइलें वैसी ही हैं जैसी आपने छोड़ी थीं।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The conflict is back, with the file as it was before.</source>
+        <translation>कॉन्फ़्लिक्ट वापस आ गया है, और फ़ाइल पहले जैसी है।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tag %1 has changed since; it was left alone.</source>
+        <translation>तब से टैग %1 बदल चुका है; उसे छेड़ा नहीं गया।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Deleted tag %1 again.</source>
+        <translation>टैग %1 फिर से हटाया।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A tag named %1 exists again, so it wasn&apos;t replaced.</source>
+        <translation>%1 नाम का टैग फिर से मौजूद है, इसलिए उसे बदला नहीं गया।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tag %1 is back.</source>
+        <translation>टैग %1 वापस आ गया।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Deleting the tag from the server</source>
+        <translation>सर्वर से टैग हटाना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1 from %2.</source>
+        <translation>%2 से टैग %1 हटाया।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Server %1 is removed again.</source>
+        <translation>सर्वर %1 फिर से हटा दिया गया।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>A server named %1 exists again, so it was left alone.</source>
+        <translation>%1 नाम का सर्वर फिर से मौजूद है, इसलिए उसे छेड़ा नहीं गया।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Adding server %1 back</source>
+        <translation>सर्वर %1 वापस जोड़ना</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Server %1 is back with its settings.</source>
+        <translation>सर्वर %1 अपनी सेटिंग्स के साथ वापस आ गया।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Renaming the server back</source>
+        <translation>सर्वर का नाम वापस बदलना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Server is called %1 again.</source>
+        <translation>सर्वर का नाम फिर से %1 है।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Restoring the address</source>
+        <translation>पता वापस लगाना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 points to %2 again.</source>
+        <translation>%1 फिर से %2 की ओर इशारा करता है।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Uploading the branch again</source>
+        <translation>ब्रांच फिर से अपलोड करना</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch %1 is back on %2.</source>
+        <translation>ब्रांच %1 वापस %2 पर है।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Moving the server back</source>
+        <translation>सर्वर को वापस ले जाना</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Deleted %1 from %2.</source>
+        <translation>%2 से %1 हटाया।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 on %2 is back at %3. Your local branch still has the commits; Reset it too if you want them gone here.</source>
+        <translation>%2 पर %1 वापस %3 पर है। आपकी लोकल ब्रांच में कमिट अब भी हैं; अगर आप उन्हें यहाँ से भी हटाना चाहते हैं तो उसे भी रीसेट करें।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Switch to %1 first, then Undo.</source>
+        <translation>पहले %1 पर जाएँ, फिर &quot;पूर्ववत करें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The upload contains a merge, which can&apos;t be reverted in one step. Revert the merge commit from History instead.</source>
+        <translation>अपलोड में एक मर्ज है, जिसे एक बार में रिवर्ट नहीं किया जा सकता। इसकी जगह &quot;इतिहास&quot; से मर्ज कमिट को रिवर्ट करें।</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>You have unsaved changes in files the upload changed (%1). Commit (Save version), stash or discard them first, then Undo.</source>
+        <translation>अपलोड से बदली गई फ़ाइलों (%1) में आपके असंचित बदलाव हैं। पहले उन्हें कमिट (संस्करण संचित करें), स्टैश करें या मिटाएँ, फिर &quot;पूर्ववत करें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>The revert commits are made locally; push again when ready.</source>
+        <translation>रिवर्ट कमिट लोकल रूप से बनाए गए हैं; तैयार हों तो फिर से पुश करें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Made commits that undo the upload and pushed them. History is kept.</source>
+        <translation>अपलोड को पलटने वाले कमिट बनाए और उन्हें पुश किया। इतिहास बना रहता है।</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>%1 has moved again since; undo the newer actions first.</source>
+        <translation>तब से %1 फिर आगे बढ़ चुकी है; पहले नई क्रियाएँ पूर्ववत करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 has commits that are already on the server. Use Revert instead.</source>
+        <translation>%1 में ऐसे कमिट हैं जो पहले से सर्वर पर हैं। इसकी जगह &quot;रिवर्ट&quot; इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Restoring %1</source>
+        <translation>%1 वापस लाना</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Branches and tags are back as they were before the command.</source>
+        <translation>ब्रांच और टैग कमांड से पहले जैसे हो गए हैं।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unknown undo kind %1.</source>
+        <translation>पूर्ववत करने का अज्ञात प्रकार %1।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Undo: %1</source>
+        <translation>पूर्ववत: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+48"/>
+        <source>%n file(s) you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</source>
+        <translation>
+            <numerusform>आपकी हटाई हुई %n फ़ाइल वापस आ गई है और रखी गई है, क्योंकि वह तब से बदल गई है या हटाई नहीं जा सकी: %1</numerusform>
+            <numerusform>आपकी हटाई हुई %n फ़ाइलें वापस आ गई हैं और रखी गई हैं, क्योंकि वे तब से बदल गई हैं या हटाई नहीं जा सकीं: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+65"/>
+        <source>Continue</source>
+        <translation>जारी रखना</translation>
+    </message>
+    <message>
+        <location line="-60"/>
+        <location line="+129"/>
+        <source>Nothing is in progress.</source>
+        <translation>कुछ भी चल नहीं रहा है।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-102"/>
+        <source>%n file(s) still have conflicts. Resolve them first.</source>
+        <translation>
+            <numerusform>%n फ़ाइल में अब भी कॉन्फ़्लिक्ट है। पहले उसे हल करें।</numerusform>
+            <numerusform>%n फ़ाइलों में अब भी कॉन्फ़्लिक्ट हैं। पहले उन्हें हल करें।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+51"/>
+        <source>Abort and go back to how things were.</source>
+        <translation>निरस्त करें और सब कुछ पहले जैसा कर दें।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Finished. %1 is at %2.</source>
+        <translation>पूरा हुआ। %1 अब %2 पर है।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This was started outside Notepatra, so the starting point isn&apos;t known.</source>
+        <translation>यह Notepatra के बाहर शुरू किया गया था, इसलिए शुरुआती बिंदु पता नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Go back to %1, before it all started.</source>
+        <translation>सब शुरू होने से पहले की स्थिति, %1 पर वापस जाएँ।</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Stopped and went back to how things were before.</source>
+        <translation>रोककर सब कुछ पहले जैसा कर दिया।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>An abort can&apos;t be undone, but a safety copy of your files was saved (%1).</source>
+        <translation>निरस्त करने को पूर्ववत नहीं किया जा सकता, पर आपकी फ़ाइलों की एक सुरक्षा कॉपी संचित की गई (%1)।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>nothing to save</source>
+        <translation>संचित करने को कुछ नहीं</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+10"/>
+        <source>Rewrite history (%n commit(s))</source>
+        <translation>
+            <numerusform>इतिहास दोबारा लिखें (%n कमिट)</numerusform>
+            <numerusform>इतिहास दोबारा लिखें (%n कमिट)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+58"/>
+        <source>%n of these commits are already on the server. Rewriting them changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</source>
+        <translation>
+            <numerusform>इनमें से %n कमिट पहले से सर्वर पर है। इसे दोबारा लिखने से वह इतिहास बदलता है जो दूसरों के पास हो सकता है। इसकी जगह &quot;रिवर्ट&quot; इस्तेमाल करें, या दोबारा लिखने की पुष्टि करें (बाद में आपको force-with-lease के साथ पुश करना होगा)।</numerusform>
+            <numerusform>इनमें से %n कमिट पहले से सर्वर पर हैं। इन्हें दोबारा लिखने से वह इतिहास बदलता है जो दूसरों के पास हो सकता है। इसकी जगह &quot;रिवर्ट&quot; इस्तेमाल करें, या दोबारा लिखने की पुष्टि करें (बाद में आपको force-with-lease के साथ पुश करना होगा)।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+88"/>
+        <location line="+15"/>
+        <source>Couldn&apos;t prepare the rewrite: %1</source>
+        <translation>दोबारा लिखने की तैयारी नहीं हो सकी: %1</translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>Put history back as it was before the rewrite (%1).</source>
+        <translation>इतिहास को दोबारा लिखने से पहले जैसा कर दें (%1)।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+33"/>
+        <location line="+21"/>
+        <source>Rewrite</source>
+        <translation>दोबारा लिखना</translation>
+    </message>
+    <message>
+        <location line="-52"/>
+        <location line="+56"/>
+        <source>The rewrite didn&apos;t start; nothing changed.</source>
+        <translation>दोबारा लिखना शुरू नहीं हुआ; कुछ नहीं बदला।</translation>
+    </message>
+    <message>
+        <location line="-42"/>
+        <source>Your uncommitted changes are safe in the newest stash entry; apply it to get them back.</source>
+        <translation>आपके अनकमिटेड बदलाव सबसे नए स्टैश में सुरक्षित हैं; उन्हें वापस पाने के लिए उसे लागू करें।</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>The rewrite couldn&apos;t go through, so everything is back as it was.</source>
+        <translation>दोबारा लिखना पूरा नहीं हो सका, इसलिए सब कुछ पहले जैसा कर दिया गया है।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The rewrite was taken back; nothing changed.</source>
+        <translation>दोबारा लिखना वापस ले लिया गया; कुछ नहीं बदला।</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Rewrote the history of %1. These commits were on the server, so push with force-with-lease to update it. Undo restores the old history.</source>
+        <translation>%1 का इतिहास दोबारा लिखा। ये कमिट सर्वर पर थे, इसलिए उसे अपडेट करने के लिए force-with-lease के साथ पुश करें। &quot;पूर्ववत करें&quot; पुराना इतिहास वापस लाता है।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Rewrote the history of %1. Undo restores the old history.</source>
+        <translation>%1 का इतिहास दोबारा लिखा। &quot;पूर्ववत करें&quot; पुराना इतिहास वापस लाता है।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Rewrote history, but your uncommitted changes conflicted when put back. They are safe in the stash.</source>
+        <translation>इतिहास दोबारा लिखा, पर वापस लगाते समय आपके अनकमिटेड बदलावों में कॉन्फ़्लिक्ट हुआ। वे स्टैश में सुरक्षित हैं।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Switched from %1 to %2.</source>
+        <translation>%1 से %2 पर गए।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Created tag %1.</source>
+        <translation>टैग %1 बनाया।</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Created branch %1.</source>
+        <translation>ब्रांच %1 बनाई।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1.</source>
+        <translation>टैग %1 हटाया।</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Deleted branch %1.</source>
+        <translation>ब्रांच %1 हटाई।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Moved %1 from %2 to %3.</source>
+        <translation>%1 को %2 से %3 पर ले गए।</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Ran in terminal: %1</source>
+        <translation>टर्मिनल में चलाया: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Interrupted: %1</source>
+        <translation>बीच में रुका: %1</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Notepatra couldn&apos;t see the repository before and after.</source>
+        <translation>Notepatra पहले और बाद की रिपॉज़िटरी नहीं देख सका।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This command didn&apos;t move any branch or tag, so there is nothing Notepatra can undo for it. File changes are in Changes.</source>
+        <translation>इस कमांड ने कोई ब्रांच या टैग नहीं हिलाया, इसलिए Notepatra इसके लिए कुछ पूर्ववत नहीं कर सकता। फ़ाइलों के बदलाव &quot;बदलाव&quot; में हैं।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Put branches and tags back as they were before the command.</source>
+        <translation>ब्रांच और टैग कमांड से पहले जैसे कर दें।</translation>
+    </message>
+</context>
+<context>
+    <name>GitHistoryModel</name>
+    <message>
+        <location filename="../src/git_history_model.cpp" line="+290"/>
+        <source>Message</source>
+        <translation>संदेश</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Author</source>
+        <translation>लेखक</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Date</source>
+        <translation>तारीख</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Commit</source>
+        <translation>कमिट</translation>
+    </message>
+</context>
+<context>
+    <name>GitHost</name>
+    <message>
+        <location filename="../src/git_host.cpp" line="+111"/>
+        <source>This computer</source>
+        <translation>यह कंप्यूटर</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Git server</source>
+        <translation>Git सर्वर</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>a folder on this computer</source>
+        <translation>इस कंप्यूटर का एक फ़ोल्डर</translation>
+    </message>
+</context>
+<context>
+    <name>GitMergeDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+26"/>
+        <source>Merge a branch</source>
+        <translation>ब्रांच मर्ज करें</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Bring changes into &lt;b&gt;%1&lt;/b&gt; from:</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; में बदलाव यहाँ से लाएँ:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch to merge</source>
+        <translation>मर्ज करने वाली ब्रांच</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Git joins the two lines of work. If both changed the same lines you choose which to keep, and Undo puts things back.</source>
+        <translation>Git काम की दोनों धाराओं को जोड़ता है। अगर दोनों ने एक ही पंक्तियाँ बदली हैं तो आप चुनते हैं कि क्या रखना है, और &quot;पूर्ववत करें&quot; सब कुछ वापस कर देता है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Merge</source>
+        <translation>मर्ज करें</translation>
+    </message>
+</context>
+<context>
+    <name>GitOfficeDiff</name>
+    <message numerus="yes">
+        <location filename="../src/git_office_diff.cpp" line="+40"/>
+        <source>[%n more character(s) not shown]</source>
+        <translation>
+            <numerusform>[%n और वर्ण नहीं दिखाया गया]</numerusform>
+            <numerusform>[%n और वर्ण नहीं दिखाए गए]</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>Cell</source>
+        <translation>सेल</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Before</source>
+        <translation>पहले</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>After</source>
+        <translation>बाद</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change</source>
+        <translation>बदलाव</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>edited</source>
+        <translation>संपादित</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>added</source>
+        <translation>जोड़ा गया</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>removed</source>
+        <translation>हटाया गया</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>new sheet</source>
+        <translation>नई शीट</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>sheet removed</source>
+        <translation>शीट हटाई गई</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>no cell changed</source>
+        <translation>कोई सेल नहीं बदला</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n cell(s) changed</source>
+        <translation>
+            <numerusform>%n सेल बदला</numerusform>
+            <numerusform>%n सेल बदले</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>tab moved, %1</source>
+        <translation>टैब की जगह बदली, %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>renamed, %1</source>
+        <translation>नाम बदला, %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+24"/>
+        <source>%n more changed cell(s) in this sheet are not shown.</source>
+        <translation>
+            <numerusform>इस शीट का %n और बदला हुआ सेल नहीं दिखाया गया।</numerusform>
+            <numerusform>इस शीट के %n और बदले हुए सेल नहीं दिखाए गए।</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+8"/>
+        <source>%n cell(s) changed in this version.</source>
+        <translation>
+            <numerusform>इस संस्करण में %n सेल बदला।</numerusform>
+            <numerusform>इस संस्करण में %n सेल बदले।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No cell changed; the sheet tabs were reordered.</source>
+        <translation>कोई सेल नहीं बदला; शीट टैब का क्रम बदला गया।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No cell changed.</source>
+        <translation>कोई सेल नहीं बदला।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compares cell values and formulas. Formatting, comments, charts, merged cells and whether a sheet is hidden are not compared; dates show as the number stored in the file.</source>
+        <translation>सेल के मान और फ़ॉर्मूले की तुलना करता है। फ़ॉर्मैटिंग, टिप्पणियाँ, चार्ट, मर्ज किए गए सेल और शीट छिपी है या नहीं, इनकी तुलना नहीं होती; तारीखें फ़ाइल में संचित संख्या के रूप में दिखती हैं।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+14"/>
+        <source>%n more sheet(s) are not shown.</source>
+        <translation>
+            <numerusform>%n और शीट नहीं दिखाई गई।</numerusform>
+            <numerusform>%n और शीट नहीं दिखाई गईं।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Showing %1 of %2 changed cells.</source>
+        <translation>%2 में से %1 बदले हुए सेल दिखाए जा रहे हैं।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>heading %1</source>
+        <translation>शीर्षक %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>list item</source>
+        <translation>सूची आइटम</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>table row</source>
+        <translation>टेबल पंक्ति</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>body text</source>
+        <translation>मुख्य टेक्स्ट</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>(was %1)</source>
+        <translation>(पहले %1)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>No paragraph changed.</source>
+        <translation>कोई पैराग्राफ़ नहीं बदला।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n paragraph(s) changed.</source>
+        <translation>
+            <numerusform>%n पैराग्राफ़ बदला।</numerusform>
+            <numerusform>%n पैराग्राफ़ बदले।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compares the body text: paragraphs, headings, lists, tables and text boxes. Headers, footers, footnotes, endnotes, comments and formatting are not compared.</source>
+        <translation>मुख्य टेक्स्ट की तुलना करता है: पैराग्राफ़, शीर्षक, सूचियाँ, टेबल और टेक्स्ट बॉक्स। हेडर, फ़ुटर, फ़ुटनोट, एंडनोट, टिप्पणियाँ और फ़ॉर्मैटिंग की तुलना नहीं होती।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+47"/>
+        <source>... %n unchanged paragraph(s) ...</source>
+        <translation>
+            <numerusform>... %n बिना बदला पैराग्राफ़ ...</numerusform>
+            <numerusform>... %n बिना बदले पैराग्राफ़ ...</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Showing %1 of %2 changed paragraphs.</source>
+        <translation>%2 में से %1 बदले हुए पैराग्राफ़ दिखाए जा रहे हैं।</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>One version is a spreadsheet and the other a text document, so they can&apos;t be compared.</source>
+        <translation>एक संस्करण स्प्रेडशीट है और दूसरा टेक्स्ट दस्तावेज़, इसलिए इनकी तुलना नहीं हो सकती।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The file is empty.</source>
+        <translation>फ़ाइल खाली है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is protected with a password, so its contents can&apos;t be compared.</source>
+        <translation>फ़ाइल पासवर्ड से सुरक्षित है, इसलिए इसकी सामग्री की तुलना नहीं हो सकती।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This is an old-style .xls or .doc file. Only .xlsx, .ods, .docx and .odt can be compared.</source>
+        <translation>यह पुराने तरह की .xls या .doc फ़ाइल है। सिर्फ़ .xlsx, .ods, .docx और .odt की तुलना हो सकती है।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The file isn&apos;t a Word, Excel or OpenDocument file.</source>
+        <translation>यह फ़ाइल Word, Excel या OpenDocument फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This kind of Office file can&apos;t be compared yet.</source>
+        <translation>इस तरह की Office फ़ाइल की तुलना अभी नहीं हो सकती।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is too large to compare here.</source>
+        <translation>यहाँ तुलना करने के लिए फ़ाइल बहुत बड़ी है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is damaged or not a valid Office file.</source>
+        <translation>फ़ाइल खराब है या मान्य Office फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file couldn&apos;t be compared.</source>
+        <translation>फ़ाइल की तुलना नहीं हो सकी।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Old version: %1</source>
+        <translation>पुराना संस्करण: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>New version: %1</source>
+        <translation>नया संस्करण: %1</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>New binary file, %1 bytes.</source>
+        <translation>नई बाइनरी फ़ाइल, %1 बाइट।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Binary file deleted (it had %1 bytes).</source>
+        <translation>बाइनरी फ़ाइल हटाई गई (इसमें %1 बाइट थे)।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Binary file changed: %1 bytes before, %2 bytes now.</source>
+        <translation>बाइनरी फ़ाइल बदली: पहले %1 बाइट, अब %2 बाइट।</translation>
+    </message>
+</context>
+<context>
+    <name>GitResetDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+452"/>
+        <source>Reset to %1</source>
+        <translation>%1 पर रीसेट करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Move &lt;b&gt;%1&lt;/b&gt; back to commit %2. Commits after it leave the branch (Undo brings them back).</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; को वापस कमिट %2 पर ले जाएँ। उसके बाद के कमिट ब्रांच से हट जाते हैं (&quot;पूर्ववत करें&quot; उन्हें वापस लाता है)।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Soft: keep the changes, ready to commit again</source>
+        <translation>सॉफ़्ट: बदलाव रखें, फिर से कमिट करने के लिए तैयार</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mixed: keep the changes as unsaved edits</source>
+        <translation>मिक्स्ड: बदलाव असंचित संपादनों के रूप में रखें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hard: throw the changes away</source>
+        <translation>हार्ड: बदलाव मिटा दें</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Hard reset also throws away every change you have not committed. Those can&apos;t be brought back.</source>
+        <translation>हार्ड रीसेट आपका हर अनकमिटेड बदलाव भी मिटा देता है। उन्हें वापस नहीं लाया जा सकता।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset</source>
+        <translation>रीसेट करें</translation>
+    </message>
+</context>
+<context>
+    <name>GitRewriteDialog</name>
+    <message>
+        <location line="-453"/>
+        <location line="+52"/>
+        <source>Reword</source>
+        <translation>संदेश बदलें</translation>
+    </message>
+    <message>
+        <location line="-50"/>
+        <location line="+51"/>
+        <source>Squash</source>
+        <translation>मिलाएँ</translation>
+    </message>
+    <message>
+        <location line="-49"/>
+        <location line="+51"/>
+        <source>Drop</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <location line="-49"/>
+        <location line="+50"/>
+        <source>Split</source>
+        <translation>बाँटें</translation>
+    </message>
+    <message>
+        <location line="-46"/>
+        <location line="+41"/>
+        <source>Keep</source>
+        <translation>रखें</translation>
+    </message>
+    <message>
+        <location line="-33"/>
+        <location line="+131"/>
+        <location line="+272"/>
+        <source>Rewrite history</source>
+        <translation>इतिहास दोबारा लिखें</translation>
+    </message>
+    <message>
+        <location line="-393"/>
+        <source>Change the most recent commits on this branch. Nothing happens until you press Rewrite history, and the whole rewrite can be undone from the activity log.</source>
+        <translation>इस ब्रांच के सबसे हाल के कमिट बदलें। &quot;इतिहास दोबारा लिखें&quot; दबाने तक कुछ नहीं होता, और पूरे बदलाव को गतिविधि लॉग से पूर्ववत किया जा सकता है।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Commits (newest first)</source>
+        <translation>कमिट (सबसे नया पहले)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Action</source>
+        <translation>क्रिया</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Commit</source>
+        <translation>कमिट</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+272"/>
+        <source>Message</source>
+        <translation>संदेश</translation>
+    </message>
+    <message>
+        <location line="-270"/>
+        <source>Commits to rewrite</source>
+        <translation>दोबारा लिखने वाले कमिट</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Keep the commit as it is.</source>
+        <translation>कमिट को जैसा है वैसा रखें।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change the commit&apos;s message.</source>
+        <translation>कमिट का संदेश बदलें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Join the commit into the older one below it.</source>
+        <translation>कमिट को उसके नीचे वाले पुराने कमिट में मिलाएँ।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove the commit and its changes.</source>
+        <translation>कमिट और उसके बदलाव हटाएँ।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Stop at this commit with its changes unsaved, so you can save them as several commits, then press Continue.</source>
+        <translation>इस कमिट पर उसके बदलावों को असंचित छोड़कर रुकें, ताकि आप उन्हें कई कमिट के रूप में संचित कर सकें, फिर &quot;जारी रखें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Move up (newer)</source>
+        <translation>ऊपर ले जाएँ (नया)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move up</source>
+        <translation>ऊपर ले जाएँ</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Move down (older)</source>
+        <translation>नीचे ले जाएँ (पुराना)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move down</source>
+        <translation>नीचे ले जाएँ</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <location line="+6"/>
+        <source>New message</source>
+        <translation>नया संदेश</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Preview: the new history</source>
+        <translation>पूर्वावलोकन: नया इतिहास</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Preview of the new history</source>
+        <translation>नए इतिहास का पूर्वावलोकन</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Rewrite anyway. I will force-push, and everyone else must fetch again.</source>
+        <translation>फिर भी दोबारा लिखें। मुझे फ़ोर्स-पुश करना होगा, और बाकी सबको फिर से फ़ेच करना होगा।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Revert instead (safe)</source>
+        <translation>इसकी जगह रिवर्ट करें (सुरक्षित)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Adds new commits that undo the dropped ones; nothing on the server is rewritten.</source>
+        <translation>नए कमिट जोड़ता है जो हटाए गए कमिट को पलटते हैं; सर्वर पर कुछ भी दोबारा नहीं लिखा जाता।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>These commits are on a server. Tick the box to rewrite anyway, or use Revert.</source>
+        <translation>ये कमिट किसी सर्वर पर हैं। फिर भी दोबारा लिखने के लिए बॉक्स पर टिक करें, या &quot;रिवर्ट&quot; इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>The oldest commit here has nothing older to join. Select one more commit below it in History first.</source>
+        <translation>यहाँ के सबसे पुराने कमिट के नीचे मिलाने के लिए कोई पुराना कमिट नहीं है। पहले &quot;इतिहास&quot; में उसके नीचे का एक और कमिट चुनें।</translation>
+    </message>
+    <message>
+        <location line="+112"/>
+        <source>Message of the joined commit</source>
+        <translation>मिलाए गए कमिट का संदेश</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>%1  (split into several commits)</source>
+        <translation>%1  (कई कमिट में बाँटा जाएगा)</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>... older history stays as it is</source>
+        <translation>... पुराना इतिहास जैसा है वैसा रहता है</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Some of these commits are already on a server. Rewriting them means a force push, and anyone who has them must fetch again.</source>
+        <translation>इनमें से कुछ कमिट पहले से किसी सर्वर पर हैं। इन्हें दोबारा लिखने का मतलब है फ़ोर्स-पुश, और जिसके पास भी ये हैं उसे फिर से फ़ेच करना होगा।</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Rewriting...</source>
+        <translation>दोबारा लिखा जा रहा है...</translation>
+    </message>
+</context>
+<context>
+    <name>GitTagDialog</name>
+    <message>
+        <location line="+74"/>
+        <source>Tag %1</source>
+        <translation>%1 पर टैग लगाएँ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Name:</source>
+        <translation>नाम:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>optional note</source>
+        <translation>वैकल्पिक नोट</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Note:</source>
+        <translation>नोट:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A tag is a name for this exact version, such as a release number. Push the tag to share it.</source>
+        <translation>टैग ठीक इसी संस्करण का एक नाम है, जैसे कोई रिलीज़ नंबर। इसे साझा करने के लिए टैग पुश करें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create tag</source>
+        <translation>टैग बनाएँ</translation>
+    </message>
+</context>
+<context>
+    <name>GitTextDialog</name>
+    <message>
+        <location line="-917"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>OK</source>
+        <translation>ठीक है</translation>
+    </message>
+</context>
+<context>
+    <name>GitToolWidget</name>
+    <message>
+        <location filename="../src/gittool.cpp" line="+251"/>
+        <source>just now</source>
+        <translation>अभी-अभी</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n minute(s) ago</source>
+        <translation>
+            <numerusform>%n मिनट पहले</numerusform>
+            <numerusform>%n मिनट पहले</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n hour(s) ago</source>
+        <translation>
+            <numerusform>%n घंटा पहले</numerusform>
+            <numerusform>%n घंटे पहले</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n day(s) ago</source>
+        <translation>
+            <numerusform>%n दिन पहले</numerusform>
+            <numerusform>%n दिन पहले</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>terminal</source>
+        <translation>टर्मिनल</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>MCP</source>
+        <translation>MCP</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>button</source>
+        <translation>बटन</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Conflict</source>
+        <translation>कॉन्फ़्लिक्ट</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>New</source>
+        <translation>नई</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Added</source>
+        <translation>जोड़ी गई</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Deleted</source>
+        <translation>हटाई गई</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Renamed</source>
+        <translation>नाम बदला</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copied</source>
+        <translation>कॉपी की गई</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Type changed</source>
+        <translation>प्रकार बदला</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Changed</source>
+        <translation>बदली गई</translation>
+    </message>
+    <message>
+        <location line="+105"/>
+        <source>%1 by %2 · %3</source>
+        <translation>%1, %2 द्वारा · %3</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Stop the git command that is running now.</source>
+        <translation>अभी चल रही git कमांड रोकें।</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Hide this message</source>
+        <translation>यह संदेश छिपाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hide message</source>
+        <translation>संदेश छिपाएँ</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>Open another folder or repository</source>
+        <translation>दूसरा फ़ोल्डर या रिपॉज़िटरी खोलें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open another folder</source>
+        <translation>दूसरा फ़ोल्डर खोलें</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+1194"/>
+        <location line="+4"/>
+        <source>Tahni</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
+    </message>
+    <message>
+        <location line="-1189"/>
+        <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
+        <translation>आप जिस ब्रांच पर हैं। ↑ अभी तक अपलोड न हुए कमिट, ↓ सर्वर के वे कमिट जो अभी आपके पास नहीं हैं।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+3279"/>
         <source>Fetch</source>
         <translation>फ़ेच करें</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Branch ▾</source>
-        <translation>ब्रांच ▾</translation>
+        <location line="-3278"/>
+        <source>Check the server for new commits without changing your files (git fetch).</source>
+        <translation>अपनी फ़ाइलें बदले बिना सर्वर पर नए कमिट देखें (git fetch)।</translation>
     </message>
     <message>
-        <location line="+15"/>
-        <source>Message (Ctrl+Enter to commit)</source>
-        <translation>संदेश (कमिट करने के लिए Ctrl+Enter)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>✓  Commit</source>
-        <translation>✓  कमिट करें</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>0 files staged</source>
-        <translation>0 फ़ाइलें स्टेज्ड</translation>
-    </message>
-    <message>
-        <location line="+37"/>
-        <source>diff</source>
-        <translation>डिफ़</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Close inline diff</source>
-        <translation>इनलाइन डिफ़ बंद करें</translation>
-    </message>
-    <message>
-        <location line="+46"/>
-        <location line="+573"/>
-        <source>↓ Pull</source>
-        <translation>↓ पुल करें</translation>
-    </message>
-    <message>
-        <location line="-567"/>
-        <location line="+568"/>
-        <source>↑ Push</source>
-        <translation>↑ पुश करें</translation>
-    </message>
-    <message>
-        <location line="-560"/>
-        <source>Stash ▾</source>
-        <translation>स्टैश ▾</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <location line="+726"/>
-        <source>▸  HISTORY</source>
-        <translation>▸  इतिहास</translation>
-    </message>
-    <message>
-        <location line="-706"/>
-        <source>Load 20 more</source>
-        <translation>20 और लोड करें</translation>
-    </message>
-    <message>
-        <location line="+165"/>
-        <source>git command timed out</source>
-        <translation>git कमांड का समय समाप्त हो गया</translation>
-    </message>
-    <message>
-        <location line="+71"/>
-        <source>Git status</source>
-        <translation>Git स्थिति</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>(detached HEAD)</source>
-        <translation>(डिटैच्ड HEAD)</translation>
-    </message>
-    <message>
-        <location line="+110"/>
-        <source>Staged Changes (%1)</source>
-        <translation>स्टेज्ड बदलाव (%1)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Changes (%1)</source>
-        <translation>बदलाव (%1)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Working tree clean</source>
-        <translation>वर्किंग ट्री साफ़ है</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Resolve</source>
-        <translation>हल करें</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Open file with merge-marker helper</source>
-        <translation>मर्ज-मार्कर सहायक के साथ फ़ाइल खोलें</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <location line="+278"/>
-        <location line="+220"/>
-        <source>Unstage</source>
-        <translation>अनस्टेज करें</translation>
-    </message>
-    <message>
-        <location line="-498"/>
-        <location line="+268"/>
-        <location line="+232"/>
-        <source>Stage</source>
-        <translation>स्टेज करें</translation>
-    </message>
-    <message>
-        <location line="-455"/>
-        <source>↓ Pull (%1)</source>
-        <translation>↓ पुल करें (%1)</translation>
+        <location line="+3"/>
+        <source>Pull (Get latest)</source>
+        <translation>पुल (नवीनतम लाएँ)</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>↑ Push (%1)</source>
-        <translation>↑ पुश करें (%1)</translation>
+        <location line="+1814"/>
+        <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
+        <translation>सर्वर के नए कमिट डाउनलोड करें और उन्हें इस ब्रांच में मर्ज करें (git pull)।</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>%1 files staged</source>
-        <translation>%1 फ़ाइलें स्टेज्ड</translation>
+        <location line="-1811"/>
+        <location line="+204"/>
+        <location line="+1598"/>
+        <source>Push (Upload)</source>
+        <translation>पुश (अपलोड करें)</translation>
     </message>
     <message>
-        <location line="+26"/>
-        <source>Commit failed</source>
-        <translation>कमिट विफल</translation>
+        <location line="-1801"/>
+        <location line="+1804"/>
+        <source>Upload your saved versions (commits) to the server (git push).</source>
+        <translation>अपने संचित संस्करण (कमिट) सर्वर पर अपलोड करें (git push)।</translation>
+    </message>
+    <message>
+        <location line="-1802"/>
+        <source>Merge...</source>
+        <translation>मर्ज करें...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bring another branch&apos;s changes into this one (git merge).</source>
+        <translation>दूसरी ब्रांच के बदलाव इस ब्रांच में लाएँ (git merge)।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Clone...</source>
+        <translation>क्लोन करें...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+934"/>
+        <source>Copy a repository from a server onto this computer (git clone).</source>
+        <translation>किसी सर्वर से रिपॉज़िटरी इस कंप्यूटर पर कॉपी करें (git clone)।</translation>
+    </message>
+    <message>
+        <location line="-929"/>
+        <source>Simple</source>
+        <translation>सरल</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Simple: save versions and bring old ones back.</source>
+        <translation>सरल: संस्करण संचित करें और पुराने वापस लाएँ।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Full</source>
+        <translation>पूर्ण</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Full: branches, history, remotes, tags and more.</source>
+        <translation>पूर्ण: ब्रांच, इतिहास, रिमोट, टैग और भी बहुत कुछ।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Guide</source>
+        <translation>गाइड</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Step by step: your name, a host, the first commit and the first push.</source>
+        <translation>कदम-दर-कदम: आपका नाम, एक होस्ट, पहला कमिट और पहला पुश।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Terminal</source>
+        <translation>टर्मिनल</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Show or hide your own terminal, open in this repository.</source>
+        <translation>इस रिपॉज़िटरी में खुला अपना टर्मिनल दिखाएँ या छिपाएँ।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+394"/>
+        <source>More</source>
+        <translation>और</translation>
+    </message>
+    <message>
+        <location line="-393"/>
+        <location line="+394"/>
+        <source>The buttons that do not fit in this window</source>
+        <translation>वे बटन जो इस विंडो में नहीं समाते</translation>
+    </message>
+    <message>
+        <location line="-388"/>
+        <source>Read the repository again</source>
+        <translation>रिपॉज़िटरी फिर से पढ़ें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Refresh</source>
+        <translation>रीफ़्रेश करें</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Open a folder</source>
+        <translation>कोई फ़ोल्डर खोलें</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>Tell git who you are</source>
+        <translation>git को बताएँ कि आप कौन हैं</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your name and email go on every commit you make.</source>
+        <translation>आपका नाम और ईमेल आपके हर कमिट पर जाता है।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+1"/>
+        <source>Your name</source>
+        <translation>आपका नाम</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>you@example.com</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>you@example.com</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your email</source>
+        <translation>आपका ईमेल</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save</source>
+        <translation>संचित करें</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Saves your name and email for all your repositories (git config --global).</source>
+        <translation>आपका नाम और ईमेल आपकी सभी रिपॉज़िटरी के लिए संचित करता है (git config --global)।</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Connect a host</source>
+        <translation>होस्ट कनेक्ट करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Make an empty repository on your host, then paste its address.</source>
+        <translation>अपने होस्ट पर एक खाली रिपॉज़िटरी बनाएँ, फिर उसका पता पेस्ट करें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Host</source>
+        <translation>होस्ट</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Create repository</source>
+        <translation>रिपॉज़िटरी बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Opens the host&apos;s &quot;new repository&quot; page in your browser.</source>
+        <translation>होस्ट का &quot;नई रिपॉज़िटरी&quot; पेज आपके ब्राउज़र में खोलता है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Connect...</source>
+        <translation>कनेक्ट करें...</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Paste the new repository&apos;s address.</source>
+        <translation>नई रिपॉज़िटरी का पता पेस्ट करें।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Save your first version</source>
+        <translation>अपना पहला संस्करण संचित करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tick the files, write what you did, press Commit.</source>
+        <translation>फ़ाइलों पर टिक करें, लिखें कि आपने क्या किया, &quot;कमिट करें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Go to changes</source>
+        <translation>बदलावों पर जाएँ</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Shows the files you changed.</source>
+        <translation>आपकी बदली हुई फ़ाइलें दिखाता है।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+2298"/>
+        <location line="+55"/>
+        <source>Turn on versions for this folder first.</source>
+        <translation>पहले इस फ़ोल्डर के लिए संस्करण चालू करें।</translation>
+    </message>
+    <message>
+        <location line="-2346"/>
+        <source>Upload it (push)</source>
+        <translation>इसे अपलोड करें (push)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sends your commits to the host so they&apos;re safe and shareable.</source>
+        <translation>आपके कमिट होस्ट पर भेजता है, ताकि वे सुरक्षित रहें और साझा किए जा सकें।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Upload your commits to the server (git push).</source>
+        <translation>अपने कमिट सर्वर पर अपलोड करें (git push)।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Words you will see: a commit is a saved version · push uploads your versions · pull downloads other people&apos;s · a branch is a separate line of work you can merge back. Hover any button to see what it does.</source>
+        <translation>आपको ये शब्द दिखेंगे: कमिट एक संचित संस्करण है · पुश आपके संस्करण अपलोड करता है · पुल दूसरों के संस्करण डाउनलोड करता है · ब्रांच काम की एक अलग धारा है जिसे आप वापस मर्ज कर सकते हैं। कोई बटन क्या करता है, यह देखने के लिए उस पर माउस ले जाएँ।</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <location line="+28"/>
+        <location line="+1"/>
+        <location line="+1754"/>
+        <location line="+4"/>
+        <source>Abort</source>
+        <translation>निरस्त करें</translation>
+    </message>
+    <message>
+        <location line="-1787"/>
+        <source>Stop and put everything back as it was before.</source>
+        <translation>रोकें और सब कुछ पहले जैसा कर दें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+1776"/>
+        <location line="+4"/>
+        <location line="+4"/>
+        <source>Continue</source>
+        <translation>जारी रखें</translation>
+    </message>
+    <message>
+        <location line="-1784"/>
+        <source>Finish once every conflict is resolved.</source>
+        <translation>हर कॉन्फ़्लिक्ट हल होने के बाद पूरा करें।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+10"/>
+        <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
+        <translation>
+            <numerusform>%n फ़ाइल में अब भी कॉन्फ़्लिक्ट है। &quot;मेरा रखें&quot;, &quot;उनका रखें&quot; चुनें, या फ़ाइल संपादित करके &quot;हल हुआ चिह्नित करें&quot; दबाएँ।</numerusform>
+            <numerusform>%n फ़ाइलों में अब भी कॉन्फ़्लिक्ट हैं। &quot;मेरा रखें&quot;, &quot;उनका रखें&quot; चुनें, या फ़ाइल संपादित करके &quot;हल हुआ चिह्नित करें&quot; दबाएँ।</numerusform>
+        </translation>
     </message>
     <message>
         <location line="+16"/>
-        <source>Fetch failed</source>
-        <translation>फ़ेच विफल</translation>
+        <source>Stop and put the files back as they were before it started?</source>
+        <translation>रोकें और फ़ाइलें वैसी कर दें जैसी इसके शुरू होने से पहले थीं?</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <source>Pull failed</source>
-        <translation>पुल विफल</translation>
+        <location line="+38"/>
+        <source>Branches, remotes, tags and stashes</source>
+        <translation>ब्रांच, रिमोट, टैग और स्टैश</translation>
     </message>
     <message>
-        <location line="+14"/>
-        <source>Push failed</source>
-        <translation>पुश विफल</translation>
+        <location line="+38"/>
+        <location line="+1"/>
+        <source>New branch name</source>
+        <translation>नई ब्रांच का नाम</translation>
     </message>
     <message>
-        <location line="+14"/>
-        <source>New branch…</source>
-        <translation>नई ब्रांच…</translation>
+        <location line="+1"/>
+        <source>Create</source>
+        <translation>बनाएँ</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <location line="+5"/>
-        <source>New branch</source>
-        <translation>नई ब्रांच</translation>
+        <location line="+1"/>
+        <source>Make a new branch from where you are now and switch to it.</source>
+        <translation>आप अभी जहाँ हैं वहाँ से नई ब्रांच बनाएँ और उस पर जाएँ।</translation>
     </message>
     <message>
-        <location line="-4"/>
-        <source>Branch name:</source>
-        <translation>ब्रांच का नाम:</translation>
+        <location line="+9"/>
+        <source>+ Add remote</source>
+        <translation>+ रिमोट जोड़ें</translation>
     </message>
     <message>
-        <location line="+17"/>
-        <source>Checkout</source>
-        <translation>चेकआउट करें</translation>
+        <location line="+1"/>
+        <source>Connect this repository to a server (GitHub, GitLab, ...).</source>
+        <translation>इस रिपॉज़िटरी को किसी सर्वर (GitHub, GitLab, ...) से जोड़ें।</translation>
     </message>
     <message>
-        <location line="+13"/>
-        <location line="+3"/>
-        <location line="+7"/>
+        <location line="+9"/>
+        <location line="+1"/>
+        <source>Stash note</source>
+        <translation>स्टैश नोट</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Stash</source>
         <translation>स्टैश करें</translation>
     </message>
     <message>
-        <location line="-6"/>
-        <source>Optional stash message:</source>
-        <translation>स्टैश संदेश (वैकल्पिक):</translation>
+        <location line="+1"/>
+        <source>Put your uncommitted changes aside so the files are clean; Pop brings them back (git stash).</source>
+        <translation>अपने अनकमिटेड बदलाव अलग रखें ताकि फ़ाइलें साफ़ रहें; &quot;पॉप करें&quot; उन्हें वापस लाता है (git stash)।</translation>
     </message>
     <message>
-        <location line="+12"/>
-        <source>Pop</source>
-        <translation>पॉप करें</translation>
+        <location line="+38"/>
+        <location line="+40"/>
+        <source>History</source>
+        <translation>इतिहास</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Stash pop</source>
-        <translation>स्टैश पॉप</translation>
+        <location line="-29"/>
+        <location line="+3029"/>
+        <source>Reword...</source>
+        <translation>संदेश बदलें...</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Apply</source>
-        <translation>लागू करें</translation>
+        <location line="-3029"/>
+        <source>Change the message of the selected commits.</source>
+        <translation>चुने गए कमिट का संदेश बदलें।</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Stash apply</source>
-        <translation>स्टैश लागू करें</translation>
+        <location line="+2"/>
+        <location line="+3028"/>
+        <source>Squash...</source>
+        <translation>मिलाएँ...</translation>
     </message>
     <message>
-        <location line="+15"/>
-        <source>▾  HISTORY</source>
-        <translation>▾  इतिहास</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+103"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… और %n अन्य</numerusform>
-            <numerusform>… और %n अन्य</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>यह Git में ट्रैक नहीं है, इसलिए इसे मिटाने पर डिस्क से %n फ़ाइल स्थायी रूप से हटा दी जाएगी (git clean -f)। उसे वापस नहीं लाया जा सकता:
-%1</numerusform>
-            <numerusform>यह Git में ट्रैक नहीं है, इसलिए इसे मिटाने पर डिस्क से %n फ़ाइलें स्थायी रूप से हटा दी जाएँगी (git clean -f)। उन्हें वापस नहीं लाया जा सकता:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>%n नेस्टेड रिपॉज़िटरी फ़ोल्डर अपनी जगह पर बना रहेगा।</numerusform>
-            <numerusform>%n नेस्टेड रिपॉज़िटरी फ़ोल्डर अपनी जगह पर बने रहेंगे।</numerusform>
-        </translation>
+        <location line="-3028"/>
+        <source>Join the selected commits into one.</source>
+        <translation>चुने गए कमिट को एक में मिलाएँ।</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <source>Discard changes</source>
-        <translation>बदलाव मिटाएँ</translation>
+        <location line="+2"/>
+        <location line="+3027"/>
+        <source>Drop...</source>
+        <translation>हटाएँ...</translation>
     </message>
     <message>
-        <location line="-20"/>
-        <source>Discard local changes for:
-%1</source>
-        <translation>इसके लोकल बदलाव मिटाएँ:
-%1</translation>
+        <location line="-3027"/>
+        <source>Remove the selected commits from this branch.</source>
+        <translation>चुने गए कमिट इस ब्रांच से हटाएँ।</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Delete untracked files</source>
-        <translation>अनट्रैक्ड फ़ाइलें हटाएँ</translation>
+        <location line="+2"/>
+        <source>Reorder or split...</source>
+        <translation>क्रम बदलें या बाँटें...</translation>
     </message>
     <message>
-        <location line="+9"/>
-        <location line="+156"/>
+        <location line="+1"/>
+        <source>Move commits up or down, or split one into several. Shows the new history before anything changes.</source>
+        <translation>कमिट ऊपर या नीचे ले जाएँ, या एक को कई में बाँटें। कुछ भी बदलने से पहले नया इतिहास दिखाता है।</translation>
+    </message>
+    <message>
+        <location line="+111"/>
+        <source>Changes</source>
+        <translation>बदलाव</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tick all</source>
+        <translation>सभी पर टिक करें</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Include every changed file in the next commit (git add -A).</source>
+        <translation>हर बदली हुई फ़ाइल को अगले कमिट में शामिल करें (git add -A)।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Untick all</source>
+        <translation>सभी से टिक हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Include nothing yet (git reset).</source>
+        <translation>अभी कुछ भी शामिल न करें (git reset)।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Discard all...</source>
+        <translation>सभी मिटाएँ...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away every uncommitted change. Notepatra keeps a copy first, so Undo brings them back.</source>
+        <translation>हर अनकमिटेड बदलाव मिटा दें। Notepatra पहले एक कॉपी रखता है, इसलिए &quot;पूर्ववत करें&quot; उन्हें वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Discard all changes</source>
+        <translation>सभी बदलाव मिटाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away every change you have not committed, new files included? Notepatra keeps a copy first, so Undo in the activity log brings them back.</source>
+        <translation>नई फ़ाइलों समेत हर अनकमिटेड बदलाव मिटा दें? Notepatra पहले एक कॉपी रखता है, इसलिए गतिविधि लॉग में &quot;पूर्ववत करें&quot; उन्हें वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2909"/>
         <source>Discard</source>
         <translation>मिटाएँ</translation>
     </message>
     <message>
-        <location line="-124"/>
-        <source>Diff · %1</source>
-        <translation>डिफ़ · %1</translation>
+        <location line="-2898"/>
+        <source>Changed files</source>
+        <translation>बदली हुई फ़ाइलें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+128"/>
+        <location line="+195"/>
+        <source>File</source>
+        <translation>फ़ाइल</translation>
+    </message>
+    <message>
+        <location line="-323"/>
+        <source>Status</source>
+        <translation>स्थिति</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ticked files go into the next commit. Click a file to see what changed.</source>
+        <translation>टिक की गई फ़ाइलें अगले कमिट में जाती हैं। क्या बदला, यह देखने के लिए किसी फ़ाइल पर क्लिक करें।</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Describe what you changed</source>
+        <translation>बताएँ कि आपने क्या बदला</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Commit message</source>
+        <translation>कमिट संदेश</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Commit &amp;&amp; Push</source>
+        <translation>कमिट &amp;&amp; पुश</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save a version and upload it to the server in one go.</source>
+        <translation>एक ही बार में संस्करण संचित करें और उसे सर्वर पर अपलोड करें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Save the ticked files as a new version with your message (git commit). Nothing ticked: every change goes in. %1 in the message does the same.</source>
+        <translation>टिक की गई फ़ाइलों को आपके संदेश के साथ नए संस्करण के रूप में संचित करें (git commit)। कुछ भी टिक नहीं है, तो हर बदलाव शामिल होता है। संदेश में %1 भी यही करता है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit (Save version)</source>
+        <translation>कमिट (संस्करण संचित करें)</translation>
     </message>
     <message>
         <location line="+27"/>
-        <source>(failed to load diff)
-%1</source>
-        <translation>(डिफ़ लोड नहीं हो सका)
-%1</translation>
+        <source>Commit</source>
+        <translation>कमिट करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Select a commit in History to see who changed what.</source>
+        <translation>किसने क्या बदला, यह देखने के लिए &quot;इतिहास&quot; में कोई कमिट चुनें।</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Files in this commit</source>
+        <translation>इस कमिट की फ़ाइलें</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Click a file to compare it with the version before.</source>
+        <translation>किसी फ़ाइल की पिछले संस्करण से तुलना करने के लिए उस पर क्लिक करें।</translation>
     </message>
     <message>
         <location line="+16"/>
-        <source>(file is empty or unreadable)</source>
-        <translation>(फ़ाइल खाली है या पढ़ी नहीं जा सकती)</translation>
+        <source>Checkout</source>
+        <translation>चेकआउट करें</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>STAGED</source>
-        <translation>स्टेज्ड</translation>
+        <location line="+1"/>
+        <source>Look at the files exactly as they were in this commit.</source>
+        <translation>फ़ाइलें ठीक वैसी देखें जैसी वे इस कमिट में थीं।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2697"/>
+        <source>Revert</source>
+        <translation>रिवर्ट करें</translation>
+    </message>
+    <message>
+        <location line="-2696"/>
+        <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
+        <translation>एक नया कमिट जोड़ें जो इसे पलट दे। सर्वर पर पहले से मौजूद कमिट के लिए सुरक्षित।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+2699"/>
+        <source>Cherry-pick</source>
+        <translation>चेरी-पिक करें</translation>
+    </message>
+    <message>
+        <location line="-2699"/>
+        <source>Copy this commit&apos;s changes onto your branch.</source>
+        <translation>इस कमिट के बदलाव अपनी ब्रांच पर कॉपी करें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tag...</source>
+        <translation>टैग करें...</translation>
     </message>
     <message>
         <location line="+0"/>
-        <source>CHANGES</source>
+        <source>Give this commit a name, such as v1.0.</source>
+        <translation>इस कमिट को कोई नाम दें, जैसे v1.0।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reset here...</source>
+        <translation>यहाँ रीसेट करें...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move your branch back to this commit (soft, mixed or hard).</source>
+        <translation>अपनी ब्रांच को वापस इस कमिट पर ले जाएँ (सॉफ़्ट, मिक्स्ड या हार्ड)।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Check out %1</source>
+        <translation>%1 चेकआउट करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your files will show this old version, outside any branch. Switch back to a branch to keep working, or create a branch here.</source>
+        <translation>आपकी फ़ाइलें यह पुराना संस्करण दिखाएँगी, किसी ब्रांच के बाहर। काम जारी रखने के लिए किसी ब्रांच पर वापस जाएँ, या यहाँ एक ब्रांच बनाएँ।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2469"/>
+        <location line="+136"/>
+        <source>Check out</source>
+        <translation>चेकआउट करें</translation>
+    </message>
+    <message>
+        <location line="-2565"/>
+        <source>HEAD</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>HEAD</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Save a version whenever you like. Compare any two, or bring an old one back. Word and Excel files show what changed inside them.</source>
+        <translation>जब चाहें संस्करण संचित करें। किन्हीं दो की तुलना करें, या कोई पुराना वापस लाएँ। Word और Excel फ़ाइलों में दिखता है कि उनके अंदर क्या बदला।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>What did you change? (optional)</source>
+        <translation>आपने क्या बदला? (वैकल्पिक)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Version note</source>
+        <translation>संस्करण नोट</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save a version</source>
+        <translation>संस्करण संचित करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Saves every file in this folder as a new version.</source>
+        <translation>इस फ़ोल्डर की हर फ़ाइल को नए संस्करण के रूप में संचित करता है।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Saved versions</source>
+        <translation>संचित संस्करण</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>See changes</source>
+        <translation>बदलाव देखें</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show what changed in this version.</source>
+        <translation>दिखाएँ कि इस संस्करण में क्या बदला।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+1951"/>
+        <source>Restore this version</source>
+        <translation>यह संस्करण वापस लाएँ</translation>
+    </message>
+    <message>
+        <location line="-1950"/>
+        <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
+        <translation>हर फ़ाइल को इस संस्करण जैसा कर दें। आपकी मौजूदा स्थिति पहले एक संस्करण के रूप में संचित होती है, इसलिए कुछ नहीं खोता।</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <location line="+5"/>
+        <source>Files in this version</source>
+        <translation>इस संस्करण की फ़ाइलें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change</source>
         <translation>बदलाव</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>Click a file to see what changed.</source>
+        <translation>क्या बदला, यह देखने के लिए किसी फ़ाइल पर क्लिक करें।</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Keep versions of your work</source>
+        <translation>अपने काम के संस्करण रखें</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Turn on versions for this folder</source>
+        <translation>इस फ़ोल्डर के लिए संस्करण चालू करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Starts keeping versions of this folder (git init). Nothing is uploaded anywhere.</source>
+        <translation>इस फ़ोल्डर के संस्करण रखना शुरू करता है (git init)। कहीं कुछ अपलोड नहीं होता।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Clone a repository...</source>
+        <translation>रिपॉज़िटरी क्लोन करें...</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open another folder...</source>
+        <translation>दूसरा फ़ोल्डर खोलें...</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pick a different folder.</source>
+        <translation>कोई दूसरा फ़ोल्डर चुनें।</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Back</source>
+        <translation>वापस</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Back to the list</source>
+        <translation>सूची पर वापस</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>What changed</source>
+        <translation>क्या बदला</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <location line="+40"/>
+        <source>Git activity</source>
+        <translation>Git गतिविधि</translation>
+    </message>
+    <message>
+        <location line="-39"/>
+        <location line="+2"/>
+        <source>what the buttons ran, and what it did</source>
+        <translation>बटनों ने क्या चलाया, और उससे क्या हुआ</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+30"/>
+        <location line="+1963"/>
+        <location line="+136"/>
+        <location line="+9"/>
+        <source>Undo</source>
+        <translation>पूर्ववत करें</translation>
+    </message>
+    <message>
+        <location line="-2138"/>
+        <source>Put things back as they were before the selected action.</source>
+        <translation>चुनी गई क्रिया से पहले जैसा सब कुछ कर दें।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Show the activity log and the terminal</source>
+        <translation>गतिविधि लॉग और टर्मिनल दिखाएँ</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Time</source>
+        <translation>समय</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>What</source>
+        <translation>क्या</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>From</source>
+        <translation>कहाँ से</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Result</source>
+        <translation>परिणाम</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Commands and output</source>
+        <translation>कमांड और आउटपुट</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Select an action to see the exact commands, their output, and what it did.</source>
+        <translation>सटीक कमांड, उनका आउटपुट और उनसे क्या हुआ, यह देखने के लिए कोई क्रिया चुनें।</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Your terminal</source>
+        <translation>आपका टर्मिनल</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+2"/>
+        <source>type any command; the panels above follow along</source>
+        <translation>कोई भी कमांड टाइप करें; ऊपर के पैनल साथ-साथ अपडेट होते हैं</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>opening...</source>
+        <translation>खुल रहा है...</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Git is not installed on this computer. Install it from git-scm.com, then open this tab again.</source>
+        <translation>इस कंप्यूटर पर Git इंस्टॉल नहीं है। इसे git-scm.com से इंस्टॉल करें, फिर यह टैब दोबारा खोलें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open a file from a project, or choose a folder.</source>
+        <translation>किसी प्रोजेक्ट की फ़ाइल खोलें, या कोई फ़ोल्डर चुनें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is your home folder. Choose a project folder inside it to keep versions of.</source>
+        <translation>%1 आपका होम फ़ोल्डर है। संस्करण रखने के लिए इसके अंदर का कोई प्रोजेक्ट फ़ोल्डर चुनें।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 doesn&apos;t keep versions yet. Turn them on to save versions of your files and bring old ones back; nothing is uploaded unless you connect a server.</source>
+        <translation>%1 अभी संस्करण नहीं रखता। अपनी फ़ाइलों के संस्करण संचित करने और पुराने वापस लाने के लिए इन्हें चालू करें; जब तक आप कोई सर्वर नहीं जोड़ते, कुछ भी अपलोड नहीं होता।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>no versions yet</source>
+        <translation>अभी कोई संस्करण नहीं</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Tahni · %1</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni · %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>%n commit(s) loaded, more as you scroll</source>
+        <translation>
+            <numerusform>%n कमिट लोड हुआ, स्क्रॉल करने पर और</numerusform>
+            <numerusform>%n कमिट लोड हुए, स्क्रॉल करने पर और</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n commit(s)</source>
+        <translation>
+            <numerusform>%n कमिट</numerusform>
+            <numerusform>%n कमिट</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+189"/>
+        <source>Make the window taller to see this step&apos;s buttons.</source>
+        <translation>इस चरण के बटन देखने के लिए विंडो को ऊँचा करें।</translation>
+    </message>
+    <message>
+        <location line="+322"/>
+        <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
+        <translation>Git यह रिपॉज़िटरी नहीं पढ़ सका। क्या फ़ोल्डर हटाया गया या कहीं और ले जाया गया?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Git couldn&apos;t read this repository: %1</source>
+        <translation>Git यह रिपॉज़िटरी नहीं पढ़ सका: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>No versions saved yet. Press Save a version to keep the first one.</source>
+        <translation>अभी कोई संस्करण संचित नहीं है। पहला संस्करण रखने के लिए &quot;संस्करण संचित करें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nothing changed since the last version.</source>
+        <translation>पिछले संस्करण के बाद से कुछ नहीं बदला।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n file(s) changed since the last version.</source>
+        <translation>
+            <numerusform>पिछले संस्करण के बाद से %n फ़ाइल बदली।</numerusform>
+            <numerusform>पिछले संस्करण के बाद से %n फ़ाइलें बदलीं।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Versions of %1</source>
+        <translation>%1 के संस्करण</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>no branch (%1)</source>
+        <translation>कोई ब्रांच नहीं (%1)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>(not on a server yet)</source>
+        <translation>(अभी सर्वर पर नहीं)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Publish branch</source>
+        <translation>ब्रांच प्रकाशित करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Upload this branch to the server for the first time (git push -u).</source>
+        <translation>इस ब्रांच को पहली बार सर्वर पर अपलोड करें (git push -u)।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This branch isn&apos;t connected to a server branch yet. Publish it first.</source>
+        <translation>यह ब्रांच अभी किसी सर्वर ब्रांच से जुड़ी नहीं है। पहले इसे प्रकाशित करें।</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Local branches</source>
+        <translation>लोकल ब्रांच</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>local only</source>
+        <translation>सिर्फ़ लोकल</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is only on this computer. Right-click &gt; Publish to upload it.</source>
+        <translation>%1 सिर्फ़ इस कंप्यूटर पर है। इसे अपलोड करने के लिए राइट-क्लिक &gt; &quot;प्रकाशित करें&quot; चुनें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 follows %2. Click to switch to it.</source>
+        <translation>%1, %2 को फ़ॉलो करती है। उस पर जाने के लिए क्लिक करें।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>You&apos;re on %1.</source>
+        <translation>आप %1 पर हैं।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Remotes</source>
+        <translation>रिमोट</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>%1 on the server. Double-click to work on it here.</source>
+        <translation>सर्वर पर %1। यहाँ इस पर काम करने के लिए डबल-क्लिक करें।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>No server yet</source>
+        <translation>अभी कोई सर्वर नहीं</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Tags</source>
+        <translation>टैग</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Stashes</source>
+        <translation>स्टैश</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Right-click it, or press Enter, to Pop (bring back) or Drop (throw away).</source>
+        <translation>वापस लाने के लिए &quot;पॉप करें&quot; या मिटाने के लिए &quot;हटाएँ&quot; चुनें: इस पर राइट-क्लिक करें या Enter दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+50"/>
+        <location line="+212"/>
+        <source>Renamed from %1</source>
+        <translation>%1 से नाम बदला</translation>
+    </message>
+    <message>
+        <location line="-204"/>
+        <source>Changes: couldn&apos;t be read</source>
+        <translation>बदलाव: पढ़े नहीं जा सके</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Changes: none, everything is saved</source>
+        <translation>बदलाव: कोई नहीं, सब कुछ संचित है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Changes (%1)</source>
+        <translation>बदलाव (%1)</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>Merging into %1</source>
+        <translation>%1 में मर्ज हो रहा है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Merging %1 into %2</source>
+        <translation>%1 को %2 में मर्ज किया जा रहा है</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Continue merge</source>
+        <translation>मर्ज जारी रखें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Abort merge</source>
+        <translation>मर्ज निरस्त करें</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>History rewrite paused, so you can split a commit: save the pieces as commits, then Continue</source>
+        <translation>इतिहास दोबारा लिखना रुका है, ताकि आप एक कमिट बाँट सकें: हिस्सों को कमिट के रूप में संचित करें, फिर &quot;जारी रखें&quot; दबाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Rewriting history</source>
+        <translation>इतिहास दोबारा लिखा जा रहा है</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Abort rewrite</source>
+        <translation>दोबारा लिखना निरस्त करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copying a commit (cherry-pick)</source>
+        <translation>कमिट कॉपी हो रहा है (cherry-pick)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Reverting a commit</source>
+        <translation>कमिट रिवर्ट हो रहा है</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>&lt;b&gt;%1&lt;/b&gt; — resolve the conflicts, then continue</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; — कॉन्फ़्लिक्ट हल करें, फिर जारी रखें</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Keep mine</source>
+        <translation>मेरा रखें</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Use your version of %1.</source>
+        <translation>%1 का अपना संस्करण इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep theirs</source>
+        <translation>उनका रखें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use the incoming version of %1.</source>
+        <translation>%1 का आने वाला संस्करण इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open in editor</source>
+        <translation>एडिटर में खोलें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose line by line in the editor, then press Mark resolved.</source>
+        <translation>एडिटर में पंक्ति-दर-पंक्ति चुनें, फिर &quot;हल हुआ चिह्नित करें&quot; दबाएँ।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mark resolved</source>
+        <translation>हल हुआ चिह्नित करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You fixed %1 by hand: use it as it is now.</source>
+        <translation>आपने %1 को खुद ठीक किया है: इसे अभी जैसा है वैसा इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>%1 still has conflict markers (&lt;&lt;&lt;&lt;&lt;&lt;&lt; or &gt;&gt;&gt;&gt;&gt;&gt;&gt;). Choose a side, or edit them out first.</source>
+        <translation>%1 में अब भी कॉन्फ़्लिक्ट चिह्न (&lt;&lt;&lt;&lt;&lt;&lt;&lt; या &gt;&gt;&gt;&gt;&gt;&gt;&gt;) हैं। कोई पक्ष चुनें, या पहले उन्हें संपादित करके हटाएँ।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+15"/>
+        <source>and %n more file(s)</source>
+        <translation>
+            <numerusform>और %n अन्य फ़ाइल</numerusform>
+            <numerusform>और %n अन्य फ़ाइलें</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Finish.</source>
+        <translation>पूरा करें।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Resolve every file first.</source>
+        <translation>पहले हर फ़ाइल हल करें।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Step %1 done</source>
+        <translation>चरण %1 पूरा</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Step %1 to do</source>
+        <translation>चरण %1 बाकी</translation>
+    </message>
+    <message>
+        <location line="+82"/>
+        <source>%1 &lt;%2&gt;
+%3 · %4</source>
+        <translation>%1 &lt;%2&gt;
+%3 · %4</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+23"/>
+        <source>%n file(s) in this version</source>
+        <translation>
+            <numerusform>इस संस्करण में %n फ़ाइल</numerusform>
+            <numerusform>इस संस्करण में %n फ़ाइलें</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>%1 in %2</source>
+        <translation>%2 में %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>(nothing)</source>
+        <translation>(कुछ नहीं)</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>%1: your changes</source>
+        <translation>%1: आपके बदलाव</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Last commit</source>
+        <translation>पिछला कमिट</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Working copy</source>
+        <translation>वर्किंग कॉपी</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>Comparing...</source>
+        <translation>तुलना हो रही है...</translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>Are you sure?</source>
+        <translation>क्या आप निश्चित हैं?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Go ahead</source>
+        <translation>आगे बढ़ें</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Done.</source>
+        <translation>हो गया।</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1: done.</source>
+        <translation>%1: हो गया।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>That didn&apos;t work.</source>
+        <translation>यह नहीं हो सका।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Use Add remote &gt; Test connection to check the address and sign-in.</source>
+        <translation>पता और साइन इन जाँचने के लिए &quot;रिमोट जोड़ें&quot; &gt; &quot;कनेक्शन जाँचें&quot; इस्तेमाल करें।</translation>
+    </message>
+    <message>
+        <location line="+87"/>
+        <source>Connect a server first: Add remote, then Push.</source>
+        <translation>पहले एक सर्वर जोड़ें: &quot;रिमोट जोड़ें&quot;, फिर &quot;पुश&quot;।</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>There is no other branch to merge yet.</source>
+        <translation>मर्ज करने के लिए अभी कोई दूसरी ब्रांच नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+50"/>
+        <location line="+79"/>
+        <source>Checking %1...</source>
+        <translation>%1 जाँचा जा रहा है...</translation>
+    </message>
+    <message>
+        <location line="-72"/>
+        <location line="+77"/>
+        <source>Connected. The repository is there and you can read it.</source>
+        <translation>कनेक्ट हो गया। रिपॉज़िटरी मौजूद है और आप उसे पढ़ सकते हैं।</translation>
+    </message>
+    <message>
+        <location line="-75"/>
+        <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
+        <translation>सर्वर चाहता है कि आप साइन इन करें। HTTPS के लिए git पहली बार आपका टोकन माँगता है; SSH के लिए अपनी सार्वजनिक कुंजी अपने खाते में जोड़ें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
+        <translation>उस पते पर कुछ नहीं मिला। पता जाँचें, और यह भी कि रिपॉज़िटरी मौजूद है और आपके पास उसकी पहुँच है।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Couldn&apos;t reach the server. Check your internet connection and the address.</source>
+        <translation>सर्वर तक नहीं पहुँच सके। अपना इंटरनेट कनेक्शन और पता जाँचें।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Adding %1...</source>
+        <translation>%1 जोड़ा जा रहा है...</translation>
+    </message>
+    <message>
+        <location line="+69"/>
+        <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
+        <translation>ऐसा फ़ोल्डर चुनें जो अभी मौजूद नहीं है; कॉपी वहीं जाएगी।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Cloning...</source>
+        <translation>क्लोन हो रहा है...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Clone</source>
+        <translation>क्लोन करें</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Turning on versions</source>
+        <translation>संस्करण चालू हो रहे हैं</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Write a short message saying what you changed.</source>
+        <translation>एक छोटा संदेश लिखें कि आपने क्या बदला।</translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>Version of %1</source>
+        <translation>%1 का संस्करण</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Bring every file back to the version from %1? Your current files are saved as a version first, so you can come back to them.</source>
+        <translation>हर फ़ाइल को %1 वाले संस्करण जैसा कर दें? आपकी मौजूदा फ़ाइलें पहले एक संस्करण के रूप में संचित होती हैं, ताकि आप उन पर वापस आ सकें।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Restore</source>
+        <translation>वापस लाएँ</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Select one or more commits in History first.</source>
+        <translation>पहले &quot;इतिहास&quot; में एक या ज़्यादा कमिट चुनें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Switch to a branch first; history is rewritten on a branch.</source>
+        <translation>पहले किसी ब्रांच पर जाएँ; इतिहास किसी ब्रांच पर ही दोबारा लिखा जाता है।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Only commits of the current branch, counted from the newest, can be rewritten. Pick commits on %1.</source>
+        <translation>सिर्फ़ वर्तमान ब्रांच के कमिट, सबसे नए से गिनकर, दोबारा लिखे जा सकते हैं। %1 के कमिट चुनें।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>The range includes a merge commit (%1); merges can&apos;t be rewritten here.</source>
+        <translation>इस दायरे में एक मर्ज कमिट (%1) है; मर्ज यहाँ दोबारा नहीं लिखे जा सकते।</translation>
+    </message>
+    <message>
+        <location line="+126"/>
+        <source>done</source>
+        <translation>हो गया</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>failed</source>
+        <translation>विफल</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>paused</source>
+        <translation>रुका हुआ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>undone</source>
+        <translation>पूर्ववत</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <location line="+59"/>
+        <location line="+3"/>
+        <source>Already undone.</source>
+        <translation>पहले ही पूर्ववत हो चुका है।</translation>
+    </message>
+    <message>
+        <location line="-60"/>
+        <location line="+62"/>
+        <source>Nothing to undo.</source>
+        <translation>पूर्ववत करने को कुछ नहीं।</translation>
+    </message>
+    <message>
+        <location line="-56"/>
+        <location line="+64"/>
+        <source>What this did: %1</source>
+        <translation>इससे क्या हुआ: %1</translation>
+    </message>
+    <message>
+        <location line="-57"/>
+        <source>exit 0</source>
+        <translation>एग्ज़िट 0</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+63"/>
+        <source>exit %1</source>
+        <translation>एग्ज़िट %1</translation>
+    </message>
+    <message>
+        <location line="-26"/>
+        <source>Select an action in the list to undo it.</source>
+        <translation>पूर्ववत करने के लिए सूची में कोई क्रिया चुनें।</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>from the %1</source>
+        <translation>%1 से</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Problem: %1</source>
+        <translation>समस्या: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>ok</source>
+        <translation>ठीक</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>That action is already undone.</source>
+        <translation>वह क्रिया पहले ही पूर्ववत हो चुकी है।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>That action is no longer in the log.</source>
+        <translation>वह क्रिया अब लॉग में नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location line="+9"/>
+        <source>Undo anyway</source>
+        <translation>फिर भी पूर्ववत करें</translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <source>Switch to %1</source>
+        <translation>%1 पर जाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1
+
+Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them back.</source>
+        <translation>%1
+
+फिर भी ब्रांच बदलें? Notepatra पहले आपके बदलावों की कॉपी रखता है, इसलिए &quot;पूर्ववत करें&quot; उन्हें वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Switch anyway</source>
+        <translation>फिर भी बदलें</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Publish to %1</source>
+        <translation>%1 पर प्रकाशित करें</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+101"/>
+        <source>Merge into %1</source>
+        <translation>%1 में मर्ज करें</translation>
+    </message>
+    <message>
+        <location line="-99"/>
         <location line="+66"/>
+        <source>Rename...</source>
+        <translation>नाम बदलें...</translation>
+    </message>
+    <message>
+        <location line="-65"/>
+        <source>Rename branch</source>
+        <translation>ब्रांच का नाम बदलें</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+66"/>
+        <source>New name for %1:</source>
+        <translation>%1 का नया नाम:</translation>
+    </message>
+    <message>
+        <location line="-55"/>
+        <source>Delete...</source>
+        <translation>हटाएँ...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+8"/>
+        <source>Delete branch</source>
+        <translation>ब्रांच हटाएँ</translation>
+    </message>
+    <message>
+        <location line="-7"/>
+        <source>Delete the branch %1 on this computer? Undo brings it back.</source>
+        <translation>इस कंप्यूटर पर ब्रांच %1 हटाएँ? &quot;पूर्ववत करें&quot; इसे वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Delete</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Delete anyway</source>
+        <translation>फिर भी हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+70"/>
+        <source>Push %1 here</source>
+        <translation>%1 को यहाँ पुश करें</translation>
+    </message>
+    <message>
+        <location line="-62"/>
+        <source>Copy address</source>
+        <translation>पता कॉपी करें</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open on %1</source>
+        <translation>%1 पर खोलें</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Change address...</source>
+        <translation>पता बदलें...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change address</source>
+        <translation>पता बदलें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>New address for %1:</source>
+        <translation>%1 का नया पता:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Rename remote</source>
+        <translation>रिमोट का नाम बदलें</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Remove...</source>
+        <translation>हटाएँ...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove remote</source>
+        <translation>रिमोट हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Forget the server %1? Nothing on the server is deleted.</source>
+        <translation>सर्वर %1 को भूल जाएँ? सर्वर पर कुछ नहीं हटाया जाता।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Work on it here (track)</source>
+        <translation>यहाँ इस पर काम करें (track)</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Delete on server...</source>
+        <translation>सर्वर पर हटाएँ...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+4"/>
+        <source>Delete on server</source>
+        <translation>सर्वर पर हटाएँ</translation>
+    </message>
+    <message>
+        <location line="-3"/>
+        <source>Delete the branch %1 from the server %2? Other people lose it too. Undo can put it back.</source>
+        <translation>सर्वर %2 से ब्रांच %1 हटाएँ? यह दूसरों के लिए भी हट जाएगी। &quot;पूर्ववत करें&quot; इसे वापस ला सकता है।</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Push tag to %1</source>
+        <translation>टैग %1 पर पुश करें</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete tag</source>
+        <translation>टैग हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Pop (bring back)</source>
+        <translation>पॉप करें (वापस लाएँ)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Apply (keep it in the list)</source>
+        <translation>लागू करें (सूची में रखें)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Drop (throw away)...</source>
+        <translation>हटाएँ (मिटा दें)...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drop stash</source>
+        <translation>स्टैश हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Throw away these put-aside changes? Undo brings them back.</source>
+        <translation>अलग रखे गए ये बदलाव मिटा दें? &quot;पूर्ववत करें&quot; इन्हें वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drop</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Create branch here...</source>
+        <translation>यहाँ ब्रांच बनाएँ...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>New branch</source>
+        <translation>नई ब्रांच</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Name of the new branch at %1:</source>
+        <translation>%1 पर नई ब्रांच का नाम:</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Copy commit id</source>
+        <translation>कमिट ID कॉपी करें</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Show changes</source>
+        <translation>बदलाव दिखाएँ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Open file</source>
         <translation>फ़ाइल खोलें</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Open diff</source>
-        <translation>डिफ़ खोलें</translation>
+        <location line="+5"/>
+        <source>Discard changes...</source>
+        <translation>बदलाव मिटाएँ...</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Git command failed.</source>
-        <translation>Git कमांड विफल।</translation>
+        <location line="+1"/>
+        <source>Discard changes</source>
+        <translation>बदलाव मिटाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
+        <translation>%1 में किए गए अपने बदलाव मिटा दें? Notepatra पहले एक कॉपी रखता है, इसलिए &quot;पूर्ववत करें&quot; उन्हें वापस ले आता है।</translation>
+    </message>
+</context>
+<context>
+    <name>GitUndoDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <source>Undo: %1</source>
+        <translation>पूर्ववत करें: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>How should this be undone?</source>
+        <translation>इसे कैसे पूर्ववत करें?</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
+        <translation>यह सर्वर पर ब्रांच को दोबारा लिखता है। जिसने भी इसे पहले फ़ेच कर लिया है, उसके पास ऐसे कमिट होंगे जो सर्वर पर अब नहीं हैं।</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>I understand, move the server back</source>
+        <translation>मुझे पता है, सर्वर को वापस ले जाएँ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Undo</source>
+        <translation>पूर्ववत करें</translation>
     </message>
 </context>
 <context>
@@ -5955,7 +10858,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1807"/>
+        <location filename="../src/mainwindow.cpp" line="+1013"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6049,7 +10952,6 @@ Notepatra इसे खोल सकता है, पर लोड करने
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6142,7 +11044,6 @@ Notepatra इसे खोल सकता है, पर लोड करने
 &lt;h3&gt;REST और Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST क्लाइंट:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; फ़ाइल में &lt;code&gt;%9&lt;/code&gt; (टूल्स &amp;gt; अनुरोध भेजें) कर्सर के नीचे वाला अनुरोध भेजता है; साथ में &lt;code&gt;{{variables}}&lt;/code&gt;, &lt;code&gt;http-client.env.json&lt;/code&gt; से एनवायरनमेंट, cURL आयात करें / cURL के रूप में कॉपी करें, और अनुरोधों का इतिहास।&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git इंटीग्रेशन:&lt;/b&gt; एडिटर छोड़े बिना रिपॉज़िटरी की स्थिति और बदली फ़ाइलें देखें, और रिपॉज़िटरी संदर्भ के साथ काम करें।&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git गटर:&lt;/b&gt; संशोधित फ़ाइलों में बदली पंक्तियों के चिह्न सीधे एडिटर के मार्जिन में दिखते हैं।&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6228,7 +11129,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
 </translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+122"/>
         <source>&lt;h2&gt;Language and Lexer Behavior&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Language detection follows file extensions where possible, but you can override it at any time from the &lt;b&gt;Language&lt;/b&gt; menu.&lt;/li&gt;
@@ -6334,7 +11235,7 @@ Notepatra इसे खोल सकता है, पर लोड करने
         <translation>फ़ाइलें खोलें</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2230"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>संचित करना विफल</translation>
@@ -6349,12 +11250,12 @@ Notepatra इसे खोल सकता है, पर लोड करने
 %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-2103"/>
+        <location filename="../src/mainwindow.cpp" line="-1942"/>
         <source>Restoring session...</source>
         <translation>सत्र पुनर्स्थापित हो रहा है...</translation>
     </message>
     <message>
-        <location line="+1807"/>
+        <location line="+1626"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <translation>नहीं खुल सका: %1 (नहीं मिला या फ़ाइल नहीं है)</translation>
     </message>
@@ -6371,7 +11272,7 @@ The file may be read-only, locked by another application, or you may lack write 
 फ़ाइल केवल-पठन हो सकती है, किसी दूसरे ऐप्लिकेशन ने उसे लॉक किया हो सकता है, या आपके पास लिखने की अनुमति न हो।</translation>
     </message>
     <message>
-        <location line="+354"/>
+        <location line="+374"/>
         <source>Save As</source>
         <translation>इस नाम से संचित करें</translation>
     </message>
@@ -6429,7 +11330,7 @@ Close cancelled.</source>
 बंद करना रद्द किया गया।</translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+202"/>
         <location line="+16"/>
         <location line="+5"/>
         <source>Rename</source>
@@ -6948,7 +11849,7 @@ Nothing was renamed.</source>
         <translation>SQL सेल चलाएँ और आगे बढ़ें</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+42"/>
         <source>Show Symbol</source>
         <translation>चिह्न दिखाएँ</translation>
     </message>
@@ -6963,62 +11864,53 @@ Nothing was renamed.</source>
         <translation>पंक्ति का अंत दिखाएँ</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Show Non-Printing Characters</source>
-        <translation>न छपने वाले वर्ण दिखाएँ</translation>
+        <translation type="vanished">न छपने वाले वर्ण दिखाएँ</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Reveal invisible Unicode characters such as ZWSP, NBSP and bidirectional controls</source>
-        <translation>ZWSP, NBSP और द्विदिश नियंत्रण जैसे अदृश्य Unicode वर्ण दिखाएँ</translation>
+        <translation type="vanished">ZWSP, NBSP और द्विदिश नियंत्रण जैसे अदृश्य Unicode वर्ण दिखाएँ</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Show Control Characters &amp;&amp; Unicode EOL</source>
-        <translation>नियंत्रण वर्ण &amp;&amp; Unicode EOL दिखाएँ</translation>
+        <translation type="vanished">नियंत्रण वर्ण &amp;&amp; Unicode EOL दिखाएँ</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Reveal C0/C1 control characters and NEL, LS and PS</source>
-        <translation>C0/C1 नियंत्रण वर्ण और NEL, LS व PS दिखाएँ</translation>
+        <translation type="vanished">C0/C1 नियंत्रण वर्ण और NEL, LS व PS दिखाएँ</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Show Every Other Invisible Character</source>
-        <translation>बाकी सभी अदृश्य वर्ण दिखाएँ</translation>
+        <translation type="vanished">बाकी सभी अदृश्य वर्ण दिखाएँ</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Everything Notepad++&apos;s tables miss: variation selectors, tag characters, Hangul fillers and the rest of Unicode&apos;s format category</source>
-        <translation>वह सब जो Notepad++ की तालिकाओं में छूट जाता है: वेरिएशन सिलेक्टर, टैग वर्ण, हंगुल फ़िलर और Unicode की फ़ॉर्मेट श्रेणी के बाकी वर्ण</translation>
+        <translation type="vanished">वह सब जो Notepad++ की तालिकाओं में छूट जाता है: वेरिएशन सिलेक्टर, टैग वर्ण, हंगुल फ़िलर और Unicode की फ़ॉर्मेट श्रेणी के बाकी वर्ण</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+20"/>
         <source>Show All Characters</source>
         <translation>सभी वर्ण दिखाएँ</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Non-Printing Character Display</source>
-        <translation>न छपने वाले वर्णों का प्रदर्शन</translation>
+        <translation type="vanished">न छपने वाले वर्णों का प्रदर्शन</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>Abbreviation</source>
-        <translation>संक्षिप्त नाम</translation>
+        <translation type="vanished">संक्षिप्त नाम</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+38"/>
         <source>Draw U+200B as &quot;ZWSP&quot;</source>
         <translation>U+200B को &quot;ZWSP&quot; के रूप में दिखाएँ</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Codepoint</source>
-        <translation>कोडपॉइंट</translation>
+        <translation type="vanished">कोडपॉइंट</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Draw U+200B as &quot;U+200B&quot;</source>
         <translation>U+200B को &quot;U+200B&quot; के रूप में दिखाएँ</translation>
     </message>
@@ -7058,7 +11950,7 @@ Nothing was renamed.</source>
         <translation>शब्द रैप</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+26"/>
         <location line="+1"/>
         <source>Fold All</source>
         <translation>सभी फ़ोल्ड करें</translation>
@@ -7126,8 +12018,8 @@ EOL: %6</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>AI सहायक को दाईं ओर डॉक करें    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>AI सहायक को दाईं ओर डॉक करें</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -7160,17 +12052,13 @@ EOL: %6</translation>
         <translation>खोज</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>प्रोजेक्ट खोज      Ctrl+Shift+G</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Recursively search file names AND file contents across a folder tree, streamed to a clickable tree.</source>
         <translation>किसी फ़ोल्डर ट्री में फ़ाइल नाम और फ़ाइल सामग्री, दोनों को रिकर्सिव रूप से खोजें; परिणाम क्लिक करने योग्य ट्री में आते जाते हैं।</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="-3"/>
+        <location line="+45"/>
         <source>Project Search</source>
         <translation>प्रोजेक्ट खोज</translation>
     </message>
@@ -7191,7 +12079,7 @@ EOL: %6</translation>
         <translation>नए टैब में टर्मिनल खोलता है।</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+26"/>
         <source>Markdown Converter</source>
         <translation>Markdown कनवर्टर</translation>
     </message>
@@ -7262,8 +12150,8 @@ EOL: %6</translation>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter — मीटिंग थिंकपैड (टॉगल)        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter — मीटिंग थिंकपैड (टॉगल)</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7370,7 +12258,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 सारी प्रोसेसिंग लोकल है। कुछ भी आपकी मशीन से बाहर नहीं जाता।</translation>
     </message>
     <message>
-        <location line="-4463"/>
+        <location line="-4327"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7408,7 +12296,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7501,7 +12388,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST और Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST क्लाइंट:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; फ़ाइल में &lt;code&gt;%9&lt;/code&gt; (टूल्स &amp;gt; अनुरोध भेजें) कर्सर के नीचे वाला अनुरोध भेजता है; साथ में &lt;code&gt;{{variables}}&lt;/code&gt;, &lt;code&gt;http-client.env.json&lt;/code&gt; से एनवायरनमेंट, cURL आयात करें / cURL के रूप में कॉपी करें, और अनुरोधों का इतिहास।&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git इंटीग्रेशन:&lt;/b&gt; एडिटर छोड़े बिना रिपॉज़िटरी की स्थिति और बदली फ़ाइलें देखें, और रिपॉज़िटरी संदर्भ के साथ काम करें।&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git गटर:&lt;/b&gt; संशोधित फ़ाइलों में बदली पंक्तियों के चिह्न सीधे एडिटर के मार्जिन में दिखते हैं।&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7559,7 +12445,24 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+92"/>
+        <source>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; is the built-in git client. The &lt;b&gt;Tahni&lt;/b&gt; button in the icon row, &lt;b&gt;Tools &amp;gt; Tahni&lt;/b&gt; or &lt;code&gt;%1&lt;/code&gt; opens it for the current file&apos;s folder: save versions, switch and merge branches, read the history, push and pull, with &lt;b&gt;Undo&lt;/b&gt; for every action.&lt;/li&gt;
+&lt;li&gt;It runs &lt;code&gt;git&lt;/code&gt;, which must be installed. &lt;b&gt;Git activity&lt;/b&gt; lists the git commands each button ran; &lt;b&gt;Your terminal&lt;/b&gt; takes any git command, and the panels follow.&lt;/li&gt;
+&lt;/ul&gt;
+
+</source>
+        <translation>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; बिल्ट-इन git क्लाइंट है। आइकन पंक्ति का &lt;b&gt;Tahni&lt;/b&gt; बटन, &lt;b&gt;टूल्स &amp;gt; Tahni&lt;/b&gt; या &lt;code&gt;%1&lt;/code&gt; इसे वर्तमान फ़ाइल के फ़ोल्डर के लिए खोलता है: संस्करण संचित करें, ब्रांच बदलें और मर्ज करें, इतिहास पढ़ें, पुश और पुल करें, और हर क्रिया को &lt;b&gt;पूर्ववत करें&lt;/b&gt;।&lt;/li&gt;
+&lt;li&gt;यह &lt;code&gt;git&lt;/code&gt; चलाता है, जो इंस्टॉल होना चाहिए। &lt;b&gt;Git गतिविधि&lt;/b&gt; में वे git कमांड दिखती हैं जो हर बटन ने चलाईं; &lt;b&gt;आपका टर्मिनल&lt;/b&gt; कोई भी git कमांड लेता है, और पैनल साथ-साथ अपडेट होते हैं।&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>&lt;h2&gt;Tools, Utilities, and Panels&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Markdown tools:&lt;/b&gt; convert selections into lists, tables, headings, links, and code blocks.&lt;/li&gt;
@@ -7588,7 +12491,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2845"/>
+        <location line="+2684"/>
         <source>Save as UTF-8</source>
         <translation>UTF-8 के रूप में संचित करें</translation>
     </message>
@@ -7613,7 +12516,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>बंद करना रद्द किया गया।</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+159"/>
         <source>Could not save the current changes first.</source>
         <translation>मौजूदा बदलाव पहले संचित नहीं किए जा सके।</translation>
     </message>
@@ -7736,7 +12639,64 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>फ़ोनेटिक टाइपिंग (&amp;P)</translation>
     </message>
     <message>
-        <location line="+750"/>
+        <location line="+226"/>
+        <source>Show Control Characters and Line Breaks</source>
+        <translation>कंट्रोल वर्ण और लाइन ब्रेक दिखाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Control characters such as ESC and BEL, and the line breaks that are not CR or LF: vertical tab, form feed, next line, line and paragraph separator</source>
+        <translation>ESC और BEL जैसे कंट्रोल वर्ण, और वे लाइन ब्रेक जो CR या LF नहीं हैं: वर्टिकल टैब, फ़ॉर्म फ़ीड, नेक्स्ट लाइन, लाइन और पैराग्राफ़ सेपरेटर</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show Format Characters and Special Spaces</source>
+        <translation>फ़ॉर्मेट वर्ण और विशेष स्पेस दिखाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Zero-width and bidirectional formatting characters, the byte order mark, tag characters, and every space other than the plain one</source>
+        <translation>ज़ीरो-विड्थ और द्विदिश फ़ॉर्मेटिंग वर्ण, बाइट ऑर्डर मार्क, टैग वर्ण, और सामान्य स्पेस के अलावा हर तरह का स्पेस</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show Default-Ignorable Characters</source>
+        <translation>डिफ़ॉल्ट रूप से अनदेखे जाने वाले वर्ण दिखाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Characters Unicode lets a font draw as nothing: variation selectors, Hangul fillers, joiners and the format characters among them</source>
+        <translation>वे वर्ण जिन्हें Unicode के अनुसार फ़ॉन्ट बिना कुछ दिखाए छोड़ सकता है: वेरिएशन सेलेक्टर, हंगुल फ़िलर, जॉइनर और इनमें शामिल फ़ॉर्मेट वर्ण</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Symbol Labels</source>
+        <translation>चिह्न लेबल</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Short Name</source>
+        <translation>छोटा नाम</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Code Point</source>
+        <translation>कोड पॉइंट</translation>
+    </message>
+    <message>
+        <location line="+255"/>
+        <location filename="../src/mainwindow_gittool.cpp" line="+151"/>
+        <source>Tahni</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Opens Tahni, the built-in git client: save versions, branches, history, push and pull, with Undo for every action.</source>
+        <translation>Tahni खोलता है, बिल्ट-इन git क्लाइंट: संस्करण संचित करना, ब्रांच, इतिहास, पुश और पुल, और हर क्रिया के लिए &quot;पूर्ववत करें&quot;।</translation>
+    </message>
+    <message>
+        <location line="+225"/>
         <source>On-Screen Keyboard</source>
         <translation>ऑन-स्क्रीन कीबोर्ड</translation>
     </message>
@@ -8069,12 +13029,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2632"/>
+        <location line="+2805"/>
         <source>Compare</source>
         <translation>तुलना करें</translation>
     </message>
     <message>
-        <location line="-2632"/>
+        <location line="-2805"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>तुलना के लिए कम से कम 2 खुले टैब चाहिए।</translation>
     </message>
@@ -8094,32 +13054,25 @@ Continue?</source>
         <translation>SQL फ़ॉर्मेटर</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
         <source>Compare (inbuilt)</source>
         <translation>तुलना (बिल्ट-इन)</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation>साथ-साथ फ़ाइल/टैब तुलना। इसका UX, Notepad++ के लिए Pavel Nedev के ComparePlus प्लगइन (https://github.com/pnedev/comparePlus) से प्रेरित है।</translation>
+        <source>Compare two files or tabs side by side, with every difference marked.</source>
+        <translation>दो फ़ाइलों या टैब की साथ-साथ तुलना, हर अंतर चिह्नित।</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Git Integration (inbuilt)</source>
-        <translation>Git इंटीग्रेशन (बिल्ट-इन)</translation>
-    </message>
-    <message>
-        <location line="+40"/>
         <source>Working copy</source>
-        <translation>वर्किंग कॉपी</translation>
+        <translation type="vanished">वर्किंग कॉपी</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>Resolve conflicts — %1</source>
-        <translation>कॉन्फ़्लिक्ट हल करें — %1</translation>
+        <translation type="vanished">कॉन्फ़्लिक्ट हल करें — %1</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+4"/>
         <source>JSON Tools (inbuilt)</source>
         <translation>JSON टूल्स (बिल्ट-इन)</translation>
     </message>
@@ -8479,13 +13432,24 @@ Notepatra को फिर से शुरू करें।</translation>
         </translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+232"/>
+        <source>
+
+GIT
+  %1Tahni (versions, branches, Undo)</source>
+        <translation>
+
+GIT
+  %1Tahni (संस्करण, ब्रांच, पूर्ववत करें)</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;%3 file extensions · %4 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number, %3 = file extension count, %4 = lexer count.</extracomment>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI युग के लिए बना पहला एडिटर।&lt;/p&gt;&lt;p&gt;Linux, macOS और Windows के लिए बेहद तेज़ नेटिव कोड एडिटर।&lt;br&gt;नेटिव C++ + Rust। कोई Electron नहीं।&lt;br&gt;%3 फ़ाइल एक्सटेंशन · %4 भाषा लेक्सर। प्लगइन सिस्टम। 2 GB फ़ाइलें।&lt;br&gt;6 AI बैकएंड — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI। शून्य टेलीमेट्री।&lt;/p&gt;&lt;p&gt;वेबसाइट: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;सोर्स: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;परिकल्पना: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;। Claude के साथ बनाया गया।&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2190"/>
+        <location line="+2457"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>टाइपिंग: %1</translation>
@@ -8495,7 +13459,7 @@ Notepatra को फिर से शुरू करें।</translation>
         <translation type="vanished">मैक्रो %1 बार चलाया गया।</translation>
     </message>
     <message>
-        <location line="-2452"/>
+        <location line="-2721"/>
         <source>&amp;Save Current Macro...</source>
         <translation>वर्तमान मैक्रो संचित करें (&amp;S)...</translation>
     </message>
@@ -8803,7 +13767,7 @@ INSERT
   %2हेक्स कोड &lt;-&gt; वर्ण (Word की तरह)</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Check for Updates...</source>
         <translation>अपडेट जाँचें...</translation>
     </message>
@@ -8926,7 +13890,12 @@ INSERT
         <translation>बिल्ट-इन टर्मिनल खोलें</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>Open Tahni, the git client: branches, history, commit, push and pull</source>
+        <translation>Tahni खोलें, git क्लाइंट: ब्रांच, इतिहास, कमिट, पुश और पुल</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Compare</source>
         <comment>toolbar button</comment>
         <translation>तुलना</translation>
@@ -8995,7 +13964,7 @@ INSERT
         <translation>पूर्वावलोकन टॉगल करें — Markdown / HTML / .ipynb / SQL सेल (%1) — चालू / बंद</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+38"/>
         <source>Open a file first</source>
         <translation>पहले कोई फ़ाइल खोलें</translation>
     </message>
@@ -9005,12 +13974,17 @@ INSERT
         <translation>पहले कोड चुनें, फिर Ctrl+I दबाएँ</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+101"/>
+        <source>Unsaved edits from the last session were not replayed: %1.</source>
+        <translation>पिछले सत्र के असंचित बदलाव फिर से लागू नहीं किए गए: %1।</translation>
+    </message>
+    <message>
+        <location line="+265"/>
         <source>Another Notepatra window is restoring your saved session — this window opened separately and won&apos;t auto-save the session.</source>
         <translation>Notepatra की दूसरी विंडो आपका संचित सत्र पुनर्स्थापित कर रही है — यह विंडो अलग से खुली है और सत्र को अपने-आप संचित नहीं करेगी।</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>The previous Notepatra session didn&apos;t finish restoring — likely a file in your tab list hung on open.
 Your tab list is preserved at:
 %1
@@ -9021,18 +13995,23 @@ To retry, remove the problematic entry from that file, then rename it back to se
 फिर से प्रयास करने के लिए उस फ़ाइल से समस्या वाली प्रविष्टि हटाएँ, फिर उसका नाम वापस session.json कर दें।</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+88"/>
+        <source>The latest edits of tab &quot;%1&quot; were not replayed: %2.</source>
+        <translation>टैब &quot;%1&quot; के नवीनतम बदलाव फिर से लागू नहीं किए गए: %2।</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Session tab dropped — file could not be read: %1</source>
         <translation>सत्र का टैब हटाया गया — फ़ाइल पढ़ी नहीं जा सकी: %1</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+72"/>
+        <location line="+86"/>
         <source>Session tab dropped — file no longer exists: %1</source>
         <translation>सत्र का टैब हटाया गया — फ़ाइल अब मौजूद नहीं है: %1</translation>
     </message>
     <message>
-        <location line="+125"/>
+        <location line="+145"/>
         <source>…and %1 more</source>
         <translation>…और %1</translation>
     </message>
@@ -9042,12 +14021,21 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>Notepatra — शुरुआत की सूचनाएँ</translation>
     </message>
     <message>
-        <location line="+180"/>
+        <location line="+202"/>
         <source>File Deleted</source>
         <translation>फ़ाइल हटाई गई</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>The Git action took &quot;%1&quot; out of the folder.
+
+Keep this file in editor?</source>
+        <translation>Git क्रिया ने &quot;%1&quot; को फ़ोल्डर से हटा दिया।
+
+इस फ़ाइल को एडिटर में रखें?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>The file &quot;%1&quot; has been deleted by another program.
 
 Keep this file in editor?</source>
@@ -9056,12 +14044,27 @@ Keep this file in editor?</source>
 इस फ़ाइल को एडिटर में रखें?</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+49"/>
         <source>File Changed</source>
         <translation>फ़ाइल बदली गई</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>The Git action changed &quot;%1&quot;, and its tab has changes you have not saved.
+
+Do you want to reload it?
+
+  Yes = Reload from disk (lose your changes)
+  No = Keep your version</source>
+        <translation>Git क्रिया ने &quot;%1&quot; को बदल दिया है, और इसके टैब में ऐसे बदलाव हैं जो आपने संचित नहीं किए।
+
+क्या आप इसे फिर से लोड करना चाहते हैं?
+
+  हाँ = डिस्क से फिर से लोड करें (आपके बदलाव मिट जाएँगे)
+  नहीं = अपना संस्करण रखें</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>The file &quot;%1&quot; has been modified by another program.
 
 Do you want to reload it?
@@ -9251,11 +14254,31 @@ Notepatra v%1</translation>
         <source>Later</source>
         <translation>बाद में</translation>
     </message>
+    <message>
+        <location line="-4205"/>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>%1 MB से बड़ी फ़ाइलों के लिए शब्द रैप बंद रहता है: उन्हें रैप करने से एडिटर रुक जाएगा।</translation>
+    </message>
+    <message>
+        <location line="+2736"/>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>टैब &quot;%1&quot; का बिना सहेजा टेक्स्ट वापस नहीं लाया जा सका: उसकी रिकवरी फ़ाइल नहीं मिली।</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow_gittool.cpp" line="-37"/>
+        <source>Resolve conflicts - %1</source>
+        <translation>कॉन्फ़्लिक्ट हल करें - %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>All conflicts resolved. Save the file, then press Mark resolved in Tahni.</source>
+        <translation>सभी कॉन्फ़्लिक्ट हल हो गए। फ़ाइल संचित करें, फिर Tahni में &quot;हल हुआ चिह्नित करें&quot; दबाएँ।</translation>
+    </message>
 </context>
 <context>
     <name>McpBridge</name>
     <message>
-        <location filename="../src/mcp_bridge.cpp" line="+582"/>
+        <location filename="../src/mcp_bridge.cpp" line="+560"/>
         <source>The text is %1 characters long; the preview leaves out %2 characters in the middle.</source>
         <translation>टेक्स्ट %1 वर्ण लंबा है; पूर्वावलोकन में बीच के %2 वर्ण छोड़ दिए गए हैं।</translation>
     </message>
@@ -9288,13 +14311,13 @@ Notepatra v%1</translation>
         <translation>... और %1</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+29"/>
         <source>[code points: %1]</source>
         <extracomment>Approval card: %1 lists the branch name&apos;s characters as U+XXXX code points.</extracomment>
         <translation>[कोड पॉइंट: %1]</translation>
     </message>
     <message>
-        <location line="+1660"/>
+        <location line="+1757"/>
         <source>insert %1 chars into &apos;%2&apos; at line %3, col %4</source>
         <translation>&apos;%2&apos; में पंक्ति %3, स्तंभ %4 पर %1 वर्ण डालें</translation>
     </message>
@@ -9330,7 +14353,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1853"/>
+        <location line="+1890"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -9338,8 +14361,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1851"/>
-        <location line="+1853"/>
+        <location line="-1888"/>
+        <location line="+1890"/>
         <source>
 
 Replace with:
@@ -9351,7 +14374,7 @@ Replace with:
 </translation>
     </message>
     <message>
-        <location line="-1852"/>
+        <location line="-1889"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(कुछ नहीं: मिलान हटा दिया जाता है)</translation>
     </message>
@@ -9366,7 +14389,7 @@ Replace with:
         <translation>&apos;%1&apos; को %2 में संचित करें</translation>
     </message>
     <message>
-        <location line="+316"/>
+        <location line="+329"/>
         <source>create note &apos;%1&apos; (%2 chars)</source>
         <translation>नोट &apos;%1&apos; बनाएँ (%2 वर्ण)</translation>
     </message>
@@ -9387,14 +14410,14 @@ Replace with:
     </message>
     <message>
         <location line="+82"/>
-        <location line="+369"/>
-        <location line="+85"/>
-        <location line="+1879"/>
+        <location line="+377"/>
+        <location line="+101"/>
+        <location line="+1626"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>मौजूदा फ़ाइल ओवरराइट करें: %1</translation>
     </message>
     <message>
-        <location line="-2330"/>
+        <location line="-2101"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>&apos;%1&apos; को %2 के रूप में %3 में निर्यात करें</translation>
     </message>
@@ -9409,12 +14432,12 @@ Replace with:
         <translation>(खाली सोर्स)</translation>
     </message>
     <message>
-        <location line="+232"/>
+        <location line="+240"/>
         <source>export query results from &apos;%1&apos; to %2</source>
         <translation>&apos;%1&apos; से क्वेरी के परिणाम %2 में निर्यात करें</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+100"/>
         <source>export a chart as %1 to %2</source>
         <translation>चार्ट को %1 के रूप में %2 में निर्यात करें</translation>
     </message>
@@ -9611,12 +14634,11 @@ Matches per tab:
         <translation type="vanished">%1 में git checkout --: %2 फ़ाइलों के अनकमिटेड बदलाव मिटाएँ</translation>
     </message>
     <message>
-        <location line="+260"/>
         <source>Data loss: the working-tree changes in these files are thrown away and cannot be recovered. Each file goes back to its staged (or last committed) content; staged changes are kept and untracked files are never touched.</source>
-        <translation>डेटा हानि: इन फ़ाइलों के वर्किंग-ट्री बदलाव मिटा दिए जाते हैं और वापस नहीं पाए जा सकते। हर फ़ाइल अपनी स्टेज्ड (या आखिरी कमिट की गई) सामग्री पर लौट जाती है; स्टेज्ड बदलाव बने रहते हैं और अनट्रैक्ड फ़ाइलों को कभी नहीं छुआ जाता।</translation>
+        <translation type="vanished">डेटा हानि: इन फ़ाइलों के वर्किंग-ट्री बदलाव मिटा दिए जाते हैं और वापस नहीं पाए जा सकते। हर फ़ाइल अपनी स्टेज्ड (या आखिरी कमिट की गई) सामग्री पर लौट जाती है; स्टेज्ड बदलाव बने रहते हैं और अनट्रैक्ड फ़ाइलों को कभी नहीं छुआ जाता।</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+381"/>
         <source>Staged files on the credential deny-list: %1</source>
         <translation>क्रेडेंशियल निषेध-सूची में शामिल स्टेज्ड फ़ाइलें: %1</translation>
     </message>
@@ -9624,8 +14646,42 @@ Matches per tab:
         <source>git commit on branch &apos;%1&apos; in %2: %3 staged file(s); hooks run</source>
         <translation type="vanished">%2 में ब्रांच &apos;%1&apos; पर git commit: %3 स्टेज्ड फ़ाइलें; hooks चलेंगे</translation>
     </message>
-    <message>
+    <message numerus="yes">
+        <location line="-77"/>
+        <source>discard the uncommitted changes (staged and unstaged) in %n file(s) in %1</source>
+        <translation>
+            <numerusform>%1 में %n फ़ाइल के अनकमिटेड बदलाव (स्टेज्ड और अनस्टेज्ड) मिटाएँ</numerusform>
+            <numerusform>%1 में %n फ़ाइलों के अनकमिटेड बदलाव (स्टेज्ड और अनस्टेज्ड) मिटाएँ</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <location line="+6"/>
+        <source>and delete %n untracked file(s)</source>
+        <translation>
+            <numerusform>और %n अनट्रैक्ड फ़ाइल हटाएँ</numerusform>
+            <numerusform>और %n अनट्रैक्ड फ़ाइलें हटाएँ</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Deleted:</source>
+        <translation>हटाई जाएँगी:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Data loss risk: the uncommitted changes in these files are thrown away (staged ones too). A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>डेटा हानि का जोखिम: इन फ़ाइलों के अनकमिटेड बदलाव (स्टेज्ड वाले भी) मिटा दिए जाते हैं। एक सुरक्षा कॉपी रखी जाती है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) उन्हें वापस ला सकता है।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file(s) added); hooks run</source>
+        <translation>
+            <numerusform>%2 में ब्रांच &apos;%1&apos; पर git commit --amend: पिछला कमिट बदलें (%n स्टेज्ड फ़ाइल जोड़ी गई); hooks चलेंगे</numerusform>
+            <numerusform>%2 में ब्रांच &apos;%1&apos; पर git commit --amend: पिछला कमिट बदलें (%n स्टेज्ड फ़ाइलें जोड़ी गईं); hooks चलेंगे</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Message:
 %1
 
@@ -9638,7 +14694,7 @@ Staged files:
 %2</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+65"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3 and switch to it</source>
         <translation>%3 में &apos;%2&apos; के वर्तमान कमिट पर ब्रांच &apos;%1&apos; बनाएँ और उस पर जाएँ</translation>
     </message>
@@ -9648,9 +14704,295 @@ Staged files:
         <translation>%3 में &apos;%2&apos; के वर्तमान कमिट पर ब्रांच &apos;%1&apos; बनाएँ</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+4"/>
+        <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3 and switch to it</source>
+        <translation>%3 में &apos;%2&apos; पर ब्रांच &apos;%1&apos; बनाएँ और उस पर जाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3</source>
+        <translation>%3 में &apos;%2&apos; पर ब्रांच &apos;%1&apos; बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+66"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos; (git refuses if it would overwrite local changes; open files reload from disk)</source>
         <translation>%1 में ब्रांच बदलें: &apos;%2&apos; -&gt; &apos;%3&apos; (अगर इससे लोकल बदलाव ओवरराइट होंगे तो git मना कर देता है; खुली फ़ाइलें डिस्क से फिर से लोड होती हैं)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+79"/>
+        <source>git stash push in %1: set aside the changes in %n tracked file(s) (untracked files stay)</source>
+        <translation>
+            <numerusform>%1 में git stash push: %n ट्रैक की गई फ़ाइल के बदलाव अलग रखें (अनट्रैक्ड फ़ाइलें बनी रहती हैं)</numerusform>
+            <numerusform>%1 में git stash push: %n ट्रैक की गई फ़ाइलों के बदलाव अलग रखें (अनट्रैक्ड फ़ाइलें बनी रहती हैं)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>git stash drop in %1: delete stash@{%2} (&apos;%3&apos;)</source>
+        <translation>%1 में git stash drop: stash@{%2} (&apos;%3&apos;) हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A copy is kept, so Undo in Tahni (or git_undo) can bring the stash back.</source>
+        <translation>एक कॉपी रखी जाती है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) स्टैश वापस ला सकता है।</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and drop it if it applies cleanly</source>
+        <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
+        <translation>%2 में git stash %1: stash@{%3} (&apos;%4&apos;) फिर से लागू करें और ठीक से लागू हो जाए तो उसे हटा दें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and keep it</source>
+        <translation>%2 में git stash %1: stash@{%3} (&apos;%4&apos;) फिर से लागू करें और उसे रखें</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+39"/>
+        <source>git fetch --all --prune in %1: download what is new from %n remote(s) (network; your files and branches do not change)</source>
+        <translation>
+            <numerusform>%1 में git fetch --all --prune: %n रिमोट से नया डाउनलोड करें (नेटवर्क; आपकी फ़ाइलें और ब्रांच नहीं बदलतीं)</numerusform>
+            <numerusform>%1 में git fetch --all --prune: %n रिमोट से नया डाउनलोड करें (नेटवर्क; आपकी फ़ाइलें और ब्रांच नहीं बदलतीं)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+372"/>
+        <source>undo in %1: %2</source>
+        <translation>%1 में पूर्ववत करें: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+390"/>
+        <source>rewrite history of &apos;%1&apos; in %2: the newest %n commit(s) become %3</source>
+        <translation>
+            <numerusform>%2 में &apos;%1&apos; का इतिहास दोबारा लिखें: सबसे नया %n कमिट %3 बन जाता है</numerusform>
+            <numerusform>%2 में &apos;%1&apos; का इतिहास दोबारा लिखें: सबसे नए %n कमिट %3 बन जाते हैं</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
+        <translation type="vanished">कमिट ID बदल जाती हैं। एक बैकअप रखा जाता है, इसलिए Git टूल में &quot;पूर्ववत करें&quot; (या git_undo) इतिहास वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>कमिट ID बदल जाती हैं। एक बैकअप रखा जाता है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) इतिहास वापस ले आता है।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>%n of these commits are already on the server.</source>
+        <translation>
+            <numerusform>इनमें से %n कमिट पहले से सर्वर पर है।</numerusform>
+            <numerusform>इनमें से %n कमिट पहले से सर्वर पर हैं।</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>git merge --no-ff &apos;%1&apos; into &apos;%2&apos; in %3 (always makes a merge commit; stops on conflicts)</source>
+        <translation>%3 में &apos;%1&apos; को &apos;%2&apos; में git merge --no-ff करें (हमेशा मर्ज कमिट बनता है; कॉन्फ़्लिक्ट पर रुकता है)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>git merge &apos;%1&apos; into &apos;%2&apos; in %3 (stops on conflicts)</source>
+        <translation>%3 में &apos;%1&apos; को &apos;%2&apos; में git merge करें (कॉन्फ़्लिक्ट पर रुकता है)</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>git revert %1 in %2: add a new commit on &apos;%3&apos; that undoes it (stops on conflicts)</source>
+        <translation>%2 में git revert %1: &apos;%3&apos; पर एक नया कमिट जोड़ें जो इसे पलट दे (कॉन्फ़्लिक्ट पर रुकता है)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>git cherry-pick %1 in %2: copy it onto &apos;%3&apos; as a new commit (stops on conflicts)</source>
+        <translation>%2 में git cherry-pick %1: इसे नए कमिट के रूप में &apos;%3&apos; पर कॉपी करें (कॉन्फ़्लिक्ट पर रुकता है)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>mark %n file(s) as resolved in %1 (git add)</source>
+        <translation>
+            <numerusform>%1 में %n फ़ाइल को हल किया हुआ चिह्नित करें (git add)</numerusform>
+            <numerusform>%1 में %n फ़ाइलों को हल किया हुआ चिह्नित करें (git add)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+16"/>
+        <source>resolve %n conflicted file(s) in %1 by keeping our side (the current branch)</source>
+        <translation>
+            <numerusform>%1 में कॉन्फ़्लिक्ट वाली %n फ़ाइल को हमारा पक्ष (वर्तमान ब्रांच) रखकर हल करें</numerusform>
+            <numerusform>%1 में कॉन्फ़्लिक्ट वाली %n फ़ाइलों को हमारा पक्ष (वर्तमान ब्रांच) रखकर हल करें</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>resolve %n conflicted file(s) in %1 by keeping their side (the incoming change)</source>
+        <translation>
+            <numerusform>%1 में कॉन्फ़्लिक्ट वाली %n फ़ाइल को उनका पक्ष (आने वाला बदलाव) रखकर हल करें</numerusform>
+            <numerusform>%1 में कॉन्फ़्लिक्ट वाली %n फ़ाइलों को उनका पक्ष (आने वाला बदलाव) रखकर हल करें</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The other side&apos;s changes in these files are dropped. Undo in Tahni (or git_undo) brings them back.</source>
+        <translation>इन फ़ाइलों में दूसरे पक्ष के बदलाव हटा दिए जाते हैं। Tahni में &quot;पूर्ववत करें&quot; (या git_undo) उन्हें वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+52"/>
+        <source>continue the %1 in progress in %2</source>
+        <translation>%2 में चल रहा %1 जारी रखें</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>abort the %1 in progress in %2 and go back to how things were before it started</source>
+        <translation>%2 में चल रहा %1 निरस्त करें और सब कुछ उसके शुरू होने से पहले जैसा कर दें</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Changes made while resolving are thrown away. A safety copy of your files is kept.</source>
+        <translation>हल करते समय किए गए बदलाव मिटा दिए जाते हैं। आपकी फ़ाइलों की एक सुरक्षा कॉपी रखी जाती है।</translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>create tag &apos;%1&apos; at %2 in %3</source>
+        <translation>%3 में %2 पर टैग &apos;%1&apos; बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>create annotated tag &apos;%1&apos; at %2 in %3</source>
+        <translation>%3 में %2 पर एनोटेटेड टैग &apos;%1&apos; बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>delete tag &apos;%1&apos; in %2 (only here, not on the server)</source>
+        <translation>%2 में टैग &apos;%1&apos; हटाएँ (सिर्फ़ यहाँ, सर्वर पर नहीं)</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>git push %1 tag &apos;%2&apos; from %3 (network)</source>
+        <translation>%3 से git push %1: टैग &apos;%2&apos; भेजें (नेटवर्क)</translation>
+    </message>
+    <message>
+        <location line="+91"/>
+        <source>check that %1 answers (git ls-remote; network; nothing changes)</source>
+        <translation>जाँचें कि %1 जवाब देता है (git ls-remote; नेटवर्क; कुछ नहीं बदलता)</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>git remote add &apos;%1&apos; %2 in %3</source>
+        <translation>%3 में git remote add &apos;%1&apos; %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>point remote &apos;%1&apos; at %2 in %3</source>
+        <translation>%3 में रिमोट &apos;%1&apos; को %2 की ओर करें</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>rename remote &apos;%1&apos; to &apos;%2&apos; in %3</source>
+        <translation>%3 में रिमोट &apos;%1&apos; का नाम बदलकर &apos;%2&apos; करें</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>remove remote &apos;%1&apos; from %2</source>
+        <translation>%2 से रिमोट &apos;%1&apos; हटाएँ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Its remote-tracking branches go too. Undo in Tahni (or git_undo) adds it back.</source>
+        <translation>इसकी रिमोट-ट्रैकिंग ब्रांच भी हट जाती हैं। Tahni में &quot;पूर्ववत करें&quot; (या git_undo) इसे वापस जोड़ देता है।</translation>
+    </message>
+    <message>
+        <location line="+82"/>
+        <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3 and switch to it</source>
+        <translation>%3 में &apos;%2&apos; को ट्रैक करने वाली लोकल ब्रांच &apos;%1&apos; बनाएँ और उस पर जाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3</source>
+        <translation>%3 में &apos;%2&apos; को ट्रैक करने वाली लोकल ब्रांच &apos;%1&apos; बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>git push -u %1 %2 in %3: publish &apos;%2&apos; and link it (network; never forced)</source>
+        <translation>%3 में git push -u %1 %2: &apos;%2&apos; प्रकाशित करें और उसे जोड़ें (नेटवर्क; कभी force नहीं)</translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>delete branch &apos;%1&apos; on the server &apos;%2&apos; (from %3; network)</source>
+        <translation>सर्वर &apos;%2&apos; पर ब्रांच &apos;%1&apos; हटाएँ (%3 से; नेटवर्क)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Notepatra has no copy of this branch, so it cannot be restored afterwards.</source>
+        <translation>Notepatra के पास इस ब्रांच की कोई कॉपी नहीं है, इसलिए बाद में इसे वापस नहीं लाया जा सकता।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It goes for everyone using the server. Undo in Tahni (or git_undo) can upload it again.</source>
+        <translation>यह सर्वर इस्तेमाल करने वाले सभी लोगों के लिए हट जाती है। Tahni में &quot;पूर्ववत करें&quot; (या git_undo) इसे फिर से अपलोड कर सकता है।</translation>
+    </message>
+    <message>
+        <location line="+65"/>
+        <source>rename branch &apos;%1&apos; to &apos;%2&apos; in %3</source>
+        <translation>%3 में ब्रांच &apos;%1&apos; का नाम बदलकर &apos;%2&apos; करें</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>delete branch &apos;%1&apos; in %2, even if it has commits no other branch has (it was at %3)</source>
+        <translation>%2 में ब्रांच &apos;%1&apos; हटाएँ, भले ही उसमें ऐसे कमिट हों जो किसी और ब्रांच में नहीं हैं (यह %3 पर थी)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>delete branch &apos;%1&apos; in %2 (it was at %3)</source>
+        <translation>%2 में ब्रांच &apos;%1&apos; हटाएँ (यह %3 पर थी)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Its last commit is kept, so Undo in Tahni (or git_undo) can bring the branch back.</source>
+        <translation>इसका आख़िरी कमिट रखा जाता है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) ब्रांच वापस ला सकता है।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>link branch &apos;%1&apos; to &apos;%2&apos; in %3 (pull and push use it)</source>
+        <translation>%3 में ब्रांच &apos;%1&apos; को &apos;%2&apos; से जोड़ें (पुल और पुश इसी का इस्तेमाल करते हैं)</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>git reset --%1 in %2: move &apos;%3&apos; to %4</source>
+        <translation>%2 में git reset --%1: &apos;%3&apos; को %4 पर ले जाएँ</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commits that leave the branch:</source>
+        <translation>ब्रांच से हटने वाले कमिट:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Uncommitted changes thrown away:</source>
+        <translation>मिटाए जाने वाले अनकमिटेड बदलाव:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Data loss risk: uncommitted changes in tracked files are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>डेटा हानि का जोखिम: ट्रैक की गई फ़ाइलों के अनकमिटेड बदलाव मिटा दिए जाते हैं। एक सुरक्षा कॉपी रखी जाती है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) उन्हें वापस ला सकता है।</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>set your git name and email for every repository (global) to %1 &lt;%2&gt;</source>
+        <translation>हर रिपॉज़िटरी के लिए (global) अपना git नाम और ईमेल %1 &lt;%2&gt; सेट करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>set your git name and email for %3 to %1 &lt;%2&gt;</source>
+        <translation>%3 के लिए अपना git नाम और ईमेल %1 &lt;%2&gt; सेट करें</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>git clone %1 into %2 (network)</source>
+        <translation>%1 को %2 में git clone करें (नेटवर्क)</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>git init in %1: start keeping versions of this folder</source>
+        <translation>%1 में git init: इस फ़ोल्डर के संस्करण रखना शुरू करें</translation>
     </message>
     <message>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
@@ -9662,7 +15004,7 @@ Staged files:
         <translation type="vanished">%1 में git stash push -u: %2 फ़ाइलों के बदलाव अलग रखें, अनट्रैक्ड फ़ाइलों सहित (&apos;%3&apos;)</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="-1846"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
         <translation>%2 में git stash %1: नवीनतम स्टैश (stash@{0}) फिर से लागू करें और ठीक से लागू हो जाए तो उसे हटा दें</translation>
@@ -9673,29 +15015,39 @@ Staged files:
         <translation>%2 में git stash %1: नवीनतम स्टैश (stash@{0}) फिर से लागू करें और उसे रखें</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="-37"/>
+        <location line="+1160"/>
         <source>Message:
 </source>
         <translation>संदेश:
 </translation>
     </message>
     <message>
-        <location line="+30"/>
         <source>git fetch from remote &apos;%1&apos; in %2 (network)</source>
-        <translation>%2 में रिमोट &apos;%1&apos; से git fetch (नेटवर्क)</translation>
+        <translation type="vanished">%2 में रिमोट &apos;%1&apos; से git fetch (नेटवर्क)</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-1005"/>
         <source>git pull --ff-only: fast-forward &apos;%1&apos; to &apos;%2&apos; in %3 (network; refused if the branches diverged)</source>
         <translation>git pull --ff-only: %3 में &apos;%1&apos; को &apos;%2&apos; तक फ़ास्ट-फ़ॉरवर्ड करें (नेटवर्क; ब्रांचें अलग हो गई हों तो मना)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
+        <source>git pull: merge &apos;%2&apos; into &apos;%1&apos; in %3 (network; may create a merge commit or stop on conflicts)</source>
+        <translation>git pull: %3 में &apos;%2&apos; को &apos;%1&apos; में मर्ज करें (नेटवर्क; मर्ज कमिट बन सकता है या कॉन्फ़्लिक्ट पर रुक सकता है)</translation>
+    </message>
+    <message>
+        <location line="+89"/>
+        <source>git push -u: send &apos;%1&apos; to &apos;%2&apos; in %3 and link them (network; never forced)</source>
+        <translation>git push -u: %3 में &apos;%1&apos; को &apos;%2&apos; पर भेजें और दोनों को जोड़ें (नेटवर्क; कभी force नहीं)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>git push: send &apos;%1&apos; to &apos;%2&apos; in %3 (network; never forced)</source>
         <translation>git push: %3 में &apos;%1&apos; को &apos;%2&apos; पर भेजें (नेटवर्क; कभी force नहीं)</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location filename="../src/mcp_bridge.cpp" line="+243"/>
         <source>stage hunk %1 of %2 (%3) into the git index</source>
         <translation>%2 (%3) का हंक %1 git इंडेक्स में स्टेज करें</translation>
     </message>
@@ -9746,7 +15098,7 @@ Staged files:
         <translation type="vanished">नोट &apos;%1&apos; का रिमाइंडर %2 मिनट के लिए, %3 तक स्नूज़ करें</translation>
     </message>
     <message numerus="yes">
-        <location line="-1497"/>
+        <location line="-1244"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: %n संशोधित फ़ाइल डिस्क पर संचित करें</numerusform>
@@ -9818,7 +15170,7 @@ Staged files:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+575"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="-676"/>
         <source>git add in %1: stage %n file(s)</source>
         <translation>
             <numerusform>%1 में git add: %n फ़ाइल स्टेज करें</numerusform>
@@ -9826,7 +15178,7 @@ Staged files:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+34"/>
         <source>git reset in %1: unstage %n file(s) (the working copy is kept)</source>
         <translation>
             <numerusform>%1 में git reset: %n फ़ाइल अनस्टेज करें (वर्किंग कॉपी बनी रहती है)</numerusform>
@@ -9834,15 +15186,14 @@ Staged files:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %n file(s)</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>%1 में git checkout --: %n फ़ाइल के अनकमिटेड बदलाव मिटाएँ</numerusform>
             <numerusform>%1 में git checkout --: %n फ़ाइलों के अनकमिटेड बदलाव मिटाएँ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+37"/>
+        <location line="+163"/>
         <source>git commit on branch &apos;%1&apos; in %2: %n staged file(s); hooks run</source>
         <translation>
             <numerusform>%2 में ब्रांच &apos;%1&apos; पर git commit: %n स्टेज्ड फ़ाइल; hooks चलेंगे</numerusform>
@@ -9850,7 +15201,20 @@ Staged files:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+93"/>
+        <location line="+149"/>
+        <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file(s) (open files reload from disk)</source>
+        <translation>
+            <numerusform>%1 में ब्रांच बदलें: &apos;%2&apos; -&gt; &apos;%3&apos;, %n फ़ाइल के अनकमिटेड बदलाव मिटाकर (खुली फ़ाइलें डिस्क से फिर से लोड होती हैं)</numerusform>
+            <numerusform>%1 में ब्रांच बदलें: &apos;%2&apos; -&gt; &apos;%3&apos;, %n फ़ाइलों के अनकमिटेड बदलाव मिटाकर (खुली फ़ाइलें डिस्क से फिर से लोड होती हैं)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Data loss risk: uncommitted changes are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>डेटा हानि का जोखिम: अनकमिटेड बदलाव मिटा दिए जाते हैं। एक सुरक्षा कॉपी रखी जाती है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) उन्हें वापस ला सकता है।</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+57"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included</source>
         <translation>
             <numerusform>%1 में git stash push -u: %n फ़ाइल के बदलाव अलग रखें, अनट्रैक्ड फ़ाइलों सहित</numerusform>
@@ -9858,16 +15222,15 @@ Staged files:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+4"/>
+        <location line="+5"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included (&apos;%2&apos;)</source>
-        <extracomment>%2 is the stash message the client supplied.</extracomment>
         <translation>
             <numerusform>%1 में git stash push -u: %n फ़ाइल के बदलाव अलग रखें, अनट्रैक्ड फ़ाइलों सहित (&apos;%2&apos;)</numerusform>
             <numerusform>%1 में git stash push -u: %n फ़ाइलों के बदलाव अलग रखें, अनट्रैक्ड फ़ाइलों सहित (&apos;%2&apos;)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+264"/>
+        <location filename="../src/mcp_bridge.cpp" line="+725"/>
         <source>snooze the reminder on note &apos;%1&apos; for %n minute(s), until %2</source>
         <translation>
             <numerusform>नोट &apos;%1&apos; का रिमाइंडर %n मिनट के लिए, %2 तक स्नूज़ करें</numerusform>
@@ -9939,7 +15302,7 @@ Staged files:
         <translation>ड्राइवर %1, डेटाबेस %2, होस्ट %3</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+93"/>
         <source>This changes data in the database. Notepatra cannot undo it.</source>
         <translation>यह डेटाबेस में डेटा बदलता है। Notepatra इसे पूर्ववत नहीं कर सकता।</translation>
     </message>
@@ -10228,7 +15591,7 @@ Staged files:
 <context>
     <name>NppStatusBar</name>
     <message>
-        <location filename="../src/statusbar.cpp" line="+44"/>
+        <location filename="../src/statusbar.cpp" line="+45"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
         <translation>लंबाई : %1   पंक्तियाँ : %2   शब्द : %3</translation>
@@ -10240,7 +15603,7 @@ Staged files:
         <translation>लंबाई : %1   पंक्तियाँ : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4431"/>
+        <location filename="../src/mainwindow.cpp" line="-3152"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -10561,7 +15924,7 @@ Staged files:
 <context>
     <name>OllamaStatus</name>
     <message>
-        <location filename="../src/ollamastatus.h" line="+32"/>
+        <location filename="../src/ollamastatus.h" line="+33"/>
         <source>Checking Ollama...</source>
         <translation>Ollama की जाँच हो रही है...</translation>
     </message>
@@ -10571,7 +15934,7 @@ Staged files:
         <translation>मॉडल:</translation>
     </message>
     <message numerus="yes">
-        <location line="+30"/>
+        <location line="+36"/>
         <source>Ollama running (%n model(s))</source>
         <translation>
             <numerusform>Ollama चल रहा है (%n मॉडल)</numerusform>
@@ -10660,7 +16023,7 @@ Staged files:
 <context>
     <name>PasswordGenPanel</name>
     <message>
-        <location filename="../src/passwordgen.cpp" line="+189"/>
+        <location filename="../src/passwordgen.cpp" line="+190"/>
         <source>Press Generate.</source>
         <translation>&quot;जनरेट करें&quot; दबाएँ।</translation>
     </message>
@@ -10722,12 +16085,12 @@ Changing any setting also regenerates automatically, so what is on screen always
     </message>
     <message>
         <location line="+3"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Insert into editor</source>
         <translation>एडिटर में डालें</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10737,12 +16100,12 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
     </message>
     <message>
         <location line="+4"/>
-        <location line="+790"/>
+        <location line="+792"/>
         <source>Open in new tab</source>
         <translation>नए टैब में खोलें</translation>
     </message>
     <message>
-        <location line="-789"/>
+        <location line="-791"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10769,12 +16132,12 @@ Alt+1</translation>
     <message>
         <location line="+3"/>
         <location line="+179"/>
-        <location line="+461"/>
+        <location line="+463"/>
         <source>Passphrase</source>
         <translation>पासफ़्रेज़</translation>
     </message>
     <message>
-        <location line="-639"/>
+        <location line="-641"/>
         <source>Join whole words from a built-in word list.
 Lower entropy per character but far easier to type, read aloud and remember.
 
@@ -10786,12 +16149,12 @@ Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+598"/>
+        <location line="+600"/>
         <source>SSH key</source>
         <translation>SSH कुंजी</translation>
     </message>
     <message>
-        <location line="-597"/>
+        <location line="-599"/>
         <source>Generate an OpenSSH key pair to put in authorized_keys.
 Nothing reaches the disk until you choose Save.
 
@@ -11027,7 +16390,7 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
         <translation>इन सेटिंग्स से जनरेट नहीं किया जा सका।</translation>
     </message>
     <message>
-        <location line="+174"/>
+        <location line="+176"/>
         <source>Copied — clipboard clears in %1 seconds.</source>
         <translation>कॉपी किया गया — क्लिपबोर्ड %1 सेकंड में साफ़ होगा।</translation>
     </message>
@@ -11400,7 +16763,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+78"/>
+        <location filename="../src/preferences.cpp" line="+79"/>
         <source>Preferences</source>
         <translation>प्रेफ़रेंसेज़</translation>
     </message>
@@ -11495,7 +16858,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>शुरुआत में स्वागत टैब दिखाएँ (जब पुनर्स्थापित करने के लिए सत्र में कोई फ़ाइल न हो)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>सुलभता</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>स्क्रीन रीडर समर्थन:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>अपने-आप</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>हमेशा चालू</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>अपने-आप पर, जब तक सिस्टम बताता है कि स्क्रीन रीडर चल रहा है, उसे हर एडिटर का पूरा टेक्स्ट मिलता है, और बाकी समय बहुत बड़ी फ़ाइलें तेज़ रहती हैं। अगर आपकी सहायक तकनीक पहचानी नहीं जाती, तो हमेशा चालू चुनें; तब बहुत बड़ी फ़ाइलों में टाइप करना धीमा होता है।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>सामान्य</translation>
     </message>
@@ -11802,18 +17190,18 @@ Use https:// or leave the Base URL empty.</source>
 https:// इस्तेमाल करें या बेस URL खाली छोड़ें।</translation>
     </message>
     <message>
-        <location line="-419"/>
+        <location line="-446"/>
         <source>This Base URL uses plain http://: your API key and chat prompts would travel unencrypted, readable by anyone on the network between you and this host.</source>
         <extracomment>Before &quot;You are about to send your API key...&quot;, for a Base URL starting with http://.</extracomment>
         <translation>यह बेस URL सादा http:// इस्तेमाल करता है: आपकी API कुंजी और चैट प्रॉम्प्ट बिना एन्क्रिप्शन के जाएँगे, और आपके और इस होस्ट के बीच नेटवर्क पर कोई भी उन्हें पढ़ सकेगा।</translation>
     </message>
     <message>
-        <location line="+496"/>
+        <location line="+523"/>
         <source>Non-vendor Base URL</source>
         <translation>गैर-आधिकारिक बेस URL</translation>
     </message>
     <message>
-        <location line="-503"/>
+        <location line="-530"/>
         <source>You are about to send your API key and chat prompts to a non-vendor host:
 
     %1
@@ -11926,7 +17314,7 @@ Continue?</source>
         <translation type="vanished">🔍 प्रोजेक्ट खोज</translation>
     </message>
     <message>
-        <location filename="../src/projectsearch.cpp" line="+783"/>
+        <location filename="../src/projectsearch.cpp" line="+810"/>
         <source>Error: %1</source>
         <translation>त्रुटि: %1</translation>
     </message>
@@ -12111,13 +17499,13 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation>खोजें</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+513"/>
+        <location line="+12"/>
+        <location line="+490"/>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
-        <location line="-501"/>
+        <location line="-483"/>
         <source>Clear history</source>
         <translation>इतिहास साफ़ करें</translation>
     </message>
@@ -12127,7 +17515,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation>सभी जमा खोज सत्र हटाएँ</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+26"/>
         <source>Enter a query to start.</source>
         <translation>शुरू करने के लिए क्वेरी डालें।</translation>
     </message>
@@ -12147,7 +17535,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation>मिलान वाली पंक्ति का टेक्स्ट कॉपी करें</translation>
     </message>
     <message>
-        <location line="+160"/>
+        <location line="+147"/>
         <source>⚠ Enter something to search for.</source>
         <translation>⚠ खोजने के लिए कुछ डालें।</translation>
     </message>
@@ -12252,7 +17640,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         </translation>
     </message>
     <message>
-        <location line="+438"/>
+        <location line="+439"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
         <translation>&quot;%1&quot;  %2 — %3 · %4 · %5</translation>
@@ -12262,7 +17650,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation type="vanished">🔎  &quot;%1&quot;  %2 — खोज जारी है… · %3 · %4</translation>
     </message>
     <message>
-        <location line="-550"/>
+        <location line="-551"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>फ़ोल्डर ट्री देखा जा रहा है — 0 फ़ाइलें मिलीं (0%)…</translation>
     </message>
@@ -12389,7 +17777,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         <translation type="vanished">%2 फ़ाइलों में %1 मिलान मिले (%3 में)।</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+49"/>
         <source>no hits</source>
         <translation>कोई मिलान नहीं</translation>
     </message>
@@ -12408,8 +17796,8 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-453"/>
-        <location line="+454"/>
+        <location line="-454"/>
+        <location line="+455"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n फ़ाइल</numerusform>
@@ -12442,7 +17830,7 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1814"/>
+        <location line="-1812"/>
         <source>Invalid regex: %1</source>
         <translation>अमान्य रेगेक्स: %1</translation>
     </message>
@@ -12461,18 +17849,18 @@ PDF) गति के लिए छोड़ दी जाती हैं — �
     </message>
     <message>
         <location line="+4"/>
-        <location line="+407"/>
+        <location line="+408"/>
         <source>No environment</source>
         <translation>कोई एनवायरनमेंट नहीं</translation>
     </message>
     <message>
-        <location line="-406"/>
-        <location line="+412"/>
+        <location line="-407"/>
+        <location line="+413"/>
         <source>Environments come from http-client.env.json, and http-client.private.env.json for secrets, next to the .http file.</source>
         <translation>एनवायरनमेंट .http फ़ाइल के बगल की http-client.env.json से आते हैं, और सीक्रेट के लिए http-client.private.env.json से।</translation>
     </message>
     <message>
-        <location line="-392"/>
+        <location line="-393"/>
         <source>https://api.example.com/users  or  {{baseUrl}}/users</source>
         <translation>https://api.example.com/users  या  {{baseUrl}}/users</translation>
     </message>
@@ -12520,12 +17908,12 @@ POST/PUT/PATCH अनुरोधों के लिए। {{variables}} यह
     </message>
     <message>
         <location line="-28"/>
-        <location line="+1004"/>
+        <location line="+1005"/>
         <source>Import cURL</source>
         <translation>cURL आयात करें</translation>
     </message>
     <message>
-        <location line="-1003"/>
+        <location line="-1004"/>
         <source>Fill the request from a pasted curl command</source>
         <translation>पेस्ट की गई curl कमांड से अनुरोध भरें</translation>
     </message>
@@ -12627,7 +18015,7 @@ POST/PUT/PATCH अनुरोधों के लिए। {{variables}} यह
         <translation>ms</translation>
     </message>
     <message>
-        <location line="+262"/>
+        <location line="+263"/>
         <source>Environment file problem: %1</source>
         <translation>एनवायरनमेंट फ़ाइल में समस्या: %1</translation>
     </message>
@@ -12881,7 +18269,7 @@ Sending…</source>
 <context>
     <name>RustCore</name>
     <message>
-        <location filename="../src/rustbridge.cpp" line="+296"/>
+        <location filename="../src/rustbridge.cpp" line="+342"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
         <translation>पंक्ति और स्तंभ संख्याएँ सुधार से पहले के टेक्स्ट की हैं; &quot;डिफ़ दिखाएँ&quot; दोनों पक्ष दिखाता है।</translation>
     </message>
@@ -12889,7 +18277,7 @@ Sending…</source>
 <context>
     <name>SearchResultsPanel</name>
     <message>
-        <location filename="../src/searchresults.cpp" line="+98"/>
+        <location filename="../src/searchresults.cpp" line="+99"/>
         <source>  Search Results</source>
         <translation>  खोज परिणाम</translation>
     </message>
@@ -13006,7 +18394,7 @@ Sending…</source>
         </translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+30"/>
         <source>  Line %1:	%2</source>
         <extracomment>Search results match row: %1 = line number, %2 = the line&apos;s text.</extracomment>
         <translation>  पंक्ति %1:	%2</translation>
@@ -13015,7 +18403,7 @@ Sending…</source>
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../src/shortcut_hints.h" line="+101"/>
+        <location filename="../src/shortcut_hints.h" line="+106"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
         <translation>%1 या %2</translation>
@@ -13065,13 +18453,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+433"/>
+        <location line="+435"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>AI से ठीक करें (Ollama)</translation>
     </message>
     <message>
-        <location line="-467"/>
+        <location line="-469"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>SQL सिंटैक्स त्रुटियाँ ठीक करने के लिए लोकल LLM से कहें (मंशा बनी रहती है)।</translation>
     </message>
@@ -13105,14 +18493,14 @@ Sending…</source>
         <translation>✓ %1 वर्ण क्लिपबोर्ड पर कॉपी किए गए</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+124"/>
         <location line="+37"/>
-        <location line="+137"/>
+        <location line="+138"/>
         <source>Empty input — paste SQL into the panel below first</source>
         <translation>इनपुट खाली है — पहले नीचे के पैनल में SQL पेस्ट करें</translation>
     </message>
     <message>
-        <location line="-169"/>
+        <location line="-170"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
         <translation>%1 वर्ण फ़ॉर्मेट हो रहे हैं (%2)...</translation>
@@ -13164,7 +18552,7 @@ Sending…</source>
         <translation>✓ कॉम्पैक्ट — %1 वर्ण, %2 पंक्तियाँ</translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+122"/>
         <source>Ollama not running — start it: ollama serve</source>
         <translation>Ollama नहीं चल रहा — इसे शुरू करें: ollama serve</translation>
     </message>
@@ -13551,22 +18939,22 @@ Sending…</source>
 <context>
     <name>TerminalWidget</name>
     <message>
-        <location filename="../src/terminal.cpp" line="+318"/>
+        <location filename="../src/terminal.cpp" line="+342"/>
         <source>Terminal</source>
         <translation>टर्मिनल</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+464"/>
         <source>Type a command and press Enter…</source>
         <translation>कमांड टाइप करें और Enter दबाएँ…</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-425"/>
         <source>Stop</source>
         <translation>रोकें</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Terminate the running command</source>
         <translation>चल रही कमांड बंद करें</translation>
     </message>
@@ -13576,12 +18964,12 @@ Sending…</source>
         <translation>आउटपुट कॉपी करें</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+42"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[exit %1]&lt;/span&gt;&lt;br&gt;</source>
         <translation>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[निकास कोड %1]&lt;/span&gt;&lt;br&gt;</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+23"/>
         <source>Terminal — %1</source>
         <translation>टर्मिनल — %1</translation>
     </message>
@@ -13624,7 +19012,7 @@ Sending…</source>
         <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` नहीं मिला — इंटरैक्टिव CLI को इनलाइन चलाने के लिए util-linux इंस्टॉल करें।&lt;/span&gt;</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+32"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 running — type below to send input, press Stop to end it&lt;/span&gt;</source>
         <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 चल रहा है — इनपुट भेजने के लिए नीचे टाइप करें, बंद करने के लिए &quot;रोकें&quot; दबाएँ&lt;/span&gt;</translation>
     </message>
@@ -13959,7 +19347,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>VirtualKeyboard</name>
     <message>
-        <location filename="../src/vkeyboard.cpp" line="+258"/>
+        <location filename="../src/vkeyboard.cpp" line="+264"/>
         <source>Keys</source>
         <translation>कुंजियाँ</translation>
     </message>
@@ -14102,7 +19490,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+238"/>
+        <location filename="../src/welcome.cpp" line="+239"/>
         <source>Welcome to Notepatra</source>
         <translation>Notepatra में आपका स्वागत है</translation>
     </message>
@@ -14383,7 +19771,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+572"/>
+        <location filename="../src/main.cpp" line="+582"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>एक और Notepatra चल रहा है पर जवाब नहीं दे रहा — एक अस्थायी विंडो खोली गई; आपका संचित सत्र अपरिवर्तित है।</translation>
     </message>

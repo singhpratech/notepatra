@@ -57,14 +57,14 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:alt" content="Notepatra — редактор кода для эпохи ИИ. C++ и Rust, ~18 MB нативного кода, никакого Electron, MCP-сервер со 119 инструментами.">
+    <meta property="og:image:alt" content="Notepatra — редактор кода для эпохи ИИ. C++ и Rust, ~18 MB нативного кода, никакого Electron, MCP-сервер со 136 инструментами.">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Notepatra — редактор кода для эпохи ИИ">
     <meta name="twitter:description" content="Маленький нативный исполняемый файл на C++/Rust (~18 MB без зависимостей). 238 типов файлов · 82 лексера языков. Форматирование с помощью ИИ. Linux · Windows · macOS.">
     <meta name="twitter:image" content="https://notepatra.org/og-card.png">
-    <meta name="twitter:image:alt" content="Notepatra — редактор кода для эпохи ИИ. C++ и Rust, ~18 MB нативного кода, никакого Electron, MCP-сервер со 119 инструментами.">
+    <meta name="twitter:image:alt" content="Notepatra — редактор кода для эпохи ИИ. C++ и Rust, ~18 MB нативного кода, никакого Electron, MCP-сервер со 136 инструментами.">
 
 
     <!-- Security headers (via meta tag — GitHub Pages doesn't allow custom HTTP headers) -->
@@ -278,7 +278,7 @@
     <div class="hero">
         <div class="hero-badge">v0.1.140 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>Редактор кода, созданный для эпохи ИИ</h1>
-        <p>Маленький нативный исполняемый файл (~18 MB без зависимостей, ~8.1 MB в сжатом виде для Linux). C++ и Rust. 238 типов файлов · 82 лексера языков. Форматирование JSON / HTML / SQL; JSON и скобки исправляются автоматически только там, где исправление однозначно, в остальных случаях помогает локальный ИИ. <strong>По умолчанию — локальный ИИ; облачные LLM — только если вы их включите.</strong> Или выберите <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">сборку Local AI</a>: она физически не может обращаться к публичным ИИ-сервисам. <strong>Новое в v0.1.140:</strong> язык интерфейса меняется сразу, без перезапуска; фонетический ввод для русского; экранная клавиатура, которая работает в любом поле и диалоге; и ввод на хинди, который включается сам, с подсказками слов на хинди. <strong>MCP:</strong> 119 инструментов <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP-сервера</a> (правка, вкладки, Git, SQL, Noter, REST; каждую запись одобряете вы) подключают Claude, Codex или любой MCP-клиент прямо к вашему редактору.</p>
+        <p>Маленький нативный исполняемый файл (~18 MB без зависимостей, ~8.1 MB в сжатом виде для Linux). C++ и Rust. 238 типов файлов · 82 лексера языков. Форматирование JSON / HTML / SQL; JSON и скобки исправляются автоматически только там, где исправление однозначно, в остальных случаях помогает локальный ИИ. <strong>По умолчанию — локальный ИИ; облачные LLM — только если вы их включите.</strong> Или выберите <a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">сборку Local AI</a>: она физически не может обращаться к публичным ИИ-сервисам. <strong>Новое в v0.1.140:</strong> язык интерфейса меняется сразу, без перезапуска; фонетический ввод для русского; экранная клавиатура, которая работает в любом поле и диалоге; и ввод на хинди, который включается сам, с подсказками слов на хинди. <strong>MCP:</strong> 136 инструментов <a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCP-сервера</a> (правка, вкладки, Git, SQL, Noter, REST; каждую запись одобряете вы) подключают Claude, Codex или любой MCP-клиент прямо к вашему редактору.</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Команда установки для вашей операционной системы">
@@ -675,8 +675,8 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — ваш ИИ видит ваш редактор <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119 ИНСТРУМЕНТОВ · v0.1.140</span></h3>
-                <p>Встроенный <strong>сервер Model Context Protocol</strong> (<code>notepatra-mcp</code>) подключает к запущенному редактору помощников, которыми вы уже пользуетесь, — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong> и любой MCP-клиент. <strong>119 инструментов трёх уровней</strong>: чтение (вкладки, поиск, Noter, Git, SQL, сохранённые подключения, чисто текстовые инструменты), действия (открытие, навигация, управление вкладками и видом, диаграммы, графики) и запись (правка, сохранение, Noter, git commit и push, изменения через SQL, REST-запросы). Для <em>каждой</em> записи <strong>прямо в редакторе появляется карточка «Одобрить / Отклонить»</strong>, и ничего не происходит, пока вы не нажмёте «Одобрить». По умолчанию всё локально: сам сервер не открывает сетевых подключений; инструменты, использующие сохранённое подключение к базе данных, обращаются только к этой базе. <a href="/mcp.html" style="color: var(--c-accent);">Документация MCP (на английском) →</a></p>
+                <h3>MCP — ваш ИИ видит ваш редактор <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 ИНСТРУМЕНТОВ · v0.1.140</span></h3>
+                <p>Встроенный <strong>сервер Model Context Protocol</strong> (<code>notepatra-mcp</code>) подключает к запущенному редактору помощников, которыми вы уже пользуетесь, — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong> и любой MCP-клиент. <strong>136 инструментов трёх уровней</strong>: чтение (вкладки, поиск, Noter, Git, SQL, сохранённые подключения, чисто текстовые инструменты), действия (открытие, навигация, управление вкладками и видом, диаграммы, графики) и запись (правка, сохранение, Noter, git commit и push, изменения через SQL, REST-запросы). Для <em>каждой</em> записи <strong>прямо в редакторе появляется карточка «Одобрить / Отклонить»</strong>, и ничего не происходит, пока вы не нажмёте «Одобрить». По умолчанию всё локально: сам сервер не открывает сетевых подключений; инструменты, использующие сохранённое подключение к базе данных, обращаются только к этой базе. <a href="/mcp.html" style="color: var(--c-accent);">Документация MCP (на английском) →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
                  border halo so it stays visually strong. -->

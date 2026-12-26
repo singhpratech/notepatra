@@ -15,8 +15,8 @@ namespace {
 
 // Hard cap. A 5000-line hunk is a rename or a regenerated build artifact;
 // neither belongs in a per-hunk stage. The AI agent and the popup both
-// should refuse and tell the user to use the GitPanel's "stage whole
-// file" path.
+// should refuse and tell the user to stage the whole file (Tahni's
+// Changes list).
 constexpr int kMaxPatchBodyLines = 5000;
 
 // v0.1.62 — inline path-safety check rather than depending on

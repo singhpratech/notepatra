@@ -57,14 +57,14 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:alt" content="Notepatra — AI時代のためのコードエディター。C++とRustで書かれた約18 MB のネイティブアプリ。Electronは不使用、119個のツールを備えたMCPサーバー付き。">
+    <meta property="og:image:alt" content="Notepatra — AI時代のためのコードエディター。C++とRustで書かれた約18 MB のネイティブアプリ。Electronは不使用、136個のツールを備えたMCPサーバー付き。">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Notepatra — AI時代のコードエディター">
     <meta name="twitter:description" content="小さなネイティブC++/Rustバイナリ（本体のみで約18 MB）。238種類のファイル形式・82言語のレキサー。AIによるフォーマッター。Linux・Windows・macOS対応。">
     <meta name="twitter:image" content="https://notepatra.org/og-card.png">
-    <meta name="twitter:image:alt" content="Notepatra — AI時代のためのコードエディター。C++とRustで書かれた約18 MB のネイティブアプリ。Electronは不使用、119個のツールを備えたMCPサーバー付き。">
+    <meta name="twitter:image:alt" content="Notepatra — AI時代のためのコードエディター。C++とRustで書かれた約18 MB のネイティブアプリ。Electronは不使用、136個のツールを備えたMCPサーバー付き。">
 
 
     <!-- Security headers (via meta tag — GitHub Pages doesn't allow custom HTTP headers) -->
@@ -278,7 +278,7 @@
     <div class="hero">
         <div class="hero-badge">v0.1.140 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>AI時代のためのコードエディター</h1>
-        <p>小さなネイティブバイナリ（本体のみで約18 MB、Linuxでは圧縮時約8.1 MB）。C++とRustで開発。238種類のファイル形式・82言語のレキサー。JSON / HTML / SQLのフォーマッターを搭載し、JSONとかっこの修復は直し方がひとつに決まる場合だけ自動で行い、それ以外はローカルAIが補います。<strong>AIは既定でローカル。クラウドのLLMは使うと決めたときだけ。</strong>公開AIエンドポイントとの通信を構造上できなくしたバイナリが必要なら、<a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AIビルド</a>を選んでください。<strong>v0.1.140の新機能：</strong>再起動せずにすぐ切り替わるインターフェイス言語、ロシア語の音訳入力、すべての入力欄とダイアログで使えるスクリーンキーボード、そして自動でオンになるヒンディー語入力とヒンディー語の単語候補。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCPサーバー</a>の119個のツール（編集、タブ、Git、SQL、Noter、REST。書き込みはすべてあなたの承認が必要）で、Claude、Codex、その他あらゆるMCPクライアントをエディターに直接つなげます。</p>
+        <p>小さなネイティブバイナリ（本体のみで約18 MB、Linuxでは圧縮時約8.1 MB）。C++とRustで開発。238種類のファイル形式・82言語のレキサー。JSON / HTML / SQLのフォーマッターを搭載し、JSONとかっこの修復は直し方がひとつに決まる場合だけ自動で行い、それ以外はローカルAIが補います。<strong>AIは既定でローカル。クラウドのLLMは使うと決めたときだけ。</strong>公開AIエンドポイントとの通信を構造上できなくしたバイナリが必要なら、<a href="#download" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">Local AIビルド</a>を選んでください。<strong>v0.1.140の新機能：</strong>再起動せずにすぐ切り替わるインターフェイス言語、ロシア語の音訳入力、すべての入力欄とダイアログで使えるスクリーンキーボード、そして自動でオンになるヒンディー語入力とヒンディー語の単語候補。<strong>MCP：</strong><a href="/mcp.html" style="color:#a87bc4; text-decoration:underline; text-underline-offset:3px;">MCPサーバー</a>の136個のツール（編集、タブ、Git、SQL、Noter、REST。書き込みはすべてあなたの承認が必要）で、Claude、Codex、その他あらゆるMCPクライアントをエディターに直接つなげます。</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="OS別のインストールコマンド">
@@ -665,8 +665,8 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — エディターをAIから読めるように <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">119個のツール・v0.1.140</span></h3>
-                <p>組み込みの<strong>Model Context Protocolサーバー</strong>（<code>notepatra-mcp</code>）が、いつも使っているアシスタント — <strong>Claude Desktop、Claude Code、OpenAI Codex</strong>、その他あらゆるMCPクライアント — を、起動中のエディターにつなぎます。<strong>119個のツールは3段階</strong>に分かれています：読み取り（タブ、検索、Noter、Git、SQL、保存済みの接続、純粋なテキストツール）、操作（開く、移動、タブとビューの制御、ダイアグラム、グラフ）、書き込み（編集、保存、Noter、git commitとpush、SQLによる変更、RESTリクエスト）。<em>すべての</em>書き込みで<strong>エディター内に承認 / 拒否のカード</strong>が表示され、承認をクリックするまで何も実行されません。既定ではローカルで動作し、サーバー自身がネットワーク接続を開くことはありません。保存済みのデータベース接続を使うツールは、そのデータベースとだけ通信します。<a href="/mcp.html" style="color: var(--c-accent);">MCPのドキュメントを読む（英語） →</a></p>
+                <h3>MCP — エディターをAIから読めるように <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136個のツール・v0.1.140</span></h3>
+                <p>組み込みの<strong>Model Context Protocolサーバー</strong>（<code>notepatra-mcp</code>）が、いつも使っているアシスタント — <strong>Claude Desktop、Claude Code、OpenAI Codex</strong>、その他あらゆるMCPクライアント — を、起動中のエディターにつなぎます。<strong>136個のツールは3段階</strong>に分かれています：読み取り（タブ、検索、Noter、Git、SQL、保存済みの接続、純粋なテキストツール）、操作（開く、移動、タブとビューの制御、ダイアグラム、グラフ）、書き込み（編集、保存、Noter、git commitとpush、SQLによる変更、RESTリクエスト）。<em>すべての</em>書き込みで<strong>エディター内に承認 / 拒否のカード</strong>が表示され、承認をクリックするまで何も実行されません。既定ではローカルで動作し、サーバー自身がネットワーク接続を開くことはありません。保存済みのデータベース接続を使うツールは、そのデータベースとだけ通信します。<a href="/mcp.html" style="color: var(--c-accent);">MCPのドキュメントを読む（英語） →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
                  border halo so it stays visually strong. -->

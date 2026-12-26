@@ -13,7 +13,7 @@
 class QWidget;
 
 /**
- * Safe, Notepad++/WinGup-style updater.
+ * Safe updater: download, verify the checksum, then hand off to the OS installer.
  *
  * Given the JSON payload from GitHub's `releases/latest` endpoint,
  * Updater::installReleaseInteractive():

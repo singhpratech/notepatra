@@ -150,6 +150,11 @@ mod tests {
             "git_push",
             "git_pull",
             "git_fetch",
+            "git_clone",
+            "git_remote",
+            "git_remote_branch",
+            "git_tag",
+            "git_undo",
         ] {
             assert!(EXTERNAL_WRITE_TOOLS.contains(&t), "{t}");
         }
@@ -159,7 +164,7 @@ mod tests {
     fn filter_sizes_are_cumulative() {
         let full = serde_json::json!({ "result": { "tools": definitions() } });
         let total = definitions().as_array().unwrap().len();
-        assert_eq!(total, 119);
+        assert_eq!(total, 136);
 
         for (scope, want) in [
             (Scope::ReadOnly, READ_TOOLS.len()),
@@ -177,10 +182,10 @@ mod tests {
                 scope.as_str()
             );
         }
-        // Concretely: 46 / 68 / 114 / 119.
-        assert_eq!(READ_TOOLS.len(), 46);
-        assert_eq!(READ_TOOLS.len() + ACT_TOOLS.len(), 68);
-        assert_eq!(EXTERNAL_WRITE_TOOLS.len(), 5);
+        // Concretely: 49 / 71 / 126 / 136.
+        assert_eq!(READ_TOOLS.len(), 49);
+        assert_eq!(READ_TOOLS.len() + ACT_TOOLS.len(), 71);
+        assert_eq!(EXTERNAL_WRITE_TOOLS.len(), 10);
     }
 
     #[test]

@@ -39,6 +39,7 @@
 #endif
 #include "mainwindow.h"
 #include "aipanel.h"
+#include "mcp_sql_jobs.h"
 #include "remoteopen.h"
 #include "singleinstance.h"
 #include "cliargs.h"
@@ -51,6 +52,8 @@
 #include "file_open_filter.h"
 #include "numerals.h"
 #include "ui_language.h"
+#include "np_a11y.h"
+#include "a11y_watch/a11y_watch.h"
 
 // NOTEPATRA_VERSION is injected at compile time from CMakeLists.txt's
 // project(Notepatra VERSION X.Y.Z ...) so a single bump in CMake propagates
@@ -290,12 +293,14 @@ int main(int argc, char *argv[]) {
     // process ends here, after the session and the chat were saved on
     // aboutToQuit and every window was closed, without static destruction,
     // which that worker could still be using (DuckDB, the Qt SQL registry).
+    // The same for an MCP SQL request an engine could not interrupt in the
+    // window's bounded wait (McpSqlJobs::shutdown).
     // The crash flag is disarmed first: only crash handlers write it, and
     // nothing that happens from here on is a crash of this session.
     struct LeaveIfChangeStillRuns {
         int code = 0;
         ~LeaveIfChangeStillRuns() {
-            if (!AIPanel::approvedChangeLeftRunning()) return;
+            if (!AIPanel::approvedChangeLeftRunning() && !McpSqlJobs::leftRunning()) return;
             std::fflush(nullptr);
             crashFlagDisarm();
             std::_Exit(code);
@@ -316,6 +321,11 @@ int main(int argc, char *argv[]) {
     // actually installed (a Hindi catalogue that fails to load means English
     // and ASCII digits) and the Numbers choice in Preferences.
     npSetNativeDigits(npNativeDigitsWanted(uiLanguageInEffect, Config::instance().uiNumerals));
+    // Screen-reader support (np_a11y.h): the Preferences choice, then what
+    // the platform says, before any editor exists. The platform's first
+    // answer may come with the event loop; it never waits here.
+    NpA11y::setMode(NpA11y::modeFromSetting(Config::instance().screenReaderSupport));
+    NpA11yWatch::start();
 #ifdef Q_OS_UNIX
     installQuitSignalHandlers(&app);
 #endif

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "statusbar.h"
+#include "theme_detect.h"
 #include "numerals.h"
 #include "numerals_render.h"
 #include <QHBoxLayout>
@@ -271,9 +272,9 @@ void NppStatusBar::applyColors(const QString &bg, const QString &fg, const QStri
         "NppStatusBar { background-color: %1; border-top: 1px solid %3; }"
         "NppStatusBar QLabel { color: %2; background: transparent; padding: 0 4px; }"
         "NppStatusBar #statusSep { background-color: %3; padding: 0; margin: 4px 2px; }"
-        "NppStatusBar #statusTyping { background-color: #CC785C; color: #FFFFFF; padding: 0 8px; }"
+        "NppStatusBar #statusTyping { background-color: %4; color: #FFFFFF; padding: 0 8px; }"
         "NppStatusBar #statusKeyboard { background: transparent; border: none; padding: 0 6px; }"
         "NppStatusBar #statusKeyboard:hover { background-color: %3; }"
-        "NppStatusBar #statusKeyboard:checked { background-color: #CC785C; }"
-    ).arg(bg, fg, sep));
+        "NppStatusBar #statusKeyboard:checked { background-color: %4; }"
+    ).arg(bg, fg, sep, npBrandOrange()));
 }

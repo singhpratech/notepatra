@@ -11,6 +11,10 @@
 #include "numerals.h"
 #include "mainwindow.h"
 #include "editor.h"
+#include "scintilla_keys.h"
+#ifndef NOTEPATRA_SOURCE_DIR
+#define NOTEPATRA_SOURCE_DIR ""
+#endif
 #include "rustbridge.h"
 #include "searchresults.h"
 #include "functionlist.h"
@@ -21,6 +25,9 @@
 #include "config.h"
 
 #include <QApplication>
+#include <QRegularExpression>
+#include <QGuiApplication>
+#include <QScreen>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
@@ -38,7 +45,6 @@
 #include "text_search.h"
 #include <QElapsedTimer>
 #include "preview_pane.h"
-#include "gitpanel.h"
 #include "terminal.h"
 #include <QTextBrowser>
 #include <QPlainTextEdit>
@@ -680,6 +686,8 @@ static const char *kMultiCp[] = {
     // isPrint()), and so were format characters.
     "𝒜", "\u200C", "\u200B", "\uFEFF",
     "✌🏽", "©️", "⛹️‍♀️", "क्\u200D", "e\u0301", "🏳️‍🌈",
+    // A control character after the first one aborted too (test_monkey).
+    "é\t", "क्ष\tx", "😀\x1b", "\u200C\t",
 };
 
 static void testMultiCodePointInput() {
@@ -734,6 +742,61 @@ static void testMultiCodePointInput() {
     }
 }
 
+// ── F1c: read-only, and the plain QsciScintilla views (test_monkey found both) ──
+static void testMultiCodePointElsewhere() {
+    std::printf("-- several code points: read-only, and plain Scintilla views\n");
+    for (const char *raw : {"क्ष", "é\t", "🇮🇳"}) {
+        const QString t = u(raw);
+        Editor ro;
+        ro.show();
+        ro.setText("ab\n");
+        ro.setReadOnly(true);
+        QKeyEvent ev(QEvent::KeyPress, 0, Qt::NoModifier, t);
+        QApplication::sendEvent(&ro, &ev);
+        EXPECT(QString("read-only Editor, %1: no crash, unchanged").arg(t).toUtf8().constData(),
+               ro.text() == "ab\n");
+        for (int readOnly = 0; readOnly < 2; ++readOnly) {
+            QsciScintilla plain;
+            NpScintillaKeys::install(&plain);
+            plain.show();
+            plain.setText("ab\n");
+            plain.setCursorPosition(0, 1);
+            plain.setReadOnly(readOnly);
+            QKeyEvent key(QEvent::KeyPress, 0, Qt::NoModifier, t);
+            QApplication::sendEvent(&plain, &key);
+            const QString want = readOnly ? QString("ab\n") : "a" + t + "b\n";
+            EXPECT(QString("plain view%1, %2: typed once, no crash")
+                       .arg(readOnly ? " (read-only)" : "", t).toUtf8().constData(),
+                   plain.text() == want);
+        }
+    }
+    // Every plain QsciScintilla the app makes gets the key filter.
+    QDir src(QStringLiteral(NOTEPATRA_SOURCE_DIR "/src"));
+    int views = 0;
+    QStringList missing;
+    for (const QString &name : src.entryList({"*.cpp"}, QDir::Files)) {
+        QFile f(src.filePath(name));
+        if (!f.open(QIODevice::ReadOnly)) continue;
+        const QStringList lines = QString::fromUtf8(f.readAll()).split('\n');
+        static const QRegularExpression made(R"((\w+)\s*=\s*new QsciScintilla\b)");
+        for (int i = 0; i < lines.size(); ++i) {
+            const QRegularExpressionMatch m = made.match(lines[i]);
+            if (!m.hasMatch()) continue;
+            ++views;
+            const QString call = "NpScintillaKeys::install(" + m.captured(1) + ")";
+            bool found = false;
+            for (int j = i; j < qMin(int(lines.size()), i + 4) && !found; ++j)
+                found = lines[j].contains(call);
+            if (!found) missing << QString("%1:%2").arg(name).arg(i + 1);
+        }
+    }
+    EXPECT(QString("the scan sees the app's plain views (%1)").arg(views).toUtf8().constData(),
+           views >= 4);
+    EXPECT(QString("each one installs NpScintillaKeys (missing: %1)").arg(missing.join(", "))
+               .toUtf8().constData(),
+           missing.isEmpty());
+}
+
 // ── A: completion lists Hindi / CJK words ────────────────────────────────────
 // QScintilla's word scan is byte-based: non-ASCII words never completed.
 static void typeText(Editor &ed, const QString &t) {
@@ -770,6 +833,41 @@ static void testUnicodeCompletion() {
         EXPECT(QString("accepting completes to %1 (got %2)").arg(u(c.want), last)
                    .toUtf8().constData(),
                last == u(c.want));
+    }
+}
+
+// ── A2: a completion list with no screen under the word crashed (test_monkey) ──
+static void testCompletionOffScreen() {
+    std::printf("-- completion: the word on no screen\n");
+    QRect screens;
+    for (QScreen *s : QGuiApplication::screens()) screens |= s->geometry();
+    for (const char *typed : {"con", "प्रक"}) {
+        Editor ed;
+        ed.resize(500, 200);
+        ed.setAutoCompletionSource(QsciScintilla::AcsAll);
+        ed.setAutoCompletionThreshold(1);
+        ed.setText(u("conventional convert प्रकृति प्रकाश\n"));
+        ed.move(screens.topLeft() + QPoint(20, 20));
+        ed.show();
+        ed.setFocus();
+        QApplication::processEvents();
+        ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+        typeText(ed, u(typed));
+        EXPECT(QString("on a screen, typing %1 opens a list").arg(u(typed)).toUtf8().constData(),
+               ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE) != 0);
+        ed.SendScintilla(QsciScintilla::SCI_AUTOCCANCEL);
+        ed.setText(u("conventional convert प्रकृति प्रकाश\n"));
+        ed.move(screens.bottomRight() + QPoint(3000, 3000));
+        QApplication::processEvents();
+        ed.SendScintilla(QsciScintilla::SCI_DOCUMENTEND);
+        typeText(ed, u(typed));
+        ed.autoCompleteFromAll();
+        ed.autoCompleteFromDocument();
+        ed.autoCompleteFromAPIs();
+        EXPECT(QString("off every screen, %1 typed and completed: no crash, no list")
+                   .arg(u(typed)).toUtf8().constData(),
+               ed.SendScintilla(QsciScintilla::SCI_AUTOCACTIVE) == 0 &&
+                   ed.text().endsWith(u("\n") + u(typed)));
     }
 }
 
@@ -1369,18 +1467,7 @@ static void testWidgetFontFallbacks(const QString &dir) {
                .toUtf8().constData(),
            codeFamily == mono);
 
-    // Git panel diff view.
-    GitPanel gp;
-    QPlainTextEdit *diff = nullptr;
-    for (QPlainTextEdit *pe : gp.findChildren<QPlainTextEdit *>())
-        if (pe->lineWrapMode() == QPlainTextEdit::NoWrap && pe->isReadOnly()) diff = pe;
-    EXPECT("git diff view found", diff != nullptr);
-    if (diff) {
-        EXPECT(QString("git diff view uses %1 (got %2)").arg(mono, diff->font().family())
-                   .toUtf8().constData(),
-               diff->font().family() == mono);
-        drawsWith("git diff view", diff->font());
-    }
+    // (Tahni shows text diffs in Compare, checked above.)
 
     // Terminal output.
     TerminalWidget term;
@@ -1390,16 +1477,6 @@ static void testWidgetFontFallbacks(const QString &dir) {
 
     if (!shotDir.isEmpty()) {
         pp.grab().save(shotDir + "/preview_markdown.png");
-        if (diff) {
-            diff->setPlainText(u("diff --git a/नोट.txt b/नोट.txt\n-पुराना पाठ 🇮🇳\n+") + sample + "\n");
-            // Detached from the (repo-less, hidden) panel so it can be drawn.
-            diff->setParent(nullptr);
-            diff->resize(700, 120);
-            diff->show();
-            waitMs(200);
-            diff->grab().save(shotDir + "/git_diff.png");
-            diff->setParent(&gp);
-        }
         if (out) {
             out->setPlainText(u("$ echo ") + sample + "\n" + sample + "\n");
             term.resize(700, 160);
@@ -1416,7 +1493,7 @@ static void testWidgetFontFallbacks(const QString &dir) {
             waitMs(200);
             ed.grab().save(QString("%1/editor_emoji_%2.png").arg(shotDir, theme));
         }
-        std::printf("  saved preview, git diff, terminal and editor shots in %s\n",
+        std::printf("  saved preview, terminal and editor shots in %s\n",
                     shotDir.toUtf8().constData());
     }
     Q_UNUSED(dir);
@@ -2246,7 +2323,9 @@ int main(int argc, char *argv[]) {
     testCompareWholeWords();
     testCodeFontDevanagariFallback();
     testMultiCodePointInput();
+    testMultiCodePointElsewhere();
     testUnicodeCompletion();
+    testCompletionOffScreen();
     testCompletionFollowsEditsAndIsCheap();
     testCanonicalSearch(mw, ed, wd.path());
     testGraphemeCaret();

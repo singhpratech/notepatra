@@ -7,11 +7,15 @@
 #include <Qsci/qscilexer.h>
 #include <QString>
 #include <QSet>
+#include <QVector>
+#include <QElapsedTimer>
+#include <limits>
 #include <QMap>
 #include <QPoint>
 #include <QVariant>
 
 #include "editor_symbols.h"
+#include "edit_journal_hook.h"
 #include "unicode_hex.h"
 
 class QContextMenuEvent;
@@ -92,11 +96,105 @@ public:
     // m_eolName so the status bar reflects the change. Optionally
     // converts existing line endings via convertEols().
     void setEolModeByName(const QString &name, bool convertExisting);
+    // Every line end to `mode` in one replacement (QsciScintilla's own goes
+    // one line at a time, quadratic in the document's size). One undo step.
+    void convertEols(EolMode mode);
+
+    // Replaces the whole text with `len` UTF-8 bytes in one step, the way a
+    // big document must be loaded (large_doc.h): the size limits and the
+    // lexer for `language` (empty: keep the current one) are set first, on
+    // an empty document, so nothing is wrapped or styled eagerly; the bytes
+    // go in without an undo copy and without per-insert notifications (one
+    // textChanged() at the end); the caret ends at the top. NUL bytes are
+    // kept. The undo history is cleared. `markModified`: the buffer counts
+    // as unsaved afterwards (a restored unsaved buffer); otherwise the
+    // modified flag is as the caller leaves it.
+    void bulkLoad(const char *utf8, qint64 len, const QString &language = QString(),
+                  bool markModified = false);
+    // bulkLoad(), but as loadFile() shows a file: in long-line view when a
+    // line is over NpLargeDoc::kLongLineBytes (an unsaved buffer restored
+    // from the session).
+    void loadText(const char *utf8, qint64 len, const QString &language = QString(),
+                  bool markModified = false);
+    // A file-backed buffer whose text comes from elsewhere (an unsaved
+    // buffer restored from the session): `path` with the encoding and line
+    // endings it had, `utf8` as its text, counted as modified. The file is
+    // not read.
+    void adoptFile(const QString &path, const QString &encoding, const QString &eolName,
+                   const char *utf8, qint64 len);
+    // Counts inserts and deletes (undo, redo and bulkLoad too): equal
+    // stamps mean the same text.
+    qint64 editStamp() const { return m_editStamp; }
+    // Milliseconds since the last insert or delete; the largest qint64 when
+    // there has been none.
+    qint64 msSinceEdit() const {
+        return m_lastEdit.isValid() ? m_lastEdit.elapsed() : std::numeric_limits<qint64>::max();
+    }
+    // Size class of the text now: 0 small, 1 over kWrapMaxBytes / the
+    // completion limit, 2 over kLargeDocBytes (see large_doc.h).
+    int sizeClass() const { return m_sizeClass; }
+    // Word wrap, word completion, indent guides, the edge line and brace
+    // matching as Config asks, within the size limits. Part of applyConfig();
+    // also run when an edit moves the document across a limit.
+    void applySizeLimits();
+    // True when Config wants word wrap but this document is too big for it.
+    bool wrapHeldOff() const;
+
+    // Over NpLargeDoc::kQuietChangesBytes, unless assistive technology needs
+    // them (NpA11y::fullSupportWanted()), Scintilla's insert and delete
+    // notifications are masked (see large_doc.h). The editor takes each change from its before-change
+    // notice and finishes it once the change is in: at the next change, at
+    // the end of the key or input-method event, at a save point, before a
+    // journal flush or bulk load, and from the event loop. What an insert or
+    // delete feeds (journal, change history, word completion, textChanged,
+    // linesChanged, size limits) gets it there.
+    Q_INVOKABLE void settleChange();
+    // The mask for the document's size and NpA11y::fullSupportWanted() now.
+    void applyChangeMask();
+    bool changesMasked() const { return m_changesMasked; }
+
+    // Long-line view. Scintilla lays out a whole line to draw any part of
+    // it, so a file with a line over NpLargeDoc::kLongLineBytes (a 200 MB
+    // one-line JSON took over a minute per key) opens read-only with its
+    // long lines cut into pieces of about kLongLinePieceBytes, under a
+    // banner offering Format JSON and Edit anyway. The cuts exist on screen
+    // only: saving, copying and documentBytes() give the text without them.
+    bool isLongLineView() const { return !m_viewCuts.isEmpty(); }
+    // The longest line of the text last loaded from a file, in bytes.
+    qint64 longestLine() const { return m_longestLine; }
+    // The document's UTF-8 bytes from `from` to `to` (-1: the end), in
+    // Scintilla positions; in the long-line view without the cuts.
+    QByteArray documentBytes(qint64 from = 0, qint64 to = -1) const;
+    // The text as the file holds it (text(), without a long-line view's
+    // cuts): what MCP and the AI read.
+    QString fileText() const;
+    // The selection, likewise without the cuts.
+    QString selectedFileText() const;
+    // Long-line view: a document offset (as documentBytes() counts) to a
+    // Scintilla position, and back. `end`: the offset ends a span, so a cut
+    // right there stays outside it. The same number outside the view.
+    qint64 viewPosFromDoc(qint64 docPos, bool end = false) const;
+    qint64 docPosFromView(qint64 viewPos) const;
+    // The banner's buttons. Edit anyway: the text whole and editable.
+    // Format JSON: pretty-printed on a worker thread, then loaded as an
+    // unsaved change; formatJsonFinished(ok) follows.
+    void editLongLineAnyway();
+    void formatLongLineJson();
+    bool isFormattingJson() const { return m_formattingJson; }
+    void copy() override;
 
     // v0.1.42 — zoom helpers that actually persist.
     void zoomInPersistent();
     void zoomOutPersistent();
     void zoomResetPersistent();
+
+    // The edit journal (edit_journal.h) this document reports its changes
+    // to; none by default. The hook must outlive the editor or be cleared.
+    void setJournalHook(EditJournalHook *hook) { m_journal = hook; }
+    EditJournalHook *journalHook() const { return m_journal; }
+    // The document at its last save point, as far as anything outside the
+    // buffer holds it (opened from or saved to a file, or empty).
+    const JournalBase &journalBase() const { return m_journalBase; }
 
     // RAII guard for wholesale programmatic setText() outside loadFile().
     // Suppresses per-line change-history churn; on scope exit resets the
@@ -148,7 +246,7 @@ public:
     void toggleBlockComment();
 
     // v0.1.45 — explicit Comment / Uncomment per kind, in addition to
-    // the toggles. NPP-style: callers know exactly which direction
+    // the toggles. Explicit: callers know exactly which direction
     // they want, so the right-click menu and Ctrl+K (comment) /
     // Ctrl+Alt+U (uncomment) shortcuts can do "always-add" or
     // "always-remove" without depending on the current line state.
@@ -225,12 +323,19 @@ public:
     // when larger; Enter then still starts a new line (Tab takes a word). A Devanagari word gets Hindi suggestions: this document's
     // words, then other open documents', then the bundled list (hindi_words.h).
     bool showUnicodeWordCompletion(bool fromTyping, int typedKeys = 0);
-    // What that completion has cost so far: full word counts, bytes read.
+    // True when a completion list at the caret's word (or `anchor`) has a screen under it.
+    bool completionAnchorOnScreen(long anchor = -1);
+    // What that completion has cost so far: full word counts, document bytes
+    // read on the GUI thread, and bytes counted on the worker instead (this
+    // document's words wanted for another document's Hindi suggestions).
     struct CompletionStats {
         int rebuilds = 0;
         qint64 bytesRead = 0;
+        qint64 bytesCountedOffThread = 0;
     };
     CompletionStats completionStats() const { return m_completionStats; }
+    // True when no background word count is running or queued.
+    static bool wordCountIdle();
     // The counted words (empty until a list was needed once).
     QMap<QString, int> completionWords() const { return m_unicodeWords; }
     // The words of the last list showUnicodeWordCompletion() showed, in its order.
@@ -241,6 +346,7 @@ public slots:
     // showUnicodeWordCompletion(). ASCII prefixes go to QScintilla as before.
     void autoCompleteFromDocument() override;
     void autoCompleteFromAll() override;
+    void autoCompleteFromAPIs() override;
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;
@@ -252,10 +358,13 @@ protected:
     bool eventFilter(QObject *obj, QEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
 
+signals:
+    void formatJsonFinished(bool ok);
+
 private slots:
     void onCursorMoved(int line, int col);
     void onMarginClicked(int margin, int line, Qt::KeyboardModifiers state);
-    // v0.1.91 — manual change-history (Notepad++ style strip in margin 3).
+    // v0.1.91 — manual change-history (a strip in margin 3).
     // The Ubuntu QScintilla 2.14.1 build has Scintilla compiled without
     // SCI_SETCHANGEHISTORY support (the message round-trips as a no-op), so
     // we track per-line modification state ourselves via Scintilla's raw
@@ -288,6 +397,7 @@ private:
     long completionWordEnd(long pos);
     void countCompletionWords(long from, long to, int delta);
     bool buildCompletionWords();
+    bool countWordsInBackground();
     void trackCompletionWords(int pos, int type, int length);
     QStringList hindiSuggestions(const QString &prefix);
     static void countOtherDocumentsSoon();
@@ -300,6 +410,49 @@ private:
     QPoint m_dblClickPoint;
     QString m_eolName = "Unix (LF)";
     QString m_themeName;
+    int m_sizeClass = 0;  // see sizeClass()
+    int m_heldCompletion = -1;  // completion source applySizeLimitsFor() held back
+    // settleChange(): the change in the document whose notification was
+    // masked, until it is finished.
+    struct PendingChange {
+        bool on = false;
+        bool insert = false;
+        int type = 0;  // its before-change notice's flags
+        long pos = 0;
+        long len = 0;
+        int linesBefore = 0;
+    };
+    PendingChange m_pendingChange;
+    class QTimer *m_settleTimer = nullptr;
+    bool m_changesMasked = false;
+    bool m_overQuietSize = false;  // over kQuietChangesBytes, as of applySizeLimitsFor()
+    int m_bulkDepth = 0;
+    long m_fullModMask = 0;  // Scintilla's own mask, everything
+    void onChangeNotice(int pos, int type, const char *text, int length);
+    static int sizeClassFor(qint64 bytes);
+    void applySizeLimitsFor(qint64 bytes);
+    // bulkLoad() in steps: beginBulk() empties the document and sets the
+    // limits and lexer for `len` bytes, the caller appends, endBulk() puts
+    // back what beginBulk() turned off.
+    struct BulkState {
+        bool prevLoading = false;
+        bool prevUndo = true;
+        bool readOnly = false;
+    };
+    BulkState beginBulk(qint64 len, const QString &language);
+    void endBulk(const BulkState &st, bool markModified);
+    // Scintilla's room to type into, moved to the top (inside a bulk load).
+    void roomAtStart();
+    void loadLongLineView(const char *utf8, qint64 len, const QString &language,
+                          bool markModified);
+    void syncLongLineBanner();
+    void styleLongLineBanner();  // colours from the editor theme
+    QVector<qint64> m_viewCuts;  // positions of the '\n' the view added, ascending
+    qint64 m_longestLine = 0;
+    bool m_viewMadeReadOnly = false;
+    bool m_formattingJson = false;
+    QString m_formatJsonError;  // why the last Format JSON left the text as it was
+    QWidget *m_longLineBanner = nullptr;
     // Change-history bookkeeping. m_loadingFile gates SCN_MODIFIED so the
     // wholesale setText() during loadFile() doesn't mark every line orange.
     bool m_loadingFile = false;
@@ -325,14 +478,35 @@ private:
     bool m_sessionTextDirty = true;  // starts true: first save must serialize
     // Insert/delete counter, and the edit the last Alt+X left (for its toggle).
     qint64 m_editStamp = 0;
+    QElapsedTimer m_lastEdit;  // restarted with each m_editStamp step
+    EditJournalHook *m_journal = nullptr;
+    JournalBase m_journalBase;
+    qint64 m_journalBaseStamp = 0;  // m_editStamp when m_journalBase was set
+    bool m_lastChangeUndoRedo = false;
+    // Markers 0-20 by line (bookmarks and the like; 21-24 are the change
+    // history). convertEols keeps them, and so do its undo and redo: it
+    // brackets its replacement with two container undo actions.
+    QVector<QPair<long, unsigned>> lineMarkers() const;
+    void setLineMarkers(const QVector<QPair<long, unsigned>> &marks);
+    void eolUndoStep(int token, int type);
+    QVector<QPair<long, unsigned>> m_eolStepMarkers;
+    void setJournalBase(const JournalBase &base);
+    void notifyJournalReplaced(const char *utf8, qint64 len, bool modified);
     qint64 m_altXStamp = -1;
     long m_altXPos = -1;
     long m_altXSelStart = -1;  // the made character is selected from here
     QString m_altXChar;
 
 public:
-    int modifiedLineCount() const { return m_modifiedLines.size(); }
-    int savedLineCount() const { return m_savedLines.size(); }
+    // A change whose notification was masked is counted first.
+    int modifiedLineCount() const {
+        const_cast<Editor *>(this)->settleChange();
+        return m_modifiedLines.size();
+    }
+    int savedLineCount() const {
+        const_cast<Editor *>(this)->settleChange();
+        return m_savedLines.size();
+    }
 
 private:
     bool m_showDocumentRulers = false;

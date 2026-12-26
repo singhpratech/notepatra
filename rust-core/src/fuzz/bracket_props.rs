@@ -5,7 +5,7 @@
 
 use super::bracket_gen::{gen_code, ref_balanced, strip_brackets, Flavor};
 use super::{cases, minimize, random_soup, run_parallel, Rng};
-use crate::bracket_fix::{check_brackets, fix_brackets, fix_brackets_full, fix_brackets_report};
+use crate::bracket_fix::{check_brackets, fix_brackets, fix_brackets_report};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::time::{Duration, Instant};
 
@@ -33,26 +33,7 @@ fn brackets_ok(s: &str) -> bool {
 
 /// Invariants that hold for ANY input.
 pub fn check_any(x: &str) -> Option<(String, String)> {
-    let full = fix_brackets_full(x);
-    let out = full.text;
-    let changed = out != x;
-    if changed && !full.report.contains("line ") {
-        return Some(("fix: report does not say where".into(), full.report));
-    }
-    if changed && !brackets_ok(&out) {
-        return Some((
-            "fix: result fails its own check".into(),
-            check_brackets(&out),
-        ));
-    }
-    if strip_brackets(&out) != strip_brackets(x) {
-        return Some(("fix: changed/reordered a NON-bracket character".into(), out));
-    }
-    let again = fix_brackets(&out);
-    if again != out {
-        return Some(("fix: not idempotent".into(), again));
-    }
-    None
+    crate::fuzz_api::brackets_check(x)
 }
 
 #[test]

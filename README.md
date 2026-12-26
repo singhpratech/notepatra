@@ -6,7 +6,7 @@
     <strong>C++ + Rust</strong> · <strong>~18 MB bare native executable</strong> · <strong>Zero Electron</strong> · <strong>238 file types</strong> · <strong>82 language lexers</strong> · <strong>Local AI</strong> · <strong>MCP server</strong> · <strong>10 interface languages</strong> · <strong>On-Screen Keyboard</strong>
   </p>
   <p align="center">
-    <strong>MCP:</strong> <a href="https://notepatra.org/mcp.html"><code>notepatra-mcp</code></a> connects Claude Desktop, Claude Code, OpenAI Codex and any MCP client to the running editor, with a prebuilt signed Windows sidecar and a one-click Claude Desktop bundle. 119 tools (editing, tabs, Git, SQL, Noter, REST); every write human-approved in-window; local by default: the server itself opens no network connections, and only tools that use a saved database connection, or REST and git network writes you approve, reach beyond your machine.
+    <strong>MCP:</strong> <a href="https://notepatra.org/mcp.html"><code>notepatra-mcp</code></a> connects Claude Desktop, Claude Code, OpenAI Codex and any MCP client to the running editor, with a prebuilt signed Windows sidecar and a one-click Claude Desktop bundle. 136 tools (editing, tabs, Git, SQL, Noter, REST); every write human-approved in-window; local by default: the server itself opens no network connections, and only tools that use a saved database connection, or REST and git network writes you approve, reach beyond your machine.
   </p>
   <p align="center">
     <a href="https://notepatra.org">Website</a> ·
@@ -84,7 +84,7 @@ Notepatra started on Linux — because that's where the gap was. But great tools
 </p>
 
 <p align="center">
-  <strong>~18 MB</strong> bare binary &nbsp;·&nbsp; <strong>238</strong> file types &nbsp;·&nbsp; <strong>82</strong> lexers &nbsp;·&nbsp; <strong>119</strong> MCP tools &nbsp;·&nbsp; <strong>10</strong> interface languages &nbsp;·&nbsp; <strong>21</strong> keyboard layouts &nbsp;·&nbsp; <strong>~1.86 GB</strong> full-load limit &nbsp;·&nbsp; <strong>0</strong> Electron
+  <strong>~18 MB</strong> bare binary &nbsp;·&nbsp; <strong>238</strong> file types &nbsp;·&nbsp; <strong>82</strong> lexers &nbsp;·&nbsp; <strong>136</strong> MCP tools &nbsp;·&nbsp; <strong>10</strong> interface languages &nbsp;·&nbsp; <strong>21</strong> keyboard layouts &nbsp;·&nbsp; <strong>~1.86 GB</strong> full-load limit &nbsp;·&nbsp; <strong>0</strong> Electron
 </p>
 
 ---
@@ -105,7 +105,7 @@ An AI assistant in a side dock (`Ctrl+Shift+A`) that runs on **your** machine by
 
 ### MCP: let your AI assistant drive the editor
 
-`notepatra-mcp` plugs Claude Desktop, Claude Code, OpenAI Codex and any MCP client into the running editor: **119 tools** across editing, tabs, search, Git, SQL, Noter, diagrams and REST. Reading is free; **every write shows an Approve / Deny card inside Notepatra** and does nothing until you click. One line to connect: `claude mcp add notepatra -- notepatra-mcp --socket`, or install the one-click `.mcpb` bundle in Claude Desktop.
+`notepatra-mcp` plugs Claude Desktop, Claude Code, OpenAI Codex and any MCP client into the running editor: **136 tools** across editing, tabs, search, Git, SQL, Noter, diagrams and REST. Reading is free; **every write shows an Approve / Deny card inside Notepatra** and does nothing until you click. One line to connect: `claude mcp add notepatra -- notepatra-mcp --socket`, or install the one-click `.mcpb` bundle in Claude Desktop.
 [Read more →](guide/MCP.md) · [notepatra.org/mcp](https://notepatra.org/mcp.html)
 
 ### The interface in 10 languages, switched live
@@ -174,7 +174,7 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 <tr><td><b>SQL formatter</b></td><td>UPPERCASE or lowercase keywords and your indent width, for T-SQL, PL/SQL, MySQL, PostgreSQL and SQLite. If formatting would change a word, you get your input back unchanged.</td></tr>
 <tr><td><b>Bracket fixer</b></td><td>Every unmatched <code>()</code> <code>[]</code> <code>{}</code> and shell <code>if</code>/<code>fi</code> pair, with line and column; Auto-Fix inserts the missing closer and never touches balanced code.</td></tr>
 <tr><td><b>Compare</b></td><td>Side-by-side diff of two tabs or a tab and a file, with word-level highlighting inside changed lines, an overview bar, ignore-whitespace/case options and per-hunk Stage / Revert. <a href="guide/FEATURES.md#compare--diff-inbuilt">More →</a></td></tr>
-<tr><td><b>Git panel</b></td><td>Staged and unstaged trees, branch with ahead/behind, commit with <code>Ctrl+Enter</code>, one-click Pull / Push / Fetch, history and stash, conflict resolution, and a change gutter in the editor. <a href="guide/FEATURES.md#git-integration-inbuilt">More →</a></td></tr>
+<tr><td><b>Tahni (git)</b></td><td>Tahni, the Git™ client built into Notepatra: a 4-step guide for a new repository, a Simple mode that saves versions and brings old ones back, and a Full mode with branches, history rewriting, stash and conflict resolution. <b>Undo for every action</b> in the activity log, commits made in another terminal show up by themselves, and a change gutter marks edited lines. <a href="guide/FEATURES.md#tahni-the-git-client">More →</a></td></tr>
 <tr><td><b>Database connections</b></td><td>Saved connections with presets for SQL Server, Azure SQL, PostgreSQL, MySQL / MariaDB, SQLite and DuckDB (Full), a Test button and a schema browser. <a href="guide/DATA.md#database-connections">More →</a></td></tr>
 <tr><td><b>Noter</b> (<code>Ctrl+Alt+N</code>)</td><td>Meeting notes that turn into reminders: AI Extract pulls the summary, action items, decisions and risks, and due tasks pop up as desktop notifications while Notepatra runs. Plain local files, no account. <a href="guide/FEATURES.md#noter--meeting-notes-that-turn-into-reminders-ctrlaltn">More →</a></td></tr>
 <tr><td><b>REST client</b> (<code>Ctrl+Shift+R</code>)</td><td>Run <code>.http</code> / <code>.rest</code> files with <code>{{variables}}</code> and environments, import and copy cURL, pretty JSON responses, and a history that redacts secrets.</td></tr>
@@ -304,7 +304,7 @@ Every release since v0.1.0 is in **[guide/RELEASES.md](guide/RELEASES.md)**; eve
 | Guide | What's in it |
 |---|---|
 | [Features in depth](guide/FEATURES.md) | The editor, search, formatters, Compare, Git, Password Generator, Noter, Diagrams |
-| [AI assistant](guide/AI.md) · [MCP](guide/MCP.md) · [Data](guide/DATA.md) | Backends and modes; all 119 tools by tier; Data analyst, charts and databases |
+| [AI assistant](guide/AI.md) · [MCP](guide/MCP.md) · [Data](guide/DATA.md) | Backends and modes; all 136 tools by tier; Data analyst, charts and databases |
 | [Languages and typing](guide/LANGUAGES.md) | 10 interface languages, phonetic typing, On-Screen Keyboard, Emoji & Symbols |
 | [Keyboard shortcuts](guide/KEYBOARD-SHORTCUTS.md) · [Install](guide/INSTALL.md) · [Build](guide/BUILD.md) · [Plugins](guide/PLUGINS.md) | The practical side |
 | [notepatra.org/docs](https://notepatra.org/docs.html) · [MCP reference](https://notepatra.org/mcp.html) | The full manual |

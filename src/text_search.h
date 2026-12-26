@@ -21,7 +21,7 @@
 // Whole word follows Scintilla's rule, as Find Next always did: a match
 // counts when it starts where a run of word or punctuation characters
 // starts and ends where such a run ends. So `x;` is a whole word in `x;y`
-// and `-x` in `a-x`, as in Notepad++. Word characters are the editor's own
+// and `-x` in `a-x`. Word characters are the editor's own
 // (a lexer may add `#`, `-`, `$`) for ASCII, and for the rest letters,
 // digits and marks, plus ZWNJ/ZWJ, which Scintilla counts as spaces and so
 // split Hindi words at every half form.

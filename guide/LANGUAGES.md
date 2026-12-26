@@ -6,7 +6,7 @@ Notepatra speaks your language and types your script, on any physical keyboard. 
 
 - English, हिन्दी (Hindi), 日本語 (Japanese), 한국어 (Korean), Français, Español, Deutsch, Português (Brasil), 简体中文 (Simplified Chinese) and Русский (Russian).
 - Pick one in **Settings > Preferences > General > Language > Interface language** and click OK or Apply. Menus, docks, dialogs, the status bar and the Welcome tab change at once, in every window. **No restart.** Your tabs, edits, undo history, the AI conversation, the Find text and the terminals stay as they are.
-- Translated: menus, dialogs, the status bar, the Welcome tab, Preferences, Find and Replace, Project Search, the AI panel, the Git panel, Compare, the database dialogs, the formatters, the REST client and the MCP approval cards. Qt's own standard buttons and dialogs follow your language too.
+- Translated: menus, dialogs, the status bar, the Welcome tab, Preferences, Find and Replace, Project Search, the AI panel, Tahni (git), Compare, the database dialogs, the formatters, the REST client and the MCP approval cards. Qt's own standard buttons and dialogs follow your language too.
 - What AI models and MCP clients receive stays in English (tool results, errors, the instructions sent to models), so every model and every MCP client behaves the same whichever language you pick.
 - Noter is not translated yet.
 

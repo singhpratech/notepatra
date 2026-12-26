@@ -10,6 +10,7 @@
 #include <QLabel>
 #include "terminal_stream.h"
 
+class QHBoxLayout;
 class QPushButton;
 
 class TerminalWidget : public QWidget {
@@ -21,6 +22,16 @@ public:
     void runCommand(const QString &cmd);
     // The command line: the On-Screen Keyboard types here (Enter runs it).
     QLineEdit *inputField() const { return m_input; }
+    QString workingDirectory() const { return m_cwd; }
+    // The "Terminal - bash" strip on top; a host with its own heading
+    // (the Git tool) hides it to save the room.
+    void setHeaderVisible(bool on) { m_header->setVisible(on); }
+    QString headerText() const { return m_header->text().trimmed(); }
+
+signals:
+    // A command the user ran has ended (the Git tool follows git commands).
+    // output is the decoded text, ANSI codes included, last 8000 characters.
+    void commandFinished(const QString &command, int exitCode, const QString &output);
 
 public slots:
     // Re-apply theme-aware chrome (header strip, prompt pill, input bar,
@@ -33,8 +44,17 @@ private slots:
     void onReadyRead();
     void onCommandEntered();
 
+protected:
+    void resizeEvent(QResizeEvent *e) override;
+    void changeEvent(QEvent *e) override;
+
 private:
     void applyPalette();
+    void relayoutInput();
+    QString inputHint() const;
+    QHBoxLayout *m_inputRow = nullptr;
+    QString m_promptFull; // the prompt before it is shortened to fit
+    QHBoxLayout *m_buttonRow = nullptr;
     QTextEdit *m_output;
     QLineEdit *m_input;
     QLabel *m_header = nullptr;
@@ -51,6 +71,9 @@ private:
     // feeds stdin instead of starting a new shell -c invocation on Enter.
     bool m_interactive = false;
     QString m_interactiveCmdName;
+    QString m_runningCmd;
+    QString m_cmdOutput;
+    void noteOutput(const QString &text);
     void updatePrompt();
 };
 

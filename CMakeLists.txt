@@ -44,6 +44,17 @@ if(NOTEPATRA_NO_CLOUD)
     message(STATUS "Building cloud-free variant: public LLM endpoints will be refused at runtime")
 endif()
 
+# Sanitizers for the crash-hunt CI job, e.g. -DNOTEPATRA_SANITIZE=address,undefined.
+set(NOTEPATRA_SANITIZE "" CACHE STRING "Sanitizers for a GCC/Clang test build (e.g. address,undefined); empty = off")
+if(NOTEPATRA_SANITIZE)
+    if(MSVC)
+        message(FATAL_ERROR "NOTEPATRA_SANITIZE needs GCC or Clang")
+    endif()
+    add_compile_options(-fsanitize=${NOTEPATRA_SANITIZE} -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    add_link_options(-fsanitize=${NOTEPATRA_SANITIZE})
+    message(STATUS "Sanitizers: ${NOTEPATRA_SANITIZE}")
+endif()
+
 if(BUILD_TESTING OR BUILD_LEXER_TEST)
     enable_testing()
     set(NOTEPATRA_BUILD_TESTS ON)
@@ -111,6 +122,24 @@ find_package(Qt5 REQUIRED COMPONENTS Widgets PrintSupport Network Concurrent Sql
 # (libqt5svg5) that ships with most distros. If neither is present the
 # icons render as broken-image placeholders — acceptable degradation.
 find_package(Qt5 QUIET COMPONENTS Svg)
+
+# v0.1.141 — whether a screen reader runs (src/np_a11y.h) comes from the
+# platform: on Linux org.a11y.Status on the D-Bus session bus, read with
+# QtDBus (part of qtbase; Qt's own xcb and Wayland plugins already load it);
+# SPI_GETSCREENREADER on Windows; NSWorkspace on macOS (AppKit). The readers
+# (src/a11y_watch/, not globbed) go into the app and the tests that check
+# them, so the editor's other test targets need none of these libraries.
+if(WIN32)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_win.cpp)
+    set(NP_A11Y_WATCH_LIBS user32)
+elseif(APPLE)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_mac.mm)
+    set(NP_A11Y_WATCH_LIBS "-framework AppKit")
+else()
+    find_package(Qt5 REQUIRED COMPONENTS DBus)
+    set(NP_A11Y_WATCH_SOURCES ${CMAKE_SOURCE_DIR}/src/a11y_watch/a11y_watch_linux.cpp)
+    set(NP_A11Y_WATCH_LIBS Qt5::DBus)
+endif()
 
 # v0.1.63 — optional QtWebEngine for Vega-Lite chart rendering. On distros
 # that don't ship libqt5webengine5 (e.g. minimal CI containers), the option
@@ -290,7 +319,6 @@ set(HEADERS
     src/csvanalyst.h
     src/chartrender.h
     src/restclient.h
-    src/gitpanel.h
     src/sqlfmtpanel.h
     src/fmtpanel.h
     src/searchresults.h
@@ -415,6 +443,8 @@ target_link_libraries(${EXE_NAME} PRIVATE
     ${QSCINTILLA_LIB}
     ${RUST_LIB}
 )
+target_sources(${EXE_NAME} PRIVATE ${NP_A11Y_WATCH_SOURCES})
+target_link_libraries(${EXE_NAME} PRIVATE ${NP_A11Y_WATCH_LIBS})
 if(Qt5Svg_FOUND)
     target_link_libraries(${EXE_NAME} PRIVATE Qt5::Svg)
     # Enables DiagramView's SVG + HTML export (QSvgGenerator). PNG/PDF always work.
@@ -736,7 +766,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_terminal_unicode.c
     set_tests_properties(test_terminal_unicode PROPERTIES LABELS "unit;terminal;unicode" TIMEOUT 60)
 endif()
 
-# ── Non-printing character display (Notepad++ "Show Symbol" parity) ─────────
+# ── View > Show Symbol: invisible characters (src/editor_symbols.*) ─────────
 # Links only editor_symbols.cpp, not the app: the assertions measure real
 # laid-out pixel widths in a live QsciScintilla, and pulling in the Rust core
 # would make a fast, purely-visual test slow for no benefit.
@@ -757,6 +787,25 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_editor_symbols.cpp
     message(STATUS "Regression test enabled — target: test_editor_symbols")
 endif()
 
+# The committed src/invisible_chars_table.inc is what
+# scripts/gen_invisible_chars.py makes of the pinned Unicode data files. Point
+# NOTEPATRA_UCD_DIR (this cache variable, or the environment variable of the
+# same name when ctest runs) at a folder holding them; without them the test
+# is skipped (exit 77), so it never needs the network.
+set(NOTEPATRA_UCD_DIR "" CACHE PATH
+    "Unicode Character Database files for test_invisible_chars_generated")
+if(NOTEPATRA_BUILD_TESTS AND Python3_Interpreter_FOUND)
+    set(_np_ucd_args)
+    if(NOTEPATRA_UCD_DIR)
+        set(_np_ucd_args --ucd-dir "${NOTEPATRA_UCD_DIR}")
+    endif()
+    add_test(NAME test_invisible_chars_generated
+        COMMAND "${Python3_EXECUTABLE}" -I
+                "${CMAKE_SOURCE_DIR}/scripts/gen_invisible_chars.py" --check ${_np_ucd_args})
+    set_tests_properties(test_invisible_chars_generated PROPERTIES
+        LABELS "regression;symbols;unicode" SKIP_RETURN_CODE 77 TIMEOUT 60)
+endif()
+
 # ── Indent guides keep the theme's colours (reserved STYLE_INDENTGUIDE) ─────
 # Links the REAL Editor: the claim under test is that Editor::applyTheme
 # reaches a reserved Scintilla style, and a test against a free helper would
@@ -766,6 +815,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_indent_guide_theme
     add_executable(test_indent_guide_theme
         test_indent_guide_theme.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
+        ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
         ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
@@ -1529,6 +1580,30 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tools_unicode.
     set_tests_properties(test_git_tools_unicode PROPERTIES LABELS "unit;ai;tools;git;unicode" TIMEOUT 120)
 endif()
 
+# Notepatra's own git refreshes (Tahni's engine, MCP git context, AI git_status)
+# never take .git/index.lock, so a terminal git at that moment never fails.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_refresh_locks.cpp")
+    add_executable(test_git_refresh_locks
+        test_git_refresh_locks.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/git_write.cpp
+        src/ai_tools.cpp
+        src/path_denylist.cpp
+        src/atomic_write.cpp
+        src/git_tools.cpp
+        src/csvanalyst.cpp
+        src/dbconnections.cpp
+    )
+    target_include_directories(test_git_refresh_locks PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_refresh_locks PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Sql Qt5::Network)
+    notepatra_add_qt_test(test_git_refresh_locks)
+    set_tests_properties(test_git_refresh_locks PROPERTIES LABELS "unit;git" TIMEOUT 120)
+endif()
+
 # v0.1.43 — Data Analyst Mode regression suite. Pure-logic tests for the
 # DataAnalyst intent + CSV analyst + DB connections + chart renderer +
 # model capability gating. Runs offscreen so QChartView can construct.
@@ -1755,6 +1830,66 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_ai_agent_loop.cpp"
         LABELS "integration;ai;agent-loop"
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 900)  # slowest measured under load: 276 s (Full); 2x that, x1.5 for Windows = 828
+endif()
+
+# Agent project commands (run_project_command): the tool, its argument
+# checks, the risk warnings, the output pipeline, the process-tree kill and
+# the AI panel's approval card, driven against a local mock Ollama server.
+# Nothing runs without the card's Run; no real model or cloud.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_agent_run_command.cpp")
+    set(AGENT_RUN_COMMAND_SOURCES ${SOURCES})
+    list(FILTER AGENT_RUN_COMMAND_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_agent_run_command
+        test_agent_run_command.cpp
+        ${AGENT_RUN_COMMAND_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_agent_run_command rust_core)
+    target_compile_definitions(test_agent_run_command PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+    )
+    target_include_directories(test_agent_run_command PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_agent_run_command PRIVATE
+        Qt5::Widgets
+        Qt5::PrintSupport
+        Qt5::Network
+        Qt5::Concurrent
+        Qt5::Sql
+        Qt5::Charts
+        ${QSCINTILLA_LIB}
+        ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_agent_run_command PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_agent_run_command PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_agent_run_command PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_agent_run_command PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_agent_run_command PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_agent_run_command PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_agent_run_command PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_agent_run_command PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_agent_run_command PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_agent_run_command COMMAND $<TARGET_FILE:test_agent_run_command>)
+    set_tests_properties(test_agent_run_command PROPERTIES
+        LABELS "integration;ai;agent-loop"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 600)
 endif()
 
 # v0.1.68 — integration test for AI dock auto-exit-fullscreen on tab
@@ -3005,6 +3140,118 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_session_autosave_g
     message(STATUS "Regression test enabled — target: test_session_autosave_guard")
 endif()
 
+# v0.1.141 big documents in the main window: View > Word Wrap / Zoom keep a big
+# tab light, autosave keeps big buffers out of session.json (snapshot files),
+# crash + restore brings them back byte for byte without reading the file,
+# and idle ticks write neither config.json nor session.json.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_large_session.cpp")
+    set(LARGE_SESSION_SOURCES ${SOURCES})
+    list(FILTER LARGE_SESSION_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_large_session
+        test_large_session.cpp
+        ${LARGE_SESSION_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_large_session rust_core)
+    target_compile_definitions(test_large_session PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+    )
+    target_include_directories(test_large_session PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_large_session PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_large_session PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_large_session PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_large_session PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_large_session PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_large_session PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_large_session PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_large_session PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_large_session PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_large_session PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_large_session COMMAND $<TARGET_FILE:test_large_session>)
+    set_tests_properties(test_large_session PROPERTIES
+        LABELS "integration;mainwindow;session;perf;large-file"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NOTEPATRA_NO_UPDATE_CHECK=1"
+        RUN_SERIAL TRUE
+        TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_large_session")
+endif()
+
+# v0.1.141 edit journal: every change to an unsaved buffer reaches disk
+# within ~100 ms, whatever its size. A child window edits on a timer and is
+# killed at random moments; the restore must be byte for byte one of its
+# states, no older than 250 ms. Also torn and corrupted records, a base file
+# changed after the crash, a kill mid-copy, MCP reads and Find in a long-line
+# view, and no stall while typing into 200 MB.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_edit_journal.cpp")
+    set(EDIT_JOURNAL_SOURCES ${SOURCES})
+    list(FILTER EDIT_JOURNAL_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_edit_journal
+        test_edit_journal.cpp
+        ${EDIT_JOURNAL_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_edit_journal rust_core)
+    target_compile_definitions(test_edit_journal PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+    )
+    target_include_directories(test_edit_journal PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_edit_journal PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_edit_journal PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_edit_journal PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_edit_journal PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_edit_journal PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_edit_journal PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_edit_journal PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_edit_journal PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_edit_journal PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_edit_journal PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_edit_journal COMMAND $<TARGET_FILE:test_edit_journal>)
+    set_tests_properties(test_edit_journal PROPERTIES
+        LABELS "integration;mainwindow;session;perf;large-file"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen;NOTEPATRA_NO_UPDATE_CHECK=1"
+        RUN_SERIAL TRUE
+        TIMEOUT 900)
+    message(STATUS "Regression test enabled — target: test_edit_journal")
+endif()
+
 # Rename must refuse to overwrite an existing file (tab menu + File > Rename).
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_rename_tab_file.cpp")
     set(RENAME_TAB_SOURCES ${SOURCES})
@@ -3108,6 +3355,17 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_host_tools.cpp
     message(STATUS "Regression test enabled — target: test_mcp_host_tools")
 endif()
 
+# v0.1.141: mcp_bridge.cpp hands the git verbs to mcp_bridge_git.cpp, which
+# runs them through the shared GitEngine. Every target that compiles the
+# bridge lists these too.
+set(NOTEPATRA_MCP_GIT_SOURCES
+    src/mcp_bridge_git.cpp
+    src/git_engine.cpp
+    src/git_engine_extra.cpp
+    src/git_engine_undo.cpp
+    src/git_engine_registry.cpp
+    src/git_activity.cpp)
+
 # v0.1.133 Phase 3 MCP tools (git writes, Noter, settings, data, REST): the
 # bridge against a fake host, and the real MainWindow host against a temp
 # git repo, an isolated Noter folder and config, in-memory SQLite and a
@@ -3116,6 +3374,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_bridge_control
     add_executable(test_mcp_bridge_control
         test_mcp_bridge_control.cpp
         src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
         src/path_denylist.cpp
         src/singleinstance.cpp
         src/notes_storage.cpp
@@ -3133,6 +3392,31 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_bridge_control
     set_tests_properties(test_mcp_bridge_control PROPERTIES
         LABELS "unit;mcp;ipc" TIMEOUT 120)
     message(STATUS "Regression test enabled — target: test_mcp_bridge_control")
+endif()
+# v0.1.141: the MCP git verbs through the real bridge and GitEngine against
+# temp repositories and a bare "server" (isolated git config, no network).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_git_engine.cpp")
+    add_executable(test_mcp_git_engine
+        test_mcp_git_engine.cpp
+        src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
+        src/path_denylist.cpp
+        src/singleinstance.cpp
+        src/notes_storage.cpp
+        src/atomic_write.cpp
+        src/notes_template.cpp
+        src/diagram/npd_parser.cpp
+        src/dbconnections.cpp
+    )
+    target_include_directories(test_mcp_git_engine PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_compile_definitions(test_mcp_git_engine PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_link_libraries(test_mcp_git_engine PRIVATE
+        Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Network Qt5::Concurrent Qt5::Sql)
+    notepatra_add_qt_test(test_mcp_git_engine)
+    set_tests_properties(test_mcp_git_engine PROPERTIES
+        LABELS "unit;mcp;git;engine" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_mcp_git_engine")
 endif()
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_host_control.cpp")
     set(MCP_HOST_CONTROL_SOURCES ${SOURCES})
@@ -3181,6 +3465,60 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_host_control.c
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
         TIMEOUT 300)
     message(STATUS "Regression test enabled — target: test_mcp_host_control")
+endif()
+
+# v0.1.141: the MCP SQL reads run off the GUI thread. The real window's bridge:
+# the event loop turns during a slow query and a 20 MB CSV load, a disconnect
+# or the editor-side timeout interrupts the query and sends nothing, requests
+# at once answer independently, closing the window mid-query neither hangs
+# nor crashes. Temp HOME, temp CSV and SQLite files only.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_sql_async.cpp")
+    set(MCP_SQL_ASYNC_SOURCES ${SOURCES})
+    list(FILTER MCP_SQL_ASYNC_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_mcp_sql_async
+        test_mcp_sql_async.cpp
+        ${MCP_SQL_ASYNC_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_mcp_sql_async rust_core)
+    target_compile_definitions(test_mcp_sql_async PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_mcp_sql_async PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_mcp_sql_async PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_mcp_sql_async PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_mcp_sql_async PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_mcp_sql_async PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_mcp_sql_async PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_mcp_sql_async PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_mcp_sql_async PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_mcp_sql_async PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_mcp_sql_async PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_mcp_sql_async PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_mcp_sql_async COMMAND $<TARGET_FILE:test_mcp_sql_async>)
+    set_tests_properties(test_mcp_sql_async PROPERTIES
+        LABELS "integration;mainwindow;mcp;sql"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 240)
+    message(STATUS "Regression test enabled — target: test_mcp_sql_async")
 endif()
 
 # Diagram tabs survive every quit path (session save/restore, session-less
@@ -3469,7 +3807,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_text.cpp")
     add_executable(test_unicode_text
         test_unicode_text.cpp ${UNICODE_TEXT_SOURCES} ${HEADERS})
     add_dependencies(test_unicode_text rust_core)
-    target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     target_include_directories(test_unicode_text PRIVATE
         ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
         ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
@@ -3674,6 +4013,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     add_executable(test_text_commit
         test_text_commit.cpp
         ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
+        ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
         ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
         ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
         ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
@@ -3714,6 +4055,57 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_text_commit.cpp")
     set_tests_properties(test_text_commit PROPERTIES
         LABELS "regression;editor;typing" TIMEOUT 120)
     message(STATUS "Regression test enabled — target: test_text_commit")
+endif()
+
+# ─── v0.1.141 big documents: limits, bulk load, typing cost, memory ────────
+# Editor's link closure only (as test_text_commit). Generates 3-64 MB files at
+# runtime; RUN_SERIAL because it times opens and keys and reads peak memory.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_large_doc.cpp")
+    add_executable(test_large_doc
+        test_large_doc.cpp
+        ${CMAKE_SOURCE_DIR}/src/editor.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp
+        ${CMAKE_SOURCE_DIR}/src/large_doc.cpp
+        ${CMAKE_SOURCE_DIR}/src/hindi_words.cpp
+        ${CMAKE_SOURCE_DIR}/src/editor_symbols.cpp
+        ${CMAKE_SOURCE_DIR}/src/npp_palette.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexerutils.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_csv.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_extras.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_go.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_kotlin.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_plaintext.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_powershell.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_rust.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_swift.cpp
+        ${CMAKE_SOURCE_DIR}/src/lexer_typescript.cpp
+        ${CMAKE_SOURCE_DIR}/src/rustbridge.cpp
+        ${CMAKE_SOURCE_DIR}/src/gitgutter.cpp
+        ${CMAKE_SOURCE_DIR}/src/git_hunk_apply.cpp
+        ${CMAKE_SOURCE_DIR}/src/path_denylist.cpp
+        ${CMAKE_SOURCE_DIR}/src/gutter_hunk_popup.cpp
+        ${CMAKE_SOURCE_DIR}/src/diff_view.cpp)
+    add_dependencies(test_large_doc rust_core)
+    target_include_directories(test_large_doc PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_large_doc PRIVATE
+        Qt5::Widgets Qt5::Test ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(WIN32)
+        target_compile_definitions(test_large_doc PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_large_doc PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32)
+    elseif(APPLE)
+        target_link_libraries(test_large_doc PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_large_doc PRIVATE pthread dl m)
+    endif()
+    notepatra_add_qt_test(test_large_doc)
+    set_tests_properties(test_large_doc PROPERTIES
+        LABELS "regression;editor;perf;large-file" TIMEOUT 300 RUN_SERIAL TRUE)
+    message(STATUS "Regression test enabled — target: test_large_doc")
 endif()
 
 # ─── v0.1.92 Find→Replace carry-forward regression ──────────────────────
@@ -4130,47 +4522,248 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_fontpack.cpp")
     message(STATUS "Font-pack test enabled — target: test_fontpack")
 endif()
 
-# ── GitPanel wiring test (v0.1.48 inline diff + widget tree) ──
-# Offscreen-safe: constructs the panel, asserts the splitter/diff-view
-# plumbing and diff line colours. Never opens a repo, never hits a modal.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel.cpp")
-    add_executable(test_gitpanel
-        test_gitpanel.cpp
-        src/gitpanel.cpp
+# Git tool engine (v0.1.141): every action and its Undo, the activity log,
+# history rewrite, against temp repos and a bare "server". No network.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine.cpp")
+    add_executable(test_git_engine
+        test_git_engine.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
     )
-    target_include_directories(test_gitpanel PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(test_gitpanel PRIVATE
-        Qt5::Core Qt5::Gui Qt5::Widgets)
-    notepatra_add_qt_test(test_gitpanel)
-    set_tests_properties(test_gitpanel PROPERTIES LABELS "unit;git;panel")
-    message(STATUS "Regression test enabled — target: test_gitpanel")
+    target_include_directories(test_git_engine PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine)
+    set_tests_properties(test_git_engine PROPERTIES LABELS "unit;git;engine" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_git_engine")
 endif()
 
-# Git panel with Hindi file names and content against a real temp repo.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_unicode.cpp")
-    add_executable(test_gitpanel_unicode test_gitpanel_unicode.cpp src/gitpanel.cpp)
-    target_include_directories(test_gitpanel_unicode PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(test_gitpanel_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
-    notepatra_add_qt_test(test_gitpanel_unicode)
-    set_tests_properties(test_gitpanel_unicode PROPERTIES LABELS "unit;git;panel;unicode" TIMEOUT 120)
+# Git engine Undo, differential fuzz (v0.1.141): random action sequences on
+# temp repos with a bare "server"; every Undo is checked against a full state
+# capture (refs, index, files, in-progress state, config, server refs) and no
+# file content may ever be lost. Fixed seeds; NOTEPATRA_FUZZ_SEEDS adds more.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_undo_fuzz.cpp")
+    add_executable(test_git_engine_undo_fuzz
+        test_git_engine_undo_fuzz.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_undo_fuzz PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_undo_fuzz PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_undo_fuzz)
+    set_tests_properties(test_git_engine_undo_fuzz PROPERTIES LABELS "unit;git;engine;fuzz" TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_git_engine_undo_fuzz")
 endif()
 
-# Discard on an untracked path says the files are deleted, and lists them.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_discard.cpp")
-    add_executable(test_gitpanel_discard test_gitpanel_discard.cpp src/gitpanel.cpp)
-    target_include_directories(test_gitpanel_discard PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(test_gitpanel_discard PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
-    notepatra_add_qt_test(test_gitpanel_discard)
-    set_tests_properties(test_gitpanel_discard PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+# Git engine stopped half-way (v0.1.141): git or the whole app killed during
+# commit, merge, pick, rewrite, stash, push and undo; after a restart fsck is
+# clean, lock files are reported (never deleted), the interruption is logged
+# and nothing is lost. POSIX only; prints SKIP elsewhere.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_crash.cpp")
+    add_executable(test_git_engine_crash
+        test_git_engine_crash.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_crash PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_crash PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_crash)
+    set_tests_properties(test_git_engine_crash PROPERTIES LABELS "unit;git;engine" TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_git_engine_crash")
 endif()
 
-# Deleting the Git panel while a git command runs: no hang, no error box.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_teardown.cpp")
-    add_executable(test_gitpanel_teardown test_gitpanel_teardown.cpp src/gitpanel.cpp)
-    target_include_directories(test_gitpanel_teardown PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(test_gitpanel_teardown PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
-    notepatra_add_qt_test(test_gitpanel_teardown)
-    set_tests_properties(test_gitpanel_teardown PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+# Git engine next to a terminal git (v0.1.141): a lock held for the whole
+# action or grabbed between the engine's commands (POSIX wrapper), a merge,
+# rebase, cherry-pick, revert, am or bisect left stopped in the terminal,
+# gc --prune=now before Undo, and refreshes that never take the index lock.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_concurrency.cpp")
+    add_executable(test_git_engine_concurrency
+        test_git_engine_concurrency.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_concurrency PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_concurrency PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_concurrency)
+    set_tests_properties(test_git_engine_concurrency PROPERTIES LABELS "unit;git;engine" TIMEOUT 1200)
+    message(STATUS "Regression test enabled — target: test_git_engine_concurrency")
+endif()
+
+# Git engine on real-world repositories (v0.1.141): dirty and uninitialised
+# submodules, Git LFS (when installed), linked worktrees, shallow clones, a
+# detached HEAD, hooks that say no or fail late, SSH commit signing, symlinks,
+# odd names, case-only renames, CRLF. Every action and its Undo works, or it
+# refuses in words, changing nothing. NOTEPATRA_MATRIX_BIG / _SELF add a
+# 100k-file, 50k-commit repository and a copy of a real one.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_matrix.cpp")
+    add_executable(test_git_engine_matrix
+        test_git_engine_matrix.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_matrix PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_matrix PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_matrix)
+    set_tests_properties(test_git_engine_matrix PROPERTIES LABELS "unit;git;engine" TIMEOUT 1500)
+    message(STATUS "Regression test enabled — target: test_git_engine_matrix")
+endif()
+
+# Git engine against servers that ask for a password (v0.1.141): clone,
+# fetch, pull and push through git http-backend behind a local Python server
+# with basic auth, and ssh to a closed port. Right, wrong and no password,
+# a server that breaks or never answers (Cancel), no prompt ever, and no
+# password or token in the activity log, Notepatra's files or the outcome.
+# Skips the HTTP part, saying so, without python3 or git-http-backend.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_remote_auth.cpp")
+    add_executable(test_git_engine_remote_auth
+        test_git_engine_remote_auth.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_engine_remote_auth PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_engine_remote_auth PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_engine_remote_auth)
+    set_tests_properties(test_git_engine_remote_auth PROPERTIES LABELS "unit;git;engine" TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_git_engine_remote_auth")
+endif()
+
+# Git tool tab (v0.1.141): Tools > Git in a real MainWindow on a temp repo and a
+# bare "server": guide identity, stage/commit, Undo from the activity log,
+# branches, a merge conflict, Add remote, Publish, Delete on server, squash +
+# Undo, Simple mode save/restore, an .xlsx diff, terminal and MCP entries.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tool.cpp")
+    set(GIT_TOOL_TEST_SOURCES ${SOURCES})
+    list(FILTER GIT_TOOL_TEST_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_git_tool
+        test_git_tool.cpp
+        ${GIT_TOOL_TEST_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_git_tool rust_core)
+    # Its live-language section switches to the pseudo-locale (<build>/i18n).
+    if(TARGET notepatra_pseudo)
+        add_dependencies(test_git_tool notepatra_pseudo)
+    endif()
+    target_compile_definitions(test_git_tool PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    )
+    target_include_directories(test_git_tool PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    target_link_libraries(test_git_tool PRIVATE
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_git_tool PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_git_tool PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_git_tool PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_git_tool PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_git_tool PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_git_tool PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_git_tool PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_git_tool PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_git_tool PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_git_tool COMMAND $<TARGET_FILE:test_git_tool>)
+    set_tests_properties(test_git_tool PROPERTIES
+        LABELS "integration;mainwindow;git" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_git_tool")
+endif()
+
+# Tahni's everyday flows end to end, by keyboard, in Light, Dark and Monokai:
+# clone, commit and push, branch + merge conflict + Keep mine + Continue, Undo
+# of the merge, stash and pop, squash and Undo, a terminal commit the panels
+# follow, and the live language switch. Every control is reached with Tab.
+# NP_SHOTS_DIR=<dir> leaves a screenshot per flow and theme.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tool_flows.cpp")
+    set(GIT_FLOWS_TEST_SOURCES ${SOURCES})
+    list(FILTER GIT_FLOWS_TEST_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_git_tool_flows
+        test_git_tool_flows.cpp
+        ${GIT_FLOWS_TEST_SOURCES}
+        ${HEADERS}
+    )
+    add_dependencies(test_git_tool_flows rust_core)
+    # The language flow switches to the pseudo-locale (<build>/i18n).
+    if(TARGET notepatra_pseudo)
+        add_dependencies(test_git_tool_flows notepatra_pseudo)
+    endif()
+    target_compile_definitions(test_git_tool_flows PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}"
+    )
+    target_include_directories(test_git_tool_flows PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+        ${QSCINTILLA_INCLUDE}
+    )
+    # notepatra_i18n: Preferences offers the bundled languages.
+    target_link_libraries(test_git_tool_flows PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB}
+    )
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_git_tool_flows PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_git_tool_flows PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_git_tool_flows PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_git_tool_flows PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_git_tool_flows PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_git_tool_flows PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_git_tool_flows PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_git_tool_flows PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_git_tool_flows PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_git_tool_flows COMMAND $<TARGET_FILE:test_git_tool_flows>)
+    set_tests_properties(test_git_tool_flows PROPERTIES
+        LABELS "integration;mainwindow;git" TIMEOUT 400)
+    message(STATUS "Regression test enabled — target: test_git_tool_flows")
 endif()
 
 # ── MCP bridge protocol test (v0.1.118) ──
@@ -4182,6 +4775,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_bridge.cpp")
     add_executable(test_mcp_bridge
         test_mcp_bridge.cpp
         src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
         src/path_denylist.cpp
         src/singleinstance.cpp
         # v0.1.118 — list_notes/read_note go through the real NotesStorage
@@ -4220,6 +4814,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_mcp_chart_gate.cpp
     add_executable(test_mcp_chart_gate
         test_mcp_chart_gate.cpp
         src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
         src/path_denylist.cpp
         src/singleinstance.cpp
         src/notes_storage.cpp
@@ -4535,6 +5130,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_options_actually_w
         src/preferences.cpp
         src/ui_language.cpp      # the Language group lists the bundled translations
         src/editor.cpp
+        src/np_a11y.cpp          # Editor asks NpA11y::fullSupportWanted()
+        src/large_doc.cpp        # Editor size limits
         src/hindi_words.cpp      # Editor's Hindi word suggestions
         src/editor_symbols.cpp   # Editor::applySymbolSettings() links against it
         src/gitgutter.cpp
@@ -4708,6 +5305,43 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_translit_ffi.cpp")
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
     message(STATUS "Regression test enabled — target: test_translit_ffi")
+endif()
+
+# Word / Excel / OpenDocument compare through the C++ bridge (Rust office.rs).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_office_diff.cpp")
+    add_executable(test_office_diff
+        test_office_diff.cpp
+        src/git_office_diff.cpp
+        src/rustbridge.cpp
+    )
+    add_dependencies(test_office_diff rust_core)
+    target_include_directories(test_office_diff PRIVATE
+        ${CMAKE_SOURCE_DIR}/src
+        ${CMAKE_SOURCE_DIR}/rust-core/include
+    )
+    target_link_libraries(test_office_diff PRIVATE
+        Qt5::Core
+        ${RUST_LIB}
+    )
+    if(WIN32)
+        target_link_libraries(test_office_diff PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization
+            advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32
+        )
+    elseif(APPLE)
+        target_link_libraries(test_office_diff PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_office_diff PRIVATE pthread dl m)
+    endif()
+    add_test(NAME test_office_diff COMMAND $<TARGET_FILE:test_office_diff>)
+    set_tests_properties(test_office_diff PROPERTIES
+        LABELS "regression;office"
+        TIMEOUT 120
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+    message(STATUS "Regression test enabled — target: test_office_diff")
 endif()
 
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_htmlfmt.cpp")
@@ -5009,6 +5643,7 @@ if(NOTEPATRA_BUILD_TESTS)
     add_executable(test_mcp_search_symlink
         test_mcp_search_symlink.cpp
         src/mcp_bridge.cpp
+        ${NOTEPATRA_MCP_GIT_SOURCES}
         src/path_denylist.cpp
         src/singleinstance.cpp
         src/notes_storage.cpp
@@ -5307,6 +5942,83 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression test enabled — target: test_i18n_live_switch")
 endif()
 
+# Monkey test (seeded random input into a real MainWindow); Linux only, offscreen message boxes crash Windows.
+if(NOTEPATRA_BUILD_TESTS AND UNIX AND NOT APPLE AND EXISTS "${CMAKE_SOURCE_DIR}/test_monkey.cpp")
+    set(MONKEY_SOURCES ${SOURCES})
+    list(FILTER MONKEY_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_monkey test_monkey.cpp ${MONKEY_SOURCES} ${HEADERS})
+    add_dependencies(test_monkey rust_core)
+    target_compile_definitions(test_monkey PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_monkey PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_monkey PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB} pthread dl m xcb)
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_monkey PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_monkey PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_monkey PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_monkey PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_monkey PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_monkey COMMAND $<TARGET_FILE:test_monkey>)
+    # 30 s by default (NOTEPATRA_MONKEY_SECS); its watchdog ends a run at that plus 240 s.
+    set_tests_properties(test_monkey PROPERTIES
+        LABELS "integration;mainwindow;monkey"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 420)
+    message(STATUS "Regression test enabled — target: test_monkey")
+endif()
+
+# v0.1.141 — the brand orange as TEXT reads at WCAG AA (4.5:1) in Light, Dark
+# and Monokai: the text shades, every orange text a real MainWindow draws
+# (also under the mouse), and no orange literal outside theme_detect.h
+# (test_theme_orange_text.cpp).
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_theme_orange_text.cpp")
+    set(ORANGE_TEXT_SOURCES ${SOURCES})
+    list(FILTER ORANGE_TEXT_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_theme_orange_text test_theme_orange_text.cpp ${ORANGE_TEXT_SOURCES} ${HEADERS})
+    add_dependencies(test_theme_orange_text rust_core)
+    target_compile_definitions(test_theme_orange_text PRIVATE
+        NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+    target_include_directories(test_theme_orange_text PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_theme_orange_text PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_theme_orange_text PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_theme_orange_text PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_theme_orange_text PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_theme_orange_text PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_theme_orange_text PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_theme_orange_text PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_theme_orange_text PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_theme_orange_text PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_theme_orange_text PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_theme_orange_text COMMAND $<TARGET_FILE:test_theme_orange_text>)
+    set_tests_properties(test_theme_orange_text PROPERTIES
+        LABELS "integration;theme;palette;mainwindow"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 600)
+    message(STATUS "Regression test enabled — target: test_theme_orange_text")
+endif()
+
 # v0.1.139 — Numbers setting (src/numerals.h): Devanagari digits in the
 # numbers the app reports under the Hindi UI (status bar with ASCII label
 # properties, Find counts, Search Results), ASCII under Hindi + latin and
@@ -5392,6 +6104,76 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_typing_auto.cpp")
     message(STATUS "Regression test enabled — target: test_typing_auto")
 endif()
 
+# v0.1.141 — speed regressions (test_perf_v0141.cpp): Find All maps hits to
+# lines in one pass, Replace All keeps the view (and its Undo restyles only
+# the top), project search columns continue along a line, scrolling deep in
+# a big file no longer counts its characters (no screen reader), other
+# tabs' Hindi words are counted off the GUI thread, the font family list is
+# read once per process, emoji search waits for typing to pause, and whether
+# a screen reader runs comes from the platform (a private D-Bus session bus
+# with a stand-in AT-SPI launcher on Linux), not Qt's own state. One binary,
+# one ctest test per section (argv[1]); real MainWindows. RUN_SERIAL: the
+# sections compare timings measured in the same run.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_perf_v0141.cpp")
+    set(PERF_V0141_SOURCES ${SOURCES})
+    list(FILTER PERF_V0141_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_perf_v0141 test_perf_v0141.cpp ${PERF_V0141_SOURCES} ${HEADERS}
+                   ${NP_A11Y_WATCH_SOURCES})
+    add_dependencies(test_perf_v0141 rust_core)
+    target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_perf_v0141 PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_perf_v0141 PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB} ${NP_A11Y_WATCH_LIBS})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_perf_v0141 PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_perf_v0141 PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_perf_v0141 PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_perf_v0141 PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_perf_v0141 PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_perf_v0141 PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_perf_v0141 PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_perf_v0141 PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    foreach(_section find_all replace_all project_columns hindi accessibility fonts emoji
+                     typing_end a11y_status)
+        add_test(NAME test_perf_${_section}
+            COMMAND ${CMAKE_COMMAND} -E env QT_QPA_PLATFORM=offscreen
+                    $<TARGET_FILE:test_perf_v0141> ${_section})
+        set_tests_properties(test_perf_${_section} PROPERTIES
+            LABELS "regression;perf;v0141" TIMEOUT 300 RUN_SERIAL TRUE)
+    endforeach()
+    message(STATUS "Regression test enabled — target: test_perf_v0141")
+endif()
+
+# v0.1.141 — screen-reader support (src/np_a11y.*): the decision for Linux,
+# Windows and macOS from injected answers, the cached answer and its signal,
+# Qt's own "accessibility active" deciding only when there is no status to
+# read, the environment variable, the Preferences value. Pure logic; the platform readers and the editor's
+# use of it are test_perf_a11y_status.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_a11y_decision.cpp")
+    add_executable(test_a11y_decision test_a11y_decision.cpp
+        ${CMAKE_SOURCE_DIR}/src/np_a11y.cpp ${CMAKE_SOURCE_DIR}/src/np_a11y.h)
+    target_include_directories(test_a11y_decision PRIVATE ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_a11y_decision PRIVATE Qt5::Gui Qt5::Test)
+    notepatra_add_qt_test(test_a11y_decision)
+    set_tests_properties(test_a11y_decision PROPERTIES
+        LABELS "regression;a11y;v0141" TIMEOUT 120)
+    message(STATUS "Regression test enabled — target: test_a11y_decision")
+endif()
+
 # v0.1.139 — Edit > Insert > Emoji & Symbols and Alt+X (src/emoji_picker.*,
 # src/emoji_data.*, src/unicode_hex.h, resources/emoji/emoji_table.txt):
 # table integrity, search and the Characters pack interface, every cell draws
@@ -5434,6 +6216,47 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression test enabled — target: test_emoji_picker")
 endif()
 
+# v0.1.141 — the Built-in Tools toolbar at 1x, 1.25x, 1.5x and 2x: every icon
+# is whole at the screen's density (it was drawn at scale², cut to its
+# top-left quarter at 2x) and every label fits. Real MainWindow, one child
+# process per QT_SCALE_FACTOR.
+if(NOTEPATRA_BUILD_TESTS)
+    set(TOOLBAR_HIDPI_SOURCES ${SOURCES})
+    list(FILTER TOOLBAR_HIDPI_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_toolbar_icons_hidpi test_toolbar_icons_hidpi.cpp ${TOOLBAR_HIDPI_SOURCES} ${HEADERS})
+    add_dependencies(test_toolbar_icons_hidpi rust_core)
+    target_compile_definitions(test_toolbar_icons_hidpi PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_toolbar_icons_hidpi PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_toolbar_icons_hidpi PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::Test Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts
+        ${QSCINTILLA_LIB} ${RUST_LIB})
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_toolbar_icons_hidpi PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(WIN32)
+        target_compile_definitions(test_toolbar_icons_hidpi PRIVATE QSCINTILLA_DLL)
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE
+            ws2_32 userenv bcrypt ntdll synchronization advapi32 ole32 shell32 dbghelp
+            kernel32 user32 gdi32 winspool comdlg32)
+    elseif(APPLE)
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE pthread dl m
+            "-framework Security" "-framework CoreFoundation")
+    else()
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE pthread dl m xcb)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_toolbar_icons_hidpi PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_toolbar_icons_hidpi PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_toolbar_icons_hidpi PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    notepatra_add_qt_test(test_toolbar_icons_hidpi)
+    set_tests_properties(test_toolbar_icons_hidpi PROPERTIES LABELS "integration;hidpi;mainwindow" TIMEOUT 300)
+    message(STATUS "Regression test enabled — target: test_toolbar_icons_hidpi")
+endif()
+
 # v0.1.139 — every Qt test binary can run under a UI language: one that does
 # not already compile src/ui_language.cpp (the ${SOURCES} integration tests
 # do) gets it here, so its NOTEPATRA_UI_LANGUAGE startup hook installs the
@@ -5474,6 +6297,32 @@ if(NOTEPATRA_BUILD_TESTS)
         list(LENGTH _test_targets _n)
         message(STATUS "Aggregated ${_n} test_* executables into notepatra_all_tests")
     endif()
+endif()
+
+# Sanitizer subset: tests that do not compile the whole app, plus these integration tests.
+if(NOTEPATRA_BUILD_TESTS AND NOTEPATRA_SANITIZE)
+    set(_np_san_integration test_git_tool test_edit_journal test_ai_agent_loop test_monkey)
+    get_property(_np_targets DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+    set(_np_san_targets "")
+    foreach(_t IN LISTS _np_targets)
+        if(NOT _t MATCHES "^test_")
+            continue()
+        endif()
+        get_target_property(_type ${_t} TYPE)
+        if(NOT _type STREQUAL "EXECUTABLE")
+            continue()
+        endif()
+        get_target_property(_srcs ${_t} SOURCES)
+        list(FILTER _srcs INCLUDE REGEX "src/mainwindow\\.cpp$")
+        if(NOT _srcs OR _t IN_LIST _np_san_integration)
+            list(APPEND _np_san_targets ${_t})
+        endif()
+    endforeach()
+    add_custom_target(notepatra_sanitize_tests DEPENDS ${_np_san_targets})
+    list(JOIN _np_san_targets "\n" _np_san_lines)
+    file(WRITE "${CMAKE_BINARY_DIR}/sanitize-tests.txt" "${_np_san_lines}\n")
+    list(LENGTH _np_san_targets _n)
+    message(STATUS "Sanitizer subset: ${_n} test targets in notepatra_sanitize_tests")
 endif()
 
 # v0.1.114's second tag run: a test with no TIMEOUT hung macOS CI for 2 hours

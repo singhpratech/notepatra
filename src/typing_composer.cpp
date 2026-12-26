@@ -627,6 +627,10 @@ void TypingComposer::watchTarget(QWidget *w) {
     if (auto *le = qobject_cast<QLineEdit *>(w)) {
         m_watch << connect(le, &QLineEdit::textChanged, this, dropped);
     } else if (auto *ed = qobject_cast<QsciScintilla *>(w)) {
+        // A big document's editor may still owe textChanged for a change
+        // made before the word started (Editor::settleChange()): paid first.
+        if (ed->metaObject()->indexOfMethod("settleChange()") >= 0)
+            QMetaObject::invokeMethod(ed, "settleChange", Qt::DirectConnection);
         m_watch << connect(ed, &QsciScintilla::textChanged, this, dropped);
     } else {
         QTextDocument *doc = nullptr;

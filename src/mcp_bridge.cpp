@@ -147,6 +147,7 @@
 // ═══════════════════════════════════════════════════════════════════════
 #include "unicode_text.h"
 #include "mcp_bridge.h"
+#include "mcp_bridge_p.h"
 #include "git_branch_name.h"
 #include "save_report.h"
 #include "build_flavor.h"
@@ -470,11 +471,6 @@ constexpr int kComputeMaxChars = 5 * 1024 * 1024;
 const QSet<QString> &kGitVerbs() {
     static const QSet<QString> s = {
         QStringLiteral("list_hunks"),        QStringLiteral("list_conflicts"),
-        QStringLiteral("git_stage"),         QStringLiteral("git_unstage"),
-        QStringLiteral("git_commit"),        QStringLiteral("git_branch_create"),
-        QStringLiteral("git_checkout"),      QStringLiteral("git_stash"),
-        QStringLiteral("git_discard"),       QStringLiteral("git_fetch"),
-        QStringLiteral("git_pull"),          QStringLiteral("git_push"),
         QStringLiteral("git_hunk"),          QStringLiteral("resolve_conflict")};
     return s;
 }
@@ -510,26 +506,8 @@ const QSet<QString> &kRestVerbs() {
 }
 
 // Phase 3 caps.
-constexpr int kMaxPathsPerCall = 100;
-constexpr int kCommitMessageMax = 10000;
 constexpr int kHexDumpMax = 64 * 1024;
 constexpr int kRestBodyMax = 10 * 1024 * 1024;
-
-// A JSON array of 1..kMaxPathsPerCall non-empty strings.
-QString pathsArg(const QJsonObject &a, QStringList *out) {
-    const QJsonValue v = a.value(QLatin1String("paths"));
-    if (!v.isArray() || v.toArray().isEmpty())
-        return QStringLiteral("paths must be a non-empty array of file paths");
-    const QJsonArray arr = v.toArray();
-    if (arr.size() > kMaxPathsPerCall)
-        return QStringLiteral("at most %1 paths per call").arg(kMaxPathsPerCall);
-    for (const QJsonValue &p : arr) {
-        if (!p.isString() || p.toString().isEmpty())
-            return QStringLiteral("paths must be a non-empty array of file paths");
-        if (!out->contains(p.toString())) out->append(p.toString());
-    }
-    return QString();
-}
 
 QString reqString(const QJsonObject &a, const char *k, QString *out) {
     const QLatin1String key(k);
@@ -628,8 +606,6 @@ QStringList jsonStrings(const QJsonValue &v) {
     return out;
 }
 
-// Branch-name rules live in git_branch_name.h (shared with the tests).
-bool validBranchName(const QString &n) { return GitBranchName::isValid(n); }
 // " [code points: U+...]" after a non-ASCII branch name on the approval card.
 QString branchNameCodePoints(const QString &n) {
     const QString cps = GitBranchName::codePointList(n);
@@ -827,6 +803,25 @@ QByteArray sqlResultToJson(const QJsonObject &r) {
     o[QStringLiteral("engine")] = r.value(QLatin1String("engine")).toString();
     return QJsonDocument(o).toJson(QJsonDocument::Indented);
 }
+
+// export_query_results' file: written temp-then-replace (D13), never
+// truncated in place. Pure, so it may run on a worker thread.
+QJsonObject writeQueryExport(const QJsonObject &r, const QString &path, const QString &format,
+                             QString *err) {
+    const QByteArray bytes = (format == QLatin1String("csv")) ? sqlResultToCsv(r)
+                                                              : sqlResultToJson(r);
+    QSaveFile f(path);
+    if (!f.open(QIODevice::WriteOnly) || f.write(bytes) != bytes.size() || !f.commit()) {
+        *err = QStringLiteral("could not write: %1 (%2)")
+                   .arg(QDir::toNativeSeparators(path), f.errorString());
+        return QJsonObject();
+    }
+    QJsonObject out;
+    out[QStringLiteral("ok")] = true;
+    out[QStringLiteral("path")] = QDir::toNativeSeparators(path);
+    out[QStringLiteral("rows")] = r.value(QLatin1String("rows")).toArray().size();
+    return out;
+}
 } // namespace
 
 QString McpBridge::defaultServerName() {
@@ -892,6 +887,10 @@ McpBridge::McpBridge(McpEditorHost host, QObject *parent,
 }
 
 McpBridge::~McpBridge() {
+    // SQL reads still running are interrupted; nobody is left to answer.
+    for (const quint64 key : m_sql.keys()) cancelSql(key);
+    // Git requests still running answer now, while the sockets exist.
+    McpGitVerbs::cancelAll(this);
     // The card is a child of the HOST widget, not of the bridge — take it
     // down with us so no orphan Approve button outlives its plumbing.
     dismissActiveCard();
@@ -965,6 +964,63 @@ void McpBridge::setApprovalTimeoutMs(int ms) {
     }
 }
 
+void McpBridge::setSqlTimeoutMs(int ms) {
+    m_sqlTimeoutMs = qMax(1, ms);
+}
+
+void McpBridge::startSql(QLocalSocket *client, const QString &op, const QJsonObject &args,
+                         SqlReply reply, const QString &timeoutError) {
+    const quint64 key = ++m_sqlSerial;
+    PendingSql pending;
+    pending.client = client;
+    m_sql.insert(key, pending);
+    QPointer<McpBridge> self(this);
+    const McpEditorHost::Cancel cancel = m_host.sqlAsync(
+        op, args, [self, key, reply](const QJsonObject &r, const QString &e) {
+            if (!self) return;
+            const auto it = self->m_sql.find(key);
+            if (it == self->m_sql.end()) return; // cancelled: nobody waits for it
+            const QPointer<QLocalSocket> c = it->client;
+            delete it->timer;
+            self->m_sql.erase(it);
+            if (c && c->state() == QLocalSocket::ConnectedState) reply(c, r, e);
+        });
+    const auto it = m_sql.find(key);
+    if (it == m_sql.end()) return; // answered at once (a refusal)
+    it->cancel = cancel;
+    if (!timeoutError.isEmpty()) {
+        const QPointer<QLocalSocket> c(client);
+        it->onTimeout = [c, reply, timeoutError]() {
+            if (c && c->state() == QLocalSocket::ConnectedState)
+                reply(c, QJsonObject(), timeoutError);
+        };
+    }
+    it->timer = new QTimer(this);
+    it->timer->setSingleShot(true);
+    connect(it->timer, &QTimer::timeout, this, [this, key]() {
+        const std::function<void()> onTimeout = m_sql.value(key).onTimeout;
+        cancelSql(key);
+        if (onTimeout) onTimeout();
+    });
+    it->timer->start(m_sqlTimeoutMs);
+}
+
+void McpBridge::cancelSql(quint64 key) {
+    const auto it = m_sql.find(key);
+    if (it == m_sql.end()) return;
+    const PendingSql p = *it;
+    m_sql.erase(it);
+    if (p.timer) p.timer->deleteLater(); // may be inside its own timeout
+    if (p.cancel) p.cancel();
+}
+
+void McpBridge::dropClientSql(QLocalSocket *client) {
+    for (const quint64 key : m_sql.keys()) {
+        const QLocalSocket *c = m_sql.value(key).client.data();
+        if (!c || c == client) cancelSql(key);
+    }
+}
+
 // v0.1.133 (D12). A card is not a deny-list: a human approving forty edits
 // approves the forty-first, and a write into authorized_keys, a shell rc file
 // or a git hook runs code later without anyone opening it. The check runs on
@@ -1017,6 +1073,8 @@ void McpBridge::onNewConnection() {
             // A vanished peer can never approve anything: dismiss its card,
             // drop its queued writes, execute NOTHING.
             dropClientApprovals(client);
+            // Its SQL reads stop now and answer nobody.
+            dropClientSql(client);
             client->deleteLater();
         });
         // Greeting first — proof-of-life before any request handling.
@@ -1215,6 +1273,9 @@ void McpBridge::handleLine(QLocalSocket *client, const QByteArray &line) {
              verb == QLatin1String("generate_password") ||
              verb == QLatin1String("diff_text"))
         verbCompute(client, id, args, verb);
+    // ── v0.1.141: git through the shared GitEngine (mcp_bridge_git.cpp) ──
+    else if (McpGitVerbs::handles(verb))
+        McpGitVerbs::run(this, client, id, args, verb);
     // ── v0.1.133 Phase 3 ──
     else if (kGitVerbs().contains(verb))
         verbGitWrite(client, id, args, verb);
@@ -1255,6 +1316,18 @@ void McpBridge::sendError(QLocalSocket *client, int id,
     o[QStringLiteral("id")] = id;
     o[QStringLiteral("ok")] = false;
     o[QStringLiteral("error")] = message;
+    sendObject(client, o);
+}
+
+// v0.1.141: an error with machine-readable fields next to the message
+// (error_kind, next_step, activity_id, ...). Old clients read only "error".
+void McpBridge::sendErrorDetail(QLocalSocket *client, int id, const QString &message,
+                                const QJsonObject &detail) {
+    QJsonObject o = detail;
+    o[QStringLiteral("id")] = id;
+    o[QStringLiteral("ok")] = false;
+    o[QStringLiteral("error")] = message;
+    o.remove(QStringLiteral("result"));
     sendObject(client, o);
 }
 
@@ -2743,7 +2816,7 @@ void McpBridge::verbValidateNpd(QLocalSocket *client, int id,
 // re-caps the row count.
 void McpBridge::verbRunSql(QLocalSocket *client, int id,
                            const QJsonObject &args) {
-    if (!m_host.runSql) {
+    if (!m_host.runSql && !m_host.sqlAsync) {
         sendError(client, id, QStringLiteral("run_sql not supported by host"));
         return;
     }
@@ -2754,8 +2827,21 @@ void McpBridge::verbRunSql(QLocalSocket *client, int id,
     }
     const QString csvPath =
         args.value(QLatin1String("csv_path")).toString();
+    if (m_host.sqlAsync) {
+        startSql(client, QStringLiteral("run_sql"),
+                 {{QStringLiteral("sql"), sql}, {QStringLiteral("csv_path"), csvPath}},
+                 [this, id](QLocalSocket *c, const QJsonObject &r, const QString &e) {
+                     sendSqlRows(c, id, r, e);
+                 });
+        return;
+    }
     QString err;
     const QJsonObject r = m_host.runSql(sql, csvPath, &err);
+    sendSqlRows(client, id, r, err);
+}
+
+void McpBridge::sendSqlRows(QLocalSocket *client, int id, const QJsonObject &r,
+                            const QString &err) {
     if (!err.isEmpty()) {
         sendError(client, id, err);
         return;
@@ -3252,7 +3338,7 @@ void McpBridge::verbListConnections(QLocalSocket *client, int id) {
 // bridge re-caps rows/cells with the shared helper.
 void McpBridge::verbRunQuery(QLocalSocket *client, int id,
                              const QJsonObject &args) {
-    if (!m_host.runNamedQuery) {
+    if (!m_host.runNamedQuery && !m_host.sqlAsync) {
         sendError(client, id,
                   QStringLiteral("run_query not supported by host"));
         return;
@@ -3271,27 +3357,24 @@ void McpBridge::verbRunQuery(QLocalSocket *client, int id,
     const int maxRows = qBound(
         1, args.value(QLatin1String("max_rows")).toInt(kMaxSqlRows),
         kMaxSqlRows);
-    QString err;
-    const QJsonObject r = m_host.runNamedQuery(name, sql, maxRows, &err);
-    if (!err.isEmpty()) {
-        sendError(client, id, err);
+    if (m_host.sqlAsync) {
+        startSql(client, QStringLiteral("run_query"),
+                 {{QStringLiteral("connection_name"), name},
+                  {QStringLiteral("sql"), sql},
+                  {QStringLiteral("max_rows"), maxRows}},
+                 [this, id](QLocalSocket *c, const QJsonObject &r, const QString &e) {
+                     sendSqlRows(c, id, r, e);
+                 });
         return;
     }
-    QJsonObject result;
-    result[QStringLiteral("columns")] =
-        r.value(QLatin1String("columns")).toArray();
-    result[QStringLiteral("rows")] = r.value(QLatin1String("rows")).toArray();
-    result[QStringLiteral("truncated")] =
-        r.value(QLatin1String("truncated")).toBool(false);
-    result[QStringLiteral("engine")] =
-        r.value(QLatin1String("engine")).toString();
-    capSqlResultRows(result);
-    sendResult(client, id, result);
+    QString err;
+    const QJsonObject r = m_host.runNamedQuery(name, sql, maxRows, &err);
+    sendSqlRows(client, id, r, err);
 }
 
 void McpBridge::verbListTables(QLocalSocket *client, int id,
                                const QJsonObject &args) {
-    if (!m_host.listTables) {
+    if (!m_host.listTables && !m_host.sqlAsync) {
         sendError(client, id,
                   QStringLiteral("list_tables not supported by host"));
         return;
@@ -3302,15 +3385,26 @@ void McpBridge::verbListTables(QLocalSocket *client, int id,
         sendError(client, id, QStringLiteral("missing connection_name"));
         return;
     }
-    QString err;
-    const QJsonArray tables = m_host.listTables(name, &err);
-    if (!err.isEmpty()) {
-        sendError(client, id, err);
+    auto answer = [this, id](QLocalSocket *c, const QJsonArray &tables, const QString &err) {
+        if (!err.isEmpty()) {
+            sendError(c, id, err);
+            return;
+        }
+        QJsonObject result;
+        result[QStringLiteral("tables")] = tables;
+        sendResult(c, id, result);
+    };
+    if (m_host.sqlAsync) {
+        startSql(client, QStringLiteral("list_tables"),
+                 {{QStringLiteral("connection_name"), name}},
+                 [answer](QLocalSocket *c, const QJsonObject &r, const QString &e) {
+                     answer(c, r.value(QLatin1String("tables")).toArray(), e);
+                 });
         return;
     }
-    QJsonObject result;
-    result[QStringLiteral("tables")] = tables;
-    sendResult(client, id, result);
+    QString err;
+    const QJsonArray tables = m_host.listTables(name, &err);
+    answer(client, tables, err);
 }
 
 void McpBridge::verbOpenDataAnalyst(QLocalSocket *client, int id) {
@@ -3361,7 +3455,7 @@ void McpBridge::verbRenderChart(QLocalSocket *client, int id,
 // same posture as export_diagram. Fail fast on every doomed case BEFORE a card.
 void McpBridge::verbExportQueryResults(QLocalSocket *client, int id,
                                        const QJsonObject &args) {
-    if (!m_host.runNamedQuery) {
+    if (!m_host.runNamedQuery && !m_host.sqlAsync) {
         sendError(client, id,
                   QStringLiteral("export_query_results not supported by host"));
         return;
@@ -3443,6 +3537,38 @@ void McpBridge::verbExportQueryResults(QLocalSocket *client, int id,
     CardOptions o;
     o.fullPreview = true;
     const QString preview = fullTextPreview(sql, &o.warning);
+    // The query, then the file: both off the GUI thread when the host can.
+    AsyncExec runAsync;
+    if (m_host.sqlAsync) {
+        const QPointer<QLocalSocket> c(client);
+        runAsync = [this, c, name, sql, maxRows, path, format](McpEditorHost::Done done) {
+            const QJsonObject a{{QStringLiteral("connection_name"), name},
+                                {QStringLiteral("sql"), sql},
+                                {QStringLiteral("max_rows"), maxRows}};
+            startSql(c, QStringLiteral("run_query"), a,
+                     [this, done, path, format](QLocalSocket *, const QJsonObject &r,
+                                                const QString &e) {
+                         if (!e.isEmpty()) {
+                             done(QJsonObject(), e);
+                             return;
+                         }
+                         using Written = QPair<QJsonObject, QString>;
+                         auto *w = new QFutureWatcher<Written>(this);
+                         connect(w, &QFutureWatcher<Written>::finished, this, [w, done]() {
+                             w->deleteLater();
+                             done(w->result().first, w->result().second);
+                         });
+                         w->setFuture(QtConcurrent::run([r, path, format]() {
+                             QString err;
+                             const QJsonObject out = writeQueryExport(r, path, format, &err);
+                             return Written(out, err);
+                         }));
+                     },
+                     QStringLiteral("export_query_results timed out after %1 s; the query was "
+                                    "stopped and nothing was written")
+                         .arg(m_sqlTimeoutMs / 1000));
+        };
+    }
     enqueueApprovalEx(client, id, desc, preview, o,
                     [this, name, sql, maxRows, path, format](QString *execErr) {
         QString e;
@@ -3451,24 +3577,8 @@ void McpBridge::verbExportQueryResults(QLocalSocket *client, int id,
             *execErr = e;
             return QJsonObject();
         }
-        const QByteArray bytes = (format == QLatin1String("csv"))
-                                     ? sqlResultToCsv(r)
-                                     : sqlResultToJson(r);
-        // D13: write-temp-then-replace, never a truncate in place.
-        QSaveFile f(path);
-        if (!f.open(QIODevice::WriteOnly) || f.write(bytes) != bytes.size() ||
-            !f.commit()) {
-            *execErr = QStringLiteral("could not write: %1 (%2)")
-                           .arg(QDir::toNativeSeparators(path),
-                                f.errorString());
-            return QJsonObject();
-        }
-        QJsonObject out;
-        out[QStringLiteral("ok")] = true;
-        out[QStringLiteral("path")] = QDir::toNativeSeparators(path);
-        out[QStringLiteral("rows")] = r.value(QLatin1String("rows")).toArray().size();
-        return out;
-    });
+        return writeQueryExport(r, path, format, execErr);
+    }, runAsync);
 }
 
 // WRITE (card): off-screen render + async export → file. WebEngine builds
@@ -4648,6 +4758,8 @@ void McpBridge::resolveActiveApproval(bool approved,
             pw.executeAsync([self, c, rid](const QJsonObject &r, const QString &e) {
                 if (!self || !c || c->state() != QLocalSocket::ConnectedState) return;
                 if (e.isEmpty()) self->sendResult(c, rid, r);
+                // A failure that carries error_kind keeps its fields.
+                else if (r.contains(QLatin1String("error_kind"))) self->sendErrorDetail(c, rid, e, r);
                 else self->sendError(c, rid, e);
             });
         } else if (approved) {
@@ -4655,6 +4767,8 @@ void McpBridge::resolveActiveApproval(bool approved,
             const QJsonObject result =
                 pw.execute ? pw.execute(&err) : QJsonObject();
             if (err.isEmpty()) sendResult(pw.client, pw.id, result);
+            else if (result.contains(QLatin1String("error_kind")))
+                sendErrorDetail(pw.client, pw.id, err, result);
             else sendError(pw.client, pw.id, err);
         } else {
             sendError(pw.client, pw.id, denyMessage);
@@ -4800,12 +4914,6 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         return;
     }
     const QString root = ctx.value(QLatin1String("repo_root")).toString();
-    const QString branch = ctx.value(QLatin1String("branch")).toString();
-    const QString shownRepo = sanitizeForCard(QDir::toNativeSeparators(root));
-    const QStringList staged = jsonStrings(ctx.value(QLatin1String("staged")));
-    const QStringList modified = jsonStrings(ctx.value(QLatin1String("modified")));
-    const QStringList untracked = jsonStrings(ctx.value(QLatin1String("untracked")));
-    const QStringList conflicts = jsonStrings(ctx.value(QLatin1String("conflicts")));
     // Every write carries the repository the card named; the host refuses
     // to run it anywhere else (a workspace switch approved meanwhile).
     auto run = [this, verb, root](QJsonObject a) {
@@ -4834,258 +4942,7 @@ void McpBridge::verbGitWrite(QLocalSocket *client, int id, const QJsonObject &ar
         return;
     }
 
-    // ── WRITE: paths ──
-    if (verb == QLatin1String("git_stage") || verb == QLatin1String("git_unstage") ||
-        verb == QLatin1String("git_discard")) {
-        QStringList in, rels;
-        if (!(err = pathsArg(args, &in)).isEmpty()) {
-            sendError(client, id, err);
-            return;
-        }
-        for (const QString &p : in) {
-            const QString rel = gitRelPath(root, p, &err);
-            if (rel.isEmpty()) {
-                sendError(client, id, err);
-                return;
-            }
-            if (verb == QLatin1String("git_stage") && !modified.contains(rel) &&
-                !untracked.contains(rel) && !conflicts.contains(rel)) {
-                sendError(client, id, QStringLiteral("nothing to stage for %1 (no changes "
-                                                     "in the working tree)").arg(rel));
-                return;
-            }
-            if (verb == QLatin1String("git_unstage") && !staged.contains(rel)) {
-                sendError(client, id, QStringLiteral("%1 is not staged").arg(rel));
-                return;
-            }
-            if (verb == QLatin1String("git_discard")) {
-                if (untracked.contains(rel)) {
-                    sendError(client, id, QStringLiteral(
-                        "%1 is untracked: git_discard never deletes untracked files")
-                                              .arg(rel));
-                    return;
-                }
-                if (!modified.contains(rel)) {
-                    sendError(client, id, QStringLiteral(
-                        "%1 has no uncommitted working-tree changes to discard").arg(rel));
-                    return;
-                }
-            }
-            if (!rels.contains(rel)) rels << rel;
-        }
-        QJsonObject a{{QStringLiteral("paths"), QJsonArray::fromStringList(rels)}};
-        CardOptions o;
-        o.fullPreview = true;
-        QString desc;
-        if (verb == QLatin1String("git_stage"))
-            desc = tr("git add in %1: stage %n file(s)", nullptr, int(rels.size())).arg(shownRepo);
-        else if (verb == QLatin1String("git_unstage"))
-            desc = tr("git reset in %1: unstage %n file(s) (the working copy is "
-                      "kept)", nullptr, int(rels.size())).arg(shownRepo);
-        else {
-            desc = tr("git checkout -- in %1: discard the uncommitted changes in "
-                      "%n file(s)", nullptr, int(rels.size())).arg(shownRepo);
-            o.warning = tr(
-                "Data loss: the working-tree changes in these files are thrown away and "
-                "cannot be recovered. Each file goes back to its staged (or last committed) "
-                "content; staged changes are kept and untracked files are never touched.");
-        }
-        enqueueApprovalEx(client, id, desc, bulletList(rels), o, run(a));
-        return;
-    }
-
-    if (verb == QLatin1String("git_commit")) {
-        QString msg;
-        if (!(err = reqString(args, "message", &msg)).isEmpty()) {
-            sendError(client, id, err);
-            return;
-        }
-        if (msg.size() > kCommitMessageMax) {
-            sendError(client, id, QStringLiteral("message too long (max %1 characters)")
-                                      .arg(kCommitMessageMax));
-            return;
-        }
-        if (staged.isEmpty()) {
-            sendError(client, id, QStringLiteral(
-                "nothing is staged: stage files with git_stage first (git_commit never "
-                "commits unstaged changes)"));
-            return;
-        }
-        CardOptions o;
-        o.fullPreview = true;
-        QStringList secret;
-        for (const QString &s : staged)
-            if (PathDenylist::isSecretPath(QLatin1Char('/') + s)) secret << s;
-        if (!secret.isEmpty())
-            o.warning = tr("Staged files on the credential deny-list: %1")
-                            .arg(secret.join(QStringLiteral(", ")));
-        const QString desc =
-            tr("git commit on branch '%1' in %2: %n staged file(s); hooks run", nullptr,
-               int(staged.size()))
-                .arg(sanitizeForCard(branch), shownRepo);
-        const QString preview = tr("Message:\n%1\n\nStaged files:\n%2")
-                                    .arg(fullTextPreview(msg), bulletList(staged));
-        const QJsonObject a{{QStringLiteral("message"), msg},
-                            {QStringLiteral("expect_staged"), QJsonArray::fromStringList(staged)},
-                            {QStringLiteral("expect_root"), root}};
-        // Hooks can take a while: the commit answers asynchronously when it can.
-        if (m_host.gitAsync)
-            enqueueApprovalEx(client, id, desc, preview, o, nullptr,
-                              [this, a](McpEditorHost::Done done) {
-                                  m_host.gitAsync(QStringLiteral("git_commit"), a, done);
-                              });
-        else
-            enqueueApprovalEx(client, id, desc, preview, o, run(a));
-        return;
-    }
-
-    if (verb == QLatin1String("git_branch_create") || verb == QLatin1String("git_checkout")) {
-        QString name;
-        if (!(err = reqString(args, "name", &name)).isEmpty()) {
-            sendError(client, id, err);
-            return;
-        }
-        if (!validBranchName(name)) {
-            sendError(client, id, QStringLiteral("invalid branch name: %1").arg(sanitizeForCard(name)));
-            return;
-        }
-        const QStringList branches = jsonStrings(ctx.value(QLatin1String("branches")));
-        bool sw = false;
-        if (verb == QLatin1String("git_branch_create")) {
-            if (!(err = optBool(args, "switch", false, &sw)).isEmpty()) {
-                sendError(client, id, err);
-                return;
-            }
-            if (branches.contains(name)) {
-                sendError(client, id, QStringLiteral("branch '%1' already exists").arg(name));
-                return;
-            }
-            const QString desc =
-                (sw ? tr("create branch '%1' at the current commit of '%2' in %3 and switch "
-                         "to it")
-                    : tr("create branch '%1' at the current commit of '%2' in %3"))
-                    .arg(name, sanitizeForCard(branch), shownRepo) +
-                    branchNameCodePoints(name);
-            enqueueApprovalEx(client, id, desc, QString(), CardOptions(),
-                              run(QJsonObject{{QStringLiteral("name"), name},
-                                              {QStringLiteral("switch"), sw}}));
-            return;
-        }
-        if (!branches.contains(name)) {
-            sendError(client, id, QStringLiteral("no local branch named '%1'").arg(name));
-            return;
-        }
-        if (name == branch) {
-            sendError(client, id, QStringLiteral("already on branch '%1'").arg(name));
-            return;
-        }
-        const QString desc =
-            tr("switch branch in %1: '%2' -> '%3' (git refuses if it would "
-               "overwrite local changes; open files reload from disk)")
-                    .arg(shownRepo, sanitizeForCard(branch), name) +
-                branchNameCodePoints(name);
-        enqueueApprovalEx(client, id, desc, QString(), CardOptions(),
-                          run(QJsonObject{{QStringLiteral("name"), name}}));
-        return;
-    }
-
-    if (verb == QLatin1String("git_stash")) {
-        QString action;
-        if (!(err = optEnum(args, "action",
-                            {QStringLiteral("push"), QStringLiteral("pop"),
-                             QStringLiteral("apply")},
-                            QString(), &action)).isEmpty()) {
-            sendError(client, id, err);
-            return;
-        }
-        const QString msg = args.value(QLatin1String("message")).toString();
-        if (args.contains(QLatin1String("message")) &&
-            (action != QLatin1String("push") || !args.value(QLatin1String("message")).isString())) {
-            sendError(client, id, QStringLiteral("message is only for action push"));
-            return;
-        }
-        const int stashes = ctx.value(QLatin1String("stash_count")).toInt();
-        QString desc;
-        if (action == QLatin1String("push")) {
-            const int n = staged.size() + modified.size() + untracked.size();
-            if (n == 0) {
-                sendError(client, id, QStringLiteral("nothing to stash: the working tree is clean"));
-                return;
-            }
-            desc = msg.isEmpty()
-                       ? tr("git stash push -u in %1: set aside the changes in %n "
-                            "file(s), untracked ones included", nullptr, n)
-                             .arg(shownRepo)
-                       //: %2 is the stash message the client supplied.
-                       : tr("git stash push -u in %1: set aside the changes in %n "
-                            "file(s), untracked ones included ('%2')", nullptr, n)
-                             .arg(shownRepo, elideForCard(sanitizeForCard(msg), kApprovalDescChars));
-        } else {
-            if (stashes == 0) {
-                sendError(client, id, QStringLiteral("there is no stash to %1").arg(action));
-                return;
-            }
-            //: %1 is the git stash action, pop or apply (kept in English).
-            desc = (action == QLatin1String("pop")
-                        ? tr("git stash %1 in %2: re-apply the latest stash "
-                             "(stash@{0}) and drop it if it applies cleanly")
-                        : tr("git stash %1 in %2: re-apply the latest stash "
-                             "(stash@{0}) and keep it"))
-                       .arg(action, shownRepo);
-        }
-        QJsonObject a{{QStringLiteral("action"), action}};
-        if (!msg.isEmpty()) a[QStringLiteral("message")] = msg;
-        CardOptions so;
-        so.fullPreview = true;
-        const QString preview =
-            msg.isEmpty() ? QString() : tr("Message:\n") + fullTextPreview(msg, &so.warning);
-        enqueueApprovalEx(client, id, desc, preview, so, run(a));
-        return;
-    }
-
-    if (verb == QLatin1String("git_fetch") || verb == QLatin1String("git_pull") ||
-        verb == QLatin1String("git_push")) {
-        if (!args.isEmpty()) {
-            sendError(client, id, QStringLiteral("%1 takes no arguments: it always uses the "
-                                                 "current branch and its upstream").arg(verb));
-            return;
-        }
-        if (!m_host.gitAsync) {
-            sendError(client, id, QStringLiteral("%1 not supported by host").arg(verb));
-            return;
-        }
-        const QString upstream = ctx.value(QLatin1String("upstream")).toString();
-        const QString remote = ctx.value(QLatin1String("upstream_remote")).toString();
-        if (branch.isEmpty() || branch.startsWith(QLatin1Char('('))) {
-            sendError(client, id, QStringLiteral("not on a branch (detached HEAD)"));
-            return;
-        }
-        if (upstream.isEmpty() || remote.isEmpty()) {
-            sendError(client, id, QStringLiteral(
-                "branch '%1' has no upstream configured; set one in a terminal "
-                "(git push -u) first").arg(branch));
-            return;
-        }
-        QString desc;
-        if (verb == QLatin1String("git_fetch"))
-            desc = tr("git fetch from remote '%1' in %2 (network)")
-                       .arg(sanitizeForCard(remote), shownRepo);
-        else if (verb == QLatin1String("git_pull"))
-            desc = tr("git pull --ff-only: fast-forward '%1' to '%2' in %3 "
-                      "(network; refused if the branches diverged)")
-                       .arg(sanitizeForCard(branch), sanitizeForCard(upstream), shownRepo);
-        else
-            desc = tr("git push: send '%1' to '%2' in %3 (network; never forced)")
-                       .arg(sanitizeForCard(branch), sanitizeForCard(upstream), shownRepo);
-        const QJsonObject a{{QStringLiteral("branch"), branch},
-                            {QStringLiteral("upstream"), upstream},
-                            {QStringLiteral("expect_root"), root}};
-        enqueueApprovalEx(client, id, desc, QString(), CardOptions(), nullptr,
-                          [this, verb, a](McpEditorHost::Done done) {
-                              m_host.gitAsync(verb, a, done);
-                          });
-        return;
-    }
+    // git_stage ... git_push run through the GitEngine (mcp_bridge_git.cpp).
 
     if (verb == QLatin1String("git_hunk")) {
         QString p, action;
@@ -5746,9 +5603,16 @@ void McpBridge::verbData(QLocalSocket *client, int id, const QJsonObject &args,
                 sendError(client, id, QStringLiteral("invalid table name"));
                 return;
             }
-            const QJsonObject r = m_host.dataOp(verb, {{QStringLiteral("connection_name"), name},
-                                                       {QStringLiteral("table"), table}},
-                                                &err);
+            const QJsonObject a{{QStringLiteral("connection_name"), name},
+                                {QStringLiteral("table"), table}};
+            if (m_host.sqlAsync) {
+                startSql(client, verb, a,
+                         [this, id](QLocalSocket *c, const QJsonObject &r, const QString &e) {
+                             sendOp(c, id, r, e);
+                         });
+                return;
+            }
+            const QJsonObject r = m_host.dataOp(verb, a, &err);
             sendOp(client, id, r, err);
             return;
         }
@@ -6301,3 +6165,15 @@ void McpBridge::verbMisc(QLocalSocket *client, int id, const QJsonObject &args,
         qint64(offset) + bytes.size() < qint64(raw.value(QLatin1String("total_size")).toDouble());
     sendResult(client, id, r);
 }
+
+// ── Card helpers shared with the other mcp_bridge*.cpp files ──────────────
+namespace McpBridgeCard {
+QString sanitize(const QString &s) { return sanitizeForCard(s); }
+QString sanitizeMultiline(const QString &s) { return ::sanitizeMultiline(s); }
+QString elide(const QString &s, int cap) { return elideForCard(s, cap); }
+QString fullTextPreview(const QString &text, QString *note) {
+    return ::fullTextPreview(text, note);
+}
+QString bulletList(const QStringList &items, int cap) { return ::bulletList(items, cap); }
+QString branchNameCodePoints(const QString &name) { return ::branchNameCodePoints(name); }
+} // namespace McpBridgeCard

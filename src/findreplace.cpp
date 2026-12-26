@@ -3,6 +3,7 @@
 #include "findreplace.h"
 #include "editor.h"
 #include "fonts.h"
+#include "hit_lines.h"
 #include "mainwindow.h"
 #include "numerals.h"
 #include "numerals_render.h"
@@ -42,8 +43,8 @@ static QString wholeWordWrap(const QString &pattern) {
 
 // One search spec for every Rust-engine path in this dialog, so Count, Find
 // Next, Replace, Replace All, Find All and Mark agree on what a match is.
-// Regex patterns are line-anchored ((?m): ^ and $ match at every line, as in
-// Notepad++ and in the Scintilla-engine Find Next this replaced) and CRLF-aware
+// Regex patterns are line-anchored ((?m): ^ and $ match at every line, the
+// usual editor rule and what the Scintilla-engine Find Next this replaced did) and CRLF-aware
 // ((?R): `.` and `$` treat \r\n as one line break).
 //
 // Literal text is matched by TextSearch: canonically equivalent spellings
@@ -99,6 +100,24 @@ static QVector<RustCore::Match> dialogSpans(const QString &text, const SearchSpe
     return TextSearch::findAll(t.constData(), t.size(), spec, dropped);
 }
 
+// What Find, Count, Find All and Mark search: in a long-line view the text
+// without the cuts the view added on screen, so a match across one is
+// found; its span is then given back in Scintilla positions (a cut inside
+// a match is part of the selection).
+static RustCore::Match viewSpan(Editor *e, const RustCore::Match &m) {
+    const qint64 a = e->viewPosFromDoc(qint64(m.start));
+    const qint64 b = e->viewPosFromDoc(qint64(m.start + m.length), true);
+    return RustCore::Match{size_t(a), size_t(qMax<qint64>(0, b - a))};
+}
+static QVector<RustCore::Match> findSpans(Editor *e, SearchSpec spec, int *dropped = nullptr) {
+    if (!e->isLongLineView()) return dialogSpans(e, spec, dropped);
+    spec.wordChars = editorWordChars(e);
+    const QByteArray doc = e->documentBytes();
+    QVector<RustCore::Match> spans = TextSearch::findAll(doc.constData(), doc.size(), spec, dropped);
+    for (RustCore::Match &m : spans) m = viewSpan(e, m);
+    return spans;
+}
+
 // Find Next / Replace on literal text can use QScintilla's own fast search
 // only for a plain ASCII needle without whole word; everything else goes
 // through the spans Count uses.
@@ -106,9 +125,9 @@ static bool needsSpanSearch(const SearchSpec &spec) {
     return spec.regex || spec.wholeWord || !TextSearch::isAscii(spec.pattern);
 }
 
-// A regex replacement as Notepad++ users type it, in the Rust engine's
+// A regex replacement as editor users type it, in the Rust engine's
 // template syntax. Both back-reference styles work: \1..\9 (and \0, the
-// whole match) as in Notepad++ and Scintilla, $1 / ${name} as in the Rust
+// whole match) as in Scintilla's regex search and sed, $1 / ${name} as in the Rust
 // engine; `\\` is a backslash, `\$` and `$$` a dollar, `\n` `\r` `\t` a line
 // feed, return and tab. `$1a` means group 1 then "a" (the engine alone
 // would read a group named "1a" and drop it).
@@ -162,14 +181,45 @@ static QString replaceSpans(const QString &text, const QVector<RustCore::Match> 
     return RustCore::replaceSpans(text, spec.pattern, cs, tmpl, spans);
 }
 
-// Replace the whole document with `bytes` as one undo step, caret at the end
-// (what selectAll + replaceSelectedText did, without two more copies of a
-// large document).
+// Replace the whole document with `bytes` as one undo step. The caret keeps
+// its line and column and the view its first line (within the new text).
+//
+// Both are for speed as much as for staying put. The lexer restyles from the
+// first changed byte, here the start, up to whatever is shown: a view sent to
+// the end, as Replace All did, restyled the whole document before it could
+// paint (about a second for 20 MB of C++). Undo puts the caret where its
+// last step happened, and replacing the text in one step left that, and the
+// view, at the end too. So the new text goes in as its first character at
+// the start, then the old text after it is deleted, then the rest of the
+// new text goes in: undone in reverse, the last step is at the start. The
+// old text is gone before the rest arrives, so the document never holds
+// both copies.
 static void replaceDocument(Editor *e, const QByteArray &bytes) {
+    const long caret = e->SendScintilla(QsciScintilla::SCI_GETCURRENTPOS);
+    const long line = e->SendScintilla(QsciScintilla::SCI_LINEFROMPOSITION, caret);
+    const long column = e->SendScintilla(QsciScintilla::SCI_GETCOLUMN, caret);
+    const long firstVisible = e->SendScintilla(QsciScintilla::SCI_GETFIRSTVISIBLELINE);
+    const long oldLen = e->SendScintilla(QsciScintilla::SCI_GETLENGTH);
+    long head = 1;  // the new text's first character (UTF-8 bytes)
+    while (head < bytes.size() && (uchar(bytes.at(int(head))) & 0xC0) == 0x80) ++head;
     e->SendScintilla(QsciScintilla::SCI_BEGINUNDOACTION);
-    e->SendScintilla(QsciScintilla::SCI_TARGETWHOLEDOCUMENT);
-    e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size()), bytes.constData());
-    e->SendScintilla(QsciScintilla::SCI_GOTOPOS, long(bytes.size()));
+    if (bytes.isEmpty()) {
+        e->SendScintilla(QsciScintilla::SCI_TARGETWHOLEDOCUMENT);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(0), "");
+    } else {
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, 0UL, 0L);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(head), bytes.constData());
+        e->SendScintilla(QsciScintilla::SCI_DELETERANGE, static_cast<unsigned long>(head), oldLen);
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, static_cast<unsigned long>(head), head);
+        e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(bytes.size() - head),
+                         bytes.constData() + head);
+    }
+    const long lastLine = e->SendScintilla(QsciScintilla::SCI_GETLINECOUNT) - 1;
+    e->SendScintilla(QsciScintilla::SCI_GOTOPOS,
+                     e->SendScintilla(QsciScintilla::SCI_FINDCOLUMN,
+                                      static_cast<unsigned long>(qMin(line, lastLine)), column));
+    e->SendScintilla(QsciScintilla::SCI_SETFIRSTVISIBLELINE,
+                     static_cast<unsigned long>(firstVisible));
     e->SendScintilla(QsciScintilla::SCI_ENDUNDOACTION);
 }
 
@@ -181,12 +231,22 @@ static void replaceDocument(Editor *e, const QByteArray &bytes) {
 // wrote into the middle of one (पृष्ठ -> #ृष्ठ).
 static bool selectRustMatch(Editor *e, SearchSpec spec, bool forward) {
     spec.wordChars = editorWordChars(e);
-    const long selStart = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART);
-    const long selEnd = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND);
-    const DocBytes doc = docBytes(e);
+    long selStart = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONSTART);
+    long selEnd = e->SendScintilla(QsciScintilla::SCI_GETSELECTIONEND);
     RustCore::Match hit{0, 0};
-    if (!TextSearch::findNext(doc.data, doc.len, spec, selStart, selEnd, forward, &hit))
-        return false;
+    if (e->isLongLineView()) {  // the text without the view's cuts (findSpans)
+        const QByteArray doc = e->documentBytes();
+        selStart = long(e->docPosFromView(selStart));
+        selEnd = long(e->docPosFromView(selEnd));
+        if (!TextSearch::findNext(doc.constData(), doc.size(), spec, selStart, selEnd, forward,
+                                  &hit))
+            return false;
+        hit = viewSpan(e, hit);
+    } else {
+        const DocBytes doc = docBytes(e);
+        if (!TextSearch::findNext(doc.data, doc.len, spec, selStart, selEnd, forward, &hit))
+            return false;
+    }
     const long a = long(hit.start), b = long(hit.start + hit.length);
     const long line = e->SendScintilla(QsciScintilla::SCI_LINEFROMPOSITION, a);
     e->SendScintilla(QsciScintilla::SCI_ENSUREVISIBLEENFORCEPOLICY, line);
@@ -199,7 +259,7 @@ void FindReplaceDialog::setDialogStatus(const QString &msg, bool isError) {
     // regardless of active tab. The Find-tab inline m_resultLabel is kept
     // alive as a hidden widget so existing layout slots don't shift.
     const NpPalette pal = npPalette();
-    const QString col = isError ? pal.errorFg : pal.accent;
+    const QString col = isError ? pal.errorFg : pal.accentText;
     if (m_dialogStatus) {
         m_dialogStatus->setStyleSheet(QString("color: %1;").arg(col));
         // Native digits drawn at full size (rich text only when there are any).
@@ -223,7 +283,7 @@ FindReplaceDialog::FindReplaceDialog(QWidget *parent) : QDialog(parent) {
     m_tabs = new QTabWidget;
     mainLayout->addWidget(m_tabs);
 
-    // v0.1.92 — Notepad++-style status bar at the BOTTOM of the dialog,
+    // v0.1.92 — a status line at the BOTTOM of the dialog,
     // outside the tab widget. Always visible, single source of truth for
     // result messages from Find / Replace / Count / Find in Files / Mark.
     // Previously the Find tab's m_resultLabel was the only display, so
@@ -469,7 +529,7 @@ void FindReplaceDialog::buildReplaceTab(QWidget *tab) {
         bool isRegex = m_rModeRegex->isChecked();
         const SearchSpec spec = searchSpec(text, isRegex, m_rWholeWord->isChecked(),
                                            m_rMatchCase->isChecked());
-        if (needsSpanSearch(spec)) {
+        if (needsSpanSearch(spec) || e->isLongLineView()) {
             if (!selectRustMatch(e, spec, true)
                 && m_rWrapAround->isChecked()) {
                 e->setCursorPosition(0, 0);
@@ -598,7 +658,8 @@ void FindReplaceDialog::buildMarkTab(QWidget *tab) {
     connect(clearBtn, &QPushButton::clicked, this, [this]() {
         auto *e = getEditor(); if (!e) return;
         e->SendScintilla(QsciScintilla::SCI_SETINDICATORCURRENT, 8);
-        e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0, e->text().toUtf8().size());
+        e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0,
+                         e->SendScintilla(QsciScintilla::SCI_GETLENGTH));
         setDialogStatus(tr("All marks cleared"));
     });
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::close);
@@ -737,7 +798,7 @@ void FindReplaceDialog::doFindNext(bool forward) {
     const SearchSpec spec = searchSpec(needle, isRegex, m_wholeWord->isChecked(),
                                        m_matchCase->isChecked());
     auto findOnce = [&]() {
-        if (needsSpanSearch(spec))
+        if (needsSpanSearch(spec) || e->isLongLineView())
             return selectRustMatch(e, spec, forward);
         return e->findFirst(needle, false, m_matchCase->isChecked(),
                             m_wholeWord->isChecked(), /*wrap=*/false, forward);
@@ -807,7 +868,7 @@ void FindReplaceDialog::doCount() {
 
     const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
                                        m_wholeWord->isChecked(), m_matchCase->isChecked());
-    const int count = dialogSpans(e, spec).size();
+    const int count = findSpans(e, spec).size();
     setDialogStatus(npDisplayTemplate(tr("Count: %n match(es) for \"%1\"", nullptr, count)).arg(needle));
 }
 
@@ -821,9 +882,9 @@ void FindReplaceDialog::doFindAllCurrent() {
 
     const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
                                        m_wholeWord->isChecked(), m_matchCase->isChecked());
-    auto positions = dialogSpans(e, spec);
+    auto positions = findSpans(e, spec);
 
-    // Show results in bottom panel (like Notepad++).
+    // Show results in the bottom panel.
     // v0.1.46 — DO NOT clear(); each search must stack as a new
     // session so the user can see previous queries collapsed below
     // the current one. clear() wipes the entire history and is
@@ -834,30 +895,19 @@ void FindReplaceDialog::doFindAllCurrent() {
     // click activates the existing tab instead of opening "Untitled".
     QString filePath = e->filePath();
     QString fileName = filePath.isEmpty() ? tr("Untitled") : filePath;
-    QStringList lines = e->text().split('\n');
 
-    // Map byte offsets to line numbers — findAll returns UTF-8 byte
-    // offsets, so accumulate byte lengths, not UTF-16 code units.
-    QVector<QPair<int, QString>> results;
-    for (const auto &match : positions) {
-        const size_t pos = match.start;
-        int charPos = 0, lineNum = 0;
-        for (int i = 0; i < lines.size(); i++) {
-            int lineLen = lines[i].toUtf8().size() + 1;
-            if (charPos + lineLen > (int)pos) { lineNum = i + 1; break; }
-            charPos += lineLen;
-        }
-        if (lineNum > 0 && lineNum <= lines.size())
-            results.append({lineNum, lines[lineNum - 1]});
-    }
+    // The spans are UTF-8 byte offsets into the document's own bytes: one
+    // pass over those bytes gives every hit's line.
+    const DocBytes doc = docBytes(e);
+    const QVector<HitLines::Line> results = HitLines::linesOf(doc.data, doc.len, positions);
 
     // v0.1.45 — open a new session FIRST so files+lines land under
-    // the new top-level row (Notepad++-style stacked history). Final
+    // the new top-level row (stacked history, one row per search). Final
     // setHeader updates that row's label with the totals.
     sr->beginSession(needle);
     sr->addFileSection(filePath, results.size(), fileName);
     for (const auto &r : results)
-        sr->addResultLine(r.first, r.second, needle);
+        sr->addResultLine(r.number, r.text, needle);
     sr->setHeader(needle, results.size(), 1);
 
     // Show the panel
@@ -893,24 +943,16 @@ void FindReplaceDialog::doFindAllOpened() {
         QString name = ed->filePath().isEmpty() ? tabs->tabText(t) : ed->filePath();
         const SearchSpec spec = searchSpec(needle, m_modeRegex->isChecked(),
                                            m_wholeWord->isChecked(), m_matchCase->isChecked());
-        auto positions = dialogSpans(ed, spec);
+        auto positions = findSpans(ed, spec);
         if (positions.isEmpty()) continue;
 
         fileCount++;
-        QStringList lines = ed->text().split('\n');
         // Real path (empty for unsaved tabs) as data, tab text as label.
         sr->addFileSection(ed->filePath(), positions.size(), name);
 
-        for (const auto &match : positions) {
-            const size_t pos = match.start;
-            int charPos = 0, lineNum = 0;
-            for (int i = 0; i < lines.size(); i++) {
-                int lineLen = lines[i].toUtf8().size() + 1;
-                if (charPos + lineLen > (int)pos) { lineNum = i + 1; break; }
-                charPos += lineLen;
-            }
-            if (lineNum > 0 && lineNum <= lines.size())
-                sr->addResultLine(lineNum, lines[lineNum - 1], needle);
+        const DocBytes doc = docBytes(ed);
+        for (const auto &r : HitLines::linesOf(doc.data, doc.len, positions)) {
+            sr->addResultLine(r.number, r.text, needle);
             totalHits++;
         }
     }
@@ -938,8 +980,7 @@ void FindReplaceDialog::doReplace() {
     const bool wholeWord = m_rWholeWord->isChecked();
 
     // Replace only what is actually a match, and only report a replacement that
-    // actually happened. This is Notepad++'s processReplace() contract, and the
-    // previous code met neither half of it:
+    // actually happened. The previous code met neither half of that:
     //
     //   * didReplace was set from the mere EXISTENCE of a selection. But
     //     QsciScintilla::replace() quietly does nothing unless a previous
@@ -1110,9 +1151,7 @@ void FindReplaceDialog::doReplaceAllOpened() {
         const int count = spans.size();
         if (count == 0) continue;
 
-        QString result = replaceSpans(doc, spans, spec, replText, dropped);
-        ed->selectAll();
-        ed->replaceSelectedText(result);
+        replaceDocument(ed, replaceSpans(doc, spans, spec, replText, dropped).toUtf8());
         totalReplaced += count;
         ++filesTouched;
     }
@@ -1141,7 +1180,7 @@ void FindReplaceDialog::doFindInFiles() {
     // every other extension-less file, then reported "0 hits" as though the
     // text simply were not there. A search tool that confidently says "not
     // found" about a file it never opened is worse than one that is slow.
-    // Notepad++ matches with PathMatchSpec, where "*.*" means any file.
+    // "*.*" means any file, as in the Windows wildcard convention.
     QStringList filters;
     for (const auto &f : filterStr.split(' ', Qt::SkipEmptyParts))
         filters << (f == QLatin1String("*.*") ? QStringLiteral("*") : f);
@@ -1236,16 +1275,18 @@ void FindReplaceDialog::doMarkAll() {
     e->SendScintilla(QsciScintilla::SCI_INDICSETALPHA, 8, 80);
     e->SendScintilla(QsciScintilla::SCI_SETINDICATORCURRENT, 8);
 
+    // The document's length in bytes (UTF-8 mode), without copying it out
+    // twice (text(), then toUtf8()) just to measure it.
+    const long docLen = e->SendScintilla(QsciScintilla::SCI_GETLENGTH);
+
     // Clear previous marks if purge checked
     if (m_markPurge->isChecked()) {
-        e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0, e->text().toUtf8().size());
+        e->SendScintilla(QsciScintilla::SCI_INDICATORCLEARRANGE, 0, docLen);
     }
 
     const SearchSpec spec = searchSpec(needle, m_markRegex->isChecked(),
                                        m_markWholeWord->isChecked(), m_markCase->isChecked());
-    auto positions = dialogSpans(e, spec);
-
-    QByteArray utf8 = e->text().toUtf8();
+    auto positions = findSpans(e, spec);
 
     // v0.1.87 — cap Mark All to 10000 indicators on very large files.
     // SCI_INDICATORFILLRANGE issues a paint invalidation per call; on a
@@ -1253,7 +1294,7 @@ void FindReplaceDialog::doMarkAll() {
     // 10000 highlights still gives a strong "many matches" signal without
     // freezing the editor. The result label reports the truncation so
     // users understand the count.
-    const bool largeFile = utf8.size() > 50 * 1024 * 1024;
+    const bool largeFile = docLen > 50L * 1024 * 1024;
     const size_t cap = largeFile ? size_t{10000} : positions.size();
     const size_t drawCount = std::min<size_t>(cap, positions.size());
 

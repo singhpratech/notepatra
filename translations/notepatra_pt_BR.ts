@@ -4,17 +4,17 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+392"/>
+        <location filename="../src/aipanel.cpp" line="+404"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copiar código&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+323"/>
+        <location line="+330"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>Expandir o painel da IA para ocupar a janela inteira. Clique de novo para restaurar. (F11)</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Close the AI dock (session stays — press Reset to clear chat)</source>
         <translation>Fechar o painel da IA (a sessão continua — clique em Redefinir para limpar o chat)</translation>
     </message>
@@ -168,19 +168,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8219"/>
+        <location line="+8337"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>Modo Programação · ex.: Refatore esta função / Adicione tipos / Traduza para TypeScript</translation>
     </message>
     <message>
-        <location line="-8218"/>
-        <location line="+8219"/>
+        <location line="-8336"/>
+        <location line="+8337"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>Modo Dados · ex.: resuma este CSV / mostre os 10 maiores clientes / gráfico da receita por mês</translation>
     </message>
     <message>
-        <location line="-8218"/>
-        <location line="+8219"/>
+        <location line="-8336"/>
+        <location line="+8337"/>
         <source>Type a message and press Enter to send…</source>
         <translation>Digite uma mensagem e pressione Enter para enviar…</translation>
     </message>
@@ -189,7 +189,7 @@
         <translation type="vanished">Desativado enquanto o modo Programação está ligado — o modo Programação força a saída somente de código, então os blocos de raciocínio atrapalhariam a colagem do botão [Apply]. Mude para Chat ou Dados para usar o modo de raciocínio.</translation>
     </message>
     <message>
-        <location line="-7936"/>
+        <location line="-8054"/>
         <source>Manage Connections…</source>
         <translation>Gerenciar conexões…</translation>
     </message>
@@ -209,7 +209,7 @@
         <translation>Carregar sob demanda tabelas/colunas de qualquer conexão de banco de dados salva. Clique com o botão direito em uma tabela para fixar o esquema dela para a próxima pergunta à IA.</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+160"/>
         <location line="+128"/>
         <source>▸ Quick actions</source>
         <translation>▸ Ações rápidas</translation>
@@ -312,12 +312,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1497"/>
+        <location line="+1526"/>
         <source>none sent</source>
         <translation>nada enviado</translation>
     </message>
     <message>
-        <location line="-1472"/>
+        <location line="-1501"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>Anexar imagem, PDF, DOCX, PPTX, código ou qualquer arquivo de texto como contexto</translation>
     </message>
@@ -343,11 +343,12 @@
     </message>
     <message>
         <location line="+15"/>
+        <location line="+8476"/>
         <source>Stop</source>
         <translation>Parar</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="-8410"/>
         <source>Ask</source>
         <comment>AI segment: read-only</comment>
         <translation>Perguntar</translation>
@@ -381,12 +382,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2776"/>
+        <location line="+2850"/>
         <source>AI request failed.</source>
         <translation>A requisição à IA falhou.</translation>
     </message>
     <message>
-        <location line="-2742"/>
+        <location line="-2816"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● Carregado: %1</translation>
@@ -553,7 +554,7 @@ URL do GGUF: %5</translation>
         <translation>Execute `ollama serve` (ou abra o aplicativo Ollama); depois clique em ↻ para atualizar</translation>
     </message>
     <message>
-        <location line="+151"/>
+        <location line="+159"/>
         <source>AI client not ready</source>
         <translation>Cliente de IA não está pronto</translation>
     </message>
@@ -608,7 +609,7 @@ URL do GGUF: %5</translation>
         <translation>Anexo removido</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+80"/>
         <source>Speech-to-text is still transcribing the last recording</source>
         <translation>A conversão de fala em texto ainda está transcrevendo a última gravação</translation>
     </message>
@@ -795,7 +796,7 @@ URL do GGUF: %5</translation>
         <translation>Fechar</translation>
     </message>
     <message>
-        <location line="+275"/>
+        <location line="+277"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>Painel da IA não está pronto — tente de novo em instantes</translation>
     </message>
@@ -851,7 +852,7 @@ URL do GGUF: %5</translation>
         <translation>Selecione o código em que esta ação deve atuar e tente de novo. A IA não vê o resto do arquivo, a menos que você mude para o modo Programação e ative Anexar arquivo aberto automaticamente.</translation>
     </message>
     <message>
-        <location line="+263"/>
+        <location line="+267"/>
         <source>Explain this code:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Explain quick action; the code follows.</extracomment>
         <translation>Explicar este código:</translation>
@@ -918,7 +919,7 @@ URL do GGUF: %5</translation>
         </translation>
     </message>
     <message>
-        <location line="+349"/>
+        <location line="+356"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>Sessão do Assistente de IA redefinida (somente o modo ativo)</translation>
     </message>
@@ -933,7 +934,7 @@ URL do GGUF: %5</translation>
         <translation>Gravar a fala e transcrevê-la localmente com a CLI do whisper</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+79"/>
         <location line="+83"/>
         <source>⧉ copy</source>
         <translation>⧉ copiar</translation>
@@ -945,18 +946,18 @@ URL do GGUF: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1230"/>
+        <location line="+1251"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 tokens · %2 tokens/s · %3 s</translation>
     </message>
     <message>
-        <location line="-1225"/>
-        <location line="+1230"/>
+        <location line="-1246"/>
+        <location line="+1251"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 tokens · %2 s</translation>
     </message>
     <message>
-        <location line="-1226"/>
+        <location line="-1247"/>
         <source>⏱ %1 s</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>⏱ %1 s</translation>
@@ -977,15 +978,15 @@ URL do GGUF: %5</translation>
         <translation>✓ Resposta copiada para a área de transferência</translation>
     </message>
     <message>
-        <location line="-1335"/>
-        <location line="+1540"/>
-        <location line="+3220"/>
+        <location line="-1362"/>
+        <location line="+1583"/>
+        <location line="+3253"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — será incluído como contexto. Clique no chip para remover.</translation>
     </message>
     <message>
-        <location line="-7455"/>
+        <location line="-7565"/>
         <source>(detecting…)</source>
         <extracomment>AI panel model box while the model list is being fetched.</extracomment>
         <translation>(detectando…)</translation>
@@ -1001,12 +1002,12 @@ URL do GGUF: %5</translation>
         <translation>Configurações de IA: o limite de contexto</translation>
     </message>
     <message>
-        <location line="+2451"/>
+        <location line="+2483"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>Não enviada: você a interrompeu enquanto ela aguardava o servidor; sua pergunta voltou ao campo de entrada.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+44"/>
         <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
@@ -1034,22 +1035,22 @@ URL do GGUF: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5727"/>
+        <location line="+5811"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>Não enviada: o segmento mudou enquanto sua pergunta aguardava; ela voltou ao campo de entrada.</translation>
     </message>
     <message>
-        <location line="-5547"/>
+        <location line="-5631"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>O modelo mudou enquanto sua pergunta aguardava; nada foi enviado. Sua pergunta voltou ao campo de entrada.</translation>
     </message>
     <message>
-        <location line="+750"/>
+        <location line="+761"/>
         <source>AI Assistant session reset (active mode only).</source>
         <translation>Sessão do Assistente de IA redefinida (somente o modo ativo).</translation>
     </message>
     <message>
-        <location line="+597"/>
+        <location line="+629"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ Anexado (arrastado): %1 (%2)</translation>
@@ -1183,7 +1184,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  Modelo:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+79"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(couldn&apos;t read git)&lt;/i&gt;</source>
         <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(não foi possível ler o git)&lt;/i&gt;</translation>
     </message>
@@ -1435,7 +1436,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Clique para colocar este prompt na entrada</translation>
     </message>
     <message>
-        <location line="+104"/>
+        <location line="+105"/>
         <source>(tool budget used up)</source>
         <translation>(limite de chamadas de ferramentas atingido)</translation>
     </message>
@@ -1455,7 +1456,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>ignorado</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+22"/>
         <location line="+11"/>
         <source>(repeated call)</source>
         <translation>(chamada repetida)</translation>
@@ -1471,12 +1472,12 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>(argumentos malformados)</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+60"/>
         <source>✗ denied (read-only mode)</source>
         <translation>✗ negado (modo somente leitura)</translation>
     </message>
     <message>
-        <location line="+461"/>
+        <location line="+465"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifies data&lt;/span&gt;</source>
         <extracomment>%1 = tool name, %3 = connection or CSV file; %2/%4 are colours</extracomment>
         <translation>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifica dados&lt;/span&gt;</translation>
@@ -1508,11 +1509,12 @@ Contexto: %3 tokens · Preço: %4</translation>
     </message>
     <message>
         <location line="+81"/>
+        <location line="+3086"/>
         <source>Cancelled.</source>
         <translation>Cancelado.</translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="-2967"/>
         <source>Waiting for %1…</source>
         <translation>Aguardando %1…</translation>
     </message>
@@ -1522,7 +1524,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Uma consulta aguardou %1, e não foi executada.</translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+191"/>
         <source>Stopping… waiting for the database to report what happened.</source>
         <translation>Parando… aguardando o banco de dados informar o que aconteceu.</translation>
     </message>
@@ -1631,7 +1633,7 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Uma alteração aprovada de uma conversa em outro modo terminou; o resultado é mostrado nessa conversa.</translation>
     </message>
     <message>
-        <location line="+199"/>
+        <location line="+204"/>
         <source>AI client unavailable — tool-call results dropped.</source>
         <translation>Cliente de IA indisponível — resultados das chamadas de ferramenta descartados.</translation>
     </message>
@@ -1899,11 +1901,196 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Padrão (%1)</translation>
     </message>
     <message>
+        <location line="+765"/>
+        <source>Its output will be sent to the AI service at %1.</source>
+        <extracomment>%1 = host name of the AI service, such as openrouter.ai</extracomment>
+        <translation>A saída será enviada ao serviço de IA em %1.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Its output will be sent to Ollama&apos;s cloud service, where the model %1 runs.</source>
+        <extracomment>%1 = model name</extracomment>
+        <translation>A saída será enviada ao serviço de nuvem do Ollama, onde o modelo %1 é executado.</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>✗ not available in this mode</source>
+        <translation>✗ indisponível neste modo</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>✗ already declined</source>
+        <translation>✗ já recusado</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>✗ already ran; nothing changed since</source>
+        <translation>✗ já executado; nada mudou desde então</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>✗ command limit for this turn</source>
+        <translation>✗ limite de comandos desta rodada</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+95"/>
+        <source>%n min</source>
+        <extracomment>Time limit of a project command, shown after &quot;time limit&quot;</extracomment>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>
+            <numerusform>%n min</numerusform>
+            <numerusform>%n min</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n s</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>
+            <numerusform>%n s</numerusform>
+            <numerusform>%n s</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>in %1 · time limit %2</source>
+        <extracomment>Heading of a project-command card, after its title. %1 = folder name (the project&apos;s name for its top folder); %2 = time limit, such as &quot;2 min&quot;</extracomment>
+        <translation>em %1 · limite de tempo %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Run a command</source>
+        <extracomment>Title of the card where the user approves a command the AI agent wants to run</extracomment>
+        <translation>Executar um comando</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The agent wants to run this command in your project. Check it, edit it if needed, then choose Run or Don&apos;t run.</source>
+        <translation>O agente quer executar este comando no seu projeto. Confira, edite se precisar e escolha Executar ou Não executar.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ran without asking: you allowed this exact command again in this conversation.</source>
+        <translation>Executado sem perguntar: você permitiu este mesmo comando de novo nesta conversa.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You edited the command before it ran.</source>
+        <translation>Você editou o comando antes da execução.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Runs with %1 in %2. It gets no keyboard input.</source>
+        <extracomment>%1 = shell name (bash, zsh, pwsh, cmd...); %2 = full folder path</extracomment>
+        <translation>Executa com %1 em %2. Não recebe entrada do teclado.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Allow this exact command again in this conversation</source>
+        <translation>Permitir este mesmo comando de novo nesta conversa</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <location line="+236"/>
+        <source>[earlier output is not shown here; Open full output has all of it]</source>
+        <translation>[a saída anterior não é mostrada aqui; Abrir saída completa mostra tudo]</translation>
+    </message>
+    <message>
+        <location line="-222"/>
+        <source>Run</source>
+        <translation>Executar</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Don&apos;t run</source>
+        <translation>Não executar</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Open full output</source>
+        <translation>Abrir saída completa</translation>
+    </message>
+    <message>
+        <location line="+52"/>
+        <source>Look closely before running it: this command %1.</source>
+        <extracomment>%1 = what the command may do, such as &quot;deletes files outside the project folder&quot; (several are separated by semicolons)</extracomment>
+        <translation>Confira com atenção antes de executar: este comando %1.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Type a command to run.</source>
+        <translation>Digite um comando para executar.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Stopping… (ending it and everything it started)</source>
+        <translation>Parando… (encerrando o comando e tudo o que ele iniciou)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Running… Stop ends it and everything it started.</source>
+        <translation>Executando… Parar encerra o comando e tudo o que ele iniciou.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>✗ Not run: you chose Don&apos;t run.</source>
+        <translation>✗ Não executado: você escolheu Não executar.</translation>
+    </message>
+    <message>
+        <location line="+132"/>
+        <source>✗ Could not start %1: %2</source>
+        <extracomment>%1 = shell name, %2 = the system&apos;s reason</extracomment>
+        <translation>✗ Não foi possível iniciar %1: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>✗ Timed out after %n s; it was stopped with everything it started.</source>
+        <translation>
+            <numerusform>✗ Tempo esgotado após %n s; o comando foi parado com tudo o que iniciou.</numerusform>
+            <numerusform>✗ Tempo esgotado após %n s; o comando foi parado com tudo o que iniciou.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stopped after %1 s: the AI panel was closed.</source>
+        <translation>Parado após %1 s: o painel da IA foi fechado.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Stopped after %1 s.</source>
+        <translation>Parado após %1 s.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✗ Ended abnormally after %1 s.</source>
+        <translation>✗ Terminou de forma anormal após %1 s.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✓ Finished in %1 s (exit code 0).</source>
+        <translation>✓ Concluído em %1 s (código de saída 0).</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✗ Exit code %1 after %2 s.</source>
+        <translation>✗ Código de saída %1 após %2 s.</translation>
+    </message>
+    <message>
+        <location line="+88"/>
+        <source>The saved output could not be opened: %1</source>
+        <translation>Não foi possível abrir a saída salva: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Command output</source>
+        <translation>Saída do comando</translation>
+    </message>
+    <message>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
         <translation type="vanished">Somente modelos locais do Ollama. Padrão: %1 tokens (%2 para a primeira mensagem de um Chat simples, que o Ollama responde como um único prompt), ou a janela de treinamento do próprio modelo, se for menor; um num_ctx maior no Modelfile também é usado. Defina um valor para permitir que o assistente use a janela do modelo até este limite. Uma janela maior permite que o modelo veja mais e usa mais memória. Um num_ctx no Modelfile menor que o padrão não o reduz: para isso, defina aqui um limite menor. Provedores de nuvem e outros servidores usam a janela que informam.</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="-1292"/>
         <source>Compose · proposed edits land in the Edit Plan for review</source>
         <translation>Compor · as edições propostas vão para o Plano de edição para revisão</translation>
     </message>
@@ -2028,27 +2215,27 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-2890"/>
+        <location line="-2913"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>Esta consulta altera dados. Revise o SQL antes de executá-lo.</translation>
     </message>
     <message>
-        <location line="-5950"/>
+        <location line="-6045"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>Desativado enquanto o modo Programação está ligado — o modo Programação força a saída somente de código, então os blocos de raciocínio atrapalhariam Inserir no cursor / Substituir seleção. Mude para Chat ou Dados para usar o modo de raciocínio.</translation>
     </message>
     <message>
-        <location line="+2208"/>
+        <location line="+2240"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>Nada é adicionado — a opção Anexar arquivo aberto automaticamente está desligada, ou esta mensagem não aciona o contexto do espaço de trabalho.</translation>
     </message>
     <message>
-        <location line="+2418"/>
+        <location line="+2468"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;Dicas: &lt;b&gt;Ctrl+I&lt;/b&gt; no editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compor&lt;/b&gt; (modo Programação) para edições em vários arquivos&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1325"/>
+        <location line="+1338"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>O agente quer gravar este arquivo. Revise antes que ele vá para o disco.</translation>
     </message>
@@ -2073,12 +2260,12 @@ Contexto: %3 tokens · Preço: %4</translation>
         <translation>Rejeitar</translation>
     </message>
     <message>
-        <location line="+2149"/>
+        <location line="+2164"/>
         <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
         <translation>Somente modelos locais do Ollama. Padrão: %1 tokens, ou a janela de treinamento do próprio modelo, se for menor; um num_ctx maior no Modelfile também é usado. Defina um valor para permitir que o assistente use a janela do modelo até este limite. Uma janela maior permite que o modelo veja mais e usa mais memória. Um num_ctx no Modelfile menor que o padrão não o reduz: para isso, defina aqui um limite menor. Provedores de nuvem e outros servidores usam a janela que informam.</translation>
     </message>
     <message>
-        <location line="+244"/>
+        <location line="+252"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>Aplicação do Compor: %1 gravados, %2 falharam:</translation>
     </message>
@@ -2106,6 +2293,97 @@ Contexto: %3 tokens · Preço: %4</translation>
         <location line="+1"/>
         <source>Skip changed files</source>
         <translation>Ignorar arquivos alterados</translation>
+    </message>
+</context>
+<context>
+    <name>AgentCommand</name>
+    <message>
+        <location filename="../src/agent_command.cpp" line="+450"/>
+        <source>asks for administrator (root) rights</source>
+        <translation>pede direitos de administrador (root)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>deletes files outside the project folder</source>
+        <translation>exclui arquivos fora da pasta do projeto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>deletes everything in the project folder</source>
+        <translation>exclui tudo na pasta do projeto</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deletes a path built from a variable, which may expand to something unexpected</source>
+        <translation>exclui um caminho montado a partir de uma variável, que pode se expandir para algo inesperado</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>runs a script downloaded from the internet</source>
+        <translation>executa um script baixado da internet</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>force-pushes or deletes branches on a remote repository</source>
+        <translation>faz push forçado ou exclui branches em um repositório remoto</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>throws away uncommitted changes or git history</source>
+        <translation>descarta alterações sem commit ou o histórico do git</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>can erase or reformat a disk</source>
+        <translation>pode apagar ou reformatar um disco</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>shuts down or restarts the computer</source>
+        <translation>desliga ou reinicia o computador</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>changes file permissions broadly or outside the project folder</source>
+        <translation>altera permissões de arquivos de forma ampla ou fora da pasta do projeto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ends other programs running on this computer</source>
+        <translation>encerra outros programas em execução neste computador</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>starts processes without limit and can freeze the computer</source>
+        <translation>inicia processos sem limite e pode travar o computador</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>writes files outside the project folder</source>
+        <translation>grava arquivos fora da pasta do projeto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>reads or uses a credentials file</source>
+        <translation>lê ou usa um arquivo de credenciais</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>publishes to a public registry or release page</source>
+        <translation>publica em um registro público ou em uma página de versões</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>reaches the network (downloads or uploads)</source>
+        <translation>acessa a rede (downloads ou uploads)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1032"/>
+        <source>[%n characters of output were not shown here; Open full output has everything]</source>
+        <translation>
+            <numerusform>[%n caractere da saída não foi mostrado aqui; Abrir saída completa mostra tudo]</numerusform>
+            <numerusform>[%n caracteres da saída não foram mostrados aqui; Abrir saída completa mostra tudo]</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2968,7 +3246,7 @@ Nenhuma diferença encontrada.</translation>
 <context>
     <name>DbConnectionsDialog</name>
     <message>
-        <location filename="../src/dbconnections.cpp" line="+2703"/>
+        <location filename="../src/dbconnections.cpp" line="+2717"/>
         <source>Database Connections</source>
         <translation>Conexões de banco de dados</translation>
     </message>
@@ -4000,7 +4278,7 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>DuckDb</name>
     <message>
-        <location filename="../src/ai_tools.cpp" line="+2031"/>
+        <location filename="../src/ai_tools.cpp" line="+2032"/>
         <source>an approved change from the AI assistant</source>
         <translation>uma alteração aprovada do assistente de IA</translation>
     </message>
@@ -4010,7 +4288,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>uma consulta do assistente de IA</translation>
     </message>
     <message>
-        <location filename="../src/dbconnections.cpp" line="-880"/>
+        <location filename="../src/dbconnections.cpp" line="-894"/>
         <source>a table listing</source>
         <translation>uma listagem de tabelas</translation>
     </message>
@@ -4052,16 +4330,16 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>o arquivo do banco de dados, no qual %1 está aguardando para gravar</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2467"/>
-        <location line="+290"/>
-        <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+904"/>
-        <location line="+146"/>
+        <location filename="../src/mcp_host_control.cpp" line="+755"/>
+        <location line="+81"/>
+        <location line="+36"/>
+        <location line="+36"/>
+        <location line="+224"/>
         <source>a query from an MCP client</source>
         <translation>uma consulta de um cliente MCP</translation>
     </message>
     <message>
-        <location filename="../src/mcp_host_control.cpp" line="-1"/>
+        <location line="-1"/>
         <source>a change approved for an MCP client</source>
         <translation>uma alteração aprovada para um cliente MCP</translation>
     </message>
@@ -4145,13 +4423,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+318"/>
+        <location filename="../src/editor.cpp" line="+335"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>x: %1 px, y: %2 px</translation>
     </message>
     <message numerus="yes">
-        <location line="+287"/>
+        <location line="+512"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4160,7 +4438,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+670"/>
+        <location line="+859"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>Selecione um código hexadecimal como 1F525, ou um único caractere.</translation>
     </message>
@@ -4205,17 +4483,18 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>O documento é somente leitura.</translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+550"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>&quot;%1&quot; não foi aberto: %2 GB excede o seu limite de memória de %3 GB. Aumente-o em Preferências → Edição → Arquivos grandes e abra o arquivo novamente.</translation>
     </message>
     <message>
         <location line="+8"/>
+        <location line="+22"/>
         <source>Large file</source>
         <translation>Arquivo grande</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-21"/>
         <source>&quot;%1&quot; is %2 GB, larger than your %3 GB memory limit.
 
 Notepatra can open it, but loading needs roughly that much free RAM and may be slow or fail on a low-memory system. You can raise the limit in Preferences → Editing → Large files.
@@ -4228,7 +4507,7 @@ O Notepatra consegue abri-lo, mas o carregamento precisa de aproximadamente essa
 Abrir mesmo assim?</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+39"/>
         <source>&quot;%1&quot;: %2</source>
         <translation>&quot;%1&quot;: %2</translation>
     </message>
@@ -4238,7 +4517,7 @@ Abrir mesmo assim?</translation>
         <translation>Erro</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+669"/>
         <source>Unknown encoding</source>
         <translation>Codificação desconhecida</translation>
     </message>
@@ -4248,12 +4527,12 @@ Abrir mesmo assim?</translation>
         <translation>Não foi encontrado um codec para %1. Usando UTF-8.</translation>
     </message>
     <message>
-        <location line="+182"/>
+        <location line="+198"/>
         <source>Pixel rulers</source>
         <translation>Réguas de pixels</translation>
     </message>
     <message>
-        <location line="+609"/>
+        <location line="+614"/>
         <source>&amp;Undo</source>
         <translation>&amp;Desfazer</translation>
     </message>
@@ -4343,11 +4622,60 @@ Abrir mesmo assim?</translation>
         <source>Un&amp;comment Block</source>
         <translation type="vanished">Remover com&amp;entário do bloco</translation>
     </message>
+    <message>
+        <location line="-1574"/>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>Abrir &quot;%1&quot; exige cerca de %2 de memória, e há %3 livres agora. O sistema pode ficar lento ou fechar outros programas.
+
+Abrir mesmo assim?</translation>
+    </message>
+    <message>
+        <location line="+505"/>
+        <source>Format JSON</source>
+        <translation>Formatar JSON</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>Formata o JSON em linhas curtas e editáveis. O arquivo só muda quando você salvar.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Edit anyway</source>
+        <translation>Editar mesmo assim</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>Mostra as linhas longas inteiras e permite editar. O editor pode parar de responder por muito tempo.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Formatting the JSON...</source>
+        <translation>Formatando o JSON...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The JSON was not formatted: %1</source>
+        <translation>O JSON não foi formatado: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>Este arquivo tem uma linha de %1. Editá-la seria muito lento, então ela é mostrada somente leitura, dividida em linhas curtas.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>Os cortes existem só na tela: salvar e copiar mantêm o texto original do arquivo. A busca não encontra texto que atravesse um corte.</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
     <message>
-        <location filename="../src/emoji_picker.cpp" line="+299"/>
+        <location filename="../src/emoji_picker.cpp" line="+320"/>
         <source>Recent</source>
         <translation>Recentes</translation>
     </message>
@@ -4495,7 +4823,7 @@ Abrir mesmo assim?</translation>
         <translation>Instale uma fonte de emojis colorida para vê-los em cores.</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+178"/>
         <source>No matches</source>
         <translation>Nenhum resultado</translation>
     </message>
@@ -4541,7 +4869,7 @@ Abrir mesmo assim?</translation>
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+211"/>
+        <location filename="../src/findreplace.cpp" line="+271"/>
         <source>Find / Replace</source>
         <translation>Localizar / Substituir</translation>
     </message>
@@ -4672,12 +5000,12 @@ Abrir mesmo assim?</translation>
         <location line="+87"/>
         <location line="+92"/>
         <location line="+47"/>
-        <location line="+46"/>
+        <location line="+47"/>
         <source>Close</source>
         <translation>Fechar</translation>
     </message>
     <message>
-        <location line="-229"/>
+        <location line="-230"/>
         <source>Replace with:</source>
         <translation>Substituir por:</translation>
     </message>
@@ -4777,7 +5105,7 @@ Abrir mesmo assim?</translation>
         <translation>Limpar todas as marcas</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>All marks cleared</source>
         <translation>Todas as marcas foram limpas</translation>
     </message>
@@ -4808,12 +5136,12 @@ Abrir mesmo assim?</translation>
     </message>
     <message>
         <location line="+62"/>
-        <location line="+213"/>
+        <location line="+194"/>
         <source>No editor tab active</source>
         <translation>Nenhuma aba do editor ativa</translation>
     </message>
     <message>
-        <location line="-208"/>
+        <location line="-189"/>
         <source>Type something to find</source>
         <translation>Digite algo para localizar</translation>
     </message>
@@ -4858,7 +5186,7 @@ Abrir mesmo assim?</translation>
         <translation>Não encontrado em lugar nenhum: &quot;%1&quot;</translation>
     </message>
     <message numerus="yes">
-        <location line="+476"/>
+        <location line="+456"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>As primeiras %1 de %n ocorrência foram marcadas — limitado para desempenho em arquivos grandes</numerusform>
@@ -4878,12 +5206,12 @@ Abrir mesmo assim?</translation>
         <translation type="vanished">Contagem: %1 ocorrência(s) de &quot;%2&quot;</translation>
     </message>
     <message>
-        <location line="-438"/>
+        <location line="-418"/>
         <source>Untitled</source>
         <translation>Sem título</translation>
     </message>
     <message numerus="yes">
-        <location line="+32"/>
+        <location line="+21"/>
         <source>Find All in Current Document: %n hit(s)</source>
         <translation>
             <numerusform>Localizar tudo no documento atual: %n resultado</numerusform>
@@ -4891,14 +5219,14 @@ Abrir mesmo assim?</translation>
         </translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+46"/>
         <source>Find All in All Opened: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>Localizar tudo em todos os abertos: %1 em %2</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+293"/>
+        <location line="+290"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n resultado</numerusform>
@@ -4906,8 +5234,8 @@ Abrir mesmo assim?</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-292"/>
-        <location line="+198"/>
+        <location line="-289"/>
+        <location line="+195"/>
         <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
@@ -4936,13 +5264,13 @@ Abrir mesmo assim?</translation>
         <translation>Localizar em arquivos: %1 em %2</translation>
     </message>
     <message>
-        <location line="-207"/>
+        <location line="-205"/>
         <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>1 ocorrência substituída — próxima ocorrência selecionada</translation>
     </message>
     <message>
-        <location line="-723"/>
+        <location line="-704"/>
         <source>No&amp;rmal</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>&amp;Normal</translation>
@@ -4953,7 +5281,7 @@ Abrir mesmo assim?</translation>
         <translation>. corresponde a &amp;quebra de linha</translation>
     </message>
     <message numerus="yes">
-        <location line="+488"/>
+        <location line="+489"/>
         <source>Count: %n match(es) for &quot;%1&quot;</source>
         <translation>
             <numerusform>Contagem: %n ocorrência de &quot;%1&quot;</numerusform>
@@ -4961,7 +5289,7 @@ Abrir mesmo assim?</translation>
         </translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+161"/>
         <source>This match depends on the text around it and cannot be replaced on its own; use Replace All</source>
         <translation>Esta ocorrência depende do texto ao redor e não pode ser substituída sozinha; use Substituir tudo</translation>
     </message>
@@ -4997,7 +5325,7 @@ Abrir mesmo assim?</translation>
         </translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+131"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>Localizar em arquivos: 0 resultados para &quot;%1&quot;</translation>
     </message>
@@ -5194,7 +5522,7 @@ Abrir mesmo assim?</translation>
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+144"/>
+        <location filename="../src/fmtpanel.cpp" line="+147"/>
         <source>Show Diff</source>
         <translation>Mostrar diff</translation>
     </message>
@@ -5361,7 +5689,7 @@ Abrir mesmo assim?</translation>
         <translation>nenhuma alteração estrutural</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+82"/>
         <source>[%1] %2: %3 → %4 chars (%5)</source>
         <extracomment>Session-log entry: [time] action: before → after chars (delta).</extracomment>
         <translation>[%1] %2: %3 → %4 caracteres (%5)</translation>
@@ -5436,331 +5764,4924 @@ Abrir mesmo assim?</translation>
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
+    <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+111"/>
-        <source>SOURCE CONTROL</source>
-        <translation>CONTROLE DE CÓDIGO-FONTE</translation>
+        <location filename="../src/gittool_dialogs.cpp" line="+672"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+</context>
+<context>
+    <name>GitConnectDialog</name>
+    <message>
+        <location line="+58"/>
+        <source>Clone a repository</source>
+        <translation>Clonar um repositório</translation>
     </message>
     <message>
-        <location line="+8"/>
-        <source>git not found — install git to enable SCM</source>
-        <translation>git não encontrado — instale o git para ativar o controle de código-fonte</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <location line="+668"/>
-        <source>⎇  no repo</source>
-        <translation>⎇  nenhum repositório</translation>
-    </message>
-    <message>
-        <location line="-665"/>
-        <source>Fetch</source>
-        <translation>Buscar</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Branch ▾</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>Branch ▾</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Message (Ctrl+Enter to commit)</source>
-        <translation>Mensagem (Ctrl+Enter para fazer commit)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>✓  Commit</source>
-        <translation>✓  Fazer commit</translation>
+        <location line="+0"/>
+        <source>Connect to a server</source>
+        <translation>Conectar a um servidor</translation>
     </message>
     <message>
         <location line="+6"/>
-        <source>0 files staged</source>
-        <translation>0 arquivos no stage</translation>
+        <source>Copies a repository from a server, or from another folder, onto this computer with its whole history. Paste the address from the host&apos;s Code or Clone button.</source>
+        <translation>Copia um repositório de um servidor, ou de outra pasta, para este computador, com todo o histórico. Cole o endereço do botão Code ou Clone do host.</translation>
     </message>
     <message>
-        <location line="+37"/>
-        <source>diff</source>
-        <translation>diferenças</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Close inline diff</source>
-        <translation>Fechar diff embutido</translation>
-    </message>
-    <message>
-        <location line="+46"/>
-        <location line="+573"/>
-        <source>↓ Pull</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>↓ Pull</translation>
-    </message>
-    <message>
-        <location line="-567"/>
-        <location line="+568"/>
-        <source>↑ Push</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>↑ Push</translation>
-    </message>
-    <message>
-        <location line="-560"/>
-        <source>Stash ▾</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>Stash ▾</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <location line="+726"/>
-        <source>▸  HISTORY</source>
-        <translation>▸  HISTÓRICO</translation>
-    </message>
-    <message>
-        <location line="-706"/>
-        <source>Load 20 more</source>
-        <translation>Carregar mais 20</translation>
-    </message>
-    <message>
-        <location line="+165"/>
-        <source>git command timed out</source>
-        <translation>O comando git excedeu o tempo limite</translation>
-    </message>
-    <message>
-        <location line="+71"/>
-        <source>Git status</source>
-        <translation>Status do Git</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>(detached HEAD)</source>
-        <translation>(HEAD desanexado)</translation>
-    </message>
-    <message>
-        <location line="+110"/>
-        <source>Staged Changes (%1)</source>
-        <translation>Alterações no stage (%1)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Changes (%1)</source>
-        <translation>Alterações (%1)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Working tree clean</source>
-        <translation>Árvore de trabalho limpa</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Resolve</source>
-        <translation>Resolver</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Open file with merge-marker helper</source>
-        <translation>Abrir o arquivo com o assistente de marcadores de mesclagem</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <location line="+278"/>
-        <location line="+220"/>
-        <source>Unstage</source>
-        <translation>Remover do stage</translation>
-    </message>
-    <message>
-        <location line="-498"/>
-        <location line="+268"/>
-        <location line="+232"/>
-        <source>Stage</source>
-        <translation>Adicionar ao stage</translation>
-    </message>
-    <message>
-        <location line="-455"/>
-        <source>↓ Pull (%1)</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>↓ Pull (%1)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>↑ Push (%1)</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>↑ Push (%1)</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>%1 files staged</source>
-        <translation>%1 arquivos no stage</translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>Commit failed</source>
-        <translation>Falha no commit</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Fetch failed</source>
-        <translation>Falha ao buscar</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Pull failed</source>
-        <translation>Falha no pull</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Push failed</source>
-        <translation>Falha no push</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>New branch…</source>
-        <translation>Nova branch…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+5"/>
-        <source>New branch</source>
-        <translation>Nova branch</translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>Branch name:</source>
-        <translation>Nome da branch:</translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>Checkout</source>
-        <translation>Fazer checkout</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+3"/>
-        <location line="+7"/>
-        <source>Stash</source>
-        <translation>Criar stash</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <source>Optional stash message:</source>
-        <translation>Mensagem do stash (opcional):</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Pop</source>
-        <translation>Pop</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash pop</source>
-        <translation>Recuperar stash (pop)</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Apply</source>
-        <translation>Aplicar</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash apply</source>
-        <translation>Aplicar stash (apply)</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>▾  HISTORY</source>
-        <translation>▾  HISTÓRICO</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+103"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… e mais %n</numerusform>
-            <numerusform>… e mais %n</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>Isto não é rastreado pelo Git, então descartá-lo exclui permanentemente %n arquivo do disco (git clean -f). Ele não pode ser recuperado:
-%1</numerusform>
-            <numerusform>Isto não é rastreado pelo Git, então descartá-lo exclui permanentemente %n arquivos do disco (git clean -f). Eles não podem ser recuperados:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>%n pasta de repositório aninhado é mantida no lugar.</numerusform>
-            <numerusform>%n pastas de repositórios aninhados são mantidas no lugar.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Discard changes</source>
-        <translation>Descartar alterações</translation>
-    </message>
-    <message>
-        <location line="-20"/>
-        <source>Discard local changes for:
-%1</source>
-        <translation>Descartar as alterações locais de:
-%1</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Delete untracked files</source>
-        <translation>Excluir arquivos não rastreados</translation>
+        <location line="+2"/>
+        <source>A remote is the copy of this repository on a server (GitHub, GitLab, your company&apos;s server). Paste the address from the host&apos;s Code or Clone button.</source>
+        <translation>Um remoto é a cópia deste repositório em um servidor (GitHub, GitLab, o servidor da sua empresa). Cole o endereço do botão Code ou Clone do host.</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+156"/>
+        <source>A short name for this server. &quot;origin&quot; is the usual name for the main one.</source>
+        <translation>Um nome curto para este servidor. &quot;origin&quot; é o nome usual do principal.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Name:</source>
+        <translation>Nome:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Repository address</source>
+        <translation>Endereço do repositório</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Address:</source>
+        <translation>Endereço:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Sign in with:</source>
+        <translation>Entrar com:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>HTTPS (user name + token)</source>
+        <translation>HTTPS (usuário + token)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Works everywhere. Git asks for your password or access token the first time.</source>
+        <translation>Funciona em qualquer lugar. O Git pede sua senha ou token de acesso na primeira vez.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>SSH (key)</source>
+        <translation>SSH (chave)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Uses a key on this computer; no password to type once the key is added to your account.</source>
+        <translation>Usa uma chave deste computador; não há senha para digitar depois que a chave é adicionada à sua conta.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>optional</source>
+        <translation>opcional</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>User name:</source>
+        <translation>Nome de usuário:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remember me on this computer</source>
+        <translation>Lembrar de mim neste computador</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
+        <translation>Ativa o gerenciador de credenciais do git do seu sistema, que guarda a senha ou o token após o primeiro uso. O Notepatra nunca o armazena.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
+        <translation>A maioria dos hosts pede um token de acesso em vez da senha. O Git o pede na primeira vez que você faz fetch ou push; o Notepatra nunca o vê nem o armazena.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Create a key with Key Gen</source>
+        <translation>Criar uma chave com o Key Gen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Opens Notepatra&apos;s Key Gen on its SSH key page.</source>
+        <translation>Abre o Key Gen do Notepatra na página de chaves SSH.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copy public key</source>
+        <translation>Copiar chave pública</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copies the public half of the key, to paste into your host&apos;s settings.</source>
+        <translation>Copia a metade pública da chave, para colar nas configurações do host.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Public key copied. Paste it into your host&apos;s SSH key settings.</source>
+        <translation>Chave pública copiada. Cole-a nas configurações de chaves SSH do host.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Save in:</source>
+        <translation>Salvar em:</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Browse...</source>
+        <translation>Procurar...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose the folder to clone into.</source>
+        <translation>Escolha a pasta onde clonar.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Clone into</source>
+        <translation>Clonar em</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Test connection</source>
+        <translation>Testar conexão</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Checks that the address works and that you can sign in, without changing anything.</source>
+        <translation>Verifica se o endereço funciona e se você consegue entrar, sem alterar nada.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+154"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="-152"/>
+        <location line="+154"/>
+        <source>Close without changing anything.</source>
+        <translation>Fechar sem alterar nada.</translation>
+    </message>
+    <message>
+        <location line="-153"/>
+        <source>Clone</source>
+        <translation>Clonar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Connect</source>
+        <translation>Conectar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copies the repository and opens the folder.</source>
+        <translation>Copia o repositório e abre a pasta.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Adds the server as a remote of this repository.</source>
+        <translation>Adiciona o servidor como remoto deste repositório.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Paste the repository&apos;s address first.</source>
+        <translation>Cole primeiro o endereço do repositório.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Give the remote a name, for example origin.</source>
+        <translation>Dê um nome ao remoto, por exemplo origin.</translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>Paste an https:// or git@ address.</source>
+        <translation>Cole um endereço https:// ou git@.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A repository in a folder on this computer: no sign-in needed.</source>
+        <translation>Um repositório em uma pasta deste computador: não é preciso entrar.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Host: %1 · Protocol: %2</source>
+        <translation>Host: %1 · Protocolo: %2</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>No SSH key found in %1. Create one with Key Gen, then add its public half to your account.</source>
+        <translation>Nenhuma chave SSH encontrada em %1. Crie uma com o Key Gen e adicione a metade pública à sua conta.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Key in use: %1</source>
+        <translation>Chave em uso: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Open %1&apos;s Add SSH key page</source>
+        <translation>Abrir a página de adicionar chave SSH do %1</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Stop</source>
+        <translation>Parar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stop the check or the download now.</source>
+        <translation>Parar a verificação ou o download agora.</translation>
+    </message>
+</context>
+<context>
+    <name>GitEngine</name>
+    <message>
+        <location filename="../src/git_engine.cpp" line="+153"/>
+        <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
+        <translation>O endereço contém uma senha, e o Notepatra não guarda cópia de senhas, então isso não pode ser desfeito aqui. Se precisar, altere o endereço nas configurações do servidor.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Another git program is working in this repository right now (it holds a lock file). Wait for it to finish, then try again. If no git program is running, the lock was left behind by a crash: delete %1, then try again.</source>
+        <translation>Outro programa git está trabalhando neste repositório agora (ele mantém um arquivo de bloqueio). Espere ele terminar e tente de novo. Se nenhum programa git estiver em execução, o bloqueio ficou para trás após uma falha: exclua %1 e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>the .lock file git names</source>
+        <translation>o arquivo .lock indicado pelo git</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
+        <translation>A chave SSH do servidor ainda não é confiável neste computador. Conecte uma vez pelo terminal (ssh -T) para aceitá-la e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The server needs you to sign in. Set up an SSH key, or turn on &quot;Remember me&quot; so git&apos;s credential manager can ask you once, then try again.</source>
+        <translation>O servidor pede que você entre. Configure uma chave SSH ou ative &quot;Lembrar de mim&quot; para que o gerenciador de credenciais do git peça uma vez só e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Couldn&apos;t reach the server. Check the address and your connection, then try again.</source>
+        <translation>Não foi possível acessar o servidor. Verifique o endereço e sua conexão e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Git couldn&apos;t find that repository, branch or file. Check the name or address.</source>
+        <translation>O Git não encontrou esse repositório, branch ou arquivo. Verifique o nome ou o endereço.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Some files have conflicts. Pick a side for each file (or edit it), mark it resolved, then Continue. Or Abort to go back.</source>
+        <translation>Alguns arquivos têm conflitos. Escolha um lado para cada arquivo (ou edite-o), marque-o como resolvido e clique em Continuar. Ou Abortar para voltar.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Some files still have conflicts. Resolve or discard them first, then try again.</source>
+        <translation>Alguns arquivos ainda têm conflitos. Resolva-os ou descarte-os primeiro e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Your unsaved changes to some files would be overwritten. Commit (Save version), stash or discard them first.</source>
+        <translation>Suas alterações não salvas em alguns arquivos seriam sobrescritas. Faça commit (Salvar versão), guarde-as no stash ou descarte-as primeiro.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The server has newer commits than you. Pull (Get latest) first, then push again.</source>
+        <translation>O servidor tem commits mais novos que os seus. Faça Pull (Receber) primeiro e depois o push de novo.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The server branch changed since Notepatra last looked, so nothing was changed there. Fetch, check what changed, then decide again.</source>
+        <translation>A branch do servidor mudou desde a última vez que o Notepatra a viu, então nada foi alterado lá. Faça fetch, veja o que mudou e decida de novo.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Git isn&apos;t installed or isn&apos;t on the PATH. Install git, then restart Notepatra.</source>
+        <translation>O Git não está instalado ou não está no PATH. Instale o git e reinicie o Notepatra.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 was cancelled.</source>
+        <translation>%1: operação cancelada.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 took too long and was stopped.</source>
+        <translation>%1: a operação demorou demais e foi interrompida.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>%1 failed: %2</source>
+        <translation>%1 — falha: %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../src/git_engine_undo.cpp" line="+281"/>
+        <source>Git said: %1</source>
+        <translation>O Git disse: %1</translation>
+    </message>
+    <message>
+        <location line="+86"/>
+        <source>git could not be started</source>
+        <translation>não foi possível iniciar o git</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(stopped: took too long)</source>
+        <translation>(interrompido: demorou demais)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(cancelled)</source>
+        <translation>(cancelado)</translation>
+    </message>
+    <message>
+        <location line="+153"/>
+        <source>it stopped with status %1</source>
+        <translation>ele parou com o status %1</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>Patches are being applied (git am) in this repository. Finish with git am --continue, or stop with git am --abort, then try again.</source>
+        <translation>Patches estão sendo aplicados (git am) neste repositório. Conclua com git am --continue ou pare com git am --abort e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A merge is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>Há uma mesclagem em andamento. Conclua-a (Continuar) ou aborte-a primeiro e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A rebase or history rewrite is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>Há um rebase ou uma reescrita do histórico em andamento. Conclua-o (Continuar) ou aborte-o primeiro e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A cherry-pick is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>Há um cherry-pick em andamento. Conclua-o (Continuar) ou aborte-o primeiro e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A revert is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>Há uma reversão em andamento. Conclua-a (Continuar) ou aborte-a primeiro e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A bisect is in progress (git bisect). End it with git bisect reset first, then try again.</source>
+        <translation>Há um bisect em andamento (git bisect). Encerre-o primeiro com git bisect reset e tente de novo.</translation>
+    </message>
+    <message>
+        <location line="+185"/>
+        <source>the saved versions are no longer in the repository (a clean-up such as git gc removed them), so nothing was changed</source>
+        <translation>as versões salvas não estão mais no repositório (uma limpeza como git gc as removeu), então nada foi alterado</translation>
+    </message>
+    <message>
+        <location line="+515"/>
+        <source>%1 is a folder now (it was a file). Move it out of the way first; nothing was changed.</source>
+        <translation>%1 agora é uma pasta (era um arquivo). Tire-a do caminho primeiro; nada foi alterado.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 is a file now (it was a folder). Move it out of the way first; nothing was changed.</source>
+        <translation>%1 agora é um arquivo (era uma pasta). Tire-o do caminho primeiro; nada foi alterado.</translation>
+    </message>
+    <message>
+        <location line="+186"/>
+        <source>both deleted</source>
+        <translation>ambos excluíram</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>added by us</source>
+        <translation>adicionado por nós</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deleted by them</source>
+        <translation>excluído por eles</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>added by them</source>
+        <translation>adicionado por eles</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deleted by us</source>
+        <translation>excluído por nós</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>both added</source>
+        <translation>ambos adicionaram</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>both modified</source>
+        <translation>ambos modificaram</translation>
+    </message>
+    <message>
+        <location line="+169"/>
+        <source>The folder doesn&apos;t exist.</source>
+        <translation>A pasta não existe.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+552"/>
+        <source>Git isn&apos;t installed or isn&apos;t on the PATH.</source>
+        <translation>O Git não está instalado ou não está no PATH.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+150"/>
+        <location line="+221"/>
+        <location line="+13"/>
+        <location line="+261"/>
+        <location line="+90"/>
+        <location line="+2047"/>
+        <location filename="../src/git_engine_extra.cpp" line="+171"/>
+        <source>This folder isn&apos;t a git repository.</source>
+        <translation>Esta pasta não é um repositório git.</translation>
+    </message>
+    <message>
+        <source>The %1 it started is still in progress: Continue or Abort it.</source>
+        <translation type="vanished">O %1 que ele iniciou ainda está em andamento: Continue ou Aborte.</translation>
+    </message>
+    <message>
+        <location line="-2733"/>
+        <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
+        <translation>O arquivo de bloqueio do git %1 ainda existe. Se nenhum programa git estiver em execução, exclua-o e prossiga.</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Notepatra stopped while this was running (it was closed or crashed).</source>
+        <translation>O Notepatra parou enquanto isto era executado (foi fechado ou travou).</translation>
+    </message>
+    <message>
+        <location line="+160"/>
+        <source>Once it is done, Undo again finishes the job.</source>
+        <translation>Quando terminar, Desfazer de novo conclui o trabalho.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Your post-checkout hook reported a problem afterwards (what was done stands): %1</source>
+        <translation>Seu hook post-checkout relatou um problema depois (o que foi feito permanece): %1</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Nothing changed, so there is nothing to undo.</source>
+        <translation>Nada mudou, então não há nada para desfazer.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The action failed, so there is nothing to undo.</source>
+        <translation>A ação falhou, então não há nada para desfazer.</translation>
+    </message>
+    <message>
+        <location line="+74"/>
+        <location filename="../src/git_engine_undo.cpp" line="+14"/>
+        <source>That activity entry no longer exists.</source>
+        <translation>Essa entrada de atividade não existe mais.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../src/git_engine_undo.cpp" line="+2"/>
+        <source>This was already undone.</source>
+        <translation>Isto já foi desfeito.</translation>
+    </message>
+    <message>
+        <location line="+251"/>
+        <source>Enter a server address.</source>
+        <translation>Digite o endereço de um servidor.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
+        <translation>
+            <numerusform>O servidor não respondeu em %n segundo. Verifique o endereço e sua rede e tente de novo.</numerusform>
+            <numerusform>O servidor não respondeu em %n segundos. Verifique o endereço e sua rede e tente de novo.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Connection test</source>
+        <translation>Teste de conexão</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Connected. The server has %n branch(es).</source>
+        <translation>
+            <numerusform>Conectado. O servidor tem %n branch.</numerusform>
+            <numerusform>Conectado. O servidor tem %n branches.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+841"/>
+        <location line="+535"/>
+        <location line="+22"/>
+        <location line="+121"/>
+        <location filename="../src/git_engine_extra.cpp" line="+16"/>
+        <location filename="../src/git_engine_undo.cpp" line="+1088"/>
+        <source>Unknown commit %1.</source>
+        <translation>Commit desconhecido: %1.</translation>
+    </message>
+    <message>
+        <location line="-1429"/>
+        <source>Choose a file inside the repository.</source>
+        <translation>Escolha um arquivo dentro do repositório.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 doesn&apos;t exist in your files.</source>
+        <translation>%1 não existe nos seus arquivos.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+22"/>
+        <source>%1 is too big to show here.</source>
+        <translation>%1 é grande demais para mostrar aqui.</translation>
+    </message>
+    <message>
+        <location line="-11"/>
+        <source>Unknown revision %1.</source>
+        <translation>Revisão desconhecida: %1.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 isn&apos;t in that version.</source>
+        <translation>%1 não está nessa versão.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Switch to %1 (checkout)</source>
+        <translation>Mudar para %1 (checkout)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There is no branch, tag or commit named &quot;%1&quot;.</source>
+        <translation>Não há branch, tag ou commit chamado &quot;%1&quot;.</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Switching to %1</source>
+        <translation>Mudando para %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>You&apos;re now on branch %1. Your files show that branch&apos;s version.</source>
+        <translation>Agora você está na branch %1. Seus arquivos mostram a versão dessa branch.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You&apos;re now looking at %1 directly (no branch). Create a branch here if you want to keep new commits.</source>
+        <translation>Agora você está vendo %1 diretamente (sem branch). Crie uma branch aqui se quiser manter novos commits.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Switch back to %1.</source>
+        <translation>Voltar para %1.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Create branch %1</source>
+        <translation>Criar a branch %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&quot;%1&quot; can&apos;t be a branch name. Use letters, numbers, - and /, without spaces.</source>
+        <translation>&quot;%1&quot; não pode ser nome de branch. Use letras, números, - e /, sem espaços.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>A branch named %1 already exists.</source>
+        <translation>Já existe uma branch chamada %1.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Unknown starting point.</source>
+        <translation>Ponto de partida desconhecido.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Creating branch %1</source>
+        <translation>Criando a branch %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Made a new branch %1 and switched to it. New commits go there.</source>
+        <translation>Nova branch %1 criada e ativada. Os novos commits vão para ela.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Made a new branch %1 at %2.</source>
+        <translation>Nova branch %1 criada em %2.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Delete branch %1 again.</source>
+        <translation>Excluir a branch %1 de novo.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Rename branch %1 to %2</source>
+        <translation>Renomear a branch %1 para %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&quot;%1&quot; can&apos;t be a branch name.</source>
+        <translation>&quot;%1&quot; não pode ser nome de branch.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Renaming branch %1</source>
+        <translation>Renomeando a branch %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch %1 is now called %2.</source>
+        <translation>A branch %1 agora se chama %2.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rename %1 back to %2.</source>
+        <translation>Renomear %1 de volta para %2.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete branch %1</source>
+        <translation>Excluir a branch %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+108"/>
+        <source>There is no local branch named %1.</source>
+        <translation>Não há branch local chamada %1.</translation>
+    </message>
+    <message>
+        <location line="-96"/>
+        <source>Branch %1 has commits that no other branch has. Delete it anyway? (Undo can bring it back.)</source>
+        <translation>A branch %1 tem commits que nenhuma outra branch tem. Excluir mesmo assim? (Desfazer pode trazê-la de volta.)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../src/git_engine_undo.cpp" line="-831"/>
+        <source>Deleting branch %1</source>
+        <translation>Excluindo a branch %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Deleted branch %1 (it was at %2). Its commits are kept for Undo.</source>
+        <translation>Branch %1 excluída (estava em %2). Os commits dela são mantidos para Desfazer.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Bring branch %1 back at %2.</source>
+        <translation>Trazer a branch %1 de volta em %2.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Track %1 as %2</source>
+        <translation>Rastrear %1 como %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>There is no server branch %1. Fetch first.</source>
+        <translation>Não há branch %1 no servidor. Faça fetch primeiro.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Can&apos;t use %1 as the local branch name (it is taken or invalid).</source>
+        <translation>Não é possível usar %1 como nome da branch local (já está em uso ou é inválido).</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Tracking %1</source>
+        <translation>Rastreando %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Made local branch %1 that follows %2 on the server.</source>
+        <translation>Criada a branch local %1, que acompanha %2 no servidor.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Delete local branch %1 again.</source>
+        <translation>Excluir a branch local %1 de novo.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Link %1 to %2</source>
+        <translation>Vincular %1 a %2</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Linking %1</source>
+        <translation>Vinculando %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 no longer follows a server branch.</source>
+        <translation>%1 não acompanha mais uma branch do servidor.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 now follows %2: Pull and Push use it.</source>
+        <translation>%1 agora acompanha %2: Pull e Push usam essa branch.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Put back %1&apos;s previous link.</source>
+        <translation>Restaurar o vínculo anterior de %1.</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>Stage %1</source>
+        <translation>Adicionar %1 ao stage</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Stage %n file(s)</source>
+        <translation>
+            <numerusform>Adicionar %n arquivo ao stage</numerusform>
+            <numerusform>Adicionar %n arquivos ao stage</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+63"/>
+        <location line="+79"/>
+        <location line="+857"/>
+        <source>No files were chosen.</source>
+        <translation>Nenhum arquivo foi escolhido.</translation>
+    </message>
+    <message>
+        <location line="-986"/>
+        <location line="+28"/>
+        <source>Staging</source>
+        <translation>Adicionando ao stage</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-24"/>
+        <source>Marked %n file(s) to go into the next commit.</source>
+        <translation>
+            <numerusform>%n arquivo marcado para entrar no próximo commit.</numerusform>
+            <numerusform>%n arquivos marcados para entrar no próximo commit.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+28"/>
+        <source>Unstage them again.</source>
+        <translation>Removê-los do stage de novo.</translation>
+    </message>
+    <message>
+        <location line="-21"/>
+        <source>Stage all changes</source>
+        <translation>Adicionar todas as alterações ao stage</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There are no changes to stage.</source>
+        <translation>Não há alterações para adicionar ao stage.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+11"/>
+        <source>Marked all changes (%n file(s)) to go into the next commit.</source>
+        <translation>
+            <numerusform>Todas as alterações (%n arquivo) marcadas para entrar no próximo commit.</numerusform>
+            <numerusform>Todas as alterações (%n arquivos) marcadas para entrar no próximo commit.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Unstage %1</source>
+        <translation>Remover %1 do stage</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Unstage %n file(s)</source>
+        <translation>
+            <numerusform>Remover %n arquivo do stage</numerusform>
+            <numerusform>Remover %n arquivos do stage</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <location line="+38"/>
+        <source>Unstaging</source>
+        <translation>Removendo do stage</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-35"/>
+        <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
+        <translation>
+            <numerusform>%n arquivo retirado do próximo commit. O arquivo mantém suas alterações.</numerusform>
+            <numerusform>%n arquivos retirados do próximo commit. Os arquivos mantêm suas alterações.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+36"/>
+        <source>Stage them again.</source>
+        <translation>Adicioná-los ao stage de novo.</translation>
+    </message>
+    <message>
+        <location line="-29"/>
+        <source>Unstage everything</source>
+        <translation>Remover tudo do stage</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Nothing is staged.</source>
+        <translation>Nada está no stage.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Nothing is staged now. The files keep your changes.</source>
+        <translation>Agora nada está no stage. Os arquivos mantêm suas alterações.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Discard changes to %1</source>
+        <translation>Descartar as alterações em %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Discard changes to %n file(s)</source>
+        <translation>
+            <numerusform>Descartar as alterações em %n arquivo</numerusform>
+            <numerusform>Descartar as alterações em %n arquivos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Those files have no changes to discard.</source>
+        <translation>Esses arquivos não têm alterações para descartar.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+111"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing was discarded: %1</source>
+        <translation>Não foi possível salvar uma cópia de segurança antes, então nada foi descartado: %1</translation>
+    </message>
+    <message>
+        <location line="-86"/>
+        <source>Bring the discarded changes back from the safety copy.</source>
+        <translation>Trazer de volta as alterações descartadas a partir da cópia de segurança.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+121"/>
+        <source>Part of it was done before git stopped; Undo brings it all back from the safety copy.</source>
+        <translation>Parte disso foi feita antes de o git parar; Desfazer traz tudo de volta a partir da cópia de segurança.</translation>
+    </message>
+    <message>
+        <location line="-109"/>
+        <location line="+103"/>
+        <source>Discarding</source>
+        <translation>Descartando</translation>
+    </message>
+    <message>
+        <location line="-76"/>
+        <source>Deleting new files</source>
+        <translation>Excluindo arquivos novos</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>Threw away the changes to %n file(s); they match the last commit again. A safety copy is kept, so Undo brings the changes back.</source>
+        <translation>
+            <numerusform>As alterações em %n arquivo foram descartadas; ele voltou a ser igual ao último commit. Uma cópia de segurança é mantida, então Desfazer traz as alterações de volta.</numerusform>
+            <numerusform>As alterações em %n arquivos foram descartadas; eles voltaram a ser iguais ao último commit. Uma cópia de segurança é mantida, então Desfazer traz as alterações de volta.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There were no changes to keep a copy of.</source>
+        <translation>Não havia alterações para copiar.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Discard all changes</source>
+        <translation>Descartar todas as alterações</translation>
+    </message>
+    <message>
+        <source>Finish or abort the %1 in progress first.</source>
+        <translation type="vanished">Conclua ou aborte primeiro o %1 em andamento.</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>There are no changes to discard.</source>
+        <translation>Não há alterações para descartar.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Bring every discarded change back from the safety copy.</source>
+        <translation>Trazer de volta todas as alterações descartadas a partir da cópia de segurança.</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Threw away every change, new files too. A safety copy is kept, so Undo brings it all back.</source>
+        <translation>Todas as alterações foram descartadas, inclusive os arquivos novos. Uma cópia de segurança é mantida, então Desfazer traz tudo de volta.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Threw away every change to tracked files. A safety copy is kept, so Undo brings it all back.</source>
+        <translation>Todas as alterações nos arquivos rastreados foram descartadas. Uma cópia de segurança é mantida, então Desfazer traz tudo de volta.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Reset to %1 (%2)</source>
+        <translation>Redefinir para %1 (%2)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown reset mode %1.</source>
+        <translation>Modo de redefinição desconhecido: %1.</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing was reset: %1</source>
+        <translation>Não foi possível salvar uma cópia de segurança antes, então nada foi redefinido: %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Reset</source>
+        <translation>Redefinir</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Moved the branch back to %1. Undo moves it forward again.</source>
+        <translation>A branch voltou para %1. Desfazer a avança de novo.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Move the branch back to %1.</source>
+        <translation>Voltar a branch para %1.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Amend the last commit</source>
+        <translation>Corrigir o último commit</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Commit (Save version)</source>
+        <translation>Commit (Salvar versão)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Write a short note saying what changed.</source>
+        <translation>Escreva uma nota curta dizendo o que mudou.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>There is no commit to amend yet.</source>
+        <translation>Ainda não há commit para corrigir.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+86"/>
+        <source>Couldn&apos;t write the commit message: %1</source>
+        <translation>Não foi possível gravar a mensagem do commit: %1</translation>
+    </message>
+    <message>
+        <location line="-71"/>
+        <source>Nothing is staged. Stage the files to save first.</source>
+        <translation>Nada está no stage. Primeiro adicione ao stage os arquivos a salvar.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+78"/>
+        <source>Git needs your name and email before the first commit. Set them in the Identity step.</source>
+        <translation>O Git precisa do seu nome e e-mail antes do primeiro commit. Defina-os na etapa Identidade.</translation>
+    </message>
+    <message>
+        <location line="-74"/>
+        <source>Commit</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Commit</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Replaced the last commit with %1 (new note and staged files).</source>
+        <translation>O último commit foi substituído por %1 (nova nota e arquivos do stage).</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Saved a version %1 on %2 with your note. It is only on this computer until you Push.</source>
+        <translation>Versão %1 salva em %2 com a sua nota. Ela fica só neste computador até você fazer Push.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(no branch)</source>
+        <translation>(sem branch)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Put the commit back as it was before the amend; the amended changes stay staged.</source>
+        <translation>Restaurar o commit como era antes da correção; as alterações corrigidas continuam no stage.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Take the commit back; its changes stay staged, nothing is lost.</source>
+        <translation>Desfazer o commit; as alterações dele continuam no stage, nada se perde.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Restore version %1</source>
+        <translation>Restaurar a versão %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown version %1.</source>
+        <translation>Versão desconhecida: %1.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Some files still have conflicts. Resolve them (or discard them) first, then restore.</source>
+        <translation>Alguns arquivos ainda têm conflitos. Resolva-os (ou descarte-os) primeiro e depois restaure.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Saving a version</source>
+        <translation>Salvando uma versão</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
+        <source>Nothing was changed.</source>
+        <translation>Nada foi alterado.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Not everything could be put back yet. Undo puts your files, staging and branch back as they were.</source>
+        <translation>Ainda não foi possível restaurar tudo. Desfazer devolve seus arquivos, o stage e a branch ao estado anterior.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Put your files, staging and branch back as they were before the restore.</source>
+        <translation>Devolver seus arquivos, o stage e a branch ao estado de antes da restauração.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location filename="../src/git_engine_undo.cpp" line="-443"/>
+        <location line="+81"/>
+        <location line="+839"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing changed: %1</source>
+        <translation>Não foi possível salvar uma cópia de segurança antes, então nada mudou: %1</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Saving your current files</source>
+        <translation>Salvando seus arquivos atuais</translation>
+    </message>
+    <message>
+        <source>Saved before restoring %1</source>
+        <translation type="vanished">Salvo antes de restaurar %1</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Restoring</source>
+        <translation>Restaurando</translation>
+    </message>
+    <message>
+        <source>Restored the version %1</source>
+        <translation type="vanished">Versão %1 restaurada</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
+        <translation>Seus arquivos voltaram a ser como em %1, salvos como uma nova versão. As versões intermediárias são mantidas.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Go back to your files as they were before the restore.</source>
+        <translation>Voltar seus arquivos ao estado de antes da restauração.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Stash changes (put aside)</source>
+        <translation>Fazer stash (guardar as alterações)</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>There are no changes to stash.</source>
+        <translation>Não há alterações para guardar no stash.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+12"/>
+        <source>Stash</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Stash</translation>
+    </message>
+    <message>
+        <location line="-5"/>
+        <source>Put your changes aside; your files match the last commit now. Pop the stash to bring them back.</source>
+        <translation>Suas alterações foram guardadas; seus arquivos agora são iguais ao último commit. Faça pop do stash para trazê-las de volta.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Your changes were put in a stash before git stopped. Undo brings them back.</source>
+        <translation>Suas alterações foram para um stash antes de o git parar. Desfazer as traz de volta.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Bring the stashed changes back (pop).</source>
+        <translation>Trazer de volta as alterações do stash (pop).</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pop stash %1 (bring back)</source>
+        <translation>Pop do stash %1 (trazer de volta)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+54"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
+        <source>There is no stash %1.</source>
+        <translation>Não há stash %1.</translation>
+    </message>
+    <message>
+        <location line="-37"/>
+        <source>Pop stash</source>
+        <translation>Pop do stash</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../src/git_engine_extra.cpp" line="+25"/>
+        <source>The stash conflicts with your files. It is still kept. Fix the conflicts or Undo to go back.</source>
+        <translation>O stash entra em conflito com seus arquivos. Ele continua guardado. Corrija os conflitos ou use Desfazer para voltar.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Put your files back as before the pop.</source>
+        <translation>Devolver seus arquivos ao estado de antes do pop.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Brought the stashed changes back into your files and removed the stash.</source>
+        <translation>As alterações do stash voltaram para seus arquivos e o stash foi removido.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Put the changes back into the stash.</source>
+        <translation>Colocar as alterações de volta no stash.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete stash %1</source>
+        <translation>Excluir o stash %1</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Delete stash</source>
+        <translation>Excluir stash</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted the stash &quot;%1&quot;. A copy is kept for Undo.</source>
+        <translation>Stash &quot;%1&quot; excluído. Uma cópia é mantida para Desfazer.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Put the stash back.</source>
+        <translation>Restaurar o stash.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+39"/>
+        <source>%n file(s) have conflicts. Pick a side for each (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</source>
+        <translation>
+            <numerusform>%n arquivo tem conflitos. Escolha um lado (ou edite-o), marque-o como resolvido e clique em Continuar. Ou Abortar, ou Desfazer.</numerusform>
+            <numerusform>%n arquivos têm conflitos. Escolha um lado para cada um (ou edite-o), marque-o como resolvido e clique em Continuar. Ou Abortar, ou Desfazer.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Abort and go back to how things were before.</source>
+        <translation>Abortar e voltar ao estado anterior.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_extra.cpp" line="+68"/>
+        <source>Already up to date; nothing changed.</source>
+        <translation>Já está atualizado; nada mudou.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_extra.cpp" line="+13"/>
+        <source>Move %1 back to %2 (your uncommitted work is kept).</source>
+        <translation>Voltar %1 para %2 (seu trabalho sem commit é mantido).</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Merge %1 into the current branch</source>
+        <translation>Mesclar %1 na branch atual</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Unknown branch or commit %1.</source>
+        <translation>Branch ou commit desconhecido: %1.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Merge</source>
+        <translation>Mesclar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Brought the changes from %1 into this branch.</source>
+        <translation>As alterações de %1 foram trazidas para esta branch.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Revert %1 (undo it with a new commit)</source>
+        <translation>Reverter %1 (desfazer com um novo commit)</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location filename="../src/git_engine_undo.cpp" line="-487"/>
+        <source>Revert</source>
+        <translation>Reverter</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Made a new commit that undoes %1. History is kept, so this is safe even after a push.</source>
+        <translation>Foi criado um novo commit que desfaz %1. O histórico é mantido, então isso é seguro mesmo depois de um push.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Copy commit %1 here (cherry-pick)</source>
+        <translation>Copiar o commit %1 para cá (cherry-pick)</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Cherry-pick</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Cherry-pick</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copied the changes of %1 onto this branch as a new commit.</source>
+        <translation>As alterações de %1 foram copiadas para esta branch como um novo commit.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Resolve %1 (keep %2)</source>
+        <translation>Resolver %1 (manter %2)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Choose ours or theirs.</source>
+        <translation>Escolha ours ou theirs.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 has no conflict.</source>
+        <translation>%1 não tem conflito.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Couldn&apos;t save a safety copy of %1 first, so nothing changed: %2</source>
+        <translation>Não foi possível salvar uma cópia de segurança de %1 antes, então nada mudou: %2</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Resolving %1</source>
+        <translation>Resolvendo %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Kept your version of %1 and marked it resolved.</source>
+        <translation>Sua versão de %1 foi mantida e marcada como resolvida.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Took the incoming version of %1 and marked it resolved.</source>
+        <translation>A versão recebida de %1 foi usada e marcada como resolvida.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Put the conflict back in %1, with the file as it was.</source>
+        <translation>O conflito voltou para %1, com o arquivo como estava.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>Mark %n file(s) resolved</source>
+        <translation>
+            <numerusform>Marcar %n arquivo como resolvido</numerusform>
+            <numerusform>Marcar %n arquivos como resolvidos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Marking resolved</source>
+        <translation>Marcando como resolvido</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Marked %n file(s) as resolved with their current content.</source>
+        <translation>
+            <numerusform>%n arquivo marcado como resolvido com o conteúdo atual.</numerusform>
+            <numerusform>%n arquivos marcados como resolvidos com o conteúdo atual.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Mark them as conflicted again; their content stays as it is.</source>
+        <translation>Marcá-los como em conflito de novo; o conteúdo continua como está.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Create tag %1</source>
+        <translation>Criar a tag %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&quot;%1&quot; can&apos;t be a tag name.</source>
+        <translation>&quot;%1&quot; não pode ser nome de tag.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tag %1 already exists.</source>
+        <translation>A tag %1 já existe.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Creating tag %1</source>
+        <translation>Criando a tag %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Labelled %1 as %2.</source>
+        <translation>%1 recebeu a tag %2.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Delete tag %1 again.</source>
+        <translation>Excluir a tag %1 de novo.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete tag %1</source>
+        <translation>Excluir a tag %1</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>There is no tag %1.</source>
+        <translation>Não há tag %1.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location filename="../src/git_engine_undo.cpp" line="-177"/>
+        <source>Deleting tag %1</source>
+        <translation>Excluindo a tag %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1 on this computer.</source>
+        <translation>Tag %1 excluída neste computador.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Bring tag %1 back.</source>
+        <translation>Trazer a tag %1 de volta.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Push tag %1 to %2</source>
+        <translation>Enviar a tag %1 para %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown remote or tag.</source>
+        <translation>Remoto ou tag desconhecido.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Pushing tag %1</source>
+        <translation>Enviando a tag %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Uploaded tag %1 to %2.</source>
+        <translation>Tag %1 enviada para %2.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Delete tag %1 from %2.</source>
+        <translation>Excluir a tag %1 de %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag from the server</source>
+        <translation>Excluir a tag do servidor</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Others may already have downloaded it.</source>
+        <translation>Outras pessoas talvez já a tenham baixado.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Add server %1</source>
+        <translation>Adicionar o servidor %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Use a simple name (like origin) and the repository&apos;s address.</source>
+        <translation>Use um nome simples (como origin) e o endereço do repositório.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Adding server %1</source>
+        <translation>Adicionando o servidor %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A server named %1 already exists.</source>
+        <translation>Já existe um servidor chamado %1.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This repository now knows the server %1 as &quot;%2&quot;. Fetch or Push to use it.</source>
+        <translation>Este repositório agora conhece o servidor %1 como &quot;%2&quot;. Use Fetch ou Push para usá-lo.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Remove server %1 again.</source>
+        <translation>Remover o servidor %1 de novo.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Remove server %1</source>
+        <translation>Remover o servidor %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unknown server %1.</source>
+        <translation>Servidor desconhecido: %1.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>There is no server named %1.</source>
+        <translation>Não há servidor chamado %1.</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <location filename="../src/git_engine_undo.cpp" line="+29"/>
+        <source>Removing server %1</source>
+        <translation>Removendo o servidor %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This repository no longer knows the server %1. Nothing on the server changed.</source>
+        <translation>Este repositório não conhece mais o servidor %1. Nada mudou no servidor.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Add server %1 back as it was.</source>
+        <translation>Adicionar o servidor %1 de volta como era.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Rename server %1 to %2</source>
+        <translation>Renomear o servidor %1 para %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Use a simple name like origin.</source>
+        <translation>Use um nome simples, como origin.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Renaming server %1</source>
+        <translation>Renomeando o servidor %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Server %1 is now called %2.</source>
+        <translation>O servidor %1 agora se chama %2.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rename server %1 back to %2.</source>
+        <translation>Renomear o servidor %1 de volta para %2.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Change the address of %1</source>
+        <translation>Alterar o endereço de %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter the repository&apos;s address.</source>
+        <translation>Digite o endereço do repositório.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Changing the address of %1</source>
+        <translation>Alterando o endereço de %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 now points to %2.</source>
+        <translation>%1 agora aponta para %2.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Point %1 back to %2.</source>
+        <translation>Apontar %1 de volta para %2.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Fetch (Check the server for news)</source>
+        <translation>Fetch (Ver novidades no servidor)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Fetch</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Fetch</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Downloaded what&apos;s new on the servers. Your files and branches didn&apos;t change; Pull to bring changes in.</source>
+        <translation>As novidades dos servidores foram baixadas. Seus arquivos e branches não mudaram; faça Pull para trazer as alterações.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fetch only downloads; nothing of yours changed.</source>
+        <translation>O Fetch só baixa; nada seu mudou.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pull (Get latest)</source>
+        <translation>Pull (Receber)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+174"/>
+        <location filename="../src/git_engine_extra.cpp" line="-57"/>
+        <source>Unknown server or branch.</source>
+        <translation>Servidor ou branch desconhecido.</translation>
+    </message>
+    <message>
+        <location line="-169"/>
+        <location line="+47"/>
+        <location filename="../src/git_engine_extra.cpp" line="+6"/>
+        <source>You&apos;re not on a branch. Switch to a branch first.</source>
+        <translation>Você não está em uma branch. Mude para uma branch primeiro.</translation>
+    </message>
+    <message>
+        <location line="-31"/>
+        <location filename="../src/git_engine_extra.cpp" line="+19"/>
+        <source>This branch isn&apos;t linked to a server branch yet. Push it with &quot;link to server&quot; first, or choose the server and branch to pull.</source>
+        <translation>Esta branch ainda não está vinculada a uma branch do servidor. Faça push dela com &quot;vincular ao servidor&quot; primeiro ou escolha o servidor e a branch para o pull.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location filename="../src/git_engine_extra.cpp" line="+14"/>
+        <source>Pull</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Pull</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Got the latest changes from the server and merged them into your branch.</source>
+        <translation>As alterações mais recentes do servidor foram recebidas e mescladas na sua branch.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Push (Upload)</source>
+        <translation>Push (Enviar)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>There is no local branch %1 (make a commit first).</source>
+        <translation>Não há branch local %1 (faça um commit primeiro).</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Add a server first (Connect a host), then push.</source>
+        <translation>Adicione um servidor primeiro (Conectar um host) e depois faça push.</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <location filename="../src/git_engine_undo.cpp" line="+170"/>
+        <source>Push</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Push</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The server already had everything; nothing was uploaded.</source>
+        <translation>O servidor já tinha tudo; nada foi enviado.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Uploaded branch %1 to %2 as a new branch there.</source>
+        <translation>A branch %1 foi enviada para %2 como uma nova branch lá.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Uploaded your new commits on %1 to %2 (%3 to %4).</source>
+        <translation>Seus novos commits em %1 foram enviados para %2 (%3 a %4).</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>A push can&apos;t be taken back silently. Choose Revert and push (safe), or move the server back.</source>
+        <translation>Um push não pode ser desfeito em silêncio. Escolha Reverter e enviar (seguro) ou volte o servidor.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Revert and push (safe)</source>
+        <translation>Reverter e enviar (seguro)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Makes new commits that undo the uploaded ones and uploads them. History is kept, so nobody&apos;s copy breaks.</source>
+        <translation>Cria novos commits que desfazem os enviados e os envia. O histórico é mantido, então a cópia de ninguém quebra.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Delete the branch from the server</source>
+        <translation>Excluir a branch do servidor</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move the server back</source>
+        <translation>Voltar o servidor</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Deletes %1 on %2. Anyone who already downloaded it keeps a copy.</source>
+        <translation>Exclui %1 em %2. Quem já a baixou mantém uma cópia.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Moves %1 on %2 back to %3 with --force-with-lease. Anyone who already downloaded the new commits will have problems; use only if nobody else uses this branch.</source>
+        <translation>Volta %1 em %2 para %3 com --force-with-lease. Quem já baixou os novos commits terá problemas; use só se ninguém mais usa esta branch.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Delete %1 from server %2</source>
+        <translation>Excluir %1 do servidor %2</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Deleting %1 from the server</source>
+        <translation>Excluindo %1 do servidor</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted branch %1 on %2.</source>
+        <translation>Branch %1 excluída em %2.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Notepatra had no copy of that branch (fetch first next time), so it can&apos;t be put back.</source>
+        <translation>O Notepatra não tinha cópia dessa branch (faça fetch antes, da próxima vez), então ela não pode ser restaurada.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Upload branch %1 to %2 again at %3.</source>
+        <translation>Enviar a branch %1 para %2 de novo em %3.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Clone %1</source>
+        <translation>Clonar %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Choose a repository address and an empty or new folder.</source>
+        <translation>Escolha o endereço de um repositório e uma pasta vazia ou nova.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Clone</source>
+        <translation>Clonar</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Downloaded the repository into %1.</source>
+        <translation>O repositório foi baixado em %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>To undo a clone, delete the folder %1.</source>
+        <translation>Para desfazer um clone, exclua a pasta %1.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Turn on versions for this folder (git init)</source>
+        <translation>Ativar versões para esta pasta (git init)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Choose an existing folder.</source>
+        <translation>Escolha uma pasta existente.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Versions are already on for this folder.</source>
+        <translation>As versões já estão ativadas para esta pasta.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Turning on versions</source>
+        <translation>Ativando versões</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>This folder now keeps versions. Nothing is saved yet: save a version to start the timeline.</source>
+        <translation>Esta pasta agora guarda versões. Nada foi salvo ainda: salve uma versão para começar a linha do tempo.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>To turn versions off again, delete the hidden .git folder in %1.</source>
+        <translation>Para desativar as versões de novo, exclua a pasta oculta .git em %1.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Set your name and email</source>
+        <translation>Definir seu nome e e-mail</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter your name and an email address.</source>
+        <translation>Digite seu nome e um endereço de e-mail.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Setting your identity</source>
+        <translation>Definindo sua identidade</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Your commits will be signed as %1 &lt;%2&gt;.</source>
+        <translation>Seus commits serão assinados como %1 &lt;%2&gt;.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Put back the previous name and email.</source>
+        <translation>Restaurar o nome e o e-mail anteriores.</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Remember me (sign-in)</source>
+        <translation>Lembrar de mim (login)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Setting up sign-in</source>
+        <translation>Configurando o login</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Git will remember your sign-in in memory for an hour. No keychain helper was found on this computer; nothing is written to disk.</source>
+        <translation>O Git vai lembrar seu login na memória por uma hora. Nenhum auxiliar de chaveiro foi encontrado neste computador; nada é gravado no disco.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Git will remember your sign-in in this computer&apos;s keychain (%1). Notepatra never stores passwords or tokens itself.</source>
+        <translation>O Git vai lembrar seu login no chaveiro deste computador (%1). O próprio Notepatra nunca armazena senhas nem tokens.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Put back the previous sign-in setting.</source>
+        <translation>Restaurar a configuração de login anterior.</translation>
+    </message>
+    <message>
+        <location filename="../src/git_engine_extra.cpp" line="-94"/>
+        <source>Apply stash %1 (keep it)</source>
+        <translation>Aplicar o stash %1 (mantê-lo)</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Put your files back as before the apply (the stash stays in the list).</source>
+        <translation>Devolver seus arquivos ao estado de antes da aplicação (o stash continua na lista).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Apply stash</source>
+        <translation>Aplicar stash</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Brought the stashed changes back into your files. The stash is still in the list.</source>
+        <translation>As alterações do stash voltaram para seus arquivos. O stash continua na lista.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Pull (Get latest, fast-forward only)</source>
+        <translation>Pull (Receber, só fast-forward)</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Your branch and the server&apos;s branch have both moved on, so a fast-forward isn&apos;t possible. Nothing changed. Pull with a merge to combine them.</source>
+        <translation>Sua branch e a do servidor avançaram as duas, então um fast-forward não é possível. Nada mudou. Faça pull com mesclagem para combiná-las.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Moved %1 forward to the server&apos;s latest commit.</source>
+        <translation>%1 avançou até o commit mais recente do servidor.</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <location filename="../src/git_engine_undo.cpp" line="+295"/>
+        <source>Switch to a branch first.</source>
+        <translation>Mude para uma branch primeiro.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../src/git_engine_undo.cpp" line="+9"/>
+        <source>Select the commits to change.</source>
+        <translation>Selecione os commits a alterar.</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <location filename="../src/git_engine_undo.cpp" line="+23"/>
+        <source>Select a continuous run of commits that ends with the newest one.</source>
+        <translation>Selecione uma sequência contínua de commits que termine no mais recente.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location filename="../src/git_engine_undo.cpp" line="+14"/>
+        <source>These commits include a merge. Rewriting merges isn&apos;t supported; pick newer commits.</source>
+        <translation>Estes commits incluem uma mesclagem. Reescrever mesclagens não é suportado; escolha commits mais novos.</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <location filename="../src/git_engine_undo.cpp" line="+62"/>
+        <source>A squashed commit needs a kept commit before it to join.</source>
+        <translation>Um commit combinado (squash) precisa de um commit mantido antes dele para se juntar.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_undo.cpp" line="+12"/>
+        <source>Write the new message for %1.</source>
+        <translation>Escreva a nova mensagem de %1.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location filename="../src/git_engine_undo.cpp" line="+10"/>
+        <source>The very first commit can&apos;t be split.</source>
+        <translation>O primeiro commit de todos não pode ser dividido.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <location filename="../src/git_engine_undo.cpp" line="+20"/>
+        <source>At least one commit must stay.</source>
+        <translation>Pelo menos um commit precisa ficar.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+21"/>
+        <source>%n commit(s) after the rewrite.</source>
+        <translation>
+            <numerusform>%n commit depois da reescrita.</numerusform>
+            <numerusform>%n commits depois da reescrita.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/git_engine_undo.cpp" line="-1439"/>
+        <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
+        <translation>A branch anterior ainda não tinha commits, então o Notepatra não pode voltar para ela.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Switching back</source>
+        <translation>Voltando</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Already back at %1.</source>
+        <translation>Já está de volta em %1.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+250"/>
+        <source>Switch back to %1 first, then Undo.</source>
+        <translation>Volte para %1 primeiro e depois use Desfazer.</translation>
+    </message>
+    <message>
+        <location line="-245"/>
+        <source>The branch has moved since (newer commits). Undo the newer actions first.</source>
+        <translation>A branch mudou desde então (há commits mais novos). Desfaça as ações mais novas primeiro.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>These commits are already on the server, so they can&apos;t be taken back quietly. Use Revert instead.</source>
+        <translation>Estes commits já estão no servidor, então não podem ser desfeitos em silêncio. Use Reverter.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Moving back</source>
+        <translation>Voltando</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Moved back, but couldn&apos;t put your staged changes back: %1</source>
+        <translation>Voltou, mas não foi possível restaurar suas alterações do stage: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Moved %1 back to %2. Uncommitted work was kept.</source>
+        <translation>%1 voltou para %2. O trabalho sem commit foi mantido.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Restoring settings</source>
+        <translation>Restaurando as configurações</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Put the previous settings back.</source>
+        <translation>Restaurar as configurações anteriores.</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Putting the staged changes back</source>
+        <translation>Restaurando as alterações do stage</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>History is back, but some of your changes couldn&apos;t be put back from the safety copy (%1): %2</source>
+        <translation>O histórico voltou, mas algumas das suas alterações não puderam ser restauradas da cópia de segurança (%1): %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+14"/>
+        <source>%n file(s) have conflicts. Fix them, mark them resolved, then Continue. Or Abort / Undo to go back.</source>
+        <translation>
+            <numerusform>%n arquivo tem conflitos. Corrija-o, marque-o como resolvido e clique em Continuar. Ou Abortar / Desfazer para voltar.</numerusform>
+            <numerusform>%n arquivos têm conflitos. Corrija-os, marque-os como resolvidos e clique em Continuar. Ou Abortar / Desfazer para voltar.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Stopped at %1 so you can split it: its changes are now unstaged. Stage and commit them in parts, then Continue.</source>
+        <translation>Parado em %1 para você dividi-lo: as alterações dele agora estão fora do stage. Adicione-as ao stage e faça commit em partes, depois clique em Continuar.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The rewrite is paused. Continue when ready, or Abort.</source>
+        <translation>A reescrita está pausada. Continue quando estiver pronto ou Aborte.</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>Choose how to undo this: %1.</source>
+        <translation>Escolha como desfazer isto: %1.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1: %2 Confirm to go ahead.</source>
+        <translation>%1: %2 Confirme para prosseguir.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>An undo can&apos;t be undone from here; do the action again if you need it.</source>
+        <translation>Um desfazer não pode ser desfeito aqui; repita a ação se precisar dela.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>The branch has moved since this commit. Undo the newer actions first.</source>
+        <translation>A branch mudou desde este commit. Desfaça as ações mais novas primeiro.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>This commit is already on the server, so it can&apos;t be taken back quietly. Use Revert to undo it with a new commit.</source>
+        <translation>Este commit já está no servidor, então não pode ser desfeito em silêncio. Use Reverter para desfazê-lo com um novo commit.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Undo commit</source>
+        <translation>Desfazer commit</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Took the commit back. Its changes are staged, so nothing is lost.</source>
+        <translation>O commit foi desfeito. As alterações dele estão no stage, então nada se perde.</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Putting the staging back</source>
+        <translation>Restaurando o stage</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+43"/>
+        <source>Your files, staging and branch are back as they were before the restore.</source>
+        <translation>Seus arquivos, o stage e a branch voltaram ao estado de antes da restauração.</translation>
+    </message>
+    <message>
+        <location line="-36"/>
+        <source>Another %1 is in progress now, not the one this entry started. Finish or abort it first.</source>
+        <translation>Outro %1 está em andamento agora, não o que esta entrada iniciou. Conclua-o ou aborte-o primeiro.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+913"/>
+        <location line="+17"/>
+        <source>Abort</source>
+        <translation>Abortar</translation>
+    </message>
+    <message>
+        <location line="-907"/>
+        <source>Going back before the saved version</source>
+        <translation>Voltando para antes da versão salva</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Another rebase is in progress now, not this rewrite. Finish or abort it first.</source>
+        <translation>Outro rebase está em andamento agora, não esta reescrita. Conclua-o ou aborte-o primeiro.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Abort the rewrite</source>
+        <translation>Abortar a reescrita</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Stopped the rewrite; history is as before.</source>
+        <translation>A reescrita foi interrompida; o histórico está como antes.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>History is back as it was before the rewrite (%1).</source>
+        <translation>O histórico voltou ao estado de antes da reescrita (%1).</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location line="+44"/>
+        <source>Switched back, but couldn&apos;t restore your changes: %1</source>
+        <translation>Voltou, mas não foi possível restaurar suas alterações: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Switched back.</source>
+        <translation>Voltou.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Branch %1 has new commits since; delete it yourself if you mean to.</source>
+        <translation>A branch %1 tem commits novos desde então; exclua-a você mesmo se for essa a intenção.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Branch %1 is already gone.</source>
+        <translation>A branch %1 já não existe.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Deleted branch %1 again.</source>
+        <translation>Branch %1 excluída de novo.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Renaming back</source>
+        <translation>Renomeando de volta</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch is called %1 again.</source>
+        <translation>A branch se chama %1 de novo.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A branch named %1 exists again, so it wasn&apos;t replaced.</source>
+        <translation>Já existe de novo uma branch chamada %1, então ela não foi substituída.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Branch %1 is back at %2.</source>
+        <translation>A branch %1 voltou para %2.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Couldn&apos;t restore the staging area: %1</source>
+        <translation>Não foi possível restaurar a área de stage: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The staging area is back as it was.</source>
+        <translation>A área de stage voltou ao que era.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The branch has moved since. Switch back to the commit you were on (%1) first.</source>
+        <translation>A branch mudou desde então. Volte primeiro para o commit em que você estava (%1).</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <location line="+158"/>
+        <source>Couldn&apos;t restore the files: %1</source>
+        <translation>Não foi possível restaurar os arquivos: %1</translation>
+    </message>
+    <message>
+        <location line="-155"/>
+        <source>Brought the discarded changes back.</source>
+        <translation>As alterações descartadas voltaram.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location line="+120"/>
+        <source>The branch has moved since. Undo the newer actions first.</source>
+        <translation>A branch mudou desde então. Desfaça as ações mais novas primeiro.</translation>
+    </message>
+    <message>
+        <location line="-96"/>
+        <source>Undo reset</source>
+        <translation>Desfazer redefinição</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Moved back, but couldn&apos;t restore your changes: %1</source>
+        <translation>Voltou, mas não foi possível restaurar suas alterações: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The branch is back at %1.</source>
+        <translation>A branch voltou para %1.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>That stash is gone, so there is nothing to bring back.</source>
+        <translation>Esse stash não existe mais, então não há nada para trazer de volta.</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Bringing the stash back</source>
+        <translation>Trazendo o stash de volta</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Your files were left as they were; the stash is still there.</source>
+        <translation>Seus arquivos ficaram como estavam; o stash continua lá.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Your files could not be put back (%1); the safety copy has them.</source>
+        <translation>Não foi possível restaurar seus arquivos (%1); a cópia de segurança os tem.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your stashed changes are back in your files, but not staged: what was staged no longer fits. A copy of the stash is kept (%1).</source>
+        <translation>As alterações do stash voltaram para seus arquivos, mas fora do stage: o que estava no stage não se encaixa mais. Uma cópia do stash é mantida (%1).</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Your stashed changes are back in your files.</source>
+        <translation>As alterações do stash voltaram para seus arquivos.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The stash had been removed from the list outside Notepatra; it was brought back from the copy Notepatra keeps.</source>
+        <translation>O stash tinha sido removido da lista fora do Notepatra; ele foi recuperado da cópia que o Notepatra mantém.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+27"/>
+        <source>Putting the stash back</source>
+        <translation>Colocando o stash de volta</translation>
+    </message>
+    <message>
+        <location line="-6"/>
+        <source>The changes are back in the stash and your files are as before.</source>
+        <translation>As alterações voltaram para o stash e seus arquivos estão como antes.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>The stash is back (at the top of the list).</source>
+        <translation>O stash voltou (no topo da lista).</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The merge (or rebase, cherry-pick, revert) is finished, so the conflict can&apos;t come back.</source>
+        <translation>A mesclagem (ou rebase, cherry-pick, reversão) foi concluída, então o conflito não pode voltar.</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Putting the conflict back</source>
+        <translation>Restaurando o conflito</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Marked as conflicted again; the files are as you left them.</source>
+        <translation>Marcado como em conflito de novo; os arquivos estão como você os deixou.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The conflict is back, with the file as it was before.</source>
+        <translation>O conflito voltou, com o arquivo como estava antes.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tag %1 has changed since; it was left alone.</source>
+        <translation>A tag %1 mudou desde então; ela não foi alterada.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Deleted tag %1 again.</source>
+        <translation>Tag %1 excluída de novo.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A tag named %1 exists again, so it wasn&apos;t replaced.</source>
+        <translation>Já existe de novo uma tag chamada %1, então ela não foi substituída.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tag %1 is back.</source>
+        <translation>A tag %1 voltou.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Deleting the tag from the server</source>
+        <translation>Excluindo a tag do servidor</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1 from %2.</source>
+        <translation>Tag %1 excluída de %2.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Server %1 is removed again.</source>
+        <translation>O servidor %1 foi removido de novo.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>A server named %1 exists again, so it was left alone.</source>
+        <translation>Já existe de novo um servidor chamado %1, então ele não foi alterado.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Adding server %1 back</source>
+        <translation>Adicionando o servidor %1 de volta</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Server %1 is back with its settings.</source>
+        <translation>O servidor %1 voltou com as configurações dele.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Renaming the server back</source>
+        <translation>Renomeando o servidor de volta</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Server is called %1 again.</source>
+        <translation>O servidor se chama %1 de novo.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Restoring the address</source>
+        <translation>Restaurando o endereço</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 points to %2 again.</source>
+        <translation>%1 aponta para %2 de novo.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Uploading the branch again</source>
+        <translation>Enviando a branch de novo</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch %1 is back on %2.</source>
+        <translation>A branch %1 voltou para %2.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Moving the server back</source>
+        <translation>Voltando o servidor</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Deleted %1 from %2.</source>
+        <translation>%1 excluído de %2.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 on %2 is back at %3. Your local branch still has the commits; Reset it too if you want them gone here.</source>
+        <translation>%1 em %2 voltou para %3. Sua branch local ainda tem os commits; redefina-a também se quiser que eles sumam aqui.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Switch to %1 first, then Undo.</source>
+        <translation>Mude para %1 primeiro e depois use Desfazer.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The upload contains a merge, which can&apos;t be reverted in one step. Revert the merge commit from History instead.</source>
+        <translation>O envio contém uma mesclagem, que não pode ser revertida em uma etapa. Reverta o commit de mesclagem pelo Histórico.</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>You have unsaved changes in files the upload changed (%1). Commit (Save version), stash or discard them first, then Undo.</source>
+        <translation>Você tem alterações não salvas em arquivos que o envio alterou (%1). Faça commit (Salvar versão), guarde-as no stash ou descarte-as primeiro e depois use Desfazer.</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>The revert commits are made locally; push again when ready.</source>
+        <translation>Os commits de reversão são feitos localmente; faça push de novo quando estiver pronto.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Made commits that undo the upload and pushed them. History is kept.</source>
+        <translation>Foram criados commits que desfazem o envio, e eles foram enviados. O histórico é mantido.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>%1 has moved again since; undo the newer actions first.</source>
+        <translation>%1 mudou de novo desde então; desfaça as ações mais novas primeiro.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 has commits that are already on the server. Use Revert instead.</source>
+        <translation>%1 tem commits que já estão no servidor. Use Reverter.</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Restoring %1</source>
+        <translation>Restaurando %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Branches and tags are back as they were before the command.</source>
+        <translation>Branches e tags voltaram ao estado de antes do comando.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unknown undo kind %1.</source>
+        <translation>Tipo de desfazer desconhecido: %1.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Undo: %1</source>
+        <translation>Desfazer: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+48"/>
+        <source>%n file(s) you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</source>
+        <translation>
+            <numerusform>%n arquivo que você tinha excluído voltou e foi mantido, pois mudou desde então ou não pôde ser removido: %1</numerusform>
+            <numerusform>%n arquivos que você tinha excluído voltaram e foram mantidos, pois mudaram desde então ou não puderam ser removidos: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+65"/>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <location line="-60"/>
+        <location line="+129"/>
+        <source>Nothing is in progress.</source>
+        <translation>Nada está em andamento.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-102"/>
+        <source>%n file(s) still have conflicts. Resolve them first.</source>
+        <translation>
+            <numerusform>%n arquivo ainda tem conflitos. Resolva-o primeiro.</numerusform>
+            <numerusform>%n arquivos ainda têm conflitos. Resolva-os primeiro.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+51"/>
+        <source>Abort and go back to how things were.</source>
+        <translation>Abortar e voltar ao estado anterior.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Finished. %1 is at %2.</source>
+        <translation>Concluído. %1 está em %2.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This was started outside Notepatra, so the starting point isn&apos;t known.</source>
+        <translation>Isto foi iniciado fora do Notepatra, então o ponto de partida não é conhecido.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Go back to %1, before it all started.</source>
+        <translation>Voltar para %1, antes de tudo começar.</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Stopped and went back to how things were before.</source>
+        <translation>Interrompido; tudo voltou ao estado anterior.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>An abort can&apos;t be undone, but a safety copy of your files was saved (%1).</source>
+        <translation>Um aborto não pode ser desfeito, mas uma cópia de segurança dos seus arquivos foi salva (%1).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>nothing to save</source>
+        <translation>nada para salvar</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+10"/>
+        <source>Rewrite history (%n commit(s))</source>
+        <translation>
+            <numerusform>Reescrever o histórico (%n commit)</numerusform>
+            <numerusform>Reescrever o histórico (%n commits)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+58"/>
+        <source>%n of these commits are already on the server. Rewriting them changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</source>
+        <translation>
+            <numerusform>%n destes commits já está no servidor. Reescrevê-lo altera um histórico que outras pessoas podem ter. Use Reverter ou confirme para reescrever (depois será preciso fazer push com force-with-lease).</numerusform>
+            <numerusform>%n destes commits já estão no servidor. Reescrevê-los altera um histórico que outras pessoas podem ter. Use Reverter ou confirme para reescrever (depois será preciso fazer push com force-with-lease).</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+88"/>
+        <location line="+15"/>
+        <source>Couldn&apos;t prepare the rewrite: %1</source>
+        <translation>Não foi possível preparar a reescrita: %1</translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>Put history back as it was before the rewrite (%1).</source>
+        <translation>Devolver o histórico ao estado de antes da reescrita (%1).</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+33"/>
+        <location line="+21"/>
+        <source>Rewrite</source>
+        <translation>Reescrever</translation>
+    </message>
+    <message>
+        <location line="-52"/>
+        <location line="+56"/>
+        <source>The rewrite didn&apos;t start; nothing changed.</source>
+        <translation>A reescrita não começou; nada mudou.</translation>
+    </message>
+    <message>
+        <location line="-42"/>
+        <source>Your uncommitted changes are safe in the newest stash entry; apply it to get them back.</source>
+        <translation>Suas alterações sem commit estão seguras na entrada mais recente do stash; aplique-a para recuperá-las.</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>The rewrite couldn&apos;t go through, so everything is back as it was.</source>
+        <translation>A reescrita não pôde ser concluída, então tudo voltou ao que era.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The rewrite was taken back; nothing changed.</source>
+        <translation>A reescrita foi desfeita; nada mudou.</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Rewrote the history of %1. These commits were on the server, so push with force-with-lease to update it. Undo restores the old history.</source>
+        <translation>O histórico de %1 foi reescrito. Estes commits estavam no servidor, então faça push com force-with-lease para atualizá-lo. Desfazer restaura o histórico antigo.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Rewrote the history of %1. Undo restores the old history.</source>
+        <translation>O histórico de %1 foi reescrito. Desfazer restaura o histórico antigo.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Rewrote history, but your uncommitted changes conflicted when put back. They are safe in the stash.</source>
+        <translation>O histórico foi reescrito, mas suas alterações sem commit entraram em conflito ao serem restauradas. Elas estão seguras no stash.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Switched from %1 to %2.</source>
+        <translation>Mudou de %1 para %2.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Created tag %1.</source>
+        <translation>Tag %1 criada.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Created branch %1.</source>
+        <translation>Branch %1 criada.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1.</source>
+        <translation>Tag %1 excluída.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Deleted branch %1.</source>
+        <translation>Branch %1 excluída.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Moved %1 from %2 to %3.</source>
+        <translation>%1 movido de %2 para %3.</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Ran in terminal: %1</source>
+        <translation>Executado no terminal: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Interrupted: %1</source>
+        <translation>Interrompido: %1</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Notepatra couldn&apos;t see the repository before and after.</source>
+        <translation>O Notepatra não conseguiu ver o repositório antes e depois.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This command didn&apos;t move any branch or tag, so there is nothing Notepatra can undo for it. File changes are in Changes.</source>
+        <translation>Este comando não moveu nenhuma branch nem tag, então não há nada que o Notepatra possa desfazer. As alterações de arquivos estão em Alterações.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Put branches and tags back as they were before the command.</source>
+        <translation>Devolver branches e tags ao estado de antes do comando.</translation>
+    </message>
+</context>
+<context>
+    <name>GitHistoryModel</name>
+    <message>
+        <location filename="../src/git_history_model.cpp" line="+290"/>
+        <source>Message</source>
+        <translation>Mensagem</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Author</source>
+        <translation>Autor</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Date</source>
+        <translation>Data</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Commit</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Commit</translation>
+    </message>
+</context>
+<context>
+    <name>GitHost</name>
+    <message>
+        <location filename="../src/git_host.cpp" line="+111"/>
+        <source>This computer</source>
+        <translation>Este computador</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Git server</source>
+        <translation>Servidor Git</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>a folder on this computer</source>
+        <translation>uma pasta neste computador</translation>
+    </message>
+</context>
+<context>
+    <name>GitMergeDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+26"/>
+        <source>Merge a branch</source>
+        <translation>Mesclar uma branch</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Bring changes into &lt;b&gt;%1&lt;/b&gt; from:</source>
+        <translation>Trazer alterações para &lt;b&gt;%1&lt;/b&gt; de:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch to merge</source>
+        <translation>Branch a mesclar</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Git joins the two lines of work. If both changed the same lines you choose which to keep, and Undo puts things back.</source>
+        <translation>O Git junta as duas linhas de trabalho. Se ambas alteraram as mesmas linhas, você escolhe o que manter, e Desfazer restaura tudo.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Merge</source>
+        <translation>Mesclar</translation>
+    </message>
+</context>
+<context>
+    <name>GitOfficeDiff</name>
+    <message numerus="yes">
+        <location filename="../src/git_office_diff.cpp" line="+40"/>
+        <source>[%n more character(s) not shown]</source>
+        <translation>
+            <numerusform>[mais %n caractere não mostrado]</numerusform>
+            <numerusform>[mais %n caracteres não mostrados]</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>Cell</source>
+        <translation>Célula</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Before</source>
+        <translation>Antes</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>After</source>
+        <translation>Depois</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change</source>
+        <translation>Alteração</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>edited</source>
+        <translation>editada</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>added</source>
+        <translation>adicionada</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>removed</source>
+        <translation>removida</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>new sheet</source>
+        <translation>nova planilha</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>sheet removed</source>
+        <translation>planilha removida</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>no cell changed</source>
+        <translation>nenhuma célula alterada</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n cell(s) changed</source>
+        <translation>
+            <numerusform>%n célula alterada</numerusform>
+            <numerusform>%n células alteradas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>tab moved, %1</source>
+        <translation>aba movida, %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>renamed, %1</source>
+        <translation>renomeada, %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+24"/>
+        <source>%n more changed cell(s) in this sheet are not shown.</source>
+        <translation>
+            <numerusform>Mais %n célula alterada nesta planilha não é mostrada.</numerusform>
+            <numerusform>Mais %n células alteradas nesta planilha não são mostradas.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+8"/>
+        <source>%n cell(s) changed in this version.</source>
+        <translation>
+            <numerusform>%n célula alterada nesta versão.</numerusform>
+            <numerusform>%n células alteradas nesta versão.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No cell changed; the sheet tabs were reordered.</source>
+        <translation>Nenhuma célula mudou; as abas das planilhas foram reordenadas.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No cell changed.</source>
+        <translation>Nenhuma célula mudou.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compares cell values and formulas. Formatting, comments, charts, merged cells and whether a sheet is hidden are not compared; dates show as the number stored in the file.</source>
+        <translation>Compara valores e fórmulas das células. Formatação, comentários, gráficos, células mescladas e se uma planilha está oculta não são comparados; datas aparecem como o número guardado no arquivo.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+14"/>
+        <source>%n more sheet(s) are not shown.</source>
+        <translation>
+            <numerusform>Mais %n planilha não é mostrada.</numerusform>
+            <numerusform>Mais %n planilhas não são mostradas.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Showing %1 of %2 changed cells.</source>
+        <translation>Mostrando %1 de %2 células alteradas.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>heading %1</source>
+        <translation>título %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>list item</source>
+        <translation>item de lista</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>table row</source>
+        <translation>linha de tabela</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>body text</source>
+        <translation>corpo de texto</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>(was %1)</source>
+        <translation>(era %1)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>No paragraph changed.</source>
+        <translation>Nenhum parágrafo mudou.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n paragraph(s) changed.</source>
+        <translation>
+            <numerusform>%n parágrafo alterado.</numerusform>
+            <numerusform>%n parágrafos alterados.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compares the body text: paragraphs, headings, lists, tables and text boxes. Headers, footers, footnotes, endnotes, comments and formatting are not compared.</source>
+        <translation>Compara o corpo do texto: parágrafos, títulos, listas, tabelas e caixas de texto. Cabeçalhos, rodapés, notas de rodapé, notas de fim, comentários e formatação não são comparados.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+47"/>
+        <source>... %n unchanged paragraph(s) ...</source>
+        <translation>
+            <numerusform>... %n parágrafo inalterado ...</numerusform>
+            <numerusform>... %n parágrafos inalterados ...</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Showing %1 of %2 changed paragraphs.</source>
+        <translation>Mostrando %1 de %2 parágrafos alterados.</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>One version is a spreadsheet and the other a text document, so they can&apos;t be compared.</source>
+        <translation>Uma versão é uma planilha e a outra é um documento de texto, então não podem ser comparadas.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The file is empty.</source>
+        <translation>O arquivo está vazio.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is protected with a password, so its contents can&apos;t be compared.</source>
+        <translation>O arquivo é protegido por senha, então o conteúdo não pode ser comparado.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This is an old-style .xls or .doc file. Only .xlsx, .ods, .docx and .odt can be compared.</source>
+        <translation>Este é um arquivo .xls ou .doc no formato antigo. Só .xlsx, .ods, .docx e .odt podem ser comparados.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The file isn&apos;t a Word, Excel or OpenDocument file.</source>
+        <translation>O arquivo não é do Word, do Excel nem do OpenDocument.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This kind of Office file can&apos;t be compared yet.</source>
+        <translation>Este tipo de arquivo do Office ainda não pode ser comparado.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is too large to compare here.</source>
+        <translation>O arquivo é grande demais para comparar aqui.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is damaged or not a valid Office file.</source>
+        <translation>O arquivo está danificado ou não é um arquivo do Office válido.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file couldn&apos;t be compared.</source>
+        <translation>Não foi possível comparar o arquivo.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Old version: %1</source>
+        <translation>Versão antiga: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>New version: %1</source>
+        <translation>Versão nova: %1</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>New binary file, %1 bytes.</source>
+        <translation>Novo arquivo binário, %1 bytes.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Binary file deleted (it had %1 bytes).</source>
+        <translation>Arquivo binário excluído (tinha %1 bytes).</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Binary file changed: %1 bytes before, %2 bytes now.</source>
+        <translation>Arquivo binário alterado: %1 bytes antes, %2 bytes agora.</translation>
+    </message>
+</context>
+<context>
+    <name>GitResetDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+452"/>
+        <source>Reset to %1</source>
+        <translation>Redefinir para %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Move &lt;b&gt;%1&lt;/b&gt; back to commit %2. Commits after it leave the branch (Undo brings them back).</source>
+        <translation>Voltar &lt;b&gt;%1&lt;/b&gt; para o commit %2. Os commits posteriores saem da branch (Desfazer os traz de volta).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Soft: keep the changes, ready to commit again</source>
+        <translation>Soft: manter as alterações, prontas para um novo commit</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mixed: keep the changes as unsaved edits</source>
+        <translation>Mixed: manter as alterações como edições não salvas</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hard: throw the changes away</source>
+        <translation>Hard: descartar as alterações</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Hard reset also throws away every change you have not committed. Those can&apos;t be brought back.</source>
+        <translation>O reset Hard também descarta todas as alterações sem commit. Elas não podem ser recuperadas.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset</source>
+        <translation>Redefinir</translation>
+    </message>
+</context>
+<context>
+    <name>GitRewriteDialog</name>
+    <message>
+        <location line="-453"/>
+        <location line="+52"/>
+        <source>Reword</source>
+        <translation>Reformular</translation>
+    </message>
+    <message>
+        <location line="-50"/>
+        <location line="+51"/>
+        <source>Squash</source>
+        <translation>Combinar</translation>
+    </message>
+    <message>
+        <location line="-49"/>
+        <location line="+51"/>
+        <source>Drop</source>
+        <translation>Descartar</translation>
+    </message>
+    <message>
+        <location line="-49"/>
+        <location line="+50"/>
+        <source>Split</source>
+        <translation>Dividir</translation>
+    </message>
+    <message>
+        <location line="-46"/>
+        <location line="+41"/>
+        <source>Keep</source>
+        <translation>Manter</translation>
+    </message>
+    <message>
+        <location line="-33"/>
+        <location line="+131"/>
+        <location line="+272"/>
+        <source>Rewrite history</source>
+        <translation>Reescrever o histórico</translation>
+    </message>
+    <message>
+        <location line="-393"/>
+        <source>Change the most recent commits on this branch. Nothing happens until you press Rewrite history, and the whole rewrite can be undone from the activity log.</source>
+        <translation>Altere os commits mais recentes desta branch. Nada acontece até você clicar em Reescrever o histórico, e a reescrita inteira pode ser desfeita pelo registro de atividades.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Commits (newest first)</source>
+        <translation>Commits (mais novos primeiro)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Action</source>
+        <translation>Ação</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Commit</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Commit</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+272"/>
+        <source>Message</source>
+        <translation>Mensagem</translation>
+    </message>
+    <message>
+        <location line="-270"/>
+        <source>Commits to rewrite</source>
+        <translation>Commits a reescrever</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Keep the commit as it is.</source>
+        <translation>Manter o commit como está.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change the commit&apos;s message.</source>
+        <translation>Alterar a mensagem do commit.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Join the commit into the older one below it.</source>
+        <translation>Juntar o commit ao mais antigo abaixo dele.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove the commit and its changes.</source>
+        <translation>Remover o commit e as alterações dele.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Stop at this commit with its changes unsaved, so you can save them as several commits, then press Continue.</source>
+        <translation>Parar neste commit com as alterações não salvas, para você salvá-las como vários commits, e depois clicar em Continuar.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Move up (newer)</source>
+        <translation>Mover para cima (mais novo)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move up</source>
+        <translation>Mover para cima</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Move down (older)</source>
+        <translation>Mover para baixo (mais antigo)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move down</source>
+        <translation>Mover para baixo</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <location line="+6"/>
+        <source>New message</source>
+        <translation>Nova mensagem</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Preview: the new history</source>
+        <translation>Prévia: o novo histórico</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Preview of the new history</source>
+        <translation>Prévia do novo histórico</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Rewrite anyway. I will force-push, and everyone else must fetch again.</source>
+        <translation>Reescrever mesmo assim. Vou fazer push forçado, e todos os outros precisam fazer fetch de novo.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Revert instead (safe)</source>
+        <translation>Reverter em vez disso (seguro)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Adds new commits that undo the dropped ones; nothing on the server is rewritten.</source>
+        <translation>Adiciona novos commits que desfazem os descartados; nada no servidor é reescrito.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>These commits are on a server. Tick the box to rewrite anyway, or use Revert.</source>
+        <translation>Estes commits estão em um servidor. Marque a caixa para reescrever mesmo assim ou use Reverter.</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>The oldest commit here has nothing older to join. Select one more commit below it in History first.</source>
+        <translation>O commit mais antigo aqui não tem um mais antigo com que se juntar. Selecione primeiro mais um commit abaixo dele no Histórico.</translation>
+    </message>
+    <message>
+        <location line="+112"/>
+        <source>Message of the joined commit</source>
+        <translation>Mensagem do commit combinado</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>%1  (split into several commits)</source>
+        <translation>%1  (dividido em vários commits)</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>... older history stays as it is</source>
+        <translation>... o histórico mais antigo fica como está</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Some of these commits are already on a server. Rewriting them means a force push, and anyone who has them must fetch again.</source>
+        <translation>Alguns destes commits já estão em um servidor. Reescrevê-los exige um push forçado, e quem os tem precisa fazer fetch de novo.</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Rewriting...</source>
+        <translation>Reescrevendo...</translation>
+    </message>
+</context>
+<context>
+    <name>GitTagDialog</name>
+    <message>
+        <location line="+74"/>
+        <source>Tag %1</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tag %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Name:</source>
+        <translation>Nome:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>optional note</source>
+        <translation>nota opcional</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Note:</source>
+        <translation>Nota:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A tag is a name for this exact version, such as a release number. Push the tag to share it.</source>
+        <translation>Uma tag é um nome para esta versão exata, como um número de versão. Faça push da tag para compartilhá-la.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create tag</source>
+        <translation>Criar tag</translation>
+    </message>
+</context>
+<context>
+    <name>GitTextDialog</name>
+    <message>
+        <location line="-917"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>GitToolWidget</name>
+    <message>
+        <location filename="../src/gittool.cpp" line="+251"/>
+        <source>just now</source>
+        <translation>agora mesmo</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n minute(s) ago</source>
+        <translation>
+            <numerusform>há %n minuto</numerusform>
+            <numerusform>há %n minutos</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n hour(s) ago</source>
+        <translation>
+            <numerusform>há %n hora</numerusform>
+            <numerusform>há %n horas</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n day(s) ago</source>
+        <translation>
+            <numerusform>há %n dia</numerusform>
+            <numerusform>há %n dias</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>terminal</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>terminal</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>MCP</source>
+        <translation>MCP</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>button</source>
+        <translation>botão</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Conflict</source>
+        <translation>Conflito</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>New</source>
+        <translation>Novo</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Added</source>
+        <translation>Adicionado</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Deleted</source>
+        <translation>Excluído</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Renamed</source>
+        <translation>Renomeado</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copied</source>
+        <translation>Copiado</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Type changed</source>
+        <translation>Tipo alterado</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Changed</source>
+        <translation>Alterado</translation>
+    </message>
+    <message>
+        <location line="+105"/>
+        <source>%1 by %2 · %3</source>
+        <translation>%1 por %2 · %3</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Stop the git command that is running now.</source>
+        <translation>Parar o comando git em execução agora.</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Hide this message</source>
+        <translation>Ocultar esta mensagem</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hide message</source>
+        <translation>Ocultar mensagem</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>Open another folder or repository</source>
+        <translation>Abrir outra pasta ou repositório</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open another folder</source>
+        <translation>Abrir outra pasta</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+1194"/>
+        <location line="+4"/>
+        <source>Tahni</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
+    </message>
+    <message>
+        <location line="-1189"/>
+        <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
+        <translation>A branch em que você está. ↑ commits ainda não enviados, ↓ commits do servidor que você ainda não tem.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+3279"/>
+        <source>Fetch</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Fetch</translation>
+    </message>
+    <message>
+        <location line="-3278"/>
+        <source>Check the server for new commits without changing your files (git fetch).</source>
+        <translation>Ver se há commits novos no servidor sem alterar seus arquivos (git fetch).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Pull (Get latest)</source>
+        <translation>Pull (Receber)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+1814"/>
+        <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
+        <translation>Baixar os commits novos do servidor e mesclá-los nesta branch (git pull).</translation>
+    </message>
+    <message>
+        <location line="-1811"/>
+        <location line="+204"/>
+        <location line="+1598"/>
+        <source>Push (Upload)</source>
+        <translation>Push (Enviar)</translation>
+    </message>
+    <message>
+        <location line="-1801"/>
+        <location line="+1804"/>
+        <source>Upload your saved versions (commits) to the server (git push).</source>
+        <translation>Enviar suas versões salvas (commits) para o servidor (git push).</translation>
+    </message>
+    <message>
+        <location line="-1802"/>
+        <source>Merge...</source>
+        <translation>Mesclar...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bring another branch&apos;s changes into this one (git merge).</source>
+        <translation>Trazer as alterações de outra branch para esta (git merge).</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Clone...</source>
+        <translation>Clonar...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+934"/>
+        <source>Copy a repository from a server onto this computer (git clone).</source>
+        <translation>Copiar um repositório de um servidor para este computador (git clone).</translation>
+    </message>
+    <message>
+        <location line="-929"/>
+        <source>Simple</source>
+        <translation>Simples</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Simple: save versions and bring old ones back.</source>
+        <translation>Simples: salve versões e recupere as antigas.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Full</source>
+        <translation>Completo</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Full: branches, history, remotes, tags and more.</source>
+        <translation>Completo: branches, histórico, remotos, tags e mais.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Guide</source>
+        <translation>Guia</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Step by step: your name, a host, the first commit and the first push.</source>
+        <translation>Passo a passo: seu nome, um host, o primeiro commit e o primeiro push.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Terminal</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Show or hide your own terminal, open in this repository.</source>
+        <translation>Mostrar ou ocultar seu próprio terminal, aberto neste repositório.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+394"/>
+        <source>More</source>
+        <translation>Mais</translation>
+    </message>
+    <message>
+        <location line="-393"/>
+        <location line="+394"/>
+        <source>The buttons that do not fit in this window</source>
+        <translation>Os botões que não cabem nesta janela</translation>
+    </message>
+    <message>
+        <location line="-388"/>
+        <source>Read the repository again</source>
+        <translation>Ler o repositório de novo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Refresh</source>
+        <translation>Atualizar</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Open a folder</source>
+        <translation>Abrir uma pasta</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>Tell git who you are</source>
+        <translation>Diga ao git quem você é</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your name and email go on every commit you make.</source>
+        <translation>Seu nome e e-mail vão em cada commit que você faz.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+1"/>
+        <source>Your name</source>
+        <translation>Seu nome</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>you@example.com</source>
+        <translation>voce@example.com</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your email</source>
+        <translation>Seu e-mail</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save</source>
+        <translation>Salvar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Saves your name and email for all your repositories (git config --global).</source>
+        <translation>Salva seu nome e e-mail para todos os seus repositórios (git config --global).</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Connect a host</source>
+        <translation>Conectar um host</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Make an empty repository on your host, then paste its address.</source>
+        <translation>Crie um repositório vazio no seu host e cole o endereço dele.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Host</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Host</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Create repository</source>
+        <translation>Criar repositório</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Opens the host&apos;s &quot;new repository&quot; page in your browser.</source>
+        <translation>Abre no navegador a página &quot;novo repositório&quot; do host.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Connect...</source>
+        <translation>Conectar...</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Paste the new repository&apos;s address.</source>
+        <translation>Cole o endereço do novo repositório.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Save your first version</source>
+        <translation>Salve sua primeira versão</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tick the files, write what you did, press Commit.</source>
+        <translation>Marque os arquivos, escreva o que você fez e clique em Commit.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Go to changes</source>
+        <translation>Ir para as alterações</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Shows the files you changed.</source>
+        <translation>Mostra os arquivos que você alterou.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+2298"/>
+        <location line="+55"/>
+        <source>Turn on versions for this folder first.</source>
+        <translation>Ative primeiro as versões para esta pasta.</translation>
+    </message>
+    <message>
+        <location line="-2346"/>
+        <source>Upload it (push)</source>
+        <translation>Enviar (push)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sends your commits to the host so they&apos;re safe and shareable.</source>
+        <translation>Envia seus commits para o host, onde ficam seguros e podem ser compartilhados.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Upload your commits to the server (git push).</source>
+        <translation>Enviar seus commits para o servidor (git push).</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Words you will see: a commit is a saved version · push uploads your versions · pull downloads other people&apos;s · a branch is a separate line of work you can merge back. Hover any button to see what it does.</source>
+        <translation>Palavras que você vai ver: um commit é uma versão salva · push envia suas versões · pull baixa as de outras pessoas · uma branch é uma linha de trabalho separada que você pode mesclar de volta. Passe o mouse sobre um botão para ver o que ele faz.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <location line="+28"/>
+        <location line="+1"/>
+        <location line="+1754"/>
+        <location line="+4"/>
+        <source>Abort</source>
+        <translation>Abortar</translation>
+    </message>
+    <message>
+        <location line="-1787"/>
+        <source>Stop and put everything back as it was before.</source>
+        <translation>Parar e devolver tudo ao estado anterior.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+1776"/>
+        <location line="+4"/>
+        <location line="+4"/>
+        <source>Continue</source>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <location line="-1784"/>
+        <source>Finish once every conflict is resolved.</source>
+        <translation>Concluir quando todos os conflitos estiverem resolvidos.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+10"/>
+        <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
+        <translation>
+            <numerusform>%n arquivo ainda tem conflitos. Use Manter a minha, Manter a deles ou edite o arquivo e clique em Marcar como resolvido.</numerusform>
+            <numerusform>%n arquivos ainda têm conflitos. Use Manter a minha, Manter a deles ou edite o arquivo e clique em Marcar como resolvido.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Stop and put the files back as they were before it started?</source>
+        <translation>Parar e devolver os arquivos ao estado de antes de começar?</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Branches, remotes, tags and stashes</source>
+        <translation>Branches, remotos, tags e stashes</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <location line="+1"/>
+        <source>New branch name</source>
+        <translation>Nome da nova branch</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create</source>
+        <translation>Criar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Make a new branch from where you are now and switch to it.</source>
+        <translation>Criar uma nova branch a partir de onde você está e mudar para ela.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>+ Add remote</source>
+        <translation>+ Adicionar remoto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Connect this repository to a server (GitHub, GitLab, ...).</source>
+        <translation>Conectar este repositório a um servidor (GitHub, GitLab, ...).</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+1"/>
+        <source>Stash note</source>
+        <translation>Nota do stash</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stash</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Stash</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Put your uncommitted changes aside so the files are clean; Pop brings them back (git stash).</source>
+        <translation>Guardar suas alterações sem commit para deixar os arquivos limpos; Pop as traz de volta (git stash).</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <location line="+40"/>
+        <source>History</source>
+        <translation>Histórico</translation>
+    </message>
+    <message>
+        <location line="-29"/>
+        <location line="+3029"/>
+        <source>Reword...</source>
+        <translation>Reformular...</translation>
+    </message>
+    <message>
+        <location line="-3029"/>
+        <source>Change the message of the selected commits.</source>
+        <translation>Alterar a mensagem dos commits selecionados.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+3028"/>
+        <source>Squash...</source>
+        <translation>Combinar...</translation>
+    </message>
+    <message>
+        <location line="-3028"/>
+        <source>Join the selected commits into one.</source>
+        <translation>Juntar os commits selecionados em um só.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+3027"/>
+        <source>Drop...</source>
+        <translation>Descartar...</translation>
+    </message>
+    <message>
+        <location line="-3027"/>
+        <source>Remove the selected commits from this branch.</source>
+        <translation>Remover os commits selecionados desta branch.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reorder or split...</source>
+        <translation>Reordenar ou dividir...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move commits up or down, or split one into several. Shows the new history before anything changes.</source>
+        <translation>Mover commits para cima ou para baixo, ou dividir um em vários. Mostra o novo histórico antes de qualquer alteração.</translation>
+    </message>
+    <message>
+        <location line="+111"/>
+        <source>Changes</source>
+        <translation>Alterações</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tick all</source>
+        <translation>Marcar tudo</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Include every changed file in the next commit (git add -A).</source>
+        <translation>Incluir todos os arquivos alterados no próximo commit (git add -A).</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Untick all</source>
+        <translation>Desmarcar tudo</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Include nothing yet (git reset).</source>
+        <translation>Não incluir nada por enquanto (git reset).</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Discard all...</source>
+        <translation>Descartar tudo...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away every uncommitted change. Notepatra keeps a copy first, so Undo brings them back.</source>
+        <translation>Descartar todas as alterações sem commit. O Notepatra guarda uma cópia antes, então Desfazer as traz de volta.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Discard all changes</source>
+        <translation>Descartar todas as alterações</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away every change you have not committed, new files included? Notepatra keeps a copy first, so Undo in the activity log brings them back.</source>
+        <translation>Descartar todas as alterações sem commit, inclusive os arquivos novos? O Notepatra guarda uma cópia antes, então Desfazer no registro de atividades as traz de volta.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2909"/>
         <source>Discard</source>
         <translation>Descartar</translation>
     </message>
     <message>
-        <location line="-124"/>
-        <source>Diff · %1</source>
-        <translation>Diferenças · %1</translation>
+        <location line="-2898"/>
+        <source>Changed files</source>
+        <translation>Arquivos alterados</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+128"/>
+        <location line="+195"/>
+        <source>File</source>
+        <translation>Arquivo</translation>
+    </message>
+    <message>
+        <location line="-323"/>
+        <source>Status</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ticked files go into the next commit. Click a file to see what changed.</source>
+        <translation>Os arquivos marcados entram no próximo commit. Clique em um arquivo para ver o que mudou.</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Describe what you changed</source>
+        <translation>Descreva o que você alterou</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Commit message</source>
+        <translation>Mensagem do commit</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Commit &amp;&amp; Push</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Commit &amp;&amp; Push</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save a version and upload it to the server in one go.</source>
+        <translation>Salvar uma versão e enviá-la para o servidor de uma vez.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Save the ticked files as a new version with your message (git commit). Nothing ticked: every change goes in. %1 in the message does the same.</source>
+        <translation>Salva os arquivos marcados como uma nova versão com a sua mensagem (git commit). Nada marcado: todas as alterações entram. %1 na mensagem faz o mesmo.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit (Save version)</source>
+        <translation>Commit (Salvar versão)</translation>
     </message>
     <message>
         <location line="+27"/>
-        <source>(failed to load diff)
-%1</source>
-        <translation>(falha ao carregar o diff)
-%1</translation>
+        <source>Commit</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Commit</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Select a commit in History to see who changed what.</source>
+        <translation>Selecione um commit no Histórico para ver quem alterou o quê.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Files in this commit</source>
+        <translation>Arquivos neste commit</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Click a file to compare it with the version before.</source>
+        <translation>Clique em um arquivo para compará-lo com a versão anterior.</translation>
     </message>
     <message>
         <location line="+16"/>
-        <source>(file is empty or unreadable)</source>
-        <translation>(o arquivo está vazio ou não pode ser lido)</translation>
+        <source>Checkout</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Checkout</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>STAGED</source>
-        <translation>ALTERAÇÕES NO STAGE</translation>
+        <location line="+1"/>
+        <source>Look at the files exactly as they were in this commit.</source>
+        <translation>Ver os arquivos exatamente como estavam neste commit.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2697"/>
+        <source>Revert</source>
+        <translation>Reverter</translation>
+    </message>
+    <message>
+        <location line="-2696"/>
+        <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
+        <translation>Adicionar um novo commit que desfaz este. Seguro para commits que já estão em um servidor.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+2699"/>
+        <source>Cherry-pick</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Cherry-pick</translation>
+    </message>
+    <message>
+        <location line="-2699"/>
+        <source>Copy this commit&apos;s changes onto your branch.</source>
+        <translation>Copiar as alterações deste commit para a sua branch.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tag...</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tag...</translation>
     </message>
     <message>
         <location line="+0"/>
-        <source>CHANGES</source>
-        <translation>ALTERAÇÕES</translation>
+        <source>Give this commit a name, such as v1.0.</source>
+        <translation>Dar um nome a este commit, como v1.0.</translation>
     </message>
     <message>
+        <location line="+2"/>
+        <source>Reset here...</source>
+        <translation>Redefinir aqui...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move your branch back to this commit (soft, mixed or hard).</source>
+        <translation>Voltar sua branch para este commit (soft, mixed ou hard).</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Check out %1</source>
+        <translation>Fazer checkout de %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your files will show this old version, outside any branch. Switch back to a branch to keep working, or create a branch here.</source>
+        <translation>Seus arquivos vão mostrar esta versão antiga, fora de qualquer branch. Volte para uma branch para continuar trabalhando ou crie uma branch aqui.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2469"/>
+        <location line="+136"/>
+        <source>Check out</source>
+        <translation>Fazer checkout</translation>
+    </message>
+    <message>
+        <location line="-2565"/>
+        <source>HEAD</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>HEAD</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Save a version whenever you like. Compare any two, or bring an old one back. Word and Excel files show what changed inside them.</source>
+        <translation>Salve uma versão quando quiser. Compare duas versões quaisquer ou recupere uma antiga. Arquivos do Word e do Excel mostram o que mudou dentro deles.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>What did you change? (optional)</source>
+        <translation>O que você alterou? (opcional)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Version note</source>
+        <translation>Nota da versão</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save a version</source>
+        <translation>Salvar uma versão</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Saves every file in this folder as a new version.</source>
+        <translation>Salva todos os arquivos desta pasta como uma nova versão.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Saved versions</source>
+        <translation>Versões salvas</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>See changes</source>
+        <translation>Ver alterações</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show what changed in this version.</source>
+        <translation>Mostrar o que mudou nesta versão.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+1951"/>
+        <source>Restore this version</source>
+        <translation>Restaurar esta versão</translation>
+    </message>
+    <message>
+        <location line="-1950"/>
+        <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
+        <translation>Trazer todos os arquivos de volta a esta versão. Seu estado atual é salvo como uma versão antes, então nada se perde.</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <location line="+5"/>
+        <source>Files in this version</source>
+        <translation>Arquivos nesta versão</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change</source>
+        <translation>Alteração</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Click a file to see what changed.</source>
+        <translation>Clique em um arquivo para ver o que mudou.</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Keep versions of your work</source>
+        <translation>Guarde versões do seu trabalho</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Turn on versions for this folder</source>
+        <translation>Ativar versões para esta pasta</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Starts keeping versions of this folder (git init). Nothing is uploaded anywhere.</source>
+        <translation>Começa a guardar versões desta pasta (git init). Nada é enviado para lugar nenhum.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Clone a repository...</source>
+        <translation>Clonar um repositório...</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open another folder...</source>
+        <translation>Abrir outra pasta...</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pick a different folder.</source>
+        <translation>Escolher outra pasta.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Back</source>
+        <translation>Voltar</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Back to the list</source>
+        <translation>Voltar à lista</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>What changed</source>
+        <translation>O que mudou</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <location line="+40"/>
+        <source>Git activity</source>
+        <translation>Atividade do Git</translation>
+    </message>
+    <message>
+        <location line="-39"/>
+        <location line="+2"/>
+        <source>what the buttons ran, and what it did</source>
+        <translation>o que os botões executaram e o que isso fez</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+30"/>
+        <location line="+1963"/>
+        <location line="+136"/>
+        <location line="+9"/>
+        <source>Undo</source>
+        <translation>Desfazer</translation>
+    </message>
+    <message>
+        <location line="-2138"/>
+        <source>Put things back as they were before the selected action.</source>
+        <translation>Devolver tudo ao estado de antes da ação selecionada.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Show the activity log and the terminal</source>
+        <translation>Mostrar o registro de atividades e o terminal</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Time</source>
+        <translation>Hora</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>What</source>
+        <translation>O quê</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>From</source>
+        <translation>Origem</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Result</source>
+        <translation>Resultado</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Commands and output</source>
+        <translation>Comandos e saída</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Select an action to see the exact commands, their output, and what it did.</source>
+        <translation>Selecione uma ação para ver os comandos exatos, a saída deles e o que ela fez.</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Your terminal</source>
+        <translation>Seu terminal</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+2"/>
+        <source>type any command; the panels above follow along</source>
+        <translation>digite qualquer comando; os painéis acima acompanham</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>opening...</source>
+        <translation>abrindo...</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Git is not installed on this computer. Install it from git-scm.com, then open this tab again.</source>
+        <translation>O Git não está instalado neste computador. Instale-o de git-scm.com e abra esta aba de novo.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open a file from a project, or choose a folder.</source>
+        <translation>Abra um arquivo de um projeto ou escolha uma pasta.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is your home folder. Choose a project folder inside it to keep versions of.</source>
+        <translation>%1 é sua pasta pessoal. Escolha dentro dela uma pasta de projeto para guardar versões.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 doesn&apos;t keep versions yet. Turn them on to save versions of your files and bring old ones back; nothing is uploaded unless you connect a server.</source>
+        <translation>%1 ainda não guarda versões. Ative-as para salvar versões dos seus arquivos e recuperar as antigas; nada é enviado a menos que você conecte um servidor.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>no versions yet</source>
+        <translation>nenhuma versão ainda</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Tahni · %1</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni · %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>%n commit(s) loaded, more as you scroll</source>
+        <translation>
+            <numerusform>%n commit carregado, mais ao rolar</numerusform>
+            <numerusform>%n commits carregados, mais ao rolar</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n commit(s)</source>
+        <translation>
+            <numerusform>%n commit</numerusform>
+            <numerusform>%n commits</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+189"/>
+        <source>Make the window taller to see this step&apos;s buttons.</source>
+        <translation>Aumente a altura da janela para ver os botões desta etapa.</translation>
+    </message>
+    <message>
+        <location line="+322"/>
+        <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
+        <translation>O Git não conseguiu ler este repositório. A pasta foi movida ou excluída?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Git couldn&apos;t read this repository: %1</source>
+        <translation>O Git não conseguiu ler este repositório: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>No versions saved yet. Press Save a version to keep the first one.</source>
+        <translation>Nenhuma versão salva ainda. Clique em Salvar uma versão para guardar a primeira.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nothing changed since the last version.</source>
+        <translation>Nada mudou desde a última versão.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n file(s) changed since the last version.</source>
+        <translation>
+            <numerusform>%n arquivo alterado desde a última versão.</numerusform>
+            <numerusform>%n arquivos alterados desde a última versão.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Versions of %1</source>
+        <translation>Versões de %1</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>no branch (%1)</source>
+        <translation>sem branch (%1)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>(not on a server yet)</source>
+        <translation>(ainda não está em um servidor)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Publish branch</source>
+        <translation>Publicar branch</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Upload this branch to the server for the first time (git push -u).</source>
+        <translation>Enviar esta branch para o servidor pela primeira vez (git push -u).</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This branch isn&apos;t connected to a server branch yet. Publish it first.</source>
+        <translation>Esta branch ainda não está conectada a uma branch do servidor. Publique-a primeiro.</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Local branches</source>
+        <translation>Branches locais</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>local only</source>
+        <translation>só local</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is only on this computer. Right-click &gt; Publish to upload it.</source>
+        <translation>%1 está só neste computador. Clique com o botão direito &gt; Publicar para enviá-la.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 follows %2. Click to switch to it.</source>
+        <translation>%1 acompanha %2. Clique para mudar para ela.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>You&apos;re on %1.</source>
+        <translation>Você está em %1.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Remotes</source>
+        <translation>Remotos</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>%1 on the server. Double-click to work on it here.</source>
+        <translation>%1 no servidor. Clique duas vezes para trabalhar nela aqui.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>No server yet</source>
+        <translation>Nenhum servidor ainda</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Tags</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tags</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Stashes</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Stashes</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Right-click it, or press Enter, to Pop (bring back) or Drop (throw away).</source>
+        <translation>Clique com o botão direito ou pressione Enter para Pop (trazer de volta) ou Descartar (jogar fora).</translation>
+    </message>
+    <message>
+        <location line="+50"/>
+        <location line="+212"/>
+        <source>Renamed from %1</source>
+        <translation>Renomeado de %1</translation>
+    </message>
+    <message>
+        <location line="-204"/>
+        <source>Changes: couldn&apos;t be read</source>
+        <translation>Alterações: não foi possível ler</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Changes: none, everything is saved</source>
+        <translation>Alterações: nenhuma, tudo está salvo</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Changes (%1)</source>
+        <translation>Alterações (%1)</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>Merging into %1</source>
+        <translation>Mesclando em %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Merging %1 into %2</source>
+        <translation>Mesclando %1 em %2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Continue merge</source>
+        <translation>Continuar mesclagem</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Abort merge</source>
+        <translation>Abortar mesclagem</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>History rewrite paused, so you can split a commit: save the pieces as commits, then Continue</source>
+        <translation>Reescrita do histórico pausada para você dividir um commit: salve as partes como commits e clique em Continuar</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Rewriting history</source>
+        <translation>Reescrevendo o histórico</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Abort rewrite</source>
+        <translation>Abortar reescrita</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copying a commit (cherry-pick)</source>
+        <translation>Copiando um commit (cherry-pick)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Reverting a commit</source>
+        <translation>Revertendo um commit</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>&lt;b&gt;%1&lt;/b&gt; — resolve the conflicts, then continue</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; — resolva os conflitos e continue</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Keep mine</source>
+        <translation>Manter a minha</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Use your version of %1.</source>
+        <translation>Usar a sua versão de %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep theirs</source>
+        <translation>Manter a deles</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use the incoming version of %1.</source>
+        <translation>Usar a versão recebida de %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open in editor</source>
+        <translation>Abrir no editor</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose line by line in the editor, then press Mark resolved.</source>
+        <translation>Escolha linha por linha no editor e clique em Marcar como resolvido.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mark resolved</source>
+        <translation>Marcar como resolvido</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You fixed %1 by hand: use it as it is now.</source>
+        <translation>Você corrigiu %1 à mão: usar como está agora.</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>%1 still has conflict markers (&lt;&lt;&lt;&lt;&lt;&lt;&lt; or &gt;&gt;&gt;&gt;&gt;&gt;&gt;). Choose a side, or edit them out first.</source>
+        <translation>%1 ainda tem marcadores de conflito (&lt;&lt;&lt;&lt;&lt;&lt;&lt; ou &gt;&gt;&gt;&gt;&gt;&gt;&gt;). Escolha um lado ou remova-os editando primeiro.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+15"/>
+        <source>and %n more file(s)</source>
+        <translation>
+            <numerusform>e mais %n arquivo</numerusform>
+            <numerusform>e mais %n arquivos</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Finish.</source>
+        <translation>Concluir.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Resolve every file first.</source>
+        <translation>Resolva todos os arquivos primeiro.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Step %1 done</source>
+        <translation>Etapa %1 concluída</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Step %1 to do</source>
+        <translation>Etapa %1 a fazer</translation>
+    </message>
+    <message>
+        <location line="+82"/>
+        <source>%1 &lt;%2&gt;
+%3 · %4</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 &lt;%2&gt;
+%3 · %4</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+23"/>
+        <source>%n file(s) in this version</source>
+        <translation>
+            <numerusform>%n arquivo nesta versão</numerusform>
+            <numerusform>%n arquivos nesta versão</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>%1 in %2</source>
+        <translation>%1 em %2</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>(nothing)</source>
+        <translation>(nada)</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>%1: your changes</source>
+        <translation>%1: suas alterações</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Last commit</source>
+        <translation>Último commit</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Working copy</source>
+        <translation>Cópia de trabalho</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>Comparing...</source>
+        <translation>Comparando...</translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>Are you sure?</source>
+        <translation>Tem certeza?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Go ahead</source>
+        <translation>Prosseguir</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Done.</source>
+        <translation>Concluído.</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1: done.</source>
+        <translation>%1: concluído.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>That didn&apos;t work.</source>
+        <translation>Isso não funcionou.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Use Add remote &gt; Test connection to check the address and sign-in.</source>
+        <translation>Use Adicionar remoto &gt; Testar conexão para verificar o endereço e o login.</translation>
+    </message>
+    <message>
+        <location line="+87"/>
+        <source>Connect a server first: Add remote, then Push.</source>
+        <translation>Conecte primeiro um servidor: Adicionar remoto e depois Push.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>There is no other branch to merge yet.</source>
+        <translation>Ainda não há outra branch para mesclar.</translation>
+    </message>
+    <message>
+        <location line="+50"/>
+        <location line="+79"/>
+        <source>Checking %1...</source>
+        <translation>Verificando %1...</translation>
+    </message>
+    <message>
+        <location line="-72"/>
+        <location line="+77"/>
+        <source>Connected. The repository is there and you can read it.</source>
+        <translation>Conectado. O repositório existe e você pode lê-lo.</translation>
+    </message>
+    <message>
+        <location line="-75"/>
+        <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
+        <translation>O servidor pede que você entre. Com HTTPS, o git pede seu token na primeira vez; com SSH, adicione sua chave pública à sua conta.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
+        <translation>Nada encontrado nesse endereço. Verifique o endereço, se o repositório existe e se você tem acesso.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Couldn&apos;t reach the server. Check your internet connection and the address.</source>
+        <translation>Não foi possível acessar o servidor. Verifique sua conexão com a internet e o endereço.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Adding %1...</source>
+        <translation>Adicionando %1...</translation>
+    </message>
+    <message>
+        <location line="+69"/>
+        <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
+        <translation>Escolha uma pasta que ainda não exista; a cópia vai para lá.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Cloning...</source>
+        <translation>Clonando...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Clone</source>
+        <translation>Clonar</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Turning on versions</source>
+        <translation>Ativando versões</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Write a short message saying what you changed.</source>
+        <translation>Escreva uma mensagem curta dizendo o que você alterou.</translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>Version of %1</source>
+        <translation>Versão de %1</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Bring every file back to the version from %1? Your current files are saved as a version first, so you can come back to them.</source>
+        <translation>Trazer todos os arquivos de volta à versão de %1? Seus arquivos atuais são salvos como uma versão antes, então você pode voltar a eles.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Restore</source>
+        <translation>Restaurar</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Select one or more commits in History first.</source>
+        <translation>Selecione primeiro um ou mais commits no Histórico.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Switch to a branch first; history is rewritten on a branch.</source>
+        <translation>Mude primeiro para uma branch; o histórico é reescrito em uma branch.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Only commits of the current branch, counted from the newest, can be rewritten. Pick commits on %1.</source>
+        <translation>Só commits da branch atual, contados a partir do mais recente, podem ser reescritos. Escolha commits em %1.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>The range includes a merge commit (%1); merges can&apos;t be rewritten here.</source>
+        <translation>O intervalo inclui um commit de mesclagem (%1); mesclagens não podem ser reescritas aqui.</translation>
+    </message>
+    <message>
+        <location line="+126"/>
+        <source>done</source>
+        <translation>concluído</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>failed</source>
+        <translation>falhou</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>paused</source>
+        <translation>pausado</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>undone</source>
+        <translation>desfeito</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <location line="+59"/>
+        <location line="+3"/>
+        <source>Already undone.</source>
+        <translation>Já desfeito.</translation>
+    </message>
+    <message>
+        <location line="-60"/>
+        <location line="+62"/>
+        <source>Nothing to undo.</source>
+        <translation>Nada para desfazer.</translation>
+    </message>
+    <message>
+        <location line="-56"/>
+        <location line="+64"/>
+        <source>What this did: %1</source>
+        <translation>O que isto fez: %1</translation>
+    </message>
+    <message>
+        <location line="-57"/>
+        <source>exit 0</source>
+        <translation>saída 0</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+63"/>
+        <source>exit %1</source>
+        <translation>saída %1</translation>
+    </message>
+    <message>
+        <location line="-26"/>
+        <source>Select an action in the list to undo it.</source>
+        <translation>Selecione uma ação na lista para desfazê-la.</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>from the %1</source>
+        <translation>pelo %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Problem: %1</source>
+        <translation>Problema: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>ok</source>
+        <translation>ok</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>That action is already undone.</source>
+        <translation>Essa ação já foi desfeita.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>That action is no longer in the log.</source>
+        <translation>Essa ação não está mais no registro.</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location line="+9"/>
+        <source>Undo anyway</source>
+        <translation>Desfazer mesmo assim</translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <source>Switch to %1</source>
+        <translation>Mudar para %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1
+
+Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them back.</source>
+        <translation>%1
+
+Mudar mesmo assim? O Notepatra guarda uma cópia das suas edições antes, então Desfazer as traz de volta.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Switch anyway</source>
+        <translation>Mudar mesmo assim</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Publish to %1</source>
+        <translation>Publicar em %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+101"/>
+        <source>Merge into %1</source>
+        <translation>Mesclar em %1</translation>
+    </message>
+    <message>
+        <location line="-99"/>
         <location line="+66"/>
+        <source>Rename...</source>
+        <translation>Renomear...</translation>
+    </message>
+    <message>
+        <location line="-65"/>
+        <source>Rename branch</source>
+        <translation>Renomear branch</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+66"/>
+        <source>New name for %1:</source>
+        <translation>Novo nome para %1:</translation>
+    </message>
+    <message>
+        <location line="-55"/>
+        <source>Delete...</source>
+        <translation>Excluir...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+8"/>
+        <source>Delete branch</source>
+        <translation>Excluir branch</translation>
+    </message>
+    <message>
+        <location line="-7"/>
+        <source>Delete the branch %1 on this computer? Undo brings it back.</source>
+        <translation>Excluir a branch %1 neste computador? Desfazer a traz de volta.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Delete</source>
+        <translation>Excluir</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Delete anyway</source>
+        <translation>Excluir mesmo assim</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+70"/>
+        <source>Push %1 here</source>
+        <translation>Fazer push de %1 aqui</translation>
+    </message>
+    <message>
+        <location line="-62"/>
+        <source>Copy address</source>
+        <translation>Copiar endereço</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open on %1</source>
+        <translation>Abrir no %1</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Change address...</source>
+        <translation>Alterar endereço...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change address</source>
+        <translation>Alterar endereço</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>New address for %1:</source>
+        <translation>Novo endereço para %1:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Rename remote</source>
+        <translation>Renomear remoto</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Remove...</source>
+        <translation>Remover...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove remote</source>
+        <translation>Remover remoto</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Forget the server %1? Nothing on the server is deleted.</source>
+        <translation>Esquecer o servidor %1? Nada no servidor é excluído.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove</source>
+        <translation>Remover</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Work on it here (track)</source>
+        <translation>Trabalhar nela aqui (rastrear)</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Delete on server...</source>
+        <translation>Excluir no servidor...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+4"/>
+        <source>Delete on server</source>
+        <translation>Excluir no servidor</translation>
+    </message>
+    <message>
+        <location line="-3"/>
+        <source>Delete the branch %1 from the server %2? Other people lose it too. Undo can put it back.</source>
+        <translation>Excluir a branch %1 do servidor %2? Outras pessoas também a perdem. Desfazer pode restaurá-la.</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Push tag to %1</source>
+        <translation>Enviar a tag para %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete tag</source>
+        <translation>Excluir tag</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Pop (bring back)</source>
+        <translation>Pop (trazer de volta)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Apply (keep it in the list)</source>
+        <translation>Aplicar (manter na lista)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Drop (throw away)...</source>
+        <translation>Descartar (jogar fora)...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drop stash</source>
+        <translation>Descartar stash</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Throw away these put-aside changes? Undo brings them back.</source>
+        <translation>Jogar fora estas alterações guardadas? Desfazer as traz de volta.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drop</source>
+        <translation>Descartar</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Create branch here...</source>
+        <translation>Criar branch aqui...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>New branch</source>
+        <translation>Nova branch</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Name of the new branch at %1:</source>
+        <translation>Nome da nova branch em %1:</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Copy commit id</source>
+        <translation>Copiar id do commit</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Show changes</source>
+        <translation>Mostrar alterações</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Open file</source>
         <translation>Abrir arquivo</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Open diff</source>
-        <translation>Abrir diff</translation>
+        <location line="+5"/>
+        <source>Discard changes...</source>
+        <translation>Descartar alterações...</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Git command failed.</source>
-        <translation>O comando Git falhou.</translation>
+        <location line="+1"/>
+        <source>Discard changes</source>
+        <translation>Descartar alterações</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
+        <translation>Jogar fora suas alterações em %1? O Notepatra guarda uma cópia antes, então Desfazer as traz de volta.</translation>
+    </message>
+</context>
+<context>
+    <name>GitUndoDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <source>Undo: %1</source>
+        <translation>Desfazer: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>How should this be undone?</source>
+        <translation>Como isto deve ser desfeito?</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
+        <translation>Isto reescreve a branch no servidor. Quem já fez fetch dela terá commits que o servidor não tem mais.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>I understand, move the server back</source>
+        <translation>Entendo; voltar o servidor</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cancel</source>
+        <translation>Cancelar</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Undo</source>
+        <translation>Desfazer</translation>
     </message>
 </context>
 <context>
@@ -5977,7 +10898,7 @@ Abrir mesmo assim?</translation>
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1807"/>
+        <location filename="../src/mainwindow.cpp" line="+1013"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6071,7 +10992,6 @@ Abrir mesmo assim?</translation>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6164,7 +11084,6 @@ Abrir mesmo assim?</translation>
 &lt;h3&gt;REST e Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Cliente REST:&lt;/b&gt; em um arquivo &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt;, &lt;code&gt;%9&lt;/code&gt; (Ferramentas &amp;gt; Enviar requisição) envia a requisição sob o cursor; &lt;code&gt;{{variables}}&lt;/code&gt;, ambientes de &lt;code&gt;http-client.env.json&lt;/code&gt;, Importar cURL / Copiar como cURL e um histórico de requisições.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Integração com Git:&lt;/b&gt; inspecione o status do repositório e os arquivos alterados e trabalhe com o contexto do repositório sem sair do editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Margem do Git:&lt;/b&gt; arquivos modificados mostram marcadores de linhas alteradas diretamente na margem do editor.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6250,7 +11169,7 @@ Abrir mesmo assim?</translation>
 </translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+122"/>
         <source>&lt;h2&gt;Language and Lexer Behavior&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Language detection follows file extensions where possible, but you can override it at any time from the &lt;b&gt;Language&lt;/b&gt; menu.&lt;/li&gt;
@@ -6356,7 +11275,7 @@ Abrir mesmo assim?</translation>
         <translation>Abrir arquivo(s)</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2230"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>Falha ao salvar</translation>
@@ -6371,12 +11290,12 @@ Abrir mesmo assim?</translation>
 %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-2103"/>
+        <location filename="../src/mainwindow.cpp" line="-1942"/>
         <source>Restoring session...</source>
         <translation>Restaurando a sessão...</translation>
     </message>
     <message>
-        <location line="+1807"/>
+        <location line="+1626"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <translation>Não foi possível abrir: %1 (não encontrado ou não é um arquivo)</translation>
     </message>
@@ -6393,7 +11312,7 @@ The file may be read-only, locked by another application, or you may lack write 
 O arquivo pode ser somente leitura, estar bloqueado por outro aplicativo, ou você pode não ter permissão de gravação.</translation>
     </message>
     <message>
-        <location line="+354"/>
+        <location line="+374"/>
         <source>Save As</source>
         <translation>Salvar como</translation>
     </message>
@@ -6451,7 +11370,7 @@ Close cancelled.</source>
 Fechamento cancelado.</translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+202"/>
         <location line="+16"/>
         <location line="+5"/>
         <source>Rename</source>
@@ -6970,7 +11889,7 @@ Nada foi renomeado.</translation>
         <translation>Executar célula SQL e avançar</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+42"/>
         <source>Show Symbol</source>
         <translation>Mostrar símbolo</translation>
     </message>
@@ -6985,62 +11904,53 @@ Nada foi renomeado.</translation>
         <translation>Mostrar fim de linha</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Show Non-Printing Characters</source>
-        <translation>Mostrar caracteres não imprimíveis</translation>
+        <translation type="vanished">Mostrar caracteres não imprimíveis</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Reveal invisible Unicode characters such as ZWSP, NBSP and bidirectional controls</source>
-        <translation>Revelar caracteres Unicode invisíveis, como ZWSP, NBSP e controles bidirecionais</translation>
+        <translation type="vanished">Revelar caracteres Unicode invisíveis, como ZWSP, NBSP e controles bidirecionais</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Show Control Characters &amp;&amp; Unicode EOL</source>
-        <translation>Mostrar caracteres de controle &amp;&amp; fim de linha Unicode</translation>
+        <translation type="vanished">Mostrar caracteres de controle &amp;&amp; fim de linha Unicode</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Reveal C0/C1 control characters and NEL, LS and PS</source>
-        <translation>Revelar caracteres de controle C0/C1 e NEL, LS e PS</translation>
+        <translation type="vanished">Revelar caracteres de controle C0/C1 e NEL, LS e PS</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Show Every Other Invisible Character</source>
-        <translation>Mostrar todos os outros caracteres invisíveis</translation>
+        <translation type="vanished">Mostrar todos os outros caracteres invisíveis</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Everything Notepad++&apos;s tables miss: variation selectors, tag characters, Hangul fillers and the rest of Unicode&apos;s format category</source>
-        <translation>Tudo o que as tabelas do Notepad++ deixam passar: seletores de variação, caracteres de tag, preenchedores Hangul e o resto da categoria de formatação do Unicode</translation>
+        <translation type="vanished">Tudo o que as tabelas do Notepad++ deixam passar: seletores de variação, caracteres de tag, preenchedores Hangul e o resto da categoria de formatação do Unicode</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+20"/>
         <source>Show All Characters</source>
         <translation>Mostrar todos os caracteres</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Non-Printing Character Display</source>
-        <translation>Exibição de caracteres não imprimíveis</translation>
+        <translation type="vanished">Exibição de caracteres não imprimíveis</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>Abbreviation</source>
-        <translation>Abreviação</translation>
+        <translation type="vanished">Abreviação</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+38"/>
         <source>Draw U+200B as &quot;ZWSP&quot;</source>
         <translation>Desenhar U+200B como &quot;ZWSP&quot;</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Codepoint</source>
-        <translation>Ponto de código</translation>
+        <translation type="vanished">Ponto de código</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Draw U+200B as &quot;U+200B&quot;</source>
         <translation>Desenhar U+200B como &quot;U+200B&quot;</translation>
     </message>
@@ -7081,7 +11991,7 @@ Nada foi renomeado.</translation>
         <translation>Quebra de linha automática</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+26"/>
         <location line="+1"/>
         <source>Fold All</source>
         <translation>Recolher tudo</translation>
@@ -7148,8 +12058,8 @@ Fim de linha: %6</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>Assistente de IA à direita    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>Assistente de IA à direita</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -7182,17 +12092,13 @@ Fim de linha: %6</translation>
         <translation>Pesquisar</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>Pesquisa no projeto      Ctrl+Shift+G</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Recursively search file names AND file contents across a folder tree, streamed to a clickable tree.</source>
         <translation>Pesquisar recursivamente nomes E conteúdos de arquivos em uma árvore de pastas, com resultados transmitidos para uma árvore clicável.</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="-3"/>
+        <location line="+45"/>
         <source>Project Search</source>
         <translation>Pesquisa no projeto</translation>
     </message>
@@ -7214,7 +12120,7 @@ Fim de linha: %6</translation>
         <translation>Abre um terminal em uma nova aba.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+26"/>
         <source>Markdown Converter</source>
         <translation>Conversor Markdown</translation>
     </message>
@@ -7285,8 +12191,8 @@ Fim de linha: %6</translation>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter — Meeting Thinkpad (alternar)        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter — Meeting Thinkpad (alternar)</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7393,7 +12299,7 @@ Modelos: qwen3.5:9b (padrão), llama3.2:3b, codellama:7b,
 Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
     </message>
     <message>
-        <location line="-4463"/>
+        <location line="-4327"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7431,7 +12337,6 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7524,7 +12429,6 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 &lt;h3&gt;REST e Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Cliente REST:&lt;/b&gt; em um arquivo &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt;, &lt;code&gt;%9&lt;/code&gt; (Ferramentas &amp;gt; Enviar requisição) envia a requisição sob o cursor; &lt;code&gt;{{variables}}&lt;/code&gt;, ambientes de &lt;code&gt;http-client.env.json&lt;/code&gt;, Importar cURL / Copiar como cURL e um histórico de requisições.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Integração com Git:&lt;/b&gt; inspecione o status do repositório e os arquivos alterados e trabalhe com o contexto do repositório sem sair do editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Margem do Git:&lt;/b&gt; arquivos modificados mostram marcadores de linhas alteradas diretamente na margem do editor.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7582,7 +12486,24 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 </translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+92"/>
+        <source>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; is the built-in git client. The &lt;b&gt;Tahni&lt;/b&gt; button in the icon row, &lt;b&gt;Tools &amp;gt; Tahni&lt;/b&gt; or &lt;code&gt;%1&lt;/code&gt; opens it for the current file&apos;s folder: save versions, switch and merge branches, read the history, push and pull, with &lt;b&gt;Undo&lt;/b&gt; for every action.&lt;/li&gt;
+&lt;li&gt;It runs &lt;code&gt;git&lt;/code&gt;, which must be installed. &lt;b&gt;Git activity&lt;/b&gt; lists the git commands each button ran; &lt;b&gt;Your terminal&lt;/b&gt; takes any git command, and the panels follow.&lt;/li&gt;
+&lt;/ul&gt;
+
+</source>
+        <translation>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; é o cliente git integrado. O botão &lt;b&gt;Tahni&lt;/b&gt; na fileira de ícones, &lt;b&gt;Ferramentas &amp;gt; Tahni&lt;/b&gt; ou &lt;code&gt;%1&lt;/code&gt; o abre para a pasta do arquivo atual: salve versões, mude de branch e mescle branches, leia o histórico, faça push e pull, com &lt;b&gt;Desfazer&lt;/b&gt; para cada ação.&lt;/li&gt;
+&lt;li&gt;Ele executa o &lt;code&gt;git&lt;/code&gt;, que precisa estar instalado. &lt;b&gt;Atividade do Git&lt;/b&gt; lista os comandos git que cada botão executou; &lt;b&gt;Seu terminal&lt;/b&gt; aceita qualquer comando git, e os painéis acompanham.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>&lt;h2&gt;Tools, Utilities, and Panels&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Markdown tools:&lt;/b&gt; convert selections into lists, tables, headings, links, and code blocks.&lt;/li&gt;
@@ -7611,7 +12532,7 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 </translation>
     </message>
     <message>
-        <location line="+2845"/>
+        <location line="+2684"/>
         <source>Save as UTF-8</source>
         <translation>Salvar como UTF-8</translation>
     </message>
@@ -7636,7 +12557,7 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
         <translation>Fechamento cancelado.</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+159"/>
         <source>Could not save the current changes first.</source>
         <translation>Não foi possível salvar primeiro as alterações atuais.</translation>
     </message>
@@ -7759,7 +12680,64 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
         <translation>Digitação &amp;fonética</translation>
     </message>
     <message>
-        <location line="+750"/>
+        <location line="+226"/>
+        <source>Show Control Characters and Line Breaks</source>
+        <translation>Mostrar caracteres de controle e quebras de linha</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Control characters such as ESC and BEL, and the line breaks that are not CR or LF: vertical tab, form feed, next line, line and paragraph separator</source>
+        <translation>Caracteres de controle como ESC e BEL, e as quebras de linha que não são CR nem LF: tabulação vertical, avanço de página, próxima linha, separador de linha e de parágrafo</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show Format Characters and Special Spaces</source>
+        <translation>Mostrar caracteres de formatação e espaços especiais</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Zero-width and bidirectional formatting characters, the byte order mark, tag characters, and every space other than the plain one</source>
+        <translation>Caracteres de largura zero e de formatação bidirecional, a marca de ordem de bytes, caracteres de tag e todos os espaços que não sejam o espaço comum</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show Default-Ignorable Characters</source>
+        <translation>Mostrar caracteres ignoráveis por padrão</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Characters Unicode lets a font draw as nothing: variation selectors, Hangul fillers, joiners and the format characters among them</source>
+        <translation>Caracteres que o Unicode permite que uma fonte desenhe como nada: seletores de variação, preenchedores Hangul, caracteres de junção e os caracteres de formatação entre eles</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Symbol Labels</source>
+        <translation>Rótulos dos símbolos</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Short Name</source>
+        <translation>Nome curto</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Code Point</source>
+        <translation>Ponto de código</translation>
+    </message>
+    <message>
+        <location line="+255"/>
+        <location filename="../src/mainwindow_gittool.cpp" line="+151"/>
+        <source>Tahni</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Opens Tahni, the built-in git client: save versions, branches, history, push and pull, with Undo for every action.</source>
+        <translation>Abre o Tahni, o cliente git integrado: salve versões, branches, histórico, push e pull, com Desfazer para cada ação.</translation>
+    </message>
+    <message>
+        <location line="+225"/>
         <source>On-Screen Keyboard</source>
         <translation>Teclado virtual</translation>
     </message>
@@ -8093,12 +13071,12 @@ Continuar?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2632"/>
+        <location line="+2805"/>
         <source>Compare</source>
         <translation>Comparar</translation>
     </message>
     <message>
-        <location line="-2632"/>
+        <location line="-2805"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>São necessárias pelo menos 2 abas abertas para comparar.</translation>
     </message>
@@ -8118,32 +13096,25 @@ Continuar?</translation>
         <translation>Formatador SQL</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
         <source>Compare (inbuilt)</source>
         <translation>Comparar (integrado)</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation>Comparação de arquivos/abas lado a lado. Experiência inspirada no plugin ComparePlus de Pavel Nedev para o Notepad++ (https://github.com/pnedev/comparePlus).</translation>
+        <source>Compare two files or tabs side by side, with every difference marked.</source>
+        <translation>Comparação lado a lado de dois arquivos ou abas, com cada diferença marcada.</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Git Integration (inbuilt)</source>
-        <translation>Integração com Git (integrada)</translation>
-    </message>
-    <message>
-        <location line="+40"/>
         <source>Working copy</source>
-        <translation>Cópia de trabalho</translation>
+        <translation type="vanished">Cópia de trabalho</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>Resolve conflicts — %1</source>
-        <translation>Resolver conflitos — %1</translation>
+        <translation type="vanished">Resolver conflitos — %1</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+4"/>
         <source>JSON Tools (inbuilt)</source>
         <translation>Ferramentas JSON (integradas)</translation>
     </message>
@@ -8504,13 +13475,24 @@ Reinicie o Notepatra.</translation>
         </translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+232"/>
+        <source>
+
+GIT
+  %1Tahni (versions, branches, Undo)</source>
+        <translation>
+
+GIT
+  %1Tahni (versões, branches, Desfazer)</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;%3 file extensions · %4 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number, %3 = file extension count, %4 = lexer count.</extracomment>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;O primeiro editor criado para a era da IA.&lt;/p&gt;&lt;p&gt;Um editor de código nativo e extremamente rápido para Linux, macOS e Windows.&lt;br&gt;C++ + Rust nativos. Sem Electron.&lt;br&gt;%3 extensões de arquivo · %4 analisadores léxicos de linguagens. Sistema de plugins. Arquivos de 2 GB.&lt;br&gt;6 back-ends de IA — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetria.&lt;/p&gt;&lt;p&gt;Site: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Código-fonte: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Idealizado por &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Criado com o Claude.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2190"/>
+        <location line="+2457"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>Digitação: %1</translation>
@@ -8520,7 +13502,7 @@ Reinicie o Notepatra.</translation>
         <translation type="vanished">Macro reproduzida %1 vez(es).</translation>
     </message>
     <message>
-        <location line="-2452"/>
+        <location line="-2721"/>
         <source>&amp;Save Current Macro...</source>
         <translation>&amp;Salvar macro atual...</translation>
     </message>
@@ -8828,7 +13810,7 @@ INSERIR
   %2Código hexadecimal &lt;-&gt; caractere (como no Word)</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Check for Updates...</source>
         <translation>Verificar atualizações...</translation>
     </message>
@@ -8952,7 +13934,12 @@ INSERIR
         <translation>Abrir o terminal integrado</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>Open Tahni, the git client: branches, history, commit, push and pull</source>
+        <translation>Abrir o Tahni, o cliente git: branches, histórico, commit, push e pull</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Compare</source>
         <comment>toolbar button</comment>
         <translation>Comparar</translation>
@@ -9021,7 +14008,7 @@ INSERIR
         <translation>Alternar Pré-visualização — Markdown / HTML / .ipynb / células SQL (%1) — LIGADO / DESLIGADO</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+38"/>
         <source>Open a file first</source>
         <translation>Abra um arquivo primeiro</translation>
     </message>
@@ -9031,12 +14018,17 @@ INSERIR
         <translation>Selecione o código primeiro e pressione Ctrl+I</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+101"/>
+        <source>Unsaved edits from the last session were not replayed: %1.</source>
+        <translation>As edições não salvas da última sessão não foram reaplicadas: %1.</translation>
+    </message>
+    <message>
+        <location line="+265"/>
         <source>Another Notepatra window is restoring your saved session — this window opened separately and won&apos;t auto-save the session.</source>
         <translation>Outra janela do Notepatra está restaurando sua sessão salva — esta janela foi aberta separadamente e não salvará a sessão automaticamente.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>The previous Notepatra session didn&apos;t finish restoring — likely a file in your tab list hung on open.
 Your tab list is preserved at:
 %1
@@ -9047,18 +14039,23 @@ Sua lista de abas foi preservada em:
 Para tentar de novo, remova a entrada problemática desse arquivo e renomeie-o de volta para session.json.</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+88"/>
+        <source>The latest edits of tab &quot;%1&quot; were not replayed: %2.</source>
+        <translation>As últimas edições da aba &quot;%1&quot; não foram reaplicadas: %2.</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Session tab dropped — file could not be read: %1</source>
         <translation>Aba da sessão descartada — não foi possível ler o arquivo: %1</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+72"/>
+        <location line="+86"/>
         <source>Session tab dropped — file no longer exists: %1</source>
         <translation>Aba da sessão descartada — o arquivo não existe mais: %1</translation>
     </message>
     <message>
-        <location line="+125"/>
+        <location line="+145"/>
         <source>…and %1 more</source>
         <translation>…e mais %1</translation>
     </message>
@@ -9068,12 +14065,21 @@ Para tentar de novo, remova a entrada problemática desse arquivo e renomeie-o d
         <translation>Notepatra — avisos de inicialização</translation>
     </message>
     <message>
-        <location line="+180"/>
+        <location line="+202"/>
         <source>File Deleted</source>
         <translation>Arquivo excluído</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>The Git action took &quot;%1&quot; out of the folder.
+
+Keep this file in editor?</source>
+        <translation>A ação do Git tirou &quot;%1&quot; da pasta.
+
+Manter este arquivo no editor?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>The file &quot;%1&quot; has been deleted by another program.
 
 Keep this file in editor?</source>
@@ -9082,12 +14088,27 @@ Keep this file in editor?</source>
 Manter este arquivo no editor?</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+49"/>
         <source>File Changed</source>
         <translation>Arquivo alterado</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>The Git action changed &quot;%1&quot;, and its tab has changes you have not saved.
+
+Do you want to reload it?
+
+  Yes = Reload from disk (lose your changes)
+  No = Keep your version</source>
+        <translation>A ação do Git alterou &quot;%1&quot;, e a aba dele tem alterações que você não salvou.
+
+Deseja recarregá-lo?
+
+  Sim = Recarregar do disco (perder suas alterações)
+  Não = Manter a sua versão</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>The file &quot;%1&quot; has been modified by another program.
 
 Do you want to reload it?
@@ -9277,11 +14298,31 @@ Notepatra v%1</translation>
         <source>Later</source>
         <translation>Mais tarde</translation>
     </message>
+    <message>
+        <location line="-4205"/>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>A quebra de linha automática fica desligada em arquivos acima de %1 MB: quebrá-los congelaria o editor.</translation>
+    </message>
+    <message>
+        <location line="+2736"/>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>Não foi possível restaurar o texto não salvo da aba &quot;%1&quot;: o arquivo de recuperação está faltando.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow_gittool.cpp" line="-37"/>
+        <source>Resolve conflicts - %1</source>
+        <translation>Resolver conflitos - %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>All conflicts resolved. Save the file, then press Mark resolved in Tahni.</source>
+        <translation>Todos os conflitos foram resolvidos. Salve o arquivo e clique em Marcar como resolvido no Tahni.</translation>
+    </message>
 </context>
 <context>
     <name>McpBridge</name>
     <message>
-        <location filename="../src/mcp_bridge.cpp" line="+582"/>
+        <location filename="../src/mcp_bridge.cpp" line="+560"/>
         <source>The text is %1 characters long; the preview leaves out %2 characters in the middle.</source>
         <translation>O texto tem %1 caracteres; a pré-visualização omite %2 caracteres do meio.</translation>
     </message>
@@ -9314,13 +14355,13 @@ Notepatra v%1</translation>
         <translation>... e mais %1</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+29"/>
         <source>[code points: %1]</source>
         <extracomment>Approval card: %1 lists the branch name&apos;s characters as U+XXXX code points.</extracomment>
         <translation>[pontos de código: %1]</translation>
     </message>
     <message>
-        <location line="+1660"/>
+        <location line="+1757"/>
         <source>insert %1 chars into &apos;%2&apos; at line %3, col %4</source>
         <translation>inserir %1 caracteres em &apos;%2&apos; na linha %3, coluna %4</translation>
     </message>
@@ -9356,7 +14397,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1853"/>
+        <location line="+1890"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -9364,8 +14405,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1851"/>
-        <location line="+1853"/>
+        <location line="-1888"/>
+        <location line="+1890"/>
         <source>
 
 Replace with:
@@ -9377,7 +14418,7 @@ Substituir por:
 </translation>
     </message>
     <message>
-        <location line="-1852"/>
+        <location line="-1889"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(nada: a ocorrência é excluída)</translation>
     </message>
@@ -9392,7 +14433,7 @@ Substituir por:
         <translation>salvar &apos;%1&apos; em %2</translation>
     </message>
     <message>
-        <location line="+316"/>
+        <location line="+329"/>
         <source>create note &apos;%1&apos; (%2 chars)</source>
         <translation>criar a nota &apos;%1&apos; (%2 caracteres)</translation>
     </message>
@@ -9413,14 +14454,14 @@ Substituir por:
     </message>
     <message>
         <location line="+82"/>
-        <location line="+369"/>
-        <location line="+85"/>
-        <location line="+1879"/>
+        <location line="+377"/>
+        <location line="+101"/>
+        <location line="+1626"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>SOBRESCREVER o arquivo existente: %1</translation>
     </message>
     <message>
-        <location line="-2330"/>
+        <location line="-2101"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>exportar &apos;%1&apos; como %2 para %3</translation>
     </message>
@@ -9435,12 +14476,12 @@ Substituir por:
         <translation>(código-fonte vazio)</translation>
     </message>
     <message>
-        <location line="+232"/>
+        <location line="+240"/>
         <source>export query results from &apos;%1&apos; to %2</source>
         <translation>exportar os resultados da consulta de &apos;%1&apos; para %2</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+100"/>
         <source>export a chart as %1 to %2</source>
         <translation>exportar um gráfico como %1 para %2</translation>
     </message>
@@ -9637,12 +14678,11 @@ Ocorrências por aba:
         <translation type="vanished">git checkout -- em %1: descartar as alterações sem commit em %2 arquivo(s)</translation>
     </message>
     <message>
-        <location line="+260"/>
         <source>Data loss: the working-tree changes in these files are thrown away and cannot be recovered. Each file goes back to its staged (or last committed) content; staged changes are kept and untracked files are never touched.</source>
-        <translation>Perda de dados: as alterações da árvore de trabalho nestes arquivos são descartadas e não podem ser recuperadas. Cada arquivo volta ao conteúdo do stage (ou do último commit); as alterações no stage são mantidas e arquivos não rastreados nunca são tocados.</translation>
+        <translation type="vanished">Perda de dados: as alterações da árvore de trabalho nestes arquivos são descartadas e não podem ser recuperadas. Cada arquivo volta ao conteúdo do stage (ou do último commit); as alterações no stage são mantidas e arquivos não rastreados nunca são tocados.</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+381"/>
         <source>Staged files on the credential deny-list: %1</source>
         <translation>Arquivos no stage que estão na lista de bloqueio de credenciais: %1</translation>
     </message>
@@ -9650,8 +14690,42 @@ Ocorrências por aba:
         <source>git commit on branch &apos;%1&apos; in %2: %3 staged file(s); hooks run</source>
         <translation type="vanished">git commit na branch &apos;%1&apos; em %2: %3 arquivo(s) no stage; os hooks são executados</translation>
     </message>
-    <message>
+    <message numerus="yes">
+        <location line="-77"/>
+        <source>discard the uncommitted changes (staged and unstaged) in %n file(s) in %1</source>
+        <translation>
+            <numerusform>descartar as alterações sem commit (no stage e fora dele) em %n arquivo em %1</numerusform>
+            <numerusform>descartar as alterações sem commit (no stage e fora dele) em %n arquivos em %1</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <location line="+6"/>
+        <source>and delete %n untracked file(s)</source>
+        <translation>
+            <numerusform>e excluir %n arquivo não rastreado</numerusform>
+            <numerusform>e excluir %n arquivos não rastreados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Deleted:</source>
+        <translation>Excluídos:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Data loss risk: the uncommitted changes in these files are thrown away (staged ones too). A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>Risco de perda de dados: as alterações sem commit nestes arquivos são descartadas (inclusive as do stage). Uma cópia de segurança é mantida, então Desfazer no Tahni (ou git_undo) pode trazê-las de volta.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file(s) added); hooks run</source>
+        <translation>
+            <numerusform>git commit --amend na branch &apos;%1&apos; em %2: substituir o último commit (%n arquivo do stage adicionado); os hooks são executados</numerusform>
+            <numerusform>git commit --amend na branch &apos;%1&apos; em %2: substituir o último commit (%n arquivos do stage adicionados); os hooks são executados</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Message:
 %1
 
@@ -9664,7 +14738,7 @@ Arquivos no stage:
 %2</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+65"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3 and switch to it</source>
         <translation>criar a branch &apos;%1&apos; no commit atual de &apos;%2&apos; em %3 e mudar para ela</translation>
     </message>
@@ -9674,9 +14748,295 @@ Arquivos no stage:
         <translation>criar a branch &apos;%1&apos; no commit atual de &apos;%2&apos; em %3</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+4"/>
+        <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3 and switch to it</source>
+        <translation>criar a branch &apos;%1&apos; em &apos;%2&apos; em %3 e mudar para ela</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3</source>
+        <translation>criar a branch &apos;%1&apos; em &apos;%2&apos; em %3</translation>
+    </message>
+    <message>
+        <location line="+66"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos; (git refuses if it would overwrite local changes; open files reload from disk)</source>
         <translation>mudar de branch em %1: &apos;%2&apos; -&gt; &apos;%3&apos; (o git recusa se isso sobrescrever alterações locais; os arquivos abertos são recarregados do disco)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+79"/>
+        <source>git stash push in %1: set aside the changes in %n tracked file(s) (untracked files stay)</source>
+        <translation>
+            <numerusform>git stash push em %1: guardar as alterações de %n arquivo rastreado (os não rastreados ficam)</numerusform>
+            <numerusform>git stash push em %1: guardar as alterações de %n arquivos rastreados (os não rastreados ficam)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>git stash drop in %1: delete stash@{%2} (&apos;%3&apos;)</source>
+        <translation>git stash drop em %1: excluir stash@{%2} (&apos;%3&apos;)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A copy is kept, so Undo in Tahni (or git_undo) can bring the stash back.</source>
+        <translation>Uma cópia é mantida, então Desfazer no Tahni (ou git_undo) pode trazer o stash de volta.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and drop it if it applies cleanly</source>
+        <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
+        <translation>git stash %1 em %2: reaplicar stash@{%3} (&apos;%4&apos;) e removê-lo se for aplicado sem conflitos</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and keep it</source>
+        <translation>git stash %1 em %2: reaplicar stash@{%3} (&apos;%4&apos;) e mantê-lo</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+39"/>
+        <source>git fetch --all --prune in %1: download what is new from %n remote(s) (network; your files and branches do not change)</source>
+        <translation>
+            <numerusform>git fetch --all --prune em %1: baixar as novidades de %n remoto (rede; seus arquivos e branches não mudam)</numerusform>
+            <numerusform>git fetch --all --prune em %1: baixar as novidades de %n remotos (rede; seus arquivos e branches não mudam)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+372"/>
+        <source>undo in %1: %2</source>
+        <translation>desfazer em %1: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+390"/>
+        <source>rewrite history of &apos;%1&apos; in %2: the newest %n commit(s) become %3</source>
+        <translation>
+            <numerusform>reescrever o histórico de &apos;%1&apos; em %2: %n commit mais recente vira %3</numerusform>
+            <numerusform>reescrever o histórico de &apos;%1&apos; em %2: os %n commits mais recentes viram %3</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
+        <translation type="vanished">Os ids dos commits mudam. Um backup é mantido, então Desfazer na ferramenta Git (ou git_undo) restaura o histórico.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>Os ids dos commits mudam. Um backup é mantido, então Desfazer no Tahni (ou git_undo) restaura o histórico.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>%n of these commits are already on the server.</source>
+        <translation>
+            <numerusform>%n destes commits já está no servidor.</numerusform>
+            <numerusform>%n destes commits já estão no servidor.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>git merge --no-ff &apos;%1&apos; into &apos;%2&apos; in %3 (always makes a merge commit; stops on conflicts)</source>
+        <translation>git merge --no-ff &apos;%1&apos; em &apos;%2&apos; em %3 (sempre cria um commit de mesclagem; para em caso de conflitos)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>git merge &apos;%1&apos; into &apos;%2&apos; in %3 (stops on conflicts)</source>
+        <translation>git merge &apos;%1&apos; em &apos;%2&apos; em %3 (para em caso de conflitos)</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>git revert %1 in %2: add a new commit on &apos;%3&apos; that undoes it (stops on conflicts)</source>
+        <translation>git revert %1 em %2: adicionar um novo commit em &apos;%3&apos; que o desfaz (para em caso de conflitos)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>git cherry-pick %1 in %2: copy it onto &apos;%3&apos; as a new commit (stops on conflicts)</source>
+        <translation>git cherry-pick %1 em %2: copiá-lo para &apos;%3&apos; como um novo commit (para em caso de conflitos)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>mark %n file(s) as resolved in %1 (git add)</source>
+        <translation>
+            <numerusform>marcar %n arquivo como resolvido em %1 (git add)</numerusform>
+            <numerusform>marcar %n arquivos como resolvidos em %1 (git add)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+16"/>
+        <source>resolve %n conflicted file(s) in %1 by keeping our side (the current branch)</source>
+        <translation>
+            <numerusform>resolver %n arquivo em conflito em %1 mantendo o nosso lado (a branch atual)</numerusform>
+            <numerusform>resolver %n arquivos em conflito em %1 mantendo o nosso lado (a branch atual)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>resolve %n conflicted file(s) in %1 by keeping their side (the incoming change)</source>
+        <translation>
+            <numerusform>resolver %n arquivo em conflito em %1 mantendo o lado deles (a alteração recebida)</numerusform>
+            <numerusform>resolver %n arquivos em conflito em %1 mantendo o lado deles (a alteração recebida)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The other side&apos;s changes in these files are dropped. Undo in Tahni (or git_undo) brings them back.</source>
+        <translation>As alterações do outro lado nestes arquivos são descartadas. Desfazer no Tahni (ou git_undo) as traz de volta.</translation>
+    </message>
+    <message>
+        <location line="+52"/>
+        <source>continue the %1 in progress in %2</source>
+        <translation>continuar o %1 em andamento em %2</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>abort the %1 in progress in %2 and go back to how things were before it started</source>
+        <translation>abortar o %1 em andamento em %2 e voltar ao estado de antes de ele começar</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Changes made while resolving are thrown away. A safety copy of your files is kept.</source>
+        <translation>As alterações feitas durante a resolução são descartadas. Uma cópia de segurança dos seus arquivos é mantida.</translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>create tag &apos;%1&apos; at %2 in %3</source>
+        <translation>criar a tag &apos;%1&apos; em %2 em %3</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>create annotated tag &apos;%1&apos; at %2 in %3</source>
+        <translation>criar a tag anotada &apos;%1&apos; em %2 em %3</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>delete tag &apos;%1&apos; in %2 (only here, not on the server)</source>
+        <translation>excluir a tag &apos;%1&apos; em %2 (só aqui, não no servidor)</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>git push %1 tag &apos;%2&apos; from %3 (network)</source>
+        <translation>git push %1 da tag &apos;%2&apos; a partir de %3 (rede)</translation>
+    </message>
+    <message>
+        <location line="+91"/>
+        <source>check that %1 answers (git ls-remote; network; nothing changes)</source>
+        <translation>verificar se %1 responde (git ls-remote; rede; nada muda)</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>git remote add &apos;%1&apos; %2 in %3</source>
+        <translation>git remote add &apos;%1&apos; %2 em %3</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>point remote &apos;%1&apos; at %2 in %3</source>
+        <translation>apontar o remoto &apos;%1&apos; para %2 em %3</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>rename remote &apos;%1&apos; to &apos;%2&apos; in %3</source>
+        <translation>renomear o remoto &apos;%1&apos; para &apos;%2&apos; em %3</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>remove remote &apos;%1&apos; from %2</source>
+        <translation>remover o remoto &apos;%1&apos; de %2</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Its remote-tracking branches go too. Undo in Tahni (or git_undo) adds it back.</source>
+        <translation>As branches de rastreamento remoto dele também saem. Desfazer no Tahni (ou git_undo) o adiciona de volta.</translation>
+    </message>
+    <message>
+        <location line="+82"/>
+        <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3 and switch to it</source>
+        <translation>criar a branch local &apos;%1&apos; rastreando &apos;%2&apos; em %3 e mudar para ela</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3</source>
+        <translation>criar a branch local &apos;%1&apos; rastreando &apos;%2&apos; em %3</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>git push -u %1 %2 in %3: publish &apos;%2&apos; and link it (network; never forced)</source>
+        <translation>git push -u %1 %2 em %3: publicar &apos;%2&apos; e vinculá-la (rede; nunca forçado)</translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>delete branch &apos;%1&apos; on the server &apos;%2&apos; (from %3; network)</source>
+        <translation>excluir a branch &apos;%1&apos; no servidor &apos;%2&apos; (a partir de %3; rede)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Notepatra has no copy of this branch, so it cannot be restored afterwards.</source>
+        <translation>O Notepatra não tem cópia desta branch, então ela não poderá ser restaurada depois.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It goes for everyone using the server. Undo in Tahni (or git_undo) can upload it again.</source>
+        <translation>Ela some para todos que usam o servidor. Desfazer no Tahni (ou git_undo) pode enviá-la de novo.</translation>
+    </message>
+    <message>
+        <location line="+65"/>
+        <source>rename branch &apos;%1&apos; to &apos;%2&apos; in %3</source>
+        <translation>renomear a branch &apos;%1&apos; para &apos;%2&apos; em %3</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>delete branch &apos;%1&apos; in %2, even if it has commits no other branch has (it was at %3)</source>
+        <translation>excluir a branch &apos;%1&apos; em %2, mesmo que tenha commits que nenhuma outra branch tem (estava em %3)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>delete branch &apos;%1&apos; in %2 (it was at %3)</source>
+        <translation>excluir a branch &apos;%1&apos; em %2 (estava em %3)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Its last commit is kept, so Undo in Tahni (or git_undo) can bring the branch back.</source>
+        <translation>O último commit dela é mantido, então Desfazer no Tahni (ou git_undo) pode trazer a branch de volta.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>link branch &apos;%1&apos; to &apos;%2&apos; in %3 (pull and push use it)</source>
+        <translation>vincular a branch &apos;%1&apos; a &apos;%2&apos; em %3 (pull e push a usam)</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>git reset --%1 in %2: move &apos;%3&apos; to %4</source>
+        <translation>git reset --%1 em %2: mover &apos;%3&apos; para %4</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commits that leave the branch:</source>
+        <translation>Commits que saem da branch:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Uncommitted changes thrown away:</source>
+        <translation>Alterações sem commit descartadas:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Data loss risk: uncommitted changes in tracked files are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>Risco de perda de dados: as alterações sem commit nos arquivos rastreados são descartadas. Uma cópia de segurança é mantida, então Desfazer no Tahni (ou git_undo) pode trazê-las de volta.</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>set your git name and email for every repository (global) to %1 &lt;%2&gt;</source>
+        <translation>definir seu nome e e-mail do git para todos os repositórios (global) como %1 &lt;%2&gt;</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>set your git name and email for %3 to %1 &lt;%2&gt;</source>
+        <translation>definir seu nome e e-mail do git para %3 como %1 &lt;%2&gt;</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>git clone %1 into %2 (network)</source>
+        <translation>git clone %1 em %2 (rede)</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>git init in %1: start keeping versions of this folder</source>
+        <translation>git init em %1: começar a guardar versões desta pasta</translation>
     </message>
     <message>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
@@ -9688,7 +15048,7 @@ Arquivos no stage:
         <translation type="vanished">git stash push -u em %1: guardar as alterações de %2 arquivo(s), incluindo os não rastreados (&apos;%3&apos;)</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="-1846"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
         <translation>git stash %1 em %2: reaplicar o stash mais recente (stash@{0}) e removê-lo se for aplicado sem conflitos</translation>
@@ -9699,29 +15059,39 @@ Arquivos no stage:
         <translation>git stash %1 em %2: reaplicar o stash mais recente (stash@{0}) e mantê-lo</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="-37"/>
+        <location line="+1160"/>
         <source>Message:
 </source>
         <translation>Mensagem:
 </translation>
     </message>
     <message>
-        <location line="+30"/>
         <source>git fetch from remote &apos;%1&apos; in %2 (network)</source>
-        <translation>git fetch do remoto &apos;%1&apos; em %2 (rede)</translation>
+        <translation type="vanished">git fetch do remoto &apos;%1&apos; em %2 (rede)</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-1005"/>
         <source>git pull --ff-only: fast-forward &apos;%1&apos; to &apos;%2&apos; in %3 (network; refused if the branches diverged)</source>
         <translation>git pull --ff-only: avançar &apos;%1&apos; até &apos;%2&apos; em %3 (rede; recusado se as branches divergiram)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
+        <source>git pull: merge &apos;%2&apos; into &apos;%1&apos; in %3 (network; may create a merge commit or stop on conflicts)</source>
+        <translation>git pull: mesclar &apos;%2&apos; em &apos;%1&apos; em %3 (rede; pode criar um commit de mesclagem ou parar em caso de conflitos)</translation>
+    </message>
+    <message>
+        <location line="+89"/>
+        <source>git push -u: send &apos;%1&apos; to &apos;%2&apos; in %3 and link them (network; never forced)</source>
+        <translation>git push -u: enviar &apos;%1&apos; para &apos;%2&apos; em %3 e vinculá-las (rede; nunca forçado)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>git push: send &apos;%1&apos; to &apos;%2&apos; in %3 (network; never forced)</source>
         <translation>git push: enviar &apos;%1&apos; para &apos;%2&apos; em %3 (rede; nunca forçado)</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location filename="../src/mcp_bridge.cpp" line="+243"/>
         <source>stage hunk %1 of %2 (%3) into the git index</source>
         <translation>adicionar o bloco %1 de %2 (%3) ao índice do git</translation>
     </message>
@@ -9772,7 +15142,7 @@ Arquivos no stage:
         <translation type="vanished">adiar o lembrete da nota &apos;%1&apos; por %2 minuto(s), até %3</translation>
     </message>
     <message numerus="yes">
-        <location line="-1497"/>
+        <location line="-1244"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: salvar %n arquivo modificado no disco</numerusform>
@@ -9844,7 +15214,7 @@ Arquivos no stage:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+575"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="-676"/>
         <source>git add in %1: stage %n file(s)</source>
         <translation>
             <numerusform>git add em %1: adicionar %n arquivo ao stage</numerusform>
@@ -9852,7 +15222,7 @@ Arquivos no stage:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+34"/>
         <source>git reset in %1: unstage %n file(s) (the working copy is kept)</source>
         <translation>
             <numerusform>git reset em %1: remover %n arquivo do stage (a cópia de trabalho é mantida)</numerusform>
@@ -9860,15 +15230,14 @@ Arquivos no stage:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %n file(s)</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>git checkout -- em %1: descartar as alterações sem commit em %n arquivo</numerusform>
             <numerusform>git checkout -- em %1: descartar as alterações sem commit em %n arquivos</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+37"/>
+        <location line="+163"/>
         <source>git commit on branch &apos;%1&apos; in %2: %n staged file(s); hooks run</source>
         <translation>
             <numerusform>git commit na branch &apos;%1&apos; em %2: %n arquivo no stage; os hooks são executados</numerusform>
@@ -9876,7 +15245,20 @@ Arquivos no stage:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+93"/>
+        <location line="+149"/>
+        <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file(s) (open files reload from disk)</source>
+        <translation>
+            <numerusform>mudar de branch em %1: &apos;%2&apos; -&gt; &apos;%3&apos;, descartando as alterações sem commit em %n arquivo (os arquivos abertos são recarregados do disco)</numerusform>
+            <numerusform>mudar de branch em %1: &apos;%2&apos; -&gt; &apos;%3&apos;, descartando as alterações sem commit em %n arquivos (os arquivos abertos são recarregados do disco)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Data loss risk: uncommitted changes are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>Risco de perda de dados: as alterações sem commit são descartadas. Uma cópia de segurança é mantida, então Desfazer no Tahni (ou git_undo) pode trazê-las de volta.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+57"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included</source>
         <translation>
             <numerusform>git stash push -u em %1: guardar as alterações de %n arquivo, incluindo os não rastreados</numerusform>
@@ -9884,16 +15266,15 @@ Arquivos no stage:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+4"/>
+        <location line="+5"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included (&apos;%2&apos;)</source>
-        <extracomment>%2 is the stash message the client supplied.</extracomment>
         <translation>
             <numerusform>git stash push -u em %1: guardar as alterações de %n arquivo, incluindo os não rastreados (&apos;%2&apos;)</numerusform>
             <numerusform>git stash push -u em %1: guardar as alterações de %n arquivos, incluindo os não rastreados (&apos;%2&apos;)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+264"/>
+        <location filename="../src/mcp_bridge.cpp" line="+725"/>
         <source>snooze the reminder on note &apos;%1&apos; for %n minute(s), until %2</source>
         <translation>
             <numerusform>adiar o lembrete da nota &apos;%1&apos; por %n minuto, até %2</numerusform>
@@ -9965,7 +15346,7 @@ Arquivos no stage:
         <translation>driver %1, banco de dados %2, host %3</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+93"/>
         <source>This changes data in the database. Notepatra cannot undo it.</source>
         <translation>Isso altera dados no banco de dados. O Notepatra não pode desfazer essa alteração.</translation>
     </message>
@@ -10254,7 +15635,7 @@ Arquivos no stage:
 <context>
     <name>NppStatusBar</name>
     <message>
-        <location filename="../src/statusbar.cpp" line="+44"/>
+        <location filename="../src/statusbar.cpp" line="+45"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
         <translation>comprimento : %1   linhas : %2   palavras : %3</translation>
@@ -10266,7 +15647,7 @@ Arquivos no stage:
         <translation>comprimento : %1   linhas : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4431"/>
+        <location filename="../src/mainwindow.cpp" line="-3152"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -10586,7 +15967,7 @@ Arquivos no stage:
 <context>
     <name>OllamaStatus</name>
     <message>
-        <location filename="../src/ollamastatus.h" line="+32"/>
+        <location filename="../src/ollamastatus.h" line="+33"/>
         <source>Checking Ollama...</source>
         <translation>Verificando o Ollama...</translation>
     </message>
@@ -10596,7 +15977,7 @@ Arquivos no stage:
         <translation>Modelo:</translation>
     </message>
     <message numerus="yes">
-        <location line="+30"/>
+        <location line="+36"/>
         <source>Ollama running (%n model(s))</source>
         <translation>
             <numerusform>Ollama em execução (%n modelo)</numerusform>
@@ -10685,7 +16066,7 @@ Arquivos no stage:
 <context>
     <name>PasswordGenPanel</name>
     <message>
-        <location filename="../src/passwordgen.cpp" line="+189"/>
+        <location filename="../src/passwordgen.cpp" line="+190"/>
         <source>Press Generate.</source>
         <translation>Clique em Gerar.</translation>
     </message>
@@ -10747,12 +16128,12 @@ Alterar qualquer configuração também gera de novo automaticamente, então o q
     </message>
     <message>
         <location line="+3"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Insert into editor</source>
         <translation>Inserir no editor</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10762,12 +16143,12 @@ Depois que estiver em um buffer do editor, não fica mais coberto pelas garantia
     </message>
     <message>
         <location line="+4"/>
-        <location line="+790"/>
+        <location line="+792"/>
         <source>Open in new tab</source>
         <translation>Abrir em nova aba</translation>
     </message>
     <message>
-        <location line="-789"/>
+        <location line="-791"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10794,12 +16175,12 @@ Alt+1</translation>
     <message>
         <location line="+3"/>
         <location line="+179"/>
-        <location line="+461"/>
+        <location line="+463"/>
         <source>Passphrase</source>
         <translation>Frase secreta</translation>
     </message>
     <message>
-        <location line="-639"/>
+        <location line="-641"/>
         <source>Join whole words from a built-in word list.
 Lower entropy per character but far easier to type, read aloud and remember.
 
@@ -10811,12 +16192,12 @@ Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+598"/>
+        <location line="+600"/>
         <source>SSH key</source>
         <translation>Chave SSH</translation>
     </message>
     <message>
-        <location line="-597"/>
+        <location line="-599"/>
         <source>Generate an OpenSSH key pair to put in authorized_keys.
 Nothing reaches the disk until you choose Save.
 
@@ -11051,7 +16432,7 @@ Vale log2(100) ≈ 6,6 bits e satisfaz os sites que exigem um dígito.</translat
         <translation>Não foi possível gerar com estas configurações.</translation>
     </message>
     <message>
-        <location line="+174"/>
+        <location line="+176"/>
         <source>Copied — clipboard clears in %1 seconds.</source>
         <translation>Copiado — a área de transferência será limpa em %1 segundos.</translation>
     </message>
@@ -11422,7 +16803,7 @@ Um arquivo existente nunca é sobrescrito — escolha outro nome.</translation>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+78"/>
+        <location filename="../src/preferences.cpp" line="+79"/>
         <source>Preferences</source>
         <translation>Preferências</translation>
     </message>
@@ -11517,7 +16898,32 @@ Um arquivo existente nunca é sobrescrito — escolha outro nome.</translation>
         <translation>Mostrar aba de Boas-vindas ao iniciar (quando não há arquivos de sessão para restaurar)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>Acessibilidade</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>Suporte a leitores de tela:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>Sempre ativo</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>Automático dá a um leitor de tela o texto completo de cada editor enquanto o sistema informar que há um em execução, e mantém arquivos muito grandes rápidos nos outros casos. Escolha Sempre ativo se a sua tecnologia assistiva não for detectada; digitar em arquivos muito grandes fica mais lento.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>Geral</translation>
     </message>
@@ -11822,18 +17228,18 @@ Use https:// or leave the Base URL empty.</source>
 Use https:// ou deixe a URL base vazia.</translation>
     </message>
     <message>
-        <location line="-419"/>
+        <location line="-446"/>
         <source>This Base URL uses plain http://: your API key and chat prompts would travel unencrypted, readable by anyone on the network between you and this host.</source>
         <extracomment>Before &quot;You are about to send your API key...&quot;, for a Base URL starting with http://.</extracomment>
         <translation>Esta URL base usa http:// sem criptografia: sua chave de API e seus prompts de chat trafegariam sem criptografia, legíveis por qualquer um na rede entre você e este host.</translation>
     </message>
     <message>
-        <location line="+496"/>
+        <location line="+523"/>
         <source>Non-vendor Base URL</source>
         <translation>URL base de terceiros</translation>
     </message>
     <message>
-        <location line="-503"/>
+        <location line="-530"/>
         <source>You are about to send your API key and chat prompts to a non-vendor host:
 
     %1
@@ -11946,7 +17352,7 @@ Continuar?</translation>
         <translation type="vanished">🔍 Pesquisa no projeto</translation>
     </message>
     <message>
-        <location filename="../src/projectsearch.cpp" line="+783"/>
+        <location filename="../src/projectsearch.cpp" line="+810"/>
         <source>Error: %1</source>
         <translation>Erro: %1</translation>
     </message>
@@ -12131,13 +17537,13 @@ pastas grandes de mídia).</translation>
         <translation>Pesquisar</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+513"/>
+        <location line="+12"/>
+        <location line="+490"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location line="-501"/>
+        <location line="-483"/>
         <source>Clear history</source>
         <translation>Limpar histórico</translation>
     </message>
@@ -12147,7 +17553,7 @@ pastas grandes de mídia).</translation>
         <translation>Remover todas as sessões de pesquisa empilhadas</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+26"/>
         <source>Enter a query to start.</source>
         <translation>Digite uma consulta para começar.</translation>
     </message>
@@ -12167,7 +17573,7 @@ pastas grandes de mídia).</translation>
         <translation>Copiar o texto da linha encontrada</translation>
     </message>
     <message>
-        <location line="+160"/>
+        <location line="+147"/>
         <source>⚠ Enter something to search for.</source>
         <translation>⚠ Digite algo para pesquisar.</translation>
     </message>
@@ -12272,7 +17678,7 @@ pastas grandes de mídia).</translation>
         </translation>
     </message>
     <message>
-        <location line="+438"/>
+        <location line="+439"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
         <translatorcomment>same-as-source</translatorcomment>
@@ -12283,7 +17689,7 @@ pastas grandes de mídia).</translation>
         <translation type="vanished">🔎  &quot;%1&quot;  %2 — pesquisando… · %3 · %4</translation>
     </message>
     <message>
-        <location line="-550"/>
+        <location line="-551"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>Percorrendo a árvore de pastas — 0 arquivos encontrados (0%)…</translation>
     </message>
@@ -12411,7 +17817,7 @@ pastas grandes de mídia).</translation>
         <translation type="vanished">%1 ocorrências encontradas em %2 arquivos em %3.</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+49"/>
         <source>no hits</source>
         <translation>nenhum resultado</translation>
     </message>
@@ -12430,8 +17836,8 @@ pastas grandes de mídia).</translation>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-453"/>
-        <location line="+454"/>
+        <location line="-454"/>
+        <location line="+455"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n arquivo</numerusform>
@@ -12464,7 +17870,7 @@ pastas grandes de mídia).</translation>
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1814"/>
+        <location line="-1812"/>
         <source>Invalid regex: %1</source>
         <translation>Regex inválida: %1</translation>
     </message>
@@ -12483,18 +17889,18 @@ pastas grandes de mídia).</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+407"/>
+        <location line="+408"/>
         <source>No environment</source>
         <translation>Nenhum ambiente</translation>
     </message>
     <message>
-        <location line="-406"/>
-        <location line="+412"/>
+        <location line="-407"/>
+        <location line="+413"/>
         <source>Environments come from http-client.env.json, and http-client.private.env.json for secrets, next to the .http file.</source>
         <translation>Os ambientes vêm de http-client.env.json, e de http-client.private.env.json para segredos, ao lado do arquivo .http.</translation>
     </message>
     <message>
-        <location line="-392"/>
+        <location line="-393"/>
         <source>https://api.example.com/users  or  {{baseUrl}}/users</source>
         <translation>https://api.example.com/users  ou  {{baseUrl}}/users</translation>
     </message>
@@ -12542,12 +17948,12 @@ Para requisições POST/PUT/PATCH. {{variables}} também funcionam aqui.</transl
     </message>
     <message>
         <location line="-28"/>
-        <location line="+1004"/>
+        <location line="+1005"/>
         <source>Import cURL</source>
         <translation>Importar cURL</translation>
     </message>
     <message>
-        <location line="-1003"/>
+        <location line="-1004"/>
         <source>Fill the request from a pasted curl command</source>
         <translation>Preencher a requisição a partir de um comando curl colado</translation>
     </message>
@@ -12648,7 +18054,7 @@ Para requisições POST/PUT/PATCH. {{variables}} também funcionam aqui.</transl
         <translation>ms</translation>
     </message>
     <message>
-        <location line="+262"/>
+        <location line="+263"/>
         <source>Environment file problem: %1</source>
         <translation>Problema no arquivo de ambiente: %1</translation>
     </message>
@@ -12902,7 +18308,7 @@ Enviando…</translation>
 <context>
     <name>RustCore</name>
     <message>
-        <location filename="../src/rustbridge.cpp" line="+296"/>
+        <location filename="../src/rustbridge.cpp" line="+342"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
         <translation>Os números de linha e coluna se referem ao texto antes da correção; Mostrar diff mostra os dois lados.</translation>
     </message>
@@ -12910,7 +18316,7 @@ Enviando…</translation>
 <context>
     <name>SearchResultsPanel</name>
     <message>
-        <location filename="../src/searchresults.cpp" line="+98"/>
+        <location filename="../src/searchresults.cpp" line="+99"/>
         <source>  Search Results</source>
         <translation>  Resultados da pesquisa</translation>
     </message>
@@ -13027,7 +18433,7 @@ Enviando…</translation>
         </translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+30"/>
         <source>  Line %1:	%2</source>
         <extracomment>Search results match row: %1 = line number, %2 = the line&apos;s text.</extracomment>
         <translation>  Linha %1:	%2</translation>
@@ -13036,7 +18442,7 @@ Enviando…</translation>
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../src/shortcut_hints.h" line="+101"/>
+        <location filename="../src/shortcut_hints.h" line="+106"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
         <translation>%1 ou %2</translation>
@@ -13086,13 +18492,13 @@ Enviando…</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+433"/>
+        <location line="+435"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>Correção com IA (Ollama)</translation>
     </message>
     <message>
-        <location line="-467"/>
+        <location line="-469"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>Pedir a um LLM local para corrigir erros de sintaxe SQL (preserva a intenção).</translation>
     </message>
@@ -13126,14 +18532,14 @@ Enviando…</translation>
         <translation>✓ %1 caracteres copiados para a área de transferência</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+124"/>
         <location line="+37"/>
-        <location line="+137"/>
+        <location line="+138"/>
         <source>Empty input — paste SQL into the panel below first</source>
         <translation>Entrada vazia — cole o SQL no painel abaixo primeiro</translation>
     </message>
     <message>
-        <location line="-169"/>
+        <location line="-170"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
         <translation>Formatando %1 caracteres (%2)...</translation>
@@ -13185,7 +18591,7 @@ Enviando…</translation>
         <translation>✓ Compacto — %1 caracteres, %2 linhas</translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+122"/>
         <source>Ollama not running — start it: ollama serve</source>
         <translation>O Ollama não está em execução — inicie-o: ollama serve</translation>
     </message>
@@ -13574,23 +18980,23 @@ Enviando…</translation>
 <context>
     <name>TerminalWidget</name>
     <message>
-        <location filename="../src/terminal.cpp" line="+318"/>
+        <location filename="../src/terminal.cpp" line="+342"/>
         <source>Terminal</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Terminal</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+464"/>
         <source>Type a command and press Enter…</source>
         <translation>Digite um comando e pressione Enter…</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-425"/>
         <source>Stop</source>
         <translation>Parar</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Terminate the running command</source>
         <translation>Encerrar o comando em execução</translation>
     </message>
@@ -13600,12 +19006,12 @@ Enviando…</translation>
         <translation>Copiar saída</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+42"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[exit %1]&lt;/span&gt;&lt;br&gt;</source>
         <translation>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[código de saída %1]&lt;/span&gt;&lt;br&gt;</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+23"/>
         <source>Terminal — %1</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Terminal — %1</translation>
@@ -13650,7 +19056,7 @@ Enviando…</translation>
         <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` não encontrado — instale o util-linux para executar CLIs interativas no próprio terminal.&lt;/span&gt;</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+32"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 running — type below to send input, press Stop to end it&lt;/span&gt;</source>
         <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 em execução — digite abaixo para enviar entrada, clique em Parar para encerrá-lo&lt;/span&gt;</translation>
     </message>
@@ -13985,7 +19391,7 @@ O download foi excluído. Sua instalação atual não foi alterada.</translation
 <context>
     <name>VirtualKeyboard</name>
     <message>
-        <location filename="../src/vkeyboard.cpp" line="+258"/>
+        <location filename="../src/vkeyboard.cpp" line="+264"/>
         <source>Keys</source>
         <translation>Teclas</translation>
     </message>
@@ -14128,7 +19534,7 @@ O download foi excluído. Sua instalação atual não foi alterada.</translation
 <context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+238"/>
+        <location filename="../src/welcome.cpp" line="+239"/>
         <source>Welcome to Notepatra</source>
         <translation>Boas-vindas ao Notepatra</translation>
     </message>
@@ -14410,7 +19816,7 @@ O download foi excluído. Sua instalação atual não foi alterada.</translation
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+572"/>
+        <location filename="../src/main.cpp" line="+582"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>Outro Notepatra está em execução, mas não responde — uma janela temporária foi aberta; sua sessão salva não foi alterada.</translation>
     </message>

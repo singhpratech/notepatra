@@ -9,7 +9,11 @@ repository = "https://github.com/singhpratech/notepatra"
 
 [lib]
 name = "notepad_core"
-crate-type = ["staticlib"]
+crate-type = ["staticlib", "rlib"]
+
+# cargo-fuzz builds with --cfg fuzzing (rust-core/fuzz); rlib lets it link.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
 
 [dependencies]
 memmap2 = "0.9"
@@ -30,6 +34,9 @@ sqlparser = { version = "0.55", default-features = false, features = ["std"] }
 ssh-key = { version = "0.6.7", default-features = false, features = ["std", "ed25519", "rsa", "p256", "p384", "encryption", "getrandom"] }
 rand_core = { version = "0.6.4", features = ["getrandom"] }
 zeroize = "1"
+zip = { version = "9", default-features = false, features = ["deflate-flate2"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+quick-xml = { version = "0.43", default-features = false }
 
 [dev-dependencies]
 html5ever = "0.40"

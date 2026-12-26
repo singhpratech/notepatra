@@ -2,8 +2,17 @@
 
 #include "editor.h"
 #include "typing_flush.h"
+#include "scintilla_keys.h"
 #include <algorithm>
+#include <QAccessible>
+#include <QAccessibleWidget>
+#include <QApplication>
+#include <QFutureInterface>
+#include <QFutureWatcher>
+#include <QGuiApplication>
 #include <QPointer>
+#include <QRunnable>
+#include <QThreadPool>
 #include <QTimer>
 #include <cstring>
 #include "unicode_text.h"
@@ -17,6 +26,8 @@
 #include "themes.h"
 #include "config.h"
 #include "hindi_words.h"
+#include "large_doc.h"
+#include "np_a11y.h"
 
 // ALL 45 QScintilla lexers
 #include <Qsci/qscilexerpython.h>
@@ -128,6 +139,7 @@
 #include <QFont>
 #include <QColor>
 #include <QFileInfo>
+#include <QLocale>
 #include <QHash>
 #include <QKeySequence>
 #include <QMenu>
@@ -144,6 +156,13 @@
 #include <QKeyEvent>
 #include <QToolTip>
 #include <QVector>
+#include <QClipboard>
+#include <QFrame>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QThread>
+#include <memory>
 #include "gitgutter.h"
 #include "theme_detect.h"
 #include "git_hunk_apply.h"
@@ -346,7 +365,77 @@ static QList<Editor *> &liveEditors() {
     return list;
 }
 
+// ── The text views' accessible ─────────────────────────────────────────
+// QScintilla gives every text view an accessible (what a screen reader reads
+// the text through) as soon as it is shown, whether or not anything reads
+// it: Qt asks for one to announce the widget. From then on QScintilla tells
+// it where the caret is after every scroll, caret move and repaint, and
+// finds the caret's character offset by counting every character before
+// it: about 60 ms a step deep in a 20 MB file, on each wheel step, Page Down
+// or arrow key, with no screen reader anywhere.
+//
+// So unless assistive technology needs it (NpA11y::fullSupportWanted(), which
+// is not Qt's "accessibility active": see np_a11y.h) a text view gets a plain
+// accessible instead (its role, name and state, without the text), which
+// QScintilla does not report to. When it becomes needed the plain ones are
+// dropped, and each view gets QScintilla's own the next time it is asked;
+// when it stops being needed, QScintilla's go and the plain ones come back.
+namespace {
+class PlainTextViewAccessible : public QAccessibleWidget {
+public:
+    explicit PlainTextViewAccessible(QWidget *w)
+        : QAccessibleWidget(w, QAccessible::EditableText) {}
+};
+
+QAccessibleInterface *textViewAccessible(const QString &className, QObject *object) {
+    // Asked for each class from the most derived up: Editor, then QsciScintilla
+    // (the compare and formatter panes start here).
+    if (className != QLatin1String("QsciScintilla") || !object || !object->isWidgetType())
+        return nullptr;
+    if (NpA11y::fullSupportWanted()) return nullptr;  // QScintilla's own
+    return new PlainTextViewAccessible(static_cast<QWidget *>(object));
+}
+
+void fullSupportChanged(bool wanted) {
+    // A screen reader gets every insert and delete again at once.
+    for (Editor *e : liveEditors()) e->applyChangeMask();
+    // Each view's accessible of the other kind goes: the plain ones when
+    // full support starts, QScintilla's when it stops (they would go on
+    // counting characters at every caret move). The next query makes the
+    // right one.
+    for (QWidget *w : QApplication::allWidgets()) {
+        if (!qobject_cast<QsciScintilla *>(w)) continue;
+        QAccessibleInterface *iface = QAccessible::queryAccessibleInterface(w);
+        const bool plain = dynamic_cast<PlainTextViewAccessible *>(iface) != nullptr;
+        if (iface && plain == wanted)
+            QAccessible::deleteAccessibleInterface(QAccessible::uniqueId(iface));
+    }
+    // A reader that started with the window open is told where the focus
+    // is, through the view's new accessible.
+    QWidget *focus = QApplication::focusWidget();
+    if (wanted && qobject_cast<QsciScintilla *>(focus)) {
+        QAccessibleEvent ev(focus, QAccessible::Focus);
+        QAccessible::updateAccessibility(&ev);
+    }
+}
+}  // namespace
+
+static void installTextViewAccessible() {
+    static bool installed = false;
+    if (installed) return;
+    installed = true;
+    QAccessible::installFactory(textViewAccessible);
+    QObject::connect(NpA11y::notifier(), &NpA11y::Notifier::changed, NpA11y::notifier(),
+                     &fullSupportChanged);
+}
+
 Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
+    m_fullModMask = long(SendScintilla(SCI_GETMODEVENTMASK));
+    m_settleTimer = new QTimer(this);
+    m_settleTimer->setSingleShot(true);
+    m_settleTimer->setInterval(0);
+    connect(m_settleTimer, &QTimer::timeout, this, &Editor::settleChange);
+    installTextViewAccessible();
     liveEditors().append(this);
     connect(this, &QObject::destroyed, [self = this]() { liveEditors().removeAll(self); });
     setupEditor();
@@ -365,6 +454,16 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     connect(this, &QsciScintilla::cursorPositionChanged, this, &Editor::onCursorMoved);
     connect(this, &QsciScintilla::marginClicked, this, &Editor::onMarginClicked);
 
+    // QScintilla's own handler first, as before, minus a list with no screen under it.
+    if (disconnect(this, SIGNAL(SCN_CHARADDED(int)), this, SLOT(handleCharAdded(int))))
+        connect(this, &QsciScintillaBase::SCN_CHARADDED, this, [this](int ch) {
+            const AutoCompletionSource src = autoCompletionSource();
+            const bool hold = src != AcsNone && !completionAnchorOnScreen();
+            if (hold) setAutoCompletionSource(AcsNone);
+            QMetaObject::invokeMethod(this, "handleCharAdded", Qt::DirectConnection, Q_ARG(int, ch));
+            if (hold) setAutoCompletionSource(src);
+        });
+
     // v0.1.91 — manual change-history tracking. SCN_MODIFIED tells us which
     // lines changed; SCN_SAVEPOINTREACHED tells us the user just saved (or
     // we just loaded — guarded by m_loadingFile).
@@ -373,6 +472,7 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     // Not for the characters of a word the phonetic composer is putting in:
     // it asks for suggestions itself when a word is picked with Enter or a click.
     connect(this, &QsciScintillaBase::SCN_CHARADDED, this, [this](int) {
+        settleChange();
         if (NpTypingFlush::committing() == 0) showUnicodeWordCompletion(true);
     });
     // "Enter is a new line" holds only for the suggestions shown after a
@@ -383,13 +483,16 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     connect(this, QOverload<const char *, int>::of(&QsciScintillaBase::SCN_AUTOCSELECTION), this,
             [this](const char *, int) { m_suggestEnterIsNewline = false; });
     connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
-            [this](int pos, int type, const char *, int length) {
-                trackCompletionWords(pos, type, length);
-                if (type & (0x01 | 0x02))  // insert / delete
-                    ++m_editStamp;  // undo and redo too: Alt+X remembers only its own last edit
+            [this](int pos, int type, const char *text, int length) {
+                onChangeNotice(pos, type, text, length);
             });
     connect(this, &QsciScintillaBase::SCN_MODIFIED,
             this, &Editor::onScintillaModified);
+    // convertEols' container undo actions, met by undo and redo.
+    connect(this, &QsciScintillaBase::SCN_MODIFIED, this,
+            [this](int, int type, const char *, int, int, int, int, int, int token, int) {
+                if ((type & 0x40000) && (type & (0x20 | 0x40))) eolUndoStep(token, type);
+            });
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTREACHED,
             this, &Editor::onSavePointReached);
     connect(this, &QsciScintillaBase::SCN_SAVEPOINTLEFT,
@@ -448,7 +551,7 @@ void Editor::setupEditor() {
     // SCI_SETADDITIONALCARETSBLINK / VISIBLE→ secondary carets render exactly like
     //                                          the primary so the user sees them all
     // SCI_SETRECTANGULARSELECTIONMODIFIER   → Alt+drag → column / rectangular select
-    //                                          (matches VS Code, Sublime, Notepad++)
+    //                                          (the usual editor convention)
     // After this is enabled the user can:
     //   • Ctrl+click anywhere to ADD a caret at that position
     //   • Alt+drag down 50 lines to make a column selection
@@ -491,35 +594,28 @@ void Editor::applyConfig() {
     // Tabs / indentation
     setIndentationsUseTabs(cfg.useTabs);
     setTabWidth(qMax(1, cfg.tabWidth));
-    setIndentationGuides(cfg.showIndentGuides);
     setAutoIndent(cfg.autoIndent);
 
     // Show Symbol state, so a newly-opened tab looks like every other tab and
     // the setting survives a restart.
     applySymbolSettings();
 
-    // Wrap
-    setWrapMode(cfg.wordWrap ? QsciScintilla::WrapWord : QsciScintilla::WrapNone);
+    // Word completion as configured; applySizeLimits() holds back
+    // QScintilla's whole-document word scan on a big document.
+    setAutoCompletionSource(cfg.autoComplete ? QsciScintilla::AcsAll : QsciScintilla::AcsNone);
+    setAutoCompletionThreshold(cfg.autoComplete ? qMax(1, cfg.autoCompleteThreshold) : -1);
+    m_heldCompletion = -1;
 
-    // Edge column ruler
-    if (cfg.showEdge) {
-        setEdgeMode(QsciScintilla::EdgeLine);
-        setEdgeColumn(qMax(1, cfg.edgeColumn));
-    } else {
-        setEdgeMode(QsciScintilla::EdgeNone);
-    }
+    // Wrap, indent guides, edge line, brace matching: as configured, within
+    // this document's size limits. Zoom, Preferences and theme changes all
+    // come through here, so a big tab never gets them back.
+    applySizeLimits();
 
     // Line-number margin
     setMarginLineNumbers(0, cfg.showLineNumbers);
     if (!cfg.showLineNumbers) setMarginWidth(0, 0);
     // (the actual margin width is computed by setupMargins() based on
     // line count; we just disable the lexer call when hidden)
-
-    // Auto-completion
-    setAutoCompletionSource(cfg.autoComplete ? QsciScintilla::AcsAll
-                                              : QsciScintilla::AcsNone);
-    setAutoCompletionThreshold(cfg.autoComplete
-                                  ? qMax(1, cfg.autoCompleteThreshold) : -1);
 
     // Fold style
     QsciScintilla::FoldStyle fs = QsciScintilla::BoxedTreeFoldStyle;
@@ -544,6 +640,164 @@ void Editor::applyConfig() {
     // Document rulers + crosshair (already had Config-driven setters)
     setDocumentRulersVisible(cfg.showDocumentRulers);
     setCrosshairVisible(cfg.showCrosshair);
+}
+
+namespace {
+// The flags of Scintilla's insert and delete notifications. A notification
+// goes out when it shares a bit with the mask, so masking these leaves the
+// before-change notices (and markers, folds, container steps) going out,
+// and the inserts and deletes not.
+constexpr long kChangeNoticeFlags =
+    QsciScintillaBase::SC_MOD_INSERTTEXT | QsciScintillaBase::SC_MOD_DELETETEXT |
+    QsciScintillaBase::SC_PERFORMED_USER | QsciScintillaBase::SC_PERFORMED_UNDO |
+    QsciScintillaBase::SC_PERFORMED_REDO | QsciScintillaBase::SC_MULTISTEPUNDOREDO |
+    QsciScintillaBase::SC_LASTSTEPINUNDOREDO | QsciScintillaBase::SC_MULTILINEUNDOREDO |
+    QsciScintillaBase::SC_STARTACTION;
+constexpr int kInsertNotice = QsciScintillaBase::SC_MOD_INSERTTEXT;
+constexpr int kDeleteNotice = QsciScintillaBase::SC_MOD_DELETETEXT;
+constexpr int kBeforeNotices =
+    QsciScintillaBase::SC_MOD_BEFOREINSERT | QsciScintillaBase::SC_MOD_BEFOREDELETE;
+constexpr int kUndoRedo =
+    QsciScintillaBase::SC_PERFORMED_UNDO | QsciScintillaBase::SC_PERFORMED_REDO;
+}  // namespace
+
+void Editor::onChangeNotice(int pos, int type, const char *text, int length) {
+    if (type & kBeforeNotices) {
+        settleChange();  // the change before this one
+        trackCompletionWords(pos, type, length);
+        // Before an insert / delete: the document is still as it was.
+        if (m_journal) m_journal->aboutToChange();
+        if (m_changesMasked) {
+            // No insert / delete notification follows: settleChange()
+            // finishes this one.
+            m_pendingChange.on = true;
+            m_pendingChange.insert = (type & QsciScintillaBase::SC_MOD_BEFOREINSERT) != 0;
+            m_pendingChange.type = type;
+            m_pendingChange.pos = pos;
+            m_pendingChange.len = length;
+            m_pendingChange.linesBefore = lines();
+            ++m_editStamp;
+            m_lastEdit.start();
+            m_lastChangeUndoRedo = (type & kUndoRedo) != 0;
+            if (!m_settleTimer->isActive()) m_settleTimer->start();
+        }
+        return;
+    }
+    if (!(type & (kInsertNotice | kDeleteNotice))) return;
+    if (m_pendingChange.on) {
+        // The mask came back between this change's two notifications: it
+        // was taken as masked, and is finished that way.
+        settleChange();
+        return;
+    }
+    trackCompletionWords(pos, type, length);
+    ++m_editStamp;  // undo and redo too: Alt+X remembers only its own last edit
+    m_lastEdit.start();
+    m_lastChangeUndoRedo = (type & kUndoRedo) != 0;  // performed by undo / redo
+    const qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
+    if (m_journal) {
+        if (type & kInsertNotice) m_journal->inserted(pos, text, length, docLen);
+        else m_journal->deleted(pos, length, docLen);
+    }
+    // A paste, Replace All or undo can carry the document across a size
+    // limit; a key cannot, but it costs one length read to check.
+    if (sizeClassFor(docLen) != m_sizeClass ||
+        (docLen > NpLargeDoc::kQuietChangesBytes) != m_overQuietSize)
+        applySizeLimits();
+}
+
+// What the masked insert / delete notification would have done: the
+// journal, word completion, change history and the size limits, then
+// QScintilla's textChanged and linesChanged (it sent those first; nothing
+// connected to them reads the others).
+void Editor::settleChange() {
+    if (!m_pendingChange.on) return;
+    const PendingChange c = m_pendingChange;
+    m_pendingChange = PendingChange();
+    const int type = (c.insert ? kInsertNotice : kDeleteNotice) | (c.type & kUndoRedo);
+    const qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
+    if (m_journal) {
+        if (c.insert) {
+            // The text is in the document now (the before-change notice
+            // carries none); room for the NUL SCI_GETTEXTRANGE adds.
+            QByteArray b(int(c.len) + 1, Qt::Uninitialized);
+            SendScintilla(SCI_GETTEXTRANGE, c.pos, c.pos + c.len, b.data());
+            m_journal->inserted(c.pos, b.constData(), c.len, docLen);
+        } else {
+            m_journal->deleted(c.pos, c.len, docLen);
+        }
+    }
+    trackCompletionWords(int(c.pos), type, int(c.len));
+    const int linesAdded = lines() - c.linesBefore;
+    onScintillaModified(int(c.pos), type, nullptr, int(c.len), linesAdded, 0, 0, 0, 0, 0);
+    if (sizeClassFor(docLen) != m_sizeClass ||
+        (docLen > NpLargeDoc::kQuietChangesBytes) != m_overQuietSize)
+        applySizeLimits();
+    emit textChanged();
+    if (linesAdded != 0) emit linesChanged();
+}
+
+void Editor::applyChangeMask() {
+    if (m_bulkDepth > 0) return;  // endBulk() sets it
+    const bool masked = m_overQuietSize && !NpA11y::fullSupportWanted();
+    if (!masked) settleChange();
+    m_changesMasked = masked;
+    SendScintilla(SCI_SETMODEVENTMASK,
+                  (unsigned long)(masked ? m_fullModMask & ~kChangeNoticeFlags : m_fullModMask));
+}
+
+int Editor::sizeClassFor(qint64 bytes) {
+    if (bytes > NpLargeDoc::kLargeDocBytes) return 2;
+    if (bytes > qMin(NpLargeDoc::kWrapMaxBytes, NpLargeDoc::kAutoCompleteMaxBytes)) return 1;
+    return 0;
+}
+
+void Editor::applySizeLimits() { applySizeLimitsFor(SendScintilla(SCI_GETLENGTH)); }
+
+bool Editor::wrapHeldOff() const {
+    return Config::instance().wordWrap && wrapMode() == QsciScintilla::WrapNone &&
+           m_sizeClass > 0;
+}
+
+void Editor::applySizeLimitsFor(qint64 bytes) {
+    const auto &cfg = Config::instance();
+    m_sizeClass = sizeClassFor(bytes);
+    m_overQuietSize = bytes > NpLargeDoc::kQuietChangesBytes;
+    applyChangeMask();
+    const bool large = m_sizeClass == 2;
+
+    const bool wrap = cfg.wordWrap && bytes <= NpLargeDoc::kWrapMaxBytes;
+    const QsciScintilla::WrapMode wm = wrap ? QsciScintilla::WrapWord : QsciScintilla::WrapNone;
+    if (wrapMode() != wm) setWrapMode(wm);
+
+    // QScintilla's AcsAll / AcsDocument read the whole document on every
+    // key past the threshold (its own scan, not a virtual we can bound).
+    // Over the limit the source becomes AcsAPIs: no word scan, while the
+    // editor's own word completion (showUnicodeWordCompletion, a bounded
+    // read per key) keeps working. Back as it was when the text is small
+    // again. Only ever held back, never chosen here: the source itself is
+    // the editor's setting (applyConfig, or a caller's own).
+    const QsciScintilla::AutoCompletionSource src = autoCompletionSource();
+    if (bytes > NpLargeDoc::kAutoCompleteMaxBytes) {
+        if (src == QsciScintilla::AcsAll || src == QsciScintilla::AcsDocument) {
+            m_heldCompletion = int(src);
+            setAutoCompletionSource(QsciScintilla::AcsAPIs);
+        }
+    } else if (m_heldCompletion >= 0) {
+        if (src == QsciScintilla::AcsAPIs)
+            setAutoCompletionSource(QsciScintilla::AutoCompletionSource(m_heldCompletion));
+        m_heldCompletion = -1;
+    }
+
+    setIndentationGuides(cfg.showIndentGuides && !large);
+    if (cfg.showEdge && !large) {
+        setEdgeMode(QsciScintilla::EdgeLine);
+        setEdgeColumn(qMax(1, cfg.edgeColumn));
+    } else {
+        setEdgeMode(QsciScintilla::EdgeNone);
+    }
+    // Brace matching may scan to the end of the document for a partner.
+    setBraceMatching(large ? QsciScintilla::NoBraceMatch : QsciScintilla::StrictBraceMatch);
 }
 
 // v0.1.42 — encoding API.
@@ -726,6 +980,10 @@ bool Editor::reloadWithEncoding(const QString &name, bool force) {
         // onSavePointReached, so the reopened doc starts with clean history.
         ScopedBulkLoad bulk(this);
         setText(decoded);
+        JournalBase base;  // the file read another way: nothing else holds this text
+        base.kind = JournalBase::Unknown;
+        base.docLen = qint64(SendScintilla(SCI_GETLENGTH));
+        setJournalBase(base);
         setModified(false);
     }
     m_encoding = finalLabel;
@@ -748,6 +1006,101 @@ void Editor::setEolModeByName(const QString &name, bool convertExisting) {
         m_eolName = display;
         emit eolModeChanged(m_eolName);
     }
+}
+
+// SCI_CONVERTEOLS changes one line end at a time, and QScintilla 2.14 counts
+// the characters from the start of the document for every change it is told
+// of (its accessibility events): a 512 KB file took 20 s, a 3 MB one many
+// minutes, and undoing it as long again. The converted text in one
+// replacement is one pass, and one undo step, as the conversion was. A
+// conversion keeps every line where it is, so markers and the caret go back
+// to their lines.
+namespace {
+// Tokens of convertEols' container undo actions.
+constexpr int kEolStepStart = 0x4e504531, kEolStepEnd = 0x4e504532;
+constexpr unsigned kLineMarkers = (1u << 21) - 1;  // markers 0-20
+}  // namespace
+
+QVector<QPair<long, unsigned>> Editor::lineMarkers() const {
+    QVector<QPair<long, unsigned>> marks;
+    for (long l = long(SendScintilla(SCI_MARKERNEXT, 0UL, long(kLineMarkers))); l >= 0;
+         l = long(SendScintilla(SCI_MARKERNEXT, (unsigned long)(l + 1), long(kLineMarkers))))
+        marks.append({l, unsigned(SendScintilla(SCI_MARKERGET, (unsigned long)l)) & kLineMarkers});
+    return marks;
+}
+
+void Editor::setLineMarkers(const QVector<QPair<long, unsigned>> &marks) {
+    for (int m = 0; m < 21; ++m) SendScintilla(SCI_MARKERDELETEALL, (unsigned long)m);
+    for (const auto &mk : marks)
+        for (int m = 0; m < 21; ++m)
+            if (mk.second & (1u << m)) SendScintilla(SCI_MARKERADD, (unsigned long)mk.first, long(m));
+}
+
+// Undo meets the end of convertEols' step first, redo its start: the
+// markers are read there, before the text changes, and set again at the
+// other end, after it.
+void Editor::eolUndoStep(int token, int type) {
+    if (token != kEolStepStart && token != kEolStepEnd) return;
+    const bool undo = (type & 0x20) != 0;  // SC_PERFORMED_UNDO
+    if (token == (undo ? kEolStepEnd : kEolStepStart)) {
+        m_eolStepMarkers = lineMarkers();
+    } else {
+        setLineMarkers(m_eolStepMarkers);
+        m_eolStepMarkers.clear();
+    }
+}
+
+void Editor::convertEols(EolMode mode) {
+    if (isReadOnly()) return;
+    const QByteArray before = documentBytes();
+    const char *eol = mode == EolWindows ? "\r\n" : (mode == EolMac ? "\r" : "\n");
+    const int eolLen = mode == EolWindows ? 2 : 1;
+    QByteArray after;
+    after.reserve(mode == EolWindows ? before.size() + before.count('\n') + 16 : before.size());
+    const char *p = before.constData();
+    const qint64 n = before.size();
+    qint64 run = 0;
+    for (qint64 i = 0; i < n; ++i) {
+        const char c = p[i];
+        if (c != '\r' && c != '\n') continue;
+        after.append(p + run, int(i - run));
+        after.append(eol, eolLen);
+        if (c == '\r' && i + 1 < n && p[i + 1] == '\n') ++i;
+        run = i + 1;
+    }
+    after.append(p + run, int(n - run));
+    if (after == before) return;
+
+    // Every line keeps its number: the markers go back by line.
+    const QVector<QPair<long, unsigned>> marks = lineMarkers();
+    auto where = [this](long pos) {
+        const long line = long(SendScintilla(SCI_LINEFROMPOSITION, (unsigned long)pos));
+        return qMakePair(line, pos - long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)line)));
+    };
+    const auto caret = where(long(SendScintilla(SCI_GETCURRENTPOS)));
+    const auto anchor = where(long(SendScintilla(SCI_GETANCHOR)));
+    const long firstLine = long(SendScintilla(SCI_GETFIRSTVISIBLELINE));
+    const long xOffset = long(SendScintilla(SCI_GETXOFFSET));
+
+    // The two container actions tell undo and redo where the replacement
+    // starts and ends (eolUndoStep).
+    SendScintilla(SCI_BEGINUNDOACTION);
+    SendScintilla(SCI_ADDUNDOACTION, (unsigned long)kEolStepStart, 0L);
+    SendScintilla(SCI_TARGETWHOLEDOCUMENT);
+    SendScintilla(SCI_REPLACETARGET, uintptr_t(after.size()), after.constData());
+    SendScintilla(SCI_ADDUNDOACTION, (unsigned long)kEolStepEnd, 0L);
+    SendScintilla(SCI_ENDUNDOACTION);
+
+    // The removed lines' markers all landed on line 0.
+    setLineMarkers(marks);
+    auto back = [this](const QPair<long, long> &at) {
+        const long start = long(SendScintilla(SCI_POSITIONFROMLINE, (unsigned long)at.first));
+        const long end = long(SendScintilla(SCI_GETLINEENDPOSITION, (unsigned long)at.first));
+        return start < 0 ? long(SendScintilla(SCI_GETLENGTH)) : qMin(start + at.second, end);
+    };
+    SendScintilla(SCI_SETSEL, (unsigned long)back(anchor), long(back(caret)));
+    SendScintilla(SCI_SETFIRSTVISIBLELINE, (unsigned long)firstLine);
+    SendScintilla(SCI_SETXOFFSET, (unsigned long)xOffset);
 }
 
 // v0.1.42 — zoom that persists to Config.
@@ -801,7 +1154,7 @@ void Editor::setupMargins() {
 
     // ─── Change-history gutter (margin 3) ────────────────────────────────
     // v0.1.91 — switched from per-file git-diff painting to Scintilla's
-    // built-in Change History. Behaves like Notepad++'s Change History:
+    // built-in Change History:
     //   • Edit a line → orange strip on the margin (unsaved change).
     //   • Save the file → strip turns green (saved change since file open).
     //   • Works for ANY file, in git or not — no git dependency for visuals.
@@ -921,6 +1274,7 @@ uint decodeUtf8At(const char *d, long n, long i, int *len) {
 // trackCompletionWords), so a key costs the same in a 10 MB document as in
 // a small one.
 bool Editor::showUnicodeWordCompletion(bool fromTyping, int typedKeys) {
+    settleChange();
     if (autoCompletionSource() == QsciScintilla::AcsNone && fromTyping) return false;
     if (SendScintilla(SCI_GETSELECTIONEMPTY) == 0) return false;
     const long caret = SendScintilla(SCI_GETCURRENTPOS);
@@ -988,6 +1342,8 @@ bool Editor::showUnicodeWordCompletion(bool fromTyping, int typedKeys) {
         }
     }
     if (words.isEmpty()) return false;
+    if (!completionAnchorOnScreen(SendScintilla(SCI_GETCURRENTPOS) - long(prefix.toUtf8().size())))
+        return false;
     const long oldSep = SendScintilla(SCI_AUTOCGETSEPARATOR);
     const long oldOrder = SendScintilla(SCI_AUTOCGETORDER);
     const long oldSingle = SendScintilla(SCI_AUTOCGETCHOOSESINGLE);
@@ -1050,30 +1406,53 @@ QStringList Editor::hindiSuggestions(const QString &prefix) {
     return out;
 }
 
+// One worker, so the other documents are counted one after another on a
+// spare core and never compete with each other (or the GUI thread) for it.
+// Owned by the application: its destructor waits for a count under way
+// (16 MB at most), so no worker outlives the objects it uses.
+static QThreadPool *wordCountPool() {
+    static QPointer<QThreadPool> pool;
+    if (!pool && qApp) {
+        pool = new QThreadPool(qApp);
+        pool->setMaxThreadCount(1);
+    }
+    return pool;
+}
+
+// The count running on the worker (its watcher; null when none is).
+static QPointer<QObject> &backgroundCount() {
+    static QPointer<QObject> watcher;
+    return watcher;
+}
+
+static bool s_countOthersPending = false;  // countOtherDocumentsSoon() queued
+
+bool Editor::wordCountIdle() { return !s_countOthersPending && !backgroundCount(); }
+
 // Counts the words of the open documents that have none counted, for Hindi
-// suggestions, away from the keystroke that asked: one document per pass of
-// the event loop, a document of at most 16 MB, and while the documents with
-// counted words hold at most 32 MB of text together. A document whose words
-// were dropped after a large edit is counted again the same way.
+// suggestions, away from the keystroke that asked and off the GUI thread:
+// one document at a time on a worker (countWordsInBackground), a document
+// of at most 16 MB, and while the documents with counted words hold at most
+// 32 MB of text together. A document whose words were dropped after a large
+// edit is counted again the same way. Counting them here, one per pass of
+// the event loop, stalled the typing once per document for as long as it
+// took (5 MB of Hindi: about 100 ms).
 void Editor::countOtherDocumentsSoon() {
-    static bool pending = false;
-    if (pending || !qApp) return;
-    pending = true;
+    if (s_countOthersPending || !qApp) return;
+    s_countOthersPending = true;
     QTimer::singleShot(0, qApp, []() {
-        pending = false;
+        s_countOthersPending = false;
+        if (backgroundCount()) return;  // it asks again when it is done
         // 64-bit sums: long is 32 bits on Windows and documents grow once counted.
         constexpr qint64 kPerDocument = 16LL * 1024 * 1024, kTotal = 32LL * 1024 * 1024;
         qint64 used = 0;
         for (Editor *e : liveEditors())
             if (e->m_unicodeWordsBuilt) used += qint64(e->SendScintilla(SCI_GETLENGTH));
-        bool counted = false;
         for (Editor *e : liveEditors()) {
             if (e->m_unicodeWordsBuilt) continue;
             const qint64 len = qint64(e->SendScintilla(SCI_GETLENGTH));
             if (len > kPerDocument || used + len > kTotal) continue;
-            if (counted) return countOtherDocumentsSoon();  // the next one, next pass
-            counted = e->buildCompletionWords();
-            if (counted) used += len;
+            if (e->countWordsInBackground()) return;  // the next one when it is done
         }
     });
 }
@@ -1165,14 +1544,12 @@ void Editor::countCompletionWords(long from, long to, int delta) {
     }
 }
 
-// The document's non-ASCII words, counted from its bytes in place.
-bool Editor::buildCompletionWords() {
-    m_unicodeWords.clear();
-    const long docLen = SendScintilla(SCI_GETLENGTH);
-    const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
-    if (!d) return false;
-    ++m_completionStats.rebuilds;
-    m_completionStats.bytesRead += docLen;
+// The words holding a non-ASCII character in `d` and how often each occurs.
+// A function of the bytes alone, so the same count runs on the GUI thread
+// (this document, the first time a list is needed) and on a worker (another
+// open document's copy, see countWordsInBackground).
+static QMap<QString, int> countNonAsciiWords(const char *d, long docLen) {
+    QMap<QString, int> words;
     long i = 0;
     while (i < docLen) {
         // Skip to the next non-ASCII byte, eight bytes at a time.
@@ -1201,10 +1578,71 @@ bool Editor::buildCompletionWords() {
             if (!isCompletionWordCp(decodeUtf8At(d, docLen, b, &l))) break;
             b += l;
         }
-        m_unicodeWords[QString::fromUtf8(d + a, int(b - a))] += 1;
+        words[QString::fromUtf8(d + a, int(b - a))] += 1;
         i = b;
     }
+    return words;
+}
+
+// The document's non-ASCII words, counted from its bytes in place.
+bool Editor::buildCompletionWords() {
+    m_unicodeWords.clear();
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
+    if (!d) return false;
+    ++m_completionStats.rebuilds;
+    m_completionStats.bytesRead += docLen;
+    m_unicodeWords = countNonAsciiWords(d, docLen);
     m_unicodeWordsBuilt = true;
+    return true;
+}
+
+// Counts this document's words on the worker, from a copy of its bytes (a
+// memcpy on the GUI thread; the count itself, about 20 ms a megabyte of
+// Hindi, is what may not run there). The words are taken only if the
+// document is still the text that was copied and nothing counted them in
+// the meantime, so they are exactly what buildCompletionWords() would count.
+bool Editor::countWordsInBackground() {
+    if (m_unicodeWordsBuilt || backgroundCount()) return false;
+    QThreadPool *pool = wordCountPool();
+    const long docLen = SendScintilla(SCI_GETLENGTH);
+    const char *d = static_cast<const char *>(SendScintillaPtrResult(SCI_GETCHARACTERPOINTER));
+    if (!pool || !d) return false;
+    const QByteArray copy(d, int(docLen));
+    const qint64 stamp = m_editStamp;
+    const void *docPointer = SendScintillaPtrResult(SCI_GETDOCPOINTER);
+    auto *watcher = new QFutureWatcher<QMap<QString, int>>(this);
+    backgroundCount() = watcher;
+    connect(watcher, &QFutureWatcherBase::finished, this,
+            [this, watcher, stamp, docLen, docPointer]() {
+                watcher->deleteLater();
+                backgroundCount() = nullptr;
+                // Counted here meanwhile, or edited: counted again when next asked.
+                if (m_unicodeWordsBuilt || stamp != m_editStamp ||
+                    docLen != SendScintilla(SCI_GETLENGTH) ||
+                    docPointer != SendScintillaPtrResult(SCI_GETDOCPOINTER))
+                    return;
+                m_unicodeWords = watcher->result();
+                m_unicodeWordsBuilt = true;
+                ++m_completionStats.rebuilds;
+                m_completionStats.bytesCountedOffThread += docLen;
+                countOtherDocumentsSoon();  // the next document, if one is waiting
+            });
+    // QtCore only (no QtConcurrent): the light test targets that build
+    // editor.cpp link Qt5::Widgets alone.
+    struct CountTask : QRunnable {
+        QByteArray bytes;
+        QFutureInterface<QMap<QString, int>> result;
+        void run() override {
+            result.reportResult(countNonAsciiWords(bytes.constData(), long(bytes.size())));
+            result.reportFinished();
+        }
+    };
+    auto *task = new CountTask;
+    task->bytes = copy;
+    task->result.reportStarted();
+    watcher->setFuture(task->result.future());
+    pool->start(task);
     return true;
 }
 
@@ -1235,14 +1673,47 @@ void Editor::trackCompletionWords(int pos, int type, int length) {
     }
 }
 
+// QScintilla 2.14.1 crashes (null QScreen) opening a list whose word start is on no screen.
+bool Editor::completionAnchorOnScreen(long anchor) {
+    const long caret = SendScintilla(SCI_GETCURRENTPOS);
+    const long lineStart =
+        SendScintilla(SCI_POSITIONFROMLINE, SendScintilla(SCI_LINEFROMPOSITION, caret));
+    const long from = qMax(lineStart, caret - 4096);
+    QByteArray before = bytes(int(from), int(caret));
+    before.truncate(int(caret - from));
+    const int blank = qMax(before.lastIndexOf(' '), before.lastIndexOf('\t'));
+    if (blank < 0 && from > lineStart) return false;  // no blank in 4 KB: unknown start
+    const long run = from + blank + 1;
+    const long word = SendScintilla(SCI_WORDSTARTPOSITION, caret, 1L);
+    for (const long pos : {caret, word, run, anchor}) {
+        if (pos < 0) continue;
+        const QPoint at(int(SendScintilla(SCI_POINTXFROMPOSITION, 0UL, pos)),
+                        int(SendScintilla(SCI_POINTYFROMPOSITION, 0UL, pos)));
+        if (!QGuiApplication::screenAt(viewport()->mapToGlobal(at))) return false;
+    }
+    return true;
+}
+
+// QScintilla's own word lists read the whole document each time: not above
+// kAutoCompleteMaxBytes (the non-ASCII list keeps its counted words).
 void Editor::autoCompleteFromDocument() {
     m_suggestEnterIsNewline = false;
-    if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromDocument();
+    if (!completionAnchorOnScreen()) return;
+    if (!showUnicodeWordCompletion(false) &&
+        SendScintilla(SCI_GETLENGTH) <= NpLargeDoc::kAutoCompleteMaxBytes)
+        QsciScintilla::autoCompleteFromDocument();
 }
 
 void Editor::autoCompleteFromAll() {
     m_suggestEnterIsNewline = false;
-    if (!showUnicodeWordCompletion(false)) QsciScintilla::autoCompleteFromAll();
+    if (!completionAnchorOnScreen()) return;
+    if (!showUnicodeWordCompletion(false) &&
+        SendScintilla(SCI_GETLENGTH) <= NpLargeDoc::kAutoCompleteMaxBytes)
+        QsciScintilla::autoCompleteFromAll();
+}
+
+void Editor::autoCompleteFromAPIs() {
+    if (completionAnchorOnScreen()) QsciScintilla::autoCompleteFromAPIs();
 }
 
 bool Editor::normalizeToNfc() {
@@ -1398,27 +1869,7 @@ static QStringList codePoints(const QString &text) {
     return out;
 }
 
-// Typed text QScintilla's key path cannot take. It inserts e->text() only
-// when text[0].isPrint(), and hands the whole string to Scintilla as ONE
-// character. So:
-//   * more than one code point in one event (Hindi InScript ligature keys
-//     "क्ष", emoji flags, ZWJ sequences, skin tones, keycaps, emoji + VS16)
-//     throws std::runtime_error "UTF32FromUTF8: attempted write beyond end"
-//     in QScintilla 2.14.1 and the app aborts;
-//   * a supplementary-plane character (😀, 𝒜) starts with a surrogate,
-//     which is not isPrint(), so it was silently dropped;
-//   * format characters (ZWNJ, ZWJ, ZWSP, U+FEFF) are not isPrint() either,
-//     and ZWNJ is a real key on Hindi and Persian layouts.
-// Such text goes through QScintilla's input-method commit path, which adds
-// one code point at a time through the same typing code (selection
-// replacement, overtype, multiple carets, autocomplete triggers), as one
-// undo step. Shortcuts (Ctrl/Alt/Meta) and control keys are untouched.
-static bool needsCommitPath(const QString &text) {
-    if (text.isEmpty()) return false;
-    for (QChar c : text)
-        if (c.unicode() < 0x20 || c.unicode() == 0x7F) return false;
-    return text.size() > 1 || !text.at(0).isPrint();
-}
+using NpScintillaKeys::needsCommitPath;  // scintilla_keys.h says why
 
 // Document bytes [start, end). QsciScintilla::bytes() appends a NUL.
 static QByteArray rangeBytes(const Editor *e, int start, int end) {
@@ -1571,7 +2022,18 @@ bool Editor::joinerBridgeAt(long pos) const {
            !UnicodeText::isJoiner(next.at(0));
 }
 
+namespace {
+// Finishes a masked change when the event that made it returns.
+struct SettleOnReturn {
+    QPointer<Editor> e;  // a key may close the tab
+    ~SettleOnReturn() {
+        if (e) e->settleChange();
+    }
+};
+}  // namespace
+
 void Editor::keyPressEvent(QKeyEvent *event) {
+    const SettleOnReturn settle{this};
     const Qt::KeyboardModifiers cmd = Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier;
     // Suggestions after a word picked from the typing popup with Enter: the
     // next Enter is still a new line (Tab or a click takes a suggestion, and
@@ -1585,6 +2047,13 @@ void Editor::keyPressEvent(QKeyEvent *event) {
             m_suggestEnterIsNewline = false;
         } else if (k == Qt::Key_Up || k == Qt::Key_Down || k == Qt::Key_PageUp || k == Qt::Key_PageDown)
             m_suggestEnterIsNewline = false;
+    }
+    // Scintilla copies on its own for Ctrl+C; the long-line view must leave
+    // its cuts out.
+    if (!m_viewCuts.isEmpty() && event->matches(QKeySequence::Copy)) {
+        copy();
+        event->accept();
+        return;
     }
     if (handleClusterKey(event)) {
         event->accept();
@@ -1617,12 +2086,15 @@ void Editor::keyPressEvent(QKeyEvent *event) {
         }
         return;
     }
-    if (!(event->modifiers() & cmd) && !isReadOnly() && needsCommitPath(event->text())) {
-        QInputMethodEvent commit;
-        commit.setCommitString(event->text());
-        beginUndoAction();
-        QsciScintilla::inputMethodEvent(&commit);
-        endUndoAction();
+    if (!(event->modifiers() & cmd) && needsCommitPath(event->text())) {
+        // Read-only, QScintilla still aborted on it.
+        if (!isReadOnly()) {
+            QInputMethodEvent commit;
+            commit.setCommitString(event->text());
+            beginUndoAction();
+            QsciScintilla::inputMethodEvent(&commit);
+            endUndoAction();
+        }
         event->accept();
         return;
     }
@@ -1687,6 +2159,7 @@ QVariant Editor::inputMethodQuery(Qt::InputMethodQuery query) const {
 }
 
 void Editor::inputMethodEvent(QInputMethodEvent *event) {
+    const SettleOnReturn settle{this};
     const QStringList cps = codePoints(event->commitString());
     // An IME may ask to replace text around the caret first (phonetic Hindi
     // input rewrites the previous syllable this way). Its offsets are UTF-16
@@ -1814,7 +2287,11 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
     // refusal — the user can proceed if their machine has the memory.
     const qint64 memLimitBytes =
         (qint64)Config::instance().fileMemoryLimitMb * 1024 * 1024;
-    const qint64 onDiskSize = QFileInfo(path).size();
+    // Size and time before the read: a file that changes while it is read
+    // no longer matches them (the edit journal's base, edit_journal.h).
+    const QFileInfo onDisk(path);
+    const qint64 onDiskSize = onDisk.size();
+    const qint64 onDiskMtime = onDisk.lastModified().toMSecsSinceEpoch();
     if (memLimitBytes > 0 && onDiskSize > memLimitBytes) {
         const double fileGb  = onDiskSize / (1024.0 * 1024.0 * 1024.0);
         const double limitGb = Config::instance().fileMemoryLimitMb / 1024.0;
@@ -1843,81 +2320,106 @@ bool Editor::loadFile(const QString &path, QString *errorOut) {
             return false;
     }
 
-    // Use Rust core for memory-safe file loading
-    auto result = RustCore::loadFile(path);
+    // Free memory, not only the budget: the peak of a load is a measured
+    // multiple of the file size (large_doc.h). Asked only where a window is
+    // up to ask in; a restore or a scripted open keeps the budget rule alone.
+    if (windowVisible) {
+        const qint64 need = NpLargeDoc::loadPeakBytes(onDiskSize);
+        const qint64 avail = NpLargeDoc::availableMemoryBytes();
+        if (avail >= 0 && need > avail && need > 64 * NpLargeDoc::kMiB) {
+            const QLocale loc;
+            const auto reply = QMessageBox::question(this, tr("Large file"),
+                tr("Opening \"%1\" takes about %2 of memory, and %3 is free right now. "
+                   "The system may slow down or close other programs.\n\nOpen it anyway?")
+                    .arg(QFileInfo(path).fileName(), loc.formattedDataSize(need),
+                         loc.formattedDataSize(avail)),
+                QMessageBox::Open | QMessageBox::Cancel, QMessageBox::Cancel);
+            if (reply != QMessageBox::Open) return false;
+        }
+    }
 
-    if (result.status == 3) {
+    // Rust core: memory-safe read and encoding detection. The text stays
+    // UTF-8 bytes from the core's buffer to Scintilla's, one copy.
+    RustCore::FileBytes file(path);
+
+    if (file.status == 3 || file.status == 4) {
         // errorOut != nullptr: caller surfaces the failure (never a modal
         // here). nullptr keeps today's modal, but only when visible.
         if (errorOut)
-            *errorOut = tr("\"%1\": %2").arg(QFileInfo(path).fileName(), result.errorMsg);
+            *errorOut = tr("\"%1\": %2").arg(QFileInfo(path).fileName(), file.errorMsg);
         else if (windowVisible)
-            QMessageBox::warning(this, tr("Error"), result.errorMsg);
+            QMessageBox::warning(this, tr("Error"), file.errorMsg);
         return false;
     }
 
-    // Guard the wholesale setText() below: SCN_MODIFIED will fire with
-    // INSERTTEXT for every byte loaded, which would mark every line as
-    // "user-modified" and paint an orange strip across the whole file.
-    // onScintillaModified() skips its work while m_loadingFile is true.
-    m_loadingFile = true;
-    m_modifiedLines.clear();
-    m_savedLines.clear();
-    markerDeleteAll(22);
-    markerDeleteAll(23);
+    // m_loadingFile (ScopedBulkLoad) keeps the load and its save point out
+    // of the change history: no orange strip across the whole file.
+    ScopedBulkLoad bulk(this);
 
-    if (result.status == 1 || result.status == 2) {
-        // Binary or too large — show info text
-        setText(result.text);
+    if (file.status == 1 || file.status == 2) {
+        // Binary or too large: show what the core says, read-only.
+        const QByteArray note = file.data() ? QByteArray(file.data(), int(file.size()))
+                                            : file.errorMsg.toUtf8();
+        file.release();
+        m_longestLine = 0;
+        bulkLoad(note.constData(), note.size(), QStringLiteral("Plain Text"));
         setReadOnly(true);
-        m_encoding = result.encoding;
-        m_language = "Plain Text";
+        m_encoding = file.encoding;
         m_eolName = "N/A";
         m_filePath = path;
+        JournalBase unknown;
+        unknown.kind = JournalBase::Unknown;
+        unknown.docLen = note.size();
+        setJournalBase(unknown);
         setModified(false);
-        m_loadingFile = false;
         return true;
     }
 
     m_filePath = path;
-    m_encoding = result.encoding;
+    m_encoding = file.encoding;
 
-    switch (result.eolMode) {
+    switch (file.eolMode) {
         case 1: setEolMode(QsciScintilla::EolWindows); m_eolName = "Windows (CR LF)"; break;
         case 2: setEolMode(QsciScintilla::EolMac); m_eolName = "Macintosh (CR)"; break;
         default: setEolMode(QsciScintilla::EolUnix); m_eolName = "Unix (LF)"; break;
     }
 
-    setText(result.text);
+    // The language comes from the path and the start of the text (a JSON
+    // sniff reads the first 200 characters), so the lexer is set once,
+    // before the text goes in, and styles only what is shown.
+    const QString head = QString::fromUtf8(file.data(), int(qMin<qint64>(file.size(), 64 * 1024)));
+    m_longestLine = qint64(file.maxLineLen);
+    const qint64 docLen = file.size();
+    if (m_longestLine > NpLargeDoc::kLongLineBytes)
+        loadLongLineView(file.data(), file.size(), detectLanguageFromPath(path, head), false);
+    else
+        bulkLoad(file.data(), file.size(), detectLanguageFromPath(path, head));
+    file.release();
+    // The file is the document's clean text: an edit journal starts from it.
+    JournalBase base;
+    base.kind = file.truncated ? JournalBase::Unknown : JournalBase::File;
+    base.path = QFileInfo(path).absoluteFilePath();
+    base.fileSize = onDiskSize;
+    base.mtimeMs = onDiskMtime;
+    base.docLen = docLen;
+    setJournalBase(base);
     setModified(false);
-    m_loadingFile = false;
 
-    if (result.truncated) {
+    if (file.truncated) {
         setReadOnly(true);
     }
 
-    // Detect language from extension
-    // Disable lexer for large files
-    if (result.fileSize > 50 * 1024 * 1024) {
-        applyLexer("Plain Text");
-        setAutoCompletionSource(QsciScintilla::AcsNone);
-        setBraceMatching(QsciScintilla::NoBraceMatch);
-        // v0.1.87 — extra UX gates for large files. Word wrap recalculates
-        // line layout on every edit; on a 118 MB file this stutters the
-        // typing cursor. Disabling it brings editing back to instant. User
-        // can re-enable from View menu if they need it. Tracked as part of
-        // the "Up to 2 GB" file-size guarantee — without these gates, big
-        // files technically opened but were sluggish to edit.
-        setWrapMode(QsciScintilla::WrapNone);
-        // Indent guides + edge column don't add value on plain-text dumps
-        // and they trigger a paint per line on resize.
-        setIndentationGuides(false);
-        setEdgeMode(QsciScintilla::EdgeNone);
-    } else {
-        applyLexer(detectLanguageFromPath(path, result.text));
-    }
-
     return true;
+}
+
+void Editor::adoptFile(const QString &path, const QString &encoding, const QString &eolName,
+                       const char *utf8, qint64 len) {
+    ScopedBulkLoad bulk(this);
+    m_filePath = path;
+    if (!encoding.isEmpty()) m_encoding = encoding;
+    if (!eolName.isEmpty()) setEolModeByName(eolName, false);
+    const QString head = QString::fromUtf8(utf8, int(qMin<qint64>(len, 64 * 1024)));
+    loadText(utf8, len, detectLanguageFromPath(path, head), true);
 }
 
 // Encode without a byte-order mark. Qt's UTF-16LE/BE codecs emit their own
@@ -1930,7 +2432,450 @@ static QByteArray encodeNoHeader(QTextCodec *codec, const QString &text) {
 
 void Editor::setText(const QString &text) {
     NpTypingFlush::before(this);
+    // A big text for a fresh buffer goes in through bulkLoad: no undo copy,
+    // no notification copies, no wrap or styling pass over it (session
+    // restore, MCP and REST new tabs land here). Like QsciScintilla::setText
+    // the buffer then counts as changed, with nothing to undo. Text that
+    // replaces a buffer's own (a merge resolution) keeps QsciScintilla::
+    // setText, so its notifications (change history, accessibility) are as
+    // before; the size limits follow it through SCN_MODIFIED. A long-line
+    // view is always replaced through bulkLoad: it ends the view.
+    constexpr int kBulkChars = 64 * 1024;
+    const bool fresh = m_loadingFile || (SendScintilla(SCI_GETLENGTH) == 0 &&
+                                         !SendScintilla(SCI_CANUNDO) && !SendScintilla(SCI_CANREDO));
+    if ((text.size() >= kBulkChars && fresh) || !m_viewCuts.isEmpty()) {
+        const QByteArray utf8 = text.toUtf8();
+        bulkLoad(utf8.constData(), utf8.size(), QString(), true);
+        return;
+    }
     QsciScintilla::setText(text);
+}
+
+// Scintilla's room to type into, moved to the top of the document, where
+// typing in a freshly opened one starts: its text gap (it is at the end after a load, and moving
+// it is a pass over the whole text: 100 ms at 200 MB on the first key), and
+// room in its line index (which it grows by copying all of it: 50 ms when a
+// key adds a line). A byte in and out, or for a big text a sixth of its
+// line count in line ends. Only inside beginBulk() (no notifications).
+void Editor::roomAtStart() {
+    QByteArray in(" ");
+    if (SendScintilla(SCI_GETLENGTH) >= NpLargeDoc::kMiB)
+        in = QByteArray(int(SendScintilla(SCI_GETLINECOUNT) / 6 + 16), '\n');
+    SendScintilla(SCI_INSERTTEXT, uintptr_t(0), in.constData());
+    SendScintilla(SCI_DELETERANGE, 0UL, long(in.size()));
+}
+
+void Editor::bulkLoad(const char *utf8, qint64 len, const QString &language, bool markModified) {
+    const BulkState st = beginBulk(len, language);
+    // Room to type into. Scintilla sizes its text and style buffers to the
+    // text exactly, so one of the first keys in a big document copied both
+    // into bigger ones (285 ms at 200 MB). A sixteenth more up front is less
+    // than its own growth would add, without the copy.
+    if (len >= NpLargeDoc::kMiB) SendScintilla(SCI_ALLOCATE, (unsigned long)(len + len / 16));
+    if (len > 0) SendScintilla(SCI_APPENDTEXT, uintptr_t(len), utf8);
+    // endBulk() does this when it marks the text modified.
+    if (len >= NpLargeDoc::kMiB && !markModified) roomAtStart();
+    endBulk(st, markModified);
+    notifyJournalReplaced(utf8, len, markModified);
+}
+
+Editor::BulkState Editor::beginBulk(qint64 len, const QString &language) {
+    NpTypingFlush::before(this);
+    settleChange();
+    ++m_bulkDepth;
+    BulkState st;
+    st.prevLoading = m_loadingFile;
+    m_loadingFile = true;
+
+    // No SCN_MODIFIED while the text goes in: QScintilla answers each one
+    // with a QString of the inserted text (twice its size) for
+    // accessibility plus a copy for the signal, which tripled the peak
+    // memory of a load. The masks gate only notifications; Scintilla's own
+    // bookkeeping (lines, selection, layout) still runs.
+    st.prevUndo = SendScintilla(SCI_GETUNDOCOLLECTION) != 0;
+    st.readOnly = SendScintilla(SCI_GETREADONLY) != 0;
+    // New text ends a long-line view; the read-only state was the view's.
+    if (!m_viewCuts.isEmpty()) {
+        m_viewCuts.clear();
+        if (m_viewMadeReadOnly) {
+            // setReadOnly, not the bare message: it also turns input
+            // methods back on.
+            setReadOnly(false);
+            st.readOnly = false;
+        }
+        m_viewMadeReadOnly = false;
+        syncLongLineBanner();
+    }
+    if (st.readOnly) SendScintilla(SCI_SETREADONLY, 0UL);
+    SendScintilla(SCI_SETMODEVENTMASK, 0UL);
+    SendScintilla(SCI_SETUNDOCOLLECTION, 0UL);
+    SendScintilla(SCI_CLEARALL);
+
+    // Limits and the lexer are set on the empty document: setting a lexer
+    // on loaded text styles all of it at once, and wrap would lay out every
+    // line.
+    const int cls = sizeClassFor(len);
+    QString lang = language.isEmpty() ? m_language : language;
+    if (cls == 2) lang = QStringLiteral("Plain Text");
+    m_sizeClass = cls;
+    if (lang != m_language || (cls == 2) != (lexer() == nullptr))
+        applyLexer(lang);
+    applySizeLimitsFor(len);
+    return st;
+}
+
+void Editor::endBulk(const BulkState &st, bool markModified) {
+    SendScintilla(SCI_EMPTYUNDOBUFFER);
+    SendScintilla(SCI_SETUNDOCOLLECTION, st.prevUndo ? 1UL : 0UL);
+    if (markModified && st.prevUndo) {
+        // Leave the save point the way an undoable edit does (QScintilla's
+        // modified flag follows SCN_SAVEPOINTLEFT), without an undo step
+        // the user could take: one byte at the start (where typing begins,
+        // so Scintilla's gap is left there), gone again, history cleared.
+        roomAtStart();
+        SendScintilla(SCI_EMPTYUNDOBUFFER);
+    }
+    --m_bulkDepth;
+    applyChangeMask();
+    if (st.readOnly) SendScintilla(SCI_SETREADONLY, 1UL);
+
+    // The top of the document, as a fresh open should show it.
+    SendScintilla(SCI_SETEMPTYSELECTION, 0UL);
+    SendScintilla(SCI_SETFIRSTVISIBLELINE, 0UL);
+    SendScintilla(SCI_SETXOFFSET, 0UL);
+
+    // What the suppressed notifications would have done.
+    ++m_editStamp;
+    m_lastEdit.start();
+    m_unicodeWords.clear();
+    m_unicodeWordsBuilt = false;
+    m_wordEditFrom = m_wordEditTo = -1;
+    if (!st.prevLoading) {
+        m_modifiedLines.clear();
+        m_savedLines.clear();
+        markerDeleteAll(22);
+        markerDeleteAll(23);
+        emit changeHistoryUpdated();
+    }
+    m_loadingFile = st.prevLoading;
+    emit textChanged();
+    emit linesChanged();
+}
+
+// Where a long line may be cut for the view: after a separator outside a
+// string, so the added line break is only whitespace to JSON, CSV-like and
+// minified code; or, when a stretch has none (a huge string, base64), at
+// four pieces' length, never inside a UTF-8 sequence.
+void Editor::loadLongLineView(const char *utf8, qint64 len, const QString &language,
+                              bool markModified) {
+    const BulkState st = beginBulk(len, language);
+    const qint64 piece = NpLargeDoc::kLongLinePieceBytes;
+    QVector<qint64> cuts;
+    QByteArray stage;  // appended to Scintilla a megabyte at a time
+    stage.reserve(int(NpLargeDoc::kMiB + 8));
+    qint64 sent = 0;  // bytes already in Scintilla
+    qint64 copied = 0;  // source bytes already staged
+    auto flush = [&]() {
+        if (stage.isEmpty()) return;
+        SendScintilla(SCI_APPENDTEXT, uintptr_t(stage.size()), stage.constData());
+        sent += stage.size();
+        stage.clear();
+    };
+    auto stageTo = [&](qint64 end) {
+        while (copied < end) {
+            const qint64 n = qMin<qint64>(end - copied, NpLargeDoc::kMiB);
+            stage.append(utf8 + copied, int(n));
+            copied += n;
+            if (stage.size() >= NpLargeDoc::kMiB) flush();
+        }
+    };
+    qint64 i = 0;
+    while (i < len) {
+        const void *nl = std::memchr(utf8 + i, '\n', size_t(len - i));
+        const qint64 lineEnd = nl ? static_cast<const char *>(nl) - utf8 : len;
+        if (lineEnd - i <= piece) {  // short line: as it is
+            i = lineEnd + 1;
+            continue;
+        }
+        qint64 run = 0;
+        bool inString = false, escaped = false;
+        for (qint64 j = i; j < lineEnd; ++j) {
+            const char c = utf8[j];
+            if (c == '\r') {  // a CR line end inside the LF-delimited stretch
+                run = 0;
+                inString = escaped = false;
+                continue;
+            }
+            ++run;
+            if (escaped) escaped = false;
+            else if (c == '\\') escaped = inString;
+            else if (c == '"') inString = !inString;
+            if (run < piece) continue;
+            const char next = j + 1 < lineEnd ? utf8[j + 1] : '\n';
+            if (next == '\r' || next == '\n') continue;
+            const bool soft = !inString && (c == ',' || c == ';' || c == '{' || c == '[' ||
+                                            c == '}' || c == ']' || c == ' ' || c == '\t' ||
+                                            c == '>');
+            const bool hard = run >= 4 * piece && (uchar(next) & 0xC0) != 0x80;
+            if (!soft && !hard) continue;
+            stageTo(j + 1);
+            cuts.append(sent + stage.size());
+            stage.append('\n');
+            if (stage.size() >= NpLargeDoc::kMiB) flush();
+            run = 0;
+        }
+        i = lineEnd + 1;
+    }
+    stageTo(len);
+    flush();
+    endBulk(st, markModified);
+    m_viewCuts = cuts;
+    if (!m_viewCuts.isEmpty()) {
+        m_viewMadeReadOnly = !isReadOnly();
+        setReadOnly(true);
+    }
+    syncLongLineBanner();
+    notifyJournalReplaced(utf8, len, markModified);  // the text without the cuts
+}
+
+QByteArray Editor::documentBytes(qint64 from, qint64 to) const {
+    const qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
+    if (to < 0 || to > docLen) to = docLen;
+    from = qBound<qint64>(0, from, to);
+    // One copy around Scintilla's gap (SCI_GETTEXTRANGE does not move it)
+    // into a buffer that is not cleared first; room for the NUL it adds.
+    QByteArray b(int(to - from) + 1, Qt::Uninitialized);
+    SendScintilla(SCI_GETTEXTRANGE, int(from), int(to), b.data());
+    b.truncate(int(to - from));
+    if (m_viewCuts.isEmpty()) return b;
+    auto first = std::lower_bound(m_viewCuts.cbegin(), m_viewCuts.cend(), from);
+    auto last = std::lower_bound(first, m_viewCuts.cend(), to);
+    if (first == last) return b;
+    QByteArray out;
+    out.reserve(b.size());
+    qint64 prev = 0;
+    for (auto it = first; it != last; ++it) {
+        out.append(b.constData() + prev, int(*it - from - prev));
+        prev = *it - from + 1;
+    }
+    out.append(b.constData() + prev, int(b.size() - prev));
+    return out;
+}
+
+QString Editor::fileText() const {
+    if (m_viewCuts.isEmpty()) return text();
+    return QString::fromUtf8(documentBytes());
+}
+
+QString Editor::selectedFileText() const {
+    if (m_viewCuts.isEmpty() || SendScintilla(SCI_GETSELECTIONS) != 1) return selectedText();
+    const qint64 from = qint64(SendScintilla(SCI_GETSELECTIONSTART));
+    const qint64 to = qint64(SendScintilla(SCI_GETSELECTIONEND));
+    return QString::fromUtf8(documentBytes(from, to));
+}
+
+// The i-th cut (0-based) sits before document offset m_viewCuts[i] - i.
+qint64 Editor::viewPosFromDoc(qint64 docPos, bool end) const {
+    if (m_viewCuts.isEmpty()) return docPos;
+    // Cuts before `docPos` (before or at it for a span's start): binary
+    // search on m_viewCuts[i] - i, which rises with i.
+    int lo = 0, hi = m_viewCuts.size();
+    while (lo < hi) {
+        const int mid = (lo + hi) / 2;
+        const qint64 at = m_viewCuts.at(mid) - mid;
+        if (end ? at < docPos : at <= docPos) lo = mid + 1;
+        else hi = mid;
+    }
+    return docPos + lo;
+}
+
+qint64 Editor::docPosFromView(qint64 viewPos) const {
+    if (m_viewCuts.isEmpty()) return viewPos;
+    const auto before = std::lower_bound(m_viewCuts.cbegin(), m_viewCuts.cend(), viewPos);
+    return viewPos - qint64(before - m_viewCuts.cbegin());
+}
+
+void Editor::copy() {
+    if (m_viewCuts.isEmpty() || SendScintilla(SCI_GETSELECTIONS) != 1) {
+        QsciScintilla::copy();
+        return;
+    }
+    const qint64 from = qint64(SendScintilla(SCI_GETSELECTIONSTART));
+    const qint64 to = qint64(SendScintilla(SCI_GETSELECTIONEND));
+    if (from == to) return;
+    QApplication::clipboard()->setText(QString::fromUtf8(documentBytes(from, to)));
+}
+
+void Editor::editLongLineAnyway() {
+    if (m_viewCuts.isEmpty() || m_formattingJson) return;
+    const QByteArray whole = documentBytes();
+    const bool modified = isModified();
+    const JournalBase base = m_journalBase;
+    ScopedBulkLoad bulk(this);
+    bulkLoad(whole.constData(), whole.size(), QString(), modified);
+    if (!modified) setJournalBase(base);  // the same text as before, at the same save point
+}
+
+namespace {
+struct JsonFormatOutcome {
+    bool ok = false;
+    QByteArray text;
+    QString why;
+    qint64 longestLine = 0;
+};
+qint64 longestLineOf(const char *p, qint64 n) {
+    qint64 best = 0, start = 0;
+    while (start < n) {
+        const void *nl = std::memchr(p + start, '\n', size_t(n - start));
+        const qint64 end = nl ? static_cast<const char *>(nl) - p : n;
+        best = qMax(best, end - start);
+        start = end + 1;
+    }
+    return best;
+}
+qint64 longestLineOf(const QByteArray &b) { return longestLineOf(b.constData(), b.size()); }
+}  // namespace
+
+void Editor::loadText(const char *utf8, qint64 len, const QString &language, bool markModified) {
+    // One memchr per line, a small part of the load that follows.
+    const qint64 longest = longestLineOf(utf8, len);
+    m_longestLine = longest;
+    if (longest > NpLargeDoc::kLongLineBytes) {
+        loadLongLineView(utf8, len, language, markModified);
+    } else {
+        bulkLoad(utf8, len, language, markModified);
+    }
+}
+
+void Editor::formatLongLineJson() {
+    if (m_viewCuts.isEmpty() || m_formattingJson) return;
+    m_formattingJson = true;
+    syncLongLineBanner();
+    const QByteArray whole = documentBytes();
+    // The formatted text has to fit next to everything else: its cap is
+    // what free memory allows for loading it (large_doc.h), at most 1 GB.
+    const qint64 avail = NpLargeDoc::availableMemoryBytes();
+    const qint64 cap = avail > 0 ? qBound<qint64>(16 * NpLargeDoc::kMiB,
+                                                  qint64(avail / (NpLargeDoc::kLoadPeakPerByte + 1)),
+                                                  1024 * NpLargeDoc::kMiB)
+                                 : 512 * NpLargeDoc::kMiB;
+    auto outcome = std::make_shared<JsonFormatOutcome>();
+    QThread *worker = QThread::create([whole, cap, outcome]() {
+        outcome->ok = RustCore::formatJsonCapped(whole, 4, quint64(cap), &outcome->text,
+                                                 &outcome->why);
+        if (outcome->ok) outcome->longestLine = longestLineOf(outcome->text);
+    });
+    connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+    connect(worker, &QThread::finished, this, [this, outcome]() {
+        m_formattingJson = false;
+        if (!outcome->ok) {
+            m_formatJsonError = outcome->why;
+            syncLongLineBanner();
+            emit formatJsonFinished(false);
+            return;
+        }
+        m_formatJsonError.clear();
+        const QByteArray text = std::move(outcome->text);
+        outcome->text.clear();
+        ScopedBulkLoad bulk(this);
+        m_longestLine = outcome->longestLine;
+        if (outcome->longestLine > NpLargeDoc::kLongLineBytes)
+            loadLongLineView(text.constData(), text.size(), QStringLiteral("JSON"), true);
+        else
+            bulkLoad(text.constData(), text.size(), QStringLiteral("JSON"), true);
+        emit formatJsonFinished(true);
+    });
+    worker->start();
+}
+
+void Editor::styleLongLineBanner() {
+    if (!m_longLineBanner) return;
+    const Theme t = resolveTheme(m_themeName.isEmpty() ? npResolvedThemeName() : m_themeName);
+    auto mix = [](const QColor &a, const QColor &b, double f) {
+        return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * f,
+                                a.greenF() + (b.greenF() - a.greenF()) * f,
+                                a.blueF() + (b.blueF() - a.blueF()) * f);
+    };
+    const QString bg = mix(t.editorBg, t.editorFg, 0.08).name();
+    const QString line = mix(t.editorBg, t.editorFg, 0.28).name();
+    const QString hover = mix(t.editorBg, t.editorFg, 0.16).name();
+    const QString dim = mix(t.editorFg, t.editorBg, 0.5).name();
+    const QString fg = t.editorFg.name(), paper = t.editorBg.name();
+    m_longLineBanner->setStyleSheet(
+        QStringLiteral("QFrame#longLineBanner { background: %1; border-bottom: 1px solid %2; }"
+                       "QFrame#longLineBanner QLabel { color: %3; background: transparent; }"
+                       "QFrame#longLineBanner QPushButton { color: %3; background: %4;"
+                       " border: 1px solid %2; border-radius: 3px; padding: 2px 10px; }"
+                       "QFrame#longLineBanner QPushButton:hover { background: %5; }"
+                       "QFrame#longLineBanner QPushButton:disabled { color: %6; }")
+            .arg(bg, line, fg, paper, hover, dim));
+}
+
+static bool looksLikeJson(const QByteArray &head) {
+    for (const char c : head) {
+        if (c == ' ' || c == '\t' || c == '\r' || c == '\n') continue;
+        return c == '{' || c == '[';
+    }
+    return false;
+}
+
+void Editor::syncLongLineBanner() {
+    const bool show = !m_viewCuts.isEmpty();
+    if (!show && !m_longLineBanner) return;
+    if (!m_longLineBanner) {
+        auto *banner = new QFrame(this);
+        banner->setObjectName(QStringLiteral("longLineBanner"));
+        banner->setFrameShape(QFrame::NoFrame);
+        auto *row = new QHBoxLayout(banner);
+        row->setContentsMargins(8, 3, 6, 3);
+        row->setSpacing(6);
+        auto *label = new QLabel(banner);
+        label->setObjectName(QStringLiteral("longLineText"));
+        label->setTextFormat(Qt::PlainText);
+        label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+        row->addWidget(label, 1);
+        auto *format = new QPushButton(tr("Format JSON"), banner);
+        format->setObjectName(QStringLiteral("longLineFormatJson"));
+        format->setToolTip(tr("Pretty-print the JSON into short, editable lines. "
+                              "The file changes only when you save."));
+        connect(format, &QPushButton::clicked, this, &Editor::formatLongLineJson);
+        row->addWidget(format);
+        auto *edit = new QPushButton(tr("Edit anyway"), banner);
+        edit->setObjectName(QStringLiteral("longLineEditAnyway"));
+        edit->setToolTip(tr("Show the long lines whole and allow editing. "
+                            "The editor may stop responding for a long time."));
+        connect(edit, &QPushButton::clicked, this, &Editor::editLongLineAnyway);
+        row->addWidget(edit);
+        m_longLineBanner = banner;
+        styleLongLineBanner();
+    }
+    auto *label = m_longLineBanner->findChild<QLabel *>(QStringLiteral("longLineText"));
+    auto *format = m_longLineBanner->findChild<QPushButton *>(QStringLiteral("longLineFormatJson"));
+    auto *edit = m_longLineBanner->findChild<QPushButton *>(QStringLiteral("longLineEditAnyway"));
+    if (show) {
+        const QString size = QLocale().formattedDataSize(m_longestLine);
+        QString text;
+        if (m_formattingJson)
+            text = tr("Formatting the JSON...");
+        else if (!m_formatJsonError.isEmpty())
+            text = tr("The JSON was not formatted: %1").arg(m_formatJsonError);
+        else
+            text = tr("This file has a %1 line. Editing it would be very slow, so it is "
+                      "shown read-only, cut into short lines.")
+                       .arg(size);
+        label->setText(text);
+        label->setToolTip(tr("The cuts are only on screen: saving and copying keep the "
+                             "file's own text. Search does not find text that runs "
+                             "across a cut."));
+        format->setVisible(m_formatJsonError.isEmpty() &&
+                           looksLikeJson(documentBytes(0, 4096)));
+        format->setEnabled(!m_formattingJson);
+        edit->setEnabled(!m_formattingJson);
+    } else {
+        m_formatJsonError.clear();
+    }
+    m_longLineBanner->setVisible(show);
+    syncMeasurementUi();
 }
 
 void Editor::setReadOnly(bool ro) {
@@ -1943,6 +2888,55 @@ bool Editor::saveFile(const QString &path) {
     QString savePath = path.isEmpty() ? m_filePath : path;
     if (savePath.isEmpty()) return false;
 
+    // UTF-8 (with or without BOM): the document's bytes go to disk as they
+    // are, straight from Scintilla's buffer. The general path below decodes
+    // the whole text into a QString and encodes it again: three copies of a
+    // 200 MB file for nothing, and invalid bytes became U+FFFD.
+    if (m_encoding.isEmpty() || m_encoding.compare("UTF-8", Qt::CaseInsensitive) == 0 ||
+        m_encoding.compare("UTF-8 BOM", Qt::CaseInsensitive) == 0 ||
+        m_encoding.compare("UTF-8-BOM", Qt::CaseInsensitive) == 0) {
+        const bool bom = m_encoding.contains(QLatin1String("BOM"), Qt::CaseInsensitive);
+        m_lastSaveError.clear();
+        m_lastSaveErrorLocalized.clear();
+        qint64 docLen = qint64(SendScintilla(SCI_GETLENGTH));
+        // SendScintillaPtrResult: the long-returning overload truncates a
+        // pointer on 64-bit Windows.
+        const char *doc = docLen > 0 ? static_cast<const char *>(
+                                           SendScintillaPtrResult(SCI_GETCHARACTERPOINTER))
+                                     : nullptr;
+        // The long-line view's cuts are not part of the file.
+        QByteArray uncut;
+        if (!m_viewCuts.isEmpty()) {
+            uncut = documentBytes();
+            doc = uncut.constData();
+            docLen = uncut.size();
+        }
+        if (docLen > 0 && !doc) return false;
+        QFile f(savePath);
+        if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+        bool ok = !bom || f.write("\xEF\xBB\xBF", 3) == 3;
+        ok = ok && (docLen == 0 || f.write(doc, docLen) == docLen);
+        ok = ok && f.flush();
+        f.close();
+        if (!ok || f.error() != QFileDevice::NoError) return false;
+        const QString head = QString::fromUtf8(doc ? doc : "", int(qMin<qint64>(docLen, 64 * 1024)));
+        const bool pathChanged = setPathAndLanguage(savePath, head);
+        // The file now holds exactly the BOM and the document.
+        const QFileInfo saved(savePath);
+        JournalBase base;
+        base.kind = JournalBase::File;
+        base.path = saved.absoluteFilePath();
+        base.fileSize = saved.size();
+        base.mtimeMs = saved.lastModified().toMSecsSinceEpoch();
+        base.docLen = docLen;
+        base.decode = 1;
+        base.bomLen = bom ? 3 : 0;
+        setJournalBase(base);
+        setModified(false);
+        if (pathChanged) emit documentIdentityChanged();
+        return true;
+    }
+
     // v0.1.42 — actually honour m_encoding when writing the file. Pre-
     // v0.1.42, the Encoding menu set a label on the editor but saveFile
     // only ever wrote UTF-8 bytes (RustCore::saveFile path was UTF-8-
@@ -1953,8 +2947,7 @@ bool Editor::saveFile(const QString &path) {
     // decodes with QString::fromUtf8, which drops it as if it were a BOM, so
     // a document starting with U+FEFF (a ZWNBSP, or a file with two BOMs)
     // lost it on every save.
-    const int docLen = int(SendScintilla(SCI_GETLENGTH));
-    const QByteArray docBytes = rangeBytes(this, 0, docLen);
+    const QByteArray docBytes = documentBytes();  // without a long-line view's cuts
     QScopedPointer<QTextDecoder> utf8Decoder(
         QTextCodec::codecForName("UTF-8")->makeDecoder(QTextCodec::IgnoreHeader));
     const QString textOut = utf8Decoder->toUnicode(docBytes);
@@ -1975,7 +2968,7 @@ bool Editor::saveFile(const QString &path) {
     // file (e.g. SQL Server Generate-Scripts output) and saving it would
     // silently drop the BOM because QTextCodec("UTF-16LE") emits no BOM.
     // Now we prepend the BOM manually when the label says BOM, so the
-    // file round-trips byte-for-byte the way Notepad++ does.
+    // file round-trips byte-for-byte.
     const QString lower = enc.toLower();
     if (enc.compare("UTF-8 BOM", Qt::CaseInsensitive) == 0 ||
         enc.compare("UTF-8-BOM", Qt::CaseInsensitive) == 0) {
@@ -2047,6 +3040,11 @@ bool Editor::saveFile(const QString &path) {
     // Pre-fix: post-Save-As the editor kept the old language indefinitely
     // until the user re-opened the file. User-reported.
     const bool pathChanged = setPathAndLanguage(savePath, textOut);
+    // Another encoding: reading the file back is not known to give these bytes.
+    JournalBase base;
+    base.kind = JournalBase::Unknown;
+    base.docLen = docBytes.size();
+    setJournalBase(base);
     setModified(false);
     if (pathChanged) emit documentIdentityChanged();
     return true;
@@ -2055,7 +3053,9 @@ bool Editor::saveFile(const QString &path) {
 bool Editor::setPathAndLanguage(const QString &path, const QString &text) {
     const bool pathChanged = (m_filePath != path);
     m_filePath = path;
-    if (pathChanged) {
+    // A large document stays plain text (applyLexer on loaded text styles
+    // all of it at once).
+    if (pathChanged && m_sizeClass != 2) {
         const QString newLang = detectLanguageFromPath(path, text);
         if (!newLang.isEmpty() && newLang != m_language) {
             applyLexer(newLang);
@@ -2065,7 +3065,10 @@ bool Editor::setPathAndLanguage(const QString &path, const QString &text) {
 }
 
 void Editor::retargetPath(const QString &newPath) {
-    if (setPathAndLanguage(newPath, text())) emit documentIdentityChanged();
+    // The language sniff reads only the start of the text.
+    const long n = qMin(long(SendScintilla(SCI_GETLENGTH)), 64L * 1024);
+    if (setPathAndLanguage(newPath, QString::fromUtf8(rangeBytes(this, 0, int(n)))))
+        emit documentIdentityChanged();
 }
 
 void Editor::setLanguage(const QString &lang) {
@@ -2079,7 +3082,11 @@ void Editor::applyLexer(const QString &lang) {
 
     QFont font = notepatraCodeFont();
 
-    lexer = createLexerForLanguage(lang, this);
+    // A large document gets no lexer at all as Plain Text: the plain-text
+    // lexer copies every range it styles (all of it on Ctrl+End). Another
+    // language picked by hand still gets its lexer.
+    if (!(m_sizeClass == 2 && lang == QLatin1String("Plain Text")))
+        lexer = createLexerForLanguage(lang, this);
 
     // Resolve theme so dark/monokai users get dark paper instead of the
     // hardcoded white that used to land here (the editor body painted
@@ -2127,7 +3134,8 @@ void Editor::applyLexer(const QString &lang) {
     // Scintilla defaults, wiping out the red highlight colors that were
     // set in setupEditor(). Re-apply them here so brace matching keeps
     // working after every file load / language switch.
-    setBraceMatching(QsciScintilla::StrictBraceMatch);
+    setBraceMatching(m_sizeClass == 2 ? QsciScintilla::NoBraceMatch
+                                      : QsciScintilla::StrictBraceMatch);
     setMatchedBraceBackgroundColor(QColor("#FFCCCC"));   // light red background
     setMatchedBraceForegroundColor(QColor("#CC0000"));   // dark red text
     setUnmatchedBraceBackgroundColor(QColor("#FF0000")); // bright red = unmatched
@@ -2182,6 +3190,7 @@ void Editor::applyTheme(const QString &name) {
     }
 
     updateMeasurementTheme();
+    if (m_longLineBanner) styleLongLineBanner();
     syncMeasurementUi();
 }
 
@@ -2212,18 +3221,23 @@ void Editor::updateMeasurementTheme() {
 }
 
 void Editor::syncMeasurementUi() {
-    const int rulerTop = m_showDocumentRulers ? 22 : 0;
+    // The long-line banner sits above everything, rulers included.
+    const bool banner = m_longLineBanner && !m_viewCuts.isEmpty();
+    const int bannerH = banner ? m_longLineBanner->sizeHint().height() : 0;
+    const int rulerH = m_showDocumentRulers ? 22 : 0;
+    const int rulerTop = bannerH + rulerH;
     const int rulerLeft = m_showDocumentRulers ? 30 : 0;
     setViewportMargins(rulerLeft, rulerTop, 0, 0);
 
     const int vScrollbarWidth = verticalScrollBar()->isVisible() ? verticalScrollBar()->width() : 0;
     const int hScrollbarHeight = horizontalScrollBar()->isVisible() ? horizontalScrollBar()->height() : 0;
+    if (banner) m_longLineBanner->setGeometry(0, 0, qMax(0, width() - vScrollbarWidth), bannerH);
 
     if (m_horizontalRuler) {
         m_horizontalRuler->setVisible(m_showDocumentRulers);
-        m_horizontalRuler->setGeometry(rulerLeft, 0,
+        m_horizontalRuler->setGeometry(rulerLeft, bannerH,
                                        qMax(0, width() - rulerLeft - vScrollbarWidth),
-                                       rulerTop);
+                                       rulerH);
         m_horizontalRuler->setScrollOffset(horizontalPixelOffset());
     }
 
@@ -2237,7 +3251,7 @@ void Editor::syncMeasurementUi() {
 
     if (m_rulerCorner) {
         m_rulerCorner->setVisible(m_showDocumentRulers);
-        m_rulerCorner->setGeometry(0, 0, rulerLeft, rulerTop);
+        m_rulerCorner->setGeometry(0, bannerH, rulerLeft, rulerH);
     }
 
     if (m_crosshairOverlay) {
@@ -2875,7 +3889,7 @@ void Editor::contextMenuEvent(QContextMenuEvent *event) {
     blockAct->setShortcut(QKeySequence("Ctrl+Shift+Q"));
     blockAct->setEnabled(!cs.blockOpen.isEmpty() && !cs.blockClose.isEmpty());
 
-    // ── v0.1.45 — explicit Comment / Uncomment, NPP-style ───────────
+    // ── v0.1.45 — explicit Comment / Uncomment ──────────────────────
     menu.addSeparator();
 
     auto *cmtLineAct = menu.addAction(tr("Comm&ent Line"), this,
@@ -2932,12 +3946,12 @@ void Editor::applySymbolSettings() {
                                                : QsciScintilla::WsInvisible);
     setEolVisibility(cfg.showEol);
 
-    // Notepad++ draws whitespace dots at size 2; Scintilla's default of 1 is
+    // Whitespace dots at size 2: Scintilla's default of 1 is
     // nearly invisible on a HiDPI display.
     SendScintilla(SCI_SETWHITESPACESIZE, 2);
 
-    // Wrap symbol: the arrow at the right edge only, which is the single
-    // visual flag Notepad++ exposes.
+    // Wrap symbol: one arrow at the right edge only, so a wrapped line is
+    // marked once and the text itself stays clean.
     SendScintilla(SCI_SETWRAPVISUALFLAGSLOCATION, SC_WRAPVISUALFLAGLOC_DEFAULT);
     SendScintilla(SCI_SETWRAPVISUALFLAGS,
                   cfg.showWrapSymbol ? SC_WRAPVISUALFLAG_END
@@ -2951,7 +3965,7 @@ void Editor::clearBraceHighlight() {
 }
 
 void Editor::goToMatchingBrace() {
-    // Notepad++ behaviour: Ctrl+B moves the caret to the matching brace.
+    // Ctrl+B moves the caret to the matching brace.
     // Pressing it again swivels back — because the caret is now ON the
     // other brace and BRACEMATCH returns the original position.
     int pos = (int)SendScintilla(SCI_GETCURRENTPOS);
@@ -2993,8 +4007,8 @@ void Editor::goToMatchingBrace() {
 void Editor::updateGitGutter() {
     // v0.1.91 — Visual painting moved to manual change-history tracking
     // (onScintillaModified / onSavePointReached / onSavePointLeft below).
-    // Behaves like Notepad++'s Change History — orange strip on the margin
-    // for modified-since-open lines, green strip after save.
+    // Orange strip on the margin for modified-since-open lines, green
+    // strip after save.
     //
     // The function is kept as a no-op because several call sites
     // (mainwindow save/load hooks, edit-event hooks) still call it. The
@@ -3002,7 +4016,7 @@ void Editor::updateGitGutter() {
     // GitGutter::hunksForFile, so the repo-aware click action is unchanged.
 }
 
-// ─── Manual change-history (Notepad++ style margin-3 strip) ──────────────
+// ─── Manual change-history (margin-3 strip) ──────────────────────────────
 //
 // Why manual: Scintilla v5.3+ has SCI_SETCHANGEHISTORY but the QScintilla
 // 2.14.1 build distributed by Ubuntu 24.04 was compiled without the feature
@@ -3068,7 +4082,24 @@ void Editor::onScintillaModified(int position, int modificationType,
     emit changeHistoryUpdated();
 }
 
+void Editor::setJournalBase(const JournalBase &base) {
+    m_journalBase = base;
+    m_journalBaseStamp = m_editStamp;
+}
+
+void Editor::notifyJournalReplaced(const char *utf8, qint64 len, bool modified) {
+    m_lastChangeUndoRedo = false;
+    if (m_journal) m_journal->replaced(utf8, len, modified);
+}
+
 void Editor::onSavePointReached() {
+    settleChange();  // an undo back to the save point: its last step
+    // A save point that whoever set it did not describe (setModified(false)
+    // on some other text) is a text nothing outside the buffer holds. Undo
+    // and redo arrive back at the one described last.
+    if (m_editStamp != m_journalBaseStamp && !m_lastChangeUndoRedo)
+        m_journalBase.kind = JournalBase::Unknown;
+    if (m_journal) m_journal->savePointReached();
     // File-on-disk matches the buffer. Flip every orange-marked line to
     // green to indicate "this line WAS edited, and that edit is now saved".
     if (m_loadingFile) {

@@ -5,6 +5,10 @@
 use libc::c_char;
 use similar::{ChangeTag, TextDiff};
 use std::ffi::CString;
+use std::time::Duration;
+
+/// Then Myers settles for a coarser diff: large unrelated files took minutes on the GUI thread.
+const DIFF_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// A single diff hunk for FFI.
 #[repr(C)]
@@ -31,7 +35,9 @@ pub struct DiffResult {
 }
 
 pub fn compute_diff(left: &str, right: &str) -> DiffResult {
-    let diff = TextDiff::from_lines(left, right);
+    let diff = TextDiff::configure()
+        .timeout(DIFF_TIMEOUT)
+        .diff_lines(left, right);
 
     let mut result_lines: Vec<DiffLine> = Vec::new();
     let mut added = 0i32;
@@ -84,5 +90,24 @@ pub fn compute_diff(left: &str, right: &str) -> DiffResult {
         added,
         removed,
         changed,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Found by fuzzing: quadratic Myers on the GUI thread; the result still covers every line.
+    #[test]
+    fn large_unrelated_files_diff_in_bounded_time() {
+        let n = 60_000;
+        let l: String = (0..n).map(|i| format!("left line {i}\n")).collect();
+        let r: String = (0..n).map(|i| format!("other {i} text\n")).collect();
+        let t = std::time::Instant::now();
+        let d = compute_diff(&l, &r);
+        let took = t.elapsed();
+        assert!(took < Duration::from_secs(6), "took {took:?}");
+        assert_eq!((d.added, d.removed), (n, n));
+        unsafe { crate::npc_free_diff(d) };
     }
 }

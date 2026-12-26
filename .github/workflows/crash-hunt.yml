@@ -1,0 +1,158 @@
+name: Crash hunt
+
+# ASan/UBSan C++ tests (CMake NOTEPATRA_SANITIZE) and timed Rust fuzzing.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      fuzz_seconds:
+        description: 'libFuzzer seconds per target'
+        default: '20'
+      monkey_seconds:
+        description: 'Monkey test seconds'
+        default: '120'
+
+concurrency:
+  group: crash-hunt-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  sanitizers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 6G
+      CCACHE_NOHASHDIR: 'true'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Free runner disk
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /usr/local/share/boost /usr/share/swift \
+            /usr/local/share/powershell /opt/microsoft || true
+          sudo docker image prune --all --force > /dev/null 2>&1 || true
+          df -h /
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ccache git \
+            qtbase5-dev libqscintilla2-qt5-dev \
+            libqt5charts5-dev libqt5sql5-sqlite \
+            libqt5svg5-dev qt5-image-formats-plugins \
+            qttools5-dev qttools5-dev-tools \
+            fonts-noto-core fonts-noto-cjk
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable @ 2026-05-14
+
+      - name: Build Rust core
+        run: cd rust-core && cargo build --release
+
+      - name: Configure (Lite, ASan + UBSan, RelWithDebInfo)
+        run: |
+          cmake -S . -B build-asan \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O1 -g1" \
+            -DCMAKE_C_FLAGS_RELWITHDEBINFO="-O1 -g1" \
+            -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+            -DBUILD_TESTING=ON \
+            -DNOTEPATRA_WITH_WEBENGINE=OFF -DNOTEPATRA_USE_DUCKDB=OFF \
+            -DNOTEPATRA_SANITIZE=address,undefined
+          echo "Sanitizer subset ($(wc -l < build-asan/sanitize-tests.txt) targets):"
+          cat build-asan/sanitize-tests.txt
+
+      - name: Build the sanitizer subset
+        run: |
+          cmake --build build-asan --target notepatra_sanitize_tests --parallel "$(nproc)"
+          ccache -s
+          df -h /
+          du -sh build-asan "$CCACHE_DIR"
+
+      - name: Run under ASan + UBSan
+        env:
+          ASAN_OPTIONS: detect_leaks=0:abort_on_error=1:handle_abort=1
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+          QT_QPA_PLATFORM: offscreen
+          NOTEPATRA_NO_UPDATE_CHECK: '1'
+          NOTEPATRA_MONKEY_SECS: ${{ inputs.monkey_seconds || '120' }}
+          NOTEPATRA_MONKEY_SEED: ${{ github.run_id }}
+        run: bash scripts/sanitize-ctest.sh build-asan
+
+      - name: Upload logs
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: crash-hunt-sanitizer-logs
+          path: |
+            build-asan/ctest-rest.log
+            build-asan/ctest-named.log
+            build-asan/Testing/Temporary/LastTest.log
+          if-no-files-found: ignore
+
+  rust-fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      FUZZ_SECONDS: ${{ inputs.fuzz_seconds || '20' }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+
+      - name: Install Rust (stable and nightly)
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable @ 2026-05-14
+
+      - name: Install nightly and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo install --locked cargo-fuzz --version 0.13.1
+
+      - name: Stable driver, 5 s per target (release, no debug assertions)
+        working-directory: rust-core
+        run: |
+          NP_FUZZ_SECS=5 NP_FUZZ_SEED=${{ github.run_id }} \
+            cargo test --release fuzz::targets::fuzz_targets_timed -- --ignored --nocapture --test-threads=1
+          NP_FUZZ_CORPUS="$PWD/fuzz/corpus" \
+            cargo test --release fuzz::targets::fuzz_corpus_dump -- --ignored
+
+      - name: Build the libFuzzer targets (ASan, overflow checks, debug assertions)
+        working-directory: rust-core/fuzz
+        run: cargo +nightly fuzz build
+
+      - name: libFuzzer, ${{ env.FUZZ_SECONDS }} s per target
+        working-directory: rust-core/fuzz
+        run: |
+          failed=()
+          for t in $(cargo +nightly fuzz list); do
+            case $t in
+              office|encoding) max_len=65536 ;;
+              *) max_len=8192 ;;
+            esac
+            mkdir -p "corpus/$t"
+            echo "::group::fuzz $t"
+            if ! cargo +nightly fuzz run "$t" "corpus/$t" -- \
+                -max_total_time="$FUZZ_SECONDS" -timeout=25 -rss_limit_mb=2048 \
+                -max_len="$max_len" -print_final_stats=1; then
+              failed+=("$t")
+            fi
+            echo "::endgroup::"
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "::error::fuzz targets failed: ${failed[*]} (inputs in the crash-hunt-fuzz-artifacts artifact; replay on stable with NP_FUZZ_TARGET=<t> NP_FUZZ_REPLAY_FILE=<file> cargo test --release fuzz::targets::fuzz_replay -- --ignored)"
+            exit 1
+          fi
+
+      - name: Upload crash inputs
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: crash-hunt-fuzz-artifacts
+          path: rust-core/fuzz/artifacts
+          if-no-files-found: ignore

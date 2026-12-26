@@ -18,9 +18,10 @@ concurrency:
 jobs:
   build-linux:
     runs-on: ubuntu-24.04
-    # Fail fast instead of burning the 360-minute default on a wedge. 150, not
-    # 120: the last step builds and runs the Full-only DuckDB tests too.
-    timeout-minutes: 150
+    # Fail fast instead of burning the 360-minute default on a wedge. 240:
+    # 55 integration tests each compile the whole app (about 100 minutes as
+    # of v0.1.141), then the suite and the Full-only DuckDB tests run.
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -82,6 +83,16 @@ jobs:
           build/notepatra --version || true
           cd build
           QT_QPA_PLATFORM=offscreen ctest --output-on-failure
+
+      # The wire, model and tool tests again with the pseudo-locale installed:
+      # a failure or a ⟦ ⟧ marker in their output means UI translation reached
+      # text that must stay English (MCP replies, tool results, model prompts,
+      # commit messages, files).
+      - name: Translation leak check (en_XA)
+        run: |
+          cd build
+          cmake --build . --parallel "$(nproc)" --target notepatra_pseudo
+          bash ../scripts/i18n-suite.sh en_XA --build . --leak
 
       # v0.1.118 — MCP sidecar; ships as notepatra-mcp-linux-x64.tar.gz.
       #
@@ -325,7 +336,7 @@ jobs:
   build-linux-arm:
     runs-on: ubuntu-24.04-arm
     # Fail fast instead of burning the 360-minute default on a wedge.
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
@@ -536,10 +547,11 @@ jobs:
 
   build-macos-arm:
     runs-on: macos-15
-    # Fail fast instead of burning the 360-minute default on a wedge. 210, not
-    # 120: with the Developer ID secrets set, the job also waits on three
-    # notarizations (capped at 50 + 50 + 30 minutes by their steps).
-    timeout-minutes: 210
+    # Fail fast instead of burning the 360-minute default on a wedge. 345:
+    # building the tests takes about two hours as of v0.1.141 (55 integration
+    # tests each compile the whole app), and with the Developer ID secrets set
+    # the job also waits on three notarizations (capped at 50 + 50 + 30).
+    timeout-minutes: 345
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -642,7 +654,7 @@ jobs:
       - name: Build and run regression suite
         # ctest's blanket TIMEOUT 600 is per-TEST, not per-step: a systemic wedge across ~48 tests still runs for hours without this.
         # Compiling the test binaries alone took 59-75 min by v0.1.139; 75 was cut off mid-compile in v0.1.140.
-        timeout-minutes: 120
+        timeout-minutes: 220
         run: |
           # Reuse the same Qt5/QScintilla discovery the main build did by
           # reconfiguring the existing build tree with -DBUILD_TESTING=ON.

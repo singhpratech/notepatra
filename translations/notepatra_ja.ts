@@ -4,17 +4,17 @@
 <context>
     <name>AIPanel</name>
     <message>
-        <location filename="../src/aipanel.cpp" line="+392"/>
+        <location filename="../src/aipanel.cpp" line="+404"/>
         <source>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ Copy code&lt;/a&gt;&lt;/div&gt;</source>
         <translation>&lt;div style=&apos;float:right;&apos;&gt;&lt;a href=&apos;copy-code://message/%1/block/%2&apos; style=&apos;color:#4EC9B0;font-size:10px;font-weight:600;text-decoration:none;padding:2px 8px;border-radius:8px;background:rgba(78,201,176,0.15);&apos;&gt;⧉ コードをコピー&lt;/a&gt;&lt;/div&gt;</translation>
     </message>
     <message>
-        <location line="+323"/>
+        <location line="+330"/>
         <source>Expand the AI panel to take the full window. Click again to restore. (F11)</source>
         <translation>AIパネルをウィンドウ全体に広げます。もう一度クリックすると元に戻ります。(F11)</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <source>Close the AI dock (session stays — press Reset to clear chat)</source>
         <translation>AIドックを閉じる (セッションは残ります — チャットを消去するには [リセット] を押してください)</translation>
     </message>
@@ -167,19 +167,19 @@
     </message>
     <message>
         <location line="+41"/>
-        <location line="+8219"/>
+        <location line="+8337"/>
         <source>Coding Mode · e.g. Refactor this function / Add types / Translate to TypeScript</source>
         <translation>コーディングモード · 例: この関数をリファクタリング / 型を追加 / TypeScript に変換</translation>
     </message>
     <message>
-        <location line="-8218"/>
-        <location line="+8219"/>
+        <location line="-8336"/>
+        <location line="+8337"/>
         <source>Data Mode · e.g. summarize this CSV / show top 10 customers / chart revenue by month</source>
         <translation>データモード · 例: この CSV を要約 / 上位 10 件の顧客を表示 / 月別の売上をグラフ化</translation>
     </message>
     <message>
-        <location line="-8218"/>
-        <location line="+8219"/>
+        <location line="-8336"/>
+        <location line="+8337"/>
         <source>Type a message and press Enter to send…</source>
         <translation>メッセージを入力し、Enter キーで送信…</translation>
     </message>
@@ -188,7 +188,7 @@
         <translation type="vanished">コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [適用] ボタンによる貼り付けの妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="-7936"/>
+        <location line="-8054"/>
         <source>Manage Connections…</source>
         <translation>接続の管理…</translation>
     </message>
@@ -208,7 +208,7 @@
         <translation>保存済みの任意のDB接続からテーブルと列を遅延読み込みします。テーブルを右クリックすると、次の AI への質問用にそのスキーマを固定できます。</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+160"/>
         <location line="+128"/>
         <source>▸ Quick actions</source>
         <translation>▸ クイックアクション</translation>
@@ -311,12 +311,12 @@
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1497"/>
+        <location line="+1526"/>
         <source>none sent</source>
         <translation>送信なし</translation>
     </message>
     <message>
-        <location line="-1472"/>
+        <location line="-1501"/>
         <source>Attach image, PDF, DOCX, PPTX, code, or any text file as context</source>
         <translation>画像、PDF、DOCX、PPTX、コード、または任意のテキストファイルをコンテキストとして添付</translation>
     </message>
@@ -342,11 +342,12 @@
     </message>
     <message>
         <location line="+15"/>
+        <location line="+8476"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="-8410"/>
         <source>Ask</source>
         <comment>AI segment: read-only</comment>
         <translation>質問</translation>
@@ -380,12 +381,12 @@
     </message>
     <message>
         <location line="+204"/>
-        <location line="+2776"/>
+        <location line="+2850"/>
         <source>AI request failed.</source>
         <translation>AI リクエストに失敗しました。</translation>
     </message>
     <message>
-        <location line="-2742"/>
+        <location line="-2816"/>
         <source>● Loaded: %1</source>
         <extracomment>%1 = model name currently loaded in llama-server</extracomment>
         <translation>● 読み込み済み: %1</translation>
@@ -550,7 +551,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>`ollama serve` を実行し (または Ollama アプリを起動し)、↻ をクリックして更新してください</translation>
     </message>
     <message>
-        <location line="+151"/>
+        <location line="+159"/>
         <source>AI client not ready</source>
         <translation>AI クライアントの準備ができていません</translation>
     </message>
@@ -605,7 +606,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>添付ファイルを削除しました</translation>
     </message>
     <message>
-        <location line="+59"/>
+        <location line="+80"/>
         <source>Speech-to-text is still transcribing the last recording</source>
         <translation>音声入力はまだ前回の録音を文字起こししています</translation>
     </message>
@@ -788,7 +789,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location line="+275"/>
+        <location line="+277"/>
         <source>AI panel not ready — try again in a moment</source>
         <translation>AIパネルの準備ができていません — しばらくしてからもう一度お試しください</translation>
     </message>
@@ -844,7 +845,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>このアクションの対象にするコードを選択してから、もう一度お試しください。コーディングモードに切り替えて [開いているファイルを自動添付] をオンにしない限り、AI はファイルの残りの部分を参照できません。</translation>
     </message>
     <message>
-        <location line="+263"/>
+        <location line="+267"/>
         <source>Explain this code:</source>
         <extracomment>AI chat: the user&apos;s bubble for the Explain quick action; the code follows.</extracomment>
         <translation>次のコードを説明してください:</translation>
@@ -910,7 +911,7 @@ GGUF のダウンロード URL: %5</translation>
         </translation>
     </message>
     <message>
-        <location line="+349"/>
+        <location line="+356"/>
         <source>AI Assistant session reset (active mode only)</source>
         <translation>AIアシスタントのセッションをリセットしました (現在のモードのみ)</translation>
     </message>
@@ -925,7 +926,7 @@ GGUF のダウンロード URL: %5</translation>
         <translation>音声を録音し、whisper CLI でローカルに文字起こし</translation>
     </message>
     <message>
-        <location line="+63"/>
+        <location line="+79"/>
         <location line="+83"/>
         <source>⧉ copy</source>
         <translation>⧉ コピー</translation>
@@ -937,18 +938,18 @@ GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+61"/>
-        <location line="+1230"/>
+        <location line="+1251"/>
         <source>⏱ %1 tok · %2 tok/s · %3 s</source>
         <translation>⏱ %1 トークン · %2 トークン/秒 · %3 秒</translation>
     </message>
     <message>
-        <location line="-1225"/>
-        <location line="+1230"/>
+        <location line="-1246"/>
+        <location line="+1251"/>
         <source>⏱ %1 tok · %2 s</source>
         <translation>⏱ %1 トークン · %2 秒</translation>
     </message>
     <message>
-        <location line="-1226"/>
+        <location line="-1247"/>
         <source>⏱ %1 s</source>
         <translation>⏱ %1 秒</translation>
     </message>
@@ -968,15 +969,15 @@ GGUF のダウンロード URL: %5</translation>
         <translation>✓ 回答をクリップボードにコピーしました</translation>
     </message>
     <message>
-        <location line="-1335"/>
-        <location line="+1540"/>
-        <location line="+3220"/>
+        <location line="-1362"/>
+        <location line="+1583"/>
+        <location line="+3253"/>
         <source>%1 %2 (%3 KB) — will be included as context. Click chip to remove.</source>
         <extracomment>%1 = file-type badge such as [pdf], %2 = file name, %3 = size in KB</extracomment>
         <translation>%1 %2 (%3 KB) — コンテキストとして含まれます。チップをクリックすると削除します。</translation>
     </message>
     <message>
-        <location line="-7455"/>
+        <location line="-7565"/>
         <source>(detecting…)</source>
         <extracomment>AI panel model box while the model list is being fetched.</extracomment>
         <translation>(検出中…)</translation>
@@ -992,12 +993,12 @@ GGUF のダウンロード URL: %5</translation>
         <translation>AI 設定: コンテキスト上限</translation>
     </message>
     <message>
-        <location line="+2451"/>
+        <location line="+2483"/>
         <source>Not sent: you stopped it while it waited for the server; your question is back in the input.</source>
         <translation>送信されませんでした: サーバーを待っている間に停止しました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+44"/>
         <location line="+83"/>
         <location line="+139"/>
         <source>Asking the server about this model…</source>
@@ -1025,22 +1026,22 @@ GGUF のダウンロード URL: %5</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+5727"/>
+        <location line="+5811"/>
         <source>Not sent: the segment changed while your question waited; it is back in the input.</source>
         <translation>送信されませんでした: 質問の待機中に [質問] / [コンポーズ] / [エージェント] の選択が変わりました。質問は入力欄に戻っています。</translation>
     </message>
     <message>
-        <location line="-5547"/>
+        <location line="-5631"/>
         <source>The model changed while your question waited; nothing was sent. Your question is back in the input.</source>
         <translation>質問の待機中にモデルが変わったため、何も送信されませんでした。質問は入力欄に戻っています。</translation>
     </message>
     <message>
-        <location line="+750"/>
+        <location line="+761"/>
         <source>AI Assistant session reset (active mode only).</source>
         <translation>AIアシスタントのセッションをリセットしました (現在のモードのみ)。</translation>
     </message>
     <message>
-        <location line="+597"/>
+        <location line="+629"/>
         <source>✓ Attached (drop): %1 (%2)</source>
         <extracomment>%2 = attachment kind keyword (image, pdf, docx, pptx, xlsx, text)</extracomment>
         <translation>✓ 添付しました (ドロップ): %1 (%2)</translation>
@@ -1173,7 +1174,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>&lt;img src=&apos;:/icons/bot.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  モデル:  &lt;b&gt;%1&lt;/b&gt;  &lt;img src=&apos;:/icons/alert-triangle.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+79"/>
         <source>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(couldn&apos;t read git)&lt;/i&gt;</source>
         <translation>&lt;img src=&apos;:/icons/git-branch.svg&apos; width=&apos;13&apos; height=&apos;13&apos; style=&apos;vertical-align:middle;&apos;&gt;  &lt;i&gt;(git を読み取れませんでした)&lt;/i&gt;</translation>
     </message>
@@ -1425,7 +1426,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>クリックするとこのプロンプトを入力欄に入れます</translation>
     </message>
     <message>
-        <location line="+104"/>
+        <location line="+105"/>
         <source>(tool budget used up)</source>
         <translation>(ツールの利用枠を使い切りました)</translation>
     </message>
@@ -1445,7 +1446,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>スキップ</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="+22"/>
         <location line="+11"/>
         <source>(repeated call)</source>
         <translation>(繰り返しの呼び出し)</translation>
@@ -1461,12 +1462,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>(引数の形式が不正)</translation>
     </message>
     <message>
-        <location line="+53"/>
+        <location line="+60"/>
         <source>✗ denied (read-only mode)</source>
         <translation>✗ 拒否されました (読み取り専用モード)</translation>
     </message>
     <message>
-        <location line="+461"/>
+        <location line="+465"/>
         <source>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;modifies data&lt;/span&gt;</source>
         <extracomment>%1 = tool name, %3 = connection or CSV file; %2/%4 are colours</extracomment>
         <translation>&lt;b&gt;%1&lt;/b&gt; &amp;nbsp; &lt;span style=&apos;color:%2;&apos;&gt;%3&lt;/span&gt; &amp;nbsp; &lt;span style=&apos;color:%4;&apos;&gt;データを変更します&lt;/span&gt;</translation>
@@ -1498,11 +1499,12 @@ Context: %3 tokens · Pricing: %4</source>
     </message>
     <message>
         <location line="+81"/>
+        <location line="+3086"/>
         <source>Cancelled.</source>
         <translation>キャンセルしました。</translation>
     </message>
     <message>
-        <location line="+119"/>
+        <location line="-2967"/>
         <source>Waiting for %1…</source>
         <translation>%1 を待っています…</translation>
     </message>
@@ -1512,7 +1514,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>クエリは %1 を待ちましたが、実行されませんでした。</translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+191"/>
         <source>Stopping… waiting for the database to report what happened.</source>
         <translation>停止しています… データベースからの結果の報告を待っています。</translation>
     </message>
@@ -1620,7 +1622,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>別のモードの会話で承認された変更が終了しました。結果はその会話に表示されています。</translation>
     </message>
     <message>
-        <location line="+199"/>
+        <location line="+204"/>
         <source>AI client unavailable — tool-call results dropped.</source>
         <translation>AI クライアントを使用できません — ツール呼び出しの結果は破棄されました。</translation>
     </message>
@@ -1888,11 +1890,191 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>既定 (%1)</translation>
     </message>
     <message>
+        <location line="+765"/>
+        <source>Its output will be sent to the AI service at %1.</source>
+        <extracomment>%1 = host name of the AI service, such as openrouter.ai</extracomment>
+        <translation>その出力は %1 の AI サービスに送信されます。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Its output will be sent to Ollama&apos;s cloud service, where the model %1 runs.</source>
+        <extracomment>%1 = model name</extracomment>
+        <translation>その出力は、モデル %1 が動作する Ollama のクラウドサービスに送信されます。</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>✗ not available in this mode</source>
+        <translation>✗ このモードでは使用できません</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>✗ already declined</source>
+        <translation>✗ すでに拒否済み</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>✗ already ran; nothing changed since</source>
+        <translation>✗ 実行済み。その後何も変更されていません</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>✗ command limit for this turn</source>
+        <translation>✗ このターンのコマンド数の上限に達しました</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+95"/>
+        <source>%n min</source>
+        <extracomment>Time limit of a project command, shown after &quot;time limit&quot;</extracomment>
+        <translation>
+            <numerusform>%n 分</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n s</source>
+        <translation>
+            <numerusform>%n 秒</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>in %1 · time limit %2</source>
+        <extracomment>Heading of a project-command card, after its title. %1 = folder name (the project&apos;s name for its top folder); %2 = time limit, such as &quot;2 min&quot;</extracomment>
+        <translation>%1 内 · 制限時間 %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Run a command</source>
+        <extracomment>Title of the card where the user approves a command the AI agent wants to run</extracomment>
+        <translation>コマンドの実行</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The agent wants to run this command in your project. Check it, edit it if needed, then choose Run or Don&apos;t run.</source>
+        <translation>エージェントがプロジェクトでこのコマンドを実行しようとしています。内容を確認し、必要なら編集してから、[実行] または [実行しない] を選んでください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Ran without asking: you allowed this exact command again in this conversation.</source>
+        <translation>確認なしで実行しました: この会話では、このコマンドをそのまま再実行することが許可されています。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You edited the command before it ran.</source>
+        <translation>実行前にコマンドを編集しました。</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Runs with %1 in %2. It gets no keyboard input.</source>
+        <extracomment>%1 = shell name (bash, zsh, pwsh, cmd...); %2 = full folder path</extracomment>
+        <translation>%2 で %1 を使って実行します。キーボード入力は受け取りません。</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Allow this exact command again in this conversation</source>
+        <translation>この会話では、このコマンドをそのまま再実行することを許可</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <location line="+236"/>
+        <source>[earlier output is not shown here; Open full output has all of it]</source>
+        <translation>[以前の出力はここには表示されません。すべての出力は「出力全体を開く」で確認できます]</translation>
+    </message>
+    <message>
+        <location line="-222"/>
+        <source>Run</source>
+        <translation>実行</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Don&apos;t run</source>
+        <translation>実行しない</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Open full output</source>
+        <translation>出力全体を開く</translation>
+    </message>
+    <message>
+        <location line="+52"/>
+        <source>Look closely before running it: this command %1.</source>
+        <extracomment>%1 = what the command may do, such as &quot;deletes files outside the project folder&quot; (several are separated by semicolons)</extracomment>
+        <translation>実行する前によく確認してください。このコマンドは次のことを行います: %1。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Type a command to run.</source>
+        <translation>実行するコマンドを入力してください。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Stopping… (ending it and everything it started)</source>
+        <translation>停止しています… (コマンドとそれが起動したものをすべて終了します)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Running… Stop ends it and everything it started.</source>
+        <translation>実行中… [停止] を押すと、コマンドとそれが起動したものをすべて終了します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>✗ Not run: you chose Don&apos;t run.</source>
+        <translation>✗ 実行されませんでした: [実行しない] が選ばれました。</translation>
+    </message>
+    <message>
+        <location line="+132"/>
+        <source>✗ Could not start %1: %2</source>
+        <extracomment>%1 = shell name, %2 = the system&apos;s reason</extracomment>
+        <translation>✗ %1 を起動できませんでした: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>✗ Timed out after %n s; it was stopped with everything it started.</source>
+        <translation>
+            <numerusform>✗ %n 秒でタイムアウトしました。コマンドとそれが起動したものをすべて停止しました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Stopped after %1 s: the AI panel was closed.</source>
+        <translation>%1 秒後に停止しました: AI パネルが閉じられました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Stopped after %1 s.</source>
+        <translation>%1 秒後に停止しました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✗ Ended abnormally after %1 s.</source>
+        <translation>✗ %1 秒後に異常終了しました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✓ Finished in %1 s (exit code 0).</source>
+        <translation>✓ %1 秒で完了しました (終了コード 0)。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>✗ Exit code %1 after %2 s.</source>
+        <translation>✗ %2 秒後に終了コード %1 で終了しました。</translation>
+    </message>
+    <message>
+        <location line="+88"/>
+        <source>The saved output could not be opened: %1</source>
+        <translation>保存された出力を開けませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Command output</source>
+        <translation>コマンドの出力</translation>
+    </message>
+    <message>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
         <translation type="vanished">ローカルの Ollama モデルのみ。既定: %1 トークン (通常のチャットの最初のメッセージでは %2。Ollama がこれを単一のプロンプトとして応答するため)。モデル自体の学習済みウィンドウの方が小さい場合はそのサイズ。Modelfile の num_ctx の方が大きい場合はそれも使用されます。値を設定すると、アシスタントはこの上限までモデルのウィンドウを使用できます。ウィンドウが大きいほどモデルが参照できる量が増え、メモリ使用量も増えます。既定値より小さい Modelfile の num_ctx では既定値は下がりません。下げるには、ここで小さい上限を設定してください。クラウドやその他のサーバーでは、サーバーが報告するウィンドウを使用します。</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="-1292"/>
         <source>Compose · proposed edits land in the Edit Plan for review</source>
         <translation>コンポーズ · 提案された編集は確認のため編集プランに入ります</translation>
     </message>
@@ -2017,27 +2199,27 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-2890"/>
+        <location line="-2913"/>
         <source>This query changes data. Review the SQL before it runs.</source>
         <translation>このクエリはデータを変更します。実行前に SQL を確認してください。</translation>
     </message>
     <message>
-        <location line="-5950"/>
+        <location line="-6045"/>
         <source>Disabled while Coding Mode is on — Coding Mode forces code-only output, so reasoning blocks would interfere with Insert at Cursor / Replace Selection. Switch to Chat or Data to use thinking mode.</source>
         <translation>コーディングモードがオンの間は無効です — コーディングモードはコードのみを出力させるため、推論ブロックがあると [カーソル位置に挿入] / [選択範囲を置換] の妨げになります。思考モードを使うにはチャットかデータに切り替えてください。</translation>
     </message>
     <message>
-        <location line="+2208"/>
+        <location line="+2240"/>
         <source>Nothing is prepended — Auto-attach open file is off, or this message doesn&apos;t trigger workspace context.</source>
         <translation>何も追加されません — [開いているファイルを自動添付] がオフか、このメッセージではワークスペースのコンテキストが使われません。</translation>
     </message>
     <message>
-        <location line="+2418"/>
+        <location line="+2468"/>
         <source>&lt;i&gt;Tips: &lt;b&gt;Ctrl+I&lt;/b&gt; in editor · &lt;b&gt;@path/to/file.py&lt;/b&gt; · &lt;b&gt;Compose&lt;/b&gt; (Coding mode) for multi-file edits&lt;/i&gt;</source>
         <translation>&lt;i&gt;ヒント: エディターで &lt;b&gt;Ctrl+I&lt;/b&gt; · &lt;b&gt;@path/to/file.py&lt;/b&gt; · 複数ファイルの編集には &lt;b&gt;コンポーズ&lt;/b&gt; (コーディングモード)&lt;/i&gt;</translation>
     </message>
     <message>
-        <location line="+1325"/>
+        <location line="+1338"/>
         <source>Agent wants to write this file. Review before it hits disk.</source>
         <translation>エージェントがこのファイルへの書き込みを求めています。ディスクに書き込まれる前に確認してください。</translation>
     </message>
@@ -2062,12 +2244,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>却下</translation>
     </message>
     <message>
-        <location line="+2149"/>
+        <location line="+2164"/>
         <source>Local Ollama models only. Default: %1 tokens, or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
         <translation>ローカルの Ollama モデルのみ。既定: %1 トークン。モデル自体の学習済みウィンドウの方が小さい場合はそのサイズ。Modelfile の num_ctx の方が大きい場合はそれも使用されます。値を設定すると、アシスタントはこの上限までモデルのウィンドウを使用できます。ウィンドウが大きいほどモデルが参照できる量が増え、メモリ使用量も増えます。既定値より小さい Modelfile の num_ctx では既定値は下がりません。下げるには、ここで小さい上限を設定してください。クラウドやその他のサーバーでは、サーバーが報告するウィンドウを使用します。</translation>
     </message>
     <message>
-        <location line="+244"/>
+        <location line="+252"/>
         <source>Compose Apply: %1 wrote, %2 failed:</source>
         <translation>コンポーズの適用: %1 件書き込み、%2 件失敗:</translation>
     </message>
@@ -2095,6 +2277,96 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+1"/>
         <source>Skip changed files</source>
         <translation>変更されたファイルをスキップ</translation>
+    </message>
+</context>
+<context>
+    <name>AgentCommand</name>
+    <message>
+        <location filename="../src/agent_command.cpp" line="+450"/>
+        <source>asks for administrator (root) rights</source>
+        <translation>管理者 (root) 権限を要求する</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>deletes files outside the project folder</source>
+        <translation>プロジェクトフォルダー外のファイルを削除する</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>deletes everything in the project folder</source>
+        <translation>プロジェクトフォルダー内のすべてを削除する</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deletes a path built from a variable, which may expand to something unexpected</source>
+        <translation>変数から組み立てたパスを削除する (予期しないパスに展開される可能性があります)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>runs a script downloaded from the internet</source>
+        <translation>インターネットからダウンロードしたスクリプトを実行する</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>force-pushes or deletes branches on a remote repository</source>
+        <translation>リモートリポジトリに強制プッシュする、またはそのブランチを削除する</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>throws away uncommitted changes or git history</source>
+        <translation>コミットされていない変更または git の履歴を破棄する</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>can erase or reformat a disk</source>
+        <translation>ディスクを消去またはフォーマットする可能性がある</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>shuts down or restarts the computer</source>
+        <translation>コンピューターをシャットダウンまたは再起動する</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>changes file permissions broadly or outside the project folder</source>
+        <translation>ファイルのアクセス権を広範囲に、またはプロジェクトフォルダー外で変更する</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>ends other programs running on this computer</source>
+        <translation>このコンピューターで実行中の他のプログラムを終了する</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>starts processes without limit and can freeze the computer</source>
+        <translation>プロセスを際限なく起動し、コンピューターを固まらせる可能性がある</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>writes files outside the project folder</source>
+        <translation>プロジェクトフォルダー外にファイルを書き込む</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>reads or uses a credentials file</source>
+        <translation>認証情報ファイルを読み取る、または使用する</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>publishes to a public registry or release page</source>
+        <translation>公開レジストリまたはリリースページに公開する</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>reaches the network (downloads or uploads)</source>
+        <translation>ネットワークにアクセスする (ダウンロードまたはアップロード)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1032"/>
+        <source>[%n characters of output were not shown here; Open full output has everything]</source>
+        <translation>
+            <numerusform>[出力のうち %n 文字はここに表示されていません。すべての出力は「出力全体を開く」で確認できます]</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -2956,7 +3228,7 @@ No differences found.</source>
 <context>
     <name>DbConnectionsDialog</name>
     <message>
-        <location filename="../src/dbconnections.cpp" line="+2703"/>
+        <location filename="../src/dbconnections.cpp" line="+2717"/>
         <source>Database Connections</source>
         <translation>データベース接続</translation>
     </message>
@@ -3974,7 +4246,7 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>DuckDb</name>
     <message>
-        <location filename="../src/ai_tools.cpp" line="+2031"/>
+        <location filename="../src/ai_tools.cpp" line="+2032"/>
         <source>an approved change from the AI assistant</source>
         <translation>AIアシスタントからの承認済みの変更</translation>
     </message>
@@ -3984,7 +4256,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>AIアシスタントからのクエリ</translation>
     </message>
     <message>
-        <location filename="../src/dbconnections.cpp" line="-880"/>
+        <location filename="../src/dbconnections.cpp" line="-894"/>
         <source>a table listing</source>
         <translation>テーブル一覧の取得</translation>
     </message>
@@ -4026,16 +4298,16 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1 が書き込みを待っているデータベースファイル</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+2467"/>
-        <location line="+290"/>
-        <location line="+51"/>
-        <location filename="../src/mcp_host_control.cpp" line="+904"/>
-        <location line="+146"/>
+        <location filename="../src/mcp_host_control.cpp" line="+755"/>
+        <location line="+81"/>
+        <location line="+36"/>
+        <location line="+36"/>
+        <location line="+224"/>
         <source>a query from an MCP client</source>
         <translation>MCP クライアントからのクエリ</translation>
     </message>
     <message>
-        <location filename="../src/mcp_host_control.cpp" line="-1"/>
+        <location line="-1"/>
         <source>a change approved for an MCP client</source>
         <translation>MCP クライアント向けに承認された変更</translation>
     </message>
@@ -4119,13 +4391,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+318"/>
+        <location filename="../src/editor.cpp" line="+335"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 px、%2 px</translation>
     </message>
     <message numerus="yes">
-        <location line="+287"/>
+        <location line="+512"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4133,7 +4405,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+670"/>
+        <location line="+859"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>1F525 などの 16 進コード、または 1 文字を選択してください。</translation>
     </message>
@@ -4178,17 +4450,18 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>ドキュメントは読み取り専用です。</translation>
     </message>
     <message>
-        <location line="+527"/>
+        <location line="+550"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>「%1」を開きませんでした: %2 GB はメモリ上限の %3 GB を超えています。[環境設定] → [編集] → [大きなファイル] で上限を引き上げてから、もう一度ファイルを開いてください。</translation>
     </message>
     <message>
         <location line="+8"/>
+        <location line="+22"/>
         <source>Large file</source>
         <translation>大きなファイル</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-21"/>
         <source>&quot;%1&quot; is %2 GB, larger than your %3 GB memory limit.
 
 Notepatra can open it, but loading needs roughly that much free RAM and may be slow or fail on a low-memory system. You can raise the limit in Preferences → Editing → Large files.
@@ -4201,7 +4474,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 それでも開きますか?</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+39"/>
         <source>&quot;%1&quot;: %2</source>
         <translation>「%1」: %2</translation>
     </message>
@@ -4211,7 +4484,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>エラー</translation>
     </message>
     <message>
-        <location line="+172"/>
+        <location line="+669"/>
         <source>Unknown encoding</source>
         <translation>不明なエンコード</translation>
     </message>
@@ -4221,12 +4494,12 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>%1 のコーデックが見つかりませんでした。UTF-8 を使用します。</translation>
     </message>
     <message>
-        <location line="+182"/>
+        <location line="+198"/>
         <source>Pixel rulers</source>
         <translation>ピクセルルーラー</translation>
     </message>
     <message>
-        <location line="+609"/>
+        <location line="+614"/>
         <source>&amp;Undo</source>
         <translation>元に戻す(&amp;U)</translation>
     </message>
@@ -4316,11 +4589,60 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <source>Un&amp;comment Block</source>
         <translation type="vanished">ブロックのコメントを解除(&amp;E)</translation>
     </message>
+    <message>
+        <location line="-1574"/>
+        <source>Opening &quot;%1&quot; takes about %2 of memory, and %3 is free right now. The system may slow down or close other programs.
+
+Open it anyway?</source>
+        <translation>「%1」を開くには約 %2 のメモリが必要ですが、現在の空きは %3 です。システムが遅くなったり、ほかのプログラムが終了されたりすることがあります。
+
+それでも開きますか?</translation>
+    </message>
+    <message>
+        <location line="+505"/>
+        <source>Format JSON</source>
+        <translation>JSON を整形</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Pretty-print the JSON into short, editable lines. The file changes only when you save.</source>
+        <translation>JSON を短い編集可能な行に整形します。ファイルは保存したときにだけ変更されます。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Edit anyway</source>
+        <translation>それでも編集</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the long lines whole and allow editing. The editor may stop responding for a long time.</source>
+        <translation>長い行を切らずに表示し、編集できるようにします。エディターが長時間応答しなくなることがあります。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Formatting the JSON...</source>
+        <translation>JSON を整形しています...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The JSON was not formatted: %1</source>
+        <translation>JSON は整形されませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This file has a %1 line. Editing it would be very slow, so it is shown read-only, cut into short lines.</source>
+        <translation>このファイルには %1 の行があります。編集すると非常に遅くなるため、読み取り専用で短い行に区切って表示しています。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The cuts are only on screen: saving and copying keep the file&apos;s own text. Search does not find text that runs across a cut.</source>
+        <translation>区切りは画面上だけのものです。保存やコピーではファイル本来のテキストが使われます。区切りをまたぐテキストは検索で見つかりません。</translation>
+    </message>
 </context>
 <context>
     <name>EmojiPicker</name>
     <message>
-        <location filename="../src/emoji_picker.cpp" line="+299"/>
+        <location filename="../src/emoji_picker.cpp" line="+320"/>
         <source>Recent</source>
         <translation>最近使用</translation>
     </message>
@@ -4467,7 +4789,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>カラーで表示するには、カラー絵文字フォントをインストールしてください。</translation>
     </message>
     <message>
-        <location line="+171"/>
+        <location line="+178"/>
         <source>No matches</source>
         <translation>一致する項目はありません</translation>
     </message>
@@ -4513,7 +4835,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>FindReplaceDialog</name>
     <message>
-        <location filename="../src/findreplace.cpp" line="+211"/>
+        <location filename="../src/findreplace.cpp" line="+271"/>
         <source>Find / Replace</source>
         <translation>検索 / 置換</translation>
     </message>
@@ -4643,12 +4965,12 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <location line="+87"/>
         <location line="+92"/>
         <location line="+47"/>
-        <location line="+46"/>
+        <location line="+47"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
     <message>
-        <location line="-229"/>
+        <location line="-230"/>
         <source>Replace with:</source>
         <translation>置換後の文字列:</translation>
     </message>
@@ -4747,7 +5069,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>すべてのマークを消去</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+16"/>
         <source>All marks cleared</source>
         <translation>すべてのマークを消去しました</translation>
     </message>
@@ -4778,12 +5100,12 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     </message>
     <message>
         <location line="+62"/>
-        <location line="+213"/>
+        <location line="+194"/>
         <source>No editor tab active</source>
         <translation>アクティブなエディタータブがありません</translation>
     </message>
     <message>
-        <location line="-208"/>
+        <location line="-189"/>
         <source>Type something to find</source>
         <translation>検索する文字列を入力してください</translation>
     </message>
@@ -4828,7 +5150,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>どこにも見つかりません: 「%1」</translation>
     </message>
     <message numerus="yes">
-        <location line="+476"/>
+        <location line="+456"/>
         <source>Marked first %1 of %n occurrence(s) — capped for performance on large files</source>
         <translation>
             <numerusform>%n 件中、最初の %1 件をマークしました — 大きなファイルでのパフォーマンスのため上限を設けています</numerusform>
@@ -4846,34 +5168,34 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation type="vanished">カウント: 「%2」の一致は %1 件</translation>
     </message>
     <message>
-        <location line="-438"/>
+        <location line="-418"/>
         <source>Untitled</source>
         <translation>無題</translation>
     </message>
     <message numerus="yes">
-        <location line="+32"/>
+        <location line="+21"/>
         <source>Find All in Current Document: %n hit(s)</source>
         <translation>
             <numerusform>現在のドキュメントですべて検索: %n 件ヒット</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+54"/>
+        <location line="+46"/>
         <source>Find All in All Opened: %1 in %2</source>
         <comment>%1 = N hit(s), %2 = M file(s)</comment>
         <translation>開いているすべてのドキュメントですべて検索: %2で %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
-        <location line="+293"/>
+        <location line="+290"/>
         <source>%n hit(s)</source>
         <translation>
             <numerusform>%n 件ヒット</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-292"/>
-        <location line="+198"/>
+        <location line="-289"/>
+        <location line="+195"/>
         <location line="+95"/>
         <source>%n file(s)</source>
         <translation>
@@ -4900,13 +5222,13 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>ファイル内検索: %2で %1</translation>
     </message>
     <message>
-        <location line="-207"/>
+        <location line="-205"/>
         <location line="+31"/>
         <source>Replaced 1 occurrence — next match selected</source>
         <translation>1 件置換しました — 次の一致箇所を選択しました</translation>
     </message>
     <message>
-        <location line="-723"/>
+        <location line="-704"/>
         <source>No&amp;rmal</source>
         <translation>標準(&amp;R)</translation>
     </message>
@@ -4916,14 +5238,14 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>. を改行にも一致させる(&amp;I)</translation>
     </message>
     <message numerus="yes">
-        <location line="+488"/>
+        <location line="+489"/>
         <source>Count: %n match(es) for &quot;%1&quot;</source>
         <translation>
             <numerusform>カウント: 「%1」の一致は %n 件</numerusform>
         </translation>
     </message>
     <message>
-        <location line="+181"/>
+        <location line="+161"/>
         <source>This match depends on the text around it and cannot be replaced on its own; use Replace All</source>
         <translation>この一致は前後のテキストに依存するため、単独では置換できません。[すべて置換] を使ってください</translation>
     </message>
@@ -4958,7 +5280,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         </translation>
     </message>
     <message>
-        <location line="+133"/>
+        <location line="+131"/>
         <source>Find in Files: 0 hits for &quot;%1&quot;</source>
         <translation>ファイル内検索: 「%1」は 0 件ヒット</translation>
     </message>
@@ -5151,7 +5473,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+144"/>
+        <location filename="../src/fmtpanel.cpp" line="+147"/>
         <source>Show Diff</source>
         <translation>差分を表示</translation>
     </message>
@@ -5312,7 +5634,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>構造の変更なし</translation>
     </message>
     <message>
-        <location line="+81"/>
+        <location line="+82"/>
         <source>[%1] %2: %3 → %4 chars (%5)</source>
         <extracomment>Session-log entry: [time] action: before → after chars (delta).</extracomment>
         <translation>[%1] %2: %3 → %4 文字 (%5)</translation>
@@ -5386,321 +5708,4869 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
+    <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gitpanel.cpp" line="+111"/>
-        <source>SOURCE CONTROL</source>
-        <translation>ソース管理</translation>
+        <location filename="../src/gittool_dialogs.cpp" line="+672"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+</context>
+<context>
+    <name>GitConnectDialog</name>
+    <message>
+        <location line="+58"/>
+        <source>Clone a repository</source>
+        <translation>リポジトリをクローン</translation>
     </message>
     <message>
-        <location line="+8"/>
-        <source>git not found — install git to enable SCM</source>
-        <translation>git が見つかりません — SCM を有効にするには git をインストールしてください</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <location line="+668"/>
-        <source>⎇  no repo</source>
-        <translation>⎇  リポジトリなし</translation>
-    </message>
-    <message>
-        <location line="-665"/>
-        <source>Fetch</source>
-        <translation>フェッチ</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Branch ▾</source>
-        <translation>ブランチ ▾</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Message (Ctrl+Enter to commit)</source>
-        <translation>メッセージ (Ctrl+Enter でコミット)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>✓  Commit</source>
-        <translation>✓  コミット</translation>
+        <location line="+0"/>
+        <source>Connect to a server</source>
+        <translation>サーバーに接続</translation>
     </message>
     <message>
         <location line="+6"/>
-        <source>0 files staged</source>
-        <translation>ステージ済みのファイルなし</translation>
+        <source>Copies a repository from a server, or from another folder, onto this computer with its whole history. Paste the address from the host&apos;s Code or Clone button.</source>
+        <translation>サーバーまたは別のフォルダーから、リポジトリを履歴ごとこのコンピューターにコピーします。ホストの [Code] または [Clone] ボタンで表示されるアドレスを貼り付けてください。</translation>
     </message>
     <message>
-        <location line="+37"/>
-        <source>diff</source>
-        <translation>差分</translation>
+        <location line="+2"/>
+        <source>A remote is the copy of this repository on a server (GitHub, GitLab, your company&apos;s server). Paste the address from the host&apos;s Code or Clone button.</source>
+        <translation>リモートとは、サーバー (GitHub、GitLab、社内のサーバーなど) 上にあるこのリポジトリのコピーです。ホストの [Code] または [Clone] ボタンで表示されるアドレスを貼り付けてください。</translation>
     </message>
     <message>
-        <location line="+6"/>
-        <source>Close inline diff</source>
-        <translation>インラインの差分を閉じる</translation>
+        <location line="+9"/>
+        <source>A short name for this server. &quot;origin&quot; is the usual name for the main one.</source>
+        <translation>このサーバーの短い名前です。メインのサーバーには通常「origin」を使います。</translation>
     </message>
     <message>
-        <location line="+46"/>
-        <location line="+573"/>
-        <source>↓ Pull</source>
-        <translation>↓ プル</translation>
-    </message>
-    <message>
-        <location line="-567"/>
-        <location line="+568"/>
-        <source>↑ Push</source>
-        <translation>↑ プッシュ</translation>
-    </message>
-    <message>
-        <location line="-560"/>
-        <source>Stash ▾</source>
-        <translation>スタッシュ ▾</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <location line="+726"/>
-        <source>▸  HISTORY</source>
-        <translation>▸  履歴</translation>
-    </message>
-    <message>
-        <location line="-706"/>
-        <source>Load 20 more</source>
-        <translation>さらに 20 件読み込む</translation>
-    </message>
-    <message>
-        <location line="+165"/>
-        <source>git command timed out</source>
-        <translation>git コマンドがタイムアウトしました</translation>
-    </message>
-    <message>
-        <location line="+71"/>
-        <source>Git status</source>
-        <translation>Git の状態</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>(detached HEAD)</source>
-        <translation>(切り離された HEAD)</translation>
-    </message>
-    <message>
-        <location line="+110"/>
-        <source>Staged Changes (%1)</source>
-        <translation>ステージ済みの変更 (%1)</translation>
+        <location line="+2"/>
+        <source>Name:</source>
+        <translation>名前:</translation>
     </message>
     <message>
         <location line="+5"/>
-        <source>Changes (%1)</source>
-        <translation>変更 (%1)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Working tree clean</source>
-        <translation>作業ツリーに変更はありません</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Resolve</source>
-        <translation>解決</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Open file with merge-marker helper</source>
-        <translation>マージマーカー ヘルパーでファイルを開く</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <location line="+278"/>
-        <location line="+220"/>
-        <source>Unstage</source>
-        <translation>ステージ解除</translation>
-    </message>
-    <message>
-        <location line="-498"/>
-        <location line="+268"/>
-        <location line="+232"/>
-        <source>Stage</source>
-        <translation>ステージ</translation>
-    </message>
-    <message>
-        <location line="-455"/>
-        <source>↓ Pull (%1)</source>
-        <translation>↓ プル (%1)</translation>
+        <source>Repository address</source>
+        <translation>リポジトリのアドレス</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>↑ Push (%1)</source>
-        <translation>↑ プッシュ (%1)</translation>
+        <source>Address:</source>
+        <translation>アドレス:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Sign in with:</source>
+        <translation>サインイン方法:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>HTTPS (user name + token)</source>
+        <translation>HTTPS (ユーザー名 + トークン)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Works everywhere. Git asks for your password or access token the first time.</source>
+        <translation>どこでも使えます。初回に Git がパスワードまたはアクセストークンを尋ねます。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>SSH (key)</source>
+        <translation>SSH (キー)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Uses a key on this computer; no password to type once the key is added to your account.</source>
+        <translation>このコンピューター上のキーを使います。キーをアカウントに追加すれば、パスワードを入力する必要はありません。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>optional</source>
+        <translation>省略可</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>User name:</source>
+        <translation>ユーザー名:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remember me on this computer</source>
+        <translation>このコンピューターで情報を記憶する</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
+        <translation>システムの git 資格情報マネージャーをオンにします。初回の使用後は、資格情報マネージャーがパスワードまたはトークンを保持します。Notepatra が保存することはありません。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
+        <translation>ほとんどのホストでは、パスワードの代わりにアクセストークンが必要です。初めてフェッチまたはプッシュするときに Git が尋ねます。Notepatra がそれを見たり保存したりすることはありません。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Create a key with Key Gen</source>
+        <translation>パスワード生成ツールでキーを作成</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Opens Notepatra&apos;s Key Gen on its SSH key page.</source>
+        <translation>Notepatra のパスワード生成ツールを SSH キーのページで開きます。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copy public key</source>
+        <translation>公開鍵をコピー</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copies the public half of the key, to paste into your host&apos;s settings.</source>
+        <translation>キーの公開部分をコピーします。ホストの設定に貼り付けてください。</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Public key copied. Paste it into your host&apos;s SSH key settings.</source>
+        <translation>公開鍵をコピーしました。ホストの SSH キー設定に貼り付けてください。</translation>
     </message>
     <message>
         <location line="+12"/>
-        <source>%1 files staged</source>
-        <translation>%1 個のファイルをステージ済み</translation>
+        <source>Save in:</source>
+        <translation>保存先:</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Browse...</source>
+        <translation>参照...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose the folder to clone into.</source>
+        <translation>クローン先のフォルダーを選択します。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Clone into</source>
+        <translation>クローン先</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Test connection</source>
+        <translation>接続をテスト</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Checks that the address works and that you can sign in, without changing anything.</source>
+        <translation>何も変更せずに、アドレスが有効でサインインできるかを確認します。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+154"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="-152"/>
+        <location line="+154"/>
+        <source>Close without changing anything.</source>
+        <translation>何も変更せずに閉じます。</translation>
+    </message>
+    <message>
+        <location line="-153"/>
+        <source>Clone</source>
+        <translation>クローン</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Connect</source>
+        <translation>接続</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copies the repository and opens the folder.</source>
+        <translation>リポジトリをコピーしてフォルダーを開きます。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Adds the server as a remote of this repository.</source>
+        <translation>サーバーをこのリポジトリのリモートとして追加します。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Paste the repository&apos;s address first.</source>
+        <translation>先にリポジトリのアドレスを貼り付けてください。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Give the remote a name, for example origin.</source>
+        <translation>リモートに名前を付けてください (例: origin)。</translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>Paste an https:// or git@ address.</source>
+        <translation>https:// または git@ で始まるアドレスを貼り付けてください。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A repository in a folder on this computer: no sign-in needed.</source>
+        <translation>このコンピューター上のフォルダーにあるリポジトリです。サインインは不要です。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Host: %1 · Protocol: %2</source>
+        <translation>ホスト: %1 · プロトコル: %2</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>No SSH key found in %1. Create one with Key Gen, then add its public half to your account.</source>
+        <translation>%1 に SSH キーが見つかりません。パスワード生成ツールで作成してから、その公開部分をアカウントに追加してください。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Key in use: %1</source>
+        <translation>使用中のキー: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Open %1&apos;s Add SSH key page</source>
+        <translation>%1 の SSH キー追加ページを開く</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Stop</source>
+        <translation>停止</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stop the check or the download now.</source>
+        <translation>確認またはダウンロードを今すぐ停止します。</translation>
+    </message>
+</context>
+<context>
+    <name>GitEngine</name>
+    <message>
+        <location filename="../src/git_engine.cpp" line="+153"/>
+        <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
+        <translation>アドレスにパスワードが含まれており、Notepatra はパスワードの控えを保持しないため、ここでは元に戻せません。必要に応じて、サーバーの設定でアドレスを変更してください。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Another git program is working in this repository right now (it holds a lock file). Wait for it to finish, then try again. If no git program is running, the lock was left behind by a crash: delete %1, then try again.</source>
+        <translation>別の git プログラムが現在このリポジトリで作業中です (ロックファイルを保持しています)。完了するまで待ってから、もう一度お試しください。git プログラムが何も実行されていない場合、ロックはクラッシュによって残されたものです。%1 を削除してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+44"/>
+        <source>the .lock file git names</source>
+        <translation>git が示す .lock ファイル</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
+        <translation>サーバーの SSH キーは、このコンピューターではまだ信頼されていません。ターミナルから一度接続して (ssh -T) キーを受け入れてから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The server needs you to sign in. Set up an SSH key, or turn on &quot;Remember me&quot; so git&apos;s credential manager can ask you once, then try again.</source>
+        <translation>サーバーへのサインインが必要です。SSH キーを設定するか、git の資格情報マネージャーが一度だけ尋ねられるよう「このコンピューターで情報を記憶する」をオンにしてから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Couldn&apos;t reach the server. Check the address and your connection, then try again.</source>
+        <translation>サーバーに接続できませんでした。アドレスとネットワーク接続を確認してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Git couldn&apos;t find that repository, branch or file. Check the name or address.</source>
+        <translation>Git がそのリポジトリ、ブランチ、またはファイルを見つけられませんでした。名前またはアドレスを確認してください。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Some files have conflicts. Pick a side for each file (or edit it), mark it resolved, then Continue. Or Abort to go back.</source>
+        <translation>一部のファイルに競合があります。ファイルごとにどちらの内容を採用するかを選び (または編集し)、解決済みにしてから [続行] を押してください。[中止] を押すと元の状態に戻ります。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Some files still have conflicts. Resolve or discard them first, then try again.</source>
+        <translation>まだ競合が残っているファイルがあります。先に解決または破棄してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Your unsaved changes to some files would be overwritten. Commit (Save version), stash or discard them first.</source>
+        <translation>一部のファイルの未保存の変更が上書きされてしまいます。先にコミット (バージョンを保存)、スタッシュ、または破棄してください。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>The server has newer commits than you. Pull (Get latest) first, then push again.</source>
+        <translation>サーバーには手元より新しいコミットがあります。先にプル (最新を取得) してから、もう一度プッシュしてください。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The server branch changed since Notepatra last looked, so nothing was changed there. Fetch, check what changed, then decide again.</source>
+        <translation>Notepatra が前回確認してからサーバーのブランチが変更されたため、サーバー側では何も変更しませんでした。フェッチして変更内容を確認してから、改めて判断してください。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Git isn&apos;t installed or isn&apos;t on the PATH. Install git, then restart Notepatra.</source>
+        <translation>Git がインストールされていないか、PATH にありません。git をインストールしてから、Notepatra を再起動してください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 was cancelled.</source>
+        <translation>%1 はキャンセルされました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 took too long and was stopped.</source>
+        <translation>%1 に時間がかかりすぎたため、停止しました。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>%1 failed: %2</source>
+        <translation>%1 に失敗しました: %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location filename="../src/git_engine_undo.cpp" line="+281"/>
+        <source>Git said: %1</source>
+        <translation>Git のメッセージ: %1</translation>
+    </message>
+    <message>
+        <location line="+86"/>
+        <source>git could not be started</source>
+        <translation>git を起動できませんでした</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(stopped: took too long)</source>
+        <translation>(停止: 時間がかかりすぎました)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(cancelled)</source>
+        <translation>(キャンセル済み)</translation>
+    </message>
+    <message>
+        <location line="+153"/>
+        <source>it stopped with status %1</source>
+        <translation>状態 %1 で終了しました</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>Patches are being applied (git am) in this repository. Finish with git am --continue, or stop with git am --abort, then try again.</source>
+        <translation>このリポジトリではパッチの適用中です (git am)。git am --continue で完了するか、git am --abort で中止してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A merge is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>マージの途中です。先に完了 ([続行]) または中止してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A rebase or history rewrite is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>リベースまたは履歴の書き換えの途中です。先に完了 ([続行]) または中止してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A cherry-pick is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>チェリーピックの途中です。先に完了 ([続行]) または中止してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A revert is in progress. Finish it (Continue) or abort it first, then try again.</source>
+        <translation>リバートの途中です。先に完了 ([続行]) または中止してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>A bisect is in progress (git bisect). End it with git bisect reset first, then try again.</source>
+        <translation>二分探索 (git bisect) の途中です。先に git bisect reset で終了してから、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <location line="+185"/>
+        <source>the saved versions are no longer in the repository (a clean-up such as git gc removed them), so nothing was changed</source>
+        <translation>保存されていたバージョンがリポジトリにもうないため (git gc などのクリーンアップで削除されました)、何も変更しませんでした</translation>
+    </message>
+    <message>
+        <location line="+515"/>
+        <source>%1 is a folder now (it was a file). Move it out of the way first; nothing was changed.</source>
+        <translation>%1 は現在フォルダーです (以前はファイルでした)。先に別の場所へ移動してください。何も変更していません。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 is a file now (it was a folder). Move it out of the way first; nothing was changed.</source>
+        <translation>%1 は現在ファイルです (以前はフォルダーでした)。先に別の場所へ移動してください。何も変更していません。</translation>
+    </message>
+    <message>
+        <location line="+186"/>
+        <source>both deleted</source>
+        <translation>両方で削除</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>added by us</source>
+        <translation>こちらで追加</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deleted by them</source>
+        <translation>相手側で削除</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>added by them</source>
+        <translation>相手側で追加</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>deleted by us</source>
+        <translation>こちらで削除</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>both added</source>
+        <translation>両方で追加</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>both modified</source>
+        <translation>両方で変更</translation>
+    </message>
+    <message>
+        <location line="+169"/>
+        <source>The folder doesn&apos;t exist.</source>
+        <translation>フォルダーが存在しません。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+552"/>
+        <source>Git isn&apos;t installed or isn&apos;t on the PATH.</source>
+        <translation>Git がインストールされていないか、PATH にありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+150"/>
+        <location line="+221"/>
+        <location line="+13"/>
+        <location line="+261"/>
+        <location line="+90"/>
+        <location line="+2047"/>
+        <location filename="../src/git_engine_extra.cpp" line="+171"/>
+        <source>This folder isn&apos;t a git repository.</source>
+        <translation>このフォルダーは git リポジトリではありません。</translation>
+    </message>
+    <message>
+        <source>The %1 it started is still in progress: Continue or Abort it.</source>
+        <translation type="vanished">それが開始した %1 はまだ進行中です。[続行] または [中止] を選んでください。</translation>
+    </message>
+    <message>
+        <location line="-2733"/>
+        <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
+        <translation>git のロックファイル %1 がまだ残っています。git プログラムが何も実行されていない場合は、それを削除してから続けてください。</translation>
     </message>
     <message>
         <location line="+26"/>
-        <source>Commit failed</source>
-        <translation>コミットに失敗しました</translation>
+        <source>Notepatra stopped while this was running (it was closed or crashed).</source>
+        <translation>この処理の実行中に Notepatra が停止しました (終了されたかクラッシュしました)。</translation>
     </message>
     <message>
-        <location line="+16"/>
-        <source>Fetch failed</source>
-        <translation>フェッチに失敗しました</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Pull failed</source>
-        <translation>プルに失敗しました</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Push failed</source>
-        <translation>プッシュに失敗しました</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>New branch…</source>
-        <translation>新しいブランチ…</translation>
+        <location line="+160"/>
+        <source>Once it is done, Undo again finishes the job.</source>
+        <translation>それが完了したら、もう一度 [元に戻す] を実行すると処理が完了します。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+5"/>
-        <source>New branch</source>
-        <translation>新しいブランチ</translation>
+        <source>Your post-checkout hook reported a problem afterwards (what was done stands): %1</source>
+        <translation>その後、post-checkout フックが問題を報告しました (実行済みの内容はそのままです): %1</translation>
     </message>
     <message>
-        <location line="-4"/>
-        <source>Branch name:</source>
-        <translation>ブランチ名:</translation>
+        <location line="+43"/>
+        <source>Nothing changed, so there is nothing to undo.</source>
+        <translation>何も変更されていないため、元に戻すものはありません。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The action failed, so there is nothing to undo.</source>
+        <translation>操作が失敗したため、元に戻すものはありません。</translation>
+    </message>
+    <message>
+        <location line="+74"/>
+        <location filename="../src/git_engine_undo.cpp" line="+14"/>
+        <source>That activity entry no longer exists.</source>
+        <translation>そのアクティビティ項目はもう存在しません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../src/git_engine_undo.cpp" line="+2"/>
+        <source>This was already undone.</source>
+        <translation>これはすでに元に戻されています。</translation>
+    </message>
+    <message>
+        <location line="+251"/>
+        <source>Enter a server address.</source>
+        <translation>サーバーのアドレスを入力してください。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+12"/>
+        <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
+        <translation>
+            <numerusform>サーバーから %n 秒以内に応答がありませんでした。アドレスとネットワークを確認してから、もう一度お試しください。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Connection test</source>
+        <translation>接続テスト</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+6"/>
+        <source>Connected. The server has %n branch(es).</source>
+        <translation>
+            <numerusform>接続しました。サーバーには %n 個のブランチがあります。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+841"/>
+        <location line="+535"/>
+        <location line="+22"/>
+        <location line="+121"/>
+        <location filename="../src/git_engine_extra.cpp" line="+16"/>
+        <location filename="../src/git_engine_undo.cpp" line="+1088"/>
+        <source>Unknown commit %1.</source>
+        <translation>不明なコミット %1 です。</translation>
+    </message>
+    <message>
+        <location line="-1429"/>
+        <source>Choose a file inside the repository.</source>
+        <translation>リポジトリ内のファイルを選んでください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 doesn&apos;t exist in your files.</source>
+        <translation>%1 は手元のファイルに存在しません。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+22"/>
+        <source>%1 is too big to show here.</source>
+        <translation>%1 は大きすぎてここには表示できません。</translation>
+    </message>
+    <message>
+        <location line="-11"/>
+        <source>Unknown revision %1.</source>
+        <translation>不明なリビジョン %1 です。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 isn&apos;t in that version.</source>
+        <translation>%1 はそのバージョンにはありません。</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>Switch to %1 (checkout)</source>
+        <translation>%1 に切り替え (checkout)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There is no branch, tag or commit named &quot;%1&quot;.</source>
+        <translation>「%1」という名前のブランチ、タグ、コミットはありません。</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Switching to %1</source>
+        <translation>%1 に切り替えています</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>You&apos;re now on branch %1. Your files show that branch&apos;s version.</source>
+        <translation>現在ブランチ %1 にいます。ファイルはそのブランチのバージョンになっています。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>You&apos;re now looking at %1 directly (no branch). Create a branch here if you want to keep new commits.</source>
+        <translation>現在 %1 を直接表示しています (ブランチなし)。新しいコミットを残したい場合は、ここでブランチを作成してください。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Switch back to %1.</source>
+        <translation>%1 に切り替えて戻します。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Create branch %1</source>
+        <translation>ブランチ %1 を作成</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&quot;%1&quot; can&apos;t be a branch name. Use letters, numbers, - and /, without spaces.</source>
+        <translation>「%1」はブランチ名に使えません。英字、数字、- と / を使い、スペースは入れないでください。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>A branch named %1 already exists.</source>
+        <translation>%1 という名前のブランチはすでに存在します。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Unknown starting point.</source>
+        <translation>不明な開始点です。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Creating branch %1</source>
+        <translation>ブランチ %1 を作成しています</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Made a new branch %1 and switched to it. New commits go there.</source>
+        <translation>新しいブランチ %1 を作成して切り替えました。新しいコミットはこのブランチに追加されます。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Made a new branch %1 at %2.</source>
+        <translation>%2 に新しいブランチ %1 を作成しました。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Delete branch %1 again.</source>
+        <translation>ブランチ %1 を再び削除します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Rename branch %1 to %2</source>
+        <translation>ブランチ %1 の名前を %2 に変更</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>&quot;%1&quot; can&apos;t be a branch name.</source>
+        <translation>「%1」はブランチ名に使えません。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Renaming branch %1</source>
+        <translation>ブランチ %1 の名前を変更しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch %1 is now called %2.</source>
+        <translation>ブランチ %1 の名前は %2 になりました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rename %1 back to %2.</source>
+        <translation>%1 の名前を %2 に戻します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete branch %1</source>
+        <translation>ブランチ %1 を削除</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+108"/>
+        <source>There is no local branch named %1.</source>
+        <translation>%1 という名前のローカルブランチはありません。</translation>
+    </message>
+    <message>
+        <location line="-96"/>
+        <source>Branch %1 has commits that no other branch has. Delete it anyway? (Undo can bring it back.)</source>
+        <translation>ブランチ %1 には、他のどのブランチにもないコミットがあります。それでも削除しますか? ([元に戻す] で復元できます。)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../src/git_engine_undo.cpp" line="-831"/>
+        <source>Deleting branch %1</source>
+        <translation>ブランチ %1 を削除しています</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Deleted branch %1 (it was at %2). Its commits are kept for Undo.</source>
+        <translation>ブランチ %1 を削除しました (%2 を指していました)。[元に戻す] のため、そのコミットは保持されています。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Bring branch %1 back at %2.</source>
+        <translation>ブランチ %1 を %2 の位置に復元します。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Track %1 as %2</source>
+        <translation>%1 を %2 として追跡</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>There is no server branch %1. Fetch first.</source>
+        <translation>サーバーのブランチ %1 はありません。先にフェッチしてください。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Can&apos;t use %1 as the local branch name (it is taken or invalid).</source>
+        <translation>%1 はローカルブランチ名に使えません (使用済みか無効です)。</translation>
     </message>
     <message>
         <location line="+17"/>
-        <source>Checkout</source>
-        <translation>チェックアウト</translation>
+        <source>Tracking %1</source>
+        <translation>%1 を追跡しています</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Made local branch %1 that follows %2 on the server.</source>
+        <translation>サーバーの %2 を追跡するローカルブランチ %1 を作成しました。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Delete local branch %1 again.</source>
+        <translation>ローカルブランチ %1 を再び削除します。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Link %1 to %2</source>
+        <translation>%1 を %2 にリンク</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Linking %1</source>
+        <translation>%1 をリンクしています</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 no longer follows a server branch.</source>
+        <translation>%1 はサーバーのブランチを追跡しなくなりました。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 now follows %2: Pull and Push use it.</source>
+        <translation>%1 は %2 を追跡するようになりました。プルとプッシュではこれが使われます。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Put back %1&apos;s previous link.</source>
+        <translation>%1 の以前のリンクに戻します。</translation>
+    </message>
+    <message>
+        <location line="+42"/>
+        <source>Stage %1</source>
+        <translation>%1 をステージ</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Stage %n file(s)</source>
+        <translation>
+            <numerusform>%n 個のファイルをステージ</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+63"/>
+        <location line="+79"/>
+        <location line="+857"/>
+        <source>No files were chosen.</source>
+        <translation>ファイルが選択されていません。</translation>
+    </message>
+    <message>
+        <location line="-986"/>
+        <location line="+28"/>
+        <source>Staging</source>
+        <translation>ステージしています</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-24"/>
+        <source>Marked %n file(s) to go into the next commit.</source>
+        <translation>
+            <numerusform>%n 個のファイルを次のコミットに含めるよう指定しました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+28"/>
+        <source>Unstage them again.</source>
+        <translation>再びステージを解除します。</translation>
+    </message>
+    <message>
+        <location line="-21"/>
+        <source>Stage all changes</source>
+        <translation>すべての変更をステージ</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There are no changes to stage.</source>
+        <translation>ステージする変更はありません。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+11"/>
+        <source>Marked all changes (%n file(s)) to go into the next commit.</source>
+        <translation>
+            <numerusform>すべての変更 (%n 個のファイル) を次のコミットに含めるよう指定しました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Unstage %1</source>
+        <translation>%1 のステージを解除</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Unstage %n file(s)</source>
+        <translation>
+            <numerusform>%n 個のファイルのステージを解除</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+24"/>
+        <location line="+38"/>
+        <source>Unstaging</source>
+        <translation>ステージを解除しています</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-35"/>
+        <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
+        <translation>
+            <numerusform>%n 個のファイルを次のコミットから外しました。ファイルの変更はそのまま残ります。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+36"/>
+        <source>Stage them again.</source>
+        <translation>再びステージします。</translation>
+    </message>
+    <message>
+        <location line="-29"/>
+        <source>Unstage everything</source>
+        <translation>すべてのステージを解除</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Nothing is staged.</source>
+        <translation>ステージされているものはありません。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Nothing is staged now. The files keep your changes.</source>
+        <translation>ステージされているものはなくなりました。ファイルの変更はそのまま残ります。</translation>
     </message>
     <message>
         <location line="+13"/>
-        <location line="+3"/>
-        <location line="+7"/>
+        <source>Discard changes to %1</source>
+        <translation>%1 の変更を破棄</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>Discard changes to %n file(s)</source>
+        <translation>
+            <numerusform>%n 個のファイルの変更を破棄</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Those files have no changes to discard.</source>
+        <translation>それらのファイルには破棄する変更がありません。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+111"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing was discarded: %1</source>
+        <translation>先に安全コピーを保存できなかったため、何も破棄しませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="-86"/>
+        <source>Bring the discarded changes back from the safety copy.</source>
+        <translation>破棄した変更を安全コピーから復元します。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+121"/>
+        <source>Part of it was done before git stopped; Undo brings it all back from the safety copy.</source>
+        <translation>git が停止する前に一部が実行されました。[元に戻す] で安全コピーからすべて復元できます。</translation>
+    </message>
+    <message>
+        <location line="-109"/>
+        <location line="+103"/>
+        <source>Discarding</source>
+        <translation>破棄しています</translation>
+    </message>
+    <message>
+        <location line="-76"/>
+        <source>Deleting new files</source>
+        <translation>新しいファイルを削除しています</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>Threw away the changes to %n file(s); they match the last commit again. A safety copy is kept, so Undo brings the changes back.</source>
+        <translation>
+            <numerusform>%n 個のファイルの変更を破棄しました。ファイルは最後のコミットと同じ状態に戻りました。安全コピーが保持されているので、[元に戻す] で変更を復元できます。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>There were no changes to keep a copy of.</source>
+        <translation>コピーを保存すべき変更はありませんでした。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Discard all changes</source>
+        <translation>すべての変更を破棄</translation>
+    </message>
+    <message>
+        <source>Finish or abort the %1 in progress first.</source>
+        <translation type="vanished">先に進行中の %1 を完了または中止してください。</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>There are no changes to discard.</source>
+        <translation>破棄する変更はありません。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Bring every discarded change back from the safety copy.</source>
+        <translation>破棄したすべての変更を安全コピーから復元します。</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Threw away every change, new files too. A safety copy is kept, so Undo brings it all back.</source>
+        <translation>新しいファイルも含め、すべての変更を破棄しました。安全コピーが保持されているので、[元に戻す] ですべて復元できます。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Threw away every change to tracked files. A safety copy is kept, so Undo brings it all back.</source>
+        <translation>追跡対象ファイルへのすべての変更を破棄しました。安全コピーが保持されているので、[元に戻す] ですべて復元できます。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Reset to %1 (%2)</source>
+        <translation>%1 にリセット (%2)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown reset mode %1.</source>
+        <translation>不明なリセットモード %1 です。</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing was reset: %1</source>
+        <translation>先に安全コピーを保存できなかったため、何もリセットしませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Moved the branch back to %1. Undo moves it forward again.</source>
+        <translation>ブランチを %1 まで戻しました。[元に戻す] で再び進めることができます。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Move the branch back to %1.</source>
+        <translation>ブランチを %1 まで戻します。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Amend the last commit</source>
+        <translation>直前のコミットを修正</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Commit (Save version)</source>
+        <translation>コミット (バージョンを保存)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Write a short note saying what changed.</source>
+        <translation>変更内容を短いメモに書いてください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>There is no commit to amend yet.</source>
+        <translation>修正できるコミットはまだありません。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+86"/>
+        <source>Couldn&apos;t write the commit message: %1</source>
+        <translation>コミットメッセージを書き込めませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="-71"/>
+        <source>Nothing is staged. Stage the files to save first.</source>
+        <translation>ステージされているものはありません。先に保存するファイルをステージしてください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+78"/>
+        <source>Git needs your name and email before the first commit. Set them in the Identity step.</source>
+        <translation>最初のコミットの前に、Git には名前とメールアドレスが必要です。[ガイド] の名前とメールアドレスの手順で設定してください。</translation>
+    </message>
+    <message>
+        <location line="-74"/>
+        <source>Commit</source>
+        <translation>コミット</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Replaced the last commit with %1 (new note and staged files).</source>
+        <translation>直前のコミットを %1 に置き換えました (新しいメモとステージ済みのファイル)。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Saved a version %1 on %2 with your note. It is only on this computer until you Push.</source>
+        <translation>メモを付けてバージョン %1 を %2 に保存しました。プッシュするまでは、このコンピューターにだけ存在します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>(no branch)</source>
+        <translation>(ブランチなし)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Put the commit back as it was before the amend; the amended changes stay staged.</source>
+        <translation>コミットを修正前の状態に戻します。修正で加えた変更はステージされたままです。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Take the commit back; its changes stay staged, nothing is lost.</source>
+        <translation>コミットを取り消します。変更はステージされたままで、何も失われません。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Restore version %1</source>
+        <translation>バージョン %1 を復元</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown version %1.</source>
+        <translation>不明なバージョン %1 です。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Some files still have conflicts. Resolve them (or discard them) first, then restore.</source>
+        <translation>まだ競合が残っているファイルがあります。先に解決 (または破棄) してから復元してください。</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Saving a version</source>
+        <translation>バージョンを保存しています</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <location filename="../src/git_engine_undo.cpp" line="+506"/>
+        <source>Nothing was changed.</source>
+        <translation>何も変更されませんでした。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Not everything could be put back yet. Undo puts your files, staging and branch back as they were.</source>
+        <translation>まだすべてを元に戻せていません。[元に戻す] を押すと、ファイル、ステージ、ブランチが元の状態に戻ります。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Put your files, staging and branch back as they were before the restore.</source>
+        <translation>ファイル、ステージ、ブランチを復元前の状態に戻します。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location filename="../src/git_engine_undo.cpp" line="-443"/>
+        <location line="+81"/>
+        <location line="+839"/>
+        <source>Couldn&apos;t save a safety copy first, so nothing changed: %1</source>
+        <translation>先に安全コピーを保存できなかったため、何も変更しませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Saving your current files</source>
+        <translation>現在のファイルを保存しています</translation>
+    </message>
+    <message>
+        <source>Saved before restoring %1</source>
+        <translation type="vanished">%1 の復元前に保存</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Restoring</source>
+        <translation>復元しています</translation>
+    </message>
+    <message>
+        <source>Restored the version %1</source>
+        <translation type="vanished">バージョン %1 を復元しました</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
+        <translation>ファイルを %1 の状態に戻し、新しいバージョンとして保存しました。その間のバージョンも残っています。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Go back to your files as they were before the restore.</source>
+        <translation>ファイルを復元前の状態に戻します。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Stash changes (put aside)</source>
+        <translation>変更をスタッシュ (一時退避)</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>There are no changes to stash.</source>
+        <translation>スタッシュする変更はありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+12"/>
         <source>Stash</source>
         <translation>スタッシュ</translation>
     </message>
     <message>
-        <location line="-6"/>
-        <source>Optional stash message:</source>
-        <translation>スタッシュのメッセージ (省略可能):</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Pop</source>
-        <translation>ポップ</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash pop</source>
-        <translation>スタッシュをポップ</translation>
+        <location line="-5"/>
+        <source>Put your changes aside; your files match the last commit now. Pop the stash to bring them back.</source>
+        <translation>変更を一時退避しました。ファイルは最後のコミットと同じ状態になっています。スタッシュをポップすると変更が戻ります。</translation>
     </message>
     <message>
         <location line="+6"/>
-        <source>Apply</source>
-        <translation>適用</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash apply</source>
-        <translation>スタッシュを適用</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>▾  HISTORY</source>
-        <translation>▾  履歴</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+103"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… ほか %n 個</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>これは Git で追跡されていないため、破棄すると %n 個のファイルがディスクから完全に削除されます (git clean -f)。元に戻すことはできません:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>入れ子になったリポジトリのフォルダー %n 個はそのまま残ります。</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Discard changes</source>
-        <translation>変更の破棄</translation>
-    </message>
-    <message>
-        <location line="-20"/>
-        <source>Discard local changes for:
-%1</source>
-        <translation>次のファイルのローカルの変更を破棄します:
-%1</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Delete untracked files</source>
-        <translation>追跡されていないファイルの削除</translation>
+        <source>Your changes were put in a stash before git stopped. Undo brings them back.</source>
+        <translation>git が停止する前に、変更はスタッシュに保存されました。[元に戻す] で変更が戻ります。</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+156"/>
+        <source>Bring the stashed changes back (pop).</source>
+        <translation>スタッシュした変更を戻します (ポップ)。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pop stash %1 (bring back)</source>
+        <translation>スタッシュ %1 をポップ (取り戻す)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location line="+54"/>
+        <location filename="../src/git_engine_extra.cpp" line="-139"/>
+        <source>There is no stash %1.</source>
+        <translation>スタッシュ %1 はありません。</translation>
+    </message>
+    <message>
+        <location line="-37"/>
+        <source>Pop stash</source>
+        <translation>スタッシュをポップ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location filename="../src/git_engine_extra.cpp" line="+25"/>
+        <source>The stash conflicts with your files. It is still kept. Fix the conflicts or Undo to go back.</source>
+        <translation>スタッシュがファイルと競合しています。スタッシュは保持されたままです。競合を解決するか、[元に戻す] で元の状態に戻してください。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Put your files back as before the pop.</source>
+        <translation>ファイルをポップ前の状態に戻します。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Brought the stashed changes back into your files and removed the stash.</source>
+        <translation>スタッシュした変更をファイルに戻し、スタッシュを削除しました。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Put the changes back into the stash.</source>
+        <translation>変更をスタッシュに戻します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete stash %1</source>
+        <translation>スタッシュ %1 を削除</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Delete stash</source>
+        <translation>スタッシュを削除</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted the stash &quot;%1&quot;. A copy is kept for Undo.</source>
+        <translation>スタッシュ「%1」を削除しました。[元に戻す] のためにコピーが保持されています。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Put the stash back.</source>
+        <translation>スタッシュを復元します。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+39"/>
+        <source>%n file(s) have conflicts. Pick a side for each (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</source>
+        <translation>
+            <numerusform>%n 個のファイルに競合があります。ファイルごとにどちらの内容を採用するかを選び (または編集し)、解決済みにしてから [続行] を押してください。または [中止] か [元に戻す] を選びます。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Abort and go back to how things were before.</source>
+        <translation>中止して以前の状態に戻ります。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_extra.cpp" line="+68"/>
+        <source>Already up to date; nothing changed.</source>
+        <translation>すでに最新です。何も変更されていません。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_extra.cpp" line="+13"/>
+        <source>Move %1 back to %2 (your uncommitted work is kept).</source>
+        <translation>%1 を %2 に戻します (コミットしていない作業は保持されます)。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Merge %1 into the current branch</source>
+        <translation>%1 を現在のブランチにマージ</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Unknown branch or commit %1.</source>
+        <translation>不明なブランチまたはコミット %1 です。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Merge</source>
+        <translation>マージ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Brought the changes from %1 into this branch.</source>
+        <translation>%1 の変更をこのブランチに取り込みました。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Revert %1 (undo it with a new commit)</source>
+        <translation>%1 をリバート (新しいコミットで打ち消す)</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location filename="../src/git_engine_undo.cpp" line="-487"/>
+        <source>Revert</source>
+        <translation>リバート</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Made a new commit that undoes %1. History is kept, so this is safe even after a push.</source>
+        <translation>%1 を打ち消す新しいコミットを作成しました。履歴は残るため、プッシュ後でも安全です。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Copy commit %1 here (cherry-pick)</source>
+        <translation>コミット %1 をここにコピー (チェリーピック)</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Cherry-pick</source>
+        <translation>チェリーピック</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copied the changes of %1 onto this branch as a new commit.</source>
+        <translation>%1 の変更を新しいコミットとしてこのブランチにコピーしました。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Resolve %1 (keep %2)</source>
+        <translation>%1 を解決 (%2 を採用)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Choose ours or theirs.</source>
+        <translation>こちら側か相手側かを選んでください。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 has no conflict.</source>
+        <translation>%1 に競合はありません。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Couldn&apos;t save a safety copy of %1 first, so nothing changed: %2</source>
+        <translation>先に %1 の安全コピーを保存できなかったため、何も変更しませんでした: %2</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Resolving %1</source>
+        <translation>%1 を解決しています</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Kept your version of %1 and marked it resolved.</source>
+        <translation>%1 のこちら側のバージョンを採用し、解決済みにしました。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Took the incoming version of %1 and marked it resolved.</source>
+        <translation>%1 の取り込み側のバージョンを採用し、解決済みにしました。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Put the conflict back in %1, with the file as it was.</source>
+        <translation>%1 の競合を、ファイルの内容ごと元の状態に戻します。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+7"/>
+        <source>Mark %n file(s) resolved</source>
+        <translation>
+            <numerusform>%n 個のファイルを解決済みにする</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Marking resolved</source>
+        <translation>解決済みにしています</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Marked %n file(s) as resolved with their current content.</source>
+        <translation>
+            <numerusform>%n 個のファイルを現在の内容で解決済みにしました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Mark them as conflicted again; their content stays as it is.</source>
+        <translation>再び競合状態に戻します。内容はそのままです。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Create tag %1</source>
+        <translation>タグ %1 を作成</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>&quot;%1&quot; can&apos;t be a tag name.</source>
+        <translation>「%1」はタグ名に使えません。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tag %1 already exists.</source>
+        <translation>タグ %1 はすでに存在します。</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Creating tag %1</source>
+        <translation>タグ %1 を作成しています</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Labelled %1 as %2.</source>
+        <translation>%1 に %2 というタグを付けました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Delete tag %1 again.</source>
+        <translation>タグ %1 を再び削除します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete tag %1</source>
+        <translation>タグ %1 を削除</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>There is no tag %1.</source>
+        <translation>タグ %1 はありません。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <location filename="../src/git_engine_undo.cpp" line="-177"/>
+        <source>Deleting tag %1</source>
+        <translation>タグ %1 を削除しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1 on this computer.</source>
+        <translation>このコンピューター上のタグ %1 を削除しました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Bring tag %1 back.</source>
+        <translation>タグ %1 を復元します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Push tag %1 to %2</source>
+        <translation>タグ %1 を %2 にプッシュ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Unknown remote or tag.</source>
+        <translation>不明なリモートまたはタグです。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Pushing tag %1</source>
+        <translation>タグ %1 をプッシュしています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Uploaded tag %1 to %2.</source>
+        <translation>タグ %1 を %2 にアップロードしました。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Delete tag %1 from %2.</source>
+        <translation>%2 からタグ %1 を削除します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag from the server</source>
+        <translation>サーバーからタグを削除</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Others may already have downloaded it.</source>
+        <translation>他の人がすでにダウンロードしている可能性があります。</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Add server %1</source>
+        <translation>サーバー %1 を追加</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Use a simple name (like origin) and the repository&apos;s address.</source>
+        <translation>簡単な名前 (origin など) とリポジトリのアドレスを使ってください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Adding server %1</source>
+        <translation>サーバー %1 を追加しています</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A server named %1 already exists.</source>
+        <translation>%1 という名前のサーバーはすでに存在します。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This repository now knows the server %1 as &quot;%2&quot;. Fetch or Push to use it.</source>
+        <translation>このリポジトリはサーバー %1 を「%2」として登録しました。使うにはフェッチまたはプッシュしてください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Remove server %1 again.</source>
+        <translation>サーバー %1 を再び削除します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Remove server %1</source>
+        <translation>サーバー %1 を削除</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unknown server %1.</source>
+        <translation>不明なサーバー %1 です。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>There is no server named %1.</source>
+        <translation>%1 という名前のサーバーはありません。</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <location filename="../src/git_engine_undo.cpp" line="+29"/>
+        <source>Removing server %1</source>
+        <translation>サーバー %1 を削除しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This repository no longer knows the server %1. Nothing on the server changed.</source>
+        <translation>このリポジトリからサーバー %1 の登録を削除しました。サーバー上では何も変更されていません。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Add server %1 back as it was.</source>
+        <translation>サーバー %1 を元どおりに追加し直します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Rename server %1 to %2</source>
+        <translation>サーバー %1 の名前を %2 に変更</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Use a simple name like origin.</source>
+        <translation>origin のような簡単な名前を使ってください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Renaming server %1</source>
+        <translation>サーバー %1 の名前を変更しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Server %1 is now called %2.</source>
+        <translation>サーバー %1 の名前は %2 になりました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Rename server %1 back to %2.</source>
+        <translation>サーバー %1 の名前を %2 に戻します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Change the address of %1</source>
+        <translation>%1 のアドレスを変更</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter the repository&apos;s address.</source>
+        <translation>リポジトリのアドレスを入力してください。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Changing the address of %1</source>
+        <translation>%1 のアドレスを変更しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 now points to %2.</source>
+        <translation>%1 は %2 を指すようになりました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Point %1 back to %2.</source>
+        <translation>%1 の参照先を %2 に戻します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Fetch (Check the server for news)</source>
+        <translation>フェッチ (サーバーの新着を確認)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Fetch</source>
+        <translation>フェッチ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Downloaded what&apos;s new on the servers. Your files and branches didn&apos;t change; Pull to bring changes in.</source>
+        <translation>サーバー上の新しい内容をダウンロードしました。ファイルとブランチは変更されていません。変更を取り込むにはプルしてください。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fetch only downloads; nothing of yours changed.</source>
+        <translation>フェッチはダウンロードするだけです。手元のものは何も変更されていません。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Pull (Get latest)</source>
+        <translation>プル (最新を取得)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+174"/>
+        <location filename="../src/git_engine_extra.cpp" line="-57"/>
+        <source>Unknown server or branch.</source>
+        <translation>不明なサーバーまたはブランチです。</translation>
+    </message>
+    <message>
+        <location line="-169"/>
+        <location line="+47"/>
+        <location filename="../src/git_engine_extra.cpp" line="+6"/>
+        <source>You&apos;re not on a branch. Switch to a branch first.</source>
+        <translation>ブランチ上にいません。先にブランチに切り替えてください。</translation>
+    </message>
+    <message>
+        <location line="-31"/>
+        <location filename="../src/git_engine_extra.cpp" line="+19"/>
+        <source>This branch isn&apos;t linked to a server branch yet. Push it with &quot;link to server&quot; first, or choose the server and branch to pull.</source>
+        <translation>このブランチはまだサーバーのブランチにリンクされていません。先に「サーバーにリンク」してプッシュするか、プルするサーバーとブランチを選んでください。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location filename="../src/git_engine_extra.cpp" line="+14"/>
+        <source>Pull</source>
+        <translation>プル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Got the latest changes from the server and merged them into your branch.</source>
+        <translation>サーバーから最新の変更を取得し、ブランチにマージしました。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Push (Upload)</source>
+        <translation>プッシュ (アップロード)</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>There is no local branch %1 (make a commit first).</source>
+        <translation>ローカルブランチ %1 はありません (先にコミットしてください)。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Add a server first (Connect a host), then push.</source>
+        <translation>先にサーバーを追加してから ([ホストに接続])、プッシュしてください。</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <location filename="../src/git_engine_undo.cpp" line="+170"/>
+        <source>Push</source>
+        <translation>プッシュ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The server already had everything; nothing was uploaded.</source>
+        <translation>サーバーにはすでにすべてがありました。何もアップロードされていません。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Uploaded branch %1 to %2 as a new branch there.</source>
+        <translation>ブランチ %1 を %2 に新しいブランチとしてアップロードしました。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Uploaded your new commits on %1 to %2 (%3 to %4).</source>
+        <translation>%1 の新しいコミットを %2 にアップロードしました (%3 → %4)。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>A push can&apos;t be taken back silently. Choose Revert and push (safe), or move the server back.</source>
+        <translation>プッシュはこっそり取り消すことはできません。[リバートしてプッシュ (安全)] を選ぶか、サーバーを元に戻してください。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Revert and push (safe)</source>
+        <translation>リバートしてプッシュ (安全)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Makes new commits that undo the uploaded ones and uploads them. History is kept, so nobody&apos;s copy breaks.</source>
+        <translation>アップロード済みのコミットを打ち消す新しいコミットを作成してアップロードします。履歴は残るため、誰のコピーも壊れません。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Delete the branch from the server</source>
+        <translation>サーバーからブランチを削除</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move the server back</source>
+        <translation>サーバーを元に戻す</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Deletes %1 on %2. Anyone who already downloaded it keeps a copy.</source>
+        <translation>%2 の %1 を削除します。すでにダウンロードした人の手元にはコピーが残ります。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Moves %1 on %2 back to %3 with --force-with-lease. Anyone who already downloaded the new commits will have problems; use only if nobody else uses this branch.</source>
+        <translation>--force-with-lease を使って、%2 の %1 を %3 まで戻します。新しいコミットをすでにダウンロードした人には問題が起きます。このブランチを他の誰も使っていない場合にのみ使ってください。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Delete %1 from server %2</source>
+        <translation>サーバー %2 から %1 を削除</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Deleting %1 from the server</source>
+        <translation>サーバーから %1 を削除しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted branch %1 on %2.</source>
+        <translation>%2 のブランチ %1 を削除しました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Notepatra had no copy of that branch (fetch first next time), so it can&apos;t be put back.</source>
+        <translation>Notepatra にはそのブランチのコピーがなかったため (次回は先にフェッチしてください)、元に戻せません。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Upload branch %1 to %2 again at %3.</source>
+        <translation>ブランチ %1 を %3 の位置で %2 に再アップロードします。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Clone %1</source>
+        <translation>%1 をクローン</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Choose a repository address and an empty or new folder.</source>
+        <translation>リポジトリのアドレスと、空のフォルダーまたは新しいフォルダーを選んでください。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Clone</source>
+        <translation>クローン</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Downloaded the repository into %1.</source>
+        <translation>リポジトリを %1 にダウンロードしました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>To undo a clone, delete the folder %1.</source>
+        <translation>クローンを元に戻すには、フォルダー %1 を削除してください。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Turn on versions for this folder (git init)</source>
+        <translation>このフォルダーでバージョン管理をオンにする (git init)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Choose an existing folder.</source>
+        <translation>既存のフォルダーを選んでください。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Versions are already on for this folder.</source>
+        <translation>このフォルダーではすでにバージョン管理がオンになっています。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Turning on versions</source>
+        <translation>バージョン管理をオンにしています</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>This folder now keeps versions. Nothing is saved yet: save a version to start the timeline.</source>
+        <translation>このフォルダーでバージョンを保存できるようになりました。まだ何も保存されていません。バージョンを保存すると履歴が始まります。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>To turn versions off again, delete the hidden .git folder in %1.</source>
+        <translation>バージョン管理を再びオフにするには、%1 にある隠しフォルダー .git を削除してください。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Set your name and email</source>
+        <translation>名前とメールアドレスを設定</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter your name and an email address.</source>
+        <translation>名前とメールアドレスを入力してください。</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Setting your identity</source>
+        <translation>名前とメールアドレスを設定しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Your commits will be signed as %1 &lt;%2&gt;.</source>
+        <translation>コミットには %1 &lt;%2&gt; と記録されます。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Put back the previous name and email.</source>
+        <translation>以前の名前とメールアドレスに戻します。</translation>
+    </message>
+    <message>
+        <location line="+32"/>
+        <source>Remember me (sign-in)</source>
+        <translation>情報を記憶する (サインイン)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Setting up sign-in</source>
+        <translation>サインインを設定しています</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Git will remember your sign-in in memory for an hour. No keychain helper was found on this computer; nothing is written to disk.</source>
+        <translation>Git はサインイン情報を 1 時間メモリに記憶します。このコンピューターにはキーチェーンのヘルパーが見つからなかったため、ディスクには何も書き込みません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Git will remember your sign-in in this computer&apos;s keychain (%1). Notepatra never stores passwords or tokens itself.</source>
+        <translation>Git はこのコンピューターのキーチェーン (%1) にサインイン情報を記憶します。Notepatra 自体がパスワードやトークンを保存することはありません。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Put back the previous sign-in setting.</source>
+        <translation>以前のサインイン設定に戻します。</translation>
+    </message>
+    <message>
+        <location filename="../src/git_engine_extra.cpp" line="-94"/>
+        <source>Apply stash %1 (keep it)</source>
+        <translation>スタッシュ %1 を適用 (残しておく)</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Put your files back as before the apply (the stash stays in the list).</source>
+        <translation>ファイルを適用前の状態に戻します (スタッシュは一覧に残ります)。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Apply stash</source>
+        <translation>スタッシュを適用</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Brought the stashed changes back into your files. The stash is still in the list.</source>
+        <translation>スタッシュした変更をファイルに戻しました。スタッシュは一覧に残っています。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Pull (Get latest, fast-forward only)</source>
+        <translation>プル (最新を取得、早送りのみ)</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Your branch and the server&apos;s branch have both moved on, so a fast-forward isn&apos;t possible. Nothing changed. Pull with a merge to combine them.</source>
+        <translation>手元のブランチとサーバーのブランチの両方が先に進んでいるため、早送りできません。何も変更されていません。両者を統合するには、マージ付きでプルしてください。</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Moved %1 forward to the server&apos;s latest commit.</source>
+        <translation>%1 をサーバーの最新コミットまで進めました。</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <location filename="../src/git_engine_undo.cpp" line="+295"/>
+        <source>Switch to a branch first.</source>
+        <translation>先にブランチに切り替えてください。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location filename="../src/git_engine_undo.cpp" line="+9"/>
+        <source>Select the commits to change.</source>
+        <translation>変更するコミットを選択してください。</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <location filename="../src/git_engine_undo.cpp" line="+23"/>
+        <source>Select a continuous run of commits that ends with the newest one.</source>
+        <translation>最新のコミットで終わる、連続したコミットを選択してください。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location filename="../src/git_engine_undo.cpp" line="+14"/>
+        <source>These commits include a merge. Rewriting merges isn&apos;t supported; pick newer commits.</source>
+        <translation>これらのコミットにはマージが含まれています。マージの書き換えには対応していないため、より新しいコミットを選んでください。</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <location filename="../src/git_engine_undo.cpp" line="+62"/>
+        <source>A squashed commit needs a kept commit before it to join.</source>
+        <translation>スカッシュするコミットの前には、統合先となる残すコミットが必要です。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location filename="../src/git_engine_undo.cpp" line="+12"/>
+        <source>Write the new message for %1.</source>
+        <translation>%1 の新しいメッセージを書いてください。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location filename="../src/git_engine_undo.cpp" line="+10"/>
+        <source>The very first commit can&apos;t be split.</source>
+        <translation>最初のコミットは分割できません。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <location filename="../src/git_engine_undo.cpp" line="+20"/>
+        <source>At least one commit must stay.</source>
+        <translation>少なくとも 1 つのコミットを残す必要があります。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+21"/>
+        <source>%n commit(s) after the rewrite.</source>
+        <translation>
+            <numerusform>書き換え後のコミット数: %n。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../src/git_engine_undo.cpp" line="-1439"/>
+        <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
+        <translation>以前のブランチにはまだコミットがなかったため、Notepatra はそのブランチに切り替えて戻ることができません。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Switching back</source>
+        <translation>切り替えて戻しています</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Already back at %1.</source>
+        <translation>すでに %1 に戻っています。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <location line="+250"/>
+        <source>Switch back to %1 first, then Undo.</source>
+        <translation>先に %1 に切り替えて戻してから、[元に戻す] を実行してください。</translation>
+    </message>
+    <message>
+        <location line="-245"/>
+        <source>The branch has moved since (newer commits). Undo the newer actions first.</source>
+        <translation>その後ブランチが進んでいます (新しいコミットがあります)。先に新しい操作を元に戻してください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>These commits are already on the server, so they can&apos;t be taken back quietly. Use Revert instead.</source>
+        <translation>これらのコミットはすでにサーバーにあるため、こっそり取り消すことはできません。代わりにリバートを使ってください。</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>Moving back</source>
+        <translation>戻しています</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Moved back, but couldn&apos;t put your staged changes back: %1</source>
+        <translation>戻しましたが、ステージ済みの変更を元に戻せませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Moved %1 back to %2. Uncommitted work was kept.</source>
+        <translation>%1 を %2 まで戻しました。コミットしていない作業は保持されています。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Restoring settings</source>
+        <translation>設定を復元しています</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Put the previous settings back.</source>
+        <translation>以前の設定に戻します。</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Putting the staged changes back</source>
+        <translation>ステージ済みの変更を元に戻しています</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>History is back, but some of your changes couldn&apos;t be put back from the safety copy (%1): %2</source>
+        <translation>履歴は元に戻りましたが、一部の変更を安全コピー (%1) から復元できませんでした: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+14"/>
+        <source>%n file(s) have conflicts. Fix them, mark them resolved, then Continue. Or Abort / Undo to go back.</source>
+        <translation>
+            <numerusform>%n 個のファイルに競合があります。修正して解決済みにしてから [続行] を押してください。元に戻るには [中止] または [元に戻す] を押します。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Stopped at %1 so you can split it: its changes are now unstaged. Stage and commit them in parts, then Continue.</source>
+        <translation>分割できるよう %1 で停止しました。その変更は現在ステージされていません。何回かに分けてステージしてコミットしてから、[続行] を押してください。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The rewrite is paused. Continue when ready, or Abort.</source>
+        <translation>書き換えは一時停止中です。準備ができたら [続行] を、または [中止] を押してください。</translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>Choose how to undo this: %1.</source>
+        <translation>元に戻す方法を選んでください: %1。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>%1: %2 Confirm to go ahead.</source>
+        <translation>%1: %2 続行するには確認してください。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>An undo can&apos;t be undone from here; do the action again if you need it.</source>
+        <translation>元に戻した操作は、ここからさらに元に戻すことはできません。必要であれば、もう一度その操作を行ってください。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>The branch has moved since this commit. Undo the newer actions first.</source>
+        <translation>このコミット以降にブランチが進んでいます。先に新しい操作を元に戻してください。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>This commit is already on the server, so it can&apos;t be taken back quietly. Use Revert to undo it with a new commit.</source>
+        <translation>このコミットはすでにサーバーにあるため、こっそり取り消すことはできません。リバートを使って、新しいコミットで打ち消してください。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Undo commit</source>
+        <translation>コミットを元に戻す</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Took the commit back. Its changes are staged, so nothing is lost.</source>
+        <translation>コミットを取り消しました。変更はステージされているので、何も失われていません。</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Putting the staging back</source>
+        <translation>ステージを元に戻しています</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+43"/>
+        <source>Your files, staging and branch are back as they were before the restore.</source>
+        <translation>ファイル、ステージ、ブランチは復元前の状態に戻りました。</translation>
+    </message>
+    <message>
+        <location line="-36"/>
+        <source>Another %1 is in progress now, not the one this entry started. Finish or abort it first.</source>
+        <translation>現在、この項目が開始したものとは別の %1 が進行中です。先にそれを完了または中止してください。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+913"/>
+        <location line="+17"/>
+        <source>Abort</source>
+        <translation>中止</translation>
+    </message>
+    <message>
+        <location line="-907"/>
+        <source>Going back before the saved version</source>
+        <translation>保存したバージョンより前に戻しています</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Another rebase is in progress now, not this rewrite. Finish or abort it first.</source>
+        <translation>現在、この書き換えとは別のリベースが進行中です。先にそれを完了または中止してください。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Abort the rewrite</source>
+        <translation>書き換えを中止</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Stopped the rewrite; history is as before.</source>
+        <translation>書き換えを中止しました。履歴は以前のままです。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>History is back as it was before the rewrite (%1).</source>
+        <translation>履歴は書き換え前の状態に戻りました (%1)。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location line="+44"/>
+        <source>Switched back, but couldn&apos;t restore your changes: %1</source>
+        <translation>切り替えて戻しましたが、変更を復元できませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Switched back.</source>
+        <translation>切り替えて戻しました。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Branch %1 has new commits since; delete it yourself if you mean to.</source>
+        <translation>ブランチ %1 にはその後新しいコミットがあります。削除したい場合はご自身で削除してください。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Branch %1 is already gone.</source>
+        <translation>ブランチ %1 はすでにありません。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Deleted branch %1 again.</source>
+        <translation>ブランチ %1 を再び削除しました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Renaming back</source>
+        <translation>名前を元に戻しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch is called %1 again.</source>
+        <translation>ブランチの名前は再び %1 になりました。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A branch named %1 exists again, so it wasn&apos;t replaced.</source>
+        <translation>%1 という名前のブランチが再び存在するため、置き換えませんでした。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Branch %1 is back at %2.</source>
+        <translation>ブランチ %1 は %2 に戻りました。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Couldn&apos;t restore the staging area: %1</source>
+        <translation>ステージングエリアを復元できませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The staging area is back as it was.</source>
+        <translation>ステージングエリアは元の状態に戻りました。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The branch has moved since. Switch back to the commit you were on (%1) first.</source>
+        <translation>その後ブランチが進んでいます。先に元のコミット (%1) に切り替えて戻してください。</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <location line="+158"/>
+        <source>Couldn&apos;t restore the files: %1</source>
+        <translation>ファイルを復元できませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="-155"/>
+        <source>Brought the discarded changes back.</source>
+        <translation>破棄した変更を復元しました。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <location line="+120"/>
+        <source>The branch has moved since. Undo the newer actions first.</source>
+        <translation>その後ブランチが進んでいます。先に新しい操作を元に戻してください。</translation>
+    </message>
+    <message>
+        <location line="-96"/>
+        <source>Undo reset</source>
+        <translation>リセットを元に戻す</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Moved back, but couldn&apos;t restore your changes: %1</source>
+        <translation>戻しましたが、変更を復元できませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The branch is back at %1.</source>
+        <translation>ブランチは %1 に戻りました。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>That stash is gone, so there is nothing to bring back.</source>
+        <translation>そのスタッシュはもうないため、復元するものはありません。</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Bringing the stash back</source>
+        <translation>スタッシュを復元しています</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Your files were left as they were; the stash is still there.</source>
+        <translation>ファイルはそのままです。スタッシュも残っています。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Your files could not be put back (%1); the safety copy has them.</source>
+        <translation>ファイルを元に戻せませんでした (%1)。安全コピーに残っています。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Your stashed changes are back in your files, but not staged: what was staged no longer fits. A copy of the stash is kept (%1).</source>
+        <translation>スタッシュした変更はファイルに戻りましたが、ステージはされていません。以前ステージされていた内容が合わなくなったためです。スタッシュのコピーは保持されています (%1)。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Your stashed changes are back in your files.</source>
+        <translation>スタッシュした変更はファイルに戻りました。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The stash had been removed from the list outside Notepatra; it was brought back from the copy Notepatra keeps.</source>
+        <translation>スタッシュは Notepatra の外部で一覧から削除されていましたが、Notepatra が保持しているコピーから復元しました。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+27"/>
+        <source>Putting the stash back</source>
+        <translation>スタッシュを元に戻しています</translation>
+    </message>
+    <message>
+        <location line="-6"/>
+        <source>The changes are back in the stash and your files are as before.</source>
+        <translation>変更はスタッシュに戻り、ファイルは以前の状態になりました。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>The stash is back (at the top of the list).</source>
+        <translation>スタッシュが戻りました (一覧の先頭)。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The merge (or rebase, cherry-pick, revert) is finished, so the conflict can&apos;t come back.</source>
+        <translation>マージ (またはリベース、チェリーピック、リバート) は完了しているため、競合を元に戻すことはできません。</translation>
+    </message>
+    <message>
+        <location line="+49"/>
+        <source>Putting the conflict back</source>
+        <translation>競合を元に戻しています</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Marked as conflicted again; the files are as you left them.</source>
+        <translation>再び競合状態にしました。ファイルはそのままです。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The conflict is back, with the file as it was before.</source>
+        <translation>競合が戻り、ファイルも以前の状態に戻りました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Tag %1 has changed since; it was left alone.</source>
+        <translation>タグ %1 はその後変更されているため、そのままにしました。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Deleted tag %1 again.</source>
+        <translation>タグ %1 を再び削除しました。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>A tag named %1 exists again, so it wasn&apos;t replaced.</source>
+        <translation>%1 という名前のタグが再び存在するため、置き換えませんでした。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tag %1 is back.</source>
+        <translation>タグ %1 が戻りました。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Deleting the tag from the server</source>
+        <translation>サーバーからタグを削除しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1 from %2.</source>
+        <translation>%2 からタグ %1 を削除しました。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Server %1 is removed again.</source>
+        <translation>サーバー %1 を再び削除しました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>A server named %1 exists again, so it was left alone.</source>
+        <translation>%1 という名前のサーバーが再び存在するため、そのままにしました。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Adding server %1 back</source>
+        <translation>サーバー %1 を追加し直しています</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Server %1 is back with its settings.</source>
+        <translation>サーバー %1 が設定ごと戻りました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Renaming the server back</source>
+        <translation>サーバーの名前を元に戻しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Server is called %1 again.</source>
+        <translation>サーバーの名前は再び %1 になりました。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Restoring the address</source>
+        <translation>アドレスを元に戻しています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 points to %2 again.</source>
+        <translation>%1 は再び %2 を指しています。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Uploading the branch again</source>
+        <translation>ブランチを再アップロードしています</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch %1 is back on %2.</source>
+        <translation>ブランチ %1 が %2 に戻りました。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Moving the server back</source>
+        <translation>サーバーを元に戻しています</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Deleted %1 from %2.</source>
+        <translation>%2 から %1 を削除しました。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 on %2 is back at %3. Your local branch still has the commits; Reset it too if you want them gone here.</source>
+        <translation>%2 の %1 は %3 に戻りました。ローカルブランチにはまだそのコミットがあります。手元からも消したい場合は、ローカルブランチもリセットしてください。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Switch to %1 first, then Undo.</source>
+        <translation>先に %1 に切り替えてから、[元に戻す] を実行してください。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>The upload contains a merge, which can&apos;t be reverted in one step. Revert the merge commit from History instead.</source>
+        <translation>アップロードした内容にはマージが含まれており、一度にリバートすることはできません。代わりに [履歴] からマージコミットをリバートしてください。</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>You have unsaved changes in files the upload changed (%1). Commit (Save version), stash or discard them first, then Undo.</source>
+        <translation>アップロードで変更されたファイルに未保存の変更があります (%1)。先にコミット (バージョンを保存)、スタッシュ、または破棄してから、[元に戻す] を実行してください。</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>The revert commits are made locally; push again when ready.</source>
+        <translation>リバートのコミットはローカルに作成されました。準備ができたら再度プッシュしてください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Made commits that undo the upload and pushed them. History is kept.</source>
+        <translation>アップロードを打ち消すコミットを作成してプッシュしました。履歴は残っています。</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>%1 has moved again since; undo the newer actions first.</source>
+        <translation>その後 %1 は再び進んでいます。先に新しい操作を元に戻してください。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>%1 has commits that are already on the server. Use Revert instead.</source>
+        <translation>%1 には、すでにサーバーにあるコミットが含まれています。代わりにリバートを使ってください。</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Restoring %1</source>
+        <translation>%1 を復元しています</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Branches and tags are back as they were before the command.</source>
+        <translation>ブランチとタグはコマンド実行前の状態に戻りました。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Unknown undo kind %1.</source>
+        <translation>不明な元に戻す操作の種類 %1 です。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Undo: %1</source>
+        <translation>元に戻す: %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+48"/>
+        <source>%n file(s) you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</source>
+        <translation>
+            <numerusform>削除した %n 個のファイルが戻り、そのまま残されています。その後変更されたか、削除できなかったためです: %1</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <location line="+65"/>
+        <source>Continue</source>
+        <translation>続行</translation>
+    </message>
+    <message>
+        <location line="-60"/>
+        <location line="+129"/>
+        <source>Nothing is in progress.</source>
+        <translation>進行中の操作はありません。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="-102"/>
+        <source>%n file(s) still have conflicts. Resolve them first.</source>
+        <translation>
+            <numerusform>%n 個のファイルにまだ競合があります。先に解決してください。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+51"/>
+        <source>Abort and go back to how things were.</source>
+        <translation>中止して元の状態に戻ります。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Finished. %1 is at %2.</source>
+        <translation>完了しました。%1 は %2 にあります。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>This was started outside Notepatra, so the starting point isn&apos;t known.</source>
+        <translation>これは Notepatra の外部で開始されたため、開始点がわかりません。</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Go back to %1, before it all started.</source>
+        <translation>すべてが始まる前の %1 に戻ります。</translation>
+    </message>
+    <message>
+        <location line="+37"/>
+        <source>Stopped and went back to how things were before.</source>
+        <translation>停止して以前の状態に戻りました。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>An abort can&apos;t be undone, but a safety copy of your files was saved (%1).</source>
+        <translation>中止は元に戻せませんが、ファイルの安全コピーが保存されています (%1)。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>nothing to save</source>
+        <translation>保存するものはありません</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+10"/>
+        <source>Rewrite history (%n commit(s))</source>
+        <translation>
+            <numerusform>履歴を書き換え (%n 個のコミット)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+58"/>
+        <source>%n of these commits are already on the server. Rewriting them changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</source>
+        <translation>
+            <numerusform>これらのコミットのうち %n 個はすでにサーバーにあります。書き換えると、他の人が持っている可能性のある履歴が変わります。代わりにリバートを使うか、確認して書き換えてください (後で force-with-lease でプッシュする必要があります)。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+88"/>
+        <location line="+15"/>
+        <source>Couldn&apos;t prepare the rewrite: %1</source>
+        <translation>書き換えを準備できませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+54"/>
+        <source>Put history back as it was before the rewrite (%1).</source>
+        <translation>履歴を書き換え前の状態に戻します (%1)。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <location line="+33"/>
+        <location line="+21"/>
+        <source>Rewrite</source>
+        <translation>書き換え</translation>
+    </message>
+    <message>
+        <location line="-52"/>
+        <location line="+56"/>
+        <source>The rewrite didn&apos;t start; nothing changed.</source>
+        <translation>書き換えは開始されませんでした。何も変更されていません。</translation>
+    </message>
+    <message>
+        <location line="-42"/>
+        <source>Your uncommitted changes are safe in the newest stash entry; apply it to get them back.</source>
+        <translation>コミットしていない変更は、最新のスタッシュ項目に安全に保存されています。適用すると取り戻せます。</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>The rewrite couldn&apos;t go through, so everything is back as it was.</source>
+        <translation>書き換えを完了できなかったため、すべて元の状態に戻しました。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>The rewrite was taken back; nothing changed.</source>
+        <translation>書き換えは取り消されました。何も変更されていません。</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Rewrote the history of %1. These commits were on the server, so push with force-with-lease to update it. Undo restores the old history.</source>
+        <translation>%1 の履歴を書き換えました。これらのコミットはサーバーにあったため、force-with-lease でプッシュしてサーバーを更新してください。[元に戻す] で以前の履歴を復元できます。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Rewrote the history of %1. Undo restores the old history.</source>
+        <translation>%1 の履歴を書き換えました。[元に戻す] で以前の履歴を復元できます。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Rewrote history, but your uncommitted changes conflicted when put back. They are safe in the stash.</source>
+        <translation>履歴を書き換えましたが、コミットしていない変更を戻す際に競合が発生しました。変更はスタッシュに安全に保存されています。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Switched from %1 to %2.</source>
+        <translation>%1 から %2 に切り替えました。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Created tag %1.</source>
+        <translation>タグ %1 を作成しました。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Created branch %1.</source>
+        <translation>ブランチ %1 を作成しました。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Deleted tag %1.</source>
+        <translation>タグ %1 を削除しました。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Deleted branch %1.</source>
+        <translation>ブランチ %1 を削除しました。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Moved %1 from %2 to %3.</source>
+        <translation>%1 を %2 から %3 に移動しました。</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Ran in terminal: %1</source>
+        <translation>ターミナルで実行: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Interrupted: %1</source>
+        <translation>中断: %1</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Notepatra couldn&apos;t see the repository before and after.</source>
+        <translation>Notepatra は実行前後のリポジトリの状態を確認できませんでした。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This command didn&apos;t move any branch or tag, so there is nothing Notepatra can undo for it. File changes are in Changes.</source>
+        <translation>このコマンドはブランチもタグも移動しなかったため、Notepatra が元に戻せるものはありません。ファイルの変更は [変更] に表示されます。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Put branches and tags back as they were before the command.</source>
+        <translation>ブランチとタグをコマンド実行前の状態に戻します。</translation>
+    </message>
+</context>
+<context>
+    <name>GitHistoryModel</name>
+    <message>
+        <location filename="../src/git_history_model.cpp" line="+290"/>
+        <source>Message</source>
+        <translation>メッセージ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Author</source>
+        <translation>作成者</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Date</source>
+        <translation>日付</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Commit</source>
+        <translation>コミット</translation>
+    </message>
+</context>
+<context>
+    <name>GitHost</name>
+    <message>
+        <location filename="../src/git_host.cpp" line="+111"/>
+        <source>This computer</source>
+        <translation>このコンピューター</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Git server</source>
+        <translation>Git サーバー</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>a folder on this computer</source>
+        <translation>このコンピューター上のフォルダー</translation>
+    </message>
+</context>
+<context>
+    <name>GitMergeDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+26"/>
+        <source>Merge a branch</source>
+        <translation>ブランチをマージ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Bring changes into &lt;b&gt;%1&lt;/b&gt; from:</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; に取り込む変更の取得元:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Branch to merge</source>
+        <translation>マージするブランチ</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Git joins the two lines of work. If both changed the same lines you choose which to keep, and Undo puts things back.</source>
+        <translation>Git は 2 つの作業の流れを統合します。両方で同じ行が変更されている場合はどちらを残すかを選べます。[元に戻す] で元の状態に戻せます。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Merge</source>
+        <translation>マージ</translation>
+    </message>
+</context>
+<context>
+    <name>GitOfficeDiff</name>
+    <message numerus="yes">
+        <location filename="../src/git_office_diff.cpp" line="+40"/>
+        <source>[%n more character(s) not shown]</source>
+        <translation>
+            <numerusform>[ほか %n 文字は表示されていません]</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+84"/>
+        <source>Cell</source>
+        <translation>セル</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Before</source>
+        <translation>変更前</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>After</source>
+        <translation>変更後</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>edited</source>
+        <translation>編集</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>added</source>
+        <translation>追加</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>removed</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>new sheet</source>
+        <translation>新しいシート</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>sheet removed</source>
+        <translation>シートを削除</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>no cell changed</source>
+        <translation>変更されたセルなし</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n cell(s) changed</source>
+        <translation>
+            <numerusform>%n 個のセルが変更</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>tab moved, %1</source>
+        <translation>タブを移動、%1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>renamed, %1</source>
+        <translation>名前を変更、%1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+24"/>
+        <source>%n more changed cell(s) in this sheet are not shown.</source>
+        <translation>
+            <numerusform>このシートでは、ほかに変更された %n 個のセルは表示されていません。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+8"/>
+        <source>%n cell(s) changed in this version.</source>
+        <translation>
+            <numerusform>このバージョンでは %n 個のセルが変更されました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No cell changed; the sheet tabs were reordered.</source>
+        <translation>変更されたセルはありません。シートのタブの順序が変更されました。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No cell changed.</source>
+        <translation>変更されたセルはありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Compares cell values and formulas. Formatting, comments, charts, merged cells and whether a sheet is hidden are not compared; dates show as the number stored in the file.</source>
+        <translation>セルの値と数式を比較します。書式、コメント、グラフ、結合セル、シートの表示/非表示は比較しません。日付はファイルに保存されている数値として表示されます。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+14"/>
+        <source>%n more sheet(s) are not shown.</source>
+        <translation>
+            <numerusform>ほかに %n 個のシートは表示されていません。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Showing %1 of %2 changed cells.</source>
+        <translation>変更された %2 個のセルのうち %1 個を表示しています。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>heading %1</source>
+        <translation>見出し %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>list item</source>
+        <translation>リスト項目</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>table row</source>
+        <translation>表の行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>body text</source>
+        <translation>本文</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <source>(was %1)</source>
+        <translation>(変更前: %1)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>No paragraph changed.</source>
+        <translation>変更された段落はありません。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+0"/>
+        <source>%n paragraph(s) changed.</source>
+        <translation>
+            <numerusform>%n 個の段落が変更されました。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Compares the body text: paragraphs, headings, lists, tables and text boxes. Headers, footers, footnotes, endnotes, comments and formatting are not compared.</source>
+        <translation>本文 (段落、見出し、リスト、表、テキストボックス) を比較します。ヘッダー、フッター、脚注、文末脚注、コメント、書式は比較しません。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+47"/>
+        <source>... %n unchanged paragraph(s) ...</source>
+        <translation>
+            <numerusform>... 変更のない段落 %n 個 ...</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Showing %1 of %2 changed paragraphs.</source>
+        <translation>変更された %2 個の段落のうち %1 個を表示しています。</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>One version is a spreadsheet and the other a text document, so they can&apos;t be compared.</source>
+        <translation>一方のバージョンはスプレッドシート、もう一方は文書のため、比較できません。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The file is empty.</source>
+        <translation>ファイルは空です。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is protected with a password, so its contents can&apos;t be compared.</source>
+        <translation>ファイルはパスワードで保護されているため、内容を比較できません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This is an old-style .xls or .doc file. Only .xlsx, .ods, .docx and .odt can be compared.</source>
+        <translation>これは古い形式の .xls または .doc ファイルです。比較できるのは .xlsx、.ods、.docx、.odt のみです。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The file isn&apos;t a Word, Excel or OpenDocument file.</source>
+        <translation>このファイルは Word、Excel、OpenDocument のいずれのファイルでもありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This kind of Office file can&apos;t be compared yet.</source>
+        <translation>この種類の Office ファイルはまだ比較できません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is too large to compare here.</source>
+        <translation>ファイルが大きすぎるため、ここでは比較できません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file is damaged or not a valid Office file.</source>
+        <translation>ファイルが破損しているか、有効な Office ファイルではありません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file couldn&apos;t be compared.</source>
+        <translation>ファイルを比較できませんでした。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Old version: %1</source>
+        <translation>古いバージョン: %1</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>New version: %1</source>
+        <translation>新しいバージョン: %1</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>New binary file, %1 bytes.</source>
+        <translation>新しいバイナリファイル、%1 バイト。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Binary file deleted (it had %1 bytes).</source>
+        <translation>バイナリファイルが削除されました (%1 バイトでした)。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Binary file changed: %1 bytes before, %2 bytes now.</source>
+        <translation>バイナリファイルが変更されました: 変更前 %1 バイト、現在 %2 バイト。</translation>
+    </message>
+</context>
+<context>
+    <name>GitResetDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+452"/>
+        <source>Reset to %1</source>
+        <translation>%1 にリセット</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Move &lt;b&gt;%1&lt;/b&gt; back to commit %2. Commits after it leave the branch (Undo brings them back).</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; をコミット %2 まで戻します。それ以降のコミットはブランチから外れます ([元に戻す] で復元できます)。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Soft: keep the changes, ready to commit again</source>
+        <translation>ソフト: 変更を残し、再コミットできる状態にする</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mixed: keep the changes as unsaved edits</source>
+        <translation>ミックス: 変更を未保存の編集として残す</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hard: throw the changes away</source>
+        <translation>ハード: 変更を破棄する</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Hard reset also throws away every change you have not committed. Those can&apos;t be brought back.</source>
+        <translation>ハードリセットでは、コミットしていない変更もすべて破棄されます。それらは復元できません。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Reset</source>
+        <translation>リセット</translation>
+    </message>
+</context>
+<context>
+    <name>GitRewriteDialog</name>
+    <message>
+        <location line="-453"/>
+        <location line="+52"/>
+        <source>Reword</source>
+        <translation>メッセージ変更</translation>
+    </message>
+    <message>
+        <location line="-50"/>
+        <location line="+51"/>
+        <source>Squash</source>
+        <translation>スカッシュ</translation>
+    </message>
+    <message>
+        <location line="-49"/>
+        <location line="+51"/>
+        <source>Drop</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <location line="-49"/>
+        <location line="+50"/>
+        <source>Split</source>
+        <translation>分割</translation>
+    </message>
+    <message>
+        <location line="-46"/>
+        <location line="+41"/>
+        <source>Keep</source>
+        <translation>そのまま</translation>
+    </message>
+    <message>
+        <location line="-33"/>
+        <location line="+131"/>
+        <location line="+272"/>
+        <source>Rewrite history</source>
+        <translation>履歴を書き換え</translation>
+    </message>
+    <message>
+        <location line="-393"/>
+        <source>Change the most recent commits on this branch. Nothing happens until you press Rewrite history, and the whole rewrite can be undone from the activity log.</source>
+        <translation>このブランチの最近のコミットを変更します。[履歴を書き換え] を押すまでは何も起こりません。書き換え全体はアクティビティログから元に戻せます。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Commits (newest first)</source>
+        <translation>コミット (新しい順)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Action</source>
+        <translation>操作</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Commit</source>
+        <translation>コミット</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+272"/>
+        <source>Message</source>
+        <translation>メッセージ</translation>
+    </message>
+    <message>
+        <location line="-270"/>
+        <source>Commits to rewrite</source>
+        <translation>書き換えるコミット</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Keep the commit as it is.</source>
+        <translation>コミットをそのまま残します。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change the commit&apos;s message.</source>
+        <translation>コミットのメッセージを変更します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Join the commit into the older one below it.</source>
+        <translation>このコミットを、下にある古いコミットに統合します。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove the commit and its changes.</source>
+        <translation>コミットとその変更を削除します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Stop at this commit with its changes unsaved, so you can save them as several commits, then press Continue.</source>
+        <translation>このコミットで停止し、変更を未保存の状態にします。複数のコミットに分けて保存してから [続行] を押してください。</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>Move up (newer)</source>
+        <translation>上へ移動 (新しい側)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move up</source>
+        <translation>上へ移動</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Move down (older)</source>
+        <translation>下へ移動 (古い側)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move down</source>
+        <translation>下へ移動</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <location line="+6"/>
+        <source>New message</source>
+        <translation>新しいメッセージ</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Preview: the new history</source>
+        <translation>プレビュー: 新しい履歴</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Preview of the new history</source>
+        <translation>新しい履歴のプレビュー</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Rewrite anyway. I will force-push, and everyone else must fetch again.</source>
+        <translation>それでも書き換えます。強制プッシュを行い、他の全員が再度フェッチする必要があることを理解しています。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Revert instead (safe)</source>
+        <translation>代わりにリバート (安全)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Adds new commits that undo the dropped ones; nothing on the server is rewritten.</source>
+        <translation>削除するコミットを打ち消す新しいコミットを追加します。サーバー上のものは何も書き換えられません。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>These commits are on a server. Tick the box to rewrite anyway, or use Revert.</source>
+        <translation>これらのコミットはサーバーにあります。それでも書き換える場合はチェックボックスをオンにするか、リバートを使ってください。</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>The oldest commit here has nothing older to join. Select one more commit below it in History first.</source>
+        <translation>ここで最も古いコミットには、統合先となるさらに古いコミットがありません。先に [履歴] でその下のコミットをもう 1 つ選択してください。</translation>
+    </message>
+    <message>
+        <location line="+112"/>
+        <source>Message of the joined commit</source>
+        <translation>統合したコミットのメッセージ</translation>
+    </message>
+    <message>
+        <location line="+57"/>
+        <source>%1  (split into several commits)</source>
+        <translation>%1  (複数のコミットに分割)</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>... older history stays as it is</source>
+        <translation>... それより古い履歴はそのまま</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Some of these commits are already on a server. Rewriting them means a force push, and anyone who has them must fetch again.</source>
+        <translation>これらのコミットの一部はすでにサーバーにあります。書き換えると強制プッシュが必要になり、それらを持っている人は全員再度フェッチする必要があります。</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Rewriting...</source>
+        <translation>書き換えています...</translation>
+    </message>
+</context>
+<context>
+    <name>GitTagDialog</name>
+    <message>
+        <location line="+74"/>
+        <source>Tag %1</source>
+        <translation>%1 にタグを付ける</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Name:</source>
+        <translation>名前:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>optional note</source>
+        <translation>メモ (省略可)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Note:</source>
+        <translation>メモ:</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>A tag is a name for this exact version, such as a release number. Push the tag to share it.</source>
+        <translation>タグは、リリース番号のように、このバージョンそのものに付ける名前です。共有するにはタグをプッシュしてください。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create tag</source>
+        <translation>タグを作成</translation>
+    </message>
+</context>
+<context>
+    <name>GitTextDialog</name>
+    <message>
+        <location line="-917"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
+    <name>GitToolWidget</name>
+    <message>
+        <location filename="../src/gittool.cpp" line="+251"/>
+        <source>just now</source>
+        <translation>たった今</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n minute(s) ago</source>
+        <translation>
+            <numerusform>%n 分前</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n hour(s) ago</source>
+        <translation>
+            <numerusform>%n 時間前</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n day(s) ago</source>
+        <translation>
+            <numerusform>%n 日前</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>terminal</source>
+        <translation>ターミナル</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>MCP</source>
+        <translation>MCP</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>button</source>
+        <translation>ボタン</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Conflict</source>
+        <translation>競合</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>New</source>
+        <translation>新規</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Added</source>
+        <translation>追加</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Deleted</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Renamed</source>
+        <translation>名前変更</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copied</source>
+        <translation>コピー</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Type changed</source>
+        <translation>種類変更</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Changed</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <location line="+105"/>
+        <source>%1 by %2 · %3</source>
+        <translation>%1 · 作成者 %2 · %3</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Stop the git command that is running now.</source>
+        <translation>現在実行中の git コマンドを停止します。</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Hide this message</source>
+        <translation>このメッセージを非表示</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Hide message</source>
+        <translation>メッセージを非表示</translation>
+    </message>
+    <message>
+        <location line="+56"/>
+        <source>Open another folder or repository</source>
+        <translation>別のフォルダーまたはリポジトリを開く</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Open another folder</source>
+        <translation>別のフォルダーを開く</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+1194"/>
+        <location line="+4"/>
+        <source>Tahni</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
+    </message>
+    <message>
+        <location line="-1189"/>
+        <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
+        <translation>現在のブランチです。↑ はまだアップロードしていないコミット、↓ はサーバーにあってまだ手元にないコミットです。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <location line="+3279"/>
+        <source>Fetch</source>
+        <translation>フェッチ</translation>
+    </message>
+    <message>
+        <location line="-3278"/>
+        <source>Check the server for new commits without changing your files (git fetch).</source>
+        <translation>ファイルを変更せずに、サーバーに新しいコミットがあるか確認します (git fetch)。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Pull (Get latest)</source>
+        <translation>プル (最新を取得)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+1814"/>
+        <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
+        <translation>サーバーの新しいコミットをダウンロードし、このブランチにマージします (git pull)。</translation>
+    </message>
+    <message>
+        <location line="-1811"/>
+        <location line="+204"/>
+        <location line="+1598"/>
+        <source>Push (Upload)</source>
+        <translation>プッシュ (アップロード)</translation>
+    </message>
+    <message>
+        <location line="-1801"/>
+        <location line="+1804"/>
+        <source>Upload your saved versions (commits) to the server (git push).</source>
+        <translation>保存したバージョン (コミット) をサーバーにアップロードします (git push)。</translation>
+    </message>
+    <message>
+        <location line="-1802"/>
+        <source>Merge...</source>
+        <translation>マージ...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Bring another branch&apos;s changes into this one (git merge).</source>
+        <translation>別のブランチの変更をこのブランチに取り込みます (git merge)。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Clone...</source>
+        <translation>クローン...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+934"/>
+        <source>Copy a repository from a server onto this computer (git clone).</source>
+        <translation>サーバーからこのコンピューターにリポジトリをコピーします (git clone)。</translation>
+    </message>
+    <message>
+        <location line="-929"/>
+        <source>Simple</source>
+        <translation>シンプル</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Simple: save versions and bring old ones back.</source>
+        <translation>シンプル: バージョンを保存し、古いバージョンを復元します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Full</source>
+        <translation>フル</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Full: branches, history, remotes, tags and more.</source>
+        <translation>フル: ブランチ、履歴、リモート、タグなど。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Guide</source>
+        <translation>ガイド</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Step by step: your name, a host, the first commit and the first push.</source>
+        <translation>順を追って設定: 名前、ホスト、最初のコミット、最初のプッシュ。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Terminal</source>
+        <translation>ターミナル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Show or hide your own terminal, open in this repository.</source>
+        <translation>このリポジトリで開いた自分用のターミナルを表示/非表示にします。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+394"/>
+        <source>More</source>
+        <translation>その他</translation>
+    </message>
+    <message>
+        <location line="-393"/>
+        <location line="+394"/>
+        <source>The buttons that do not fit in this window</source>
+        <translation>このウィンドウに収まらないボタン</translation>
+    </message>
+    <message>
+        <location line="-388"/>
+        <source>Read the repository again</source>
+        <translation>リポジトリを再読み込み</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Refresh</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <location line="+25"/>
+        <source>Open a folder</source>
+        <translation>フォルダーを開く</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>Tell git who you are</source>
+        <translation>git に名前を登録</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your name and email go on every commit you make.</source>
+        <translation>名前とメールアドレスは、作成するすべてのコミットに記録されます。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+1"/>
+        <source>Your name</source>
+        <translation>名前</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>you@example.com</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>you@example.com</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your email</source>
+        <translation>メールアドレス</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Saves your name and email for all your repositories (git config --global).</source>
+        <translation>名前とメールアドレスをすべてのリポジトリ用に保存します (git config --global)。</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>Connect a host</source>
+        <translation>ホストに接続</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Make an empty repository on your host, then paste its address.</source>
+        <translation>ホストに空のリポジトリを作成してから、そのアドレスを貼り付けてください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Host</source>
+        <translation>ホスト</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Create repository</source>
+        <translation>リポジトリを作成</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Opens the host&apos;s &quot;new repository&quot; page in your browser.</source>
+        <translation>ホストの「新しいリポジトリ」ページをブラウザーで開きます。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Connect...</source>
+        <translation>接続...</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Paste the new repository&apos;s address.</source>
+        <translation>新しいリポジトリのアドレスを貼り付けてください。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Save your first version</source>
+        <translation>最初のバージョンを保存</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Tick the files, write what you did, press Commit.</source>
+        <translation>ファイルにチェックを付け、行った内容を書いて、[コミット] を押してください。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Go to changes</source>
+        <translation>変更に移動</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Shows the files you changed.</source>
+        <translation>変更したファイルを表示します。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <location line="+2298"/>
+        <location line="+55"/>
+        <source>Turn on versions for this folder first.</source>
+        <translation>先にこのフォルダーでバージョン管理をオンにしてください。</translation>
+    </message>
+    <message>
+        <location line="-2346"/>
+        <source>Upload it (push)</source>
+        <translation>アップロード (プッシュ)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sends your commits to the host so they&apos;re safe and shareable.</source>
+        <translation>コミットをホストに送信し、安全に保管して共有できるようにします。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Upload your commits to the server (git push).</source>
+        <translation>コミットをサーバーにアップロードします (git push)。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Words you will see: a commit is a saved version · push uploads your versions · pull downloads other people&apos;s · a branch is a separate line of work you can merge back. Hover any button to see what it does.</source>
+        <translation>よく出てくる用語: コミットは保存したバージョン · プッシュはバージョンをアップロードすること · プルは他の人のバージョンをダウンロードすること · ブランチは後でマージして戻せる別の作業の流れです。ボタンにマウスを合わせると、その機能が表示されます。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <location line="+28"/>
+        <location line="+1"/>
+        <location line="+1754"/>
+        <location line="+4"/>
+        <source>Abort</source>
+        <translation>中止</translation>
+    </message>
+    <message>
+        <location line="-1787"/>
+        <source>Stop and put everything back as it was before.</source>
+        <translation>停止して、すべてを以前の状態に戻します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+1776"/>
+        <location line="+4"/>
+        <location line="+4"/>
+        <source>Continue</source>
+        <translation>続行</translation>
+    </message>
+    <message>
+        <location line="-1784"/>
+        <source>Finish once every conflict is resolved.</source>
+        <translation>すべての競合を解決したら完了します。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+10"/>
+        <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
+        <translation>
+            <numerusform>%n 個のファイルにまだ競合があります。[こちら側を採用] か [相手側を採用] を選ぶか、ファイルを編集して [解決済みにする] を押してください。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Stop and put the files back as they were before it started?</source>
+        <translation>停止して、ファイルを開始前の状態に戻しますか?</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <source>Branches, remotes, tags and stashes</source>
+        <translation>ブランチ、リモート、タグ、スタッシュ</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <location line="+1"/>
+        <source>New branch name</source>
+        <translation>新しいブランチ名</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Create</source>
+        <translation>作成</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Make a new branch from where you are now and switch to it.</source>
+        <translation>現在の位置から新しいブランチを作成し、そのブランチに切り替えます。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>+ Add remote</source>
+        <translation>+ リモートを追加</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Connect this repository to a server (GitHub, GitLab, ...).</source>
+        <translation>このリポジトリをサーバー (GitHub、GitLab など) に接続します。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <location line="+1"/>
+        <source>Stash note</source>
+        <translation>スタッシュのメモ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Stash</source>
+        <translation>スタッシュ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Put your uncommitted changes aside so the files are clean; Pop brings them back (git stash).</source>
+        <translation>コミットしていない変更を一時退避して、ファイルをきれいな状態にします。[ポップ] で戻せます (git stash)。</translation>
+    </message>
+    <message>
+        <location line="+38"/>
+        <location line="+40"/>
+        <source>History</source>
+        <translation>履歴</translation>
+    </message>
+    <message>
+        <location line="-29"/>
+        <location line="+3029"/>
+        <source>Reword...</source>
+        <translation>メッセージ変更...</translation>
+    </message>
+    <message>
+        <location line="-3029"/>
+        <source>Change the message of the selected commits.</source>
+        <translation>選択したコミットのメッセージを変更します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+3028"/>
+        <source>Squash...</source>
+        <translation>スカッシュ...</translation>
+    </message>
+    <message>
+        <location line="-3028"/>
+        <source>Join the selected commits into one.</source>
+        <translation>選択したコミットを 1 つにまとめます。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+3027"/>
+        <source>Drop...</source>
+        <translation>削除...</translation>
+    </message>
+    <message>
+        <location line="-3027"/>
+        <source>Remove the selected commits from this branch.</source>
+        <translation>選択したコミットをこのブランチから削除します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reorder or split...</source>
+        <translation>並べ替え/分割...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move commits up or down, or split one into several. Shows the new history before anything changes.</source>
+        <translation>コミットを上下に移動したり、1 つを複数に分割したりします。変更前に新しい履歴を確認できます。</translation>
+    </message>
+    <message>
+        <location line="+111"/>
+        <source>Changes</source>
+        <translation>変更</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Tick all</source>
+        <translation>すべてチェック</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Include every changed file in the next commit (git add -A).</source>
+        <translation>変更されたすべてのファイルを次のコミットに含めます (git add -A)。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Untick all</source>
+        <translation>すべてのチェックを外す</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Include nothing yet (git reset).</source>
+        <translation>まだ何も含めません (git reset)。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Discard all...</source>
+        <translation>すべて破棄...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away every uncommitted change. Notepatra keeps a copy first, so Undo brings them back.</source>
+        <translation>コミットしていない変更をすべて破棄します。Notepatra が事前にコピーを保存するので、[元に戻す] で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Discard all changes</source>
+        <translation>すべての変更を破棄</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away every change you have not committed, new files included? Notepatra keeps a copy first, so Undo in the activity log brings them back.</source>
+        <translation>新しいファイルも含め、コミットしていない変更をすべて破棄しますか? Notepatra が事前にコピーを保存するので、アクティビティログの [元に戻す] で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2909"/>
         <source>Discard</source>
         <translation>破棄</translation>
     </message>
     <message>
-        <location line="-124"/>
-        <source>Diff · %1</source>
-        <translation>差分 · %1</translation>
+        <location line="-2898"/>
+        <source>Changed files</source>
+        <translation>変更されたファイル</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+128"/>
+        <location line="+195"/>
+        <source>File</source>
+        <translation>ファイル</translation>
+    </message>
+    <message>
+        <location line="-323"/>
+        <source>Status</source>
+        <translation>状態</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Ticked files go into the next commit. Click a file to see what changed.</source>
+        <translation>チェックを付けたファイルが次のコミットに含まれます。ファイルをクリックすると変更内容を確認できます。</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>Describe what you changed</source>
+        <translation>変更内容を説明してください</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Commit message</source>
+        <translation>コミットメッセージ</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Commit &amp;&amp; Push</source>
+        <translation>コミット &amp;&amp; プッシュ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save a version and upload it to the server in one go.</source>
+        <translation>バージョンを保存し、そのままサーバーにアップロードします。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Save the ticked files as a new version with your message (git commit). Nothing ticked: every change goes in. %1 in the message does the same.</source>
+        <translation>チェックを付けたファイルを、メッセージ付きの新しいバージョンとして保存します (git commit)。何もチェックしていない場合は、すべての変更が含まれます。メッセージ欄で %1 を押しても同じ操作になります。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit (Save version)</source>
+        <translation>コミット (バージョンを保存)</translation>
     </message>
     <message>
         <location line="+27"/>
-        <source>(failed to load diff)
-%1</source>
-        <translation>(差分を読み込めませんでした)
-%1</translation>
+        <source>Commit</source>
+        <translation>コミット</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Select a commit in History to see who changed what.</source>
+        <translation>[履歴] でコミットを選択すると、誰が何を変更したかを確認できます。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Files in this commit</source>
+        <translation>このコミットのファイル</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Click a file to compare it with the version before.</source>
+        <translation>ファイルをクリックすると、1 つ前のバージョンと比較できます。</translation>
     </message>
     <message>
         <location line="+16"/>
-        <source>(file is empty or unreadable)</source>
-        <translation>(ファイルが空か、読み取れません)</translation>
+        <source>Checkout</source>
+        <translation>チェックアウト</translation>
     </message>
     <message>
-        <location line="+7"/>
-        <source>STAGED</source>
-        <translation>ステージ済み</translation>
+        <location line="+1"/>
+        <source>Look at the files exactly as they were in this commit.</source>
+        <translation>このコミット時点のファイルをそのまま表示します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2697"/>
+        <source>Revert</source>
+        <translation>リバート</translation>
+    </message>
+    <message>
+        <location line="-2696"/>
+        <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
+        <translation>このコミットを打ち消す新しいコミットを追加します。すでにサーバーにあるコミットにも安全に使えます。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <location line="+2699"/>
+        <source>Cherry-pick</source>
+        <translation>チェリーピック</translation>
+    </message>
+    <message>
+        <location line="-2699"/>
+        <source>Copy this commit&apos;s changes onto your branch.</source>
+        <translation>このコミットの変更を自分のブランチにコピーします。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Tag...</source>
+        <translation>タグ...</translation>
     </message>
     <message>
         <location line="+0"/>
-        <source>CHANGES</source>
+        <source>Give this commit a name, such as v1.0.</source>
+        <translation>このコミットに v1.0 のような名前を付けます。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Reset here...</source>
+        <translation>ここにリセット...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Move your branch back to this commit (soft, mixed or hard).</source>
+        <translation>ブランチをこのコミットまで戻します (ソフト、ミックス、ハード)。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Check out %1</source>
+        <translation>%1 をチェックアウト</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your files will show this old version, outside any branch. Switch back to a branch to keep working, or create a branch here.</source>
+        <translation>ファイルはどのブランチにも属さないこの古いバージョンになります。作業を続けるにはブランチに切り替えて戻すか、ここでブランチを作成してください。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+2469"/>
+        <location line="+136"/>
+        <source>Check out</source>
+        <translation>チェックアウト</translation>
+    </message>
+    <message>
+        <location line="-2565"/>
+        <source>HEAD</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>HEAD</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Save a version whenever you like. Compare any two, or bring an old one back. Word and Excel files show what changed inside them.</source>
+        <translation>いつでもバージョンを保存できます。任意の 2 つを比較したり、古いバージョンを復元したりできます。Word と Excel のファイルは、中身の変更内容が表示されます。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>What did you change? (optional)</source>
+        <translation>何を変更しましたか? (省略可)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Version note</source>
+        <translation>バージョンのメモ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Save a version</source>
+        <translation>バージョンを保存</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Saves every file in this folder as a new version.</source>
+        <translation>このフォルダー内のすべてのファイルを新しいバージョンとして保存します。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Saved versions</source>
+        <translation>保存したバージョン</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>See changes</source>
+        <translation>変更を表示</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Show what changed in this version.</source>
+        <translation>このバージョンでの変更内容を表示します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <location line="+1951"/>
+        <source>Restore this version</source>
+        <translation>このバージョンを復元</translation>
+    </message>
+    <message>
+        <location line="-1950"/>
+        <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
+        <translation>すべてのファイルをこのバージョンに戻します。現在の状態は先にバージョンとして保存されるので、何も失われません。</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <location line="+5"/>
+        <source>Files in this version</source>
+        <translation>このバージョンのファイル</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Change</source>
         <translation>変更</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>Click a file to see what changed.</source>
+        <translation>ファイルをクリックすると変更内容を確認できます。</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Keep versions of your work</source>
+        <translation>作業のバージョンを残す</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Turn on versions for this folder</source>
+        <translation>このフォルダーでバージョン管理をオンにする</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Starts keeping versions of this folder (git init). Nothing is uploaded anywhere.</source>
+        <translation>このフォルダーのバージョン管理を開始します (git init)。どこにも何もアップロードされません。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Clone a repository...</source>
+        <translation>リポジトリをクローン...</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open another folder...</source>
+        <translation>別のフォルダーを開く...</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Pick a different folder.</source>
+        <translation>別のフォルダーを選びます。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Back</source>
+        <translation>戻る</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Back to the list</source>
+        <translation>一覧に戻る</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>What changed</source>
+        <translation>変更内容</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <location line="+40"/>
+        <source>Git activity</source>
+        <translation>Git アクティビティ</translation>
+    </message>
+    <message>
+        <location line="-39"/>
+        <location line="+2"/>
+        <source>what the buttons ran, and what it did</source>
+        <translation>ボタンが実行した内容とその結果</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+30"/>
+        <location line="+1963"/>
+        <location line="+136"/>
+        <location line="+9"/>
+        <source>Undo</source>
+        <translation>元に戻す</translation>
+    </message>
+    <message>
+        <location line="-2138"/>
+        <source>Put things back as they were before the selected action.</source>
+        <translation>選択した操作の前の状態に戻します。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Show the activity log and the terminal</source>
+        <translation>アクティビティログとターミナルを表示</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Time</source>
+        <translation>時刻</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>What</source>
+        <translation>内容</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>From</source>
+        <translation>実行元</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Result</source>
+        <translation>結果</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Commands and output</source>
+        <translation>コマンドと出力</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Select an action to see the exact commands, their output, and what it did.</source>
+        <translation>操作を選択すると、実行されたコマンド、その出力、操作の結果を確認できます。</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>Your terminal</source>
+        <translation>自分のターミナル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+2"/>
+        <source>type any command; the panels above follow along</source>
+        <translation>任意のコマンドを入力できます。上のパネルも追従して更新されます</translation>
+    </message>
+    <message>
+        <location line="+41"/>
+        <source>opening...</source>
+        <translation>開いています...</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Git is not installed on this computer. Install it from git-scm.com, then open this tab again.</source>
+        <translation>このコンピューターには Git がインストールされていません。git-scm.com からインストールしてから、このタブをもう一度開いてください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Open a file from a project, or choose a folder.</source>
+        <translation>プロジェクトのファイルを開くか、フォルダーを選んでください。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>%1 is your home folder. Choose a project folder inside it to keep versions of.</source>
+        <translation>%1 はホームフォルダーです。バージョン管理するプロジェクトフォルダーをその中から選んでください。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 doesn&apos;t keep versions yet. Turn them on to save versions of your files and bring old ones back; nothing is uploaded unless you connect a server.</source>
+        <translation>%1 ではまだバージョン管理を行っていません。オンにすると、ファイルのバージョンを保存したり古いバージョンを復元したりできます。サーバーに接続しない限り、何もアップロードされません。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>no versions yet</source>
+        <translation>まだバージョンがありません</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Tahni · %1</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni · %1</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>%n commit(s) loaded, more as you scroll</source>
+        <translation>
+            <numerusform>%n 個のコミットを読み込みました (スクロールするとさらに読み込みます)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+1"/>
+        <source>%n commit(s)</source>
+        <translation>
+            <numerusform>%n 個のコミット</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+189"/>
+        <source>Make the window taller to see this step&apos;s buttons.</source>
+        <translation>この手順のボタンを表示するには、ウィンドウの高さを広げてください。</translation>
+    </message>
+    <message>
+        <location line="+322"/>
+        <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
+        <translation>Git がこのリポジトリを読み取れませんでした。フォルダーが移動または削除されていませんか?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Git couldn&apos;t read this repository: %1</source>
+        <translation>Git がこのリポジトリを読み取れませんでした: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>No versions saved yet. Press Save a version to keep the first one.</source>
+        <translation>まだバージョンが保存されていません。[バージョンを保存] を押して最初のバージョンを残してください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nothing changed since the last version.</source>
+        <translation>前回のバージョンから何も変更されていません。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>%n file(s) changed since the last version.</source>
+        <translation>
+            <numerusform>前回のバージョンから %n 個のファイルが変更されています。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Versions of %1</source>
+        <translation>%1 のバージョン</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>no branch (%1)</source>
+        <translation>ブランチなし (%1)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>(not on a server yet)</source>
+        <translation>(まだサーバーにありません)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Publish branch</source>
+        <translation>ブランチを公開</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Upload this branch to the server for the first time (git push -u).</source>
+        <translation>このブランチを初めてサーバーにアップロードします (git push -u)。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This branch isn&apos;t connected to a server branch yet. Publish it first.</source>
+        <translation>このブランチはまだサーバーのブランチに接続されていません。先に公開してください。</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Local branches</source>
+        <translation>ローカルブランチ</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>local only</source>
+        <translation>ローカルのみ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>%1 is only on this computer. Right-click &gt; Publish to upload it.</source>
+        <translation>%1 はこのコンピューターにのみあります。アップロードするには、右クリック &gt; [公開] を選んでください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>%1 follows %2. Click to switch to it.</source>
+        <translation>%1 は %2 を追跡しています。クリックすると切り替えます。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>You&apos;re on %1.</source>
+        <translation>現在 %1 にいます。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Remotes</source>
+        <translation>リモート</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>%1 on the server. Double-click to work on it here.</source>
+        <translation>サーバー上の %1 です。ダブルクリックすると、ここで作業できます。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>No server yet</source>
+        <translation>サーバーはまだありません</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Tags</source>
+        <translation>タグ</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>Stashes</source>
+        <translation>スタッシュ</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Right-click it, or press Enter, to Pop (bring back) or Drop (throw away).</source>
+        <translation>右クリックするか Enter キーを押すと、[ポップ] (取り戻す) または [削除] (破棄する) を選べます。</translation>
+    </message>
+    <message>
+        <location line="+50"/>
+        <location line="+212"/>
+        <source>Renamed from %1</source>
+        <translation>%1 から名前を変更</translation>
+    </message>
+    <message>
+        <location line="-204"/>
+        <source>Changes: couldn&apos;t be read</source>
+        <translation>変更: 読み取れませんでした</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Changes: none, everything is saved</source>
+        <translation>変更: なし。すべて保存済みです</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Changes (%1)</source>
+        <translation>変更 (%1)</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>Merging into %1</source>
+        <translation>%1 にマージしています</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Merging %1 into %2</source>
+        <translation>%1 を %2 にマージしています</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Continue merge</source>
+        <translation>マージを続行</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Abort merge</source>
+        <translation>マージを中止</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>History rewrite paused, so you can split a commit: save the pieces as commits, then Continue</source>
+        <translation>コミットを分割できるよう、履歴の書き換えを一時停止しています。分割した部分をコミットとして保存してから [続行] を押してください</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Rewriting history</source>
+        <translation>履歴を書き換えています</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Abort rewrite</source>
+        <translation>書き換えを中止</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Copying a commit (cherry-pick)</source>
+        <translation>コミットをコピーしています (チェリーピック)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Reverting a commit</source>
+        <translation>コミットをリバートしています</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>&lt;b&gt;%1&lt;/b&gt; — resolve the conflicts, then continue</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; — 競合を解決してから続行してください</translation>
+    </message>
+    <message>
+        <location line="+15"/>
+        <source>Keep mine</source>
+        <translation>こちら側を採用</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Use your version of %1.</source>
+        <translation>%1 のこちら側のバージョンを使います。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Keep theirs</source>
+        <translation>相手側を採用</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use the incoming version of %1.</source>
+        <translation>%1 の取り込み側のバージョンを使います。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Open in editor</source>
+        <translation>エディターで開く</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Choose line by line in the editor, then press Mark resolved.</source>
+        <translation>エディターで行ごとに選んでから、[解決済みにする] を押してください。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Mark resolved</source>
+        <translation>解決済みにする</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>You fixed %1 by hand: use it as it is now.</source>
+        <translation>%1 を手動で修正した場合: 現在の内容をそのまま使います。</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>%1 still has conflict markers (&lt;&lt;&lt;&lt;&lt;&lt;&lt; or &gt;&gt;&gt;&gt;&gt;&gt;&gt;). Choose a side, or edit them out first.</source>
+        <translation>%1 にはまだ競合マーカー (&lt;&lt;&lt;&lt;&lt;&lt;&lt; または &gt;&gt;&gt;&gt;&gt;&gt;&gt;) が残っています。どちらかの側を選ぶか、先にマーカーを編集して削除してください。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+15"/>
+        <source>and %n more file(s)</source>
+        <translation>
+            <numerusform>ほか %n 個のファイル</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Finish.</source>
+        <translation>完了します。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Resolve every file first.</source>
+        <translation>先にすべてのファイルを解決してください。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Step %1 done</source>
+        <translation>手順 %1 完了</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Step %1 to do</source>
+        <translation>手順 %1 未完了</translation>
+    </message>
+    <message>
+        <location line="+82"/>
+        <source>%1 &lt;%2&gt;
+%3 · %4</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 &lt;%2&gt;
+%3 · %4</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+23"/>
+        <source>%n file(s) in this version</source>
+        <translation>
+            <numerusform>このバージョンのファイル %n 個</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>%1 in %2</source>
+        <translation>%2 の %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>(nothing)</source>
+        <translation>(なし)</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>%1: your changes</source>
+        <translation>%1: 自分の変更</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Last commit</source>
+        <translation>最後のコミット</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Working copy</source>
+        <translation>作業コピー</translation>
+    </message>
+    <message>
+        <location line="+60"/>
+        <source>Comparing...</source>
+        <translation>比較しています...</translation>
+    </message>
+    <message>
+        <location line="+58"/>
+        <source>Are you sure?</source>
+        <translation>よろしいですか?</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Go ahead</source>
+        <translation>実行する</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Done.</source>
+        <translation>完了しました。</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1: done.</source>
+        <translation>%1: 完了しました。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>That didn&apos;t work.</source>
+        <translation>うまくいきませんでした。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Use Add remote &gt; Test connection to check the address and sign-in.</source>
+        <translation>[リモートを追加] &gt; [接続をテスト] で、アドレスとサインインを確認してください。</translation>
+    </message>
+    <message>
+        <location line="+87"/>
+        <source>Connect a server first: Add remote, then Push.</source>
+        <translation>先にサーバーに接続してください: [リモートを追加] してから [プッシュ] します。</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>There is no other branch to merge yet.</source>
+        <translation>マージできる他のブランチはまだありません。</translation>
+    </message>
+    <message>
+        <location line="+50"/>
+        <location line="+79"/>
+        <source>Checking %1...</source>
+        <translation>%1 を確認しています...</translation>
+    </message>
+    <message>
+        <location line="-72"/>
+        <location line="+77"/>
+        <source>Connected. The repository is there and you can read it.</source>
+        <translation>接続しました。リポジトリが存在し、読み取ることができます。</translation>
+    </message>
+    <message>
+        <location line="-75"/>
+        <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
+        <translation>サーバーへのサインインが必要です。HTTPS の場合は初回に git がトークンを尋ねます。SSH の場合は、公開鍵をアカウントに追加してください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
+        <translation>そのアドレスには何も見つかりませんでした。アドレスを確認し、リポジトリが存在してアクセス権があることを確かめてください。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Couldn&apos;t reach the server. Check your internet connection and the address.</source>
+        <translation>サーバーに接続できませんでした。インターネット接続とアドレスを確認してください。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Adding %1...</source>
+        <translation>%1 を追加しています...</translation>
+    </message>
+    <message>
+        <location line="+69"/>
+        <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
+        <translation>まだ存在しないフォルダーを選んでください。そこにコピーが作成されます。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Cloning...</source>
+        <translation>クローンしています...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Clone</source>
+        <translation>クローン</translation>
+    </message>
+    <message>
+        <location line="+31"/>
+        <source>Turning on versions</source>
+        <translation>バージョン管理をオンにしています</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Write a short message saying what you changed.</source>
+        <translation>変更内容を短いメッセージで書いてください。</translation>
+    </message>
+    <message>
+        <location line="+48"/>
+        <source>Version of %1</source>
+        <translation>%1 のバージョン</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Bring every file back to the version from %1? Your current files are saved as a version first, so you can come back to them.</source>
+        <translation>すべてのファイルを %1 のバージョンに戻しますか? 現在のファイルは先にバージョンとして保存されるので、後で戻ることができます。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Restore</source>
+        <translation>復元</translation>
+    </message>
+    <message>
+        <location line="+26"/>
+        <source>Select one or more commits in History first.</source>
+        <translation>先に [履歴] でコミットを 1 つ以上選択してください。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Switch to a branch first; history is rewritten on a branch.</source>
+        <translation>先にブランチに切り替えてください。履歴の書き換えはブランチ上で行います。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Only commits of the current branch, counted from the newest, can be rewritten. Pick commits on %1.</source>
+        <translation>書き換えられるのは、現在のブランチの最新のものから連続したコミットだけです。%1 上のコミットを選んでください。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>The range includes a merge commit (%1); merges can&apos;t be rewritten here.</source>
+        <translation>範囲にマージコミット (%1) が含まれています。ここではマージを書き換えられません。</translation>
+    </message>
+    <message>
+        <location line="+126"/>
+        <source>done</source>
+        <translation>完了</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>failed</source>
+        <translation>失敗</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>paused</source>
+        <translation>一時停止</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>undone</source>
+        <translation>取り消し済み</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <location line="+59"/>
+        <location line="+3"/>
+        <source>Already undone.</source>
+        <translation>すでに元に戻されています。</translation>
+    </message>
+    <message>
+        <location line="-60"/>
+        <location line="+62"/>
+        <source>Nothing to undo.</source>
+        <translation>元に戻すものはありません。</translation>
+    </message>
+    <message>
+        <location line="-56"/>
+        <location line="+64"/>
+        <source>What this did: %1</source>
+        <translation>実行内容: %1</translation>
+    </message>
+    <message>
+        <location line="-57"/>
+        <source>exit 0</source>
+        <translation>終了 0</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+63"/>
+        <source>exit %1</source>
+        <translation>終了 %1</translation>
+    </message>
+    <message>
+        <location line="-26"/>
+        <source>Select an action in the list to undo it.</source>
+        <translation>元に戻すには、一覧で操作を選択してください。</translation>
+    </message>
+    <message>
+        <location line="+18"/>
+        <source>from the %1</source>
+        <translation>%1 から</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Problem: %1</source>
+        <translation>問題: %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>ok</source>
+        <translation>OK</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>That action is already undone.</source>
+        <translation>その操作はすでに元に戻されています。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>That action is no longer in the log.</source>
+        <translation>その操作はもうログにありません。</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <location line="+9"/>
+        <source>Undo anyway</source>
+        <translation>それでも元に戻す</translation>
+    </message>
+    <message>
+        <location line="+46"/>
+        <source>Switch to %1</source>
+        <translation>%1 に切り替え</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1
+
+Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them back.</source>
+        <translation>%1
+
+それでも切り替えますか? Notepatra が事前に編集内容のコピーを保存するので、[元に戻す] で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Switch anyway</source>
+        <translation>それでも切り替える</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Publish to %1</source>
+        <translation>%1 に公開</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+101"/>
+        <source>Merge into %1</source>
+        <translation>%1 にマージ</translation>
+    </message>
+    <message>
+        <location line="-99"/>
         <location line="+66"/>
+        <source>Rename...</source>
+        <translation>名前の変更...</translation>
+    </message>
+    <message>
+        <location line="-65"/>
+        <source>Rename branch</source>
+        <translation>ブランチ名の変更</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <location line="+66"/>
+        <source>New name for %1:</source>
+        <translation>%1 の新しい名前:</translation>
+    </message>
+    <message>
+        <location line="-55"/>
+        <source>Delete...</source>
+        <translation>削除...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+8"/>
+        <source>Delete branch</source>
+        <translation>ブランチを削除</translation>
+    </message>
+    <message>
+        <location line="-7"/>
+        <source>Delete the branch %1 on this computer? Undo brings it back.</source>
+        <translation>このコンピューター上のブランチ %1 を削除しますか? [元に戻す] で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Delete</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Delete anyway</source>
+        <translation>それでも削除</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <location line="+70"/>
+        <source>Push %1 here</source>
+        <translation>%1 をここにプッシュ</translation>
+    </message>
+    <message>
+        <location line="-62"/>
+        <source>Copy address</source>
+        <translation>アドレスをコピー</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Open on %1</source>
+        <translation>%1 で開く</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Change address...</source>
+        <translation>アドレスを変更...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Change address</source>
+        <translation>アドレスを変更</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>New address for %1:</source>
+        <translation>%1 の新しいアドレス:</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Rename remote</source>
+        <translation>リモート名の変更</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Remove...</source>
+        <translation>削除...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove remote</source>
+        <translation>リモートを削除</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Forget the server %1? Nothing on the server is deleted.</source>
+        <translation>サーバー %1 の登録を解除しますか? サーバー上のものは何も削除されません。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Remove</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Work on it here (track)</source>
+        <translation>ここで作業する (追跡)</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Delete on server...</source>
+        <translation>サーバー上で削除...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <location line="+4"/>
+        <source>Delete on server</source>
+        <translation>サーバー上で削除</translation>
+    </message>
+    <message>
+        <location line="-3"/>
+        <source>Delete the branch %1 from the server %2? Other people lose it too. Undo can put it back.</source>
+        <translation>サーバー %2 からブランチ %1 を削除しますか? 他の人も使えなくなります。[元に戻す] で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Push tag to %1</source>
+        <translation>タグを %1 にプッシュ</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Delete tag</source>
+        <translation>タグを削除</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Pop (bring back)</source>
+        <translation>ポップ (取り戻す)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Apply (keep it in the list)</source>
+        <translation>適用 (一覧に残す)</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Drop (throw away)...</source>
+        <translation>削除 (破棄)...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drop stash</source>
+        <translation>スタッシュを削除</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Throw away these put-aside changes? Undo brings them back.</source>
+        <translation>一時退避したこれらの変更を破棄しますか? [元に戻す] で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Drop</source>
+        <translation>削除</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Create branch here...</source>
+        <translation>ここにブランチを作成...</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>New branch</source>
+        <translation>新しいブランチ</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Name of the new branch at %1:</source>
+        <translation>%1 に作成する新しいブランチの名前:</translation>
+    </message>
+    <message>
+        <location line="+28"/>
+        <source>Copy commit id</source>
+        <translation>コミット ID をコピー</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Show changes</source>
+        <translation>変更を表示</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Open file</source>
         <translation>ファイルを開く</translation>
     </message>
     <message>
-        <location line="+1"/>
-        <source>Open diff</source>
-        <translation>差分を開く</translation>
+        <location line="+5"/>
+        <source>Discard changes...</source>
+        <translation>変更を破棄...</translation>
     </message>
     <message>
-        <location line="+20"/>
-        <source>Git command failed.</source>
-        <translation>Git コマンドに失敗しました。</translation>
+        <location line="+1"/>
+        <source>Discard changes</source>
+        <translation>変更を破棄</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
+        <translation>%1 への変更を破棄しますか? Notepatra が事前にコピーを保存するので、[元に戻す] で復元できます。</translation>
+    </message>
+</context>
+<context>
+    <name>GitUndoDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <source>Undo: %1</source>
+        <translation>元に戻す: %1</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>How should this be undone?</source>
+        <translation>どのように元に戻しますか?</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
+        <translation>サーバー上のブランチが書き換えられます。すでにフェッチした人の手元には、サーバーにはもうないコミットが残ります。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>I understand, move the server back</source>
+        <translation>理解しました。サーバーを元に戻します</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Undo</source>
+        <translation>元に戻す</translation>
     </message>
 </context>
 <context>
@@ -5916,7 +10786,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1807"/>
+        <location filename="../src/mainwindow.cpp" line="+1013"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -6010,7 +10880,6 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6103,7 +10972,6 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 &lt;h3&gt;REST と Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;RESTクライアント:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; ファイルで &lt;code&gt;%9&lt;/code&gt; (ツール &amp;gt; リクエストを送信) を押すと、カーソル位置のリクエストを送信します。&lt;code&gt;{{variables}}&lt;/code&gt;、&lt;code&gt;http-client.env.json&lt;/code&gt; の環境、cURL のインポート / cURL としてコピー、リクエスト履歴に対応しています。&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git 連携:&lt;/b&gt; エディターを離れずに、リポジトリの状態や変更されたファイルを確認し、リポジトリのコンテキストで作業できます。&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Gitガター:&lt;/b&gt; 変更されたファイルでは、エディターの余白に変更行のマーカーが直接表示されます。&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6189,7 +11057,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 </translation>
     </message>
     <message>
-        <location line="+116"/>
+        <location line="+122"/>
         <source>&lt;h2&gt;Language and Lexer Behavior&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;Language detection follows file extensions where possible, but you can override it at any time from the &lt;b&gt;Language&lt;/b&gt; menu.&lt;/li&gt;
@@ -6295,7 +11163,7 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
         <translation>ファイルを開く</translation>
     </message>
     <message>
-        <location line="+2391"/>
+        <location line="+2230"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>保存に失敗しました</translation>
@@ -6310,12 +11178,12 @@ Notepatra で開くことはできますが、読み込みにはほぼ同じ量�
 %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-2103"/>
+        <location filename="../src/mainwindow.cpp" line="-1942"/>
         <source>Restoring session...</source>
         <translation>セッションを復元しています...</translation>
     </message>
     <message>
-        <location line="+1807"/>
+        <location line="+1626"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <translation>開けませんでした: %1 (見つからないか、ファイルではありません)</translation>
     </message>
@@ -6332,7 +11200,7 @@ The file may be read-only, locked by another application, or you may lack write 
 ファイルが読み取り専用か、別のアプリケーションにロックされているか、書き込み権限がない可能性があります。</translation>
     </message>
     <message>
-        <location line="+354"/>
+        <location line="+374"/>
         <source>Save As</source>
         <translation>名前を付けて保存</translation>
     </message>
@@ -6390,7 +11258,7 @@ Close cancelled.</source>
 閉じる操作をキャンセルしました。</translation>
     </message>
     <message>
-        <location line="+200"/>
+        <location line="+202"/>
         <location line="+16"/>
         <location line="+5"/>
         <source>Rename</source>
@@ -6909,7 +11777,7 @@ Nothing was renamed.</source>
         <translation>SQL セルを実行して次へ</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="+42"/>
         <source>Show Symbol</source>
         <translation>記号を表示</translation>
     </message>
@@ -6924,62 +11792,53 @@ Nothing was renamed.</source>
         <translation>改行を表示</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Show Non-Printing Characters</source>
-        <translation>印字されない文字を表示</translation>
+        <translation type="vanished">印字されない文字を表示</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Reveal invisible Unicode characters such as ZWSP, NBSP and bidirectional controls</source>
-        <translation>ZWSP、NBSP、双方向制御文字などの不可視の Unicode 文字を表示します</translation>
+        <translation type="vanished">ZWSP、NBSP、双方向制御文字などの不可視の Unicode 文字を表示します</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Show Control Characters &amp;&amp; Unicode EOL</source>
-        <translation>制御文字 &amp;&amp; Unicode の改行を表示</translation>
+        <translation type="vanished">制御文字 &amp;&amp; Unicode の改行を表示</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Reveal C0/C1 control characters and NEL, LS and PS</source>
-        <translation>C0/C1 制御文字と NEL、LS、PS を表示します</translation>
+        <translation type="vanished">C0/C1 制御文字と NEL、LS、PS を表示します</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Show Every Other Invisible Character</source>
-        <translation>その他すべての不可視文字を表示</translation>
+        <translation type="vanished">その他すべての不可視文字を表示</translation>
     </message>
     <message>
-        <location line="+2"/>
         <source>Everything Notepad++&apos;s tables miss: variation selectors, tag characters, Hangul fillers and the rest of Unicode&apos;s format category</source>
-        <translation>Notepad++ の表に含まれないすべての文字: 異体字セレクター、タグ文字、ハングルのフィラー、その他の Unicode の書式文字カテゴリ</translation>
+        <translation type="vanished">Notepad++ の表に含まれないすべての文字: 異体字セレクター、タグ文字、ハングルのフィラー、その他の Unicode の書式文字カテゴリ</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+20"/>
         <source>Show All Characters</source>
         <translation>すべての文字を表示</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>Non-Printing Character Display</source>
-        <translation>印字されない文字の表示方法</translation>
+        <translation type="vanished">印字されない文字の表示方法</translation>
     </message>
     <message>
-        <location line="+22"/>
         <source>Abbreviation</source>
-        <translation>略称</translation>
+        <translation type="vanished">略称</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+38"/>
         <source>Draw U+200B as &quot;ZWSP&quot;</source>
         <translation>U+200B を「ZWSP」として表示</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Codepoint</source>
-        <translation>コードポイント</translation>
+        <translation type="vanished">コードポイント</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="+3"/>
         <source>Draw U+200B as &quot;U+200B&quot;</source>
         <translation>U+200B を「U+200B」として表示</translation>
     </message>
@@ -7019,7 +11878,7 @@ Nothing was renamed.</source>
         <translation>折り返し</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+26"/>
         <location line="+1"/>
         <source>Fold All</source>
         <translation>すべて折りたたむ</translation>
@@ -7086,8 +11945,8 @@ EOL: %6</source>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>AIアシスタントを右側にドッキング    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>AIアシスタントを右側にドッキング</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -7120,17 +11979,13 @@ EOL: %6</source>
         <translation>検索</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>プロジェクト検索      Ctrl+Shift+G</translation>
-    </message>
-    <message>
-        <location line="+3"/>
+        <location line="+6"/>
         <source>Recursively search file names AND file contents across a folder tree, streamed to a clickable tree.</source>
         <translation>フォルダーツリー全体でファイル名とファイルの内容の両方を再帰的に検索し、結果をクリック可能なツリーに順次表示します。</translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="-3"/>
+        <location line="+45"/>
         <source>Project Search</source>
         <translation>プロジェクト検索</translation>
     </message>
@@ -7151,7 +12006,7 @@ EOL: %6</source>
         <translation>新しいタブでターミナルを開きます。</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+26"/>
         <source>Markdown Converter</source>
         <translation>Markdown 変換</translation>
     </message>
@@ -7222,8 +12077,8 @@ EOL: %6</source>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter — Meeting Thinkpad (切り替え)        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter — Meeting Thinkpad (切り替え)</translation>
     </message>
     <message>
         <location line="+4"/>
@@ -7330,7 +12185,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 処理はすべてローカルで行われます。データがマシンの外に出ることはありません。</translation>
     </message>
     <message>
-        <location line="-4463"/>
+        <location line="-4327"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -7368,7 +12223,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7461,7 +12315,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST と Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;RESTクライアント:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; ファイルで &lt;code&gt;%9&lt;/code&gt; (ツール &amp;gt; リクエストを送信) を押すと、カーソル位置のリクエストを送信します。&lt;code&gt;{{variables}}&lt;/code&gt;、&lt;code&gt;http-client.env.json&lt;/code&gt; の環境、cURL のインポート / cURL としてコピー、リクエスト履歴に対応しています。&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git 連携:&lt;/b&gt; エディターを離れずに、リポジトリの状態や変更されたファイルを確認し、リポジトリのコンテキストで作業できます。&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Gitガター:&lt;/b&gt; 変更されたファイルでは、エディターの余白に変更行のマーカーが直接表示されます。&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7519,7 +12372,24 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+92"/>
+        <source>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; is the built-in git client. The &lt;b&gt;Tahni&lt;/b&gt; button in the icon row, &lt;b&gt;Tools &amp;gt; Tahni&lt;/b&gt; or &lt;code&gt;%1&lt;/code&gt; opens it for the current file&apos;s folder: save versions, switch and merge branches, read the history, push and pull, with &lt;b&gt;Undo&lt;/b&gt; for every action.&lt;/li&gt;
+&lt;li&gt;It runs &lt;code&gt;git&lt;/code&gt;, which must be installed. &lt;b&gt;Git activity&lt;/b&gt; lists the git commands each button ran; &lt;b&gt;Your terminal&lt;/b&gt; takes any git command, and the panels follow.&lt;/li&gt;
+&lt;/ul&gt;
+
+</source>
+        <translation>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; は組み込みの git クライアントです。アイコン列の &lt;b&gt;Tahni&lt;/b&gt; ボタン、&lt;b&gt;ツール &amp;gt; Tahni&lt;/b&gt;、または &lt;code&gt;%1&lt;/code&gt; で、現在のファイルのフォルダーを対象に開きます。バージョンの保存、ブランチの切り替えとマージ、履歴の閲覧、プッシュとプルができ、すべての操作を &lt;b&gt;元に戻す&lt;/b&gt; で取り消せます。&lt;/li&gt;
+&lt;li&gt;Tahni は &lt;code&gt;git&lt;/code&gt; を実行するため、git がインストールされている必要があります。&lt;b&gt;Git アクティビティ&lt;/b&gt; には各ボタンが実行した git コマンドが一覧表示されます。&lt;b&gt;自分のターミナル&lt;/b&gt; では任意の git コマンドを実行でき、パネルもそれに追従します。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>&lt;h2&gt;Tools, Utilities, and Panels&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Markdown tools:&lt;/b&gt; convert selections into lists, tables, headings, links, and code blocks.&lt;/li&gt;
@@ -7548,7 +12418,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2845"/>
+        <location line="+2684"/>
         <source>Save as UTF-8</source>
         <translation>UTF-8 で保存</translation>
     </message>
@@ -7573,7 +12443,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>閉じる操作をキャンセルしました。</translation>
     </message>
     <message>
-        <location line="+157"/>
+        <location line="+159"/>
         <source>Could not save the current changes first.</source>
         <translation>先に現在の変更を保存できませんでした。</translation>
     </message>
@@ -7696,7 +12566,64 @@ All processing is LOCAL. Nothing leaves your machine.</source>
         <translation>音訳入力(&amp;P)</translation>
     </message>
     <message>
-        <location line="+750"/>
+        <location line="+226"/>
+        <source>Show Control Characters and Line Breaks</source>
+        <translation>制御文字と改行を表示</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Control characters such as ESC and BEL, and the line breaks that are not CR or LF: vertical tab, form feed, next line, line and paragraph separator</source>
+        <translation>ESC や BEL などの制御文字と、CR や LF 以外の改行 (垂直タブ、改ページ、次行、行区切り、段落区切り)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show Format Characters and Special Spaces</source>
+        <translation>書式文字と特殊なスペースを表示</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Zero-width and bidirectional formatting characters, the byte order mark, tag characters, and every space other than the plain one</source>
+        <translation>ゼロ幅文字と双方向の書式制御文字、バイトオーダーマーク、タグ文字、および通常のスペース以外のすべてのスペース</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show Default-Ignorable Characters</source>
+        <translation>既定で無視可能な文字を表示</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Characters Unicode lets a font draw as nothing: variation selectors, Hangul fillers, joiners and the format characters among them</source>
+        <translation>Unicode でフォントが何も描画しなくてよいとされている文字: 異体字セレクター、ハングルのフィラー、結合子、およびそれらに含まれる書式文字</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>Symbol Labels</source>
+        <translation>記号のラベル</translation>
+    </message>
+    <message>
+        <location line="+22"/>
+        <source>Short Name</source>
+        <translation>略称</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Code Point</source>
+        <translation>コードポイント</translation>
+    </message>
+    <message>
+        <location line="+255"/>
+        <location filename="../src/mainwindow_gittool.cpp" line="+151"/>
+        <source>Tahni</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Opens Tahni, the built-in git client: save versions, branches, history, push and pull, with Undo for every action.</source>
+        <translation>組み込みの git クライアント Tahni を開きます: バージョンの保存、ブランチ、履歴、プッシュとプル。すべての操作を元に戻せます。</translation>
+    </message>
+    <message>
+        <location line="+225"/>
         <source>On-Screen Keyboard</source>
         <translation>スクリーンキーボード</translation>
     </message>
@@ -8029,12 +12956,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2632"/>
+        <location line="+2805"/>
         <source>Compare</source>
         <translation>比較</translation>
     </message>
     <message>
-        <location line="-2632"/>
+        <location line="-2805"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>比較するには、少なくとも 2 つのタブを開いている必要があります。</translation>
     </message>
@@ -8054,32 +12981,25 @@ Continue?</source>
         <translation>SQLフォーマッター</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+8"/>
         <source>Compare (inbuilt)</source>
         <translation>比較 (組み込み)</translation>
     </message>
     <message>
         <location line="+4"/>
-        <source>Side-by-side file/tab compare. UX inspired by Pavel Nedev&apos;s ComparePlus plugin for Notepad++ (https://github.com/pnedev/comparePlus).</source>
-        <translation>ファイル/タブを左右に並べて比較します。UX は Pavel Nedev 氏による Notepad++ 用 ComparePlus プラグイン (https://github.com/pnedev/comparePlus) を参考にしています。</translation>
+        <source>Compare two files or tabs side by side, with every difference marked.</source>
+        <translation>2 つのファイルやタブを左右に並べて比較し、違いをすべて示します。</translation>
     </message>
     <message>
-        <location line="+5"/>
-        <source>Git Integration (inbuilt)</source>
-        <translation>Git 連携 (組み込み)</translation>
-    </message>
-    <message>
-        <location line="+40"/>
         <source>Working copy</source>
-        <translation>作業コピー</translation>
+        <translation type="vanished">作業コピー</translation>
     </message>
     <message>
-        <location line="+25"/>
         <source>Resolve conflicts — %1</source>
-        <translation>競合の解決 — %1</translation>
+        <translation type="vanished">競合の解決 — %1</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+4"/>
         <source>JSON Tools (inbuilt)</source>
         <translation>JSONツール (組み込み)</translation>
     </message>
@@ -8438,13 +13358,24 @@ Notepatra を再起動してください。</translation>
         </translation>
     </message>
     <message>
-        <location line="+271"/>
+        <location line="+232"/>
+        <source>
+
+GIT
+  %1Tahni (versions, branches, Undo)</source>
+        <translation>
+
+GIT
+  %1Tahni (バージョン、ブランチ、元に戻す)</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;The first editor built for the AI era.&lt;/p&gt;&lt;p&gt;A blazing-fast native code editor for Linux, macOS, and Windows.&lt;br&gt;Native C++ + Rust. No Electron.&lt;br&gt;%3 file extensions · %4 language lexers. Plugin system. 2 GB files.&lt;br&gt;6 AI backends — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Zero telemetry.&lt;/p&gt;&lt;p&gt;Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Source: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Envisioned by &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Built with Claude.&lt;/p&gt;</source>
         <extracomment>%1 = product name, %2 = version number, %3 = file extension count, %4 = lexer count.</extracomment>
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI 時代のために作られた初めてのエディター。&lt;/p&gt;&lt;p&gt;Linux、macOS、Windows 向けの非常に高速なネイティブコードエディター。&lt;br&gt;ネイティブ C++ + Rust。Electron は不使用。&lt;br&gt;%3 種類のファイル拡張子 · %4 種類の言語レキサー。プラグインシステム。2 GB のファイルに対応。&lt;br&gt;6 つの AI バックエンド — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。テレメトリは一切なし。&lt;/p&gt;&lt;p&gt;Web サイト: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;ソース: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;構想: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;。Claude を使って開発。&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2190"/>
+        <location line="+2457"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>音訳入力: %1</translation>
@@ -8454,7 +13385,7 @@ Notepatra を再起動してください。</translation>
         <translation type="vanished">マクロを %1 回再生しました。</translation>
     </message>
     <message>
-        <location line="-2452"/>
+        <location line="-2721"/>
         <source>&amp;Save Current Macro...</source>
         <translation>現在のマクロを保存(&amp;S)...</translation>
     </message>
@@ -8762,7 +13693,7 @@ INSERT
   %2コード (16 進) &lt;-&gt; 文字 (Word と同様)</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Check for Updates...</source>
         <translation>更新を確認...</translation>
     </message>
@@ -8884,7 +13815,12 @@ INSERT
         <translation>組み込みのターミナルを開く</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>Open Tahni, the git client: branches, history, commit, push and pull</source>
+        <translation>git クライアント Tahni を開く: ブランチ、履歴、コミット、プッシュ、プル</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Compare</source>
         <comment>toolbar button</comment>
         <translation>比較</translation>
@@ -8953,7 +13889,7 @@ INSERT
         <translation>プレビューを切り替え — Markdown / HTML / .ipynb / SQL セル (%1) — オン / オフ</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+38"/>
         <source>Open a file first</source>
         <translation>先にファイルを開いてください</translation>
     </message>
@@ -8963,12 +13899,17 @@ INSERT
         <translation>先にコードを選択してから Ctrl+I を押してください</translation>
     </message>
     <message>
-        <location line="+237"/>
+        <location line="+101"/>
+        <source>Unsaved edits from the last session were not replayed: %1.</source>
+        <translation>前回のセッションの未保存の編集は再適用されませんでした: %1。</translation>
+    </message>
+    <message>
+        <location line="+265"/>
         <source>Another Notepatra window is restoring your saved session — this window opened separately and won&apos;t auto-save the session.</source>
         <translation>別の Notepatra ウィンドウが保存済みのセッションを復元しています — このウィンドウは別に開かれたため、セッションを自動保存しません。</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>The previous Notepatra session didn&apos;t finish restoring — likely a file in your tab list hung on open.
 Your tab list is preserved at:
 %1
@@ -8979,18 +13920,23 @@ To retry, remove the problematic entry from that file, then rename it back to se
 再試行するには、そのファイルから問題のある項目を削除し、名前を session.json に戻してください。</translation>
     </message>
     <message>
-        <location line="+72"/>
+        <location line="+88"/>
+        <source>The latest edits of tab &quot;%1&quot; were not replayed: %2.</source>
+        <translation>タブ「%1」の最新の編集は再適用されませんでした: %2。</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Session tab dropped — file could not be read: %1</source>
         <translation>セッションのタブを除外しました — ファイルを読み取れませんでした: %1</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+72"/>
+        <location line="+86"/>
         <source>Session tab dropped — file no longer exists: %1</source>
         <translation>セッションのタブを除外しました — ファイルがもう存在しません: %1</translation>
     </message>
     <message>
-        <location line="+125"/>
+        <location line="+145"/>
         <source>…and %1 more</source>
         <translation>…ほか %1 件</translation>
     </message>
@@ -9000,12 +13946,21 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <translation>Notepatra — 起動時のお知らせ</translation>
     </message>
     <message>
-        <location line="+180"/>
+        <location line="+202"/>
         <source>File Deleted</source>
         <translation>ファイルが削除されました</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>The Git action took &quot;%1&quot; out of the folder.
+
+Keep this file in editor?</source>
+        <translation>Git の操作により「%1」がフォルダーから削除されました。
+
+このファイルをエディターに残しますか?</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>The file &quot;%1&quot; has been deleted by another program.
 
 Keep this file in editor?</source>
@@ -9014,12 +13969,27 @@ Keep this file in editor?</source>
 このファイルをエディターに残しますか?</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+49"/>
         <source>File Changed</source>
         <translation>ファイルが変更されました</translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>The Git action changed &quot;%1&quot;, and its tab has changes you have not saved.
+
+Do you want to reload it?
+
+  Yes = Reload from disk (lose your changes)
+  No = Keep your version</source>
+        <translation>Git の操作により「%1」が変更されましたが、そのタブには保存していない変更があります。
+
+再読み込みしますか?
+
+  はい = ディスクから再読み込み (変更内容は失われます)
+  いいえ = 現在の内容を保持</translation>
+    </message>
+    <message>
+        <location line="+5"/>
         <source>The file &quot;%1&quot; has been modified by another program.
 
 Do you want to reload it?
@@ -9209,11 +14179,31 @@ Notepatra v%1</translation>
         <source>Later</source>
         <translation>後で</translation>
     </message>
+    <message>
+        <location line="-4205"/>
+        <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
+        <translation>%1 MB を超えるファイルでは折り返しはオフのままです。折り返すとエディターが固まるためです。</translation>
+    </message>
+    <message>
+        <location line="+2736"/>
+        <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
+        <translation>タブ「%1」の未保存のテキストを復元できませんでした。復元用ファイルが見つかりません。</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow_gittool.cpp" line="-37"/>
+        <source>Resolve conflicts - %1</source>
+        <translation>競合の解決 - %1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>All conflicts resolved. Save the file, then press Mark resolved in Tahni.</source>
+        <translation>すべての競合を解決しました。ファイルを保存してから、Tahni で [解決済みにする] を押してください。</translation>
+    </message>
 </context>
 <context>
     <name>McpBridge</name>
     <message>
-        <location filename="../src/mcp_bridge.cpp" line="+582"/>
+        <location filename="../src/mcp_bridge.cpp" line="+560"/>
         <source>The text is %1 characters long; the preview leaves out %2 characters in the middle.</source>
         <translation>テキストは %1 文字あります。プレビューでは中央の %2 文字を省略しています。</translation>
     </message>
@@ -9246,13 +14236,13 @@ Notepatra v%1</translation>
         <translation>... ほか %1 件</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+29"/>
         <source>[code points: %1]</source>
         <extracomment>Approval card: %1 lists the branch name&apos;s characters as U+XXXX code points.</extracomment>
         <translation>[コードポイント: %1]</translation>
     </message>
     <message>
-        <location line="+1660"/>
+        <location line="+1757"/>
         <source>insert %1 chars into &apos;%2&apos; at line %3, col %4</source>
         <translation>&apos;%2&apos; の %3 行目 %4 列目に %1 文字を挿入</translation>
     </message>
@@ -9288,7 +14278,7 @@ Notepatra v%1</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+1853"/>
+        <location line="+1890"/>
         <source>Find:
 </source>
         <extracomment>Card preview heading; the text to find follows on the next line.</extracomment>
@@ -9296,8 +14286,8 @@ Notepatra v%1</translation>
 </translation>
     </message>
     <message>
-        <location line="-1851"/>
-        <location line="+1853"/>
+        <location line="-1888"/>
+        <location line="+1890"/>
         <source>
 
 Replace with:
@@ -9309,7 +14299,7 @@ Replace with:
 </translation>
     </message>
     <message>
-        <location line="-1852"/>
+        <location line="-1889"/>
         <source>(nothing: the match is deleted)</source>
         <translation>(なし: 一致箇所は削除されます)</translation>
     </message>
@@ -9324,7 +14314,7 @@ Replace with:
         <translation>&apos;%1&apos; を %2 に保存</translation>
     </message>
     <message>
-        <location line="+316"/>
+        <location line="+329"/>
         <source>create note &apos;%1&apos; (%2 chars)</source>
         <translation>ノート &apos;%1&apos; を作成 (%2 文字)</translation>
     </message>
@@ -9345,14 +14335,14 @@ Replace with:
     </message>
     <message>
         <location line="+82"/>
-        <location line="+369"/>
-        <location line="+85"/>
-        <location line="+1879"/>
+        <location line="+377"/>
+        <location line="+101"/>
+        <location line="+1626"/>
         <source>OVERWRITE existing file: %1</source>
         <translation>既存のファイルを上書き: %1</translation>
     </message>
     <message>
-        <location line="-2330"/>
+        <location line="-2101"/>
         <source>export &apos;%1&apos; as %2 to %3</source>
         <translation>&apos;%1&apos; を %2 として %3 にエクスポート</translation>
     </message>
@@ -9367,12 +14357,12 @@ Replace with:
         <translation>(空のソース)</translation>
     </message>
     <message>
-        <location line="+232"/>
+        <location line="+240"/>
         <source>export query results from &apos;%1&apos; to %2</source>
         <translation>&apos;%1&apos; のクエリ結果を %2 にエクスポート</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+100"/>
         <source>export a chart as %1 to %2</source>
         <translation>グラフを %1 として %2 にエクスポート</translation>
     </message>
@@ -9569,12 +14559,11 @@ Matches per tab:
         <translation type="vanished">%1 で git checkout --: %2 個のファイルの未コミットの変更を破棄</translation>
     </message>
     <message>
-        <location line="+260"/>
         <source>Data loss: the working-tree changes in these files are thrown away and cannot be recovered. Each file goes back to its staged (or last committed) content; staged changes are kept and untracked files are never touched.</source>
-        <translation>データ損失: これらのファイルの作業ツリーの変更は破棄され、復元できません。各ファイルはステージ済み (または最後にコミットされた) 内容に戻ります。ステージ済みの変更は保持され、追跡されていないファイルには一切触れません。</translation>
+        <translation type="vanished">データ損失: これらのファイルの作業ツリーの変更は破棄され、復元できません。各ファイルはステージ済み (または最後にコミットされた) 内容に戻ります。ステージ済みの変更は保持され、追跡されていないファイルには一切触れません。</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+381"/>
         <source>Staged files on the credential deny-list: %1</source>
         <translation>認証情報の拒否リストに含まれるステージ済みのファイル: %1</translation>
     </message>
@@ -9582,8 +14571,39 @@ Matches per tab:
         <source>git commit on branch &apos;%1&apos; in %2: %3 staged file(s); hooks run</source>
         <translation type="vanished">%2 のブランチ &apos;%1&apos; で git commit: ステージ済みのファイル %3 個。フックが実行されます</translation>
     </message>
-    <message>
+    <message numerus="yes">
+        <location line="-77"/>
+        <source>discard the uncommitted changes (staged and unstaged) in %n file(s) in %1</source>
+        <translation>
+            <numerusform>%1 内の %n 個のファイルで、コミットされていない変更 (ステージ済み・未ステージの両方) を破棄</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
         <location line="+6"/>
+        <source>and delete %n untracked file(s)</source>
+        <translation>
+            <numerusform>さらに追跡されていない %n 個のファイルを削除</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Deleted:</source>
+        <translation>削除対象:</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Data loss risk: the uncommitted changes in these files are thrown away (staged ones too). A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>データ損失のおそれ: これらのファイルのコミットされていない変更は破棄されます (ステージ済みのものも含む)。安全コピーが保持されるので、Tahni の [元に戻す] (または git_undo) で復元できます。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file(s) added); hooks run</source>
+        <translation>
+            <numerusform>%2 のブランチ &apos;%1&apos; で git commit --amend: 直前のコミットを置き換えます (ステージ済みの %n 個のファイルを追加)。フックが実行されます</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+9"/>
         <source>Message:
 %1
 
@@ -9596,7 +14616,7 @@ Staged files:
 %2</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+65"/>
         <source>create branch &apos;%1&apos; at the current commit of &apos;%2&apos; in %3 and switch to it</source>
         <translation>%3 で &apos;%2&apos; の現在のコミットにブランチ &apos;%1&apos; を作成し、切り替え</translation>
     </message>
@@ -9606,9 +14626,288 @@ Staged files:
         <translation>%3 で &apos;%2&apos; の現在のコミットにブランチ &apos;%1&apos; を作成</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+4"/>
+        <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3 and switch to it</source>
+        <translation>%3 で &apos;%2&apos; にブランチ &apos;%1&apos; を作成して切り替え</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3</source>
+        <translation>%3 で &apos;%2&apos; にブランチ &apos;%1&apos; を作成</translation>
+    </message>
+    <message>
+        <location line="+66"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos; (git refuses if it would overwrite local changes; open files reload from disk)</source>
         <translation>%1 でブランチを切り替え: &apos;%2&apos; -&gt; &apos;%3&apos; (ローカルの変更を上書きする場合、git は拒否します。開いているファイルはディスクから再読み込みされます)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+79"/>
+        <source>git stash push in %1: set aside the changes in %n tracked file(s) (untracked files stay)</source>
+        <translation>
+            <numerusform>%1 で git stash push: 追跡対象の %n 個のファイルの変更を一時退避 (追跡されていないファイルはそのまま)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>git stash drop in %1: delete stash@{%2} (&apos;%3&apos;)</source>
+        <translation>%1 で git stash drop: stash@{%2} (&apos;%3&apos;) を削除</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>A copy is kept, so Undo in Tahni (or git_undo) can bring the stash back.</source>
+        <translation>コピーが保持されるので、Tahni の [元に戻す] (または git_undo) でスタッシュを復元できます。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and drop it if it applies cleanly</source>
+        <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
+        <translation>%2 で git stash %1: stash@{%3} (&apos;%4&apos;) を再適用し、問題なく適用できたら削除</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and keep it</source>
+        <translation>%2 で git stash %1: stash@{%3} (&apos;%4&apos;) を再適用して残す</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+39"/>
+        <source>git fetch --all --prune in %1: download what is new from %n remote(s) (network; your files and branches do not change)</source>
+        <translation>
+            <numerusform>%1 で git fetch --all --prune: %n 個のリモートから新しい内容をダウンロード (ネットワーク使用。ファイルとブランチは変更されません)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+372"/>
+        <source>undo in %1: %2</source>
+        <translation>%1 で元に戻す: %2</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+390"/>
+        <source>rewrite history of &apos;%1&apos; in %2: the newest %n commit(s) become %3</source>
+        <translation>
+            <numerusform>%2 の &apos;%1&apos; の履歴を書き換え: 最新の %n 個のコミットが %3 になります</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
+        <translation type="vanished">コミット ID が変わります。バックアップが保持されるので、Git ツールの [元に戻す] (または git_undo) で履歴を元に戻せます。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commit ids change. A backup is kept, so Undo in Tahni (or git_undo) puts the history back.</source>
+        <translation>コミット ID が変わります。バックアップが保持されるので、Tahni の [元に戻す] (または git_undo) で履歴を元に戻せます。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+4"/>
+        <source>%n of these commits are already on the server.</source>
+        <translation>
+            <numerusform>これらのコミットのうち %n 個はすでにサーバーにあります。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+36"/>
+        <source>git merge --no-ff &apos;%1&apos; into &apos;%2&apos; in %3 (always makes a merge commit; stops on conflicts)</source>
+        <translation>%3 で git merge --no-ff: &apos;%1&apos; を &apos;%2&apos; にマージ (常にマージコミットを作成。競合があると停止)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>git merge &apos;%1&apos; into &apos;%2&apos; in %3 (stops on conflicts)</source>
+        <translation>%3 で git merge: &apos;%1&apos; を &apos;%2&apos; にマージ (競合があると停止)</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>git revert %1 in %2: add a new commit on &apos;%3&apos; that undoes it (stops on conflicts)</source>
+        <translation>%2 で git revert %1: &apos;%3&apos; にそれを打ち消す新しいコミットを追加 (競合があると停止)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>git cherry-pick %1 in %2: copy it onto &apos;%3&apos; as a new commit (stops on conflicts)</source>
+        <translation>%2 で git cherry-pick %1: 新しいコミットとして &apos;%3&apos; にコピー (競合があると停止)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+70"/>
+        <source>mark %n file(s) as resolved in %1 (git add)</source>
+        <translation>
+            <numerusform>%1 で %n 個のファイルを解決済みにする (git add)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+16"/>
+        <source>resolve %n conflicted file(s) in %1 by keeping our side (the current branch)</source>
+        <translation>
+            <numerusform>%1 で競合している %n 個のファイルを、こちら側 (現在のブランチ) を採用して解決</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>resolve %n conflicted file(s) in %1 by keeping their side (the incoming change)</source>
+        <translation>
+            <numerusform>%1 で競合している %n 個のファイルを、相手側 (取り込まれる変更) を採用して解決</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>The other side&apos;s changes in these files are dropped. Undo in Tahni (or git_undo) brings them back.</source>
+        <translation>これらのファイルでは、もう一方の側の変更が破棄されます。Tahni の [元に戻す] (または git_undo) で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+52"/>
+        <source>continue the %1 in progress in %2</source>
+        <translation>%2 で進行中の %1 を続行</translation>
+    </message>
+    <message>
+        <location line="+23"/>
+        <source>abort the %1 in progress in %2 and go back to how things were before it started</source>
+        <translation>%2 で進行中の %1 を中止し、開始前の状態に戻す</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Changes made while resolving are thrown away. A safety copy of your files is kept.</source>
+        <translation>解決中に行った変更は破棄されます。ファイルの安全コピーは保持されます。</translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>create tag &apos;%1&apos; at %2 in %3</source>
+        <translation>%3 で %2 にタグ &apos;%1&apos; を作成</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>create annotated tag &apos;%1&apos; at %2 in %3</source>
+        <translation>%3 で %2 に注釈付きタグ &apos;%1&apos; を作成</translation>
+    </message>
+    <message>
+        <location line="+19"/>
+        <source>delete tag &apos;%1&apos; in %2 (only here, not on the server)</source>
+        <translation>%2 でタグ &apos;%1&apos; を削除 (ここだけで、サーバー上では削除しない)</translation>
+    </message>
+    <message>
+        <location line="+21"/>
+        <source>git push %1 tag &apos;%2&apos; from %3 (network)</source>
+        <translation>%3 から git push %1 でタグ &apos;%2&apos; をプッシュ (ネットワーク使用)</translation>
+    </message>
+    <message>
+        <location line="+91"/>
+        <source>check that %1 answers (git ls-remote; network; nothing changes)</source>
+        <translation>%1 が応答するか確認 (git ls-remote。ネットワーク使用。何も変更しない)</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>git remote add &apos;%1&apos; %2 in %3</source>
+        <translation>%3 で git remote add &apos;%1&apos; %2</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>point remote &apos;%1&apos; at %2 in %3</source>
+        <translation>%3 でリモート &apos;%1&apos; の参照先を %2 にする</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>rename remote &apos;%1&apos; to &apos;%2&apos; in %3</source>
+        <translation>%3 でリモート &apos;%1&apos; の名前を &apos;%2&apos; に変更</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>remove remote &apos;%1&apos; from %2</source>
+        <translation>%2 からリモート &apos;%1&apos; を削除</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Its remote-tracking branches go too. Undo in Tahni (or git_undo) adds it back.</source>
+        <translation>そのリモート追跡ブランチも削除されます。Tahni の [元に戻す] (または git_undo) で追加し直せます。</translation>
+    </message>
+    <message>
+        <location line="+82"/>
+        <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3 and switch to it</source>
+        <translation>%3 で &apos;%2&apos; を追跡するローカルブランチ &apos;%1&apos; を作成して切り替え</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3</source>
+        <translation>%3 で &apos;%2&apos; を追跡するローカルブランチ &apos;%1&apos; を作成</translation>
+    </message>
+    <message>
+        <location line="+40"/>
+        <source>git push -u %1 %2 in %3: publish &apos;%2&apos; and link it (network; never forced)</source>
+        <translation>%3 で git push -u %1 %2: &apos;%2&apos; を公開してリンク (ネットワーク使用。強制はしない)</translation>
+    </message>
+    <message>
+        <location line="+53"/>
+        <source>delete branch &apos;%1&apos; on the server &apos;%2&apos; (from %3; network)</source>
+        <translation>サーバー &apos;%2&apos; のブランチ &apos;%1&apos; を削除 (%3 から。ネットワーク使用)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Notepatra has no copy of this branch, so it cannot be restored afterwards.</source>
+        <translation>Notepatra にはこのブランチのコピーがないため、後で復元することはできません。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>It goes for everyone using the server. Undo in Tahni (or git_undo) can upload it again.</source>
+        <translation>サーバーを使用しているすべての人にとって削除されます。Tahni の [元に戻す] (または git_undo) で再アップロードできます。</translation>
+    </message>
+    <message>
+        <location line="+65"/>
+        <source>rename branch &apos;%1&apos; to &apos;%2&apos; in %3</source>
+        <translation>%3 でブランチ &apos;%1&apos; の名前を &apos;%2&apos; に変更</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>delete branch &apos;%1&apos; in %2, even if it has commits no other branch has (it was at %3)</source>
+        <translation>%2 でブランチ &apos;%1&apos; を削除 (他のブランチにないコミットがあっても削除。%3 を指していました)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>delete branch &apos;%1&apos; in %2 (it was at %3)</source>
+        <translation>%2 でブランチ &apos;%1&apos; を削除 (%3 を指していました)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Its last commit is kept, so Undo in Tahni (or git_undo) can bring the branch back.</source>
+        <translation>最後のコミットは保持されるので、Tahni の [元に戻す] (または git_undo) でブランチを復元できます。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>link branch &apos;%1&apos; to &apos;%2&apos; in %3 (pull and push use it)</source>
+        <translation>%3 でブランチ &apos;%1&apos; を &apos;%2&apos; にリンク (プルとプッシュで使用)</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>git reset --%1 in %2: move &apos;%3&apos; to %4</source>
+        <translation>%2 で git reset --%1: &apos;%3&apos; を %4 に移動</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Commits that leave the branch:</source>
+        <translation>ブランチから外れるコミット:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Uncommitted changes thrown away:</source>
+        <translation>破棄される未コミットの変更:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Data loss risk: uncommitted changes in tracked files are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>データ損失のおそれ: 追跡対象ファイルのコミットされていない変更は破棄されます。安全コピーが保持されるので、Tahni の [元に戻す] (または git_undo) で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+45"/>
+        <source>set your git name and email for every repository (global) to %1 &lt;%2&gt;</source>
+        <translation>すべてのリポジトリ用 (グローバル) の git の名前とメールアドレスを %1 &lt;%2&gt; に設定</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>set your git name and email for %3 to %1 &lt;%2&gt;</source>
+        <translation>%3 用の git の名前とメールアドレスを %1 &lt;%2&gt; に設定</translation>
+    </message>
+    <message>
+        <location line="+94"/>
+        <source>git clone %1 into %2 (network)</source>
+        <translation>git clone: %1 を %2 にクローン (ネットワーク使用)</translation>
+    </message>
+    <message>
+        <location line="+29"/>
+        <source>git init in %1: start keeping versions of this folder</source>
+        <translation>%1 で git init: このフォルダーのバージョン管理を開始</translation>
     </message>
     <message>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
@@ -9620,7 +14919,7 @@ Staged files:
         <translation type="vanished">%1 で git stash push -u: %2 個のファイルの変更を退避 (追跡されていないファイルを含む) (&apos;%3&apos;)</translation>
     </message>
     <message>
-        <location line="+47"/>
+        <location line="-1846"/>
         <source>git stash %1 in %2: re-apply the latest stash (stash@{0}) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
         <translation>%2 で git stash %1: 最新のスタッシュ (stash@{0}) を再適用し、問題なく適用できた場合は削除</translation>
@@ -9631,29 +14930,39 @@ Staged files:
         <translation>%2 で git stash %1: 最新のスタッシュ (stash@{0}) を再適用し、保持</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="-37"/>
+        <location line="+1160"/>
         <source>Message:
 </source>
         <translation>メッセージ:
 </translation>
     </message>
     <message>
-        <location line="+30"/>
         <source>git fetch from remote &apos;%1&apos; in %2 (network)</source>
-        <translation>%2 でリモート &apos;%1&apos; から git fetch (ネットワーク)</translation>
+        <translation type="vanished">%2 でリモート &apos;%1&apos; から git fetch (ネットワーク)</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-1005"/>
         <source>git pull --ff-only: fast-forward &apos;%1&apos; to &apos;%2&apos; in %3 (network; refused if the branches diverged)</source>
         <translation>git pull --ff-only: %3 で &apos;%1&apos; を &apos;%2&apos; に早送り (ネットワーク。ブランチが分岐している場合は拒否)</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+3"/>
+        <source>git pull: merge &apos;%2&apos; into &apos;%1&apos; in %3 (network; may create a merge commit or stop on conflicts)</source>
+        <translation>git pull: %3 で &apos;%2&apos; を &apos;%1&apos; にマージ (ネットワーク使用。マージコミットが作成されるか、競合があると停止する場合があります)</translation>
+    </message>
+    <message>
+        <location line="+89"/>
+        <source>git push -u: send &apos;%1&apos; to &apos;%2&apos; in %3 and link them (network; never forced)</source>
+        <translation>git push -u: %3 で &apos;%1&apos; を &apos;%2&apos; に送信してリンク (ネットワーク使用。強制はしない)</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>git push: send &apos;%1&apos; to &apos;%2&apos; in %3 (network; never forced)</source>
         <translation>git push: %3 で &apos;%1&apos; を &apos;%2&apos; に送信 (ネットワーク。強制プッシュは行いません)</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location filename="../src/mcp_bridge.cpp" line="+243"/>
         <source>stage hunk %1 of %2 (%3) into the git index</source>
         <translation>%2 のハンク %1 (%3) を git インデックスにステージ</translation>
     </message>
@@ -9704,7 +15013,7 @@ Staged files:
         <translation type="vanished">ノート &apos;%1&apos; のリマインダーを %2 分間 (%3 まで) スヌーズ</translation>
     </message>
     <message numerus="yes">
-        <location line="-1497"/>
+        <location line="-1244"/>
         <source>save_all: save %n modified file(s) to disk</source>
         <translation>
             <numerusform>save_all: 変更された %n 個のファイルをディスクに保存</numerusform>
@@ -9768,50 +15077,60 @@ Staged files:
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+575"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="-676"/>
         <source>git add in %1: stage %n file(s)</source>
         <translation>
             <numerusform>%1 で git add: %n 個のファイルをステージ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+2"/>
+        <location line="+34"/>
         <source>git reset in %1: unstage %n file(s) (the working copy is kept)</source>
         <translation>
             <numerusform>%1 で git reset: %n 個のファイルのステージを解除 (作業コピーは保持されます)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+3"/>
         <source>git checkout -- in %1: discard the uncommitted changes in %n file(s)</source>
-        <translation>
+        <translation type="vanished">
             <numerusform>%1 で git checkout --: %n 個のファイルの未コミットの変更を破棄</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+37"/>
+        <location line="+163"/>
         <source>git commit on branch &apos;%1&apos; in %2: %n staged file(s); hooks run</source>
         <translation>
             <numerusform>%2 のブランチ &apos;%1&apos; で git commit: ステージ済みのファイル %n 個。フックが実行されます</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+93"/>
+        <location line="+149"/>
+        <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file(s) (open files reload from disk)</source>
+        <translation>
+            <numerusform>%1 でブランチを切り替え: &apos;%2&apos; -&gt; &apos;%3&apos;。%n 個のファイルのコミットされていない変更は破棄されます (開いているファイルはディスクから再読み込みされます)</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Data loss risk: uncommitted changes are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
+        <translation>データ損失のおそれ: コミットされていない変更は破棄されます。安全コピーが保持されるので、Tahni の [元に戻す] (または git_undo) で復元できます。</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+57"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included</source>
         <translation>
             <numerusform>%1 で git stash push -u: %n 個のファイルの変更を退避 (追跡されていないファイルを含む)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+4"/>
+        <location line="+5"/>
         <source>git stash push -u in %1: set aside the changes in %n file(s), untracked ones included (&apos;%2&apos;)</source>
-        <extracomment>%2 is the stash message the client supplied.</extracomment>
         <translation>
             <numerusform>%1 で git stash push -u: %n 個のファイルの変更を退避 (追跡されていないファイルを含む) (&apos;%2&apos;)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+264"/>
+        <location filename="../src/mcp_bridge.cpp" line="+725"/>
         <source>snooze the reminder on note &apos;%1&apos; for %n minute(s), until %2</source>
         <translation>
             <numerusform>ノート &apos;%1&apos; のリマインダーを %n 分間 (%2 まで) スヌーズ</numerusform>
@@ -9882,7 +15201,7 @@ Staged files:
         <translation>ドライバー %1、データベース %2、ホスト %3</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+93"/>
         <source>This changes data in the database. Notepatra cannot undo it.</source>
         <translation>これはデータベースのデータを変更します。Notepatra では元に戻せません。</translation>
     </message>
@@ -10171,7 +15490,7 @@ Staged files:
 <context>
     <name>NppStatusBar</name>
     <message>
-        <location filename="../src/statusbar.cpp" line="+44"/>
+        <location filename="../src/statusbar.cpp" line="+45"/>
         <source>length : %1   lines : %2   words : %3</source>
         <extracomment>Status bar: %1 = document length in characters, %2 = line count, %3 = word count.</extracomment>
         <translation>長さ : %1   行数 : %2   単語数 : %3</translation>
@@ -10183,7 +15502,7 @@ Staged files:
         <translation>長さ : %1   行数 : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-4431"/>
+        <location filename="../src/mainwindow.cpp" line="-3152"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows 形式 (CR LF)</translation>
@@ -10499,7 +15818,7 @@ Staged files:
 <context>
     <name>OllamaStatus</name>
     <message>
-        <location filename="../src/ollamastatus.h" line="+32"/>
+        <location filename="../src/ollamastatus.h" line="+33"/>
         <source>Checking Ollama...</source>
         <translation>Ollama を確認しています...</translation>
     </message>
@@ -10509,7 +15828,7 @@ Staged files:
         <translation>モデル:</translation>
     </message>
     <message numerus="yes">
-        <location line="+30"/>
+        <location line="+36"/>
         <source>Ollama running (%n model(s))</source>
         <translation>
             <numerusform>Ollama 実行中 (%n 個のモデル)</numerusform>
@@ -10597,7 +15916,7 @@ Staged files:
 <context>
     <name>PasswordGenPanel</name>
     <message>
-        <location filename="../src/passwordgen.cpp" line="+189"/>
+        <location filename="../src/passwordgen.cpp" line="+190"/>
         <source>Press Generate.</source>
         <translation>[生成] を押してください。</translation>
     </message>
@@ -10659,12 +15978,12 @@ Changing any setting also regenerates automatically, so what is on screen always
     </message>
     <message>
         <location line="+3"/>
-        <location line="+791"/>
+        <location line="+793"/>
         <source>Insert into editor</source>
         <translation>エディターに挿入</translation>
     </message>
     <message>
-        <location line="-790"/>
+        <location line="-792"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10674,12 +15993,12 @@ Once it is in an editor buffer it is no longer covered by this panel&apos;s guar
     </message>
     <message>
         <location line="+4"/>
-        <location line="+790"/>
+        <location line="+792"/>
         <source>Open in new tab</source>
         <translation>新しいタブで開く</translation>
     </message>
     <message>
-        <location line="-789"/>
+        <location line="-791"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
@@ -10706,12 +16025,12 @@ Alt+1</translation>
     <message>
         <location line="+3"/>
         <location line="+179"/>
-        <location line="+461"/>
+        <location line="+463"/>
         <source>Passphrase</source>
         <translation>パスフレーズ</translation>
     </message>
     <message>
-        <location line="-639"/>
+        <location line="-641"/>
         <source>Join whole words from a built-in word list.
 Lower entropy per character but far easier to type, read aloud and remember.
 
@@ -10723,12 +16042,12 @@ Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+598"/>
+        <location line="+600"/>
         <source>SSH key</source>
         <translation>SSHキー</translation>
     </message>
     <message>
-        <location line="-597"/>
+        <location line="-599"/>
         <source>Generate an OpenSSH key pair to put in authorized_keys.
 Nothing reaches the disk until you choose Save.
 
@@ -10962,7 +16281,7 @@ log2(100) ≈ 6.6 ビットに相当し、数字を必須とするサイトの�
         <translation>この設定では生成できませんでした。</translation>
     </message>
     <message>
-        <location line="+174"/>
+        <location line="+176"/>
         <source>Copied — clipboard clears in %1 seconds.</source>
         <translation>コピーしました — クリップボードは %1 秒後に消去されます。</translation>
     </message>
@@ -11333,7 +16652,7 @@ An existing file is never overwritten — pick another name instead.</source>
 <context>
     <name>PreferencesDialog</name>
     <message>
-        <location filename="../src/preferences.cpp" line="+78"/>
+        <location filename="../src/preferences.cpp" line="+79"/>
         <source>Preferences</source>
         <translation>環境設定</translation>
     </message>
@@ -11428,7 +16747,32 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>起動時に [ようこそ] タブを表示 (復元するセッションファイルがない場合)</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+5"/>
+        <source>Accessibility</source>
+        <translation>アクセシビリティ</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Screen-reader support:</source>
+        <translation>スクリーンリーダー対応:</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Automatic</source>
+        <translation>自動</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Always on</source>
+        <translation>常にオン</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Automatic gives a screen reader the full text of each editor while the system reports one running, and keeps very large files fast otherwise. Choose Always on if your assistive technology is not detected; typing in very large files is then slower.</source>
+        <translation>自動では、システムがスクリーンリーダーの実行を報告している間は各エディターの全文をスクリーンリーダーに渡し、それ以外のときは非常に大きなファイルでも高速に保ちます。支援技術が検出されない場合は常にオンを選んでください。その場合、非常に大きなファイルでの入力は遅くなります。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>General</source>
         <translation>全般</translation>
     </message>
@@ -11731,18 +17075,18 @@ Use https:// or leave the Base URL empty.</source>
 https:// を使用するか、ベースURL を空欄にしてください。</translation>
     </message>
     <message>
-        <location line="-419"/>
+        <location line="-446"/>
         <source>This Base URL uses plain http://: your API key and chat prompts would travel unencrypted, readable by anyone on the network between you and this host.</source>
         <extracomment>Before &quot;You are about to send your API key...&quot;, for a Base URL starting with http://.</extracomment>
         <translation>このベースURL は暗号化されない http:// を使用しています。APIキーとチャットのプロンプトは暗号化されずに送信され、このホストとの間のネットワーク上の誰にでも読み取られます。</translation>
     </message>
     <message>
-        <location line="+496"/>
+        <location line="+523"/>
         <source>Non-vendor Base URL</source>
         <translation>ベンダー以外のベースURL</translation>
     </message>
     <message>
-        <location line="-503"/>
+        <location line="-530"/>
         <source>You are about to send your API key and chat prompts to a non-vendor host:
 
     %1
@@ -11855,7 +17199,7 @@ Continue?</source>
         <translation type="vanished">🔍 プロジェクト検索</translation>
     </message>
     <message>
-        <location filename="../src/projectsearch.cpp" line="+783"/>
+        <location filename="../src/projectsearch.cpp" line="+810"/>
         <source>Error: %1</source>
         <translation>エラー: %1</translation>
     </message>
@@ -12040,13 +17384,13 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>検索</translation>
     </message>
     <message>
-        <location line="+19"/>
-        <location line="+513"/>
+        <location line="+12"/>
+        <location line="+490"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-501"/>
+        <location line="-483"/>
         <source>Clear history</source>
         <translation>履歴をクリア</translation>
     </message>
@@ -12056,7 +17400,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>積み重なったすべての検索セッションを削除</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+26"/>
         <source>Enter a query to start.</source>
         <translation>検索語を入力して開始してください。</translation>
     </message>
@@ -12076,7 +17420,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation>一致した行のテキストをコピー</translation>
     </message>
     <message>
-        <location line="+160"/>
+        <location line="+147"/>
         <source>⚠ Enter something to search for.</source>
         <translation>⚠ 検索する文字列を入力してください。</translation>
     </message>
@@ -12170,7 +17514,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         </translation>
     </message>
     <message>
-        <location line="+438"/>
+        <location line="+439"/>
         <source>&quot;%1&quot;  %2 — %3 · %4 · %5</source>
         <extracomment>Search history row: %1 query, %2 option flags, %3 hit summary, %4 time, %5 folder</extracomment>
         <translation>&quot;%1&quot;  %2 — %3 · %4 · %5</translation>
@@ -12180,7 +17524,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation type="vanished">🔎  &quot;%1&quot;  %2 — 検索中… · %3 · %4</translation>
     </message>
     <message>
-        <location line="-550"/>
+        <location line="-551"/>
         <source>Walking folder tree — 0 files discovered (0%)…</source>
         <translation>フォルダーツリーを走査中 — 0 個のファイルを検出 (0%)…</translation>
     </message>
@@ -12305,7 +17649,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         <translation type="vanished">%2 個のファイルで %1 件の一致が %3 で見つかりました。</translation>
     </message>
     <message>
-        <location line="+48"/>
+        <location line="+49"/>
         <source>no hits</source>
         <translation>ヒットなし</translation>
     </message>
@@ -12323,8 +17667,8 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
         </translation>
     </message>
     <message numerus="yes">
-        <location line="-453"/>
-        <location line="+454"/>
+        <location line="-454"/>
+        <location line="+455"/>
         <source>%n file(s)</source>
         <translation>
             <numerusform>%n 個のファイル</numerusform>
@@ -12356,7 +17700,7 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
 <context>
     <name>ProjectSearchWorker</name>
     <message>
-        <location line="-1814"/>
+        <location line="-1812"/>
         <source>Invalid regex: %1</source>
         <translation>無効な正規表現: %1</translation>
     </message>
@@ -12375,18 +17719,18 @@ PDF) はスキップされます — 人が読めるテキストではないバ�
     </message>
     <message>
         <location line="+4"/>
-        <location line="+407"/>
+        <location line="+408"/>
         <source>No environment</source>
         <translation>環境なし</translation>
     </message>
     <message>
-        <location line="-406"/>
-        <location line="+412"/>
+        <location line="-407"/>
+        <location line="+413"/>
         <source>Environments come from http-client.env.json, and http-client.private.env.json for secrets, next to the .http file.</source>
         <translation>環境は、.http ファイルの隣にある http-client.env.json と、シークレット用の http-client.private.env.json から読み込まれます。</translation>
     </message>
     <message>
-        <location line="-392"/>
+        <location line="-393"/>
         <source>https://api.example.com/users  or  {{baseUrl}}/users</source>
         <translation>https://api.example.com/users  または  {{baseUrl}}/users</translation>
     </message>
@@ -12434,12 +17778,12 @@ POST/PUT/PATCH リクエスト用です。ここでも {{variables}} を使え�
     </message>
     <message>
         <location line="-28"/>
-        <location line="+1004"/>
+        <location line="+1005"/>
         <source>Import cURL</source>
         <translation>cURL をインポート</translation>
     </message>
     <message>
-        <location line="-1003"/>
+        <location line="-1004"/>
         <source>Fill the request from a pasted curl command</source>
         <translation>貼り付けた curl コマンドからリクエストを入力</translation>
     </message>
@@ -12539,7 +17883,7 @@ POST/PUT/PATCH リクエスト用です。ここでも {{variables}} を使え�
         <translation>ms</translation>
     </message>
     <message>
-        <location line="+262"/>
+        <location line="+263"/>
         <source>Environment file problem: %1</source>
         <translation>環境ファイルの問題: %1</translation>
     </message>
@@ -12792,7 +18136,7 @@ Sending…</source>
 <context>
     <name>RustCore</name>
     <message>
-        <location filename="../src/rustbridge.cpp" line="+296"/>
+        <location filename="../src/rustbridge.cpp" line="+342"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
         <translation>行番号と列番号は修正前のテキストを基準にしています。[差分を表示] で両方を確認できます。</translation>
     </message>
@@ -12800,7 +18144,7 @@ Sending…</source>
 <context>
     <name>SearchResultsPanel</name>
     <message>
-        <location filename="../src/searchresults.cpp" line="+98"/>
+        <location filename="../src/searchresults.cpp" line="+99"/>
         <source>  Search Results</source>
         <translation>  検索結果</translation>
     </message>
@@ -12914,7 +18258,7 @@ Sending…</source>
         </translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+30"/>
         <source>  Line %1:	%2</source>
         <extracomment>Search results match row: %1 = line number, %2 = the line&apos;s text.</extracomment>
         <translation>  %1 行目:	%2</translation>
@@ -12923,7 +18267,7 @@ Sending…</source>
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../src/shortcut_hints.h" line="+101"/>
+        <location filename="../src/shortcut_hints.h" line="+106"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
         <translation>%1 または %2</translation>
@@ -12973,13 +18317,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+433"/>
+        <location line="+435"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>AI修正 (Ollama)</translation>
     </message>
     <message>
-        <location line="-467"/>
+        <location line="-469"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>ローカルの LLM に SQL の構文エラーの修正を依頼します (意図は保持されます)。</translation>
     </message>
@@ -13013,14 +18357,14 @@ Sending…</source>
         <translation>✓ %1 文字をクリップボードにコピーしました</translation>
     </message>
     <message>
-        <location line="+123"/>
+        <location line="+124"/>
         <location line="+37"/>
-        <location line="+137"/>
+        <location line="+138"/>
         <source>Empty input — paste SQL into the panel below first</source>
         <translation>入力が空です — 先に下のパネルに SQL を貼り付けてください</translation>
     </message>
     <message>
-        <location line="-169"/>
+        <location line="-170"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
         <translation>%1 文字を整形しています (%2)...</translation>
@@ -13072,7 +18416,7 @@ Sending…</source>
         <translation>✓ コンパクト化しました — %1 文字、%2 行</translation>
     </message>
     <message>
-        <location line="+121"/>
+        <location line="+122"/>
         <source>Ollama not running — start it: ollama serve</source>
         <translation>Ollama が実行されていません — 起動してください: ollama serve</translation>
     </message>
@@ -13454,22 +18798,22 @@ Sending…</source>
 <context>
     <name>TerminalWidget</name>
     <message>
-        <location filename="../src/terminal.cpp" line="+318"/>
+        <location filename="../src/terminal.cpp" line="+342"/>
         <source>Terminal</source>
         <translation>ターミナル</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+464"/>
         <source>Type a command and press Enter…</source>
         <translation>コマンドを入力して Enter キーを押してください…</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-425"/>
         <source>Stop</source>
         <translation>停止</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+5"/>
         <source>Terminate the running command</source>
         <translation>実行中のコマンドを終了</translation>
     </message>
@@ -13479,12 +18823,12 @@ Sending…</source>
         <translation>出力をコピー</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+42"/>
         <source>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[exit %1]&lt;/span&gt;&lt;br&gt;</source>
         <translation>&lt;br&gt;&lt;span style=&apos;color:#808080;&apos;&gt;[終了コード %1]&lt;/span&gt;&lt;br&gt;</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+23"/>
         <source>Terminal — %1</source>
         <translation>ターミナル — %1</translation>
     </message>
@@ -13527,7 +18871,7 @@ Sending…</source>
         <translation>&lt;span style=&apos;color:#F44747;&apos;&gt;`script` が見つかりません — 対話型の CLI をインラインで実行するには util-linux をインストールしてください。&lt;/span&gt;</translation>
     </message>
     <message>
-        <location line="+30"/>
+        <location line="+32"/>
         <source>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 running — type below to send input, press Stop to end it&lt;/span&gt;</source>
         <translation>&lt;span style=&apos;color:#4EC9B0;&apos;&gt;▶ %1 を実行中 — 下に入力すると入力として送信されます。終了するには [停止] を押してください&lt;/span&gt;</translation>
     </message>
@@ -13862,7 +19206,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>VirtualKeyboard</name>
     <message>
-        <location filename="../src/vkeyboard.cpp" line="+258"/>
+        <location filename="../src/vkeyboard.cpp" line="+264"/>
         <source>Keys</source>
         <translation>キー</translation>
     </message>
@@ -14005,7 +19349,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>WelcomeWidget</name>
     <message>
-        <location filename="../src/welcome.cpp" line="+238"/>
+        <location filename="../src/welcome.cpp" line="+239"/>
         <source>Welcome to Notepatra</source>
         <translation>Notepatra へようこそ</translation>
     </message>
@@ -14285,7 +19629,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+572"/>
+        <location filename="../src/main.cpp" line="+582"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>別の Notepatra が実行中ですが応答していません — 一時的なウィンドウを開きました。保存済みのセッションは変更されていません。</translation>
     </message>

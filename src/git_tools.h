@@ -62,8 +62,7 @@ AiTools::ToolResult executeGitShow(const AiTools::ToolCall &call,
 
 // Parse `git status --porcelain=v2 --branch -z` output into a structured
 // JSON shape: { branch, upstream, ahead, behind, staged:[], modified:[],
-// untracked:[], conflicts:[] }. Mirrors the parser in gitpanel.cpp but
-// emits JSON rather than UI rows.
+// untracked:[], conflicts:[] }.
 QJsonObject parsePorcelainV2(const QByteArray &out);
 
 // Parse `git log --pretty=format:%H%x1f%an%x1f%aI%x1f%s%x1e` output

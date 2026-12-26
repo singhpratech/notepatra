@@ -24,6 +24,7 @@ typedef struct {
     int status;         /* 0=ok, 1=binary, 2=too_large, 3=error, 4=oom */
     char *error_msg;    /* Error message if status != 0 */
     int truncated;      /* 1 if file was truncated */
+    uint64_t max_line_len; /* longest line of text, in bytes (breaks not counted) */
 } FileLoadResult;
 
 typedef struct {
@@ -143,6 +144,11 @@ TextResult npc_format_sql_compact(const char *text, size_t len, int indent_width
  * is returned UNCHANGED; npc_json_parse_error says why. indent is clamped to
  * 0..16. */
 TextResult npc_format_json(const char *text, size_t len, int indent);
+/* Format for the long-line view: no 50 MB input limit, output capped at
+ * max_out bytes. *ok = 1: the result is the formatted text; *ok = 0: the
+ * result says why not (parse error or size). Free with npc_free_text_result. */
+TextResult npc_format_json_capped(const char *text, size_t len, int indent, uint64_t max_out,
+                                  int *ok);
 TextResult npc_minify_json(const char *text, size_t len);
 /* Strict validation: empty text = valid JSON, otherwise
  * "line L, column C: <what was found, what was expected>". */
@@ -204,6 +210,77 @@ char *npc_translit_convert(const char *scheme_id, const char *input_utf8, uint32
  * `path`. Returns 1 when loaded, 0 when not available. No packs exist yet,
  * so this always returns 0. */
 int npc_translit_load_pack(const char *scheme_id, const char *path);
+
+/* ═══════════ Word / Excel / OpenDocument compare (office.rs) ═══════════
+ *
+ * Reads .xlsx/.xlsm, .ods, .docx/.docm and .odt from bytes in memory (e.g.
+ * `git show <rev>:path`). Both functions return UTF-8 JSON in a TextResult;
+ * free it with npc_free_text_result. They never panic or abort: any failure
+ * is an error object
+ *   {"ok":false,"code":"...","error":"plain-English message"}
+ * code: empty | encrypted (password-protected) | legacy_format (.xls/.doc)
+ *       | not_office | unsupported (pptx, xlsb, odp...) | too_large
+ *       | malformed | kind_mismatch | internal
+ * In a diff the message starts with "old version: " or "new version: ".
+ *
+ * kind: 0 = detect, 1 = expect a spreadsheet, 2 = expect a document
+ * (a mismatch gives code "kind_mismatch").
+ * Limits: input 256 MB, 256 MB inflated per file (counted on the real
+ * decompressor output), 20000 zip entries, XML nesting 256, 65535 sheets,
+ * 4 000 000 cells, 1 000 000 paragraphs, 256 MB of text once shared
+ * formulas, repeated ODS cells and ODF space runs are expanded. Listing
+ * stops (truncated:true) once the JSON reaches 32 MB; every count stays
+ * complete.
+ *
+ * Values are as stored: numbers and date serials as written in the file,
+ * booleans TRUE/FALSE, errors like #DIV/0!; Excel's _xHHHH_ string escapes
+ * are decoded (_x000D_ is a carriage return). Formulas have no leading '='
+ * (xlsx: "SUM(A1:A3)", ods: "SUM([.A1:.A3])"); shared formulas are expanded
+ * per cell. Document items: "p" paragraph, "h" heading (+ "level" 1..9),
+ * "li" list item, "row" table row (cells joined with " | ", paragraphs in
+ * a cell with " / "). Blank paragraphs are left out.
+ *
+ * npc_office_diff — either side may be empty (file added / deleted).
+ * Spreadsheet:
+ *   {"ok":true,"kind":"spreadsheet","old_format":"xlsx"|null,"new_format":"xlsx"|null,
+ *    "sheets":[{"name":"Sales","old_name":"Sheet1"(only when renamed),
+ *               "old_index":0|null,"new_index":0|null,
+ *               "status":"unchanged"|"changed"|"added"|"removed"|"renamed",
+ *               "change_count":N,"added":N,"removed":N,"modified":N,
+ *               "changes":[{"ref":"C4","row":4,"col":3,
+ *                           "type":"modified"|"added"|"removed",
+ *                           "old":"1"|null,"new":"2"|null,
+ *                           "old_formula":"A1+1"|null,"new_formula":null}]}],
+ *    "change_count":N,"listed":N,"max_changes":5000,"truncated":bool,
+ *    "added":N,"removed":N,"modified":N,
+ *    "sheets_added":N,"sheets_removed":N,"sheets_changed":N,"sheets_renamed":N}
+ *   Sheets: new tab order, then removed sheets. A renamed sheet is paired
+ *   only when at least half its cells are the same. At most max_changes
+ *   cells are listed across all sheets; every count is complete.
+ * Document:
+ *   {"ok":true,"kind":"document","old_format":"docx"|null,"new_format":...,
+ *    "entries":[{"type":"p","level":2(h only),"op":"equal"|"added"|"removed",
+ *                "old_index":0(not for added),"new_index":0(not for removed),"text":"..."},
+ *               {"type":"p","op":"modified","old_index":3,"new_index":4,
+ *                "old_type":"h","old_level":1 (only when the type changed),
+ *                "old_text":"...","text":"...",
+ *                "segments":[{"op":"equal"|"removed"|"added","text":"..."}]}],
+ *    "change_count":N,"added":N,"removed":N,"modified":N,"unchanged":N,
+ *    "listed":N,"max_entries":50000,"truncated":bool,"old_count":N,"new_count":N}
+ *   Entries run in document order, unchanged paragraphs included, so the
+ *   list can be shown as is. Word segments concatenate to old_text (equal +
+ *   removed) and text (equal + added); ideographs compare one by one. */
+TextResult npc_office_diff(const char *old_data, size_t old_len, const char *new_data,
+                           size_t new_len, int kind);
+
+/* npc_office_read — one version, for showing a whole sheet or document.
+ * max_items caps the cells (or items) listed; 0 = 200000.
+ *   {"ok":true,"kind":"spreadsheet","format":"xlsx","cell_count":N,"truncated":bool,
+ *    "sheets":[{"name":"S","index":0,"rows":R,"cols":C,"cell_count":N,
+ *               "cells":[{"ref":"A1","row":1,"col":1,"value":"x","formula":"..."(if any)}]}]}
+ *   {"ok":true,"kind":"document","format":"docx","item_count":N,"truncated":bool,
+ *    "items":[{"type":"h","level":1,"text":"..."}]} */
+TextResult npc_office_read(const char *data, size_t len, int kind, size_t max_items);
 
 /* ═══════════ Memory management ═══════════ */
 

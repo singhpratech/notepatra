@@ -583,7 +583,7 @@ pub(super) fn definitions() -> Vec<Value> {
             "diff_text",
             "Line diff between two texts, each given as {text} or a tab ({tab_id} / {tab_index}), using the Compare view's engine. Returns {identical, added, removed, hunks:[{left_line, right_line, lines:[{op:'+'|'-', text}]}], truncated} with 1-based line numbers (0 = the side has no line there).".into(),
             {
-                let side = json!({ "type": "object", "description": "{\"text\": \"...\"} or {\"tab_id\": N} or {\"tab_index\": N}", "properties": { "text": { "type": "string" }, "tab_id": { "type": "integer" }, "tab_index": { "type": "integer", "minimum": 0 } }, "additionalProperties": false });
+                let side = json!({ "type": "object", "description": "{\"text\": \"...\"} or {\"tab_id\": N} or {\"tab_index\": N}", "properties": { "text": { "type": "string", "description": "Literal text for this side" }, "tab_id": { "type": "integer", "description": "Stable tab id (from list_open_tabs) whose text is this side" }, "tab_index": { "type": "integer", "minimum": 0, "description": "0-based tab position whose text is this side" } }, "additionalProperties": false });
                 let mut m = Map::new();
                 m.insert("left".into(), side.clone());
                 m.insert("right".into(), side);
