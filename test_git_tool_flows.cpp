@@ -1019,6 +1019,15 @@ static void parityFlows(const QString &theme, const QString &dir) {
     check("it opens Tahni on the file's repository",
           g_tool && g_tool->engine() &&
               QDir::cleanPath(g_tool->engine()->root()) == QDir::cleanPath(repo));
+    if (!g_tool) { // the rest still runs, on the Tahni that Ctrl+Alt+G opens
+        mw.openFile(repo + "/open-me.txt");
+        pump(100);
+        key(Qt::Key_G, Qt::ControlModifier | Qt::AltModifier);
+        waitFor([tabs]() {
+            g_tool = qobject_cast<GitToolWidget *>(tabs->currentWidget());
+            return g_tool && g_tool->engine();
+        }, 8000);
+    }
     if (!g_tool || !g_tool->engine()) {
         g_main = nullptr;
         return;
