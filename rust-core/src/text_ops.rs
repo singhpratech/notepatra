@@ -236,9 +236,7 @@ mod unicode_tests {
 mod fuzz_found {
     use super::*;
 
-    // Found by fuzz_api::text_ops: a negative tab width from the C side
-    // became usize::MAX spaces, a capacity-overflow panic, and across the
-    // FFI an abort of the whole editor.
+    // Found by fuzzing: a negative tab width became usize::MAX spaces and aborted the app.
     #[test]
     fn huge_or_zero_tab_width_is_clamped() {
         assert_eq!(

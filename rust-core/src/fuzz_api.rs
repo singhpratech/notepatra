@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Fuzz entry points: one function per parser, each taking raw bytes and
-//! panicking when an invariant breaks. Built only for tests and cargo-fuzz
-//! (`--cfg fuzzing`), never into the shipped library. `rust-core/fuzz/`
-//! wraps each one in a libFuzzer target; `fuzz::targets` drives them on
-//! stable Rust with seeded inputs and a time and memory bound per input.
-//!
-//! Text reaches Rust from Qt as valid UTF-8, so text targets decode the
-//! bytes lossily; byte targets (`encoding`, `office`, the raw `find_from`
-//! haystack, the capped JSON path) take them as they are.
+//! Fuzz targets (tests and cargo-fuzz only): raw bytes in, a panic on a broken invariant.
 
 use crate::{bracket_fix, encoding, file_io, hash, html_fmt, json_fmt, office, search, sql_fmt};
 use crate::{text_ops, translit};
@@ -168,8 +160,7 @@ pub fn codecs(data: &[u8]) {
     }
     let esc = take_text(unsafe { crate::npc_regex_escape(s.as_ptr().cast(), s.len()) });
     let esc = String::from_utf8(esc).expect("escape is UTF-8");
-    // A long literal can pass the engine's size limit; the search code
-    // treats that as "no match", so only a compiled one is checked.
+    // Past the regex size limit the search code finds nothing; check compiled ones only.
     if let (false, Ok(re)) = (s.is_empty(), regex::Regex::new(&esc)) {
         assert_eq!(re.find(&s).map(|m| m.range()), Some(0..s.len()), "escape");
     }
@@ -240,8 +231,7 @@ pub fn text_ops(data: &[u8]) {
 
 // ── Search and replace ────────────────────────────────────
 
-/// Spans are in bounds, in order, non-overlapping, distinct, and on char
-/// boundaries when the haystack is UTF-8.
+/// Spans in bounds, ordered, disjoint, and on char boundaries in UTF-8.
 fn check_spans(hay: &[u8], spans: &[(usize, usize)], what: &str) {
     let utf8 = std::str::from_utf8(hay).ok();
     let mut prev: Option<(usize, usize)> = None;
@@ -424,8 +414,7 @@ const DIALECTS: [&str; 10] = [
     "ansi", "postgres", "mysql", "mssql", "sqlite", "plsql", "generic", "tsql", "", "bogus",
 ];
 
-/// Words, operators, quoted text and comments, `AS` aside (the AST printer
-/// may add it), with the formatter's own fallback note removed.
+/// What formatting must keep, `AS` aside (the AST printer may add it).
 fn sql_tokens(s: &str, dialect: &str) -> Vec<String> {
     // Trailing whitespace at the end of the text is not part of the SQL.
     let mut v = sql_fmt::token_signature(s.trim_end(), sql_fmt::lex_rules(dialect));
@@ -561,8 +550,7 @@ fn is_bracket(c: char) -> bool {
     matches!(c, '(' | ')' | '[' | ']' | '{' | '}')
 }
 
-/// The invariants that hold for any input: (class, detail) of the first one
-/// broken. Shared with `fuzz::bracket_props`.
+/// The first broken invariant as (class, detail); shared with `fuzz::bracket_props`.
 pub fn brackets_check(x: &str) -> Option<(String, String)> {
     let full = bracket_fix::fix_brackets_full(x);
     let out = full.text;
@@ -664,8 +652,7 @@ const OFFICE_LAYOUTS: &[(&str, &[(&str, &str)])] = &[
     ),
 ];
 
-/// A valid zip (stored entries) of `layout` with `xml` as its main part, so
-/// the fuzzer mutates XML instead of fighting CRCs.
+/// A valid stored zip of `layout` around `xml`, so mutations hit the XML, not CRCs.
 pub fn office_container(layout: usize, xml: &[u8]) -> Vec<u8> {
     let (main, parts) = OFFICE_LAYOUTS[layout % OFFICE_LAYOUTS.len()];
     let mut w = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));

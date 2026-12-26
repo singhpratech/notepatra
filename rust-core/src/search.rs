@@ -368,8 +368,7 @@ pub fn replace_all(
         // NoExpand disables template parsing entirely. Escaping `$` to `$$`
         // would also work but is one more rule to get right at every call site;
         // this makes expansion impossible rather than merely unlikely.
-        // A needle too long to compile (past the engine's size limit) finds
-        // nothing, as in find_all and count_matches; it used to panic here.
+        // Past the regex size limit: nothing found, as in find_all (this panicked).
         let Ok(re) = RegexBuilder::new(&regex::escape(needle))
             .case_insensitive(true)
             .build()
@@ -731,10 +730,7 @@ mod tests {
 mod fuzz_found {
     use super::*;
 
-    // Found by the fuzz probes: Replace All with Match case off and a search
-    // text past the regex size limit (200 KB) panicked on an unwrap, which
-    // aborted the editor across the FFI. Now it replaces nothing, the same
-    // "not found" that Find and Count already report for it.
+    // Found by fuzzing: a 200 KB case-insensitive literal aborted the app across the FFI.
     #[test]
     fn huge_case_insensitive_literal_does_not_panic() {
         let needle = "ab".repeat(100_000);

@@ -299,12 +299,7 @@ fn substitute_placeholders(
     out
 }
 
-/// v0.1.92 — Split a T-SQL input on `GO` batch separators: a line holding
-/// only `GO` or `GO <count>` (whitespace around it allowed) that starts in
-/// code, by the same lexing as `token_signature` (so a `GO` line inside a
-/// string, a `[name]` or a nested comment is not one). Each batch comes with
-/// the count of the `GO` line that ends it (`Some("")` for a plain `GO`,
-/// `None` for a last batch with none after it).
+/// Batches split at `GO [count]` lines in code (token_signature's lexing), each with its GO's count.
 fn split_tsql_go_batches(input: &str) -> Vec<(String, Option<String>)> {
     let bytes = input.as_bytes();
     let segs = sql_segments(input, lex_rules("mssql"));
@@ -571,9 +566,7 @@ fn format_sql_inner(
             compact,
             is_tsql,
         );
-        // The fallback formatter can put a word `go` on a line of its own
-        // (`GO x` came back as `GO` and `x`), which is a batch separator:
-        // keep such a batch as it was.
+        // A formatted batch must not gain a GO line (`GO x` came back as `GO` and `x`).
         if is_tsql
             && split_tsql_go_batches(&out)
                 .iter()
@@ -587,8 +580,7 @@ fn format_sql_inner(
         return format_batch(only);
     }
 
-    // Every GO line comes back on a line of its own, with its count: `GO 2`
-    // runs the batch twice, `GO\n2` is a GO and then a syntax error.
+    // Each GO line comes back whole: `GO 2` runs twice, `GO\n2` is a syntax error.
     let go = if uppercase { "GO" } else { "go" };
     let mut pieces: Vec<String> = Vec::new();
     for (batch, count) in &batches {
@@ -755,8 +747,7 @@ fn format_one_batch(
     if out.contains("__NP_") && !input.contains("__NP_") {
         return input.to_string();
     }
-    // Whatever path ran (restored PRINT text included), the words, quoted
-    // text and comments must survive: `PRINT 'x` once came back as `'x;`.
+    // Words, quotes and comments must survive every path (`PRINT 'x` came back as `'x;`).
     let sig = |s: &str| {
         let mut v = token_signature(s.trim_end(), rules);
         v.retain(|t| t != "as");
@@ -4345,8 +4336,7 @@ mod unicode_tests {
 mod fuzz_found {
     use super::*;
 
-    // Found by fuzz_api::sql: an unterminated PRINT string at the end of a
-    // T-SQL batch came back with `;` inside it.
+    // Found by fuzzing: an unterminated PRINT string got a `;` inside it.
     #[test]
     fn unterminated_print_string_is_not_changed() {
         let sql = "]''\nGO\nPRINT '";
@@ -4364,8 +4354,7 @@ mod fuzz_found {
 
     #[test]
     fn go_lines_split_by_the_same_lexing_as_the_check() {
-        // Found by the fuzzer: `[...'é'` ran to the end of the input, yet the
-        // `GO` lines inside it split batches that were then reformatted.
+        // Found by fuzzing: GO lines inside an unterminated `[...` split and reformatted it.
         let hex = "c54154452046554e439443520100004a53454c454354205b4f726465722044752f818181818181818181816c3b\
                    2023206d79607461696c735d2e5b556e697420507269634e27c3a9270a474f0a0052494e542027646f6e000000fa000965270a474f20310a";
         let found: Vec<u8> = (0..hex.len())
@@ -4410,8 +4399,7 @@ mod fuzz_found {
             format_sql_compact("SELECT 1\nGO 2", 4, false, "tsql"),
             format!("{one}\ngo 2")
         );
-        // Not GO lines, before or after formatting: a word after GO, a count
-        // that is not a number, a column named go.
+        // No GO line appears or vanishes for these.
         for sql in [
             "SELECT 1\nGO x\nSELECT 2",
             "SELECT 1\nGOTO\nSELECT 2",

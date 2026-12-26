@@ -7,8 +7,7 @@ use similar::{ChangeTag, TextDiff};
 use std::ffi::CString;
 use std::time::Duration;
 
-/// Past this, Myers stops looking for the shortest diff and finishes with a
-/// coarser one: two large unrelated files took minutes on the GUI thread.
+/// Then Myers settles for a coarser diff: large unrelated files took minutes on the GUI thread.
 const DIFF_TIMEOUT: Duration = Duration::from_secs(2);
 
 /// A single diff hunk for FFI.
@@ -98,10 +97,7 @@ pub fn compute_diff(left: &str, right: &str) -> DiffResult {
 mod tests {
     use super::*;
 
-    // Found by the fuzz probes: Myers is quadratic in the number of changed
-    // lines, and compare runs on the GUI thread (60k unrelated lines a side
-    // took about 10 s, 200k several minutes). The deadline bounds it; the
-    // result still accounts for every line of both sides.
+    // Found by fuzzing: quadratic Myers on the GUI thread; the result still covers every line.
     #[test]
     fn large_unrelated_files_diff_in_bounded_time() {
         let n = 60_000;

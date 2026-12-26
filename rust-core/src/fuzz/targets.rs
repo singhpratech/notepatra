@@ -1,21 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Stable driver for `crate::fuzz_api`: every target gets random bytes, byte
-//! soup and mutated seeds, each input under a time and a memory bound.
-//!
-//! The quick run is part of `cargo test`. The timed run (CI: crash-hunt.yml)
-//! gives each target `NP_FUZZ_SECS` seconds:
-//!
-//! ```text
-//! NP_FUZZ_SECS=20 cargo test --release fuzz::targets -- --ignored --nocapture --test-threads=1
-//! ```
-//!
-//! `NP_FUZZ_TARGET=sql` picks one target, `NP_FUZZ_SEED` the base seed and
-//! `NP_FUZZ_THREADS` the workers. A failure prints the target, the seed and
-//! the (minimized) input in hex; `NP_FUZZ_REPLAY=<hex>` or
-//! `NP_FUZZ_REPLAY_FILE=<libFuzzer crash file>` with `NP_FUZZ_TARGET` and
-//! `fuzz_replay` runs it again. `fuzz_corpus_dump` writes the seeds to
-//! `NP_FUZZ_CORPUS/<target>/` as a starting corpus for `rust-core/fuzz`.
+//! Stable driver for `fuzz_api` (env NP_FUZZ_SECS/TARGET/SEED/THREADS/REPLAY/REPLAY_FILE/CORPUS).
 
 use super::{base_seed, case_seed, cases, random_soup, Rng};
 use crate::fuzz_api::{office_container, Target, TARGETS};
@@ -357,8 +342,7 @@ impl Drop for Reset {
     }
 }
 
-/// A panic inside an `extern "C"` function aborts the process before the
-/// driver can report it, so the hook prints the input first.
+/// A panic in an `extern "C"` fn aborts before the driver reports: print the input first.
 fn install_hook() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     ONCE.call_once(|| {
@@ -405,8 +389,7 @@ fn run_one(f: Target, input: &[u8]) -> Result<(), (String, String)> {
     Ok(())
 }
 
-/// Drop byte chunks while the same class of failure remains (panics only:
-/// re-running slow inputs to shrink them costs too much).
+/// Drop byte chunks while the same panic class remains (slow inputs are not shrunk).
 fn minimize(f: Target, input: &[u8], class: &str) -> Vec<u8> {
     if !class.starts_with("panic") {
         return input.to_vec();

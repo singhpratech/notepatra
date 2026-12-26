@@ -92,8 +92,7 @@ pub fn load_file(path: &str) -> FileLoadResult {
     load_bytes(data, file_size, truncated)
 }
 
-/// Detect, decode and package the bytes of a file (`data` is what the editor
-/// gets, `file_size` the size on disk). Split from `load_file` for the fuzzers.
+/// Decode a file's bytes (`file_size`: size on disk); split from `load_file` for the fuzzers.
 pub(crate) fn load_bytes(data: &[u8], file_size: u64, truncated: c_int) -> FileLoadResult {
     let sample = &data[..data.len().min(4096)];
 
