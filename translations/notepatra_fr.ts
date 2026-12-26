@@ -7946,391 +7946,391 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="+14"/>
         <source>Your stashed changes are back in your files, but not staged: what was staged no longer fits. A copy of the stash is kept (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Vos modifications remisées sont de retour dans vos fichiers, mais non indexées&#xa0;: ce qui était indexé ne correspond plus. Une copie de la remise est conservée (%1).</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Your stashed changes are back in your files.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vos modifications remisées sont de retour dans vos fichiers.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The stash had been removed from the list outside Notepatra; it was brought back from the copy Notepatra keeps.</source>
-        <translation type="unfinished"></translation>
+        <translation>La remise avait été retirée de la liste en dehors de Notepatra&#x202f;; elle a été restaurée à partir de la copie que conserve Notepatra.</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+27"/>
         <source>Putting the stash back</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablissement de la remise</translation>
     </message>
     <message>
         <location line="-6"/>
         <source>The changes are back in the stash and your files are as before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les modifications sont de retour dans la remise et vos fichiers sont comme avant.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>The stash is back (at the top of the list).</source>
-        <translation type="unfinished"></translation>
+        <translation>La remise est de retour (en haut de la liste).</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The merge (or rebase, cherry-pick, revert) is finished, so the conflict can&apos;t come back.</source>
-        <translation type="unfinished"></translation>
+        <translation>La fusion (ou le rebasage, le cherry-pick, l&apos;inversion) est terminée&#xa0;: le conflit ne peut donc pas revenir.</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Putting the conflict back</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablissement du conflit</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Marked as conflicted again; the files are as you left them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Marqués de nouveau comme en conflit&#x202f;; les fichiers sont tels que vous les avez laissés.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The conflict is back, with the file as it was before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le conflit est de retour, avec le fichier tel qu&apos;il était.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Tag %1 has changed since; it was left alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;étiquette %1 a changé depuis&#x202f;; elle n&apos;a pas été touchée.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Deleted tag %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Étiquette %1 de nouveau supprimée.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A tag named %1 exists again, so it wasn&apos;t replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>Une étiquette nommée %1 existe de nouveau&#xa0;: elle n&apos;a donc pas été remplacée.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tag %1 is back.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;étiquette %1 est de retour.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Deleting the tag from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Suppression de l&apos;étiquette du serveur</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted tag %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Étiquette %1 supprimée de %2.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Server %1 is removed again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur %1 est de nouveau retiré.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>A server named %1 exists again, so it was left alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un serveur nommé %1 existe de nouveau&#xa0;: il n&apos;a donc pas été touché.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Adding server %1 back</source>
-        <translation type="unfinished"></translation>
+        <translation>Rajout du serveur %1</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Server %1 is back with its settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur %1 est de retour avec ses réglages.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Renaming the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>Renommage inverse du serveur</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Server is called %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le serveur s&apos;appelle de nouveau %1.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restoring the address</source>
-        <translation type="unfinished"></translation>
+        <translation>Restauration de l&apos;adresse</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 points to %2 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 pointe de nouveau vers %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Uploading the branch again</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouvel envoi de la branche</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch %1 is back on %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>La branche %1 est de retour sur %2.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Moving the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>Retour en arrière du serveur</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Deleted %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 supprimé de %2.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 on %2 is back at %3. Your local branch still has the commits; Reset it too if you want them gone here.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 sur %2 est de retour sur %3. Votre branche locale contient toujours les commits&#x202f;; réinitialisez-la aussi si vous voulez qu&apos;ils disparaissent ici.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Switch to %1 first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Basculez d&apos;abord sur %1, puis Annuler.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The upload contains a merge, which can&apos;t be reverted in one step. Revert the merge commit from History instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;envoi contient une fusion, qui ne peut pas être inversée en une seule étape. Inversez plutôt le commit de fusion depuis l&apos;Historique.</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>You have unsaved changes in files the upload changed (%1). Commit (Save version), stash or discard them first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vous avez des modifications non enregistrées dans des fichiers modifiés par l&apos;envoi (%1). Validez-les (Enregistrer une version), remisez-les ou abandonnez-les d&apos;abord, puis Annuler.</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>The revert commits are made locally; push again when ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les commits d&apos;inversion sont créés localement&#x202f;; refaites un push quand vous êtes prêt.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Made commits that undo the upload and pushed them. History is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Des commits annulant l&apos;envoi ont été créés et envoyés. L&apos;historique est conservé.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>%1 has moved again since; undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 a de nouveau bougé depuis&#x202f;; annulez d&apos;abord les actions plus récentes.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 has commits that are already on the server. Use Revert instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 contient des commits déjà présents sur le serveur. Utilisez plutôt Inverser.</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Restoring %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Restauration de %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Branches and tags are back as they were before the command.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les branches et les étiquettes ont retrouvé leur état d&apos;avant la commande.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unknown undo kind %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Type d&apos;annulation inconnu&#xa0;: %1.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Undo: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Annuler&#xa0;: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+48"/>
         <source>%n file(s) you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n fichier que vous aviez supprimé est revenu et a été conservé, car il a changé depuis ou n&apos;a pas pu être retiré&#xa0;: %1</numerusform>
+            <numerusform>%n fichiers que vous aviez supprimés sont revenus et ont été conservés, car ils ont changé depuis ou n&apos;ont pas pu être retirés&#xa0;: %1</numerusform>
         </translation>
     </message>
     <message>
         <location line="+18"/>
         <location line="+65"/>
         <source>Continue</source>
-        <translation type="unfinished">Continuer</translation>
+        <translation>Continuer</translation>
     </message>
     <message>
         <location line="-60"/>
         <location line="+129"/>
         <source>Nothing is in progress.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rien n&apos;est en cours.</translation>
     </message>
     <message numerus="yes">
         <location line="-102"/>
         <source>%n file(s) still have conflicts. Resolve them first.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n fichier est encore en conflit. Résolvez-le d&apos;abord.</numerusform>
+            <numerusform>%n fichiers sont encore en conflit. Résolvez-les d&apos;abord.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Abort and go back to how things were.</source>
-        <translation type="unfinished"></translation>
+        <translation>Interrompre et revenir à l&apos;état initial.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Finished. %1 is at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminé. %1 est sur %2.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This was started outside Notepatra, so the starting point isn&apos;t known.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cela a été lancé en dehors de Notepatra&#xa0;: le point de départ est donc inconnu.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Go back to %1, before it all started.</source>
-        <translation type="unfinished"></translation>
+        <translation>Revenir à %1, avant que tout ne commence.</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Stopped and went back to how things were before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Interrompu et revenu à l&apos;état d&apos;avant.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>An abort can&apos;t be undone, but a safety copy of your files was saved (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Une interruption ne peut pas être annulée, mais une copie de sécurité de vos fichiers a été enregistrée (%1).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>nothing to save</source>
-        <translation type="unfinished"></translation>
+        <translation>rien à enregistrer</translation>
     </message>
     <message numerus="yes">
         <location line="+10"/>
         <source>Rewrite history (%n commit(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Réécrire l&apos;historique (%n commit)</numerusform>
+            <numerusform>Réécrire l&apos;historique (%n commits)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+58"/>
         <source>%n of these commits are already on the server. Rewriting them changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n de ces commits est déjà sur le serveur. Le réécrire modifie un historique que d&apos;autres ont peut-être. Utilisez plutôt Inverser, ou confirmez la réécriture (vous devrez ensuite faire un push avec force-with-lease).</numerusform>
+            <numerusform>%n de ces commits sont déjà sur le serveur. Les réécrire modifie un historique que d&apos;autres ont peut-être. Utilisez plutôt Inverser, ou confirmez la réécriture (vous devrez ensuite faire un push avec force-with-lease).</numerusform>
         </translation>
     </message>
     <message>
         <location line="+88"/>
         <location line="+15"/>
         <source>Couldn&apos;t prepare the rewrite: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible de préparer la réécriture&#xa0;: %1</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Put history back as it was before the rewrite (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablir l&apos;historique tel qu&apos;il était avant la réécriture (%1).</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+33"/>
         <location line="+21"/>
         <source>Rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>Réécriture</translation>
     </message>
     <message>
         <location line="-52"/>
         <location line="+56"/>
         <source>The rewrite didn&apos;t start; nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>La réécriture n&apos;a pas démarré&#x202f;; rien n&apos;a changé.</translation>
     </message>
     <message>
         <location line="-42"/>
         <source>Your uncommitted changes are safe in the newest stash entry; apply it to get them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vos modifications non validées sont en sécurité dans la remise la plus récente&#x202f;; appliquez-la pour les récupérer.</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>The rewrite couldn&apos;t go through, so everything is back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>La réécriture n&apos;a pas pu aboutir&#xa0;: tout est donc revenu comme avant.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The rewrite was taken back; nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>La réécriture a été annulée&#x202f;; rien n&apos;a changé.</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Rewrote the history of %1. These commits were on the server, so push with force-with-lease to update it. Undo restores the old history.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;historique de %1 a été réécrit. Ces commits étaient sur le serveur&#xa0;: faites un push avec force-with-lease pour le mettre à jour. Annuler restaure l&apos;ancien historique.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Rewrote the history of %1. Undo restores the old history.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;historique de %1 a été réécrit. Annuler restaure l&apos;ancien historique.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Rewrote history, but your uncommitted changes conflicted when put back. They are safe in the stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;historique a été réécrit, mais vos modifications non validées sont entrées en conflit lors de leur rétablissement. Elles sont en sécurité dans la remise.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Switched from %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Passage de %1 à %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Created tag %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Étiquette %1 créée.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Created branch %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branche %1 créée.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted tag %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Étiquette %1 supprimée.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Deleted branch %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branche %1 supprimée.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Moved %1 from %2 to %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 déplacé de %2 à %3.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Ran in terminal: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Exécuté dans le terminal&#xa0;: %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Interrupted: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Interrompu&#xa0;: %1</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Notepatra couldn&apos;t see the repository before and after.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra n&apos;a pas pu voir le dépôt avant et après.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This command didn&apos;t move any branch or tag, so there is nothing Notepatra can undo for it. File changes are in Changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette commande n&apos;a déplacé aucune branche ni étiquette&#xa0;: Notepatra ne peut donc rien annuler pour elle. Les modifications de fichiers sont dans Modifications.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Put branches and tags back as they were before the command.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rétablir les branches et les étiquettes telles qu&apos;elles étaient avant la commande.</translation>
     </message>
 </context>
 <context>
@@ -8338,22 +8338,25 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location filename="../src/git_history_model.cpp" line="+290"/>
         <source>Message</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Message</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Author</source>
-        <translation type="unfinished"></translation>
+        <translation>Auteur</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Date</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Date</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Commit</translation>
     </message>
 </context>
 <context>
@@ -8361,17 +8364,17 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location filename="../src/git_host.cpp" line="+111"/>
         <source>This computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Cet ordinateur</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Git server</source>
-        <translation type="unfinished"></translation>
+        <translation>Serveur Git</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>a folder on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>un dossier de cet ordinateur</translation>
     </message>
 </context>
 <context>
@@ -8379,32 +8382,32 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+26"/>
         <source>Merge a branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Fusionner une branche</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Bring changes into &lt;b&gt;%1&lt;/b&gt; from:</source>
-        <translation type="unfinished"></translation>
+        <translation>Intégrer dans &lt;b&gt;%1&lt;/b&gt; les modifications de&#xa0;:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch to merge</source>
-        <translation type="unfinished"></translation>
+        <translation>Branche à fusionner</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Git joins the two lines of work. If both changed the same lines you choose which to keep, and Undo puts things back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git réunit les deux lignes de travail. Si les deux ont modifié les mêmes lignes, vous choisissez lesquelles garder, et Annuler remet tout en place.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Cancel</source>
-        <translation type="unfinished">Annuler</translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Merge</source>
-        <translation type="unfinished"></translation>
+        <translation>Fusionner</translation>
     </message>
 </context>
 <context>
@@ -8412,73 +8415,73 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message numerus="yes">
         <location filename="../src/git_office_diff.cpp" line="+40"/>
         <source>[%n more character(s) not shown]</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>[%n caractère de plus non affiché]</numerusform>
+            <numerusform>[%n caractères de plus non affichés]</numerusform>
         </translation>
     </message>
     <message>
         <location line="+84"/>
         <source>Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Cellule</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Before</source>
-        <translation type="unfinished">Avant</translation>
+        <translation>Avant</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>After</source>
-        <translation type="unfinished">Après</translation>
+        <translation>Après</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>Modification</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>edited</source>
-        <translation type="unfinished"></translation>
+        <translation>modifié</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>added</source>
-        <translation type="unfinished"></translation>
+        <translation>ajouté</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>removed</source>
-        <translation type="unfinished"></translation>
+        <translation>supprimé</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>new sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>nouvelle feuille</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>sheet removed</source>
-        <translation type="unfinished"></translation>
+        <translation>feuille supprimée</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>no cell changed</source>
-        <translation type="unfinished"></translation>
+        <translation>aucune cellule modifiée</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n cell(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n cellule modifiée</numerusform>
+            <numerusform>%n cellules modifiées</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>tab moved, %1</source>
-        <translation type="unfinished"></translation>
+        <translation>onglet déplacé, %1</translation>
     </message>
     <message>
         <location line="+2"/>
