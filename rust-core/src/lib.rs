@@ -904,6 +904,17 @@ fn error_result(msg: &str) -> FileLoadResult {
 mod tests {
     use super::*;
 
+    // An rlib next to the staticlib made cargo drop `lto` (the .a went 20 -> 95 MB); CI's fuzz sed matches this line.
+    #[test]
+    fn shipped_manifest_keeps_lto() {
+        let toml = include_str!("../Cargo.toml");
+        let types: Vec<&str> = toml.lines().filter(|l| l.contains("crate-type")).collect();
+        assert_eq!(types, [r#"crate-type = ["staticlib"]"#], "rust-core/Cargo.toml");
+        let release = toml.split("\n[profile.release]\n").nth(1).expect("[profile.release]");
+        let release = release.split("\n[").next().unwrap_or_default();
+        assert!(release.lines().any(|l| l.trim() == "lto = true"), "{release}");
+    }
+
     /// Reconstruct the exact bytes a C++ caller would read via
     /// `QString::fromUtf8(r.text, r.text_len)`, then free the result the same
     /// way `rustbridge.cpp` does (`npc_free_text_result`).

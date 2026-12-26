@@ -124,7 +124,11 @@ jobs:
 
       - name: Build the libFuzzer targets (ASan, overflow checks, debug assertions)
         working-directory: rust-core/fuzz
-        run: cargo +nightly fuzz build
+        # cargo-fuzz links the core as an rlib; only this checkout gets it, since an rlib drops LTO from the shipped .a.
+        run: |
+          sed -i 's/^crate-type = \["staticlib"\]$/crate-type = ["staticlib", "rlib"]/' ../Cargo.toml
+          grep -qx 'crate-type = \["staticlib", "rlib"\]' ../Cargo.toml
+          cargo +nightly fuzz build
 
       - name: libFuzzer, ${{ env.FUZZ_SECONDS }} s per target
         working-directory: rust-core/fuzz
