@@ -6850,6 +6850,8 @@ Open it anyway?</source>
     <message>
         <location line="+41"/>
         <location filename="../src/git_engine_undo.cpp" line="+514"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+303"/>
+        <location line="+41"/>
         <source>Nothing was changed.</source>
         <translation>Ничего не изменено.</translation>
     </message>
@@ -18518,7 +18520,7 @@ Sending…</source>
 <context>
     <name>SqlFmtPanel</name>
     <message>
-        <location filename="../src/sqlfmtpanel.cpp" line="+30"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="-314"/>
         <source>SQL Formatter</source>
         <translation>SQL-форматировщик</translation>
     </message>
@@ -18559,13 +18561,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+436"/>
+        <location line="+445"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>ИИ-исправление (Ollama)</translation>
     </message>
     <message>
-        <location line="-470"/>
+        <location line="-479"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>Попросить локальную LLM исправить синтаксические ошибки SQL (смысл сохраняется).</translation>
     </message>
@@ -18600,13 +18602,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+124"/>
-        <location line="+37"/>
-        <location line="+138"/>
+        <location line="+42"/>
+        <location line="+142"/>
         <source>Empty input — paste SQL into the panel below first</source>
         <translation>Пустой ввод — сначала вставьте SQL в панель ниже</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-179"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
         <translation>Форматирование, символов: %1 (%2)...</translation>
@@ -18627,7 +18629,7 @@ Sending…</source>
         <translation>✗ Форматировщик вернул пустой результат</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+10"/>
         <source>✓ Formatted — %1 chars, %2 lines</source>
         <translation>✓ Отформатировано — символов: %1, строк: %2</translation>
     </message>
@@ -18653,7 +18655,7 @@ Sending…</source>
         <translation>✗ Компактный форматировщик вернул пустой результат</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+9"/>
         <source>✓ Compact — %1 chars, %2 lines</source>
         <translation>✓ Компактно — символов: %1, строк: %2</translation>
     </message>

@@ -6758,6 +6758,8 @@ Open it anyway?</source>
     <message>
         <location line="+41"/>
         <location filename="../src/git_engine_undo.cpp" line="+514"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+303"/>
+        <location line="+41"/>
         <source>Nothing was changed.</source>
         <translation>아무것도 변경되지 않았습니다.</translation>
     </message>
@@ -18281,7 +18283,7 @@ Sending…</source>
 <context>
     <name>SqlFmtPanel</name>
     <message>
-        <location filename="../src/sqlfmtpanel.cpp" line="+30"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="-314"/>
         <source>SQL Formatter</source>
         <translation>SQL 포매터</translation>
     </message>
@@ -18322,13 +18324,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+436"/>
+        <location line="+445"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>AI 수정 (Ollama)</translation>
     </message>
     <message>
-        <location line="-470"/>
+        <location line="-479"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>로컬 LLM에 SQL 구문 오류 수정을 요청합니다(의도는 유지).</translation>
     </message>
@@ -18363,13 +18365,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+124"/>
-        <location line="+37"/>
-        <location line="+138"/>
+        <location line="+42"/>
+        <location line="+142"/>
         <source>Empty input — paste SQL into the panel below first</source>
         <translation>입력이 비어 있습니다 — 먼저 아래 패널에 SQL을 붙여넣으세요</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-179"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
         <translation>%1자 서식 지정 중(%2)...</translation>
@@ -18390,7 +18392,7 @@ Sending…</source>
         <translation>✗ 포매터가 빈 출력을 반환했습니다</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+10"/>
         <source>✓ Formatted — %1 chars, %2 lines</source>
         <translation>✓ 서식 지정 완료 — %1자, %2줄</translation>
     </message>
@@ -18416,7 +18418,7 @@ Sending…</source>
         <translation>✗ 간결 포매터가 빈 출력을 반환했습니다</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+9"/>
         <source>✓ Compact — %1 chars, %2 lines</source>
         <translation>✓ 간결하게 정리 완료 — %1자, %2줄</translation>
     </message>

@@ -6826,6 +6826,8 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="+41"/>
         <location filename="../src/git_engine_undo.cpp" line="+514"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+303"/>
+        <location line="+41"/>
         <source>Nothing was changed.</source>
         <translation>Rien n&apos;a été modifié.</translation>
     </message>
@@ -18452,7 +18454,7 @@ Envoi…</translation>
 <context>
     <name>SqlFmtPanel</name>
     <message>
-        <location filename="../src/sqlfmtpanel.cpp" line="+30"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="-314"/>
         <source>SQL Formatter</source>
         <translation>Mise en forme SQL</translation>
     </message>
@@ -18493,13 +18495,13 @@ Envoi…</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+436"/>
+        <location line="+445"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>Correction IA (Ollama)</translation>
     </message>
     <message>
-        <location line="-470"/>
+        <location line="-479"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>Demander à un LLM local de corriger les erreurs de syntaxe SQL (en préservant l&apos;intention).</translation>
     </message>
@@ -18534,13 +18536,13 @@ Envoi…</translation>
     </message>
     <message>
         <location line="+124"/>
-        <location line="+37"/>
-        <location line="+138"/>
+        <location line="+42"/>
+        <location line="+142"/>
         <source>Empty input — paste SQL into the panel below first</source>
         <translation>Entrée vide — collez d&apos;abord du SQL dans le panneau ci-dessous</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-179"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
         <translation>Mise en forme de %1 caractères (%2)...</translation>
@@ -18561,7 +18563,7 @@ Envoi…</translation>
         <translation>✗ L&apos;outil de mise en forme a renvoyé une sortie vide</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+10"/>
         <source>✓ Formatted — %1 chars, %2 lines</source>
         <translation>✓ Mis en forme — %1 caractères, %2 lignes</translation>
     </message>
@@ -18587,7 +18589,7 @@ Envoi…</translation>
         <translation>✗ Le compactage a renvoyé une sortie vide</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+9"/>
         <source>✓ Compact — %1 chars, %2 lines</source>
         <translation>✓ Compacté — %1 caractères, %2 lignes</translation>
     </message>

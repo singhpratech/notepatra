@@ -298,6 +298,11 @@ void SqlFmtPanel::doFormat() {
     }
     m_output->setText(formatted);
     m_inputText = formatted;
+    if (formatted == input) {
+        // Same text back (already formatted, or SQL the core won't risk changing): not "Formatted".
+        setStatus(QCoreApplication::translate("GitEngine", "Nothing was changed."), false);
+        return;
+    }
     setStatus(tr("✓ Formatted — %1 chars, %2 lines")
               .arg(formatted.length()).arg(formatted.count('\n') + 1), false);
 }
@@ -335,6 +340,10 @@ void SqlFmtPanel::doCompactFormat() {
     }
     m_output->setText(out);
     m_inputText = out;
+    if (out == input) {
+        setStatus(QCoreApplication::translate("GitEngine", "Nothing was changed."), false);
+        return;
+    }
     setStatus(tr("✓ Compact — %1 chars, %2 lines")
               .arg(out.length()).arg(out.count('\n') + 1), false);
 }

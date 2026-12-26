@@ -1054,7 +1054,7 @@
 <context>
     <name>SqlFmtPanel</name>
     <message numerus="yes">
-        <location filename="../src/sqlfmtpanel.cpp" line="+548"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+557"/>
         <source>Fixed in %1 s with %2 char(s) changed</source>
         <extracomment>%1 is seconds, %2 a signed character delta such as +12 or -3.</extracomment>
         <translation>
