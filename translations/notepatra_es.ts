@@ -10154,502 +10154,505 @@ Open it anyway?</source>
     <message>
         <location line="+1"/>
         <source>Step %1 to do</source>
-        <translation type="unfinished"></translation>
+        <translation>Paso %1 pendiente</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>%1 &lt;%2&gt;
 %3 · %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 &lt;%2&gt;
+%3 · %4</translation>
     </message>
     <message numerus="yes">
         <location line="+23"/>
         <source>%n file(s) in this version</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n archivo en esta versión</numerusform>
+            <numerusform>%n archivos en esta versión</numerusform>
         </translation>
     </message>
     <message>
         <location line="+14"/>
         <source>%1 in %2</source>
-        <translation type="unfinished">%1 en %2</translation>
+        <translation>%1 en %2</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>(nothing)</source>
-        <translation type="unfinished"></translation>
+        <translation>(nada)</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>%1: your changes</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: tus cambios</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Last commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Último commit</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Working copy</source>
-        <translation type="unfinished">Copia de trabajo</translation>
+        <translation>Copia de trabajo</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Comparing...</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparando...</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>Are you sure?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Seguro?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go ahead</source>
-        <translation type="unfinished"></translation>
+        <translation>Adelante</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Done.</source>
-        <translation type="unfinished"></translation>
+        <translation>Listo.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1: done.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: listo.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>That didn&apos;t work.</source>
-        <translation type="unfinished"></translation>
+        <translation>No funcionó.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use Add remote &gt; Test connection to check the address and sign-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Usa Añadir remoto &gt; Probar conexión para comprobar la dirección y el inicio de sesión.</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Connect a server first: Add remote, then Push.</source>
-        <translation type="unfinished"></translation>
+        <translation>Conecta primero un servidor: Añadir remoto y luego Push.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>There is no other branch to merge yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aún no hay otra rama que fusionar.</translation>
     </message>
     <message>
         <location line="+50"/>
         <location line="+79"/>
         <source>Checking %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Comprobando %1...</translation>
     </message>
     <message>
         <location line="-72"/>
         <location line="+77"/>
         <source>Connected. The repository is there and you can read it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectado. El repositorio existe y puedes leerlo.</translation>
     </message>
     <message>
         <location line="-75"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
-        <translation type="unfinished"></translation>
+        <translation>El servidor pide que inicies sesión. Con HTTPS, git pide tu token la primera vez; con SSH, añade tu clave pública a tu cuenta.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se encontró nada en esa dirección. Compruébala y verifica que el repositorio existe y que tienes acceso.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Couldn&apos;t reach the server. Check your internet connection and the address.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo contactar con el servidor. Comprueba tu conexión a internet y la dirección.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Adding %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadiendo %1...</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige una carpeta que aún no exista; la copia irá ahí.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Cloning...</source>
-        <translation type="unfinished"></translation>
+        <translation>Clonando...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Clone</source>
-        <translation type="unfinished"></translation>
+        <translation>Clonar</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Turning on versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Activando versiones</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Write a short message saying what you changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Escribe un mensaje breve que diga qué cambiaste.</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>Version of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión del %1</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>Bring every file back to the version from %1? Your current files are saved as a version first, so you can come back to them.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Devolver todos los archivos a la versión del %1? Tus archivos actuales se guardan antes como versión, para que puedas volver a ellos.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurar</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Select one or more commits in History first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona primero uno o varios commits en el Historial.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Switch to a branch first; history is rewritten on a branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambia primero a una rama; el historial se reescribe en una rama.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Only commits of the current branch, counted from the newest, can be rewritten. Pick commits on %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo se pueden reescribir commits de la rama actual, contados desde el más reciente. Elige commits de %1.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The range includes a merge commit (%1); merges can&apos;t be rewritten here.</source>
-        <translation type="unfinished"></translation>
+        <translation>El rango incluye un commit de fusión (%1); las fusiones no se pueden reescribir aquí.</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>done</source>
-        <translation type="unfinished"></translation>
+        <translation>hecho</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>failed</source>
-        <translation type="unfinished"></translation>
+        <translation>falló</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>paused</source>
-        <translation type="unfinished"></translation>
+        <translation>en pausa</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>undone</source>
-        <translation type="unfinished"></translation>
+        <translation>deshecho</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+59"/>
         <location line="+3"/>
         <source>Already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ya se deshizo.</translation>
     </message>
     <message>
         <location line="-60"/>
         <location line="+62"/>
         <source>Nothing to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay nada que deshacer.</translation>
     </message>
     <message>
         <location line="-56"/>
         <location line="+64"/>
         <source>What this did: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Lo que hizo: %1</translation>
     </message>
     <message>
         <location line="-57"/>
         <source>exit 0</source>
-        <translation type="unfinished"></translation>
+        <translation>código 0</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+63"/>
         <source>exit %1</source>
-        <translation type="unfinished"></translation>
+        <translation>código %1</translation>
     </message>
     <message>
         <location line="-26"/>
         <source>Select an action in the list to undo it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona una acción de la lista para deshacerla.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>from the %1</source>
-        <translation type="unfinished"></translation>
+        <translation>origen: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Problem: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Problema: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>ok</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>That action is already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esa acción ya está deshecha.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>That action is no longer in the log.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esa acción ya no está en el registro.</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+9"/>
         <source>Undo anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Deshacer de todos modos</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Switch to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar a %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1
 
 Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+¿Cambiar de todos modos? Notepatra guarda antes una copia de tus ediciones, así que Deshacer las recupera.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Switch anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar de todos modos</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Publish to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Publicar en %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+101"/>
         <source>Merge into %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Fusionar en %1</translation>
     </message>
     <message>
         <location line="-99"/>
         <location line="+66"/>
         <source>Rename...</source>
-        <translation type="unfinished">Cambiar nombre...</translation>
+        <translation>Cambiar nombre...</translation>
     </message>
     <message>
         <location line="-65"/>
         <source>Rename branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar el nombre de la rama</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+66"/>
         <source>New name for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre nuevo para %1:</translation>
     </message>
     <message>
         <location line="-55"/>
         <source>Delete...</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>Delete branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar rama</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>Delete the branch %1 on this computer? Undo brings it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Eliminar la rama %1 en este equipo? Deshacer la recupera.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished">Eliminar</translation>
+        <translation>Eliminar</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar de todos modos</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+70"/>
         <source>Push %1 here</source>
-        <translation type="unfinished"></translation>
+        <translation>Hacer push de %1 aquí</translation>
     </message>
     <message>
         <location line="-62"/>
         <source>Copy address</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar dirección</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Open on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir en %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Change address...</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar dirección...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change address</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar dirección</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New address for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Dirección nueva para %1:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Rename remote</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar el nombre del remoto</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Remove...</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove remote</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar remoto</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Forget the server %1? Nothing on the server is deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Olvidar el servidor %1? No se elimina nada en el servidor.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Work on it here (track)</source>
-        <translation type="unfinished"></translation>
+        <translation>Trabajar en ella aquí (seguir)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Delete on server...</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar en el servidor...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+4"/>
         <source>Delete on server</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar en el servidor</translation>
     </message>
     <message>
         <location line="-3"/>
         <source>Delete the branch %1 from the server %2? Other people lose it too. Undo can put it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Eliminar la rama %1 del servidor %2? Los demás también la pierden. Deshacer puede restaurarla.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Push tag to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Hacer push de la etiqueta a %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar etiqueta</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Pop (bring back)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pop (recuperar)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply (keep it in the list)</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar (conservarlo en la lista)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Drop (throw away)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Drop (descartar)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop stash</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar el stash</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Throw away these put-aside changes? Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Descartar estos cambios apartados? Deshacer los recupera.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Create branch here...</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear rama aquí...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Rama nueva</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name of the new branch at %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de la rama nueva en %1:</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Copy commit id</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar el id del commit</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Show changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar cambios</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open file</source>
-        <translation type="unfinished">Abrir archivo</translation>
+        <translation>Abrir archivo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Discard changes...</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar cambios...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar cambios</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Descartar tus cambios en %1? Notepatra guarda antes una copia, así que Deshacer los recupera.</translation>
     </message>
 </context>
 <context>
@@ -10657,32 +10660,32 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+937"/>
         <source>Undo: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Deshacer: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>How should this be undone?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Cómo se debe deshacer esto?</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esto reescribe la rama en el servidor. Quien ya la haya obtenido tendrá commits que el servidor ya no tiene.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>I understand, move the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>Entendido, mover el servidor atrás</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancelar</translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Deshacer</translation>
     </message>
 </context>
 <context>
@@ -12495,7 +12498,13 @@ Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; es el cliente de git integrado. El botón &lt;b&gt;Tahni&lt;/b&gt; de la fila de iconos, &lt;b&gt;Herramientas &amp;gt; Tahni&lt;/b&gt; o &lt;code&gt;%1&lt;/code&gt; lo abre para la carpeta del archivo actual: guardar versiones, cambiar de rama y fusionar ramas, leer el historial, hacer push y pull, con &lt;b&gt;Deshacer&lt;/b&gt; para cada acción.&lt;/li&gt;
+&lt;li&gt;Ejecuta &lt;code&gt;git&lt;/code&gt;, que debe estar instalado. &lt;b&gt;Actividad de Git&lt;/b&gt; muestra los comandos de git que ejecutó cada botón; &lt;b&gt;Tu terminal&lt;/b&gt; acepta cualquier comando de git y los paneles se actualizan.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -12677,12 +12686,12 @@ Todo el procesamiento es LOCAL. Nada sale de tu equipo.</translation>
     <message>
         <location line="+226"/>
         <source>Show Control Characters and Line Breaks</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar caracteres de control y saltos de línea</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Control characters such as ESC and BEL, and the line breaks that are not CR or LF: vertical tab, form feed, next line, line and paragraph separator</source>
-        <translation type="unfinished"></translation>
+        <translation>Caracteres de control como ESC y BEL, y los saltos de línea que no son CR ni LF: tabulación vertical, avance de página, línea siguiente, separador de línea y de párrafo</translation>
     </message>
     <message>
         <location line="+2"/>
