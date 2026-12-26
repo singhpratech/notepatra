@@ -9038,6 +9038,7 @@ Open it anyway?</source>
         <location line="+1194"/>
         <location line="+4"/>
         <source>Tahni</source>
+        <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
@@ -9187,6 +9188,7 @@ Open it anyway?</source>
     <message>
         <location line="+3"/>
         <source>you@example.com</source>
+        <translatorcomment>same-as-source</translatorcomment>
         <translation>you@example.com</translation>
     </message>
     <message>
@@ -9617,6 +9619,7 @@ Open it anyway?</source>
     <message>
         <location line="-2565"/>
         <source>HEAD</source>
+        <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
     </message>
     <message>
@@ -9836,6 +9839,7 @@ Open it anyway?</source>
     <message>
         <location line="+14"/>
         <source>Tahni · %1</source>
+        <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni · %1</translation>
     </message>
     <message numerus="yes">
@@ -10221,396 +10225,398 @@ Open it anyway?</source>
     <message>
         <location line="+3"/>
         <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
-        <translation type="unfinished"></translation>
+        <translation>उस पते पर कुछ नहीं मिला। पता जाँचें, और यह भी कि रिपॉज़िटरी मौजूद है और आपके पास उसकी पहुँच है।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Couldn&apos;t reach the server. Check your internet connection and the address.</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर तक नहीं पहुँच सके। अपना इंटरनेट कनेक्शन और पता जाँचें।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Adding %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 जोड़ा जा रहा है...</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
-        <translation type="unfinished"></translation>
+        <translation>ऐसा फ़ोल्डर चुनें जो अभी मौजूद नहीं है; कॉपी वहीं जाएगी।</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Cloning...</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लोन हो रहा है...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Clone</source>
-        <translation type="unfinished"></translation>
+        <translation>क्लोन करें</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Turning on versions</source>
-        <translation type="unfinished"></translation>
+        <translation>संस्करण चालू हो रहे हैं</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Write a short message saying what you changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक छोटा संदेश लिखें कि आपने क्या बदला।</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>Version of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 का संस्करण</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>Bring every file back to the version from %1? Your current files are saved as a version first, so you can come back to them.</source>
-        <translation type="unfinished"></translation>
+        <translation>हर फ़ाइल को %1 वाले संस्करण जैसा कर दें? आपकी मौजूदा फ़ाइलें पहले एक संस्करण के रूप में संचित होती हैं, ताकि आप उन पर वापस आ सकें।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>वापस लाएँ</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Select one or more commits in History first.</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले &quot;इतिहास&quot; में एक या ज़्यादा कमिट चुनें।</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Switch to a branch first; history is rewritten on a branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले किसी ब्रांच पर जाएँ; इतिहास किसी ब्रांच पर ही दोबारा लिखा जाता है।</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Only commits of the current branch, counted from the newest, can be rewritten. Pick commits on %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>सिर्फ़ वर्तमान ब्रांच के कमिट, सबसे नए से गिनकर, दोबारा लिखे जा सकते हैं। %1 के कमिट चुनें।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The range includes a merge commit (%1); merges can&apos;t be rewritten here.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस दायरे में एक मर्ज कमिट (%1) है; मर्ज यहाँ दोबारा नहीं लिखे जा सकते।</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>done</source>
-        <translation type="unfinished"></translation>
+        <translation>हो गया</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>failed</source>
-        <translation type="unfinished"></translation>
+        <translation>विफल</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>paused</source>
-        <translation type="unfinished"></translation>
+        <translation>रुका हुआ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>undone</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+59"/>
         <location line="+3"/>
         <source>Already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>पहले ही पूर्ववत हो चुका है।</translation>
     </message>
     <message>
         <location line="-60"/>
         <location line="+62"/>
         <source>Nothing to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत करने को कुछ नहीं।</translation>
     </message>
     <message>
         <location line="-56"/>
         <location line="+64"/>
         <source>What this did: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>इससे क्या हुआ: %1</translation>
     </message>
     <message>
         <location line="-57"/>
         <source>exit 0</source>
-        <translation type="unfinished"></translation>
+        <translation>एग्ज़िट 0</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+63"/>
         <source>exit %1</source>
-        <translation type="unfinished"></translation>
+        <translation>एग्ज़िट %1</translation>
     </message>
     <message>
         <location line="-26"/>
         <source>Select an action in the list to undo it.</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत करने के लिए सूची में कोई क्रिया चुनें।</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>from the %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 से</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Problem: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>समस्या: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>ठीक</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>That action is already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>वह क्रिया पहले ही पूर्ववत हो चुकी है।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>That action is no longer in the log.</source>
-        <translation type="unfinished"></translation>
+        <translation>वह क्रिया अब लॉग में नहीं है।</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+9"/>
         <source>Undo anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर भी पूर्ववत करें</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Switch to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 पर जाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1
 
 Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+फिर भी ब्रांच बदलें? Notepatra पहले आपके बदलावों की कॉपी रखता है, इसलिए &quot;पूर्ववत करें&quot; उन्हें वापस ले आता है।</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Switch anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर भी बदलें</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Publish to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 पर प्रकाशित करें</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+101"/>
         <source>Merge into %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में मर्ज करें</translation>
     </message>
     <message>
         <location line="-99"/>
         <location line="+66"/>
         <source>Rename...</source>
-        <translation type="unfinished">नाम बदलें...</translation>
+        <translation>नाम बदलें...</translation>
     </message>
     <message>
         <location line="-65"/>
         <source>Rename branch</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रांच का नाम बदलें</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+66"/>
         <source>New name for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 का नया नाम:</translation>
     </message>
     <message>
         <location line="-55"/>
         <source>Delete...</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाएँ...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>Delete branch</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रांच हटाएँ</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>Delete the branch %1 on this computer? Undo brings it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>इस कंप्यूटर पर ब्रांच %1 हटाएँ? &quot;पूर्ववत करें&quot; इसे वापस ले आता है।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished">हटाएँ</translation>
+        <translation>हटाएँ</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>फिर भी हटाएँ</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+70"/>
         <source>Push %1 here</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 को यहाँ पुश करें</translation>
     </message>
     <message>
         <location line="-62"/>
         <source>Copy address</source>
-        <translation type="unfinished"></translation>
+        <translation>पता कॉपी करें</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Open on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 पर खोलें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Change address...</source>
-        <translation type="unfinished"></translation>
+        <translation>पता बदलें...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change address</source>
-        <translation type="unfinished"></translation>
+        <translation>पता बदलें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New address for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 का नया पता:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Rename remote</source>
-        <translation type="unfinished"></translation>
+        <translation>रिमोट का नाम बदलें</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Remove...</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाएँ...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove remote</source>
-        <translation type="unfinished"></translation>
+        <translation>रिमोट हटाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Forget the server %1? Nothing on the server is deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर %1 को भूल जाएँ? सर्वर पर कुछ नहीं हटाया जाता।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाएँ</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Work on it here (track)</source>
-        <translation type="unfinished"></translation>
+        <translation>यहाँ इस पर काम करें (track)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Delete on server...</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर पर हटाएँ...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+4"/>
         <source>Delete on server</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर पर हटाएँ</translation>
     </message>
     <message>
         <location line="-3"/>
         <source>Delete the branch %1 from the server %2? Other people lose it too. Undo can put it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर %2 से ब्रांच %1 हटाएँ? यह दूसरों के लिए भी हट जाएगी। &quot;पूर्ववत करें&quot; इसे वापस ला सकता है।</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Push tag to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>टैग %1 पर पुश करें</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete tag</source>
-        <translation type="unfinished"></translation>
+        <translation>टैग हटाएँ</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Pop (bring back)</source>
-        <translation type="unfinished"></translation>
+        <translation>पॉप करें (वापस लाएँ)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply (keep it in the list)</source>
-        <translation type="unfinished"></translation>
+        <translation>लागू करें (सूची में रखें)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Drop (throw away)...</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाएँ (मिटा दें)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop stash</source>
-        <translation type="unfinished"></translation>
+        <translation>स्टैश हटाएँ</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Throw away these put-aside changes? Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>अलग रखे गए ये बदलाव मिटा दें? &quot;पूर्ववत करें&quot; इन्हें वापस ले आता है।</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाएँ</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Create branch here...</source>
-        <translation type="unfinished"></translation>
+        <translation>यहाँ ब्रांच बनाएँ...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New branch</source>
-        <translation type="unfinished"></translation>
+        <translation>नई ब्रांच</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name of the new branch at %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 पर नई ब्रांच का नाम:</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Copy commit id</source>
-        <translation type="unfinished"></translation>
+        <translation>कमिट ID कॉपी करें</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Show changes</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलाव दिखाएँ</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open file</source>
-        <translation type="unfinished">फ़ाइल खोलें</translation>
+        <translation>फ़ाइल खोलें</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Discard changes...</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलाव मिटाएँ...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard changes</source>
-        <translation type="unfinished"></translation>
+        <translation>बदलाव मिटाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में किए गए अपने बदलाव मिटा दें? Notepatra पहले एक कॉपी रखता है, इसलिए &quot;पूर्ववत करें&quot; उन्हें वापस ले आता है।</translation>
     </message>
 </context>
 <context>
@@ -10618,32 +10624,32 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+937"/>
         <source>Undo: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत करें: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>How should this be undone?</source>
-        <translation type="unfinished"></translation>
+        <translation>इसे कैसे पूर्ववत करें?</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह सर्वर पर ब्रांच को दोबारा लिखता है। जिसने भी इसे पहले फ़ेच कर लिया है, उसके पास ऐसे कमिट होंगे जो सर्वर पर अब नहीं हैं।</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>I understand, move the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>मुझे पता है, सर्वर को वापस ले जाएँ</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cancel</source>
-        <translation type="unfinished">रद्द करें</translation>
+        <translation>रद्द करें</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>पूर्ववत करें</translation>
     </message>
 </context>
 <context>
@@ -12455,7 +12461,13 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; बिल्ट-इन git क्लाइंट है। आइकन पंक्ति का &lt;b&gt;Tahni&lt;/b&gt; बटन, &lt;b&gt;टूल्स &amp;gt; Tahni&lt;/b&gt; या &lt;code&gt;%1&lt;/code&gt; इसे वर्तमान फ़ाइल के फ़ोल्डर के लिए खोलता है: संस्करण संचित करें, ब्रांच बदलें और मर्ज करें, इतिहास पढ़ें, पुश और पुल करें, और हर क्रिया को &lt;b&gt;पूर्ववत करें&lt;/b&gt;।&lt;/li&gt;
+&lt;li&gt;यह &lt;code&gt;git&lt;/code&gt; चलाता है, जो इंस्टॉल होना चाहिए। &lt;b&gt;Git गतिविधि&lt;/b&gt; में वे git कमांड दिखती हैं जो हर बटन ने चलाईं; &lt;b&gt;आपका टर्मिनल&lt;/b&gt; कोई भी git कमांड लेता है, और पैनल साथ-साथ अपडेट होते हैं।&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -12637,58 +12649,59 @@ All processing is LOCAL. Nothing leaves your machine.</source>
     <message>
         <location line="+226"/>
         <source>Show Control Characters and Line Breaks</source>
-        <translation type="unfinished"></translation>
+        <translation>कंट्रोल वर्ण और लाइन ब्रेक दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Control characters such as ESC and BEL, and the line breaks that are not CR or LF: vertical tab, form feed, next line, line and paragraph separator</source>
-        <translation type="unfinished"></translation>
+        <translation>ESC और BEL जैसे कंट्रोल वर्ण, और वे लाइन ब्रेक जो CR या LF नहीं हैं: वर्टिकल टैब, फ़ॉर्म फ़ीड, नेक्स्ट लाइन, लाइन और पैराग्राफ़ सेपरेटर</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Format Characters and Special Spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>फ़ॉर्मेट वर्ण और विशेष स्पेस दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Zero-width and bidirectional formatting characters, the byte order mark, tag characters, and every space other than the plain one</source>
-        <translation type="unfinished"></translation>
+        <translation>ज़ीरो-विड्थ और द्विदिश फ़ॉर्मेटिंग वर्ण, बाइट ऑर्डर मार्क, टैग वर्ण, और सामान्य स्पेस के अलावा हर तरह का स्पेस</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Default-Ignorable Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>डिफ़ॉल्ट रूप से अनदेखे जाने वाले वर्ण दिखाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Characters Unicode lets a font draw as nothing: variation selectors, Hangul fillers, joiners and the format characters among them</source>
-        <translation type="unfinished"></translation>
+        <translation>वे वर्ण जिन्हें Unicode के अनुसार फ़ॉन्ट बिना कुछ दिखाए छोड़ सकता है: वेरिएशन सेलेक्टर, हंगुल फ़िलर, जॉइनर और इनमें शामिल फ़ॉर्मेट वर्ण</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Symbol Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>चिह्न लेबल</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Short Name</source>
-        <translation type="unfinished"></translation>
+        <translation>छोटा नाम</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Code Point</source>
-        <translation type="unfinished"></translation>
+        <translation>कोड पॉइंट</translation>
     </message>
     <message>
         <location line="+255"/>
         <location filename="../src/mainwindow_gittool.cpp" line="+151"/>
         <source>Tahni</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Opens Tahni, the built-in git client: save versions, branches, history, push and pull, with Undo for every action.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tahni खोलता है, बिल्ट-इन git क्लाइंट: संस्करण संचित करना, ब्रांच, इतिहास, पुश और पुल, और हर क्रिया के लिए &quot;पूर्ववत करें&quot;।</translation>
     </message>
     <message>
         <location line="+225"/>
@@ -13432,7 +13445,10 @@ Notepatra को फिर से शुरू करें।</translation>
 
 GIT
   %1Tahni (versions, branches, Undo)</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+GIT
+  %1Tahni (संस्करण, ब्रांच, पूर्ववत करें)</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -13884,7 +13900,7 @@ INSERT
     <message>
         <location line="+3"/>
         <source>Open Tahni, the git client: branches, history, commit, push and pull</source>
-        <translation type="unfinished"></translation>
+        <translation>Tahni खोलें, git क्लाइंट: ब्रांच, इतिहास, कमिट, पुश और पुल</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -13968,7 +13984,7 @@ INSERT
     <message>
         <location line="+101"/>
         <source>Unsaved edits from the last session were not replayed: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>पिछले सत्र के असंचित बदलाव फिर से लागू नहीं किए गए: %1।</translation>
     </message>
     <message>
         <location line="+265"/>
@@ -13989,7 +14005,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
     <message>
         <location line="+88"/>
         <source>The latest edits of tab &quot;%1&quot; were not replayed: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>टैब &quot;%1&quot; के नवीनतम बदलाव फिर से लागू नहीं किए गए: %2।</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -14022,7 +14038,9 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <source>The Git action took &quot;%1&quot; out of the folder.
 
 Keep this file in editor?</source>
-        <translation type="unfinished"></translation>
+        <translation>Git क्रिया ने &quot;%1&quot; को फ़ोल्डर से हटा दिया।
+
+इस फ़ाइल को एडिटर में रखें?</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -14046,7 +14064,12 @@ Do you want to reload it?
 
   Yes = Reload from disk (lose your changes)
   No = Keep your version</source>
-        <translation type="unfinished"></translation>
+        <translation>Git क्रिया ने &quot;%1&quot; को बदल दिया है, और इसके टैब में ऐसे बदलाव हैं जो आपने संचित नहीं किए।
+
+क्या आप इसे फिर से लोड करना चाहते हैं?
+
+  हाँ = डिस्क से फिर से लोड करें (आपके बदलाव मिट जाएँगे)
+  नहीं = अपना संस्करण रखें</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -14252,12 +14275,12 @@ Notepatra v%1</translation>
     <message>
         <location filename="../src/mainwindow_gittool.cpp" line="-37"/>
         <source>Resolve conflicts - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>कॉन्फ़्लिक्ट हल करें - %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>All conflicts resolved. Save the file, then press Mark resolved in Tahni.</source>
-        <translation type="unfinished"></translation>
+        <translation>सभी कॉन्फ़्लिक्ट हल हो गए। फ़ाइल संचित करें, फिर Tahni में &quot;हल हुआ चिह्नित करें&quot; दबाएँ।</translation>
     </message>
 </context>
 <context>
@@ -14634,35 +14657,35 @@ Matches per tab:
     <message numerus="yes">
         <location line="-77"/>
         <source>discard the uncommitted changes (staged and unstaged) in %n file(s) in %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 में %n फ़ाइल के अनकमिटेड बदलाव (स्टेज्ड और अनस्टेज्ड) मिटाएँ</numerusform>
+            <numerusform>%1 में %n फ़ाइलों के अनकमिटेड बदलाव (स्टेज्ड और अनस्टेज्ड) मिटाएँ</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>and delete %n untracked file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>और %n अनट्रैक्ड फ़ाइल हटाएँ</numerusform>
+            <numerusform>और %n अनट्रैक्ड फ़ाइलें हटाएँ</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deleted:</source>
-        <translation type="unfinished"></translation>
+        <translation>हटाई जाएँगी:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Data loss risk: the uncommitted changes in these files are thrown away (staged ones too). A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा हानि का जोखिम: इन फ़ाइलों के अनकमिटेड बदलाव (स्टेज्ड वाले भी) मिटा दिए जाते हैं। एक सुरक्षा कॉपी रखी जाती है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) उन्हें वापस ला सकता है।</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file(s) added); hooks run</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%2 में ब्रांच &apos;%1&apos; पर git commit --amend: पिछला कमिट बदलें (%n स्टेज्ड फ़ाइल जोड़ी गई); hooks चलेंगे</numerusform>
+            <numerusform>%2 में ब्रांच &apos;%1&apos; पर git commit --amend: पिछला कमिट बदलें (%n स्टेज्ड फ़ाइलें जोड़ी गईं); hooks चलेंगे</numerusform>
         </translation>
     </message>
     <message>
@@ -14691,12 +14714,12 @@ Staged files:
     <message>
         <location line="+4"/>
         <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में &apos;%2&apos; पर ब्रांच &apos;%1&apos; बनाएँ और उस पर जाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में &apos;%2&apos; पर ब्रांच &apos;%1&apos; बनाएँ</translation>
     </message>
     <message>
         <location line="+66"/>
@@ -14706,274 +14729,274 @@ Staged files:
     <message numerus="yes">
         <location line="+79"/>
         <source>git stash push in %1: set aside the changes in %n tracked file(s) (untracked files stay)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 में git stash push: %n ट्रैक की गई फ़ाइल के बदलाव अलग रखें (अनट्रैक्ड फ़ाइलें बनी रहती हैं)</numerusform>
+            <numerusform>%1 में git stash push: %n ट्रैक की गई फ़ाइलों के बदलाव अलग रखें (अनट्रैक्ड फ़ाइलें बनी रहती हैं)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+33"/>
         <source>git stash drop in %1: delete stash@{%2} (&apos;%3&apos;)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में git stash drop: stash@{%2} (&apos;%3&apos;) हटाएँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>A copy is kept, so Undo in Tahni (or git_undo) can bring the stash back.</source>
-        <translation type="unfinished"></translation>
+        <translation>एक कॉपी रखी जाती है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) स्टैश वापस ला सकता है।</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2 में git stash %1: stash@{%3} (&apos;%4&apos;) फिर से लागू करें और ठीक से लागू हो जाए तो उसे हटा दें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and keep it</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में git stash %1: stash@{%3} (&apos;%4&apos;) फिर से लागू करें और उसे रखें</translation>
     </message>
     <message numerus="yes">
         <location line="+39"/>
         <source>git fetch --all --prune in %1: download what is new from %n remote(s) (network; your files and branches do not change)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 में git fetch --all --prune: %n रिमोट से नया डाउनलोड करें (नेटवर्क; आपकी फ़ाइलें और ब्रांच नहीं बदलतीं)</numerusform>
+            <numerusform>%1 में git fetch --all --prune: %n रिमोट से नया डाउनलोड करें (नेटवर्क; आपकी फ़ाइलें और ब्रांच नहीं बदलतीं)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+372"/>
         <source>undo in %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में पूर्ववत करें: %2</translation>
     </message>
     <message numerus="yes">
         <location line="+390"/>
         <source>rewrite history of &apos;%1&apos; in %2: the newest %n commit(s) become %3</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%2 में &apos;%1&apos; का इतिहास दोबारा लिखें: सबसे नया %n कमिट %3 बन जाता है</numerusform>
+            <numerusform>%2 में &apos;%1&apos; का इतिहास दोबारा लिखें: सबसे नए %n कमिट %3 बन जाते हैं</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation type="unfinished"></translation>
+        <translation>कमिट ID बदल जाती हैं। एक बैकअप रखा जाता है, इसलिए Git टूल में &quot;पूर्ववत करें&quot; (या git_undo) इतिहास वापस ले आता है।</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>%n of these commits are already on the server.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>इनमें से %n कमिट पहले से सर्वर पर है।</numerusform>
+            <numerusform>इनमें से %n कमिट पहले से सर्वर पर हैं।</numerusform>
         </translation>
     </message>
     <message>
         <location line="+36"/>
         <source>git merge --no-ff &apos;%1&apos; into &apos;%2&apos; in %3 (always makes a merge commit; stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में &apos;%1&apos; को &apos;%2&apos; में git merge --no-ff करें (हमेशा मर्ज कमिट बनता है; कॉन्फ़्लिक्ट पर रुकता है)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git merge &apos;%1&apos; into &apos;%2&apos; in %3 (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में &apos;%1&apos; को &apos;%2&apos; में git merge करें (कॉन्फ़्लिक्ट पर रुकता है)</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>git revert %1 in %2: add a new commit on &apos;%3&apos; that undoes it (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में git revert %1: &apos;%3&apos; पर एक नया कमिट जोड़ें जो इसे पलट दे (कॉन्फ़्लिक्ट पर रुकता है)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git cherry-pick %1 in %2: copy it onto &apos;%3&apos; as a new commit (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में git cherry-pick %1: इसे नए कमिट के रूप में &apos;%3&apos; पर कॉपी करें (कॉन्फ़्लिक्ट पर रुकता है)</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>mark %n file(s) as resolved in %1 (git add)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 में %n फ़ाइल को हल किया हुआ चिह्नित करें (git add)</numerusform>
+            <numerusform>%1 में %n फ़ाइलों को हल किया हुआ चिह्नित करें (git add)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+16"/>
         <source>resolve %n conflicted file(s) in %1 by keeping our side (the current branch)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 में कॉन्फ़्लिक्ट वाली %n फ़ाइल को हमारा पक्ष (वर्तमान ब्रांच) रखकर हल करें</numerusform>
+            <numerusform>%1 में कॉन्फ़्लिक्ट वाली %n फ़ाइलों को हमारा पक्ष (वर्तमान ब्रांच) रखकर हल करें</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>resolve %n conflicted file(s) in %1 by keeping their side (the incoming change)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 में कॉन्फ़्लिक्ट वाली %n फ़ाइल को उनका पक्ष (आने वाला बदलाव) रखकर हल करें</numerusform>
+            <numerusform>%1 में कॉन्फ़्लिक्ट वाली %n फ़ाइलों को उनका पक्ष (आने वाला बदलाव) रखकर हल करें</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The other side&apos;s changes in these files are dropped. Undo in Tahni (or git_undo) brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>इन फ़ाइलों में दूसरे पक्ष के बदलाव हटा दिए जाते हैं। Tahni में &quot;पूर्ववत करें&quot; (या git_undo) उन्हें वापस ले आता है।</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>continue the %1 in progress in %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में चल रहा %1 जारी रखें</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>abort the %1 in progress in %2 and go back to how things were before it started</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में चल रहा %1 निरस्त करें और सब कुछ उसके शुरू होने से पहले जैसा कर दें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Changes made while resolving are thrown away. A safety copy of your files is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>हल करते समय किए गए बदलाव मिटा दिए जाते हैं। आपकी फ़ाइलों की एक सुरक्षा कॉपी रखी जाती है।</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>create tag &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में %2 पर टैग &apos;%1&apos; बनाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>create annotated tag &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में %2 पर एनोटेटेड टैग &apos;%1&apos; बनाएँ</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>delete tag &apos;%1&apos; in %2 (only here, not on the server)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में टैग &apos;%1&apos; हटाएँ (सिर्फ़ यहाँ, सर्वर पर नहीं)</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>git push %1 tag &apos;%2&apos; from %3 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 से git push %1: टैग &apos;%2&apos; भेजें (नेटवर्क)</translation>
     </message>
     <message>
         <location line="+91"/>
         <source>check that %1 answers (git ls-remote; network; nothing changes)</source>
-        <translation type="unfinished"></translation>
+        <translation>जाँचें कि %1 जवाब देता है (git ls-remote; नेटवर्क; कुछ नहीं बदलता)</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>git remote add &apos;%1&apos; %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में git remote add &apos;%1&apos; %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>point remote &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में रिमोट &apos;%1&apos; को %2 की ओर करें</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>rename remote &apos;%1&apos; to &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में रिमोट &apos;%1&apos; का नाम बदलकर &apos;%2&apos; करें</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>remove remote &apos;%1&apos; from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 से रिमोट &apos;%1&apos; हटाएँ</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Its remote-tracking branches go too. Undo in Tahni (or git_undo) adds it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>इसकी रिमोट-ट्रैकिंग ब्रांच भी हट जाती हैं। Tahni में &quot;पूर्ववत करें&quot; (या git_undo) इसे वापस जोड़ देता है।</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में &apos;%2&apos; को ट्रैक करने वाली लोकल ब्रांच &apos;%1&apos; बनाएँ और उस पर जाएँ</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में &apos;%2&apos; को ट्रैक करने वाली लोकल ब्रांच &apos;%1&apos; बनाएँ</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>git push -u %1 %2 in %3: publish &apos;%2&apos; and link it (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में git push -u %1 %2: &apos;%2&apos; प्रकाशित करें और उसे जोड़ें (नेटवर्क; कभी force नहीं)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>delete branch &apos;%1&apos; on the server &apos;%2&apos; (from %3; network)</source>
-        <translation type="unfinished"></translation>
+        <translation>सर्वर &apos;%2&apos; पर ब्रांच &apos;%1&apos; हटाएँ (%3 से; नेटवर्क)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Notepatra has no copy of this branch, so it cannot be restored afterwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra के पास इस ब्रांच की कोई कॉपी नहीं है, इसलिए बाद में इसे वापस नहीं लाया जा सकता।</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>It goes for everyone using the server. Undo in Tahni (or git_undo) can upload it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>यह सर्वर इस्तेमाल करने वाले सभी लोगों के लिए हट जाती है। Tahni में &quot;पूर्ववत करें&quot; (या git_undo) इसे फिर से अपलोड कर सकता है।</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>rename branch &apos;%1&apos; to &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में ब्रांच &apos;%1&apos; का नाम बदलकर &apos;%2&apos; करें</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>delete branch &apos;%1&apos; in %2, even if it has commits no other branch has (it was at %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में ब्रांच &apos;%1&apos; हटाएँ, भले ही उसमें ऐसे कमिट हों जो किसी और ब्रांच में नहीं हैं (यह %3 पर थी)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>delete branch &apos;%1&apos; in %2 (it was at %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में ब्रांच &apos;%1&apos; हटाएँ (यह %3 पर थी)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Its last commit is kept, so Undo in Tahni (or git_undo) can bring the branch back.</source>
-        <translation type="unfinished"></translation>
+        <translation>इसका आख़िरी कमिट रखा जाता है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) ब्रांच वापस ला सकता है।</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>link branch &apos;%1&apos; to &apos;%2&apos; in %3 (pull and push use it)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 में ब्रांच &apos;%1&apos; को &apos;%2&apos; से जोड़ें (पुल और पुश इसी का इस्तेमाल करते हैं)</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>git reset --%1 in %2: move &apos;%3&apos; to %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 में git reset --%1: &apos;%3&apos; को %4 पर ले जाएँ</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commits that leave the branch:</source>
-        <translation type="unfinished"></translation>
+        <translation>ब्रांच से हटने वाले कमिट:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Uncommitted changes thrown away:</source>
-        <translation type="unfinished"></translation>
+        <translation>मिटाए जाने वाले अनकमिटेड बदलाव:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Data loss risk: uncommitted changes in tracked files are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा हानि का जोखिम: ट्रैक की गई फ़ाइलों के अनकमिटेड बदलाव मिटा दिए जाते हैं। एक सुरक्षा कॉपी रखी जाती है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) उन्हें वापस ला सकता है।</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>set your git name and email for every repository (global) to %1 &lt;%2&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>हर रिपॉज़िटरी के लिए (global) अपना git नाम और ईमेल %1 &lt;%2&gt; सेट करें</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set your git name and email for %3 to %1 &lt;%2&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>%3 के लिए अपना git नाम और ईमेल %1 &lt;%2&gt; सेट करें</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>git clone %1 into %2 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 को %2 में git clone करें (नेटवर्क)</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>git init in %1: start keeping versions of this folder</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 में git init: इस फ़ोल्डर के संस्करण रखना शुरू करें</translation>
     </message>
     <message>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
@@ -15015,12 +15038,12 @@ Staged files:
     <message>
         <location line="+3"/>
         <source>git pull: merge &apos;%2&apos; into &apos;%1&apos; in %3 (network; may create a merge commit or stop on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>git pull: %3 में &apos;%2&apos; को &apos;%1&apos; में मर्ज करें (नेटवर्क; मर्ज कमिट बन सकता है या कॉन्फ़्लिक्ट पर रुक सकता है)</translation>
     </message>
     <message>
         <location line="+89"/>
         <source>git push -u: send &apos;%1&apos; to &apos;%2&apos; in %3 and link them (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push -u: %3 में &apos;%1&apos; को &apos;%2&apos; पर भेजें और दोनों को जोड़ें (नेटवर्क; कभी force नहीं)</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -15184,15 +15207,15 @@ Staged files:
     <message numerus="yes">
         <location line="+149"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file(s) (open files reload from disk)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1 में ब्रांच बदलें: &apos;%2&apos; -&gt; &apos;%3&apos;, %n फ़ाइल के अनकमिटेड बदलाव मिटाकर (खुली फ़ाइलें डिस्क से फिर से लोड होती हैं)</numerusform>
+            <numerusform>%1 में ब्रांच बदलें: &apos;%2&apos; -&gt; &apos;%3&apos;, %n फ़ाइलों के अनकमिटेड बदलाव मिटाकर (खुली फ़ाइलें डिस्क से फिर से लोड होती हैं)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Data loss risk: uncommitted changes are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>डेटा हानि का जोखिम: अनकमिटेड बदलाव मिटा दिए जाते हैं। एक सुरक्षा कॉपी रखी जाती है, इसलिए Tahni में &quot;पूर्ववत करें&quot; (या git_undo) उन्हें वापस ला सकता है।</translation>
     </message>
     <message numerus="yes">
         <location line="+57"/>
