@@ -76,13 +76,20 @@ Every built-in tool opens in its own tab. Real UI, not just a menu click.
 - Powered by Rust Myers diff (line-level) + C++ LCS (word-level)
 - **Visual UX inspired by [ComparePlus](https://github.com/pnedev/comparePlus) by Pavel Nedev** — credit where credit is due.
 
-### Git Integration (inbuilt)
-- **Staged / Unstaged trees** — porcelain v2 parser, inline `+` / `−` buttons per row to stage/unstage
-- **Branch chip with ahead/behind** — shows `main ↑3 ↓1` when diverged
-- **Commit box (Ctrl+Enter)** — line-count indicator, blocks commit when nothing's staged
-- **Sync row** — one-click Pull / Push / Fetch with live ahead/behind refresh
-- **Collapsible history + stash menu** — recent commits expandable; stash / pop / list / drop
-- **Git gutter** — green/yellow/red markers in editor margin for changed lines
+### Tahni, the Git™ client
+*Tools > Tahni (`Ctrl+Alt+G`), or the **Tahni** button on the toolbar.* Tahni (टहनी, "twig") opens the current file's repository in a tab, "Tahni · *repo*". It drives the `git` program, so git must be installed.
+- **Simple and Full** — Simple saves versions and brings old ones back: **Save a version** with an optional note, a timeline of saved versions, **See changes**, and **Restore this version** (your current state is saved first). Full adds branches, remotes, tags, stashes, the history graph and history rewriting.
+- **A 4-step guide** for a new repository: tell git who you are, connect a host, save your first version, upload it.
+- **Undo for every action** — the **Git activity** log at the bottom lists each action, the git commands it ran and what changed, and **Undo** takes it back: a commit, merge, pull, stash, branch switch, reset or history rewrite. Commits that are already on the server are not taken back quietly: Undo refuses and suggests **Revert**, which undoes them with a new commit.
+- **Nothing is lost** — files and staged changes an action replaces are kept where git can find them, and survive git's own clean-up, so an Undo still works later.
+- **Crash-safe** — if Notepatra or git stops half-way, the next start says what was interrupted and lets you continue, abort or undo it. A lock file git left behind is explained, never deleted for you.
+- **Conflicts** — a banner names both sides: **Keep mine**, **Keep theirs**, **Open in editor**, **Mark resolved**, then **Continue** or **Abort**.
+- **History** — reword, squash, drop, reorder or split commits; checkout, revert, cherry-pick, tag or reset at any commit. History loads as you scroll, so long histories open quickly.
+- **Your terminal** — a command box beside the activity log runs any git command, and commits, rebases and branch changes made in any other terminal show up within 2 seconds.
+- **Keyboard** — every control is reachable with Tab; Enter on a branch switches to it; Shift+F10 opens a list's menu; `Ctrl+Enter` commits.
+- **Sign-in** — fetch, pull, push and clone use your SSH key or git's credential manager; Tahni never asks for a password, and a password or token inside a server address is masked in the log.
+- **Git gutter** — green/yellow/red markers in the editor margin for changed lines.
+- **MCP** — every Tahni action is also an MCP `git_*` tool, behind the same Approve/Deny card; each change lands in the same activity log, and `git_undo` reverses it.
 
 
 
