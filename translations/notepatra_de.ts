@@ -6358,171 +6358,171 @@ Trotzdem öffnen?</translation>
     <message>
         <location line="+12"/>
         <source>Switch back to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zurück zu %1 wechseln.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Create branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 erstellen</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&quot;%1&quot; can&apos;t be a branch name. Use letters, numbers, - and /, without spaces.</source>
-        <translation type="unfinished"></translation>
+        <translation>„%1“ kann kein Branch-Name sein. Verwenden Sie Buchstaben, Ziffern, - und / ohne Leerzeichen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>A branch named %1 already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Branch namens %1 existiert bereits.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Unknown starting point.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekannter Ausgangspunkt.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Creating branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 wird erstellt</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Made a new branch %1 and switched to it. New commits go there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Neuer Branch %1 erstellt und dorthin gewechselt. Neue Commits landen dort.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Made a new branch %1 at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Neuer Branch %1 bei %2 erstellt.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Delete branch %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 wieder löschen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename branch %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 in %2 umbenennen</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&quot;%1&quot; can&apos;t be a branch name.</source>
-        <translation type="unfinished"></translation>
+        <translation>„%1“ kann kein Branch-Name sein.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Renaming branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 wird umbenannt</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch %1 is now called %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 heißt jetzt %2.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename %1 back to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 wieder in %2 umbenennen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 löschen</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+108"/>
         <source>There is no local branch named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt keinen lokalen Branch namens %1.</translation>
     </message>
     <message>
         <location line="-96"/>
         <source>Branch %1 has commits that no other branch has. Delete it anyway? (Undo can bring it back.)</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 hat Commits, die kein anderer Branch hat. Trotzdem löschen? („Rückgängig“ kann ihn zurückholen.)</translation>
     </message>
     <message>
         <location line="+5"/>
         <location filename="../src/git_engine_undo.cpp" line="-831"/>
         <source>Deleting branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 wird gelöscht</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deleted branch %1 (it was at %2). Its commits are kept for Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 gelöscht (war bei %2). Seine Commits bleiben für „Rückgängig“ erhalten.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Bring branch %1 back at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 bei %2 wiederherstellen.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Track %1 as %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 als %2 verfolgen</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>There is no server branch %1. Fetch first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt keinen Server-Branch %1. Führen Sie zuerst einen Fetch aus.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Can&apos;t use %1 as the local branch name (it is taken or invalid).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 kann nicht als lokaler Branch-Name verwendet werden (vergeben oder ungültig).</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Tracking %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 wird verfolgt</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Made local branch %1 that follows %2 on the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokaler Branch %1 erstellt, der %2 auf dem Server folgt.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Delete local branch %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lokalen Branch %1 wieder löschen.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Link %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 mit %2 verknüpfen</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Linking %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 wird verknüpft</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 no longer follows a server branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 folgt keinem Server-Branch mehr.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 now follows %2: Pull and Push use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 folgt jetzt %2: Pull und Push verwenden ihn.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Put back %1&apos;s previous link.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die vorherige Verknüpfung von %1 wiederherstellen.</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Stage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 bereitstellen</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>Stage %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Datei bereitstellen</numerusform>
+            <numerusform>%n Dateien bereitstellen</numerusform>
         </translation>
     </message>
     <message>
@@ -6531,157 +6531,157 @@ Trotzdem öffnen?</translation>
         <location line="+79"/>
         <location line="+856"/>
         <source>No files were chosen.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es wurden keine Dateien ausgewählt.</translation>
     </message>
     <message>
         <location line="-985"/>
         <location line="+28"/>
         <source>Staging</source>
-        <translation type="unfinished"></translation>
+        <translation>Bereitstellen</translation>
     </message>
     <message numerus="yes">
         <location line="-24"/>
         <source>Marked %n file(s) to go into the next commit.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Datei für den nächsten Commit vorgemerkt.</numerusform>
+            <numerusform>%n Dateien für den nächsten Commit vorgemerkt.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+28"/>
         <source>Unstage them again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bereitstellung wieder aufheben.</translation>
     </message>
     <message>
         <location line="-21"/>
         <source>Stage all changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle Änderungen bereitstellen</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>There are no changes to stage.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt keine Änderungen zum Bereitstellen.</translation>
     </message>
     <message numerus="yes">
         <location line="+11"/>
         <source>Marked all changes (%n file(s)) to go into the next commit.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Alle Änderungen (%n Datei) für den nächsten Commit vorgemerkt.</numerusform>
+            <numerusform>Alle Änderungen (%n Dateien) für den nächsten Commit vorgemerkt.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Unstage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bereitstellung von %1 aufheben</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>Unstage %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Bereitstellung von %n Datei aufheben</numerusform>
+            <numerusform>Bereitstellung von %n Dateien aufheben</numerusform>
         </translation>
     </message>
     <message>
         <location line="+24"/>
         <location line="+38"/>
         <source>Unstaging</source>
-        <translation type="unfinished"></translation>
+        <translation>Bereitstellung wird aufgehoben</translation>
     </message>
     <message numerus="yes">
         <location line="-35"/>
         <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Datei aus dem nächsten Commit genommen. Die Datei behält Ihre Änderungen.</numerusform>
+            <numerusform>%n Dateien aus dem nächsten Commit genommen. Die Dateien behalten Ihre Änderungen.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+36"/>
         <source>Stage them again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wieder bereitstellen.</translation>
     </message>
     <message>
         <location line="-29"/>
         <source>Unstage everything</source>
-        <translation type="unfinished"></translation>
+        <translation>Gesamte Bereitstellung aufheben</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Nothing is staged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nichts ist bereitgestellt.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Nothing is staged now. The files keep your changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jetzt ist nichts bereitgestellt. Die Dateien behalten Ihre Änderungen.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Discard changes to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Änderungen an %1 verwerfen</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>Discard changes to %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Änderungen an %n Datei verwerfen</numerusform>
+            <numerusform>Änderungen an %n Dateien verwerfen</numerusform>
         </translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Those files have no changes to discard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Dateien haben keine Änderungen zum Verwerfen.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+111"/>
         <source>Couldn&apos;t save a safety copy first, so nothing was discarded: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Es konnte vorher keine Sicherungskopie gespeichert werden, daher wurde nichts verworfen: %1</translation>
     </message>
     <message>
         <location line="-86"/>
         <source>Bring the discarded changes back from the safety copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die verworfenen Änderungen aus der Sicherungskopie zurückholen.</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+121"/>
         <source>Part of it was done before git stopped; Undo brings it all back from the safety copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Teil wurde erledigt, bevor git anhielt; „Rückgängig“ holt alles aus der Sicherungskopie zurück.</translation>
     </message>
     <message>
         <location line="-109"/>
         <location line="+103"/>
         <source>Discarding</source>
-        <translation type="unfinished"></translation>
+        <translation>Wird verworfen</translation>
     </message>
     <message>
         <location line="-76"/>
         <source>Deleting new files</source>
-        <translation type="unfinished"></translation>
+        <translation>Neue Dateien werden gelöscht</translation>
     </message>
     <message numerus="yes">
         <location line="+5"/>
         <source>Threw away the changes to %n file(s); they match the last commit again. A safety copy is kept, so Undo brings the changes back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Die Änderungen an %n Datei wurden verworfen; sie entspricht wieder dem letzten Commit. Eine Sicherungskopie bleibt erhalten, daher holt „Rückgängig“ die Änderungen zurück.</numerusform>
+            <numerusform>Die Änderungen an %n Dateien wurden verworfen; sie entsprechen wieder dem letzten Commit. Eine Sicherungskopie bleibt erhalten, daher holt „Rückgängig“ die Änderungen zurück.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>There were no changes to keep a copy of.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gab keine Änderungen, von denen eine Kopie nötig war.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Discard all changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle Änderungen verwerfen</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -6690,160 +6690,161 @@ Trotzdem öffnen?</translation>
         <location filename="../src/git_engine_extra.cpp" line="-11"/>
         <location filename="../src/git_engine_undo.cpp" line="+818"/>
         <source>Finish or abort the %1 in progress first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Schließen Sie zuerst den laufenden Vorgang (%1) ab oder brechen Sie ihn ab.</translation>
     </message>
     <message>
         <location line="-210"/>
         <source>There are no changes to discard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt keine Änderungen zum Verwerfen.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Bring every discarded change back from the safety copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle verworfenen Änderungen aus der Sicherungskopie zurückholen.</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Threw away every change, new files too. A safety copy is kept, so Undo brings it all back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle Änderungen verworfen, auch neue Dateien. Eine Sicherungskopie bleibt erhalten, daher holt „Rückgängig“ alles zurück.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Threw away every change to tracked files. A safety copy is kept, so Undo brings it all back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alle Änderungen an versionierten Dateien verworfen. Eine Sicherungskopie bleibt erhalten, daher holt „Rückgängig“ alles zurück.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Reset to %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Auf %1 zurücksetzen (%2)</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Unknown reset mode %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekannter Reset-Modus %1.</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Couldn&apos;t save a safety copy first, so nothing was reset: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Es konnte vorher keine Sicherungskopie gespeichert werden, daher wurde nichts zurückgesetzt: %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Reset</source>
-        <translation type="unfinished">Zurücksetzen</translation>
+        <translation>Zurücksetzen</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Moved the branch back to %1. Undo moves it forward again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch auf %1 zurückgesetzt. „Rückgängig“ setzt ihn wieder nach vorn.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Move the branch back to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Den Branch auf %1 zurücksetzen.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Amend the last commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Letzten Commit ändern</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Commit (Save version)</source>
-        <translation type="unfinished"></translation>
+        <translation>Committen (Version speichern)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Write a short note saying what changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Schreiben Sie eine kurze Notiz dazu, was sich geändert hat.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>There is no commit to amend yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt noch keinen Commit zum Ändern.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+86"/>
         <source>Couldn&apos;t write the commit message: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Commit-Nachricht konnte nicht geschrieben werden: %1</translation>
     </message>
     <message>
         <location line="-71"/>
         <source>Nothing is staged. Stage the files to save first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nichts ist bereitgestellt. Stellen Sie zuerst die zu speichernden Dateien bereit.</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+78"/>
         <source>Git needs your name and email before the first commit. Set them in the Identity step.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git benötigt vor dem ersten Commit Ihren Namen und Ihre E-Mail-Adresse. Legen Sie sie im Schritt „Identität“ fest.</translation>
     </message>
     <message>
         <location line="-74"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Commit</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Replaced the last commit with %1 (new note and staged files).</source>
-        <translation type="unfinished"></translation>
+        <translation>Letzten Commit durch %1 ersetzt (neue Notiz und bereitgestellte Dateien).</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Saved a version %1 on %2 with your note. It is only on this computer until you Push.</source>
-        <translation type="unfinished"></translation>
+        <translation>Version %1 auf %2 mit Ihrer Notiz gespeichert. Sie ist nur auf diesem Computer, bis Sie pushen.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>(no branch)</source>
-        <translation type="unfinished"></translation>
+        <translation>(kein Branch)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Put the commit back as it was before the amend; the amended changes stay staged.</source>
-        <translation type="unfinished"></translation>
+        <translation>Den Commit so wiederherstellen, wie er vor dem Ändern war; die geänderten Inhalte bleiben bereitgestellt.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Take the commit back; its changes stay staged, nothing is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>Den Commit zurücknehmen; seine Änderungen bleiben bereitgestellt, nichts geht verloren.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Restore version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Version %1 wiederherstellen</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Unknown version %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekannte Version %1.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Some files still have conflicts. Resolve them (or discard them) first, then restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>Einige Dateien haben noch Konflikte. Lösen (oder verwerfen) Sie diese zuerst und stellen Sie dann wieder her.</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Saving a version</source>
-        <translation type="unfinished"></translation>
+        <translation>Version wird gespeichert</translation>
     </message>
     <message>
         <location line="+41"/>
         <location filename="../src/git_engine_undo.cpp" line="-312"/>
         <source>Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es wurde nichts geändert.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not everything could be put back yet. Undo puts your files, staging and branch back as they were.</source>
-        <translation type="unfinished"></translation>
+        <translation>Noch konnte nicht alles wiederhergestellt werden. „Rückgängig“ stellt Ihre Dateien, die Bereitstellung und den Branch wieder so her, wie sie waren.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Put your files, staging and branch back as they were before the restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Dateien, die Bereitstellung und den Branch so wiederherstellen, wie sie vor der Wiederherstellung waren.</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -6851,577 +6852,583 @@ Trotzdem öffnen?</translation>
         <location line="+81"/>
         <location line="+839"/>
         <source>Couldn&apos;t save a safety copy first, so nothing changed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Es konnte vorher keine Sicherungskopie gespeichert werden, daher hat sich nichts geändert: %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Saving your current files</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre aktuellen Dateien werden gespeichert</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Saved before restoring %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Vor der Wiederherstellung von %1 gespeichert</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Restoring</source>
-        <translation type="unfinished"></translation>
+        <translation>Wird wiederhergestellt</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restored the version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Version %1 wiederhergestellt</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Dateien sind wieder so wie in %1, als neue Version gespeichert. Die Versionen dazwischen bleiben erhalten.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Go back to your files as they were before the restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zu Ihren Dateien im Zustand vor der Wiederherstellung zurückkehren.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Stash changes (put aside)</source>
-        <translation type="unfinished"></translation>
+        <translation>Änderungen stashen (zurückstellen)</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>There are no changes to stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt keine Änderungen zum Stashen.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+12"/>
         <source>Stash</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Stash</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Put your changes aside; your files match the last commit now. Pop the stash to bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Änderungen wurden zurückgestellt; Ihre Dateien entsprechen jetzt dem letzten Commit. Holen Sie den Stash zurück, um sie wiederzubekommen.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Your changes were put in a stash before git stopped. Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Änderungen wurden in einen Stash gelegt, bevor git anhielt. „Rückgängig“ holt sie zurück.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Bring the stashed changes back (pop).</source>
-        <translation type="unfinished"></translation>
+        <translation>Die zurückgestellten Änderungen zurückholen (pop).</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Pop stash %1 (bring back)</source>
-        <translation type="unfinished"></translation>
+        <translation>Stash %1 zurückholen (pop)</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+54"/>
         <location filename="../src/git_engine_extra.cpp" line="-128"/>
         <source>There is no stash %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt keinen Stash %1.</translation>
     </message>
     <message>
         <location line="-37"/>
         <source>Pop stash</source>
-        <translation type="unfinished"></translation>
+        <translation>Stash zurückholen</translation>
     </message>
     <message>
         <location line="+2"/>
         <location filename="../src/git_engine_extra.cpp" line="+25"/>
         <source>The stash conflicts with your files. It is still kept. Fix the conflicts or Undo to go back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Stash steht in Konflikt mit Ihren Dateien. Er bleibt erhalten. Beheben Sie die Konflikte oder gehen Sie mit „Rückgängig“ zurück.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Put your files back as before the pop.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Dateien wieder auf den Stand vor dem Zurückholen bringen.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Brought the stashed changes back into your files and removed the stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die zurückgestellten Änderungen wurden in Ihre Dateien zurückgeholt und der Stash entfernt.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Put the changes back into the stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Änderungen wieder in den Stash legen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete stash %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Stash %1 löschen</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Delete stash</source>
-        <translation type="unfinished"></translation>
+        <translation>Stash löschen</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted the stash &quot;%1&quot;. A copy is kept for Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stash „%1“ gelöscht. Für „Rückgängig“ bleibt eine Kopie erhalten.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Put the stash back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Den Stash wiederherstellen.</translation>
     </message>
     <message numerus="yes">
         <location line="+39"/>
         <source>%n file(s) have conflicts. Pick a side for each (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Datei hat Konflikte. Wählen Sie eine Seite (oder bearbeiten Sie sie), markieren Sie sie als gelöst und klicken Sie dann auf „Fortsetzen“. Oder auf „Abbrechen“ bzw. „Rückgängig“.</numerusform>
+            <numerusform>%n Dateien haben Konflikte. Wählen Sie für jede eine Seite (oder bearbeiten Sie sie), markieren Sie sie als gelöst und klicken Sie dann auf „Fortsetzen“. Oder auf „Abbrechen“ bzw. „Rückgängig“.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Abort and go back to how things were before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abbrechen und zum vorherigen Zustand zurückkehren.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location filename="../src/git_engine_extra.cpp" line="+68"/>
         <source>Already up to date; nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bereits aktuell; nichts geändert.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location filename="../src/git_engine_extra.cpp" line="+13"/>
         <source>Move %1 back to %2 (your uncommitted work is kept).</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 auf %2 zurücksetzen (Ihre nicht committete Arbeit bleibt erhalten).</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Merge %1 into the current branch</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 in den aktuellen Branch mergen</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Unknown branch or commit %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekannter Branch oder Commit %1.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Merge</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Merge</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Brought the changes from %1 into this branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Änderungen aus %1 wurden in diesen Branch übernommen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Revert %1 (undo it with a new commit)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 reverten (mit einem neuen Commit rückgängig machen)</translation>
     </message>
     <message>
         <location line="+12"/>
         <location filename="../src/git_engine_undo.cpp" line="-487"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Revert</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Made a new commit that undoes %1. History is kept, so this is safe even after a push.</source>
-        <translation type="unfinished"></translation>
+        <translation>Neuer Commit erstellt, der %1 rückgängig macht. Der Verlauf bleibt erhalten, daher ist dies auch nach einem Push sicher.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Copy commit %1 here (cherry-pick)</source>
-        <translation type="unfinished"></translation>
+        <translation>Commit %1 hierher kopieren (Cherry-Pick)</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Cherry-pick</source>
-        <translation type="unfinished"></translation>
+        <translation>Cherry-Pick</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copied the changes of %1 onto this branch as a new commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Änderungen von %1 wurden als neuer Commit auf diesen Branch kopiert.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Resolve %1 (keep %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 lösen (%2 behalten)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Choose ours or theirs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie „unsere“ oder „ihre“ Version.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>%1 has no conflict.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 hat keinen Konflikt.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Couldn&apos;t save a safety copy of %1 first, so nothing changed: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Es konnte vorher keine Sicherungskopie von %1 gespeichert werden, daher hat sich nichts geändert: %2</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Resolving %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 wird gelöst</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Kept your version of %1 and marked it resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Version von %1 behalten und als gelöst markiert.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Took the incoming version of %1 and marked it resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die eingehende Version von %1 übernommen und als gelöst markiert.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Put the conflict back in %1, with the file as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>Den Konflikt in %1 wiederherstellen, mit der Datei im vorherigen Zustand.</translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>Mark %n file(s) resolved</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Datei als gelöst markieren</numerusform>
+            <numerusform>%n Dateien als gelöst markieren</numerusform>
         </translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Marking resolved</source>
-        <translation type="unfinished"></translation>
+        <translation>Wird als gelöst markiert</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>Marked %n file(s) as resolved with their current content.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Datei mit ihrem aktuellen Inhalt als gelöst markiert.</numerusform>
+            <numerusform>%n Dateien mit ihrem aktuellen Inhalt als gelöst markiert.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Mark them as conflicted again; their content stays as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wieder als in Konflikt markieren; ihr Inhalt bleibt unverändert.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Create tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 erstellen</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&quot;%1&quot; can&apos;t be a tag name.</source>
-        <translation type="unfinished"></translation>
+        <translation>„%1“ kann kein Tag-Name sein.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Tag %1 already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 existiert bereits.</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Creating tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 wird erstellt</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Labelled %1 as %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 mit dem Tag %2 versehen.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Delete tag %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 wieder löschen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 löschen</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>There is no tag %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt kein Tag %1.</translation>
     </message>
     <message>
         <location line="+6"/>
         <location filename="../src/git_engine_undo.cpp" line="-177"/>
         <source>Deleting tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 wird gelöscht</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted tag %1 on this computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 auf diesem Computer gelöscht.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Bring tag %1 back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 wiederherstellen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Push tag %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 nach %2 pushen</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Unknown remote or tag.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekanntes Remote oder Tag.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Pushing tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 wird gepusht</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Uploaded tag %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 nach %2 hochgeladen.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete tag %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tag %1 von %2 löschen.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Delete the tag from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Tag vom Server löschen</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Others may already have downloaded it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Andere haben es möglicherweise schon heruntergeladen.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Add server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 hinzufügen</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Use a simple name (like origin) and the repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Verwenden Sie einen einfachen Namen (wie origin) und die Adresse des Repositorys.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Adding server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 wird hinzugefügt</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A server named %1 already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Server namens %1 existiert bereits.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This repository now knows the server %1 as &quot;%2&quot;. Fetch or Push to use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieses Repository kennt den Server %1 jetzt als „%2“. Verwenden Sie ihn mit Fetch oder Push.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Remove server %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 wieder entfernen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Remove server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 entfernen</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unknown server %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekannter Server %1.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>There is no server named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt keinen Server namens %1.</translation>
     </message>
     <message>
         <location line="+38"/>
         <location filename="../src/git_engine_undo.cpp" line="+29"/>
         <source>Removing server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 wird entfernt</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This repository no longer knows the server %1. Nothing on the server changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieses Repository kennt den Server %1 nicht mehr. Auf dem Server hat sich nichts geändert.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Add server %1 back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 wieder wie zuvor hinzufügen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename server %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 in %2 umbenennen</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Use a simple name like origin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Verwenden Sie einen einfachen Namen wie origin.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Renaming server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 wird umbenannt</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Server %1 is now called %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 heißt jetzt %2.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename server %1 back to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Server %1 wieder in %2 umbenennen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Change the address of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse von %1 ändern</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Enter the repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Geben Sie die Adresse des Repositorys ein.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Changing the address of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Adresse von %1 wird geändert</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 now points to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 zeigt jetzt auf %2.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Point %1 back to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 wieder auf %2 zeigen lassen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Fetch (Check the server for news)</source>
-        <translation type="unfinished"></translation>
+        <translation>Fetch (Server auf Neues prüfen)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Fetch</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Downloaded what&apos;s new on the servers. Your files and branches didn&apos;t change; Pull to bring changes in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Neues von den Servern heruntergeladen. Ihre Dateien und Branches haben sich nicht geändert; übernehmen Sie Änderungen mit Pull.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fetch only downloads; nothing of yours changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fetch lädt nur herunter; bei Ihnen hat sich nichts geändert.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Pull (Get latest)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pull (Neues holen)</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+174"/>
         <location filename="../src/git_engine_extra.cpp" line="-57"/>
         <source>Unknown server or branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unbekannter Server oder Branch.</translation>
     </message>
     <message>
         <location line="-169"/>
         <location line="+47"/>
         <location filename="../src/git_engine_extra.cpp" line="+6"/>
         <source>You&apos;re not on a branch. Switch to a branch first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sie sind auf keinem Branch. Wechseln Sie zuerst zu einem Branch.</translation>
     </message>
     <message>
         <location line="-31"/>
         <location filename="../src/git_engine_extra.cpp" line="+19"/>
         <source>This branch isn&apos;t linked to a server branch yet. Push it with &quot;link to server&quot; first, or choose the server and branch to pull.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieser Branch ist noch mit keinem Server-Branch verknüpft. Pushen Sie ihn zuerst mit „mit Server verknüpfen“ oder wählen Sie den Server und Branch für den Pull.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location filename="../src/git_engine_extra.cpp" line="+14"/>
         <source>Pull</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Pull</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Got the latest changes from the server and merged them into your branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die neuesten Änderungen vom Server geholt und in Ihren Branch gemergt.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Push (Upload)</source>
-        <translation type="unfinished"></translation>
+        <translation>Push (Hochladen)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>There is no local branch %1 (make a commit first).</source>
-        <translation type="unfinished"></translation>
+        <translation>Es gibt keinen lokalen Branch %1 (erstellen Sie zuerst einen Commit).</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Add a server first (Connect a host), then push.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fügen Sie zuerst einen Server hinzu („Host verbinden“) und pushen Sie dann.</translation>
     </message>
     <message>
         <location line="+39"/>
         <location filename="../src/git_engine_undo.cpp" line="+170"/>
         <source>Push</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Push</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The server already had everything; nothing was uploaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Server hatte bereits alles; es wurde nichts hochgeladen.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Uploaded branch %1 to %2 as a new branch there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 als neuen Branch nach %2 hochgeladen.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Uploaded your new commits on %1 to %2 (%3 to %4).</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre neuen Commits auf %1 nach %2 hochgeladen (von %3 auf %4).</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>A push can&apos;t be taken back silently. Choose Revert and push (safe), or move the server back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Push lässt sich nicht unbemerkt zurücknehmen. Wählen Sie „Reverten und pushen (sicher)“ oder setzen Sie den Server zurück.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Revert and push (safe)</source>
-        <translation type="unfinished"></translation>
+        <translation>Reverten und pushen (sicher)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Makes new commits that undo the uploaded ones and uploads them. History is kept, so nobody&apos;s copy breaks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Erstellt neue Commits, die die hochgeladenen rückgängig machen, und lädt sie hoch. Der Verlauf bleibt erhalten, daher geht niemandes Kopie kaputt.</translation>
     </message>
     <message>
         <location line="+5"/>
