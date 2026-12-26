@@ -958,23 +958,30 @@ static void parityFlows(const QString &theme, const QString &dir) {
     mw.openFile(repo + "/open-me.txt");
     pump(100);
 
-    // ---- Tools: the old "Git Integration (inbuilt)" place opens Tahni ----
-    std::printf("-- Tools > Git (Tahni) --\n");
+    // ---- Tools: one Tahni entry, picked by keyboard ----
+    std::printf("-- Tools > Tahni --\n");
     QAction *old = nullptr;
     for (QAction *a : mw.findChildren<QAction *>())
         if (QString(a->text()).remove('&') == "Git Integration (inbuilt)")
             old = a;
     check("no \"Git Integration (inbuilt)\" entry is left", old == nullptr);
-    auto *gitAct = mw.findChild<QAction *>("actGitIntegration");
-    check("the entry in its place reads \"Git (Tahni)\"",
-          gitAct && QString(gitAct->text()).remove('&') == "Git (Tahni)",
-          gitAct ? gitAct->text() : QString("missing"));
-    bool inTools = false;
+    auto *gitAct = mw.findChild<QAction *>("actGitTool");
+    QMenu *toolsMenu = nullptr;
     if (gitAct)
         for (QWidget *w : gitAct->associatedWidgets())
             if (auto *m = qobject_cast<QMenu *>(w))
-                inTools = inTools || QString(m->title()).remove('&') == "Tools";
-    check("it is in the Tools menu, where the old entry was", inTools);
+                if (QString(m->title()).remove('&') == "Tools")
+                    toolsMenu = m;
+    check("Tahni is in the Tools menu", toolsMenu != nullptr);
+    int tahniEntries = 0;
+    if (toolsMenu)
+        for (QAction *a : toolsMenu->actions()) {
+            const QString t = QString(a->text()).remove('&');
+            if (t.contains("Tahni") || t.contains("Git"))
+                ++tahniEntries;
+        }
+    check("the Tools menu lists Tahni once", tahniEntries == 1,
+          QString::number(tahniEntries) + " entries");
     // Alt+T, then Down to it, then Enter: as a user picks it.
     bool picked = false;
     {
@@ -995,7 +1002,7 @@ static void parityFlows(const QString &theme, const QString &dir) {
             timer->deleteLater();
             for (int i = 0; i < 80; ++i) {
                 QAction *a = menu->activeAction();
-                if (a && a->objectName() == "actGitIntegration") {
+                if (a && a->objectName() == "actGitTool") {
                     picked = true;
                     shot(&mw, "9-tools-git-tahni");
                     QTest::keyClick(menu, Qt::Key_Return);
@@ -1010,7 +1017,7 @@ static void parityFlows(const QString &theme, const QString &dir) {
         waitFor([alive]() { return !alive; }, 8000);
         pump(200);
     }
-    check("Alt+T, Down to Git (Tahni), Enter", picked);
+    check("Alt+T, Down to Tahni, Enter", picked);
     g_tool = nullptr;
     waitFor([tabs]() {
         g_tool = qobject_cast<GitToolWidget *>(tabs->currentWidget());

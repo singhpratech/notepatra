@@ -484,8 +484,8 @@ int main(int argc, char *argv[]) {
                 if (b->text() == QCoreApplication::translate("FormatterPanel", "Show Diff"))
                     b->click();
         }
-        // Tahni's diff of your changes (Plugins > Git (Tahni) opens it).
-        if (auto *git = g_mw->findChild<QAction *>(QStringLiteral("actGitIntegration")))
+        // Tahni's diff of your changes (Tools > Tahni opens it).
+        if (auto *git = g_mw->findChild<QAction *>(QStringLiteral("actGitTool")))
             git->trigger();
         pump(50);
         if (auto *gt = qobject_cast<GitToolWidget *>(tm->currentWidget()))

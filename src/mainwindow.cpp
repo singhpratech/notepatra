@@ -1129,7 +1129,7 @@ ul { margin-top: 4px; }
         + QCoreApplication::translate("MainWindow",
             "<h3>Tahni (git)</h3>\n"
             "<ul>\n"
-            "<li><b>Tahni</b> is the built-in git client. The <b>Tahni</b> button in the icon row, <b>Tools &gt; Tahni</b>, <b>Plugins &gt; Git (Tahni)</b> or <code>%1</code> opens it for the current file's folder: save versions, switch and merge branches, read the history, push and pull, with <b>Undo</b> for every action.</li>\n"
+            "<li><b>Tahni</b> is the built-in git client. The <b>Tahni</b> button in the icon row, <b>Tools &gt; Tahni</b> or <code>%1</code> opens it for the current file's folder: save versions, switch and merge branches, read the history, push and pull, with <b>Undo</b> for every action.</li>\n"
             "<li>It runs <code>git</code>, which must be installed. <b>Git activity</b> lists the git commands each button ran; <b>Your terminal</b> takes any git command, and the panels follow.</li>\n"
             "</ul>\n"
             "\n").arg(Shortcuts::nativeText(Shortcuts::gitTool()).toHtmlEscaped())
@@ -5726,7 +5726,7 @@ void MainWindow::buildMenus() {
 
     // ═══ PLUGINS ═══
     // The Plugins menu holds formatters (JSON / HTML / SQL / Bracket), the
-    // Compare widget, Git (Tahni), the REST client — everything that is
+    // Compare widget, Tahni, the REST client — everything that is
     // shipped inbuilt AND ANY user plugins loaded from
     // ~/.config/notepatra/plugins. Naming clarified via "(inbuilt)" suffix
     // on the built-in entries so users can tell them apart from third-party
@@ -5772,12 +5772,6 @@ void MainWindow::buildMenus() {
     compareAct->setProperty(kFeatureActionProp, QStringLiteral("Compare"));
     compareAct->setToolTip(tr("Compare two files or tabs side by side, with every difference "
                               "marked."));
-
-    // Git: Tahni (the old Git panel's place in this menu, so the habit of
-    // opening it here still works).
-    QAction *gitAct = pluginsMenu->addAction(tr("Git (Tahni)"), this, &MainWindow::openGitToolTab);
-    gitAct->setObjectName(QStringLiteral("actGitIntegration"));
-    gitAct->setToolTip(tr("Opens Tahni, the built-in git client (also Tools > Tahni)."));
 
     // JSON Tools (inbuilt) — opens as tab
     pluginsMenu->addAction(tr("JSON Tools (inbuilt)"), this, [this, E]() {

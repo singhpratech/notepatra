@@ -341,7 +341,7 @@ Surfaces open(MainWindow &mw) {
     if (QAction *welcome = actionFor(mw, "MainWindow", "Show Welcome Tab")) welcome->trigger();
     check(mw.findChildren<QTabWidget *>().size() > 0, QStringLiteral("window has tabs"));
     // Every tool tab that opens without asking anything (Compare asks for
-    // two files), Tahni (from Plugins > Git (Tahni)), the Function List and
+    // two files), Tahni (Tools > Tahni), the Function List and
     // Search Results.
     for (const char *id : {"Terminal", "ProjectSearch", "RESTClient", "Diagram", "PasswordGenerator",
                            "SQLFormatter", "JSONTools", "HTMLTools", "BracketTools", "Noter"}) {
@@ -355,8 +355,8 @@ Surfaces open(MainWindow &mw) {
         if (a) a->trigger();
         pump();
     }
-    QAction *git = actionFor(mw, "MainWindow", "Git (Tahni)");
-    check(git != nullptr, QStringLiteral("Plugins > Git (Tahni) found"));
+    QAction *git = featureAction(mw, QStringLiteral("Git"));
+    check(git != nullptr, QStringLiteral("Tools > Tahni found"));
     if (git) git->trigger();
     if (QAction *fl = actionFor(mw, "MainWindow", "Function List")) fl->trigger();
     mw.searchResults()->setVisible(true);
