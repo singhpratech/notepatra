@@ -1893,181 +1893,181 @@ Context: %3 tokens · Pricing: %4</source>
         <location line="+765"/>
         <source>Its output will be sent to the AI service at %1.</source>
         <extracomment>%1 = host name of the AI service, such as openrouter.ai</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>其输出将发送到位于 %1 的 AI 服务。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Its output will be sent to Ollama&apos;s cloud service, where the model %1 runs.</source>
         <extracomment>%1 = model name</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>其输出将发送到运行模型 %1 的 Ollama 云服务。</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>✗ not available in this mode</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 此模式下不可用</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>✗ already declined</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 已被拒绝</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>✗ already ran; nothing changed since</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 已运行过；此后没有任何变化</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>✗ command limit for this turn</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 已达本轮命令数上限</translation>
     </message>
     <message numerus="yes">
         <location line="+95"/>
         <source>%n min</source>
         <extracomment>Time limit of a project command, shown after &quot;time limit&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 分钟</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n s</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 秒</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>in %1 · time limit %2</source>
         <extracomment>Heading of a project-command card, after its title. %1 = folder name (the project&apos;s name for its top folder); %2 = time limit, such as &quot;2 min&quot;</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>在 %1 中 · 时间限制 %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Run a command</source>
         <extracomment>Title of the card where the user approves a command the AI agent wants to run</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>运行命令</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The agent wants to run this command in your project. Check it, edit it if needed, then choose Run or Don&apos;t run.</source>
-        <translation type="unfinished"></translation>
+        <translation>智能体想在你的项目中运行此命令。请检查，必要时进行编辑，然后选择“运行”或“不运行”。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Ran without asking: you allowed this exact command again in this conversation.</source>
-        <translation type="unfinished"></translation>
+        <translation>未询问即已运行：你已允许在此对话中再次运行这条完全相同的命令。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>You edited the command before it ran.</source>
-        <translation type="unfinished"></translation>
+        <translation>你在运行前编辑了该命令。</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Runs with %1 in %2. It gets no keyboard input.</source>
         <extracomment>%1 = shell name (bash, zsh, pwsh, cmd...); %2 = full folder path</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>在 %2 中使用 %1 运行。它不接收键盘输入。</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Allow this exact command again in this conversation</source>
-        <translation type="unfinished"></translation>
+        <translation>在此对话中允许再次运行这条完全相同的命令</translation>
     </message>
     <message>
         <location line="+28"/>
         <location line="+236"/>
         <source>[earlier output is not shown here; Open full output has all of it]</source>
-        <translation type="unfinished"></translation>
+        <translation>[此处未显示较早的输出；“打开完整输出”中有全部内容]</translation>
     </message>
     <message>
         <location line="-222"/>
         <source>Run</source>
-        <translation type="unfinished">运行</translation>
+        <translation>运行</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Don&apos;t run</source>
-        <translation type="unfinished"></translation>
+        <translation>不运行</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Open full output</source>
-        <translation type="unfinished"></translation>
+        <translation>打开完整输出</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>Look closely before running it: this command %1.</source>
         <extracomment>%1 = what the command may do, such as &quot;deletes files outside the project folder&quot; (several are separated by semicolons)</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>运行前请仔细检查：此命令会%1。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Type a command to run.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入要运行的命令。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Stopping… (ending it and everything it started)</source>
-        <translation type="unfinished"></translation>
+        <translation>正在停止…（结束该命令及其启动的所有进程）</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Running… Stop ends it and everything it started.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在运行…“停止”会结束该命令及其启动的所有进程。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>✗ Not run: you chose Don&apos;t run.</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ 未运行：你选择了“不运行”。</translation>
     </message>
     <message>
         <location line="+132"/>
         <source>✗ Could not start %1: %2</source>
         <extracomment>%1 = shell name, %2 = the system&apos;s reason</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>✗ 无法启动 %1：%2</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>✗ Timed out after %n s; it was stopped with everything it started.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✗ %n 秒后超时；该命令及其启动的所有进程均已停止。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Stopped after %1 s: the AI panel was closed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒后已停止：AI 面板已关闭。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Stopped after %1 s.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 秒后已停止。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>✗ Ended abnormally after %1 s.</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %1 秒后异常结束。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>✓ Finished in %1 s (exit code 0).</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 已在 %1 秒内完成（退出代码 0）。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>✗ Exit code %1 after %2 s.</source>
-        <translation type="unfinished"></translation>
+        <translation>✗ %2 秒后以退出代码 %1 结束。</translation>
     </message>
     <message>
         <location line="+88"/>
         <source>The saved output could not be opened: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法打开已保存的输出：%1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Command output</source>
-        <translation type="unfinished"></translation>
+        <translation>命令输出</translation>
     </message>
     <message>
         <source>Local Ollama models only. Default: %1 tokens (%2 for the first message of a plain Chat, which Ollama answers as a single prompt), or the model&apos;s own smaller trained window; a larger Modelfile num_ctx is used too. Set a value to let the assistant use the model&apos;s window up to this limit. A larger window lets the model see more and uses more memory. A Modelfile num_ctx smaller than the default does not lower it: set a smaller limit here for that. Cloud and other servers use the window they report.</source>
@@ -2284,88 +2284,88 @@ Context: %3 tokens · Pricing: %4</source>
     <message>
         <location filename="../src/agent_command.cpp" line="+450"/>
         <source>asks for administrator (root) rights</source>
-        <translation type="unfinished"></translation>
+        <translation>请求管理员（root）权限</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>deletes files outside the project folder</source>
-        <translation type="unfinished"></translation>
+        <translation>删除项目文件夹以外的文件</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>deletes everything in the project folder</source>
-        <translation type="unfinished"></translation>
+        <translation>删除项目文件夹中的所有内容</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>deletes a path built from a variable, which may expand to something unexpected</source>
-        <translation type="unfinished"></translation>
+        <translation>删除由变量拼成的路径，它可能展开为意料之外的内容</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>runs a script downloaded from the internet</source>
-        <translation type="unfinished"></translation>
+        <translation>运行从互联网下载的脚本</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>force-pushes or deletes branches on a remote repository</source>
-        <translation type="unfinished"></translation>
+        <translation>向远程仓库强制推送或删除其分支</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>throws away uncommitted changes or git history</source>
-        <translation type="unfinished"></translation>
+        <translation>丢弃未提交的更改或 git 历史</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>can erase or reformat a disk</source>
-        <translation type="unfinished"></translation>
+        <translation>可能擦除或重新格式化磁盘</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>shuts down or restarts the computer</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭或重启计算机</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>changes file permissions broadly or outside the project folder</source>
-        <translation type="unfinished"></translation>
+        <translation>大范围或在项目文件夹以外更改文件权限</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>ends other programs running on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>结束此计算机上运行的其他程序</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>starts processes without limit and can freeze the computer</source>
-        <translation type="unfinished"></translation>
+        <translation>无限制地启动进程，可能使计算机卡死</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>writes files outside the project folder</source>
-        <translation type="unfinished"></translation>
+        <translation>在项目文件夹以外写入文件</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>reads or uses a credentials file</source>
-        <translation type="unfinished"></translation>
+        <translation>读取或使用凭据文件</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>publishes to a public registry or release page</source>
-        <translation type="unfinished"></translation>
+        <translation>发布到公共注册表或发布页面</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>reaches the network (downloads or uploads)</source>
-        <translation type="unfinished"></translation>
+        <translation>访问网络（下载或上传）</translation>
     </message>
     <message numerus="yes">
         <location line="+1032"/>
         <source>[%n characters of output were not shown here; Open full output has everything]</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>[此处未显示 %n 个字符的输出；“打开完整输出”中有全部内容]</numerusform>
         </translation>
     </message>
 </context>
@@ -5712,7 +5712,7 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+672"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
 </context>
 <context>
@@ -5720,229 +5720,229 @@ Open it anyway?</source>
     <message>
         <location line="+58"/>
         <source>Clone a repository</source>
-        <translation type="unfinished"></translation>
+        <translation>克隆仓库</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Connect to a server</source>
-        <translation type="unfinished"></translation>
+        <translation>连接到服务器</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Copies a repository from a server, or from another folder, onto this computer with its whole history. Paste the address from the host&apos;s Code or Clone button.</source>
-        <translation type="unfinished"></translation>
+        <translation>从服务器或其他文件夹将仓库连同全部历史复制到此计算机。请粘贴托管平台上 Code 或 Clone 按钮给出的地址。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A remote is the copy of this repository on a server (GitHub, GitLab, your company&apos;s server). Paste the address from the host&apos;s Code or Clone button.</source>
-        <translation type="unfinished"></translation>
+        <translation>远程仓库是此仓库在服务器（GitHub、GitLab、你公司的服务器）上的副本。请粘贴托管平台上 Code 或 Clone 按钮给出的地址。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>A short name for this server. &quot;origin&quot; is the usual name for the main one.</source>
-        <translation type="unfinished"></translation>
+        <translation>此服务器的简短名称。主服务器通常命名为“origin”。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Name:</source>
-        <translation type="unfinished">名称：</translation>
+        <translation>名称：</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Repository address</source>
-        <translation type="unfinished"></translation>
+        <translation>仓库地址</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Address:</source>
-        <translation type="unfinished"></translation>
+        <translation>地址：</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Sign in with:</source>
-        <translation type="unfinished"></translation>
+        <translation>登录方式：</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>HTTPS (user name + token)</source>
-        <translation type="unfinished"></translation>
+        <translation>HTTPS（用户名 + 令牌）</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Works everywhere. Git asks for your password or access token the first time.</source>
-        <translation type="unfinished"></translation>
+        <translation>适用于所有环境。Git 会在第一次时询问你的密码或访问令牌。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>SSH (key)</source>
-        <translation type="unfinished"></translation>
+        <translation>SSH（密钥）</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Uses a key on this computer; no password to type once the key is added to your account.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用此计算机上的密钥；将密钥添加到你的账户后无需输入密码。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>optional</source>
-        <translation type="unfinished"></translation>
+        <translation>可选</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>User name:</source>
-        <translation type="unfinished"></translation>
+        <translation>用户名：</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remember me on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>在此计算机上记住我</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
-        <translation type="unfinished"></translation>
+        <translation>开启系统的 git 凭据管理器，它会在首次使用后保存密码或令牌。Notepatra 从不存储它。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
-        <translation type="unfinished"></translation>
+        <translation>大多数托管平台要求使用访问令牌而非密码。Git 会在你第一次获取或推送时询问；Notepatra 从不查看或存储它。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Create a key with Key Gen</source>
-        <translation type="unfinished"></translation>
+        <translation>用密码生成器创建密钥</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Opens Notepatra&apos;s Key Gen on its SSH key page.</source>
-        <translation type="unfinished"></translation>
+        <translation>打开 Notepatra 的密码生成器并转到 SSH 密钥页面。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copy public key</source>
-        <translation type="unfinished">复制公钥</translation>
+        <translation>复制公钥</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copies the public half of the key, to paste into your host&apos;s settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>复制密钥的公钥部分，以便粘贴到托管平台的设置中。</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Public key copied. Paste it into your host&apos;s SSH key settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>公钥已复制。请将其粘贴到托管平台的 SSH 密钥设置中。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Save in:</source>
-        <translation type="unfinished"></translation>
+        <translation>保存位置：</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Browse...</source>
-        <translation type="unfinished">浏览...</translation>
+        <translation>浏览...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Choose the folder to clone into.</source>
-        <translation type="unfinished"></translation>
+        <translation>选择要克隆到的文件夹。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Clone into</source>
-        <translation type="unfinished"></translation>
+        <translation>克隆到</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Test connection</source>
-        <translation type="unfinished"></translation>
+        <translation>测试连接</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Checks that the address works and that you can sign in, without changing anything.</source>
-        <translation type="unfinished"></translation>
+        <translation>检查地址是否可用以及能否登录，不做任何更改。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+154"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="-152"/>
         <location line="+154"/>
         <source>Close without changing anything.</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭，不做任何更改。</translation>
     </message>
     <message>
         <location line="-153"/>
         <source>Clone</source>
-        <translation type="unfinished"></translation>
+        <translation>克隆</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Connect</source>
-        <translation type="unfinished"></translation>
+        <translation>连接</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copies the repository and opens the folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>复制仓库并打开该文件夹。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Adds the server as a remote of this repository.</source>
-        <translation type="unfinished"></translation>
+        <translation>将该服务器添加为此仓库的远程仓库。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Paste the repository&apos;s address first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先粘贴仓库地址。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Give the remote a name, for example origin.</source>
-        <translation type="unfinished"></translation>
+        <translation>请为远程仓库命名，例如 origin。</translation>
     </message>
     <message>
         <location line="+84"/>
         <source>Paste an https:// or git@ address.</source>
-        <translation type="unfinished"></translation>
+        <translation>请粘贴 https:// 或 git@ 地址。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A repository in a folder on this computer: no sign-in needed.</source>
-        <translation type="unfinished"></translation>
+        <translation>此计算机上某个文件夹中的仓库：无需登录。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Host: %1 · Protocol: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>主机：%1 · 协议：%2</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>No SSH key found in %1. Create one with Key Gen, then add its public half to your account.</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %1 中未找到 SSH 密钥。请用密码生成器创建一个，然后将其公钥部分添加到你的账户。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Key in use: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在使用的密钥：%1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Open %1&apos;s Add SSH key page</source>
-        <translation type="unfinished"></translation>
+        <translation>打开 %1 的“添加 SSH 密钥”页面</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Stop</source>
-        <translation type="unfinished">停止</translation>
+        <translation>停止</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stop the check or the download now.</source>
-        <translation type="unfinished"></translation>
+        <translation>立即停止检查或下载。</translation>
     </message>
 </context>
 <context>
@@ -5950,199 +5950,199 @@ Open it anyway?</source>
     <message>
         <location filename="../src/git_engine.cpp" line="+153"/>
         <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
-        <translation type="unfinished"></translation>
+        <translation>该地址中包含密码，而 Notepatra 不保留任何密码副本，因此无法在此撤销。如有需要，请在服务器设置中更改地址。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Another git program is working in this repository right now (it holds a lock file). Wait for it to finish, then try again. If no git program is running, the lock was left behind by a crash: delete %1, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>另一个 git 程序正在此仓库中工作（它持有一个锁文件）。请等待其完成后重试。如果没有 git 程序在运行，则该锁是崩溃后遗留的：请删除 %1，然后重试。</translation>
     </message>
     <message>
         <location line="+44"/>
         <source>the .lock file git names</source>
-        <translation type="unfinished"></translation>
+        <translation>git 所指出的 .lock 文件</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>此计算机尚未信任服务器的 SSH 密钥。请先从终端连接一次（ssh -T）以接受它，然后重试。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The server needs you to sign in. Set up an SSH key, or turn on &quot;Remember me&quot; so git&apos;s credential manager can ask you once, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器要求你登录。请设置 SSH 密钥，或开启“在此计算机上记住我”，让 git 凭据管理器询问你一次，然后重试。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Couldn&apos;t reach the server. Check the address and your connection, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法连接到服务器。请检查地址和网络连接，然后重试。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Git couldn&apos;t find that repository, branch or file. Check the name or address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 找不到该仓库、分支或文件。请检查名称或地址。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Some files have conflicts. Pick a side for each file (or edit it), mark it resolved, then Continue. Or Abort to go back.</source>
-        <translation type="unfinished"></translation>
+        <translation>部分文件存在冲突。请为每个文件选择一方（或编辑它），标记为已解决，然后点击“继续”。或点击“中止”返回。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Some files still have conflicts. Resolve or discard them first, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>部分文件仍有冲突。请先解决或放弃这些冲突，然后重试。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Your unsaved changes to some files would be overwritten. Commit (Save version), stash or discard them first.</source>
-        <translation type="unfinished"></translation>
+        <translation>某些文件中未保存的更改将被覆盖。请先提交（保存版本）、贮藏或放弃这些更改。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>The server has newer commits than you. Pull (Get latest) first, then push again.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器上有比你更新的提交。请先拉取（获取最新），然后再推送。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The server branch changed since Notepatra last looked, so nothing was changed there. Fetch, check what changed, then decide again.</source>
-        <translation type="unfinished"></translation>
+        <translation>自 Notepatra 上次查看以来，服务器分支已发生变化，因此服务器上未做任何更改。请先获取，查看变化内容，然后重新决定。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Git isn&apos;t installed or isn&apos;t on the PATH. Install git, then restart Notepatra.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 未安装或不在 PATH 中。请安装 git，然后重新启动 Notepatra。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 was cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 已取消。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 took too long and was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 耗时过长，已被停止。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1 failed: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 失败：%2</translation>
     </message>
     <message>
         <location line="+3"/>
         <location filename="../src/git_engine_undo.cpp" line="+281"/>
         <source>Git said: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 提示：%1</translation>
     </message>
     <message>
         <location line="+86"/>
         <source>git could not be started</source>
-        <translation type="unfinished"></translation>
+        <translation>无法启动 git</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>(stopped: took too long)</source>
-        <translation type="unfinished"></translation>
+        <translation>（已停止：耗时过长）</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>(cancelled)</source>
-        <translation type="unfinished"></translation>
+        <translation>（已取消）</translation>
     </message>
     <message>
         <location line="+153"/>
         <source>it stopped with status %1</source>
-        <translation type="unfinished"></translation>
+        <translation>它以状态 %1 结束</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>Patches are being applied (git am) in this repository. Finish with git am --continue, or stop with git am --abort, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>此仓库中正在应用补丁（git am）。请用 git am --continue 完成，或用 git am --abort 停止，然后重试。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>A merge is in progress. Finish it (Continue) or abort it first, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在进行合并。请先完成（继续）或中止，然后重试。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>A rebase or history rewrite is in progress. Finish it (Continue) or abort it first, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在进行变基或历史改写。请先完成（继续）或中止，然后重试。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>A cherry-pick is in progress. Finish it (Continue) or abort it first, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在进行拣选。请先完成（继续）或中止，然后重试。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>A revert is in progress. Finish it (Continue) or abort it first, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在进行还原。请先完成（继续）或中止，然后重试。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>A bisect is in progress (git bisect). End it with git bisect reset first, then try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>正在进行二分查找（git bisect）。请先用 git bisect reset 结束它，然后重试。</translation>
     </message>
     <message>
         <location line="+185"/>
         <source>the saved versions are no longer in the repository (a clean-up such as git gc removed them), so nothing was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存的版本已不在仓库中（被 git gc 等清理操作删除），因此未做任何更改</translation>
     </message>
     <message>
         <location line="+515"/>
         <source>%1 is a folder now (it was a file). Move it out of the way first; nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 现在是文件夹（原来是文件）。请先将其移走；未做任何更改。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 is a file now (it was a folder). Move it out of the way first; nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 现在是文件（原来是文件夹）。请先将其移走；未做任何更改。</translation>
     </message>
     <message>
         <location line="+186"/>
         <source>both deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>双方删除</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>added by us</source>
-        <translation type="unfinished"></translation>
+        <translation>我方添加</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>deleted by them</source>
-        <translation type="unfinished"></translation>
+        <translation>对方删除</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>added by them</source>
-        <translation type="unfinished"></translation>
+        <translation>对方添加</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>deleted by us</source>
-        <translation type="unfinished"></translation>
+        <translation>我方删除</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>both added</source>
-        <translation type="unfinished"></translation>
+        <translation>双方添加</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>both modified</source>
-        <translation type="unfinished"></translation>
+        <translation>双方修改</translation>
     </message>
     <message>
         <location line="+169"/>
         <source>The folder doesn&apos;t exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>该文件夹不存在。</translation>
     </message>
     <message>
         <location line="+7"/>
         <location filename="../src/mcp_bridge_git.cpp" line="+552"/>
         <source>Git isn&apos;t installed or isn&apos;t on the PATH.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 未安装或不在 PATH 中。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -6154,77 +6154,77 @@ Open it anyway?</source>
         <location line="+2046"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
-        <translation type="unfinished"></translation>
+        <translation>此文件夹不是 git 仓库。</translation>
     </message>
     <message>
         <location line="-2736"/>
         <source>The %1 it started is still in progress: Continue or Abort it.</source>
-        <translation type="unfinished"></translation>
+        <translation>它启动的 %1 仍在进行中：请继续或中止它。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
-        <translation type="unfinished"></translation>
+        <translation>git 的锁文件 %1 仍然存在。如果没有 git 程序在运行，请删除它，然后继续。</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Notepatra stopped while this was running (it was closed or crashed).</source>
-        <translation type="unfinished"></translation>
+        <translation>运行期间 Notepatra 停止了（被关闭或崩溃）。</translation>
     </message>
     <message>
         <location line="+160"/>
         <source>Once it is done, Undo again finishes the job.</source>
-        <translation type="unfinished"></translation>
+        <translation>完成后，再次撤销即可完成该操作。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Your post-checkout hook reported a problem afterwards (what was done stands): %1</source>
-        <translation type="unfinished"></translation>
+        <translation>之后你的 post-checkout 钩子报告了问题（已完成的操作保持不变）：%1</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>Nothing changed, so there is nothing to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有任何更改，因此无需撤销。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The action failed, so there is nothing to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>操作失败，因此无需撤销。</translation>
     </message>
     <message>
         <location line="+74"/>
         <location filename="../src/git_engine_undo.cpp" line="+14"/>
         <source>That activity entry no longer exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>该活动条目已不存在。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location filename="../src/git_engine_undo.cpp" line="+2"/>
         <source>This was already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>此操作已被撤销。</translation>
     </message>
     <message>
         <location line="+251"/>
         <source>Enter a server address.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入服务器地址。</translation>
     </message>
     <message numerus="yes">
         <location line="+12"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>服务器在 %n 秒内没有响应。请检查地址和网络，然后重试。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Connection test</source>
-        <translation type="unfinished"></translation>
+        <translation>连接测试</translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>Connected. The server has %n branch(es).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已连接。服务器上有 %n 个分支。</numerusform>
         </translation>
     </message>
     <message>
@@ -6236,226 +6236,226 @@ Open it anyway?</source>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
         <location filename="../src/git_engine_undo.cpp" line="+1088"/>
         <source>Unknown commit %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的提交 %1。</translation>
     </message>
     <message>
         <location line="-1428"/>
         <source>Choose a file inside the repository.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择仓库内的文件。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 doesn&apos;t exist in your files.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的文件中不存在 %1。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+22"/>
         <source>%1 is too big to show here.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 太大，无法在此显示。</translation>
     </message>
     <message>
         <location line="-11"/>
         <source>Unknown revision %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的修订版本 %1。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>%1 isn&apos;t in that version.</source>
-        <translation type="unfinished"></translation>
+        <translation>该版本中没有 %1。</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>Switch to %1 (checkout)</source>
-        <translation type="unfinished"></translation>
+        <translation>切换到 %1（checkout）</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>There is no branch, tag or commit named &quot;%1&quot;.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有名为“%1”的分支、标签或提交。</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>Switching to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在切换到 %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>You&apos;re now on branch %1. Your files show that branch&apos;s version.</source>
-        <translation type="unfinished"></translation>
+        <translation>你现在位于分支 %1。你的文件显示的是该分支的版本。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>You&apos;re now looking at %1 directly (no branch). Create a branch here if you want to keep new commits.</source>
-        <translation type="unfinished"></translation>
+        <translation>你现在直接查看的是 %1（不在任何分支上）。如需保留新的提交，请在此处创建分支。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Switch back to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>切换回 %1。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Create branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>创建分支 %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&quot;%1&quot; can&apos;t be a branch name. Use letters, numbers, - and /, without spaces.</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”不能用作分支名称。请使用字母、数字、- 和 /，不要包含空格。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>A branch named %1 already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>名为 %1 的分支已存在。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Unknown starting point.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的起点。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Creating branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在创建分支 %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Made a new branch %1 and switched to it. New commits go there.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建新分支 %1 并切换到该分支。新的提交将进入该分支。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Made a new branch %1 at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>已在 %2 处创建新分支 %1。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Delete branch %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>再次删除分支 %1。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename branch %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>将分支 %1 重命名为 %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>&quot;%1&quot; can&apos;t be a branch name.</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”不能用作分支名称。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Renaming branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在重命名分支 %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch %1 is now called %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>分支 %1 现已更名为 %2。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename %1 back to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %1 改回 %2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>删除分支 %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+108"/>
         <source>There is no local branch named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有名为 %1 的本地分支。</translation>
     </message>
     <message>
         <location line="-96"/>
         <source>Branch %1 has commits that no other branch has. Delete it anyway? (Undo can bring it back.)</source>
-        <translation type="unfinished"></translation>
+        <translation>分支 %1 包含其他分支所没有的提交。仍要删除吗？（撤销可以恢复它。）</translation>
     </message>
     <message>
         <location line="+5"/>
         <location filename="../src/git_engine_undo.cpp" line="-831"/>
         <source>Deleting branch %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在删除分支 %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deleted branch %1 (it was at %2). Its commits are kept for Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除分支 %1（原指向 %2）。其提交会保留以便撤销。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Bring branch %1 back at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %2 处恢复分支 %1。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Track %1 as %2</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %1 跟踪为 %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>There is no server branch %1. Fetch first.</source>
-        <translation type="unfinished"></translation>
+        <translation>不存在服务器分支 %1。请先获取。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Can&apos;t use %1 as the local branch name (it is taken or invalid).</source>
-        <translation type="unfinished"></translation>
+        <translation>不能将 %1 用作本地分支名称（已被占用或无效）。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Tracking %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在跟踪 %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Made local branch %1 that follows %2 on the server.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建跟随服务器上 %2 的本地分支 %1。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Delete local branch %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>再次删除本地分支 %1。</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Link %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %1 关联到 %2</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Linking %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在关联 %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 no longer follows a server branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 不再跟随服务器分支。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 now follows %2: Pull and Push use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 现在跟随 %2：拉取和推送将使用它。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Put back %1&apos;s previous link.</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复 %1 之前的关联。</translation>
     </message>
     <message>
         <location line="+42"/>
         <source>Stage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>暂存 %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>Stage %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>暂存 %n 个文件</numerusform>
         </translation>
     </message>
     <message>
@@ -6464,151 +6464,151 @@ Open it anyway?</source>
         <location line="+79"/>
         <location line="+856"/>
         <source>No files were chosen.</source>
-        <translation type="unfinished"></translation>
+        <translation>未选择任何文件。</translation>
     </message>
     <message>
         <location line="-985"/>
         <location line="+28"/>
         <source>Staging</source>
-        <translation type="unfinished"></translation>
+        <translation>正在暂存</translation>
     </message>
     <message numerus="yes">
         <location line="-24"/>
         <source>Marked %n file(s) to go into the next commit.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已将 %n 个文件标记为加入下一次提交。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+28"/>
         <source>Unstage them again.</source>
-        <translation type="unfinished"></translation>
+        <translation>再次取消暂存。</translation>
     </message>
     <message>
         <location line="-21"/>
         <source>Stage all changes</source>
-        <translation type="unfinished"></translation>
+        <translation>暂存所有更改</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>There are no changes to stage.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有可暂存的更改。</translation>
     </message>
     <message numerus="yes">
         <location line="+11"/>
         <source>Marked all changes (%n file(s)) to go into the next commit.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已将所有更改（%n 个文件）标记为加入下一次提交。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Unstage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>取消暂存 %1</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>Unstage %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>取消暂存 %n 个文件</numerusform>
         </translation>
     </message>
     <message>
         <location line="+24"/>
         <location line="+38"/>
         <source>Unstaging</source>
-        <translation type="unfinished"></translation>
+        <translation>正在取消暂存</translation>
     </message>
     <message numerus="yes">
         <location line="-35"/>
         <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已将 %n 个文件移出下一次提交。文件中的更改保持不变。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+36"/>
         <source>Stage them again.</source>
-        <translation type="unfinished"></translation>
+        <translation>重新暂存。</translation>
     </message>
     <message>
         <location line="-29"/>
         <source>Unstage everything</source>
-        <translation type="unfinished"></translation>
+        <translation>全部取消暂存</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Nothing is staged.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有已暂存的内容。</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Nothing is staged now. The files keep your changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>现在没有已暂存的内容。文件中的更改保持不变。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Discard changes to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>放弃对 %1 的更改</translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>Discard changes to %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>放弃对 %n 个文件的更改</numerusform>
         </translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Those files have no changes to discard.</source>
-        <translation type="unfinished"></translation>
+        <translation>这些文件没有可放弃的更改。</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+111"/>
         <source>Couldn&apos;t save a safety copy first, so nothing was discarded: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法先保存安全副本，因此未放弃任何内容：%1</translation>
     </message>
     <message>
         <location line="-86"/>
         <source>Bring the discarded changes back from the safety copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>从安全副本中恢复已放弃的更改。</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+121"/>
         <source>Part of it was done before git stopped; Undo brings it all back from the safety copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>git 停止前已完成了一部分；撤销会从安全副本中将其全部恢复。</translation>
     </message>
     <message>
         <location line="-109"/>
         <location line="+103"/>
         <source>Discarding</source>
-        <translation type="unfinished"></translation>
+        <translation>正在放弃</translation>
     </message>
     <message>
         <location line="-76"/>
         <source>Deleting new files</source>
-        <translation type="unfinished"></translation>
+        <translation>正在删除新文件</translation>
     </message>
     <message numerus="yes">
         <location line="+5"/>
         <source>Threw away the changes to %n file(s); they match the last commit again. A safety copy is kept, so Undo brings the changes back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已丢弃 %n 个文件的更改；它们已恢复为与上次提交一致。已保留安全副本，因此撤销可以找回这些更改。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>There were no changes to keep a copy of.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有需要保留副本的更改。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Discard all changes</source>
-        <translation type="unfinished"></translation>
+        <translation>放弃所有更改</translation>
     </message>
     <message>
         <location line="+6"/>
@@ -6617,160 +6617,160 @@ Open it anyway?</source>
         <location filename="../src/git_engine_extra.cpp" line="-11"/>
         <location filename="../src/git_engine_undo.cpp" line="+818"/>
         <source>Finish or abort the %1 in progress first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先完成或中止正在进行的 %1。</translation>
     </message>
     <message>
         <location line="-210"/>
         <source>There are no changes to discard.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有可放弃的更改。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Bring every discarded change back from the safety copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>从安全副本中恢复所有已放弃的更改。</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Threw away every change, new files too. A safety copy is kept, so Undo brings it all back.</source>
-        <translation type="unfinished"></translation>
+        <translation>已丢弃所有更改，包括新文件。已保留安全副本，因此撤销可以全部找回。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Threw away every change to tracked files. A safety copy is kept, so Undo brings it all back.</source>
-        <translation type="unfinished"></translation>
+        <translation>已丢弃对已跟踪文件的所有更改。已保留安全副本，因此撤销可以全部找回。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Reset to %1 (%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>重置到 %1（%2）</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Unknown reset mode %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的重置模式 %1。</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Couldn&apos;t save a safety copy first, so nothing was reset: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法先保存安全副本，因此未重置任何内容：%1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Reset</source>
-        <translation type="unfinished">重置</translation>
+        <translation>重置</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Moved the branch back to %1. Undo moves it forward again.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将分支移回 %1。撤销可将其再次前移。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Move the branch back to %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>将分支移回 %1。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Amend the last commit</source>
-        <translation type="unfinished"></translation>
+        <translation>修补上一次提交</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Commit (Save version)</source>
-        <translation type="unfinished"></translation>
+        <translation>提交（保存版本）</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Write a short note saying what changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>请写一段简短说明，描述更改了什么。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>There is no commit to amend yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚无可修补的提交。</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+86"/>
         <source>Couldn&apos;t write the commit message: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法写入提交说明：%1</translation>
     </message>
     <message>
         <location line="-71"/>
         <source>Nothing is staged. Stage the files to save first.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有已暂存的内容。请先暂存要保存的文件。</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+78"/>
         <source>Git needs your name and email before the first commit. Set them in the Identity step.</source>
-        <translation type="unfinished"></translation>
+        <translation>首次提交前，Git 需要你的姓名和邮箱。请在“向导”的姓名和邮箱步骤中设置。</translation>
     </message>
     <message>
         <location line="-74"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>提交</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Replaced the last commit with %1 (new note and staged files).</source>
-        <translation type="unfinished"></translation>
+        <translation>已用 %1 替换上一次提交（新的说明和已暂存的文件）。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Saved a version %1 on %2 with your note. It is only on this computer until you Push.</source>
-        <translation type="unfinished"></translation>
+        <translation>已在 %2 上保存版本 %1 及你的说明。在推送之前，它只存在于此计算机上。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>(no branch)</source>
-        <translation type="unfinished"></translation>
+        <translation>（无分支）</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Put the commit back as it was before the amend; the amended changes stay staged.</source>
-        <translation type="unfinished"></translation>
+        <translation>将提交恢复为修补前的样子；修补时加入的更改仍保持暂存。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Take the commit back; its changes stay staged, nothing is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>撤回该提交；其更改仍保持暂存，不会丢失任何内容。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Restore version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复版本 %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Unknown version %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的版本 %1。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Some files still have conflicts. Resolve them (or discard them) first, then restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>部分文件仍有冲突。请先解决（或放弃）这些冲突，然后再恢复。</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Saving a version</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存版本</translation>
     </message>
     <message>
         <location line="+41"/>
         <location filename="../src/git_engine_undo.cpp" line="-312"/>
         <source>Nothing was changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>未做任何更改。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Not everything could be put back yet. Undo puts your files, staging and branch back as they were.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未能全部恢复。撤销会将你的文件、暂存区和分支恢复原样。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Put your files, staging and branch back as they were before the restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>将你的文件、暂存区和分支恢复为恢复操作之前的样子。</translation>
     </message>
     <message>
         <location line="+11"/>
@@ -6778,1478 +6778,1478 @@ Open it anyway?</source>
         <location line="+81"/>
         <location line="+839"/>
         <source>Couldn&apos;t save a safety copy first, so nothing changed: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法先保存安全副本，因此未做任何更改：%1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Saving your current files</source>
-        <translation type="unfinished"></translation>
+        <translation>正在保存你当前的文件</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Saved before restoring %1</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复 %1 前保存</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Restoring</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restored the version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已恢复版本 %1</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的文件已恢复为 %1 中的样子，并已保存为新版本。中间的各个版本仍会保留。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Go back to your files as they were before the restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>将文件恢复为恢复操作之前的样子。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Stash changes (put aside)</source>
-        <translation type="unfinished"></translation>
+        <translation>贮藏更改（暂时搁置）</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>There are no changes to stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有可贮藏的更改。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+12"/>
         <source>Stash</source>
-        <translation type="unfinished"></translation>
+        <translation>贮藏</translation>
     </message>
     <message>
         <location line="-5"/>
         <source>Put your changes aside; your files match the last commit now. Pop the stash to bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将你的更改暂时搁置；你的文件现在与上次提交一致。弹出贮藏即可找回这些更改。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Your changes were put in a stash before git stopped. Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>git 停止前，你的更改已放入贮藏。撤销可以找回它们。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Bring the stashed changes back (pop).</source>
-        <translation type="unfinished"></translation>
+        <translation>找回已贮藏的更改（弹出）。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Pop stash %1 (bring back)</source>
-        <translation type="unfinished"></translation>
+        <translation>弹出贮藏 %1（找回）</translation>
     </message>
     <message>
         <location line="+6"/>
         <location line="+54"/>
         <location filename="../src/git_engine_extra.cpp" line="-128"/>
         <source>There is no stash %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>不存在贮藏 %1。</translation>
     </message>
     <message>
         <location line="-37"/>
         <source>Pop stash</source>
-        <translation type="unfinished"></translation>
+        <translation>弹出贮藏</translation>
     </message>
     <message>
         <location line="+2"/>
         <location filename="../src/git_engine_extra.cpp" line="+25"/>
         <source>The stash conflicts with your files. It is still kept. Fix the conflicts or Undo to go back.</source>
-        <translation type="unfinished"></translation>
+        <translation>贮藏与你的文件冲突。该贮藏仍会保留。请解决冲突，或撤销以返回。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Put your files back as before the pop.</source>
-        <translation type="unfinished"></translation>
+        <translation>将文件恢复为弹出之前的样子。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Brought the stashed changes back into your files and removed the stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将贮藏的更改恢复到你的文件中，并移除了该贮藏。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Put the changes back into the stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>将更改放回贮藏。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete stash %1</source>
-        <translation type="unfinished"></translation>
+        <translation>删除贮藏 %1</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Delete stash</source>
-        <translation type="unfinished"></translation>
+        <translation>删除贮藏</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted the stash &quot;%1&quot;. A copy is kept for Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除贮藏“%1”。已保留一份副本以便撤销。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Put the stash back.</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复该贮藏。</translation>
     </message>
     <message numerus="yes">
         <location line="+39"/>
         <source>%n file(s) have conflicts. Pick a side for each (or edit it), mark it resolved, then Continue. Or Abort, or Undo.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个文件存在冲突。请为每个文件选择一方（或编辑它），标记为已解决，然后点击“继续”。也可以中止或撤销。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Abort and go back to how things were before.</source>
-        <translation type="unfinished"></translation>
+        <translation>中止并恢复到之前的状态。</translation>
     </message>
     <message>
         <location line="+9"/>
         <location filename="../src/git_engine_extra.cpp" line="+68"/>
         <source>Already up to date; nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>已是最新；没有任何更改。</translation>
     </message>
     <message>
         <location line="+9"/>
         <location filename="../src/git_engine_extra.cpp" line="+13"/>
         <source>Move %1 back to %2 (your uncommitted work is kept).</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %1 移回 %2（你未提交的工作会保留）。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Merge %1 into the current branch</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %1 合并到当前分支</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Unknown branch or commit %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的分支或提交 %1。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Merge</source>
-        <translation type="unfinished"></translation>
+        <translation>合并</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Brought the changes from %1 into this branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 %1 中的更改并入此分支。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Revert %1 (undo it with a new commit)</source>
-        <translation type="unfinished"></translation>
+        <translation>还原 %1（用新提交撤销它）</translation>
     </message>
     <message>
         <location line="+12"/>
         <location filename="../src/git_engine_undo.cpp" line="-487"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>还原</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Made a new commit that undoes %1. History is kept, so this is safe even after a push.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建一个撤销 %1 的新提交。历史记录会保留，因此即使推送后也很安全。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Copy commit %1 here (cherry-pick)</source>
-        <translation type="unfinished"></translation>
+        <translation>将提交 %1 复制到此处（拣选）</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Cherry-pick</source>
-        <translation type="unfinished"></translation>
+        <translation>拣选</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Copied the changes of %1 onto this branch as a new commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 %1 的更改作为新提交复制到此分支。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Resolve %1 (keep %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>解决 %1（保留 %2）</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Choose ours or theirs.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择我方或对方。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>%1 has no conflict.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 没有冲突。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Couldn&apos;t save a safety copy of %1 first, so nothing changed: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>无法先保存 %1 的安全副本，因此未做任何更改：%2</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Resolving %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在解决 %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Kept your version of %1 and marked it resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保留 %1 的你的版本，并标记为已解决。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Took the incoming version of %1 and marked it resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>已采用 %1 的传入版本，并标记为已解决。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Put the conflict back in %1, with the file as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %1 恢复为原来的冲突状态，文件内容也恢复原样。</translation>
     </message>
     <message numerus="yes">
         <location line="+7"/>
         <source>Mark %n file(s) resolved</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>将 %n 个文件标记为已解决</numerusform>
         </translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Marking resolved</source>
-        <translation type="unfinished"></translation>
+        <translation>正在标记为已解决</translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>Marked %n file(s) as resolved with their current content.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已将 %n 个文件按当前内容标记为已解决。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Mark them as conflicted again; their content stays as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>将它们重新标记为冲突；内容保持不变。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Create tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>创建标签 %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>&quot;%1&quot; can&apos;t be a tag name.</source>
-        <translation type="unfinished"></translation>
+        <translation>“%1”不能用作标签名称。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Tag %1 already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>标签 %1 已存在。</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Creating tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在创建标签 %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Labelled %1 as %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 %1 标记为 %2。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Delete tag %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>再次删除标签 %1。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>删除标签 %1</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>There is no tag %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>不存在标签 %1。</translation>
     </message>
     <message>
         <location line="+6"/>
         <location filename="../src/git_engine_undo.cpp" line="-177"/>
         <source>Deleting tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在删除标签 %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted tag %1 on this computer.</source>
-        <translation type="unfinished"></translation>
+        <translation>已在此计算机上删除标签 %1。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Bring tag %1 back.</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复标签 %1。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Push tag %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>将标签 %1 推送到 %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Unknown remote or tag.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的远程仓库或标签。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Pushing tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在推送标签 %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Uploaded tag %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将标签 %1 上传到 %2。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete tag %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>从 %2 删除标签 %1。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Delete the tag from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>从服务器删除该标签</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Others may already have downloaded it.</source>
-        <translation type="unfinished"></translation>
+        <translation>其他人可能已经下载了它。</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Add server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>添加服务器 %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Use a simple name (like origin) and the repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>请使用简单的名称（如 origin）和仓库地址。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Adding server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在添加服务器 %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A server named %1 already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>名为 %1 的服务器已存在。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This repository now knows the server %1 as &quot;%2&quot;. Fetch or Push to use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>此仓库现已将服务器 %1 记为“%2”。获取或推送即可使用它。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Remove server %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>再次移除服务器 %1。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Remove server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>移除服务器 %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unknown server %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的服务器 %1。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>There is no server named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有名为 %1 的服务器。</translation>
     </message>
     <message>
         <location line="+38"/>
         <location filename="../src/git_engine_undo.cpp" line="+29"/>
         <source>Removing server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在移除服务器 %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This repository no longer knows the server %1. Nothing on the server changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>此仓库已不再记录服务器 %1。服务器上没有任何更改。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Add server %1 back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>按原样重新添加服务器 %1。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename server %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>将服务器 %1 重命名为 %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Use a simple name like origin.</source>
-        <translation type="unfinished"></translation>
+        <translation>请使用 origin 这样的简单名称。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Renaming server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在重命名服务器 %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Server %1 is now called %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器 %1 现已更名为 %2。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename server %1 back to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>将服务器 %1 改回 %2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Change the address of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>更改 %1 的地址</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Enter the repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入仓库地址。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Changing the address of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在更改 %1 的地址</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 now points to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 现在指向 %2。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Point %1 back to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %1 改回指向 %2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Fetch (Check the server for news)</source>
-        <translation type="unfinished"></translation>
+        <translation>获取（检查服务器上的新内容）</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translation>获取</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Downloaded what&apos;s new on the servers. Your files and branches didn&apos;t change; Pull to bring changes in.</source>
-        <translation type="unfinished"></translation>
+        <translation>已下载服务器上的新内容。你的文件和分支没有变化；拉取即可并入更改。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fetch only downloads; nothing of yours changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>获取只会下载；你的内容没有任何变化。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Pull (Get latest)</source>
-        <translation type="unfinished"></translation>
+        <translation>拉取（获取最新）</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+174"/>
         <location filename="../src/git_engine_extra.cpp" line="-57"/>
         <source>Unknown server or branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的服务器或分支。</translation>
     </message>
     <message>
         <location line="-169"/>
         <location line="+47"/>
         <location filename="../src/git_engine_extra.cpp" line="+6"/>
         <source>You&apos;re not on a branch. Switch to a branch first.</source>
-        <translation type="unfinished"></translation>
+        <translation>你当前不在任何分支上。请先切换到某个分支。</translation>
     </message>
     <message>
         <location line="-31"/>
         <location filename="../src/git_engine_extra.cpp" line="+19"/>
         <source>This branch isn&apos;t linked to a server branch yet. Push it with &quot;link to server&quot; first, or choose the server and branch to pull.</source>
-        <translation type="unfinished"></translation>
+        <translation>此分支尚未关联到服务器分支。请先以“关联到服务器”的方式推送它，或选择要拉取的服务器和分支。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location filename="../src/git_engine_extra.cpp" line="+14"/>
         <source>Pull</source>
-        <translation type="unfinished"></translation>
+        <translation>拉取</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Got the latest changes from the server and merged them into your branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>已从服务器获取最新更改并合并到你的分支。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Push (Upload)</source>
-        <translation type="unfinished"></translation>
+        <translation>推送（上传）</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>There is no local branch %1 (make a commit first).</source>
-        <translation type="unfinished"></translation>
+        <translation>不存在本地分支 %1（请先提交）。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Add a server first (Connect a host), then push.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先添加服务器（“连接托管平台”），然后推送。</translation>
     </message>
     <message>
         <location line="+39"/>
         <location filename="../src/git_engine_undo.cpp" line="+170"/>
         <source>Push</source>
-        <translation type="unfinished"></translation>
+        <translation>推送</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The server already had everything; nothing was uploaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器上已有全部内容；未上传任何内容。</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Uploaded branch %1 to %2 as a new branch there.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将分支 %1 作为新分支上传到 %2。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Uploaded your new commits on %1 to %2 (%3 to %4).</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 %1 上的新提交上传到 %2（%3 → %4）。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>A push can&apos;t be taken back silently. Choose Revert and push (safe), or move the server back.</source>
-        <translation type="unfinished"></translation>
+        <translation>推送无法悄悄撤回。请选择“还原并推送（安全）”，或将服务器回退。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Revert and push (safe)</source>
-        <translation type="unfinished"></translation>
+        <translation>还原并推送（安全）</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Makes new commits that undo the uploaded ones and uploads them. History is kept, so nobody&apos;s copy breaks.</source>
-        <translation type="unfinished"></translation>
+        <translation>创建撤销已上传提交的新提交并上传。历史记录会保留，因此不会破坏任何人的副本。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Delete the branch from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>从服务器删除该分支</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>回退服务器</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deletes %1 on %2. Anyone who already downloaded it keeps a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 %2 上的 %1。已下载过的人仍会保留副本。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Moves %1 on %2 back to %3 with --force-with-lease. Anyone who already downloaded the new commits will have problems; use only if nobody else uses this branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用 --force-with-lease 将 %2 上的 %1 回退到 %3。已下载新提交的人会遇到问题；仅在没有其他人使用此分支时使用。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Delete %1 from server %2</source>
-        <translation type="unfinished"></translation>
+        <translation>从服务器 %2 删除 %1</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Deleting %1 from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>正在从服务器删除 %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted branch %1 on %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除 %2 上的分支 %1。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Notepatra had no copy of that branch (fetch first next time), so it can&apos;t be put back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra 没有该分支的副本（下次请先获取），因此无法恢复。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Upload branch %1 to %2 again at %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 处将分支 %1 重新上传到 %2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Clone %1</source>
-        <translation type="unfinished"></translation>
+        <translation>克隆 %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Choose a repository address and an empty or new folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择仓库地址以及一个空文件夹或新文件夹。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Clone</source>
-        <translation type="unfinished"></translation>
+        <translation>克隆</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Downloaded the repository into %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将仓库下载到 %1。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>To undo a clone, delete the folder %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>要撤销克隆，请删除文件夹 %1。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Turn on versions for this folder (git init)</source>
-        <translation type="unfinished"></translation>
+        <translation>为此文件夹开启版本管理（git init）</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Choose an existing folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择一个已有的文件夹。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Versions are already on for this folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>此文件夹已开启版本管理。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Turning on versions</source>
-        <translation type="unfinished"></translation>
+        <translation>正在开启版本管理</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>This folder now keeps versions. Nothing is saved yet: save a version to start the timeline.</source>
-        <translation type="unfinished"></translation>
+        <translation>此文件夹现在会保留版本。尚未保存任何内容：保存一个版本即可开始时间线。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>To turn versions off again, delete the hidden .git folder in %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>要再次关闭版本管理，请删除 %1 中隐藏的 .git 文件夹。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Set your name and email</source>
-        <translation type="unfinished"></translation>
+        <translation>设置姓名和邮箱</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Enter your name and an email address.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入你的姓名和邮箱地址。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Setting your identity</source>
-        <translation type="unfinished"></translation>
+        <translation>正在设置你的身份信息</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Your commits will be signed as %1 &lt;%2&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的提交将署名为 %1 &lt;%2&gt;。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Put back the previous name and email.</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复之前的姓名和邮箱。</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Remember me (sign-in)</source>
-        <translation type="unfinished"></translation>
+        <translation>记住我（登录）</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Setting up sign-in</source>
-        <translation type="unfinished"></translation>
+        <translation>正在设置登录</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Git will remember your sign-in in memory for an hour. No keychain helper was found on this computer; nothing is written to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 会在内存中记住你的登录信息一小时。此计算机上未找到钥匙串辅助程序；不会向磁盘写入任何内容。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Git will remember your sign-in in this computer&apos;s keychain (%1). Notepatra never stores passwords or tokens itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 会将你的登录信息记在此计算机的钥匙串（%1）中。Notepatra 本身从不存储密码或令牌。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复之前的登录设置。</translation>
     </message>
     <message>
         <location filename="../src/git_engine_extra.cpp" line="-94"/>
         <source>Apply stash %1 (keep it)</source>
-        <translation type="unfinished"></translation>
+        <translation>应用贮藏 %1（保留它）</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Put your files back as before the apply (the stash stays in the list).</source>
-        <translation type="unfinished"></translation>
+        <translation>将文件恢复为应用之前的样子（该贮藏仍保留在列表中）。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Apply stash</source>
-        <translation type="unfinished"></translation>
+        <translation>应用贮藏</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Brought the stashed changes back into your files. The stash is still in the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将贮藏的更改恢复到你的文件中。该贮藏仍在列表中。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Pull (Get latest, fast-forward only)</source>
-        <translation type="unfinished"></translation>
+        <translation>拉取（获取最新，仅快进）</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Your branch and the server&apos;s branch have both moved on, so a fast-forward isn&apos;t possible. Nothing changed. Pull with a merge to combine them.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的分支和服务器的分支都有了新进展，因此无法快进。没有任何更改。请使用合并方式拉取以将两者合并。</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Moved %1 forward to the server&apos;s latest commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 %1 前移到服务器的最新提交。</translation>
     </message>
     <message>
         <location line="+27"/>
         <location filename="../src/git_engine_undo.cpp" line="+295"/>
         <source>Switch to a branch first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先切换到某个分支。</translation>
     </message>
     <message>
         <location line="+5"/>
         <location filename="../src/git_engine_undo.cpp" line="+9"/>
         <source>Select the commits to change.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择要更改的提交。</translation>
     </message>
     <message>
         <location line="+34"/>
         <location filename="../src/git_engine_undo.cpp" line="+23"/>
         <source>Select a continuous run of commits that ends with the newest one.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择以最新提交结尾的一段连续提交。</translation>
     </message>
     <message>
         <location line="+14"/>
         <location filename="../src/git_engine_undo.cpp" line="+14"/>
         <source>These commits include a merge. Rewriting merges isn&apos;t supported; pick newer commits.</source>
-        <translation type="unfinished"></translation>
+        <translation>这些提交中包含合并。不支持改写合并；请选择更新的提交。</translation>
     </message>
     <message>
         <location line="+28"/>
         <location filename="../src/git_engine_undo.cpp" line="+62"/>
         <source>A squashed commit needs a kept commit before it to join.</source>
-        <translation type="unfinished"></translation>
+        <translation>被压缩的提交前面需要有一个保留的提交来并入。</translation>
     </message>
     <message>
         <location line="+9"/>
         <location filename="../src/git_engine_undo.cpp" line="+12"/>
         <source>Write the new message for %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>请为 %1 写新的说明。</translation>
     </message>
     <message>
         <location line="+8"/>
         <location filename="../src/git_engine_undo.cpp" line="+10"/>
         <source>The very first commit can&apos;t be split.</source>
-        <translation type="unfinished"></translation>
+        <translation>最初的提交无法拆分。</translation>
     </message>
     <message>
         <location line="+20"/>
         <location filename="../src/git_engine_undo.cpp" line="+20"/>
         <source>At least one commit must stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>至少必须保留一个提交。</translation>
     </message>
     <message numerus="yes">
         <location line="+21"/>
         <source>%n commit(s) after the rewrite.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>改写后共 %n 个提交。</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/git_engine_undo.cpp" line="-1439"/>
         <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>之前的分支还没有任何提交，因此 Notepatra 无法切换回去。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Switching back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在切换回去</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Already back at %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>已经回到 %1。</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+250"/>
         <source>Switch back to %1 first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先切换回 %1，然后再撤销。</translation>
     </message>
     <message>
         <location line="-245"/>
         <source>The branch has moved since (newer commits). Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>此后分支已移动（有更新的提交）。请先撤销较新的操作。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>These commits are already on the server, so they can&apos;t be taken back quietly. Use Revert instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>这些提交已在服务器上，因此无法悄悄撤回。请改用还原。</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Moving back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在回退</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Moved back, but couldn&apos;t put your staged changes back: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已回退，但无法恢复你已暂存的更改：%1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Moved %1 back to %2. Uncommitted work was kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 %1 移回 %2。未提交的工作已保留。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Restoring settings</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复设置</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Put the previous settings back.</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复之前的设置。</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Putting the staged changes back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复已暂存的更改</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>History is back, but some of your changes couldn&apos;t be put back from the safety copy (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>历史记录已恢复，但部分更改无法从安全副本（%1）中恢复：%2</translation>
     </message>
     <message numerus="yes">
         <location line="+14"/>
         <source>%n file(s) have conflicts. Fix them, mark them resolved, then Continue. Or Abort / Undo to go back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个文件存在冲突。请修复它们，标记为已解决，然后点击“继续”。或通过中止/撤销返回。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Stopped at %1 so you can split it: its changes are now unstaged. Stage and commit them in parts, then Continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>已在 %1 处停下以便你拆分它：其更改现在处于未暂存状态。请分批暂存并提交，然后点击“继续”。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The rewrite is paused. Continue when ready, or Abort.</source>
-        <translation type="unfinished"></translation>
+        <translation>改写已暂停。准备好后请继续，或中止。</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Choose how to undo this: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择撤销方式：%1。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: %2 Confirm to go ahead.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2 确认后继续。</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>An undo can&apos;t be undone from here; do the action again if you need it.</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销操作无法在此处再撤销；如有需要，请重新执行该操作。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>The branch has moved since this commit. Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>自此提交后分支已移动。请先撤销较新的操作。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>This commit is already on the server, so it can&apos;t be taken back quietly. Use Revert to undo it with a new commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>此提交已在服务器上，因此无法悄悄撤回。请使用还原，用新提交将其撤销。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Undo commit</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销提交</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Took the commit back. Its changes are staged, so nothing is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>已撤回该提交。其更改已暂存，因此不会丢失任何内容。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Putting the staging back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复暂存区</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+43"/>
         <source>Your files, staging and branch are back as they were before the restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的文件、暂存区和分支已恢复为恢复操作之前的样子。</translation>
     </message>
     <message>
         <location line="-36"/>
         <source>Another %1 is in progress now, not the one this entry started. Finish or abort it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>当前正在进行的是另一个 %1，而非此条目启动的那个。请先完成或中止它。</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+913"/>
         <location line="+17"/>
         <source>Abort</source>
-        <translation type="unfinished"></translation>
+        <translation>中止</translation>
     </message>
     <message>
         <location line="-907"/>
         <source>Going back before the saved version</source>
-        <translation type="unfinished"></translation>
+        <translation>正在回到所保存版本之前</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Another rebase is in progress now, not this rewrite. Finish or abort it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>当前正在进行的是另一个变基，而非此次改写。请先完成或中止它。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Abort the rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>中止改写</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Stopped the rewrite; history is as before.</source>
-        <translation type="unfinished"></translation>
+        <translation>已停止改写；历史记录保持不变。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>History is back as it was before the rewrite (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>历史记录已恢复为改写之前的样子（%1）。</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+44"/>
         <source>Switched back, but couldn&apos;t restore your changes: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已切换回去，但无法恢复你的更改：%1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Switched back.</source>
-        <translation type="unfinished"></translation>
+        <translation>已切换回去。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Branch %1 has new commits since; delete it yourself if you mean to.</source>
-        <translation type="unfinished"></translation>
+        <translation>分支 %1 此后有了新的提交；如确实要删除，请自行删除。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Branch %1 is already gone.</source>
-        <translation type="unfinished"></translation>
+        <translation>分支 %1 已不存在。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Deleted branch %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>已再次删除分支 %1。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Renaming back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在改回名称</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch is called %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>分支已改回 %1。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A branch named %1 exists again, so it wasn&apos;t replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>名为 %1 的分支再次存在，因此未替换它。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Branch %1 is back at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>分支 %1 已回到 %2。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Couldn&apos;t restore the staging area: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法恢复暂存区：%1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The staging area is back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>暂存区已恢复原样。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The branch has moved since. Switch back to the commit you were on (%1) first.</source>
-        <translation type="unfinished"></translation>
+        <translation>此后分支已移动。请先切换回你原来所在的提交（%1）。</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+158"/>
         <source>Couldn&apos;t restore the files: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法恢复文件：%1</translation>
     </message>
     <message>
         <location line="-155"/>
         <source>Brought the discarded changes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>已找回已放弃的更改。</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+120"/>
         <source>The branch has moved since. Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>此后分支已移动。请先撤销较新的操作。</translation>
     </message>
     <message>
         <location line="-96"/>
         <source>Undo reset</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销重置</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Moved back, but couldn&apos;t restore your changes: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已回退，但无法恢复你的更改：%1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The branch is back at %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>分支已回到 %1。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>That stash is gone, so there is nothing to bring back.</source>
-        <translation type="unfinished"></translation>
+        <translation>该贮藏已不存在，因此没有可找回的内容。</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Bringing the stash back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在找回贮藏</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Your files were left as they were; the stash is still there.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的文件保持原样；该贮藏仍然存在。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Your files could not be put back (%1); the safety copy has them.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法恢复你的文件（%1）；安全副本中保存着它们。</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Your stashed changes are back in your files, but not staged: what was staged no longer fits. A copy of the stash is kept (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>你贮藏的更改已回到文件中，但未暂存：原先暂存的内容已不再适用。已保留该贮藏的副本（%1）。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Your stashed changes are back in your files.</source>
-        <translation type="unfinished"></translation>
+        <translation>你贮藏的更改已回到文件中。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The stash had been removed from the list outside Notepatra; it was brought back from the copy Notepatra keeps.</source>
-        <translation type="unfinished"></translation>
+        <translation>该贮藏已在 Notepatra 之外从列表中移除；已从 Notepatra 保留的副本中找回。</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+27"/>
         <source>Putting the stash back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复贮藏</translation>
     </message>
     <message>
         <location line="-6"/>
         <source>The changes are back in the stash and your files are as before.</source>
-        <translation type="unfinished"></translation>
+        <translation>更改已放回贮藏，你的文件恢复如前。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>The stash is back (at the top of the list).</source>
-        <translation type="unfinished"></translation>
+        <translation>该贮藏已恢复（位于列表顶部）。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The merge (or rebase, cherry-pick, revert) is finished, so the conflict can&apos;t come back.</source>
-        <translation type="unfinished"></translation>
+        <translation>合并（或变基、拣选、还原）已完成，因此冲突无法恢复。</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Putting the conflict back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复冲突</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Marked as conflicted again; the files are as you left them.</source>
-        <translation type="unfinished"></translation>
+        <translation>已重新标记为冲突；文件保持你离开时的样子。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The conflict is back, with the file as it was before.</source>
-        <translation type="unfinished"></translation>
+        <translation>冲突已恢复，文件也恢复为之前的样子。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Tag %1 has changed since; it was left alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>标签 %1 此后已更改；已保持原样。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Deleted tag %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>已再次删除标签 %1。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A tag named %1 exists again, so it wasn&apos;t replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>名为 %1 的标签再次存在，因此未替换它。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tag %1 is back.</source>
-        <translation type="unfinished"></translation>
+        <translation>标签 %1 已恢复。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Deleting the tag from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>正在从服务器删除标签</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted tag %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>已从 %2 删除标签 %1。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Server %1 is removed again.</source>
-        <translation type="unfinished"></translation>
+        <translation>已再次移除服务器 %1。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>A server named %1 exists again, so it was left alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>名为 %1 的服务器再次存在，因此保持原样。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Adding server %1 back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在重新添加服务器 %1</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Server %1 is back with its settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器 %1 已连同其设置一起恢复。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Renaming the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在改回服务器名称</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Server is called %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器已改回 %1。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restoring the address</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复地址</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 points to %2 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 再次指向 %2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Uploading the branch again</source>
-        <translation type="unfinished"></translation>
+        <translation>正在重新上传分支</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch %1 is back on %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>分支 %1 已回到 %2 上。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Moving the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>正在回退服务器</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Deleted %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>已从 %2 删除 %1。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 on %2 is back at %3. Your local branch still has the commits; Reset it too if you want them gone here.</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 上的 %1 已回到 %3。你的本地分支仍包含这些提交；如果也想在本地去掉它们，请同样重置本地分支。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Switch to %1 first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先切换到 %1，然后再撤销。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The upload contains a merge, which can&apos;t be reverted in one step. Revert the merge commit from History instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>上传的内容包含合并，无法一步还原。请改为在“历史记录”中还原该合并提交。</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>You have unsaved changes in files the upload changed (%1). Commit (Save version), stash or discard them first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>上传所更改的文件中有未保存的更改（%1）。请先提交（保存版本）、贮藏或放弃这些更改，然后再撤销。</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>The revert commits are made locally; push again when ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>还原提交已在本地创建；准备好后请再次推送。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Made commits that undo the upload and pushed them. History is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建撤销此次上传的提交并推送。历史记录已保留。</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>%1 has moved again since; undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>此后 %1 又移动了；请先撤销较新的操作。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 has commits that are already on the server. Use Revert instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 包含已在服务器上的提交。请改用还原。</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Restoring %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在恢复 %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Branches and tags are back as they were before the command.</source>
-        <translation type="unfinished"></translation>
+        <translation>分支和标签已恢复为命令执行前的样子。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unknown undo kind %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>未知的撤销类型 %1。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Undo: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销：%1</translation>
     </message>
     <message numerus="yes">
         <location line="+48"/>
         <source>%n file(s) you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>你删除的 %n 个文件已恢复并被保留，因为它们此后已更改或无法移除：%1</numerusform>
         </translation>
     </message>
     <message>
         <location line="+18"/>
         <location line="+65"/>
         <source>Continue</source>
-        <translation type="unfinished">继续</translation>
+        <translation>继续</translation>
     </message>
     <message>
         <location line="-60"/>
         <location line="+129"/>
         <source>Nothing is in progress.</source>
-        <translation type="unfinished"></translation>
+        <translation>当前没有正在进行的操作。</translation>
     </message>
     <message numerus="yes">
         <location line="-102"/>
         <source>%n file(s) still have conflicts. Resolve them first.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个文件仍有冲突。请先解决它们。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Abort and go back to how things were.</source>
-        <translation type="unfinished"></translation>
+        <translation>中止并恢复原状。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Finished. %1 is at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>已完成。%1 位于 %2。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This was started outside Notepatra, so the starting point isn&apos;t known.</source>
-        <translation type="unfinished"></translation>
+        <translation>此操作是在 Notepatra 之外启动的，因此起点未知。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Go back to %1, before it all started.</source>
-        <translation type="unfinished"></translation>
+        <translation>回到一切开始之前的 %1。</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Stopped and went back to how things were before.</source>
-        <translation type="unfinished"></translation>
+        <translation>已停止并恢复到之前的状态。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>An abort can&apos;t be undone, but a safety copy of your files was saved (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>中止操作无法撤销，但已保存你文件的安全副本（%1）。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>nothing to save</source>
-        <translation type="unfinished"></translation>
+        <translation>没有需要保存的内容</translation>
     </message>
     <message numerus="yes">
         <location line="+10"/>
         <source>Rewrite history (%n commit(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>改写历史（%n 个提交）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+58"/>
         <source>%n of these commits are already on the server. Rewriting them changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>这些提交中有 %n 个已在服务器上。改写它们会更改其他人可能拥有的历史。请改用还原，或确认后改写（之后需要使用 force-with-lease 推送）。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+88"/>
         <location line="+15"/>
         <source>Couldn&apos;t prepare the rewrite: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法准备改写：%1</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Put history back as it was before the rewrite (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>将历史记录恢复为改写之前的样子（%1）。</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+33"/>
         <location line="+21"/>
         <source>Rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>改写</translation>
     </message>
     <message>
         <location line="-52"/>
         <location line="+56"/>
         <source>The rewrite didn&apos;t start; nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>改写未开始；没有任何更改。</translation>
     </message>
     <message>
         <location line="-42"/>
         <source>Your uncommitted changes are safe in the newest stash entry; apply it to get them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>你未提交的更改已安全保存在最新的贮藏条目中；应用它即可找回。</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>The rewrite couldn&apos;t go through, so everything is back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>改写未能完成，因此一切已恢复原样。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The rewrite was taken back; nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>改写已撤回；没有任何更改。</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Rewrote the history of %1. These commits were on the server, so push with force-with-lease to update it. Undo restores the old history.</source>
-        <translation type="unfinished"></translation>
+        <translation>已改写 %1 的历史。这些提交曾在服务器上，因此请使用 force-with-lease 推送以更新服务器。撤销可恢复旧的历史。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Rewrote the history of %1. Undo restores the old history.</source>
-        <translation type="unfinished"></translation>
+        <translation>已改写 %1 的历史。撤销可恢复旧的历史。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Rewrote history, but your uncommitted changes conflicted when put back. They are safe in the stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>已改写历史，但在放回你未提交的更改时发生了冲突。它们已安全保存在贮藏中。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Switched from %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>已从 %1 切换到 %2。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Created tag %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建标签 %1。</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Created branch %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>已创建分支 %1。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted tag %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除标签 %1。</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Deleted branch %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除分支 %1。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Moved %1 from %2 to %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>已将 %1 从 %2 移到 %3。</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Ran in terminal: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已在终端中运行：%1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Interrupted: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已中断：%1</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Notepatra couldn&apos;t see the repository before and after.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra 无法查看命令前后的仓库状态。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This command didn&apos;t move any branch or tag, so there is nothing Notepatra can undo for it. File changes are in Changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>此命令没有移动任何分支或标签，因此 Notepatra 没有可撤销的内容。文件更改位于“更改”中。</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Put branches and tags back as they were before the command.</source>
-        <translation type="unfinished"></translation>
+        <translation>将分支和标签恢复为命令执行前的样子。</translation>
     </message>
 </context>
 <context>
@@ -8257,22 +8257,22 @@ Open it anyway?</source>
     <message>
         <location filename="../src/git_history_model.cpp" line="+290"/>
         <source>Message</source>
-        <translation type="unfinished"></translation>
+        <translation>说明</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Author</source>
-        <translation type="unfinished"></translation>
+        <translation>作者</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Date</source>
-        <translation type="unfinished"></translation>
+        <translation>日期</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>提交</translation>
     </message>
 </context>
 <context>
@@ -8280,17 +8280,17 @@ Open it anyway?</source>
     <message>
         <location filename="../src/git_host.cpp" line="+111"/>
         <source>This computer</source>
-        <translation type="unfinished"></translation>
+        <translation>此计算机</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Git server</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 服务器</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>a folder on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>此计算机上的文件夹</translation>
     </message>
 </context>
 <context>
@@ -8298,32 +8298,32 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+26"/>
         <source>Merge a branch</source>
-        <translation type="unfinished"></translation>
+        <translation>合并分支</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Bring changes into &lt;b&gt;%1&lt;/b&gt; from:</source>
-        <translation type="unfinished"></translation>
+        <translation>将更改并入 &lt;b&gt;%1&lt;/b&gt;，来源：</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch to merge</source>
-        <translation type="unfinished"></translation>
+        <translation>要合并的分支</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Git joins the two lines of work. If both changed the same lines you choose which to keep, and Undo puts things back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 会合并两条工作线。如果双方修改了相同的行，你可以选择保留哪一方；撤销可将一切恢复原样。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Merge</source>
-        <translation type="unfinished"></translation>
+        <translation>合并</translation>
     </message>
 </context>
 <context>
@@ -8331,241 +8331,241 @@ Open it anyway?</source>
     <message numerus="yes">
         <location filename="../src/git_office_diff.cpp" line="+40"/>
         <source>[%n more character(s) not shown]</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>[另有 %n 个字符未显示]</numerusform>
         </translation>
     </message>
     <message>
         <location line="+84"/>
         <source>Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>单元格</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Before</source>
-        <translation type="unfinished">修改前</translation>
+        <translation>修改前</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>After</source>
-        <translation type="unfinished">修改后</translation>
+        <translation>修改后</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>更改</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>edited</source>
-        <translation type="unfinished"></translation>
+        <translation>已编辑</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>added</source>
-        <translation type="unfinished"></translation>
+        <translation>已添加</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>removed</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>new sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>新工作表</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>sheet removed</source>
-        <translation type="unfinished"></translation>
+        <translation>工作表已删除</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>no cell changed</source>
-        <translation type="unfinished"></translation>
+        <translation>没有单元格更改</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n cell(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个单元格已更改</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>tab moved, %1</source>
-        <translation type="unfinished"></translation>
+        <translation>工作表位置已移动，%1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>renamed, %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已重命名，%1</translation>
     </message>
     <message numerus="yes">
         <location line="+24"/>
         <source>%n more changed cell(s) in this sheet are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>此工作表中另有 %n 个已更改的单元格未显示。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+8"/>
         <source>%n cell(s) changed in this version.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>此版本中有 %n 个单元格已更改。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No cell changed; the sheet tabs were reordered.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有单元格更改；工作表标签的顺序已调整。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No cell changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有单元格更改。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compares cell values and formulas. Formatting, comments, charts, merged cells and whether a sheet is hidden are not compared; dates show as the number stored in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>比较单元格的值和公式。不比较格式、批注、图表、合并单元格以及工作表是否隐藏；日期显示为文件中存储的数字。</translation>
     </message>
     <message numerus="yes">
         <location line="+14"/>
         <source>%n more sheet(s) are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>另有 %n 个工作表未显示。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Showing %1 of %2 changed cells.</source>
-        <translation type="unfinished"></translation>
+        <translation>显示 %2 个已更改单元格中的 %1 个。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>heading %1</source>
-        <translation type="unfinished"></translation>
+        <translation>标题 %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>list item</source>
-        <translation type="unfinished"></translation>
+        <translation>列表项</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>table row</source>
-        <translation type="unfinished"></translation>
+        <translation>表格行</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>body text</source>
-        <translation type="unfinished"></translation>
+        <translation>正文</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>(was %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>（原为 %1）</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>No paragraph changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有段落更改。</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n paragraph(s) changed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个段落已更改。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Compares the body text: paragraphs, headings, lists, tables and text boxes. Headers, footers, footnotes, endnotes, comments and formatting are not compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>比较正文：段落、标题、列表、表格和文本框。不比较页眉、页脚、脚注、尾注、批注和格式。</translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>... %n unchanged paragraph(s) ...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... %n 个未更改的段落 ...</numerusform>
         </translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Showing %1 of %2 changed paragraphs.</source>
-        <translation type="unfinished"></translation>
+        <translation>显示 %2 个已更改段落中的 %1 个。</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>One version is a spreadsheet and the other a text document, so they can&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>一个版本是电子表格，另一个是文本文档，因此无法比较。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The file is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>该文件为空。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is protected with a password, so its contents can&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>该文件受密码保护，因此无法比较其内容。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This is an old-style .xls or .doc file. Only .xlsx, .ods, .docx and .odt can be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>这是旧式的 .xls 或 .doc 文件。只能比较 .xlsx、.ods、.docx 和 .odt。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The file isn&apos;t a Word, Excel or OpenDocument file.</source>
-        <translation type="unfinished"></translation>
+        <translation>该文件不是 Word、Excel 或 OpenDocument 文件。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This kind of Office file can&apos;t be compared yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>暂不支持比较此类 Office 文件。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is too large to compare here.</source>
-        <translation type="unfinished"></translation>
+        <translation>该文件太大，无法在此比较。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is damaged or not a valid Office file.</source>
-        <translation type="unfinished"></translation>
+        <translation>该文件已损坏或不是有效的 Office 文件。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file couldn&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法比较该文件。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Old version: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>旧版本：%1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>New version: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>新版本：%1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>New binary file, %1 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>新的二进制文件，%1 字节。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Binary file deleted (it had %1 bytes).</source>
-        <translation type="unfinished"></translation>
+        <translation>二进制文件已删除（原有 %1 字节）。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Binary file changed: %1 bytes before, %2 bytes now.</source>
-        <translation type="unfinished"></translation>
+        <translation>二进制文件已更改：之前 %1 字节，现在 %2 字节。</translation>
     </message>
 </context>
 <context>
@@ -8573,42 +8573,42 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+452"/>
         <source>Reset to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>重置到 %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Move &lt;b&gt;%1&lt;/b&gt; back to commit %2. Commits after it leave the branch (Undo brings them back).</source>
-        <translation type="unfinished"></translation>
+        <translation>将 &lt;b&gt;%1&lt;/b&gt; 移回提交 %2。其后的提交将离开该分支（撤销可以恢复它们）。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Soft: keep the changes, ready to commit again</source>
-        <translation type="unfinished"></translation>
+        <translation>软：保留更改，可直接再次提交</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Mixed: keep the changes as unsaved edits</source>
-        <translation type="unfinished"></translation>
+        <translation>混合：将更改保留为未保存的编辑</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hard: throw the changes away</source>
-        <translation type="unfinished"></translation>
+        <translation>硬：丢弃更改</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Hard reset also throws away every change you have not committed. Those can&apos;t be brought back.</source>
-        <translation type="unfinished"></translation>
+        <translation>硬重置还会丢弃你尚未提交的所有更改。这些更改无法恢复。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reset</source>
-        <translation type="unfinished">重置</translation>
+        <translation>重置</translation>
     </message>
 </context>
 <context>
@@ -8617,185 +8617,185 @@ Open it anyway?</source>
         <location line="-453"/>
         <location line="+52"/>
         <source>Reword</source>
-        <translation type="unfinished"></translation>
+        <translation>改写说明</translation>
     </message>
     <message>
         <location line="-50"/>
         <location line="+51"/>
         <source>Squash</source>
-        <translation type="unfinished"></translation>
+        <translation>压缩</translation>
     </message>
     <message>
         <location line="-49"/>
         <location line="+51"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>丢弃</translation>
     </message>
     <message>
         <location line="-49"/>
         <location line="+50"/>
         <source>Split</source>
-        <translation type="unfinished"></translation>
+        <translation>拆分</translation>
     </message>
     <message>
         <location line="-46"/>
         <location line="+41"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>保留</translation>
     </message>
     <message>
         <location line="-33"/>
         <location line="+131"/>
         <location line="+272"/>
         <source>Rewrite history</source>
-        <translation type="unfinished"></translation>
+        <translation>改写历史</translation>
     </message>
     <message>
         <location line="-393"/>
         <source>Change the most recent commits on this branch. Nothing happens until you press Rewrite history, and the whole rewrite can be undone from the activity log.</source>
-        <translation type="unfinished"></translation>
+        <translation>更改此分支上最近的提交。在你点击“改写历史”之前不会发生任何变化，整个改写都可以从活动日志中撤销。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Commits (newest first)</source>
-        <translation type="unfinished"></translation>
+        <translation>提交（最新的在前）</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>操作</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>提交</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+272"/>
         <source>Message</source>
-        <translation type="unfinished"></translation>
+        <translation>说明</translation>
     </message>
     <message>
         <location line="-270"/>
         <source>Commits to rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>要改写的提交</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Keep the commit as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>保持该提交不变。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change the commit&apos;s message.</source>
-        <translation type="unfinished"></translation>
+        <translation>更改该提交的说明。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Join the commit into the older one below it.</source>
-        <translation type="unfinished"></translation>
+        <translation>将该提交并入其下方较旧的提交。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove the commit and its changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>移除该提交及其更改。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Stop at this commit with its changes unsaved, so you can save them as several commits, then press Continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>在此提交处停下并使其更改处于未保存状态，以便你将其保存为多个提交，然后点击“继续”。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Move up (newer)</source>
-        <translation type="unfinished"></translation>
+        <translation>上移（较新）</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move up</source>
-        <translation type="unfinished"></translation>
+        <translation>上移</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Move down (older)</source>
-        <translation type="unfinished"></translation>
+        <translation>下移（较旧）</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move down</source>
-        <translation type="unfinished"></translation>
+        <translation>下移</translation>
     </message>
     <message>
         <location line="+19"/>
         <location line="+6"/>
         <source>New message</source>
-        <translation type="unfinished"></translation>
+        <translation>新说明</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Preview: the new history</source>
-        <translation type="unfinished"></translation>
+        <translation>预览：新的历史</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Preview of the new history</source>
-        <translation type="unfinished"></translation>
+        <translation>新历史的预览</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Rewrite anyway. I will force-push, and everyone else must fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>仍要改写。我会强制推送，其他所有人都必须重新获取。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Revert instead (safe)</source>
-        <translation type="unfinished"></translation>
+        <translation>改为还原（安全）</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Adds new commits that undo the dropped ones; nothing on the server is rewritten.</source>
-        <translation type="unfinished"></translation>
+        <translation>添加撤销被丢弃提交的新提交；服务器上的内容不会被改写。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>These commits are on a server. Tick the box to rewrite anyway, or use Revert.</source>
-        <translation type="unfinished"></translation>
+        <translation>这些提交已在服务器上。如仍要改写，请勾选复选框，或使用还原。</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>The oldest commit here has nothing older to join. Select one more commit below it in History first.</source>
-        <translation type="unfinished"></translation>
+        <translation>此处最旧的提交没有可并入的更早提交。请先在“历史记录”中再多选择其下方的一个提交。</translation>
     </message>
     <message>
         <location line="+112"/>
         <source>Message of the joined commit</source>
-        <translation type="unfinished"></translation>
+        <translation>合并后提交的说明</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>%1  (split into several commits)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1  （拆分为多个提交）</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>... older history stays as it is</source>
-        <translation type="unfinished"></translation>
+        <translation>... 更早的历史保持不变</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Some of these commits are already on a server. Rewriting them means a force push, and anyone who has them must fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>其中部分提交已在服务器上。改写它们意味着需要强制推送，所有拥有这些提交的人都必须重新获取。</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Rewriting...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在改写...</translation>
     </message>
 </context>
 <context>
@@ -8803,37 +8803,37 @@ Open it anyway?</source>
     <message>
         <location line="+74"/>
         <source>Tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>为 %1 添加标签</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Name:</source>
-        <translation type="unfinished">名称：</translation>
+        <translation>名称：</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>optional note</source>
-        <translation type="unfinished"></translation>
+        <translation>说明（可选）</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Note:</source>
-        <translation type="unfinished"></translation>
+        <translation>说明：</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A tag is a name for this exact version, such as a release number. Push the tag to share it.</source>
-        <translation type="unfinished"></translation>
+        <translation>标签是为这个确切版本起的名称，例如发布版本号。推送标签即可共享。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Create tag</source>
-        <translation type="unfinished"></translation>
+        <translation>创建标签</translation>
     </message>
 </context>
 <context>
@@ -8841,12 +8841,12 @@ Open it anyway?</source>
     <message>
         <location line="-917"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>确定</translation>
     </message>
 </context>
 <context>
@@ -8854,371 +8854,373 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gittool.cpp" line="+251"/>
         <source>just now</source>
-        <translation type="unfinished"></translation>
+        <translation>刚刚</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n minute(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 分钟前</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n hour(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 小时前</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n day(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 天前</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <source>terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>终端</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>MCP</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>button</source>
-        <translation type="unfinished"></translation>
+        <translation>按钮</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Conflict</source>
-        <translation type="unfinished"></translation>
+        <translation>冲突</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>New</source>
-        <translation type="unfinished">新建</translation>
+        <translation>新文件</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Added</source>
-        <translation type="unfinished"></translation>
+        <translation>已添加</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>已删除</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Renamed</source>
-        <translation type="unfinished"></translation>
+        <translation>已重命名</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copied</source>
-        <translation type="unfinished"></translation>
+        <translation>已复制</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Type changed</source>
-        <translation type="unfinished"></translation>
+        <translation>类型已更改</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Changed</source>
-        <translation type="unfinished"></translation>
+        <translation>已更改</translation>
     </message>
     <message>
         <location line="+105"/>
         <source>%1 by %2 · %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · 作者 %2 · %3</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Stop the git command that is running now.</source>
-        <translation type="unfinished"></translation>
+        <translation>停止当前正在运行的 git 命令。</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Hide this message</source>
-        <translation type="unfinished"></translation>
+        <translation>隐藏此消息</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hide message</source>
-        <translation type="unfinished"></translation>
+        <translation>隐藏消息</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>Open another folder or repository</source>
-        <translation type="unfinished"></translation>
+        <translation>打开其他文件夹或仓库</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open another folder</source>
-        <translation type="unfinished"></translation>
+        <translation>打开其他文件夹</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1194"/>
         <location line="+4"/>
         <source>Tahni</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
     </message>
     <message>
         <location line="-1189"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>你所在的分支。↑ 表示尚未上传的提交，↓ 表示服务器上你还没有的提交。</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+3279"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translation>获取</translation>
     </message>
     <message>
         <location line="-3278"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
-        <translation type="unfinished"></translation>
+        <translation>检查服务器上是否有新提交，不更改你的文件（git fetch）。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Pull (Get latest)</source>
-        <translation type="unfinished"></translation>
+        <translation>拉取（获取最新）</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+1814"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
-        <translation type="unfinished"></translation>
+        <translation>下载服务器上的新提交并合并到此分支（git pull）。</translation>
     </message>
     <message>
         <location line="-1811"/>
         <location line="+204"/>
         <location line="+1598"/>
         <source>Push (Upload)</source>
-        <translation type="unfinished"></translation>
+        <translation>推送（上传）</translation>
     </message>
     <message>
         <location line="-1801"/>
         <location line="+1804"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
-        <translation type="unfinished"></translation>
+        <translation>将你保存的版本（提交）上传到服务器（git push）。</translation>
     </message>
     <message>
         <location line="-1802"/>
         <source>Merge...</source>
-        <translation type="unfinished"></translation>
+        <translation>合并...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Bring another branch&apos;s changes into this one (git merge).</source>
-        <translation type="unfinished"></translation>
+        <translation>将另一个分支的更改并入此分支（git merge）。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Clone...</source>
-        <translation type="unfinished"></translation>
+        <translation>克隆...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+934"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
-        <translation type="unfinished"></translation>
+        <translation>将仓库从服务器复制到此计算机（git clone）。</translation>
     </message>
     <message>
         <location line="-929"/>
         <source>Simple</source>
-        <translation type="unfinished"></translation>
+        <translation>简单</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Simple: save versions and bring old ones back.</source>
-        <translation type="unfinished"></translation>
+        <translation>简单：保存版本并恢复旧版本。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Full</source>
-        <translation type="unfinished"></translation>
+        <translation>完整</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Full: branches, history, remotes, tags and more.</source>
-        <translation type="unfinished"></translation>
+        <translation>完整：分支、历史记录、远程仓库、标签等。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>向导</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Step by step: your name, a host, the first commit and the first push.</source>
-        <translation type="unfinished"></translation>
+        <translation>分步指引：你的姓名、托管平台、首次提交和首次推送。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Terminal</source>
-        <translation type="unfinished">终端</translation>
+        <translation>终端</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show or hide your own terminal, open in this repository.</source>
-        <translation type="unfinished"></translation>
+        <translation>显示或隐藏你自己的终端（在此仓库中打开）。</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+394"/>
         <source>More</source>
-        <translation type="unfinished"></translation>
+        <translation>更多</translation>
     </message>
     <message>
         <location line="-393"/>
         <location line="+394"/>
         <source>The buttons that do not fit in this window</source>
-        <translation type="unfinished"></translation>
+        <translation>此窗口中放不下的按钮</translation>
     </message>
     <message>
         <location line="-388"/>
         <source>Read the repository again</source>
-        <translation type="unfinished"></translation>
+        <translation>重新读取仓库</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Refresh</source>
-        <translation type="unfinished">刷新</translation>
+        <translation>刷新</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Open a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>打开文件夹</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Tell git who you are</source>
-        <translation type="unfinished"></translation>
+        <translation>告诉 git 你是谁</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your name and email go on every commit you make.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的姓名和邮箱会记录在你创建的每个提交中。</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1"/>
         <source>Your name</source>
-        <translation type="unfinished"></translation>
+        <translation>你的姓名</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>you@example.com</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>you@example.com</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your email</source>
-        <translation type="unfinished"></translation>
+        <translation>你的邮箱</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save</source>
-        <translation type="unfinished">保存</translation>
+        <translation>保存</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Saves your name and email for all your repositories (git config --global).</source>
-        <translation type="unfinished"></translation>
+        <translation>为你的所有仓库保存姓名和邮箱（git config --global）。</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Connect a host</source>
-        <translation type="unfinished"></translation>
+        <translation>连接托管平台</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Make an empty repository on your host, then paste its address.</source>
-        <translation type="unfinished"></translation>
+        <translation>在托管平台上创建一个空仓库，然后粘贴其地址。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Host</source>
-        <translation type="unfinished"></translation>
+        <translation>托管平台</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Create repository</source>
-        <translation type="unfinished"></translation>
+        <translation>创建仓库</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Opens the host&apos;s &quot;new repository&quot; page in your browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>在浏览器中打开托管平台的“新建仓库”页面。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Connect...</source>
-        <translation type="unfinished"></translation>
+        <translation>连接...</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Paste the new repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>请粘贴新仓库的地址。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save your first version</source>
-        <translation type="unfinished"></translation>
+        <translation>保存你的第一个版本</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tick the files, write what you did, press Commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>勾选文件，写下你做了什么，然后点击“提交”。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to changes</source>
-        <translation type="unfinished"></translation>
+        <translation>转到更改</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Shows the files you changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>显示你更改过的文件。</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+2298"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先为此文件夹开启版本管理。</translation>
     </message>
     <message>
         <location line="-2346"/>
         <source>Upload it (push)</source>
-        <translation type="unfinished"></translation>
+        <translation>上传（推送）</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sends your commits to the host so they&apos;re safe and shareable.</source>
-        <translation type="unfinished"></translation>
+        <translation>将你的提交发送到托管平台，使其安全保存并可共享。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Upload your commits to the server (git push).</source>
-        <translation type="unfinished"></translation>
+        <translation>将你的提交上传到服务器（git push）。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Words you will see: a commit is a saved version · push uploads your versions · pull downloads other people&apos;s · a branch is a separate line of work you can merge back. Hover any button to see what it does.</source>
-        <translation type="unfinished"></translation>
+        <translation>你会看到的术语：提交是一个已保存的版本 · 推送会上传你的版本 · 拉取会下载其他人的版本 · 分支是一条可以再合并回来的独立工作线。将鼠标悬停在任意按钮上即可查看其作用。</translation>
     </message>
     <message>
         <location line="+21"/>
@@ -9227,12 +9229,12 @@ Open it anyway?</source>
         <location line="+1754"/>
         <location line="+4"/>
         <source>Abort</source>
-        <translation type="unfinished"></translation>
+        <translation>中止</translation>
     </message>
     <message>
         <location line="-1787"/>
         <source>Stop and put everything back as it was before.</source>
-        <translation type="unfinished"></translation>
+        <translation>停止并将一切恢复为之前的样子。</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9240,441 +9242,442 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
-        <translation type="unfinished">继续</translation>
+        <translation>继续</translation>
     </message>
     <message>
         <location line="-1784"/>
         <source>Finish once every conflict is resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>所有冲突解决后完成操作。</translation>
     </message>
     <message numerus="yes">
         <location line="+10"/>
         <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个文件仍有冲突。请选择“保留我的”或“保留对方的”，或编辑文件后点击“标记为已解决”。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation type="unfinished"></translation>
+        <translation>停止并将文件恢复为开始前的样子吗？</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Branches, remotes, tags and stashes</source>
-        <translation type="unfinished"></translation>
+        <translation>分支、远程仓库、标签和贮藏</translation>
     </message>
     <message>
         <location line="+38"/>
         <location line="+1"/>
         <source>New branch name</source>
-        <translation type="unfinished"></translation>
+        <translation>新分支名称</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Create</source>
-        <translation type="unfinished"></translation>
+        <translation>创建</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Make a new branch from where you are now and switch to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>从当前位置创建新分支并切换到该分支。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>+ Add remote</source>
-        <translation type="unfinished"></translation>
+        <translation>+ 添加远程仓库</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Connect this repository to a server (GitHub, GitLab, ...).</source>
-        <translation type="unfinished"></translation>
+        <translation>将此仓库连接到服务器（GitHub、GitLab 等）。</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+1"/>
         <source>Stash note</source>
-        <translation type="unfinished"></translation>
+        <translation>贮藏说明</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stash</source>
-        <translation type="unfinished"></translation>
+        <translation>贮藏</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Put your uncommitted changes aside so the files are clean; Pop brings them back (git stash).</source>
-        <translation type="unfinished"></translation>
+        <translation>将未提交的更改暂时搁置，使文件保持干净；“弹出”可将其找回（git stash）。</translation>
     </message>
     <message>
         <location line="+38"/>
         <location line="+40"/>
         <source>History</source>
-        <translation type="unfinished">历史记录</translation>
+        <translation>历史记录</translation>
     </message>
     <message>
         <location line="-29"/>
         <location line="+3029"/>
         <source>Reword...</source>
-        <translation type="unfinished"></translation>
+        <translation>改写说明...</translation>
     </message>
     <message>
         <location line="-3029"/>
         <source>Change the message of the selected commits.</source>
-        <translation type="unfinished"></translation>
+        <translation>更改所选提交的说明。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+3028"/>
         <source>Squash...</source>
-        <translation type="unfinished"></translation>
+        <translation>压缩...</translation>
     </message>
     <message>
         <location line="-3028"/>
         <source>Join the selected commits into one.</source>
-        <translation type="unfinished"></translation>
+        <translation>将所选提交合并为一个。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+3027"/>
         <source>Drop...</source>
-        <translation type="unfinished"></translation>
+        <translation>丢弃...</translation>
     </message>
     <message>
         <location line="-3027"/>
         <source>Remove the selected commits from this branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>从此分支中移除所选提交。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reorder or split...</source>
-        <translation type="unfinished"></translation>
+        <translation>重新排序或拆分...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move commits up or down, or split one into several. Shows the new history before anything changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>上下移动提交，或将一个提交拆分为多个。在做出任何更改前显示新的历史。</translation>
     </message>
     <message>
         <location line="+111"/>
         <source>Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>更改</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tick all</source>
-        <translation type="unfinished"></translation>
+        <translation>全部勾选</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Include every changed file in the next commit (git add -A).</source>
-        <translation type="unfinished"></translation>
+        <translation>将所有更改过的文件加入下一次提交（git add -A）。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Untick all</source>
-        <translation type="unfinished"></translation>
+        <translation>全部取消勾选</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Include nothing yet (git reset).</source>
-        <translation type="unfinished"></translation>
+        <translation>暂不加入任何文件（git reset）。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Discard all...</source>
-        <translation type="unfinished"></translation>
+        <translation>全部放弃...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away every uncommitted change. Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>丢弃所有未提交的更改。Notepatra 会先保留一份副本，因此撤销可以找回它们。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Discard all changes</source>
-        <translation type="unfinished"></translation>
+        <translation>放弃所有更改</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away every change you have not committed, new files included? Notepatra keeps a copy first, so Undo in the activity log brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>要丢弃所有尚未提交的更改（包括新文件）吗？Notepatra 会先保留一份副本，因此在活动日志中撤销即可找回。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2909"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>放弃</translation>
     </message>
     <message>
         <location line="-2898"/>
         <source>Changed files</source>
-        <translation type="unfinished"></translation>
+        <translation>已更改的文件</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+128"/>
         <location line="+195"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>文件</translation>
     </message>
     <message>
         <location line="-323"/>
         <source>Status</source>
-        <translation type="unfinished">状态</translation>
+        <translation>状态</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ticked files go into the next commit. Click a file to see what changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>勾选的文件会加入下一次提交。点击文件可查看更改内容。</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Describe what you changed</source>
-        <translation type="unfinished"></translation>
+        <translation>描述你所做的更改</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Commit message</source>
-        <translation type="unfinished"></translation>
+        <translation>提交说明</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Commit &amp;&amp; Push</source>
-        <translation type="unfinished"></translation>
+        <translation>提交 &amp;&amp; 推送</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save a version and upload it to the server in one go.</source>
-        <translation type="unfinished"></translation>
+        <translation>保存一个版本并一次性上传到服务器。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save the ticked files as a new version with your message (git commit). Nothing ticked: every change goes in. %1 in the message does the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>将勾选的文件连同你的说明保存为新版本（git commit）。未勾选任何文件时，所有更改都会加入。在说明框中按 %1 效果相同。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commit (Save version)</source>
-        <translation type="unfinished"></translation>
+        <translation>提交（保存版本）</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>提交</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select a commit in History to see who changed what.</source>
-        <translation type="unfinished"></translation>
+        <translation>在“历史记录”中选择一个提交，即可查看谁更改了什么。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Files in this commit</source>
-        <translation type="unfinished"></translation>
+        <translation>此提交中的文件</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Click a file to compare it with the version before.</source>
-        <translation type="unfinished"></translation>
+        <translation>点击文件可与之前的版本进行比较。</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Checkout</source>
-        <translation type="unfinished"></translation>
+        <translation>检出</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Look at the files exactly as they were in this commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>查看此提交时文件的确切样子。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2697"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>还原</translation>
     </message>
     <message>
         <location line="-2696"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
-        <translation type="unfinished"></translation>
+        <translation>添加一个撤销此提交的新提交。对已在服务器上的提交也是安全的。</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+2699"/>
         <source>Cherry-pick</source>
-        <translation type="unfinished"></translation>
+        <translation>拣选</translation>
     </message>
     <message>
         <location line="-2699"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>将此提交的更改复制到你的分支。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Tag...</source>
-        <translation type="unfinished"></translation>
+        <translation>标签...</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Give this commit a name, such as v1.0.</source>
-        <translation type="unfinished"></translation>
+        <translation>为此提交命名，例如 v1.0。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reset here...</source>
-        <translation type="unfinished"></translation>
+        <translation>重置到此处...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move your branch back to this commit (soft, mixed or hard).</source>
-        <translation type="unfinished"></translation>
+        <translation>将你的分支移回此提交（软、混合或硬）。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Check out %1</source>
-        <translation type="unfinished"></translation>
+        <translation>检出 %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your files will show this old version, outside any branch. Switch back to a branch to keep working, or create a branch here.</source>
-        <translation type="unfinished"></translation>
+        <translation>你的文件将显示这个旧版本，且不在任何分支上。要继续工作，请切换回某个分支，或在此处创建分支。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2469"/>
         <location line="+136"/>
         <source>Check out</source>
-        <translation type="unfinished"></translation>
+        <translation>检出</translation>
     </message>
     <message>
         <location line="-2565"/>
         <source>HEAD</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>HEAD</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Save a version whenever you like. Compare any two, or bring an old one back. Word and Excel files show what changed inside them.</source>
-        <translation type="unfinished"></translation>
+        <translation>随时保存版本。可比较任意两个版本，或恢复旧版本。Word 和 Excel 文件会显示其内部的更改。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>What did you change? (optional)</source>
-        <translation type="unfinished"></translation>
+        <translation>你更改了什么？（可选）</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Version note</source>
-        <translation type="unfinished"></translation>
+        <translation>版本说明</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save a version</source>
-        <translation type="unfinished"></translation>
+        <translation>保存版本</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Saves every file in this folder as a new version.</source>
-        <translation type="unfinished"></translation>
+        <translation>将此文件夹中的所有文件保存为新版本。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Saved versions</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存的版本</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>See changes</source>
-        <translation type="unfinished"></translation>
+        <translation>查看更改</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Show what changed in this version.</source>
-        <translation type="unfinished"></translation>
+        <translation>显示此版本中的更改。</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+1951"/>
         <source>Restore this version</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复此版本</translation>
     </message>
     <message>
         <location line="-1950"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>将所有文件恢复到此版本。你的当前状态会先保存为一个版本，因此不会丢失任何内容。</translation>
     </message>
     <message>
         <location line="+29"/>
         <location line="+5"/>
         <source>Files in this version</source>
-        <translation type="unfinished"></translation>
+        <translation>此版本中的文件</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>更改</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Click a file to see what changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>点击文件可查看更改内容。</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Keep versions of your work</source>
-        <translation type="unfinished"></translation>
+        <translation>保留你工作的各个版本</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Turn on versions for this folder</source>
-        <translation type="unfinished"></translation>
+        <translation>为此文件夹开启版本管理</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Starts keeping versions of this folder (git init). Nothing is uploaded anywhere.</source>
-        <translation type="unfinished"></translation>
+        <translation>开始为此文件夹保留版本（git init）。不会上传到任何地方。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Clone a repository...</source>
-        <translation type="unfinished"></translation>
+        <translation>克隆仓库...</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open another folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>打开其他文件夹...</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Pick a different folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>选择其他文件夹。</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>返回</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Back to the list</source>
-        <translation type="unfinished"></translation>
+        <translation>返回列表</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>What changed</source>
-        <translation type="unfinished"></translation>
+        <translation>更改内容</translation>
     </message>
     <message>
         <location line="+22"/>
         <location line="+40"/>
         <source>Git activity</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 活动</translation>
     </message>
     <message>
         <location line="-39"/>
         <location line="+2"/>
         <source>what the buttons ran, and what it did</source>
-        <translation type="unfinished"></translation>
+        <translation>按钮运行了什么，以及产生了什么效果</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -9683,861 +9686,866 @@ Open it anyway?</source>
         <location line="+136"/>
         <location line="+9"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销</translation>
     </message>
     <message>
         <location line="-2138"/>
         <source>Put things back as they were before the selected action.</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复到所选操作之前的状态。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Show the activity log and the terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>显示活动日志和终端</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Time</source>
-        <translation type="unfinished">时间</translation>
+        <translation>时间</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>What</source>
-        <translation type="unfinished"></translation>
+        <translation>内容</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>来源</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Result</source>
-        <translation type="unfinished"></translation>
+        <translation>结果</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Commands and output</source>
-        <translation type="unfinished"></translation>
+        <translation>命令和输出</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Select an action to see the exact commands, their output, and what it did.</source>
-        <translation type="unfinished"></translation>
+        <translation>选择一个操作，即可查看确切的命令、其输出以及它做了什么。</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Your terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>你的终端</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+2"/>
         <source>type any command; the panels above follow along</source>
-        <translation type="unfinished"></translation>
+        <translation>输入任意命令；上方的面板会随之更新</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>opening...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在打开...</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Git is not installed on this computer. Install it from git-scm.com, then open this tab again.</source>
-        <translation type="unfinished"></translation>
+        <translation>此计算机上未安装 Git。请从 git-scm.com 安装，然后重新打开此标签页。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open a file from a project, or choose a folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>请打开项目中的文件，或选择一个文件夹。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is your home folder. Choose a project folder inside it to keep versions of.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 是你的主文件夹。请在其中选择一个要保留版本的项目文件夹。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 doesn&apos;t keep versions yet. Turn them on to save versions of your files and bring old ones back; nothing is uploaded unless you connect a server.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 尚未保留版本。开启后即可保存文件的版本并恢复旧版本；除非你连接服务器，否则不会上传任何内容。</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>no versions yet</source>
-        <translation type="unfinished"></translation>
+        <translation>尚无版本</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Tahni · %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni · %1</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>%n commit(s) loaded, more as you scroll</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>已加载 %n 个提交，滚动时加载更多</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n commit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n 个提交</numerusform>
         </translation>
     </message>
     <message>
         <location line="+189"/>
         <source>Make the window taller to see this step&apos;s buttons.</source>
-        <translation type="unfinished"></translation>
+        <translation>请将窗口调高，以查看此步骤的按钮。</translation>
     </message>
     <message>
         <location line="+322"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 无法读取此仓库。该文件夹是否已被移动或删除？</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Git couldn&apos;t read this repository: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 无法读取此仓库：%1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>No versions saved yet. Press Save a version to keep the first one.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚未保存任何版本。点击“保存版本”即可保留第一个版本。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Nothing changed since the last version.</source>
-        <translation type="unfinished"></translation>
+        <translation>自上一个版本以来没有任何更改。</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n file(s) changed since the last version.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>自上一个版本以来有 %n 个文件已更改。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Versions of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 的版本</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>no branch (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>无分支（%1）</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(not on a server yet)</source>
-        <translation type="unfinished"></translation>
+        <translation>（尚未在服务器上）</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Publish branch</source>
-        <translation type="unfinished"></translation>
+        <translation>发布分支</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Upload this branch to the server for the first time (git push -u).</source>
-        <translation type="unfinished"></translation>
+        <translation>首次将此分支上传到服务器（git push -u）。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This branch isn&apos;t connected to a server branch yet. Publish it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>此分支尚未关联到服务器分支。请先发布它。</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Local branches</source>
-        <translation type="unfinished"></translation>
+        <translation>本地分支</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>local only</source>
-        <translation type="unfinished"></translation>
+        <translation>仅本地</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 is only on this computer. Right-click &gt; Publish to upload it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 仅在此计算机上。右键单击 &gt;“发布”即可上传。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 follows %2. Click to switch to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 跟随 %2。点击即可切换到它。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>You&apos;re on %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>你当前位于 %1。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remotes</source>
-        <translation type="unfinished"></translation>
+        <translation>远程仓库</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>%1 on the server. Double-click to work on it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器上的 %1。双击即可在此处处理它。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>No server yet</source>
-        <translation type="unfinished"></translation>
+        <translation>尚无服务器</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tags</source>
-        <translation type="unfinished"></translation>
+        <translation>标签</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Stashes</source>
-        <translation type="unfinished"></translation>
+        <translation>贮藏</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Right-click it, or press Enter, to Pop (bring back) or Drop (throw away).</source>
-        <translation type="unfinished"></translation>
+        <translation>右键单击它或按 Enter 键，即可“弹出”（找回）或“删除”（丢弃）。</translation>
     </message>
     <message>
         <location line="+50"/>
         <location line="+212"/>
         <source>Renamed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>由 %1 重命名而来</translation>
     </message>
     <message>
         <location line="-204"/>
         <source>Changes: couldn&apos;t be read</source>
-        <translation type="unfinished"></translation>
+        <translation>更改：无法读取</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Changes: none, everything is saved</source>
-        <translation type="unfinished"></translation>
+        <translation>更改：无，全部已保存</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Changes (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>更改（%1）</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>Merging into %1</source>
-        <translation type="unfinished"></translation>
+        <translation>正在合并到 %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Merging %1 into %2</source>
-        <translation type="unfinished"></translation>
+        <translation>正在将 %1 合并到 %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Continue merge</source>
-        <translation type="unfinished"></translation>
+        <translation>继续合并</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Abort merge</source>
-        <translation type="unfinished"></translation>
+        <translation>中止合并</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>History rewrite paused, so you can split a commit: save the pieces as commits, then Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>历史改写已暂停，以便你拆分提交：将各部分保存为提交，然后点击“继续”</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Rewriting history</source>
-        <translation type="unfinished"></translation>
+        <translation>正在改写历史</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Abort rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>中止改写</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copying a commit (cherry-pick)</source>
-        <translation type="unfinished"></translation>
+        <translation>正在复制提交（拣选）</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reverting a commit</source>
-        <translation type="unfinished"></translation>
+        <translation>正在还原提交</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>&lt;b&gt;%1&lt;/b&gt; — resolve the conflicts, then continue</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;——请解决冲突，然后继续</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Keep mine</source>
-        <translation type="unfinished"></translation>
+        <translation>保留我的</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Use your version of %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用 %1 的你的版本。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep theirs</source>
-        <translation type="unfinished"></translation>
+        <translation>保留对方的</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use the incoming version of %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用 %1 的传入版本。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open in editor</source>
-        <translation type="unfinished"></translation>
+        <translation>在编辑器中打开</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Choose line by line in the editor, then press Mark resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>在编辑器中逐行选择，然后点击“标记为已解决”。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Mark resolved</source>
-        <translation type="unfinished"></translation>
+        <translation>标记为已解决</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>You fixed %1 by hand: use it as it is now.</source>
-        <translation type="unfinished"></translation>
+        <translation>你已手动修复 %1：按其当前内容使用。</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>%1 still has conflict markers (&lt;&lt;&lt;&lt;&lt;&lt;&lt; or &gt;&gt;&gt;&gt;&gt;&gt;&gt;). Choose a side, or edit them out first.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 中仍有冲突标记（&lt;&lt;&lt;&lt;&lt;&lt;&lt; 或 &gt;&gt;&gt;&gt;&gt;&gt;&gt;）。请选择一方，或先将其编辑删除。</translation>
     </message>
     <message numerus="yes">
         <location line="+15"/>
         <source>and %n more file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>以及另外 %n 个文件</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>完成。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Resolve every file first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先解决所有文件。</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Step %1 done</source>
-        <translation type="unfinished"></translation>
+        <translation>第 %1 步已完成</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Step %1 to do</source>
-        <translation type="unfinished"></translation>
+        <translation>第 %1 步待完成</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>%1 &lt;%2&gt;
 %3 · %4</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 &lt;%2&gt;
+%3 · %4</translation>
     </message>
     <message numerus="yes">
         <location line="+23"/>
         <source>%n file(s) in this version</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>此版本中的 %n 个文件</numerusform>
         </translation>
     </message>
     <message>
         <location line="+14"/>
         <source>%1 in %2</source>
-        <translation type="unfinished">%2 中共 %1</translation>
+        <translation>%2 中的 %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>(nothing)</source>
-        <translation type="unfinished"></translation>
+        <translation>（无）</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>%1: your changes</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：你的更改</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Last commit</source>
-        <translation type="unfinished"></translation>
+        <translation>上次提交</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Working copy</source>
-        <translation type="unfinished">工作副本</translation>
+        <translation>工作副本</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Comparing...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在比较...</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>Are you sure?</source>
-        <translation type="unfinished"></translation>
+        <translation>确定吗？</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go ahead</source>
-        <translation type="unfinished"></translation>
+        <translation>继续执行</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Done.</source>
-        <translation type="unfinished"></translation>
+        <translation>已完成。</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1: done.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：已完成。</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>That didn&apos;t work.</source>
-        <translation type="unfinished"></translation>
+        <translation>操作未成功。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use Add remote &gt; Test connection to check the address and sign-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>请使用“添加远程仓库”&gt;“测试连接”检查地址和登录。</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Connect a server first: Add remote, then Push.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先连接服务器：先“添加远程仓库”，然后“推送”。</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>There is no other branch to merge yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>尚无可合并的其他分支。</translation>
     </message>
     <message>
         <location line="+50"/>
         <location line="+79"/>
         <source>Checking %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在检查 %1...</translation>
     </message>
     <message>
         <location line="-72"/>
         <location line="+77"/>
         <source>Connected. The repository is there and you can read it.</source>
-        <translation type="unfinished"></translation>
+        <translation>已连接。仓库存在，且你可以读取它。</translation>
     </message>
     <message>
         <location line="-75"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
-        <translation type="unfinished"></translation>
+        <translation>服务器要求你登录。若使用 HTTPS，git 会在第一次时询问你的令牌；若使用 SSH，请将你的公钥添加到账户。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
-        <translation type="unfinished"></translation>
+        <translation>该地址下什么也没找到。请检查地址，并确认仓库存在且你有访问权限。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Couldn&apos;t reach the server. Check your internet connection and the address.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法连接到服务器。请检查你的网络连接和地址。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Adding %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在添加 %1...</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择一个尚不存在的文件夹；副本将放在那里。</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Cloning...</source>
-        <translation type="unfinished"></translation>
+        <translation>正在克隆...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Clone</source>
-        <translation type="unfinished"></translation>
+        <translation>克隆</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Turning on versions</source>
-        <translation type="unfinished"></translation>
+        <translation>正在开启版本管理</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Write a short message saying what you changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>请写一段简短说明，描述你更改了什么。</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>Version of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 的版本</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>Bring every file back to the version from %1? Your current files are saved as a version first, so you can come back to them.</source>
-        <translation type="unfinished"></translation>
+        <translation>要将所有文件恢复到 %1 的版本吗？你当前的文件会先保存为一个版本，因此之后可以再回来。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Select one or more commits in History first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先在“历史记录”中选择一个或多个提交。</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Switch to a branch first; history is rewritten on a branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先切换到某个分支；历史改写需在分支上进行。</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Only commits of the current branch, counted from the newest, can be rewritten. Pick commits on %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>只能改写当前分支上从最新提交起算的提交。请选择 %1 上的提交。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The range includes a merge commit (%1); merges can&apos;t be rewritten here.</source>
-        <translation type="unfinished"></translation>
+        <translation>该范围包含一个合并提交（%1）；此处无法改写合并。</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>done</source>
-        <translation type="unfinished"></translation>
+        <translation>完成</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>failed</source>
-        <translation type="unfinished"></translation>
+        <translation>失败</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>paused</source>
-        <translation type="unfinished"></translation>
+        <translation>已暂停</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>undone</source>
-        <translation type="unfinished"></translation>
+        <translation>已撤销</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+59"/>
         <location line="+3"/>
         <source>Already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>已撤销。</translation>
     </message>
     <message>
         <location line="-60"/>
         <location line="+62"/>
         <source>Nothing to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>没有可撤销的内容。</translation>
     </message>
     <message>
         <location line="-56"/>
         <location line="+64"/>
         <source>What this did: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>执行内容：%1</translation>
     </message>
     <message>
         <location line="-57"/>
         <source>exit 0</source>
-        <translation type="unfinished"></translation>
+        <translation>退出 0</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+63"/>
         <source>exit %1</source>
-        <translation type="unfinished"></translation>
+        <translation>退出 %1</translation>
     </message>
     <message>
         <location line="-26"/>
         <source>Select an action in the list to undo it.</source>
-        <translation type="unfinished"></translation>
+        <translation>在列表中选择一个操作即可将其撤销。</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>from the %1</source>
-        <translation type="unfinished"></translation>
+        <translation>来自 %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Problem: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>问题：%1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>成功</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>That action is already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>该操作已被撤销。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>That action is no longer in the log.</source>
-        <translation type="unfinished"></translation>
+        <translation>该操作已不在日志中。</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+9"/>
         <source>Undo anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>仍然撤销</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Switch to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>切换到 %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1
 
 Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+仍要切换吗？Notepatra 会先保留你所做编辑的副本，因此撤销可以找回它们。</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Switch anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>仍然切换</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Publish to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>发布到 %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+101"/>
         <source>Merge into %1</source>
-        <translation type="unfinished"></translation>
+        <translation>合并到 %1</translation>
     </message>
     <message>
         <location line="-99"/>
         <location line="+66"/>
         <source>Rename...</source>
-        <translation type="unfinished">重命名...</translation>
+        <translation>重命名...</translation>
     </message>
     <message>
         <location line="-65"/>
         <source>Rename branch</source>
-        <translation type="unfinished"></translation>
+        <translation>重命名分支</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+66"/>
         <source>New name for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 的新名称：</translation>
     </message>
     <message>
         <location line="-55"/>
         <source>Delete...</source>
-        <translation type="unfinished"></translation>
+        <translation>删除...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>Delete branch</source>
-        <translation type="unfinished"></translation>
+        <translation>删除分支</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>Delete the branch %1 on this computer? Undo brings it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>要删除此计算机上的分支 %1 吗？撤销可以恢复它。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished">删除</translation>
+        <translation>删除</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>仍然删除</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+70"/>
         <source>Push %1 here</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %1 推送到此处</translation>
     </message>
     <message>
         <location line="-62"/>
         <source>Copy address</source>
-        <translation type="unfinished"></translation>
+        <translation>复制地址</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Open on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %1 上打开</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Change address...</source>
-        <translation type="unfinished"></translation>
+        <translation>更改地址...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change address</source>
-        <translation type="unfinished"></translation>
+        <translation>更改地址</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New address for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 的新地址：</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Rename remote</source>
-        <translation type="unfinished"></translation>
+        <translation>重命名远程仓库</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Remove...</source>
-        <translation type="unfinished"></translation>
+        <translation>移除...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove remote</source>
-        <translation type="unfinished"></translation>
+        <translation>移除远程仓库</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Forget the server %1? Nothing on the server is deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>要忘记服务器 %1 吗？服务器上的内容不会被删除。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>移除</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Work on it here (track)</source>
-        <translation type="unfinished"></translation>
+        <translation>在此处处理（跟踪）</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Delete on server...</source>
-        <translation type="unfinished"></translation>
+        <translation>在服务器上删除...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+4"/>
         <source>Delete on server</source>
-        <translation type="unfinished"></translation>
+        <translation>在服务器上删除</translation>
     </message>
     <message>
         <location line="-3"/>
         <source>Delete the branch %1 from the server %2? Other people lose it too. Undo can put it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>要从服务器 %2 删除分支 %1 吗？其他人也将失去它。撤销可以将其恢复。</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Push tag to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>将标签推送到 %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete tag</source>
-        <translation type="unfinished"></translation>
+        <translation>删除标签</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Pop (bring back)</source>
-        <translation type="unfinished"></translation>
+        <translation>弹出（找回）</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply (keep it in the list)</source>
-        <translation type="unfinished"></translation>
+        <translation>应用（保留在列表中）</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Drop (throw away)...</source>
-        <translation type="unfinished"></translation>
+        <translation>删除（丢弃）...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop stash</source>
-        <translation type="unfinished"></translation>
+        <translation>删除贮藏</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Throw away these put-aside changes? Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>要丢弃这些暂时搁置的更改吗？撤销可以找回它们。</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>删除</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Create branch here...</source>
-        <translation type="unfinished"></translation>
+        <translation>在此处创建分支...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New branch</source>
-        <translation type="unfinished"></translation>
+        <translation>新分支</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name of the new branch at %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %1 处新建分支的名称：</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Copy commit id</source>
-        <translation type="unfinished"></translation>
+        <translation>复制提交 ID</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Show changes</source>
-        <translation type="unfinished"></translation>
+        <translation>显示更改</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open file</source>
-        <translation type="unfinished">打开文件</translation>
+        <translation>打开文件</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Discard changes...</source>
-        <translation type="unfinished"></translation>
+        <translation>放弃更改...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard changes</source>
-        <translation type="unfinished"></translation>
+        <translation>放弃更改</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>要丢弃你对 %1 的更改吗？Notepatra 会先保留一份副本，因此撤销可以找回它们。</translation>
     </message>
 </context>
 <context>
@@ -10545,32 +10553,32 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+937"/>
         <source>Undo: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销：%1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>How should this be undone?</source>
-        <translation type="unfinished"></translation>
+        <translation>应如何撤销此操作？</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
-        <translation type="unfinished"></translation>
+        <translation>这会改写服务器上的分支。已获取过它的人将拥有服务器上已不存在的提交。</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>I understand, move the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>我了解，回退服务器</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cancel</source>
-        <translation type="unfinished">取消</translation>
+        <translation>取消</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>撤销</translation>
     </message>
 </context>
 <context>
@@ -12380,7 +12388,13 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; 是内置的 git 客户端。图标栏中的 &lt;b&gt;Tahni&lt;/b&gt; 按钮、&lt;b&gt;工具 &amp;gt; Tahni&lt;/b&gt; 或 &lt;code&gt;%1&lt;/code&gt; 会针对当前文件所在的文件夹打开它：保存版本、切换和合并分支、查看历史记录、推送和拉取，每项操作都可以&lt;b&gt;撤销&lt;/b&gt;。&lt;/li&gt;
+&lt;li&gt;它运行 &lt;code&gt;git&lt;/code&gt;，因此必须安装 git。&lt;b&gt;Git 活动&lt;/b&gt;列出了每个按钮运行的 git 命令；&lt;b&gt;你的终端&lt;/b&gt;可以输入任意 git 命令，各面板会随之更新。&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -12562,58 +12576,59 @@ All processing is LOCAL. Nothing leaves your machine.</source>
     <message>
         <location line="+226"/>
         <source>Show Control Characters and Line Breaks</source>
-        <translation type="unfinished"></translation>
+        <translation>显示控制字符和换行符</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Control characters such as ESC and BEL, and the line breaks that are not CR or LF: vertical tab, form feed, next line, line and paragraph separator</source>
-        <translation type="unfinished"></translation>
+        <translation>ESC 和 BEL 等控制字符，以及非 CR 或 LF 的换行符：垂直制表符、换页符、下一行、行分隔符和段落分隔符</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Format Characters and Special Spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>显示格式字符和特殊空格</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Zero-width and bidirectional formatting characters, the byte order mark, tag characters, and every space other than the plain one</source>
-        <translation type="unfinished"></translation>
+        <translation>零宽字符和双向格式字符、字节顺序标记、标签字符，以及除普通空格以外的所有空格</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Default-Ignorable Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>显示默认可忽略字符</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Characters Unicode lets a font draw as nothing: variation selectors, Hangul fillers, joiners and the format characters among them</source>
-        <translation type="unfinished"></translation>
+        <translation>Unicode 允许字体不绘制任何内容的字符：变体选择符、韩文填充符、连接符以及其中的格式字符</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Symbol Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>符号标签</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Short Name</source>
-        <translation type="unfinished"></translation>
+        <translation>缩写</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Code Point</source>
-        <translation type="unfinished"></translation>
+        <translation>码位</translation>
     </message>
     <message>
         <location line="+255"/>
         <location filename="../src/mainwindow_gittool.cpp" line="+151"/>
         <source>Tahni</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Opens Tahni, the built-in git client: save versions, branches, history, push and pull, with Undo for every action.</source>
-        <translation type="unfinished"></translation>
+        <translation>打开内置的 git 客户端 Tahni：保存版本、分支、历史记录、推送和拉取，每项操作都可撤销。</translation>
     </message>
     <message>
         <location line="+225"/>
@@ -13356,7 +13371,10 @@ Restart Notepatra.</source>
 
 GIT
   %1Tahni (versions, branches, Undo)</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+GIT
+  %1Tahni（版本、分支、撤销）</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -13807,7 +13825,7 @@ INSERT
     <message>
         <location line="+3"/>
         <source>Open Tahni, the git client: branches, history, commit, push and pull</source>
-        <translation type="unfinished"></translation>
+        <translation>打开 git 客户端 Tahni：分支、历史记录、提交、推送和拉取</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -13891,7 +13909,7 @@ INSERT
     <message>
         <location line="+101"/>
         <source>Unsaved edits from the last session were not replayed: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>上次会话中未保存的编辑未被重放：%1。</translation>
     </message>
     <message>
         <location line="+265"/>
@@ -13912,7 +13930,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
     <message>
         <location line="+88"/>
         <source>The latest edits of tab &quot;%1&quot; were not replayed: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>标签页“%1”的最新编辑未被重放：%2。</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -13945,7 +13963,9 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <source>The Git action took &quot;%1&quot; out of the folder.
 
 Keep this file in editor?</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 操作已将“%1”移出该文件夹。
+
+是否在编辑器中保留此文件？</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -13969,7 +13989,12 @@ Do you want to reload it?
 
   Yes = Reload from disk (lose your changes)
   No = Keep your version</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 操作更改了“%1”，而其标签页中有你尚未保存的更改。
+
+是否重新加载？
+
+  是 = 从磁盘重新加载（丢失你的更改）
+  否 = 保留你的版本</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -14175,12 +14200,12 @@ Notepatra v%1</translation>
     <message>
         <location filename="../src/mainwindow_gittool.cpp" line="-37"/>
         <source>Resolve conflicts - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>解决冲突 - %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>All conflicts resolved. Save the file, then press Mark resolved in Tahni.</source>
-        <translation type="unfinished"></translation>
+        <translation>所有冲突均已解决。请保存文件，然后在 Tahni 中点击“标记为已解决”。</translation>
     </message>
 </context>
 <context>
@@ -14557,32 +14582,32 @@ Matches per tab:
     <message numerus="yes">
         <location line="-77"/>
         <source>discard the uncommitted changes (staged and unstaged) in %n file(s) in %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>放弃 %1 中 %n 个文件里未提交的更改（已暂存和未暂存的）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>and delete %n untracked file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>并删除 %n 个未跟踪的文件</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deleted:</source>
-        <translation type="unfinished"></translation>
+        <translation>删除对象：</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Data loss risk: the uncommitted changes in these files are thrown away (staged ones too). A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>数据丢失风险：这些文件中未提交的更改（包括已暂存的）将被丢弃。已保留安全副本，因此在 Tahni 中撤销（或使用 git_undo）可以找回它们。</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file(s) added); hooks run</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %2 的分支 &apos;%1&apos; 上执行 git commit --amend：替换上一次提交（加入 %n 个已暂存的文件）；会运行钩子</numerusform>
         </translation>
     </message>
     <message>
@@ -14611,12 +14636,12 @@ Staged files:
     <message>
         <location line="+4"/>
         <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中于 &apos;%2&apos; 处创建分支 &apos;%1&apos; 并切换到该分支</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中于 &apos;%2&apos; 处创建分支 &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+66"/>
@@ -14626,267 +14651,267 @@ Staged files:
     <message numerus="yes">
         <location line="+79"/>
         <source>git stash push in %1: set aside the changes in %n tracked file(s) (untracked files stay)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中执行 git stash push：暂时搁置 %n 个已跟踪文件中的更改（未跟踪的文件保持不变）</numerusform>
         </translation>
     </message>
     <message>
         <location line="+33"/>
         <source>git stash drop in %1: delete stash@{%2} (&apos;%3&apos;)</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %1 中执行 git stash drop：删除 stash@{%2}（&apos;%3&apos;）</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>A copy is kept, so Undo in Tahni (or git_undo) can bring the stash back.</source>
-        <translation type="unfinished"></translation>
+        <translation>已保留副本，因此在 Tahni 中撤销（或使用 git_undo）可以找回该贮藏。</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>在 %2 中执行 git stash %1：重新应用 stash@{%3}（&apos;%4&apos;），若顺利应用则将其删除</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and keep it</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %2 中执行 git stash %1：重新应用 stash@{%3}（&apos;%4&apos;）并保留它</translation>
     </message>
     <message numerus="yes">
         <location line="+39"/>
         <source>git fetch --all --prune in %1: download what is new from %n remote(s) (network; your files and branches do not change)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中执行 git fetch --all --prune：从 %n 个远程仓库下载新内容（联网；你的文件和分支不会改变）</numerusform>
         </translation>
     </message>
     <message>
         <location line="+372"/>
         <source>undo in %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %1 中撤销：%2</translation>
     </message>
     <message numerus="yes">
         <location line="+390"/>
         <source>rewrite history of &apos;%1&apos; in %2: the newest %n commit(s) become %3</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>改写 %2 中 &apos;%1&apos; 的历史：最新的 %n 个提交将变为 %3</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation type="unfinished"></translation>
+        <translation>提交 ID 会改变。已保留备份，因此在 Git 工具中撤销（或使用 git_undo）可以恢复历史。</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>%n of these commits are already on the server.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>这些提交中有 %n 个已在服务器上。</numerusform>
         </translation>
     </message>
     <message>
         <location line="+36"/>
         <source>git merge --no-ff &apos;%1&apos; into &apos;%2&apos; in %3 (always makes a merge commit; stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中执行 git merge --no-ff：将 &apos;%1&apos; 合并到 &apos;%2&apos;（总是创建合并提交；遇到冲突时停止）</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git merge &apos;%1&apos; into &apos;%2&apos; in %3 (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中执行 git merge：将 &apos;%1&apos; 合并到 &apos;%2&apos;（遇到冲突时停止）</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>git revert %1 in %2: add a new commit on &apos;%3&apos; that undoes it (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %2 中执行 git revert %1：在 &apos;%3&apos; 上添加一个撤销它的新提交（遇到冲突时停止）</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git cherry-pick %1 in %2: copy it onto &apos;%3&apos; as a new commit (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %2 中执行 git cherry-pick %1：作为新提交复制到 &apos;%3&apos;（遇到冲突时停止）</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>mark %n file(s) as resolved in %1 (git add)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中将 %n 个文件标记为已解决（git add）</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+16"/>
         <source>resolve %n conflicted file(s) in %1 by keeping our side (the current branch)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中通过保留我方（当前分支）来解决 %n 个冲突文件</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>resolve %n conflicted file(s) in %1 by keeping their side (the incoming change)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中通过保留对方（传入的更改）来解决 %n 个冲突文件</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The other side&apos;s changes in these files are dropped. Undo in Tahni (or git_undo) brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>这些文件中另一方的更改将被丢弃。在 Tahni 中撤销（或使用 git_undo）可以找回它们。</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>continue the %1 in progress in %2</source>
-        <translation type="unfinished"></translation>
+        <translation>继续 %2 中正在进行的 %1</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>abort the %1 in progress in %2 and go back to how things were before it started</source>
-        <translation type="unfinished"></translation>
+        <translation>中止 %2 中正在进行的 %1，并恢复到其开始之前的状态</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Changes made while resolving are thrown away. A safety copy of your files is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>解决过程中所做的更改将被丢弃。已保留你文件的安全副本。</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>create tag &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中于 %2 处创建标签 &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>create annotated tag &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中于 %2 处创建附注标签 &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>delete tag &apos;%1&apos; in %2 (only here, not on the server)</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 %2 中的标签 &apos;%1&apos;（仅限本地，不涉及服务器）</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>git push %1 tag &apos;%2&apos; from %3 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>从 %3 执行 git push %1，推送标签 &apos;%2&apos;（联网）</translation>
     </message>
     <message>
         <location line="+91"/>
         <source>check that %1 answers (git ls-remote; network; nothing changes)</source>
-        <translation type="unfinished"></translation>
+        <translation>检查 %1 是否响应（git ls-remote；联网；不做任何更改）</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>git remote add &apos;%1&apos; %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中执行 git remote add &apos;%1&apos; %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>point remote &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中将远程仓库 &apos;%1&apos; 指向 %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>rename remote &apos;%1&apos; to &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中将远程仓库 &apos;%1&apos; 重命名为 &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>remove remote &apos;%1&apos; from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>从 %2 中移除远程仓库 &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Its remote-tracking branches go too. Undo in Tahni (or git_undo) adds it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>其远程跟踪分支也会一并移除。在 Tahni 中撤销（或使用 git_undo）可以将其重新添加。</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中创建跟踪 &apos;%2&apos; 的本地分支 &apos;%1&apos; 并切换到该分支</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中创建跟踪 &apos;%2&apos; 的本地分支 &apos;%1&apos;</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>git push -u %1 %2 in %3: publish &apos;%2&apos; and link it (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中执行 git push -u %1 %2：发布 &apos;%2&apos; 并建立关联（联网；从不强制）</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>delete branch &apos;%1&apos; on the server &apos;%2&apos; (from %3; network)</source>
-        <translation type="unfinished"></translation>
+        <translation>删除服务器 &apos;%2&apos; 上的分支 &apos;%1&apos;（从 %3；联网）</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Notepatra has no copy of this branch, so it cannot be restored afterwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra 没有此分支的副本，因此之后无法恢复。</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>It goes for everyone using the server. Undo in Tahni (or git_undo) can upload it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>使用该服务器的所有人都将失去它。在 Tahni 中撤销（或使用 git_undo）可以重新上传。</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>rename branch &apos;%1&apos; to &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中将分支 &apos;%1&apos; 重命名为 &apos;%2&apos;</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>delete branch &apos;%1&apos; in %2, even if it has commits no other branch has (it was at %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 %2 中的分支 &apos;%1&apos;，即使它含有其他分支所没有的提交（原指向 %3）</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>delete branch &apos;%1&apos; in %2 (it was at %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 %2 中的分支 &apos;%1&apos;（原指向 %3）</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Its last commit is kept, so Undo in Tahni (or git_undo) can bring the branch back.</source>
-        <translation type="unfinished"></translation>
+        <translation>其最后一个提交会保留，因此在 Tahni 中撤销（或使用 git_undo）可以恢复该分支。</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>link branch &apos;%1&apos; to &apos;%2&apos; in %3 (pull and push use it)</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %3 中将分支 &apos;%1&apos; 关联到 &apos;%2&apos;（拉取和推送将使用它）</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>git reset --%1 in %2: move &apos;%3&apos; to %4</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %2 中执行 git reset --%1：将 &apos;%3&apos; 移到 %4</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commits that leave the branch:</source>
-        <translation type="unfinished"></translation>
+        <translation>将离开该分支的提交：</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Uncommitted changes thrown away:</source>
-        <translation type="unfinished"></translation>
+        <translation>将被丢弃的未提交更改：</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Data loss risk: uncommitted changes in tracked files are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>数据丢失风险：已跟踪文件中未提交的更改将被丢弃。已保留安全副本，因此在 Tahni 中撤销（或使用 git_undo）可以找回它们。</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>set your git name and email for every repository (global) to %1 &lt;%2&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>将所有仓库（全局）的 git 姓名和邮箱设置为 %1 &lt;%2&gt;</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set your git name and email for %3 to %1 &lt;%2&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>将 %3 的 git 姓名和邮箱设置为 %1 &lt;%2&gt;</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>git clone %1 into %2 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>git clone：将 %1 克隆到 %2（联网）</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>git init in %1: start keeping versions of this folder</source>
-        <translation type="unfinished"></translation>
+        <translation>在 %1 中执行 git init：开始为此文件夹保留版本</translation>
     </message>
     <message>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
@@ -14928,12 +14953,12 @@ Staged files:
     <message>
         <location line="+3"/>
         <source>git pull: merge &apos;%2&apos; into &apos;%1&apos; in %3 (network; may create a merge commit or stop on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>git pull：在 %3 中将 &apos;%2&apos; 合并到 &apos;%1&apos;（联网；可能会创建合并提交或在冲突时停止）</translation>
     </message>
     <message>
         <location line="+89"/>
         <source>git push -u: send &apos;%1&apos; to &apos;%2&apos; in %3 and link them (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push -u：在 %3 中将 &apos;%1&apos; 发送到 &apos;%2&apos; 并建立关联（联网；从不强制）</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -15085,14 +15110,14 @@ Staged files:
     <message numerus="yes">
         <location line="+149"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file(s) (open files reload from disk)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>在 %1 中切换分支：&apos;%2&apos; -&gt; &apos;%3&apos;，并丢弃 %n 个文件中未提交的更改（打开的文件将从磁盘重新加载）</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Data loss risk: uncommitted changes are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>数据丢失风险：未提交的更改将被丢弃。已保留安全副本，因此在 Tahni 中撤销（或使用 git_undo）可以找回它们。</translation>
     </message>
     <message numerus="yes">
         <location line="+57"/>
