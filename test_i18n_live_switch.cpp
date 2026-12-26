@@ -387,6 +387,27 @@ Surfaces open(MainWindow &mw) {
     return s;
 }
 
+// Tahni is out of sight when the language changes, and Qt lays out a hidden
+// splitter only when it is shown again; the user sees it only then. Both
+// windows show it once, then the editor again, before they are compared.
+void lookAtTahni(MainWindow &mw, Editor *editor) {
+    QWidget *git = mw.findChild<QWidget *>(QStringLiteral("gitTool"));
+    bool shown = false;
+    for (QTabWidget *tw : mw.findChildren<QTabWidget *>()) {
+        const int i = git ? tw->indexOf(git) : -1;
+        if (i < 0) continue;
+        const int was = tw->currentIndex();
+        tw->setCurrentIndex(i);
+        pump();
+        shown = shown || git->isVisible();
+        tw->setCurrentIndex(was);
+        pump();
+    }
+    check(shown, QStringLiteral("the Tahni tab was shown before the comparison"));
+    if (editor) editor->setFocus();
+    pump();
+}
+
 // Lets the window's timers run (word count, deferred layout, the AI
 // backend probe failing offline), so both windows are compared at rest.
 void settle(int ms = 1200) {
@@ -522,6 +543,7 @@ int main(int argc, char *argv[]) {
         npSetNativeDigits(npNativeDigitsWanted(got, Config::instance().uiNumerals));
         MainWindow mw(true);
         const Surfaces opened = open(mw);
+        lookAtTahni(mw, opened.editor);
         openMenus(mw);
         Fresh f;
         f.window = Snapshot::of(&mw).lines;
@@ -602,6 +624,7 @@ int main(int argc, char *argv[]) {
             });
             check(applied, QStringLiteral("[%1] Apply put the language in effect (in effect: %2)")
                                .arg(code, UiLanguage::inEffect()));
+            lookAtTahni(mw, s.editor);
             openMenus(mw);
             const QStringList live = Snapshot::of(&mw).lines;
             if (first) {
