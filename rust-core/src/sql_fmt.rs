@@ -299,136 +299,61 @@ fn substitute_placeholders(
     out
 }
 
-/// v0.1.92 — Split a T-SQL input on `GO` batch separators. `GO` must be on
-/// its own line (whitespace allowed before/after) and outside any string or
-/// comment. Returns the list of batches in order. Single-batch input (no
-/// `GO` anywhere) returns one element. Same string/comment state tracking as
-/// `protect_bracket_identifiers`.
-fn split_tsql_go_batches(input: &str) -> Vec<String> {
+/// v0.1.92 — Split a T-SQL input on `GO` batch separators: a line holding
+/// only `GO` or `GO <count>` (whitespace around it allowed) that starts in
+/// code, by the same lexing as `token_signature` (so a `GO` line inside a
+/// string, a `[name]` or a nested comment is not one). Each batch comes with
+/// the count of the `GO` line that ends it (`Some("")` for a plain `GO`,
+/// `None` for a last batch with none after it).
+fn split_tsql_go_batches(input: &str) -> Vec<(String, Option<String>)> {
     let bytes = input.as_bytes();
-    let mut batches: Vec<String> = Vec::new();
-    // Bytes, not chars — see protect_bracket_identifiers.
-    let mut cur: Vec<u8> = Vec::with_capacity(input.len());
-    let mut i = 0;
-    let mut in_single = false;
-    let mut in_double = false;
-    let mut in_line_comment = false;
-    let mut in_block_comment = false;
-
-    while i < bytes.len() {
-        let c = bytes[i];
-        if in_line_comment {
-            cur.push(c);
-            if c == b'\n' {
-                in_line_comment = false;
-            }
-            i += 1;
-            continue;
+    let segs = sql_segments(input, lex_rules("mssql"));
+    let mut seg = 0;
+    let mut batches = Vec::new();
+    let mut start = 0;
+    let mut line = 0;
+    while line < bytes.len() {
+        let eol = bytes[line..]
+            .iter()
+            .position(|&b| b == b'\n')
+            .map_or(bytes.len(), |p| line + p);
+        while seg < segs.len() && segs[seg].1.end <= line {
+            seg += 1;
         }
-        if in_block_comment {
-            cur.push(c);
-            if c == b'*' && i + 1 < bytes.len() && bytes[i + 1] == b'/' {
-                cur.push(b'/');
-                in_block_comment = false;
-                i += 2;
-                continue;
-            }
-            i += 1;
-            continue;
+        let in_code = segs
+            .get(seg)
+            .is_some_and(|(kind, r)| *kind == Seg::Code && r.start <= line);
+        if let Some(count) = in_code.then(|| go_line_count(&bytes[line..eol])).flatten() {
+            let batch = input[start..line].trim_end_matches(['\n', '\r']);
+            batches.push((batch.to_string(), Some(count)));
+            start = (eol + 1).min(bytes.len());
         }
-        if in_single {
-            cur.push(c);
-            if c == b'\'' {
-                if i + 1 < bytes.len() && bytes[i + 1] == b'\'' {
-                    cur.push(b'\'');
-                    i += 2;
-                    continue;
-                }
-                in_single = false;
-            }
-            i += 1;
-            continue;
-        }
-        if in_double {
-            cur.push(c);
-            if c == b'"' {
-                in_double = false;
-            }
-            i += 1;
-            continue;
-        }
-        if c == b'\'' {
-            in_single = true;
-            cur.push(b'\'');
-            i += 1;
-            continue;
-        }
-        if c == b'"' {
-            in_double = true;
-            cur.push(b'"');
-            i += 1;
-            continue;
-        }
-        if c == b'-' && i + 1 < bytes.len() && bytes[i + 1] == b'-' {
-            in_line_comment = true;
-            cur.extend_from_slice(b"--");
-            i += 2;
-            continue;
-        }
-        if c == b'/' && i + 1 < bytes.len() && bytes[i + 1] == b'*' {
-            in_block_comment = true;
-            cur.extend_from_slice(b"/*");
-            i += 2;
-            continue;
-        }
-
-        // Detect `GO` on its own line outside any quote/comment. Match the
-        // beginning of a line (i==0 OR previous char is '\n'), optional
-        // whitespace, the literal `GO` (case-insensitive), optional whitespace,
-        // then end-of-line or end-of-input.
-        let at_line_start = i == 0 || bytes[i - 1] == b'\n';
-        if at_line_start {
-            let mut j = i;
-            while j < bytes.len() && (bytes[j] == b' ' || bytes[j] == b'\t') {
-                j += 1;
-            }
-            if j + 1 < bytes.len()
-                && (bytes[j] == b'G' || bytes[j] == b'g')
-                && (bytes[j + 1] == b'O' || bytes[j + 1] == b'o')
-            {
-                let after_go = j + 2;
-                // Verify what follows: only whitespace then \n or EOF.
-                let mut k = after_go;
-                while k < bytes.len()
-                    && (bytes[k] == b' ' || bytes[k] == b'\t' || bytes[k] == b'\r')
-                {
-                    k += 1;
-                }
-                if k == bytes.len() || bytes[k] == b'\n' {
-                    // Commit current batch, advance past the line.
-                    let batch = bytes_to_string(std::mem::take(&mut cur));
-                    let trimmed = batch.trim_end_matches(['\n', '\r']).to_string();
-                    if !trimmed.trim().is_empty() {
-                        batches.push(trimmed);
-                    }
-                    i = if k < bytes.len() { k + 1 } else { k };
-                    continue;
-                }
-            }
-        }
-
-        cur.push(c);
-        i += 1;
+        line = eol + 1;
     }
-    let batch = bytes_to_string(cur);
-    let trimmed = batch.trim_end_matches(['\n', '\r']).to_string();
-    if !trimmed.trim().is_empty() {
-        batches.push(trimmed);
-    }
-    if batches.is_empty() {
-        batches.push(String::new());
+    let rest = input[start..].trim_end_matches(['\n', '\r']);
+    if !rest.trim().is_empty() || batches.is_empty() {
+        batches.push((rest.to_string(), None));
     }
     batches
+}
+
+/// `GO` or `GO <count>`, any case, whitespace around: the count ("" if none).
+fn go_line_count(line: &[u8]) -> Option<String> {
+    let t = std::str::from_utf8(line)
+        .ok()?
+        .trim_matches([' ', '\t', '\r']);
+    if !t.get(..2)?.eq_ignore_ascii_case("go") {
+        return None;
+    }
+    let rest = &t[2..];
+    if rest.is_empty() {
+        return Some(String::new());
+    }
+    let count = rest
+        .strip_prefix([' ', '\t'])?
+        .trim_start_matches([' ', '\t']);
+    (!count.is_empty() && count.len() <= 9 && count.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| count.to_string())
 }
 
 /// v0.1.92 — Protect T-SQL `PRINT '...'` statements. sqlparser 0.55 doesn't
@@ -634,36 +559,49 @@ fn format_sql_inner(
     let batches = if is_tsql {
         split_tsql_go_batches(input)
     } else {
-        vec![input.to_string()]
+        vec![(input.to_string(), None)]
     };
 
-    if batches.len() == 1 {
-        return format_one_batch(
-            &batches[0],
-            indent_width,
-            uppercase,
-            dialect_name,
-            compact,
-            is_tsql,
-        );
-    }
-
-    let go_sep = if uppercase { "\nGO\n" } else { "\ngo\n" };
-    let mut out = String::new();
-    for (i, batch) in batches.iter().enumerate() {
-        if i > 0 {
-            out.push_str(go_sep);
-        }
-        out.push_str(&format_one_batch(
+    let format_batch = |batch: &str| {
+        let out = format_one_batch(
             batch,
             indent_width,
             uppercase,
             dialect_name,
             compact,
             is_tsql,
-        ));
+        );
+        // The fallback formatter can put a word `go` on a line of its own
+        // (`GO x` came back as `GO` and `x`), which is a batch separator:
+        // keep such a batch as it was.
+        if is_tsql
+            && split_tsql_go_batches(&out)
+                .iter()
+                .any(|(_, go)| go.is_some())
+        {
+            return batch.to_string();
+        }
+        out
+    };
+    if let [(only, None)] = batches.as_slice() {
+        return format_batch(only);
     }
-    out
+
+    // Every GO line comes back on a line of its own, with its count: `GO 2`
+    // runs the batch twice, `GO\n2` is a GO and then a syntax error.
+    let go = if uppercase { "GO" } else { "go" };
+    let mut pieces: Vec<String> = Vec::new();
+    for (batch, count) in &batches {
+        if !batch.trim().is_empty() {
+            pieces.push(format_batch(batch));
+        }
+        match count.as_deref() {
+            Some("") => pieces.push(go.to_string()),
+            Some(n) => pieces.push(format!("{go} {n}")),
+            None => {}
+        }
+    }
+    pieces.join("\n")
 }
 
 fn format_one_batch(
@@ -817,16 +755,26 @@ fn format_one_batch(
     if out.contains("__NP_") && !input.contains("__NP_") {
         return input.to_string();
     }
+    // Whatever path ran (restored PRINT text included), the words, quoted
+    // text and comments must survive: `PRINT 'x` once came back as `'x;`.
+    let sig = |s: &str| {
+        let mut v = token_signature(s.trim_end(), rules);
+        v.retain(|t| t != "as");
+        v
+    };
+    if sig(out.strip_prefix(FALLBACK_NOTE).unwrap_or(&out)) != sig(input) {
+        return input.to_string();
+    }
     out
 }
 
-const FALLBACK_NOTE: &str = "-- (parser fallback: syntax unsupported by our parser)\n";
+pub(crate) const FALLBACK_NOTE: &str = "-- (parser fallback: syntax unsupported by our parser)\n";
 
 /// What a formatter must not change, by `rules`: the code's words (case
 /// aside) and operators (`;` aside), every quoted text with any prefix
 /// touching it (`N'x'` is not `N 'x'`), and every comment (trailing
 /// whitespace aside), in order. Whitespace elsewhere is not part of it.
-fn token_signature(sql: &str, rules: LexRules) -> Vec<String> {
+pub(crate) fn token_signature(sql: &str, rules: LexRules) -> Vec<String> {
     // Longest first: `->>` before `->`.
     const OPERATORS: [&str; 30] = [
         "!~~*", "->>", "#>>", "<=>", "<->", "!~*", "!~~", "||/", "<=", ">=", "<>", "!=", "||",
@@ -896,7 +844,7 @@ fn token_signature(sql: &str, rules: LexRules) -> Vec<String> {
 /// to keep a line comment's line break (joining the next line onto `-- x`
 /// or MySQL's `# x` comments out real SQL).
 #[derive(Clone, Copy, Debug)]
-struct LexRules {
+pub(crate) struct LexRules {
     /// MySQL: `#` starts a line comment. (T-SQL `#tmp` is a temp table, and
     /// in PostgreSQL `#` is an operator.)
     hash_comment: bool,
@@ -917,7 +865,7 @@ struct LexRules {
     nested_comments: bool,
 }
 
-fn lex_rules(dialect_name: &str) -> LexRules {
+pub(crate) fn lex_rules(dialect_name: &str) -> LexRules {
     match dialect_name.to_lowercase().as_str() {
         "mysql" => LexRules {
             hash_comment: true,
@@ -4390,5 +4338,96 @@ mod unicode_tests {
             failures.len(),
             failures[..failures.len().min(6)].join("\n")
         );
+    }
+}
+
+#[cfg(test)]
+mod fuzz_found {
+    use super::*;
+
+    // Found by fuzz_api::sql: an unterminated PRINT string at the end of a
+    // T-SQL batch came back with `;` inside it.
+    #[test]
+    fn unterminated_print_string_is_not_changed() {
+        let sql = "]''\nGO\nPRINT '";
+        for compact in [false, true] {
+            let out = if compact {
+                format_sql_compact(sql, 4, true, "mssql")
+            } else {
+                format_sql_dialect(sql, 4, true, "mssql")
+            };
+            assert!(!out.contains("PRINT ';"), "compact={compact}: {out:?}");
+        }
+        let out = format_sql_dialect("SELECT 1\nGO\nPRINT 'don", 4, true, "mssql");
+        assert!(out.trim_end().ends_with("PRINT 'don"), "{out:?}");
+    }
+
+    #[test]
+    fn go_lines_split_by_the_same_lexing_as_the_check() {
+        // Found by the fuzzer: `[...'é'` ran to the end of the input, yet the
+        // `GO` lines inside it split batches that were then reformatted.
+        let hex = "c54154452046554e439443520100004a53454c454354205b4f726465722044752f818181818181818181816c3b\
+                   2023206d79607461696c735d2e5b556e697420507269634e27c3a9270a474f0a0052494e542027646f6e000000fa000965270a474f20310a";
+        let found: Vec<u8> = (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+            .collect();
+        crate::fuzz_api::sql(&found);
+        let sql = "SELECT [a\nGO\nselect 2";
+        for out in [
+            format_sql_dialect(sql, 4, true, "mssql"),
+            format_sql_compact(sql, 4, true, "mssql"),
+        ] {
+            assert!(out.contains("[a\nGO\nselect 2"), "{out:?}");
+        }
+        // An apostrophe in a [name] is not a quote: the GO after it splits.
+        let out = format_sql_dialect("SELECT [it's] FROM t\nGO\nSELECT 2", 4, true, "mssql");
+        assert!(out.contains("\nGO\n"), "{out:?}");
+        assert!(!out.contains("GO;") && !out.contains("] GO"), "{out:?}");
+        // T-SQL comments nest: a GO line inside one is comment text.
+        let sql = "/* a /* b */\nGO\n*/ SELECT 1";
+        let out = format_sql_dialect(sql, 4, true, "mssql");
+        assert!(out.contains("/* a /* b */\nGO\n*/"), "{out:?}");
+    }
+
+    #[test]
+    fn go_count_and_last_go_are_kept() {
+        let f = |s: &str| format_sql_dialect(s, 4, true, "mssql");
+        let (one, two) = (f("SELECT 1"), f("SELECT 2"));
+        for (sql, want) in [
+            ("SELECT 1\nGO 2\nSELECT 2", format!("{one}\nGO 2\n{two}")),
+            ("SELECT 1\ngo   3  \r\n", format!("{one}\nGO 3")),
+            ("SELECT 1\nGO\n", format!("{one}\nGO")),
+            (
+                "GO\nSELECT 1\nGO\nGO\nSELECT 2",
+                format!("GO\n{one}\nGO\nGO\n{two}"),
+            ),
+        ] {
+            assert_eq!(f(sql), want, "{sql:?}");
+        }
+        let one = format_sql_compact("SELECT 1", 4, false, "tsql");
+        assert_eq!(
+            format_sql_compact("SELECT 1\nGO 2", 4, false, "tsql"),
+            format!("{one}\ngo 2")
+        );
+        // Not GO lines, before or after formatting: a word after GO, a count
+        // that is not a number, a column named go.
+        for sql in [
+            "SELECT 1\nGO x\nSELECT 2",
+            "SELECT 1\nGOTO\nSELECT 2",
+            "SELECT 1\nGO 1e3",
+            "SELECT go FROM t",
+            "SELECT a, go, b FROM t\nGO\nSELECT go",
+        ] {
+            let gos = |s: &str| {
+                split_tsql_go_batches(s)
+                    .iter()
+                    .filter(|(_, g)| g.is_some())
+                    .count()
+            };
+            for out in [f(sql), format_sql_compact(sql, 4, false, "mssql")] {
+                assert_eq!(gos(&out), gos(sql), "{sql:?} -> {out:?}");
+            }
+        }
     }
 }

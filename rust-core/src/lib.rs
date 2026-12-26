@@ -12,6 +12,8 @@ mod encoding;
 mod file_io;
 #[cfg(test)]
 mod fuzz;
+#[cfg(any(test, fuzzing))]
+pub mod fuzz_api;
 mod hash;
 mod html_fmt;
 mod json_fmt;
@@ -215,7 +217,8 @@ pub unsafe extern "C" fn npc_convert_whitespace(
     mode: c_int,
 ) -> TextResult {
     let input = unsafe { str_from_raw(text, text_len) };
-    let result = text_ops::convert_whitespace(input, tab_width as usize, mode);
+    let width = usize::try_from(tab_width).unwrap_or(1);
+    let result = text_ops::convert_whitespace(input, width, mode);
     text_to_result(result)
 }
 

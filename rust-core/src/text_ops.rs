@@ -107,9 +107,12 @@ pub fn convert_case(text: &str, mode: i32) -> String {
     }
 }
 
+/// Widest tab honoured: a width from a bad caller once asked for 2^64 spaces.
+const MAX_TAB_WIDTH: usize = 256;
+
 /// Convert whitespace. mode: 0=tab_to_space, 1=space_to_tab
 pub fn convert_whitespace(text: &str, tab_width: usize, mode: i32) -> String {
-    let spaces = " ".repeat(tab_width);
+    let spaces = " ".repeat(tab_width.clamp(1, MAX_TAB_WIDTH));
     if mode == 0 {
         text.replace('\t', &spaces)
     } else {
@@ -226,5 +229,28 @@ mod unicode_tests {
         // Mixed scripts sort by value; ASCII unchanged.
         assert_eq!(sort_lines("10\n९\n-३\n2\n", 2), "-३\n2\n९\n10");
         assert_eq!(sort_lines("10\n9\n100\nx\n", 2), "9\n10\n100\nx");
+    }
+}
+
+#[cfg(test)]
+mod fuzz_found {
+    use super::*;
+
+    // Found by fuzz_api::text_ops: a negative tab width from the C side
+    // became usize::MAX spaces, a capacity-overflow panic, and across the
+    // FFI an abort of the whole editor.
+    #[test]
+    fn huge_or_zero_tab_width_is_clamped() {
+        assert_eq!(
+            convert_whitespace("a\tb", usize::MAX, 0).len(),
+            3 + MAX_TAB_WIDTH - 1
+        );
+        assert_eq!(convert_whitespace("a\tb", 0, 0), "a b");
+        assert_eq!(convert_whitespace("ab", 0, 1), "ab");
+        let s = "x\ty";
+        let r = unsafe { crate::npc_convert_whitespace(s.as_ptr().cast(), s.len(), -1, 0) };
+        let out = unsafe { std::slice::from_raw_parts(r.text as *const u8, r.text_len) }.to_vec();
+        unsafe { crate::npc_free_text_result(r) };
+        assert_eq!(out, b"x y");
     }
 }

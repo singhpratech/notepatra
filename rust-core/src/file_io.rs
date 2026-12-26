@@ -23,7 +23,7 @@ const MAX_FILE_SUPPORTED: u64 = 10 * 1024 * 1024 * 1024; // 10 GB
 //   - Encoding labels round-trip through the C++ save path with BOM intact
 //     ("UTF-16 LE BOM" / "UTF-16 BE BOM" / "UTF-32 LE BOM" / "UTF-32 BE BOM").
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-enum DetectedEnc {
+pub(crate) enum DetectedEnc {
     Utf8,
     Utf8Bom,
     Utf16LeBom,
@@ -36,7 +36,7 @@ enum DetectedEnc {
 }
 
 impl DetectedEnc {
-    fn label(self) -> &'static str {
+    pub(crate) fn label(self) -> &'static str {
         match self {
             DetectedEnc::Utf8 => "UTF-8",
             DetectedEnc::Utf8Bom => "UTF-8 BOM",
@@ -89,7 +89,12 @@ pub fn load_file(path: &str) -> FileLoadResult {
         truncated = 0;
         &mmap[..]
     };
+    load_bytes(data, file_size, truncated)
+}
 
+/// Detect, decode and package the bytes of a file (`data` is what the editor
+/// gets, `file_size` the size on disk). Split from `load_file` for the fuzzers.
+pub(crate) fn load_bytes(data: &[u8], file_size: u64, truncated: c_int) -> FileLoadResult {
     let sample = &data[..data.len().min(4096)];
 
     // Detect encoding FIRST so the binary check can respect text-file BOMs
@@ -271,7 +276,7 @@ pub fn save_file(path: &str, text: &[u8], enc_name: &str) -> c_int {
 /// cut split a character. A cp1252 file whose sample happens to end on a
 /// lead-looking byte (é = 0xE9) stays non-UTF-8: the next byte does not
 /// continue the sequence.
-fn sample_is_utf8(sample: &[u8], following: &[u8]) -> bool {
+pub(crate) fn sample_is_utf8(sample: &[u8], following: &[u8]) -> bool {
     match std::str::from_utf8(sample) {
         Ok(_) => true,
         Err(e) if e.error_len().is_none() && !following.is_empty() => {
@@ -425,7 +430,7 @@ fn sniff_utf16_by_decoding(sample: &[u8], following: &[u8]) -> Option<DetectedEn
     }
 }
 
-fn detect_encoding(sample: &[u8], following: &[u8]) -> DetectedEnc {
+pub(crate) fn detect_encoding(sample: &[u8], following: &[u8]) -> DetectedEnc {
     // UTF-32 BOMs are 4 bytes — must be checked FIRST because UTF-32 LE BOM
     // (FF FE 00 00) shares its first 2 bytes with UTF-16 LE BOM (FF FE).
     if sample.starts_with(&[0xFF, 0xFE, 0x00, 0x00]) {

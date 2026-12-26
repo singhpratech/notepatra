@@ -9,7 +9,11 @@ repository = "https://github.com/singhpratech/notepatra"
 
 [lib]
 name = "notepad_core"
-crate-type = ["staticlib"]
+crate-type = ["staticlib", "rlib"]
+
+# cargo-fuzz builds with --cfg fuzzing (rust-core/fuzz); rlib lets it link.
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
 
 [dependencies]
 memmap2 = "0.9"

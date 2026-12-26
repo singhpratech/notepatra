@@ -85,7 +85,7 @@ static COUNTING: Counting = Counting;
 
 /// Run `f`; also return the most bytes held at once (above the level at
 /// the start) by this thread while it ran.
-pub(super) fn peak_of<T>(f: impl FnOnce() -> T) -> (T, usize) {
+pub(crate) fn peak_of<T>(f: impl FnOnce() -> T) -> (T, usize) {
     let start = LIVE.with(Cell::get);
     PEAK.with(|p| p.set(start));
     let out = f();
@@ -906,14 +906,14 @@ fn mutate_xml(r: &mut Rng, s: &mut String, tags: &[&str]) {
     }
 }
 
-struct Case {
-    base: Vec<u8>,
-    mutated: Vec<u8>,
+pub(crate) struct Case {
+    pub(crate) base: Vec<u8>,
+    pub(crate) mutated: Vec<u8>,
     xml_bytes: usize,
     what: String,
 }
 
-fn gen_case(seed: u64) -> Case {
+pub(crate) fn gen_case(seed: u64) -> Case {
     let mut r = Rng::new(seed);
     let fmt = r.below(4);
     let mut e = match fmt {
