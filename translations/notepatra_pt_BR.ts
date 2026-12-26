@@ -10315,346 +10315,348 @@ Abrir mesmo assim?</translation>
     <message>
         <location line="+3"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurar</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Select one or more commits in History first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecione primeiro um ou mais commits no Histórico.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Switch to a branch first; history is rewritten on a branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mude primeiro para uma branch; o histórico é reescrito em uma branch.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Only commits of the current branch, counted from the newest, can be rewritten. Pick commits on %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Só commits da branch atual, contados a partir do mais recente, podem ser reescritos. Escolha commits em %1.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The range includes a merge commit (%1); merges can&apos;t be rewritten here.</source>
-        <translation type="unfinished"></translation>
+        <translation>O intervalo inclui um commit de mesclagem (%1); mesclagens não podem ser reescritas aqui.</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>done</source>
-        <translation type="unfinished"></translation>
+        <translation>concluído</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>failed</source>
-        <translation type="unfinished"></translation>
+        <translation>falhou</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>paused</source>
-        <translation type="unfinished"></translation>
+        <translation>pausado</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>undone</source>
-        <translation type="unfinished"></translation>
+        <translation>desfeito</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+59"/>
         <location line="+3"/>
         <source>Already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Já desfeito.</translation>
     </message>
     <message>
         <location line="-60"/>
         <location line="+62"/>
         <source>Nothing to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nada para desfazer.</translation>
     </message>
     <message>
         <location line="-56"/>
         <location line="+64"/>
         <source>What this did: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>O que isto fez: %1</translation>
     </message>
     <message>
         <location line="-57"/>
         <source>exit 0</source>
-        <translation type="unfinished"></translation>
+        <translation>saída 0</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+63"/>
         <source>exit %1</source>
-        <translation type="unfinished"></translation>
+        <translation>saída %1</translation>
     </message>
     <message>
         <location line="-26"/>
         <source>Select an action in the list to undo it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecione uma ação na lista para desfazê-la.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>from the %1</source>
-        <translation type="unfinished"></translation>
+        <translation>pelo %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Problem: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Problema: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>ok</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>That action is already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Essa ação já foi desfeita.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>That action is no longer in the log.</source>
-        <translation type="unfinished"></translation>
+        <translation>Essa ação não está mais no registro.</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+9"/>
         <source>Undo anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Desfazer mesmo assim</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Switch to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Mudar para %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1
 
 Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+Mudar mesmo assim? O Notepatra guarda uma cópia das suas edições antes, então Desfazer as traz de volta.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Switch anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Mudar mesmo assim</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Publish to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Publicar em %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+101"/>
         <source>Merge into %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Mesclar em %1</translation>
     </message>
     <message>
         <location line="-99"/>
         <location line="+66"/>
         <source>Rename...</source>
-        <translation type="unfinished">Renomear...</translation>
+        <translation>Renomear...</translation>
     </message>
     <message>
         <location line="-65"/>
         <source>Rename branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Renomear branch</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+66"/>
         <source>New name for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Novo nome para %1:</translation>
     </message>
     <message>
         <location line="-55"/>
         <source>Delete...</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>Delete branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir branch</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>Delete the branch %1 on this computer? Undo brings it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir a branch %1 neste computador? Desfazer a traz de volta.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished">Excluir</translation>
+        <translation>Excluir</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir mesmo assim</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+70"/>
         <source>Push %1 here</source>
-        <translation type="unfinished"></translation>
+        <translation>Fazer push de %1 aqui</translation>
     </message>
     <message>
         <location line="-62"/>
         <source>Copy address</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar endereço</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Open on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir no %1</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Change address...</source>
-        <translation type="unfinished"></translation>
+        <translation>Alterar endereço...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change address</source>
-        <translation type="unfinished"></translation>
+        <translation>Alterar endereço</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New address for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Novo endereço para %1:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Rename remote</source>
-        <translation type="unfinished"></translation>
+        <translation>Renomear remoto</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Remove...</source>
-        <translation type="unfinished"></translation>
+        <translation>Remover...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove remote</source>
-        <translation type="unfinished"></translation>
+        <translation>Remover remoto</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Forget the server %1? Nothing on the server is deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esquecer o servidor %1? Nada no servidor é excluído.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Remover</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Work on it here (track)</source>
-        <translation type="unfinished"></translation>
+        <translation>Trabalhar nela aqui (rastrear)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Delete on server...</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir no servidor...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+4"/>
         <source>Delete on server</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir no servidor</translation>
     </message>
     <message>
         <location line="-3"/>
         <source>Delete the branch %1 from the server %2? Other people lose it too. Undo can put it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir a branch %1 do servidor %2? Outras pessoas também a perdem. Desfazer pode restaurá-la.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Push tag to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviar a tag para %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluir tag</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Pop (bring back)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pop (trazer de volta)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply (keep it in the list)</source>
-        <translation type="unfinished"></translation>
+        <translation>Aplicar (manter na lista)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Drop (throw away)...</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar (jogar fora)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop stash</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar stash</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Throw away these put-aside changes? Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jogar fora estas alterações guardadas? Desfazer as traz de volta.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Create branch here...</source>
-        <translation type="unfinished"></translation>
+        <translation>Criar branch aqui...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Nova branch</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name of the new branch at %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>Nome da nova branch em %1:</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Copy commit id</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar id do commit</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Show changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar alterações</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open file</source>
-        <translation type="unfinished">Abrir arquivo</translation>
+        <translation>Abrir arquivo</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Discard changes...</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar alterações...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar alterações</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Jogar fora suas alterações em %1? O Notepatra guarda uma cópia antes, então Desfazer as traz de volta.</translation>
     </message>
 </context>
 <context>
@@ -10662,32 +10664,32 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+937"/>
         <source>Undo: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Desfazer: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>How should this be undone?</source>
-        <translation type="unfinished"></translation>
+        <translation>Como isto deve ser desfeito?</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
-        <translation type="unfinished"></translation>
+        <translation>Isto reescreve a branch no servidor. Quem já fez fetch dela terá commits que o servidor não tem mais.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>I understand, move the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>Entendo; voltar o servidor</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cancel</source>
-        <translation type="unfinished">Cancelar</translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>Desfazer</translation>
     </message>
 </context>
 <context>
@@ -12500,7 +12502,13 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt; é o cliente git integrado. O botão &lt;b&gt;Tahni&lt;/b&gt; na fileira de ícones, &lt;b&gt;Ferramentas &amp;gt; Tahni&lt;/b&gt; ou &lt;code&gt;%1&lt;/code&gt; o abre para a pasta do arquivo atual: salve versões, mude de branch e mescle branches, leia o histórico, faça push e pull, com &lt;b&gt;Desfazer&lt;/b&gt; para cada ação.&lt;/li&gt;
+&lt;li&gt;Ele executa o &lt;code&gt;git&lt;/code&gt;, que precisa estar instalado. &lt;b&gt;Atividade do Git&lt;/b&gt; lista os comandos git que cada botão executou; &lt;b&gt;Seu terminal&lt;/b&gt; aceita qualquer comando git, e os painéis acompanham.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -12682,58 +12690,59 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
     <message>
         <location line="+226"/>
         <source>Show Control Characters and Line Breaks</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar caracteres de controle e quebras de linha</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Control characters such as ESC and BEL, and the line breaks that are not CR or LF: vertical tab, form feed, next line, line and paragraph separator</source>
-        <translation type="unfinished"></translation>
+        <translation>Caracteres de controle como ESC e BEL, e as quebras de linha que não são CR nem LF: tabulação vertical, avanço de página, próxima linha, separador de linha e de parágrafo</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Format Characters and Special Spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar caracteres de formatação e espaços especiais</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Zero-width and bidirectional formatting characters, the byte order mark, tag characters, and every space other than the plain one</source>
-        <translation type="unfinished"></translation>
+        <translation>Caracteres de largura zero e de formatação bidirecional, a marca de ordem de bytes, caracteres de tag e todos os espaços que não sejam o espaço comum</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Default-Ignorable Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar caracteres ignoráveis por padrão</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Characters Unicode lets a font draw as nothing: variation selectors, Hangul fillers, joiners and the format characters among them</source>
-        <translation type="unfinished"></translation>
+        <translation>Caracteres que o Unicode permite que uma fonte desenhe como nada: seletores de variação, preenchedores Hangul, caracteres de junção e os caracteres de formatação entre eles</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Symbol Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Rótulos dos símbolos</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Short Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nome curto</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Code Point</source>
-        <translation type="unfinished"></translation>
+        <translation>Ponto de código</translation>
     </message>
     <message>
         <location line="+255"/>
         <location filename="../src/mainwindow_gittool.cpp" line="+151"/>
         <source>Tahni</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Opens Tahni, the built-in git client: save versions, branches, history, push and pull, with Undo for every action.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre o Tahni, o cliente git integrado: salve versões, branches, histórico, push e pull, com Desfazer para cada ação.</translation>
     </message>
     <message>
         <location line="+225"/>
@@ -13479,7 +13488,10 @@ Reinicie o Notepatra.</translation>
 
 GIT
   %1Tahni (versions, branches, Undo)</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+GIT
+  %1Tahni (versões, branches, Desfazer)</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -13932,7 +13944,7 @@ INSERIR
     <message>
         <location line="+3"/>
         <source>Open Tahni, the git client: branches, history, commit, push and pull</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir o Tahni, o cliente git: branches, histórico, commit, push e pull</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -14016,7 +14028,7 @@ INSERIR
     <message>
         <location line="+101"/>
         <source>Unsaved edits from the last session were not replayed: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>As edições não salvas da última sessão não foram reaplicadas: %1.</translation>
     </message>
     <message>
         <location line="+265"/>
@@ -14037,7 +14049,7 @@ Para tentar de novo, remova a entrada problemática desse arquivo e renomeie-o d
     <message>
         <location line="+88"/>
         <source>The latest edits of tab &quot;%1&quot; were not replayed: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>As últimas edições da aba &quot;%1&quot; não foram reaplicadas: %2.</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -14070,7 +14082,9 @@ Para tentar de novo, remova a entrada problemática desse arquivo e renomeie-o d
         <source>The Git action took &quot;%1&quot; out of the folder.
 
 Keep this file in editor?</source>
-        <translation type="unfinished"></translation>
+        <translation>A ação do Git tirou &quot;%1&quot; da pasta.
+
+Manter este arquivo no editor?</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -14094,7 +14108,12 @@ Do you want to reload it?
 
   Yes = Reload from disk (lose your changes)
   No = Keep your version</source>
-        <translation type="unfinished"></translation>
+        <translation>A ação do Git alterou &quot;%1&quot;, e a aba dele tem alterações que você não salvou.
+
+Deseja recarregá-lo?
+
+  Sim = Recarregar do disco (perder suas alterações)
+  Não = Manter a sua versão</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -14300,12 +14319,12 @@ Notepatra v%1</translation>
     <message>
         <location filename="../src/mainwindow_gittool.cpp" line="-37"/>
         <source>Resolve conflicts - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Resolver conflitos - %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>All conflicts resolved. Save the file, then press Mark resolved in Tahni.</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos os conflitos foram resolvidos. Salve o arquivo e clique em Marcar como resolvido no Tahni.</translation>
     </message>
 </context>
 <context>
@@ -14682,35 +14701,35 @@ Ocorrências por aba:
     <message numerus="yes">
         <location line="-77"/>
         <source>discard the uncommitted changes (staged and unstaged) in %n file(s) in %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>descartar as alterações sem commit (no stage e fora dele) em %n arquivo em %1</numerusform>
+            <numerusform>descartar as alterações sem commit (no stage e fora dele) em %n arquivos em %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>and delete %n untracked file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>e excluir %n arquivo não rastreado</numerusform>
+            <numerusform>e excluir %n arquivos não rastreados</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deleted:</source>
-        <translation type="unfinished"></translation>
+        <translation>Excluídos:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Data loss risk: the uncommitted changes in these files are thrown away (staged ones too). A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Risco de perda de dados: as alterações sem commit nestes arquivos são descartadas (inclusive as do stage). Uma cópia de segurança é mantida, então Desfazer no Tahni (ou git_undo) pode trazê-las de volta.</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file(s) added); hooks run</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git commit --amend na branch &apos;%1&apos; em %2: substituir o último commit (%n arquivo do stage adicionado); os hooks são executados</numerusform>
+            <numerusform>git commit --amend na branch &apos;%1&apos; em %2: substituir o último commit (%n arquivos do stage adicionados); os hooks são executados</numerusform>
         </translation>
     </message>
     <message>
@@ -14739,12 +14758,12 @@ Arquivos no stage:
     <message>
         <location line="+4"/>
         <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>criar a branch &apos;%1&apos; em &apos;%2&apos; em %3 e mudar para ela</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>criar a branch &apos;%1&apos; em &apos;%2&apos; em %3</translation>
     </message>
     <message>
         <location line="+66"/>
@@ -14754,274 +14773,274 @@ Arquivos no stage:
     <message numerus="yes">
         <location line="+79"/>
         <source>git stash push in %1: set aside the changes in %n tracked file(s) (untracked files stay)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git stash push em %1: guardar as alterações de %n arquivo rastreado (os não rastreados ficam)</numerusform>
+            <numerusform>git stash push em %1: guardar as alterações de %n arquivos rastreados (os não rastreados ficam)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+33"/>
         <source>git stash drop in %1: delete stash@{%2} (&apos;%3&apos;)</source>
-        <translation type="unfinished"></translation>
+        <translation>git stash drop em %1: excluir stash@{%2} (&apos;%3&apos;)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>A copy is kept, so Undo in Tahni (or git_undo) can bring the stash back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Uma cópia é mantida, então Desfazer no Tahni (ou git_undo) pode trazer o stash de volta.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>git stash %1 em %2: reaplicar stash@{%3} (&apos;%4&apos;) e removê-lo se for aplicado sem conflitos</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and keep it</source>
-        <translation type="unfinished"></translation>
+        <translation>git stash %1 em %2: reaplicar stash@{%3} (&apos;%4&apos;) e mantê-lo</translation>
     </message>
     <message numerus="yes">
         <location line="+39"/>
         <source>git fetch --all --prune in %1: download what is new from %n remote(s) (network; your files and branches do not change)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>git fetch --all --prune em %1: baixar as novidades de %n remoto (rede; seus arquivos e branches não mudam)</numerusform>
+            <numerusform>git fetch --all --prune em %1: baixar as novidades de %n remotos (rede; seus arquivos e branches não mudam)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+372"/>
         <source>undo in %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>desfazer em %1: %2</translation>
     </message>
     <message numerus="yes">
         <location line="+390"/>
         <source>rewrite history of &apos;%1&apos; in %2: the newest %n commit(s) become %3</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>reescrever o histórico de &apos;%1&apos; em %2: %n commit mais recente vira %3</numerusform>
+            <numerusform>reescrever o histórico de &apos;%1&apos; em %2: os %n commits mais recentes viram %3</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Os ids dos commits mudam. Um backup é mantido, então Desfazer na ferramenta Git (ou git_undo) restaura o histórico.</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>%n of these commits are already on the server.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n destes commits já está no servidor.</numerusform>
+            <numerusform>%n destes commits já estão no servidor.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+36"/>
         <source>git merge --no-ff &apos;%1&apos; into &apos;%2&apos; in %3 (always makes a merge commit; stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>git merge --no-ff &apos;%1&apos; em &apos;%2&apos; em %3 (sempre cria um commit de mesclagem; para em caso de conflitos)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git merge &apos;%1&apos; into &apos;%2&apos; in %3 (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>git merge &apos;%1&apos; em &apos;%2&apos; em %3 (para em caso de conflitos)</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>git revert %1 in %2: add a new commit on &apos;%3&apos; that undoes it (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>git revert %1 em %2: adicionar um novo commit em &apos;%3&apos; que o desfaz (para em caso de conflitos)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git cherry-pick %1 in %2: copy it onto &apos;%3&apos; as a new commit (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>git cherry-pick %1 em %2: copiá-lo para &apos;%3&apos; como um novo commit (para em caso de conflitos)</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>mark %n file(s) as resolved in %1 (git add)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>marcar %n arquivo como resolvido em %1 (git add)</numerusform>
+            <numerusform>marcar %n arquivos como resolvidos em %1 (git add)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+16"/>
         <source>resolve %n conflicted file(s) in %1 by keeping our side (the current branch)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>resolver %n arquivo em conflito em %1 mantendo o nosso lado (a branch atual)</numerusform>
+            <numerusform>resolver %n arquivos em conflito em %1 mantendo o nosso lado (a branch atual)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>resolve %n conflicted file(s) in %1 by keeping their side (the incoming change)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>resolver %n arquivo em conflito em %1 mantendo o lado deles (a alteração recebida)</numerusform>
+            <numerusform>resolver %n arquivos em conflito em %1 mantendo o lado deles (a alteração recebida)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The other side&apos;s changes in these files are dropped. Undo in Tahni (or git_undo) brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>As alterações do outro lado nestes arquivos são descartadas. Desfazer no Tahni (ou git_undo) as traz de volta.</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>continue the %1 in progress in %2</source>
-        <translation type="unfinished"></translation>
+        <translation>continuar o %1 em andamento em %2</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>abort the %1 in progress in %2 and go back to how things were before it started</source>
-        <translation type="unfinished"></translation>
+        <translation>abortar o %1 em andamento em %2 e voltar ao estado de antes de ele começar</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Changes made while resolving are thrown away. A safety copy of your files is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>As alterações feitas durante a resolução são descartadas. Uma cópia de segurança dos seus arquivos é mantida.</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>create tag &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>criar a tag &apos;%1&apos; em %2 em %3</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>create annotated tag &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>criar a tag anotada &apos;%1&apos; em %2 em %3</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>delete tag &apos;%1&apos; in %2 (only here, not on the server)</source>
-        <translation type="unfinished"></translation>
+        <translation>excluir a tag &apos;%1&apos; em %2 (só aqui, não no servidor)</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>git push %1 tag &apos;%2&apos; from %3 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push %1 da tag &apos;%2&apos; a partir de %3 (rede)</translation>
     </message>
     <message>
         <location line="+91"/>
         <source>check that %1 answers (git ls-remote; network; nothing changes)</source>
-        <translation type="unfinished"></translation>
+        <translation>verificar se %1 responde (git ls-remote; rede; nada muda)</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>git remote add &apos;%1&apos; %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>git remote add &apos;%1&apos; %2 em %3</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>point remote &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>apontar o remoto &apos;%1&apos; para %2 em %3</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>rename remote &apos;%1&apos; to &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>renomear o remoto &apos;%1&apos; para &apos;%2&apos; em %3</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>remove remote &apos;%1&apos; from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>remover o remoto &apos;%1&apos; de %2</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Its remote-tracking branches go too. Undo in Tahni (or git_undo) adds it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>As branches de rastreamento remoto dele também saem. Desfazer no Tahni (ou git_undo) o adiciona de volta.</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>criar a branch local &apos;%1&apos; rastreando &apos;%2&apos; em %3 e mudar para ela</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>criar a branch local &apos;%1&apos; rastreando &apos;%2&apos; em %3</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>git push -u %1 %2 in %3: publish &apos;%2&apos; and link it (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push -u %1 %2 em %3: publicar &apos;%2&apos; e vinculá-la (rede; nunca forçado)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>delete branch &apos;%1&apos; on the server &apos;%2&apos; (from %3; network)</source>
-        <translation type="unfinished"></translation>
+        <translation>excluir a branch &apos;%1&apos; no servidor &apos;%2&apos; (a partir de %3; rede)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Notepatra has no copy of this branch, so it cannot be restored afterwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>O Notepatra não tem cópia desta branch, então ela não poderá ser restaurada depois.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>It goes for everyone using the server. Undo in Tahni (or git_undo) can upload it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ela some para todos que usam o servidor. Desfazer no Tahni (ou git_undo) pode enviá-la de novo.</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>rename branch &apos;%1&apos; to &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>renomear a branch &apos;%1&apos; para &apos;%2&apos; em %3</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>delete branch &apos;%1&apos; in %2, even if it has commits no other branch has (it was at %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>excluir a branch &apos;%1&apos; em %2, mesmo que tenha commits que nenhuma outra branch tem (estava em %3)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>delete branch &apos;%1&apos; in %2 (it was at %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>excluir a branch &apos;%1&apos; em %2 (estava em %3)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Its last commit is kept, so Undo in Tahni (or git_undo) can bring the branch back.</source>
-        <translation type="unfinished"></translation>
+        <translation>O último commit dela é mantido, então Desfazer no Tahni (ou git_undo) pode trazer a branch de volta.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>link branch &apos;%1&apos; to &apos;%2&apos; in %3 (pull and push use it)</source>
-        <translation type="unfinished"></translation>
+        <translation>vincular a branch &apos;%1&apos; a &apos;%2&apos; em %3 (pull e push a usam)</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>git reset --%1 in %2: move &apos;%3&apos; to %4</source>
-        <translation type="unfinished"></translation>
+        <translation>git reset --%1 em %2: mover &apos;%3&apos; para %4</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commits that leave the branch:</source>
-        <translation type="unfinished"></translation>
+        <translation>Commits que saem da branch:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Uncommitted changes thrown away:</source>
-        <translation type="unfinished"></translation>
+        <translation>Alterações sem commit descartadas:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Data loss risk: uncommitted changes in tracked files are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Risco de perda de dados: as alterações sem commit nos arquivos rastreados são descartadas. Uma cópia de segurança é mantida, então Desfazer no Tahni (ou git_undo) pode trazê-las de volta.</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>set your git name and email for every repository (global) to %1 &lt;%2&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>definir seu nome e e-mail do git para todos os repositórios (global) como %1 &lt;%2&gt;</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set your git name and email for %3 to %1 &lt;%2&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>definir seu nome e e-mail do git para %3 como %1 &lt;%2&gt;</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>git clone %1 into %2 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>git clone %1 em %2 (rede)</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>git init in %1: start keeping versions of this folder</source>
-        <translation type="unfinished"></translation>
+        <translation>git init em %1: começar a guardar versões desta pasta</translation>
     </message>
     <message>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
@@ -15063,12 +15082,12 @@ Arquivos no stage:
     <message>
         <location line="+3"/>
         <source>git pull: merge &apos;%2&apos; into &apos;%1&apos; in %3 (network; may create a merge commit or stop on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>git pull: mesclar &apos;%2&apos; em &apos;%1&apos; em %3 (rede; pode criar um commit de mesclagem ou parar em caso de conflitos)</translation>
     </message>
     <message>
         <location line="+89"/>
         <source>git push -u: send &apos;%1&apos; to &apos;%2&apos; in %3 and link them (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push -u: enviar &apos;%1&apos; para &apos;%2&apos; em %3 e vinculá-las (rede; nunca forçado)</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -15232,15 +15251,15 @@ Arquivos no stage:
     <message numerus="yes">
         <location line="+149"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file(s) (open files reload from disk)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>mudar de branch em %1: &apos;%2&apos; -&gt; &apos;%3&apos;, descartando as alterações sem commit em %n arquivo (os arquivos abertos são recarregados do disco)</numerusform>
+            <numerusform>mudar de branch em %1: &apos;%2&apos; -&gt; &apos;%3&apos;, descartando as alterações sem commit em %n arquivos (os arquivos abertos são recarregados do disco)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Data loss risk: uncommitted changes are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Risco de perda de dados: as alterações sem commit são descartadas. Uma cópia de segurança é mantida, então Desfazer no Tahni (ou git_undo) pode trazê-las de volta.</translation>
     </message>
     <message numerus="yes">
         <location line="+57"/>
