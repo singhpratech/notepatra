@@ -2437,7 +2437,7 @@ void Editor::roomAtStart() {
     QByteArray in(" ");
     if (SendScintilla(SCI_GETLENGTH) >= NpLargeDoc::kMiB)
         in = QByteArray(int(SendScintilla(SCI_GETLINECOUNT) / 6 + 16), '\n');
-    SendScintilla(SCI_INSERTTEXT, 0UL, in.constData());
+    SendScintilla(SCI_INSERTTEXT, uintptr_t(0), in.constData());
     SendScintilla(SCI_DELETERANGE, 0UL, long(in.size()));
 }
 
