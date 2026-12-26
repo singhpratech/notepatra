@@ -448,6 +448,25 @@ pub unsafe extern "C" fn npc_diff(
     diff::compute_diff(l, r)
 }
 
+/// Like `npc_diff`; with `limit_ms > 0` it settles for a coarser diff after about that long
+/// and sets `cut_short`.
+///
+/// # Safety
+/// As for `npc_diff`.
+#[no_mangle]
+pub unsafe extern "C" fn npc_diff_limited(
+    left: *const c_char,
+    left_len: size_t,
+    right: *const c_char,
+    right_len: size_t,
+    limit_ms: c_int,
+) -> DiffResult {
+    let l = unsafe { str_from_raw(left, left_len) };
+    let r = unsafe { str_from_raw(right, right_len) };
+    let limit = u64::try_from(limit_ms).ok().filter(|&ms| ms > 0);
+    diff::compute_diff_limited(l, r, limit.map(std::time::Duration::from_millis))
+}
+
 /// Free a DiffResult.
 #[no_mangle]
 pub unsafe extern "C" fn npc_free_diff(result: DiffResult) {
@@ -909,10 +928,20 @@ mod tests {
     fn shipped_manifest_keeps_lto() {
         let toml = include_str!("../Cargo.toml");
         let types: Vec<&str> = toml.lines().filter(|l| l.contains("crate-type")).collect();
-        assert_eq!(types, [r#"crate-type = ["staticlib"]"#], "rust-core/Cargo.toml");
-        let release = toml.split("\n[profile.release]\n").nth(1).expect("[profile.release]");
+        assert_eq!(
+            types,
+            [r#"crate-type = ["staticlib"]"#],
+            "rust-core/Cargo.toml"
+        );
+        let release = toml
+            .split("\n[profile.release]\n")
+            .nth(1)
+            .expect("[profile.release]");
         let release = release.split("\n[").next().unwrap_or_default();
-        assert!(release.lines().any(|l| l.trim() == "lto = true"), "{release}");
+        assert!(
+            release.lines().any(|l| l.trim() == "lto = true"),
+            "{release}"
+        );
     }
 
     /// Reconstruct the exact bytes a C++ caller would read via

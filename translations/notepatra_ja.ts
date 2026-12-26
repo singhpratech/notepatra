@@ -2988,7 +2988,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareDialog</name>
     <message>
-        <location filename="../src/compare.cpp" line="+1520"/>
+        <location filename="../src/compare.cpp" line="+1546"/>
         <source>Compare — %1 ↔ %2</source>
         <translation>比較 — %1 ↔ %2</translation>
     </message>
@@ -2996,7 +2996,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareWidget</name>
     <message>
-        <location line="-845"/>
+        <location line="-864"/>
         <source>Lock Editing</source>
         <translation>編集をロック</translation>
     </message>
@@ -3067,7 +3067,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>オン (既定): 追加 / 削除 / 変更された行だけを表示します。オフにすると、一致する行も含めたファイル全体を表示します。どちらの場合も元の行番号はガターに表示されます。</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+86"/>
         <source>Left file</source>
         <translation>左のファイル</translation>
     </message>
@@ -3077,7 +3077,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>右のファイル</translation>
     </message>
     <message>
-        <location line="+430"/>
+        <location line="+182"/>
+        <source>These files differ too much to compare line by line quickly; the changes shown may not be the smallest set.</source>
+        <translation>これらのファイルは違いが大きすぎるため、行ごとにすばやく比較できません。表示されている変更は最小の組み合わせではない可能性があります。</translation>
+    </message>
+    <message>
+        <location line="+258"/>
         <source>✓ Files are identical — %1 lines</source>
         <translation>✓ ファイルは同一です — %1 行</translation>
     </message>
@@ -3117,7 +3122,7 @@ No differences found.</source>
         <translation>差分 %1/%2</translation>
     </message>
     <message>
-        <location line="+145"/>
+        <location line="+146"/>
         <source>Hunk %1/%2  ·  rows %3–%4</source>
         <translation>ハンク %1/%2  ·  %3–%4 行</translation>
     </message>
@@ -4391,13 +4396,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+335"/>
+        <location filename="../src/editor.cpp" line="+337"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 px、%2 px</translation>
     </message>
     <message numerus="yes">
-        <location line="+512"/>
+        <location line="+522"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4405,7 +4410,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+859"/>
+        <location line="+888"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>1F525 などの 16 進コード、または 1 文字を選択してください。</translation>
     </message>
@@ -4450,7 +4455,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>ドキュメントは読み取り専用です。</translation>
     </message>
     <message>
-        <location line="+550"/>
+        <location line="+533"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>「%1」を開きませんでした: %2 GB はメモリ上限の %3 GB を超えています。[環境設定] → [編集] → [大きなファイル] で上限を引き上げてから、もう一度ファイルを開いてください。</translation>
     </message>
@@ -5473,7 +5478,7 @@ Open it anyway?</source>
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+147"/>
+        <location filename="../src/fmtpanel.cpp" line="+148"/>
         <source>Show Diff</source>
         <translation>差分を表示</translation>
     </message>
@@ -5513,7 +5518,7 @@ Open it anyway?</source>
         <translation>下のパネルに内容を貼り付けてから、上のボタンをクリックしてください</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+52"/>
         <source>Session log</source>
         <translation>セッションログ</translation>
     </message>
@@ -5783,7 +5788,7 @@ Open it anyway?</source>
         <translation>このコンピューター上のキーを使います。キーをアカウントに追加すれば、パスワードを入力する必要はありません。</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>optional</source>
         <translation>省略可</translation>
     </message>
@@ -5803,7 +5808,7 @@ Open it anyway?</source>
         <translation>システムの git 資格情報マネージャーをオンにします。初回の使用後は、資格情報マネージャーがパスワードまたはトークンを保持します。Notepatra が保存することはありません。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
         <translation>ほとんどのホストでは、パスワードの代わりにアクセストークンが必要です。初めてフェッチまたはプッシュするときに Git が尋ねます。Notepatra がそれを見たり保存したりすることはありません。</translation>
     </message>
@@ -6151,7 +6156,7 @@ Open it anyway?</source>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2047"/>
+        <location line="+2060"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>このフォルダーは git リポジトリではありません。</translation>
@@ -6161,7 +6166,7 @@ Open it anyway?</source>
         <translation type="vanished">それが開始した %1 はまだ進行中です。[続行] または [中止] を選んでください。</translation>
     </message>
     <message>
-        <location line="-2733"/>
+        <location line="-2746"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git のロックファイル %1 がまだ残っています。git プログラムが何も実行されていない場合は、それを削除してから続けてください。</translation>
     </message>
@@ -6233,7 +6238,7 @@ Open it anyway?</source>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
-        <location filename="../src/git_engine_undo.cpp" line="+1088"/>
+        <location filename="../src/git_engine_undo.cpp" line="+1096"/>
         <source>Unknown commit %1.</source>
         <translation>不明なコミット %1 です。</translation>
     </message>
@@ -6376,7 +6381,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../src/git_engine_undo.cpp" line="-831"/>
+        <location filename="../src/git_engine_undo.cpp" line="-839"/>
         <source>Deleting branch %1</source>
         <translation>ブランチ %1 を削除しています</translation>
     </message>
@@ -6752,7 +6757,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="+506"/>
+        <location filename="../src/git_engine_undo.cpp" line="+514"/>
         <source>Nothing was changed.</source>
         <translation>何も変更されませんでした。</translation>
     </message>
@@ -6768,9 +6773,9 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+11"/>
-        <location filename="../src/git_engine_undo.cpp" line="-443"/>
+        <location filename="../src/git_engine_undo.cpp" line="-451"/>
         <location line="+81"/>
-        <location line="+839"/>
+        <location line="+847"/>
         <source>Couldn&apos;t save a safety copy first, so nothing changed: %1</source>
         <translation>先に安全コピーを保存できなかったため、何も変更しませんでした: %1</translation>
     </message>
@@ -7072,7 +7077,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+6"/>
-        <location filename="../src/git_engine_undo.cpp" line="-177"/>
+        <location filename="../src/git_engine_undo.cpp" line="-185"/>
         <source>Deleting tag %1</source>
         <translation>タグ %1 を削除しています</translation>
     </message>
@@ -7167,7 +7172,7 @@ Open it anyway?</source>
         <translation>%1 という名前のサーバーはありません。</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+51"/>
         <location filename="../src/git_engine_undo.cpp" line="+29"/>
         <source>Removing server %1</source>
         <translation>サーバー %1 を削除しています</translation>
@@ -7305,7 +7310,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+39"/>
-        <location filename="../src/git_engine_undo.cpp" line="+170"/>
+        <location filename="../src/git_engine_undo.cpp" line="+178"/>
         <source>Push</source>
         <translation>プッシュ</translation>
     </message>
@@ -7580,7 +7585,7 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/git_engine_undo.cpp" line="-1439"/>
+        <location filename="../src/git_engine_undo.cpp" line="-1447"/>
         <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
         <translation>以前のブランチにはまだコミットがなかったため、Notepatra はそのブランチに切り替えて戻ることができません。</translation>
     </message>
@@ -7715,13 +7720,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+913"/>
+        <location line="+921"/>
         <location line="+17"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-907"/>
+        <location line="-915"/>
         <source>Going back before the saved version</source>
         <translation>保存したバージョンより前に戻しています</translation>
     </message>
@@ -7955,7 +7960,7 @@ Open it anyway?</source>
         <translation>サーバー %1 を追加し直しています</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+34"/>
         <source>Server %1 is back with its settings.</source>
         <translation>サーバー %1 が設定ごと戻りました。</translation>
     </message>
@@ -8831,7 +8836,7 @@ Open it anyway?</source>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-917"/>
+        <location line="-921"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
@@ -8950,7 +8955,7 @@ Open it anyway?</source>
         <translation>メッセージを非表示</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+57"/>
         <source>Open another folder or repository</source>
         <translation>別のフォルダーまたはリポジトリを開く</translation>
     </message>
@@ -8974,12 +8979,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3279"/>
+        <location line="+3282"/>
         <source>Fetch</source>
         <translation>フェッチ</translation>
     </message>
     <message>
-        <location line="-3278"/>
+        <location line="-3281"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>ファイルを変更せずに、サーバーに新しいコミットがあるか確認します (git fetch)。</translation>
     </message>
@@ -8990,25 +8995,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1814"/>
+        <location line="+1817"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>サーバーの新しいコミットをダウンロードし、このブランチにマージします (git pull)。</translation>
     </message>
     <message>
-        <location line="-1811"/>
+        <location line="-1814"/>
         <location line="+204"/>
-        <location line="+1598"/>
+        <location line="+1601"/>
         <source>Push (Upload)</source>
         <translation>プッシュ (アップロード)</translation>
     </message>
     <message>
-        <location line="-1801"/>
-        <location line="+1804"/>
+        <location line="-1804"/>
+        <location line="+1807"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>保存したバージョン (コミット) をサーバーにアップロードします (git push)。</translation>
     </message>
     <message>
-        <location line="-1802"/>
+        <location line="-1805"/>
         <source>Merge...</source>
         <translation>マージ...</translation>
     </message>
@@ -9189,13 +9194,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+2298"/>
+        <location line="+2301"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
         <translation>先にこのフォルダーでバージョン管理をオンにしてください。</translation>
     </message>
     <message>
-        <location line="-2346"/>
+        <location line="-2349"/>
         <source>Upload it (push)</source>
         <translation>アップロード (プッシュ)</translation>
     </message>
@@ -9218,26 +9223,26 @@ Open it anyway?</source>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+1"/>
-        <location line="+1754"/>
+        <location line="+1757"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-1787"/>
+        <location line="-1790"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>停止して、すべてを以前の状態に戻します。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1776"/>
+        <location line="+1779"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>続行</translation>
     </message>
     <message>
-        <location line="-1784"/>
+        <location line="-1787"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>すべての競合を解決したら完了します。</translation>
     </message>
@@ -9308,34 +9313,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3029"/>
+        <location line="+3032"/>
         <source>Reword...</source>
         <translation>メッセージ変更...</translation>
     </message>
     <message>
-        <location line="-3029"/>
+        <location line="-3032"/>
         <source>Change the message of the selected commits.</source>
         <translation>選択したコミットのメッセージを変更します。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3028"/>
+        <location line="+3031"/>
         <source>Squash...</source>
         <translation>スカッシュ...</translation>
     </message>
     <message>
-        <location line="-3028"/>
+        <location line="-3031"/>
         <source>Join the selected commits into one.</source>
         <translation>選択したコミットを 1 つにまとめます。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3027"/>
+        <location line="+3030"/>
         <source>Drop...</source>
         <translation>削除...</translation>
     </message>
     <message>
-        <location line="-3027"/>
+        <location line="-3030"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>選択したコミットをこのブランチから削除します。</translation>
     </message>
@@ -9396,12 +9401,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2909"/>
+        <location line="+2912"/>
         <source>Discard</source>
         <translation>破棄</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2901"/>
         <source>Changed files</source>
         <translation>変更されたファイル</translation>
     </message>
@@ -9484,23 +9489,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2697"/>
+        <location line="+2700"/>
         <source>Revert</source>
         <translation>リバート</translation>
     </message>
     <message>
-        <location line="-2696"/>
+        <location line="-2699"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>このコミットを打ち消す新しいコミットを追加します。すでにサーバーにあるコミットにも安全に使えます。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2699"/>
+        <location line="+2702"/>
         <source>Cherry-pick</source>
         <translation>チェリーピック</translation>
     </message>
     <message>
-        <location line="-2699"/>
+        <location line="-2702"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>このコミットの変更を自分のブランチにコピーします。</translation>
     </message>
@@ -9536,13 +9541,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2469"/>
+        <location line="+2472"/>
         <location line="+136"/>
         <source>Check out</source>
         <translation>チェックアウト</translation>
     </message>
     <message>
-        <location line="-2565"/>
+        <location line="-2568"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -9589,12 +9594,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1951"/>
+        <location line="+1954"/>
         <source>Restore this version</source>
         <translation>このバージョンを復元</translation>
     </message>
     <message>
-        <location line="-1950"/>
+        <location line="-1953"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>すべてのファイルをこのバージョンに戻します。現在の状態は先にバージョンとして保存されるので、何も失われません。</translation>
     </message>
@@ -9674,14 +9679,14 @@ Open it anyway?</source>
     <message>
         <location line="+8"/>
         <location line="+30"/>
-        <location line="+1963"/>
+        <location line="+1966"/>
         <location line="+136"/>
         <location line="+9"/>
         <source>Undo</source>
         <translation>元に戻す</translation>
     </message>
     <message>
-        <location line="-2138"/>
+        <location line="-2141"/>
         <source>Put things back as they were before the selected action.</source>
         <translation>選択した操作の前の状態に戻します。</translation>
     </message>
@@ -9787,7 +9792,7 @@ Open it anyway?</source>
         <translation>この手順のボタンを表示するには、ウィンドウの高さを広げてください。</translation>
     </message>
     <message>
-        <location line="+322"/>
+        <location line="+325"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
         <translation>Git がこのリポジトリを読み取れませんでした。フォルダーが移動または削除されていませんか?</translation>
     </message>
@@ -10543,7 +10548,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+941"/>
         <source>Undo: %1</source>
         <translation>元に戻す: %1</translation>
     </message>
@@ -18136,7 +18141,7 @@ Sending…</source>
 <context>
     <name>RustCore</name>
     <message>
-        <location filename="../src/rustbridge.cpp" line="+342"/>
+        <location filename="../src/rustbridge.cpp" line="+346"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
         <translation>行番号と列番号は修正前のテキストを基準にしています。[差分を表示] で両方を確認できます。</translation>
     </message>
@@ -18276,7 +18281,7 @@ Sending…</source>
 <context>
     <name>SqlFmtPanel</name>
     <message>
-        <location filename="../src/sqlfmtpanel.cpp" line="+29"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+30"/>
         <source>SQL Formatter</source>
         <translation>SQLフォーマッター</translation>
     </message>
@@ -18317,13 +18322,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+435"/>
+        <location line="+436"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>AI修正 (Ollama)</translation>
     </message>
     <message>
-        <location line="-469"/>
+        <location line="-470"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>ローカルの LLM に SQL の構文エラーの修正を依頼します (意図は保持されます)。</translation>
     </message>
@@ -18342,7 +18347,7 @@ Sending…</source>
         <translation>下のパネルに SQL を貼り付け、方言を選んで [整形] をクリックしてください</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+36"/>
         <source>Dialect: %1 — keyword set updated</source>
         <translation>方言: %1 — キーワードセットを更新しました</translation>
     </message>

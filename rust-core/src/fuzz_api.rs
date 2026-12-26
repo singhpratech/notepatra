@@ -361,7 +361,19 @@ pub fn diff(data: &[u8]) {
     let (cut, rest) = split1(data);
     let k = cut as usize * rest.len() / 255;
     let (l, r) = (text(&rest[..k]), text(&rest[k..]));
-    let d = unsafe { crate::npc_diff(l.as_ptr().cast(), l.len(), r.as_ptr().cast(), r.len()) };
+    let (lp, rp) = (l.as_ptr().cast(), r.as_ptr().cast());
+    let exact = unsafe { crate::npc_diff(lp, l.len(), rp, r.len()) };
+    assert_eq!(exact.cut_short, 0, "npc_diff has no time limit");
+    diff_covers(exact, &l, &r);
+    // Cut short or not, a limited diff still rebuilds both sides.
+    diff_covers(
+        unsafe { crate::npc_diff_limited(lp, l.len(), rp, r.len(), 1) },
+        &l,
+        &r,
+    );
+}
+
+fn diff_covers(d: crate::DiffResult, l: &str, r: &str) {
     let lines = if d.count == 0 {
         &[][..]
     } else {
@@ -402,8 +414,8 @@ pub fn diff(data: &[u8]) {
     );
     if !l.contains('\0') && !r.contains('\0') {
         let strip = |s: &str| s.replace(['\n', '\r'], "");
-        assert_eq!(strip(&left), strip(&l), "left side not rebuilt");
-        assert_eq!(strip(&right), strip(&r), "right side not rebuilt");
+        assert_eq!(strip(&left), strip(l), "left side not rebuilt");
+        assert_eq!(strip(&right), strip(r), "right side not rebuilt");
     }
     unsafe { crate::npc_free_diff(d) };
 }

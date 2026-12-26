@@ -123,9 +123,11 @@ struct DiffEntry {
 struct DiffInfo {
     QVector<DiffEntry> entries;
     int added, removed, changed;
+    bool cutShort = false;  // the time limit stopped it: the changes may not be the smallest set
 };
 
-DiffInfo computeDiff(const QString &left, const QString &right);
+// Exact line diff. With timeLimitMs > 0 it settles for a coarser one after about that long (cutShort).
+DiffInfo computeDiff(const QString &left, const QString &right, int timeLimitMs = 0);
 
 // SQL Formatter
 // dialect: "ansi" | "postgres" | "mysql" | "mssql" | "sqlite" | "plsql"

@@ -153,6 +153,12 @@ static ComparePalette comparePalette() {
     return p;
 }
 
+static QString cutShortNoticeStyle(const ComparePalette &p) {
+    return QString("font-weight: 600; background: %1; color: %2; padding: 4px 8px; "
+                   "border-bottom: 1px solid %3;")
+        .arg(p.bgChangedLeft.name(), p.headerFg.name(), p.headerBorder.name());
+}
+
 static QColor navAddedColor()        { return comparePalette().navAdded; }
 static QColor navDeletedColor()      { return comparePalette().navDeleted; }
 static QColor navChangedLeftColor()  { return comparePalette().navChanged; }
@@ -798,6 +804,14 @@ CompareWidget::CompareWidget(QWidget *parent) : QWidget(parent) {
     toolbar->addWidget(closeBtn);
     layout->addLayout(toolbar);
 
+    // Shown when the diff hit its time limit, so a coarse result is never taken for the smallest one.
+    m_cutShortNotice = new QLabel(this);
+    m_cutShortNotice->setObjectName("compareCutShortNotice");
+    m_cutShortNotice->setWordWrap(true);
+    m_cutShortNotice->setStyleSheet(cutShortNoticeStyle(comparePalette()));
+    m_cutShortNotice->setVisible(false);
+    layout->addWidget(m_cutShortNotice);
+
     // v0.1.62 — per-hunk action strip. Hidden by default; only shown
     // when the host has set a git context via setGitContext() AND the
     // current compare has at least one hunk. Each hunk row carries
@@ -946,6 +960,10 @@ int CompareWidget::diffCount() const {
     return m_diffLines.size();
 }
 
+void CompareWidget::setDiffTimeLimitMs(int ms) {
+    m_diffTimeLimitMs = qMax(0, ms);
+}
+
 int CompareWidget::rowCount() const {
     return m_rowKinds.size();
 }
@@ -1005,8 +1023,12 @@ void CompareWidget::recompare() {
     const QVector<ComparableLine> rightLines =
         buildComparableLines(m_rightText, ignoreWhitespace, ignoreCase, ignoreEmptyLines);
 
-    const RustCore::DiffInfo diff =
-        RustCore::computeDiff(joinedComparableText(leftLines), joinedComparableText(rightLines));
+    // Compare runs on the GUI thread: two large unrelated files once froze it for minutes.
+    const RustCore::DiffInfo diff = RustCore::computeDiff(
+        joinedComparableText(leftLines), joinedComparableText(rightLines), m_diffTimeLimitMs);
+    m_cutShortNotice->setText(tr("These files differ too much to compare line by line quickly; "
+                                 "the changes shown may not be the smallest set."));
+    m_cutShortNotice->setVisible(diff.cutShort);
     QVector<CompareDisplayRow> rows = buildDisplayRows(diff, leftLines, rightLines);
 
     // v0.1.41 — diff-only mode. Hide matching (RowEqual) rows so the user
@@ -1377,6 +1399,7 @@ void CompareWidget::onThemeChanged() {
         m_statsLabel->setStyleSheet(QString("font-weight: bold; color: %1;")
             .arg(pal.headerFg.name()));
     }
+    if (m_cutShortNotice) m_cutShortNotice->setStyleSheet(cutShortNoticeStyle(pal));
 
     // v0.1.42 — re-apply checkbox label colour so toolbar options stay
     // legible after a theme switch (was hardcoded to default Qt palette
