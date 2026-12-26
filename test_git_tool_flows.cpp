@@ -9,7 +9,13 @@
 //   5. stash and pop;
 //   6. squash two commits, then Undo;
 //   7. a `git commit` in a terminal while the tab is open (the panels follow);
-//   8. the live language switch (Preferences, then the pseudo-locale).
+//   8. the live language switch (Preferences, then the pseudo-locale);
+//   9. once, in Dark: what the old Git panel did, in Tahni (Tools > Git
+//      (Tahni), the Files Explorer seeded, Ctrl+Enter commits, stash Apply,
+//      UTF-16 diffs, English diff titles for MCP), and a git run in a
+//      terminal outside Notepatra (the panels follow within 2 s while the tab
+//      shows, a burst refreshes once, nothing watched while hidden, a linked
+//      worktree, the index left alone).
 // Keys go to the window the way the keyboard sends them (QTest on the
 // QWindow: shortcuts, Tab order and default buttons all apply). Every control
 // is reached with Tab from wherever the focus is; one that Tab cannot reach
@@ -21,6 +27,7 @@
 
 #include "mainwindow.h"
 #include "editor.h"
+#include "fileexplorer.h"
 #include "fonts.h"
 #include "git_engine.h"
 #include "git_history_model.h"
@@ -39,9 +46,11 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QContextMenuEvent>
+#include <QDateTime>
 #include <QDialog>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QFileSystemWatcher>
 #include <QFile>
 #include <QFileInfo>
 #include <QLabel>
@@ -63,6 +72,7 @@
 #include <QToolButton>
 #include <QTreeView>
 #include <QTreeWidget>
+#include <QTreeWidgetItemIterator>
 #include <QWindow>
 #include <cstdio>
 #include <functional>
@@ -758,16 +768,21 @@ static void runFlows(const QString &theme, const QString &dir) {
     }
     shot(&mw, "7-terminal-commit");
     {
-        // A terminal outside Notepatra: not watched; the tab picks it up
-        // when shown again (or with Refresh).
+        // A terminal outside Notepatra: the open tab follows by itself.
+        settle();
+        pump(800); // the terminal commit's own refresh is over
         put(clone, "d.txt", "outside\n");
         git(clone, {"add", "d.txt"});
+        QElapsedTimer t;
+        t.start();
         git(clone, {"commit", "-q", "-m", "from outside"});
         const QString out = rev(clone, "HEAD");
-        const bool followed = waitFor([model, out]() { return model->rowOf(out) >= 0; }, 3000);
-        std::printf("  NOTE: a commit from a terminal outside Notepatra %s within 3 s\n",
-                    followed ? "shows" : "does not show (until the tab is shown again)");
-        g_tool->refreshAll();
+        const bool followed = waitFor([model, out]() { return model->rowOf(out) >= 0; }, 2000);
+        check("a commit from a terminal outside Notepatra shows in History within 2 s",
+              followed, QString("%1 ms").arg(t.elapsed()));
+        check("and Changes has nothing left",
+              waitFor([changes]() { return changes->topLevelItemCount() == 0; }, 2000));
+        shot(&mw, "7-outside-commit");
         settle();
     }
 
@@ -867,6 +882,371 @@ static void runFlows(const QString &theme, const QString &dir) {
     g_main = nullptr;
 }
 
+// ---- 9. what the old Git panel did, and a terminal outside ----
+
+static QByteArray utf16(const QString &s, bool le) {
+    QByteArray b = le ? QByteArray("\xff\xfe", 2) : QByteArray("\xfe\xff", 2);
+    for (QChar c : s) {
+        const ushort u = c.unicode();
+        b.append(char(le ? (u & 0xff) : (u >> 8)));
+        b.append(char(le ? (u >> 8) : (u & 0xff)));
+    }
+    return b;
+}
+
+struct IndexStamp {
+    QByteArray bytes;
+    qint64 mtime = 0;
+    bool operator==(const IndexStamp &o) const {
+        return bytes == o.bytes && mtime == o.mtime;
+    }
+};
+static IndexStamp indexStamp(const QString &gitDir) {
+    const QString p = gitDir + "/index";
+    return {get(gitDir, "index"), QFileInfo(p).lastModified().toMSecsSinceEpoch()};
+}
+
+static QTreeWidgetItem *sidebarRow(const QString &name) {
+    auto *sidebar = child<QTreeWidget>("gitSidebar");
+    for (QTreeWidgetItemIterator it(sidebar); sidebar && *it; ++it)
+        if ((*it)->text(0) == name || (*it)->text(0).startsWith(name + "  "))
+            return *it;
+    return nullptr;
+}
+
+static int watchedPaths() {
+    int n = 0;
+    for (QFileSystemWatcher *w : g_tool->findChildren<QFileSystemWatcher *>())
+        n += w->directories().size() + w->files().size();
+    return n;
+}
+
+static void parityFlows(const QString &theme, const QString &dir) {
+    g_theme = theme;
+    std::printf("== %s: what the old Git panel did, and a terminal outside ==\n", qPrintable(theme));
+    const QString repo = dir + "/repo";
+    const QString wt = dir + "/repo-side";
+    QDir().mkpath(repo);
+    git(repo, {"init", "-q"});
+    const QString hindiName = QString::fromUtf8("\xe0\xa4\xa8\xe0\xa5\x8b\xe0\xa4\x9f.txt");
+    const QString hindiBody = QString::fromUtf8("\xe0\xa4\xa8\xe0\xa4\xae\xe0\xa4\xb8\xe0\xa5"
+                                                "\x8d\xe0\xa4\xa4\xe0\xa5\x87\n");
+    const QString u16Old = QString::fromUtf8("a\r\nb \xc4\x8d\r\nlast\r\n");
+    const QString u16New = QString::fromUtf8("a\r\n\xe0\xa4\x8d" "b \xc4\x8d \xe0\xb4\x85\r\nlast\r\n");
+    put(repo, "a.txt", "one\n");
+    put(repo, "open-me.txt", "the tab in the editor (never written from outside)\n");
+    put(repo, hindiName, "old\n");
+    put(repo, "u16le.txt", utf16(u16Old, true));
+    put(repo, "u16be.txt", utf16(u16Old, false));
+    git(repo, {"add", "-A"});
+    git(repo, {"commit", "-q", "-m", "first"});
+    git(repo, {"worktree", "add", "-q", "-b", "side", wt});
+
+    Config::instance().theme = theme;
+    MainWindow mw(true);
+    g_main = &mw;
+    mw.move(0, 0);
+    mw.resize(1280, 800);
+    mw.show();
+    activate(&mw);
+    pump(200);
+    auto *tabs = mw.findChild<TabManager *>();
+    auto *fx = mw.findChild<FileExplorer *>();
+    check("the Files Explorer has no folder yet", fx && fx->workspaceRoot().isEmpty(),
+          fx ? fx->workspaceRoot() : QString("no explorer"));
+    const bool fxShown = fx && !fx->isHidden();
+    mw.openFile(repo + "/open-me.txt");
+    pump(100);
+
+    // ---- Tools: the old "Git Integration (inbuilt)" place opens Tahni ----
+    std::printf("-- Tools > Git (Tahni) --\n");
+    QAction *old = nullptr;
+    for (QAction *a : mw.findChildren<QAction *>())
+        if (QString(a->text()).remove('&') == "Git Integration (inbuilt)")
+            old = a;
+    check("no \"Git Integration (inbuilt)\" entry is left", old == nullptr);
+    auto *gitAct = mw.findChild<QAction *>("actGitIntegration");
+    check("the entry in its place reads \"Git (Tahni)\"",
+          gitAct && QString(gitAct->text()).remove('&') == "Git (Tahni)",
+          gitAct ? gitAct->text() : QString("missing"));
+    bool inTools = false;
+    if (gitAct)
+        for (QWidget *w : gitAct->associatedWidgets())
+            if (auto *m = qobject_cast<QMenu *>(w))
+                inTools = inTools || QString(m->title()).remove('&') == "Tools";
+    check("it is in the Tools menu, where the old entry was", inTools);
+    // Alt+T, then Down to it, then Enter: as a user picks it.
+    bool picked = false;
+    {
+        auto *timer = new QTimer;
+        const QPointer<QTimer> alive(timer);
+        timer->setInterval(40);
+        auto tries = std::make_shared<int>(0);
+        QObject::connect(timer, &QTimer::timeout, [timer, tries, &picked, &mw]() {
+            auto *menu = qobject_cast<QMenu *>(QApplication::activePopupWidget());
+            if (!menu) {
+                if (++*tries > 150) {
+                    timer->stop();
+                    timer->deleteLater();
+                }
+                return;
+            }
+            timer->stop();
+            timer->deleteLater();
+            for (int i = 0; i < 80; ++i) {
+                QAction *a = menu->activeAction();
+                if (a && a->objectName() == "actGitIntegration") {
+                    picked = true;
+                    shot(&mw, "9-tools-git-tahni");
+                    QTest::keyClick(menu, Qt::Key_Return);
+                    return;
+                }
+                QTest::keyClick(menu, Qt::Key_Down);
+            }
+            QTest::keyClick(menu, Qt::Key_Escape);
+        });
+        timer->start();
+        key(Qt::Key_T, Qt::AltModifier);
+        waitFor([alive]() { return !alive; }, 8000);
+        pump(200);
+    }
+    check("Alt+T, Down to Git (Tahni), Enter", picked);
+    g_tool = nullptr;
+    waitFor([tabs]() {
+        g_tool = qobject_cast<GitToolWidget *>(tabs->currentWidget());
+        return g_tool && g_tool->engine();
+    }, 8000);
+    check("it opens Tahni on the file's repository",
+          g_tool && g_tool->engine() &&
+              QDir::cleanPath(g_tool->engine()->root()) == QDir::cleanPath(repo));
+    if (!g_tool || !g_tool->engine()) {
+        g_main = nullptr;
+        return;
+    }
+    settle();
+    int tahniTabs = 0;
+    if (QAction *t = mw.findChild<QAction *>("actGitTool")) {
+        t->trigger();
+        pump(100);
+    }
+    for (int i = 0; i < tabs->count(); ++i)
+        tahniTabs += qobject_cast<GitToolWidget *>(tabs->widget(i)) != nullptr;
+    check("Tools > Tahni then shows the same tab (one Tahni per repository)",
+          tahniTabs == 1 && tabs->currentWidget() == g_tool, QString::number(tahniTabs));
+
+    // ---- the Files Explorer follows the repository ----
+    check("the Files Explorer now has the repository as its folder",
+          waitFor([fx, repo]() {
+              return QDir::cleanPath(fx->workspaceRoot()) == QDir::cleanPath(repo);
+          }, 3000),
+          fx->workspaceRoot());
+    check("and stays as it was (shown or hidden)", fx && !fx->isHidden() == fxShown);
+
+    // ---- Ctrl+Enter in the message commits ----
+    std::printf("-- Ctrl+Enter commits --\n");
+    put(repo, "a.txt", "one\ntwo\n");
+    g_tool->refreshAll();
+    settle();
+    const QString before = rev(repo, "HEAD");
+    if (focusTo(child<QPlainTextEdit>("commitMessage"), "commit message")) {
+        key(Qt::Key_Return, Qt::ControlModifier); // no message: nothing happens
+        pump(300);
+        settle();
+        check("Ctrl+Enter with no message commits nothing", rev(repo, "HEAD") == before);
+        type("by ctrl enter");
+        Done d;
+        key(Qt::Key_Return, Qt::ControlModifier);
+        d.wait();
+        check("Ctrl+Enter in the message commits", head(repo) == "by ctrl enter", head(repo));
+        check("the message stays one line (Ctrl+Enter is not a new line)",
+              git(repo, {"log", "-1", "--format=%B"}).out == "by ctrl enter",
+              git(repo, {"log", "-1", "--format=%B"}).out);
+    }
+
+    // ---- stash Apply keeps the stash ----
+    std::printf("-- stash Apply --\n");
+    put(repo, "a.txt", "one\ntwo\nkept aside\n");
+    g_tool->refreshAll();
+    settle();
+    if (focusTo(child<QLineEdit>("stashNote"), "Stash note")) {
+        type("keep me");
+        if (focusTo(child<QPushButton>("stashPush"), "Stash")) {
+            Done d;
+            key(Qt::Key_Space);
+            d.wait();
+        }
+    }
+    check("the change is put aside", get(repo, "a.txt") == "one\ntwo\n");
+    auto *sidebar = child<QTreeWidget>("gitSidebar");
+    if (focusTo(sidebar, "Branches list (stashes)")) {
+        const bool at = rowTo(sidebar, [](QTreeWidgetItem *it) {
+            return it->parent() && it->text(0).contains("keep me");
+        });
+        check("Down reaches the stash", at);
+        Done d;
+        auto choice = armMenu(QCoreApplication::translate("GitToolWidget", "Apply (keep it in the list)"));
+        key(Qt::Key_Return);
+        d.wait();
+        check("its menu offers Apply, which brings the change back",
+              !choice->isEmpty() && get(repo, "a.txt") == "one\ntwo\nkept aside\n",
+              *choice + " / " + d.last->message);
+        check("and the stash stays in the list",
+              git(repo, {"stash", "list"}).out.split('\n', Qt::SkipEmptyParts).size() == 1,
+              git(repo, {"stash", "list"}).out);
+    }
+    git(repo, {"stash", "drop", "-q"});
+    git(repo, {"checkout", "-q", "--", "a.txt"});
+
+    // ---- diffs of UTF-16 and Hindi files, English titles for MCP ----
+    std::printf("-- your changes: UTF-16 and Hindi files --\n");
+    put(repo, "u16le.txt", utf16(u16New, true));
+    put(repo, "u16be.txt", utf16(u16New, false));
+    put(repo, hindiName, hindiBody.toUtf8());
+    g_tool->refreshAll();
+    settle();
+    const QString want = QString(u16New).remove('\r');
+    const QString wantOld = QString(u16Old).remove('\r');
+    auto *changes = child<QTreeWidget>("changesList");
+    for (const QString &name : {QString("u16le.txt"), QString("u16be.txt"), hindiName}) {
+        if (!focusTo(changes, "Changes list"))
+            break;
+        const bool at = rowTo(changes, [name](QTreeWidgetItem *it) { return it->text(0) == name; });
+        check(name + ": Down reaches it in Changes", at);
+        QSignalSpy spy(g_tool, &GitToolWidget::textDiffRequested);
+        const int tabsBefore = tabs->count();
+        key(Qt::Key_Return);
+        waitFor([&spy]() { return spy.count() > 0; }, 5000);
+        const bool hindi = name == hindiName;
+        const QString l = spy.isEmpty() ? QString() : spy.first().at(1).toString();
+        const QString r = spy.isEmpty() ? QString() : spy.first().at(3).toString();
+        check(name + ": Enter shows its changes as text, both sides decoded",
+              !spy.isEmpty() && l == (hindi ? QString("old\n") : wantOld) &&
+                  r == (hindi ? hindiBody : want),
+              spy.isEmpty() ? QString("no text diff") : l + " | " + r);
+        QWidget *cmp = tabs->count() > tabsBefore ? tabs->currentWidget() : nullptr;
+        const QString wire = cmp ? cmp->property("npWireTitle").toString() : QString();
+        check(name + ": the diff tab tells MCP its English title",
+              wire == name + ": your changes", wire);
+        if (cmp)
+            tabs->removeTab(tabs->indexOf(cmp));
+        key(Qt::Key_G, Qt::ControlModifier | Qt::AltModifier);
+        pump(100);
+        settle();
+    }
+    git(repo, {"checkout", "-q", "--", "."});
+    g_tool->refreshAll();
+    settle();
+
+    // ---- a terminal outside Notepatra ----
+    std::printf("-- git in a terminal outside Notepatra --\n");
+    auto *model = qobject_cast<GitHistoryModel *>(child<QTreeView>("historyView")->model());
+    check("Tahni watches the repository while its tab shows", watchedPaths() > 0,
+          QString::number(watchedPaths()));
+    pump(800);
+    {
+        QElapsedTimer t;
+        t.start();
+        put(repo, "e.txt", "outside\n");
+        git(repo, {"add", "e.txt"});
+        git(repo, {"commit", "-q", "-m", "outside one"});
+        const QString oid = rev(repo, "HEAD");
+        check("an outside commit shows in History within 2 s, no Refresh",
+              waitFor([model, oid]() { return model->rowOf(oid) >= 0; }, 2000),
+              QString("%1 ms").arg(t.elapsed()));
+        shot(&mw, "9-outside-commit");
+    }
+    settle();
+    pump(800);
+    {
+        // A burst (a script making ten branches): one refresh, not ten.
+        QSignalSpy refreshed(g_tool, &GitToolWidget::refreshed);
+        for (int i = 0; i < 10; ++i) {
+            git(repo, {"branch", QString("burst-%1").arg(i)});
+            pump(40);
+        }
+        const bool all = waitFor([]() { return sidebarRow("burst-9") != nullptr; }, 2500);
+        pump(900);
+        check("a burst of outside changes shows in full", all);
+        check("and refreshes once or twice, not per change", refreshed.count() >= 1 &&
+                                                                 refreshed.count() <= 2,
+              QString::number(refreshed.count()));
+    }
+    {
+        // The refresh leaves the index alone, though a plain git status
+        // would rewrite it now (newer file times).
+        settle();
+        pump(800);
+        for (const QString &f : {QString("a.txt"), QString("e.txt")}) {
+            const QByteArray b = get(repo, f);
+            QFile::remove(QDir(repo).filePath(f));
+            put(repo, f, b);
+            QFile h(QDir(repo).filePath(f));
+            if (h.open(QIODevice::ReadWrite))
+                h.setFileTime(QDateTime::currentDateTime().addSecs(30),
+                              QFileDevice::FileModificationTime);
+        }
+        const IndexStamp st = indexStamp(repo + "/.git");
+        git(repo, {"branch", "lock-probe"});
+        check("an outside branch shows in the list within 2 s",
+              waitFor([]() { return sidebarRow("lock-probe") != nullptr; }, 2000));
+        settle();
+        check("and that refresh left the index alone", indexStamp(repo + "/.git") == st);
+        git(repo, {"update-index", "-q", "--refresh"});
+    }
+    {
+        // Another tab in front: nothing watched; back in front, it catches up.
+        mw.openFile(repo + "/open-me.txt");
+        pump(200);
+        check("with another tab in front, Tahni watches nothing", watchedPaths() == 0,
+              QString::number(watchedPaths()));
+        put(repo, "f.txt", "hidden\n");
+        git(repo, {"add", "f.txt"});
+        git(repo, {"commit", "-q", "-m", "while hidden"});
+        const QString oid = rev(repo, "HEAD");
+        key(Qt::Key_G, Qt::ControlModifier | Qt::AltModifier);
+        check("shown again, History has the commit made meanwhile",
+              tabs->currentWidget() == g_tool &&
+                  waitFor([model, oid]() { return model->rowOf(oid) >= 0; }, 3000));
+        check("and the watch is back", waitFor([]() { return watchedPaths() > 0; }, 2000));
+    }
+    settle();
+
+    // ---- a linked worktree: its refs live in the main repository ----
+    std::printf("-- a linked worktree --\n");
+    fx->setRoot(dir); // a folder holding the worktree: kept
+    mw.openFile(wt + "/open-me.txt");
+    pump(100);
+    key(Qt::Key_G, Qt::ControlModifier | Qt::AltModifier);
+    GitToolWidget *side = nullptr;
+    waitFor([tabs, &side]() {
+        side = qobject_cast<GitToolWidget *>(tabs->currentWidget());
+        return side && side->engine() && side->engine()->isOpen();
+    }, 8000);
+    check("Ctrl+Alt+G opens Tahni on the worktree",
+          side && side != g_tool && side->engine() &&
+              QDir::cleanPath(side->engine()->root()) == QDir::cleanPath(wt));
+    if (side) {
+        g_tool = side;
+        settle();
+        check("the Files Explorer keeps a folder that holds the worktree",
+              QDir::cleanPath(fx->workspaceRoot()) == QDir::cleanPath(dir), fx->workspaceRoot());
+        pump(800);
+        git(repo, {"branch", "from-main-checkout"}); // written in the main .git only
+        check("a branch made in the main checkout shows in the worktree's list within 2 s",
+              waitFor([]() { return sidebarRow("from-main-checkout") != nullptr; }, 2000));
+        auto *wmodel = qobject_cast<GitHistoryModel *>(child<QTreeView>("historyView")->model());
+        put(wt, "g.txt", "in the worktree\n");
+        git(wt, {"add", "g.txt"});
+        git(wt, {"commit", "-q", "-m", "worktree outside"});
+        const QString oid = rev(wt, "HEAD");
+        check("an outside commit in the worktree shows within 2 s",
+              waitFor([wmodel, oid]() { return wmodel && wmodel->rowOf(oid) >= 0; }, 2000));
+        settle();
+    }
+    g_tool = nullptr;
+    g_main = nullptr;
+}
+
 int main(int argc, char **argv) {
     QTemporaryDir tmp;
     if (!tmp.isValid())
@@ -916,6 +1296,8 @@ int main(int argc, char **argv) {
     watchForMessageBoxes();
     for (const QString &theme : qAsConst(themes))
         runFlows(theme, base + "/" + theme);
+    if (qEnvironmentVariable("NP_FLOW_PARITY") != "0")
+        parityFlows(themes.contains("Dark") ? QString("Dark") : themes.first(), base + "/parity");
     g_theme.clear();
     check("no flow met a message box", g_boxes.isEmpty(), g_boxes.join("; "));
     check("every step was reached by keyboard", g_gaps.isEmpty(), g_gaps.join("; "));

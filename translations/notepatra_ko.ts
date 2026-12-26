@@ -5426,324 +5426,6 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
-    <message>
-        <location filename="../src/gitpanel.cpp" line="+111"/>
-        <source>SOURCE CONTROL</source>
-        <translation>소스 제어</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>git not found — install git to enable SCM</source>
-        <translation>git을 찾을 수 없습니다 — 소스 제어를 사용하려면 git을 설치하세요</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <location line="+668"/>
-        <source>⎇  no repo</source>
-        <translation>⎇  저장소 없음</translation>
-    </message>
-    <message>
-        <location line="-665"/>
-        <source>Fetch</source>
-        <translation>페치</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Branch ▾</source>
-        <translation>브랜치 ▾</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Message (Ctrl+Enter to commit)</source>
-        <translation>메시지(커밋하려면 Ctrl+Enter)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>✓  Commit</source>
-        <translation>✓  커밋</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>0 files staged</source>
-        <translation>스테이징된 파일 0개</translation>
-    </message>
-    <message>
-        <location line="+37"/>
-        <source>diff</source>
-        <translation>차이</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Close inline diff</source>
-        <translation>인라인 diff 닫기</translation>
-    </message>
-    <message>
-        <location line="+46"/>
-        <location line="+573"/>
-        <source>↓ Pull</source>
-        <translation>↓ 풀</translation>
-    </message>
-    <message>
-        <location line="-567"/>
-        <location line="+568"/>
-        <source>↑ Push</source>
-        <translation>↑ 푸시</translation>
-    </message>
-    <message>
-        <location line="-560"/>
-        <source>Stash ▾</source>
-        <translation>스태시 ▾</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <location line="+726"/>
-        <source>▸  HISTORY</source>
-        <translation>▸  기록</translation>
-    </message>
-    <message>
-        <location line="-706"/>
-        <source>Load 20 more</source>
-        <translation>20개 더 불러오기</translation>
-    </message>
-    <message>
-        <location line="+165"/>
-        <source>git command timed out</source>
-        <translation>git 명령 시간이 초과되었습니다</translation>
-    </message>
-    <message>
-        <location line="+71"/>
-        <source>Git status</source>
-        <translation>Git 상태</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>(detached HEAD)</source>
-        <translation>(분리된 HEAD)</translation>
-    </message>
-    <message>
-        <location line="+110"/>
-        <source>Staged Changes (%1)</source>
-        <translation>스테이징된 변경 사항 (%1)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Changes (%1)</source>
-        <translation>변경 사항 (%1)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Working tree clean</source>
-        <translation>작업 트리에 변경 사항이 없습니다</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Resolve</source>
-        <translation>해결</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Open file with merge-marker helper</source>
-        <translation>병합 표시 도우미로 파일 열기</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <location line="+278"/>
-        <location line="+220"/>
-        <source>Unstage</source>
-        <translation>스테이징 취소</translation>
-    </message>
-    <message>
-        <location line="-498"/>
-        <location line="+268"/>
-        <location line="+232"/>
-        <source>Stage</source>
-        <translation>스테이징</translation>
-    </message>
-    <message>
-        <location line="-455"/>
-        <source>↓ Pull (%1)</source>
-        <translation>↓ 풀 (%1)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>↑ Push (%1)</source>
-        <translation>↑ 푸시 (%1)</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>%1 files staged</source>
-        <translation>스테이징된 파일 %1개</translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>Commit failed</source>
-        <translation>커밋 실패</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Fetch failed</source>
-        <translation>페치 실패</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Pull failed</source>
-        <translation>풀 실패</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Push failed</source>
-        <translation>푸시 실패</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>New branch…</source>
-        <translation>새 브랜치…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+5"/>
-        <source>New branch</source>
-        <translation>새 브랜치</translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>Branch name:</source>
-        <translation>브랜치 이름:</translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>Checkout</source>
-        <translation>체크아웃</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+3"/>
-        <location line="+7"/>
-        <source>Stash</source>
-        <translation>스태시</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <source>Optional stash message:</source>
-        <translation>스태시 메시지(선택 사항):</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Pop</source>
-        <translation>꺼내기</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash pop</source>
-        <translation>스태시 꺼내기(pop)</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Apply</source>
-        <translation>적용</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash apply</source>
-        <translation>스태시 적용</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>▾  HISTORY</source>
-        <translation>▾  기록</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+103"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… 외 %n개</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>Git에서 추적하지 않는 항목이므로 버리면 디스크에서 파일 %n개가 영구적으로 삭제됩니다(git clean -f). 복구할 수 없습니다:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>중첩된 저장소 폴더 %n개는 그대로 남습니다.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Discard changes</source>
-        <translation>변경 내용 버리기</translation>
-    </message>
-    <message>
-        <location line="-20"/>
-        <source>Discard local changes for:
-%1</source>
-        <translation>다음 파일의 로컬 변경 내용을 버립니다:
-%1</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Delete untracked files</source>
-        <translation>추적되지 않는 파일 삭제</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <location line="+156"/>
-        <source>Discard</source>
-        <translation>버리기</translation>
-    </message>
-    <message>
-        <location line="-124"/>
-        <source>Diff · %1</source>
-        <translation>차이 · %1</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <source>(failed to load diff)
-%1</source>
-        <translation>(diff를 불러오지 못했습니다)
-%1</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>(file is empty or unreadable)</source>
-        <translation>(파일이 비어 있거나 읽을 수 없습니다)</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>STAGED</source>
-        <translation>스테이징됨</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>CHANGES</source>
-        <translation>변경 사항</translation>
-    </message>
-    <message>
-        <location line="+66"/>
-        <source>Open file</source>
-        <translation>파일 열기</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open diff</source>
-        <translation>diff 열기</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Git command failed.</source>
-        <translation>Git 명령이 실패했습니다.</translation>
-    </message>
-</context>
-<context>
     <name>GutterHunkPopup</name>
     <message>
         <location filename="../src/gutter_hunk_popup.cpp" line="+78"/>
@@ -6050,7 +5732,6 @@ Open it anyway?</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6143,7 +5824,6 @@ Open it anyway?</source>
 &lt;h3&gt;REST 및 Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST 클라이언트:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; 파일에서 &lt;code&gt;%9&lt;/code&gt;(도구 &amp;gt; 요청 보내기)를 누르면 캐럿 아래의 요청을 보냅니다. &lt;code&gt;{{variables}}&lt;/code&gt;, &lt;code&gt;http-client.env.json&lt;/code&gt;의 환경, cURL 가져오기 / cURL로 복사, 요청 기록을 지원합니다.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git 통합:&lt;/b&gt; 편집기를 떠나지 않고 저장소 상태와 변경된 파일을 확인하고 저장소 컨텍스트로 작업할 수 있습니다.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git 여백:&lt;/b&gt; 수정된 파일은 편집기 여백에 변경된 줄 표시가 바로 나타납니다.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7408,7 +7088,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7501,7 +7180,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST 및 Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST 클라이언트:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; 파일에서 &lt;code&gt;%9&lt;/code&gt;(도구 &amp;gt; 요청 보내기)를 누르면 캐럿 아래의 요청을 보냅니다. &lt;code&gt;{{variables}}&lt;/code&gt;, &lt;code&gt;http-client.env.json&lt;/code&gt;의 환경, cURL 가져오기 / cURL로 복사, 요청 기록을 지원합니다.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git 통합:&lt;/b&gt; 편집기를 떠나지 않고 저장소 상태와 변경된 파일을 확인하고 저장소 컨텍스트로 작업할 수 있습니다.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git 여백:&lt;/b&gt; 수정된 파일은 편집기 여백에 변경된 줄 표시가 바로 나타납니다.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -8102,11 +7780,6 @@ Continue?</source>
         <location line="+4"/>
         <source>Compare two files or tabs side by side, with every difference marked.</source>
         <translation>두 파일이나 탭을 나란히 비교하고 차이를 모두 표시합니다.</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Git Integration (inbuilt)</source>
-        <translation>Git 통합(기본 제공)</translation>
     </message>
     <message>
         <location line="+40"/>

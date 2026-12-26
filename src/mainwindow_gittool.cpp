@@ -122,12 +122,14 @@ void MainWindow::openGitToolTab() {
         helper->attach(editor, abs);
         helper->show();
     });
-    // The folder pane shows the repository when it shows nothing yet, or a
-    // folder the repository is not in (the old Git panel's habit).
+    // The Files Explorer opens on the repository when no folder is open yet,
+    // or the open one does not hold the repository. (It is only seeded: the
+    // pane stays hidden until View > Files Explorer.)
     connect(git, &GitToolWidget::repositoryOpened, this, [this](const QString &root) {
         if (root.isEmpty() || !m_explorer)
             return;
-        const QString cur = QDir::cleanPath(m_explorer->rootPath());
+        const QString ws = m_explorer->workspaceRoot();
+        const QString cur = ws.isEmpty() ? QString() : QDir::cleanPath(ws);
         const QString r = QDir::cleanPath(root);
         if (cur.isEmpty() || (r != cur && !r.startsWith(cur + QLatin1Char('/'))))
             m_explorer->setRoot(r);

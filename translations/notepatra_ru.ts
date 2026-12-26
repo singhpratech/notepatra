@@ -5492,332 +5492,6 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
-    <message>
-        <location filename="../src/gitpanel.cpp" line="+111"/>
-        <source>SOURCE CONTROL</source>
-        <translation>СИСТЕМА КОНТРОЛЯ ВЕРСИЙ</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>git not found — install git to enable SCM</source>
-        <translation>git не найден — установите git, чтобы включить контроль версий</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <location line="+668"/>
-        <source>⎇  no repo</source>
-        <translation>⎇  нет репозитория</translation>
-    </message>
-    <message>
-        <location line="-665"/>
-        <source>Fetch</source>
-        <translation>Получить</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Branch ▾</source>
-        <translation>Ветка ▾</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Message (Ctrl+Enter to commit)</source>
-        <translation>Сообщение (Ctrl+Enter — зафиксировать)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>✓  Commit</source>
-        <translation>✓  Зафиксировать</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>0 files staged</source>
-        <translation>Индексировано файлов: 0</translation>
-    </message>
-    <message>
-        <location line="+37"/>
-        <source>diff</source>
-        <translation>различия</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Close inline diff</source>
-        <translation>Закрыть встроенные различия</translation>
-    </message>
-    <message>
-        <location line="+46"/>
-        <location line="+573"/>
-        <source>↓ Pull</source>
-        <translation>↓ Извлечь</translation>
-    </message>
-    <message>
-        <location line="-567"/>
-        <location line="+568"/>
-        <source>↑ Push</source>
-        <translation>↑ Отправить</translation>
-    </message>
-    <message>
-        <location line="-560"/>
-        <source>Stash ▾</source>
-        <translation>Спрятать ▾</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <location line="+726"/>
-        <source>▸  HISTORY</source>
-        <translation>▸  ИСТОРИЯ</translation>
-    </message>
-    <message>
-        <location line="-706"/>
-        <source>Load 20 more</source>
-        <translation>Загрузить ещё 20</translation>
-    </message>
-    <message>
-        <location line="+165"/>
-        <source>git command timed out</source>
-        <translation>истекло время ожидания команды git</translation>
-    </message>
-    <message>
-        <location line="+71"/>
-        <source>Git status</source>
-        <translation>Состояние Git</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>(detached HEAD)</source>
-        <translation>(отсоединённый HEAD)</translation>
-    </message>
-    <message>
-        <location line="+110"/>
-        <source>Staged Changes (%1)</source>
-        <translation>Индексированные изменения (%1)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Changes (%1)</source>
-        <translation>Изменения (%1)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Working tree clean</source>
-        <translation>Рабочая копия без изменений</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Resolve</source>
-        <translation>Разрешить</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Open file with merge-marker helper</source>
-        <translation>Открыть файл в помощнике по маркерам слияния</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <location line="+278"/>
-        <location line="+220"/>
-        <source>Unstage</source>
-        <translation>Отменить индексирование</translation>
-    </message>
-    <message>
-        <location line="-498"/>
-        <location line="+268"/>
-        <location line="+232"/>
-        <source>Stage</source>
-        <translation>Индексировать</translation>
-    </message>
-    <message>
-        <location line="-455"/>
-        <source>↓ Pull (%1)</source>
-        <translation>↓ Извлечь (%1)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>↑ Push (%1)</source>
-        <translation>↑ Отправить (%1)</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>%1 files staged</source>
-        <translation>Индексировано файлов: %1</translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>Commit failed</source>
-        <translation>Не удалось зафиксировать</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Fetch failed</source>
-        <translation>Не удалось получить</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Pull failed</source>
-        <translation>Не удалось извлечь</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Push failed</source>
-        <translation>Не удалось отправить</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>New branch…</source>
-        <translation>Новая ветка…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+5"/>
-        <source>New branch</source>
-        <translation>Новая ветка</translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>Branch name:</source>
-        <translation>Имя ветки:</translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>Checkout</source>
-        <translation>Переключиться</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+3"/>
-        <location line="+7"/>
-        <source>Stash</source>
-        <translation>Спрятать</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <source>Optional stash message:</source>
-        <translation>Сообщение для спрятанных изменений (необязательно):</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Pop</source>
-        <translation>Применить и удалить</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash pop</source>
-        <translation>Извлечение спрятанного</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Apply</source>
-        <translation>Применить</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash apply</source>
-        <translation>Применение спрятанного</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>▾  HISTORY</source>
-        <translation>▾  ИСТОРИЯ</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+103"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… и ещё %n</numerusform>
-            <numerusform>… и ещё %n</numerusform>
-            <numerusform>… и ещё %n</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>Этот элемент не отслеживается Git, поэтому отмена изменений безвозвратно удалит с диска %n файл (git clean -f). Восстановление невозможно:
-%1</numerusform>
-            <numerusform>Этот элемент не отслеживается Git, поэтому отмена изменений безвозвратно удалит с диска %n файла (git clean -f). Восстановление невозможно:
-%1</numerusform>
-            <numerusform>Этот элемент не отслеживается Git, поэтому отмена изменений безвозвратно удалит с диска %n файлов (git clean -f). Восстановление невозможно:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>%n папка вложенного репозитория остаётся на месте.</numerusform>
-            <numerusform>%n папки вложенных репозиториев остаются на месте.</numerusform>
-            <numerusform>%n папок вложенных репозиториев остаются на месте.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Discard changes</source>
-        <translation>Отменить изменения</translation>
-    </message>
-    <message>
-        <location line="-20"/>
-        <source>Discard local changes for:
-%1</source>
-        <translation>Отменить локальные изменения в:
-%1</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Delete untracked files</source>
-        <translation>Удалить неотслеживаемые файлы</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <location line="+156"/>
-        <source>Discard</source>
-        <translation>Отменить изменения</translation>
-    </message>
-    <message>
-        <location line="-124"/>
-        <source>Diff · %1</source>
-        <translation>Различия · %1</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <source>(failed to load diff)
-%1</source>
-        <translation>(не удалось загрузить различия)
-%1</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>(file is empty or unreadable)</source>
-        <translation>(файл пуст или не читается)</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>STAGED</source>
-        <translation>ИНДЕКСИРОВАНО</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>CHANGES</source>
-        <translation>ИЗМЕНЕНИЯ</translation>
-    </message>
-    <message>
-        <location line="+66"/>
-        <source>Open file</source>
-        <translation>Открыть файл</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open diff</source>
-        <translation>Открыть различия</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Git command failed.</source>
-        <translation>Команда Git завершилась с ошибкой.</translation>
-    </message>
-</context>
-<context>
     <name>GutterHunkPopup</name>
     <message>
         <location filename="../src/gutter_hunk_popup.cpp" line="+78"/>
@@ -6126,7 +5800,6 @@ Open it anyway?</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6219,7 +5892,6 @@ Open it anyway?</source>
 &lt;h3&gt;REST и Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST-клиент:&lt;/b&gt; в файле &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; сочетание &lt;code&gt;%9&lt;/code&gt; (Инструменты &amp;gt; Отправить запрос) отправляет запрос под курсором; поддерживаются &lt;code&gt;{{variables}}&lt;/code&gt;, окружения из &lt;code&gt;http-client.env.json&lt;/code&gt;, «Импорт cURL» / «Копировать как cURL» и история запросов.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Интеграция с Git:&lt;/b&gt; просматривайте состояние репозитория и изменённые файлы и работайте с контекстом репозитория, не выходя из редактора.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git-метки на полях:&lt;/b&gt; в изменённых файлах изменённые строки отмечаются прямо на поле редактора.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7484,7 +7156,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7577,7 +7248,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST и Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST-клиент:&lt;/b&gt; в файле &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; сочетание &lt;code&gt;%9&lt;/code&gt; (Инструменты &amp;gt; Отправить запрос) отправляет запрос под курсором; поддерживаются &lt;code&gt;{{variables}}&lt;/code&gt;, окружения из &lt;code&gt;http-client.env.json&lt;/code&gt;, «Импорт cURL» / «Копировать как cURL» и история запросов.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Интеграция с Git:&lt;/b&gt; просматривайте состояние репозитория и изменённые файлы и работайте с контекстом репозитория, не выходя из редактора.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git-метки на полях:&lt;/b&gt; в изменённых файлах изменённые строки отмечаются прямо на поле редактора.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -8178,11 +7848,6 @@ Continue?</source>
         <location line="+4"/>
         <source>Compare two files or tabs side by side, with every difference marked.</source>
         <translation>Сравнение двух файлов или вкладок бок о бок, все различия отмечены.</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Git Integration (inbuilt)</source>
-        <translation>Интеграция с Git (встроенная)</translation>
     </message>
     <message>
         <location line="+40"/>

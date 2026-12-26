@@ -1071,7 +1071,6 @@ ul { margin-top: 4px; }
             "<h3>REST and Git</h3>\n"
             "<ul>\n"
             "<li><b>REST Client:</b> in a <code>.http</code> / <code>.rest</code> file, <code>%9</code> (Tools &gt; Send Request) sends the request under the caret; <code>{{variables}}</code>, environments from <code>http-client.env.json</code>, Import cURL / Copy as cURL and a request history.</li>\n"
-            "<li><b>Git Integration:</b> inspect repository status, changed files, and work with repository context without leaving the editor.</li>\n"
             "<li><b>Git gutter:</b> modified files show changed-line markers directly in the editor margin.</li>\n"
             "</ul>\n"
             "\n"
@@ -1129,7 +1128,7 @@ ul { margin-top: 4px; }
         + QCoreApplication::translate("MainWindow",
             "<h3>Tahni (git)</h3>\n"
             "<ul>\n"
-            "<li><b>Tahni</b> is the built-in git client. The <b>Tahni</b> button in the icon row, <b>Tools &gt; Tahni</b> or <code>%1</code> opens it for the current file's folder: save versions, switch and merge branches, read the history, push and pull, with <b>Undo</b> for every action.</li>\n"
+            "<li><b>Tahni</b> is the built-in git client. The <b>Tahni</b> button in the icon row, <b>Tools &gt; Tahni</b>, <b>Plugins &gt; Git (Tahni)</b> or <code>%1</code> opens it for the current file's folder: save versions, switch and merge branches, read the history, push and pull, with <b>Undo</b> for every action.</li>\n"
             "<li>It runs <code>git</code>, which must be installed. <b>Git activity</b> lists the git commands each button ran; <b>Your terminal</b> takes any git command, and the panels follow.</li>\n"
             "</ul>\n"
             "\n").arg(Shortcuts::nativeText(Shortcuts::gitTool()).toHtmlEscaped())
@@ -5719,7 +5718,7 @@ void MainWindow::buildMenus() {
 
     // ═══ PLUGINS ═══
     // The Plugins menu holds formatters (JSON / HTML / SQL / Bracket), the
-    // Compare widget, the Git panel, the REST client — everything that is
+    // Compare widget, Git (Tahni), the REST client — everything that is
     // shipped inbuilt AND ANY user plugins loaded from
     // ~/.config/notepatra/plugins. Naming clarified via "(inbuilt)" suffix
     // on the built-in entries so users can tell them apart from third-party

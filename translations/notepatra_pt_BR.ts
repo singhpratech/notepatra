@@ -5476,334 +5476,6 @@ Abrir mesmo assim?</translation>
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
-    <message>
-        <location filename="../src/gitpanel.cpp" line="+111"/>
-        <source>SOURCE CONTROL</source>
-        <translation>CONTROLE DE CÓDIGO-FONTE</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>git not found — install git to enable SCM</source>
-        <translation>git não encontrado — instale o git para ativar o controle de código-fonte</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <location line="+668"/>
-        <source>⎇  no repo</source>
-        <translation>⎇  nenhum repositório</translation>
-    </message>
-    <message>
-        <location line="-665"/>
-        <source>Fetch</source>
-        <translation>Buscar</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Branch ▾</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>Branch ▾</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Message (Ctrl+Enter to commit)</source>
-        <translation>Mensagem (Ctrl+Enter para fazer commit)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>✓  Commit</source>
-        <translation>✓  Fazer commit</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>0 files staged</source>
-        <translation>0 arquivos no stage</translation>
-    </message>
-    <message>
-        <location line="+37"/>
-        <source>diff</source>
-        <translation>diferenças</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Close inline diff</source>
-        <translation>Fechar diff embutido</translation>
-    </message>
-    <message>
-        <location line="+46"/>
-        <location line="+573"/>
-        <source>↓ Pull</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>↓ Pull</translation>
-    </message>
-    <message>
-        <location line="-567"/>
-        <location line="+568"/>
-        <source>↑ Push</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>↑ Push</translation>
-    </message>
-    <message>
-        <location line="-560"/>
-        <source>Stash ▾</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>Stash ▾</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <location line="+726"/>
-        <source>▸  HISTORY</source>
-        <translation>▸  HISTÓRICO</translation>
-    </message>
-    <message>
-        <location line="-706"/>
-        <source>Load 20 more</source>
-        <translation>Carregar mais 20</translation>
-    </message>
-    <message>
-        <location line="+165"/>
-        <source>git command timed out</source>
-        <translation>O comando git excedeu o tempo limite</translation>
-    </message>
-    <message>
-        <location line="+71"/>
-        <source>Git status</source>
-        <translation>Status do Git</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>(detached HEAD)</source>
-        <translation>(HEAD desanexado)</translation>
-    </message>
-    <message>
-        <location line="+110"/>
-        <source>Staged Changes (%1)</source>
-        <translation>Alterações no stage (%1)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Changes (%1)</source>
-        <translation>Alterações (%1)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Working tree clean</source>
-        <translation>Árvore de trabalho limpa</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Resolve</source>
-        <translation>Resolver</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Open file with merge-marker helper</source>
-        <translation>Abrir o arquivo com o assistente de marcadores de mesclagem</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <location line="+278"/>
-        <location line="+220"/>
-        <source>Unstage</source>
-        <translation>Remover do stage</translation>
-    </message>
-    <message>
-        <location line="-498"/>
-        <location line="+268"/>
-        <location line="+232"/>
-        <source>Stage</source>
-        <translation>Adicionar ao stage</translation>
-    </message>
-    <message>
-        <location line="-455"/>
-        <source>↓ Pull (%1)</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>↓ Pull (%1)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>↑ Push (%1)</source>
-        <translatorcomment>same-as-source</translatorcomment>
-        <translation>↑ Push (%1)</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>%1 files staged</source>
-        <translation>%1 arquivos no stage</translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>Commit failed</source>
-        <translation>Falha no commit</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Fetch failed</source>
-        <translation>Falha ao buscar</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Pull failed</source>
-        <translation>Falha no pull</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Push failed</source>
-        <translation>Falha no push</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>New branch…</source>
-        <translation>Nova branch…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+5"/>
-        <source>New branch</source>
-        <translation>Nova branch</translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>Branch name:</source>
-        <translation>Nome da branch:</translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>Checkout</source>
-        <translation>Fazer checkout</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+3"/>
-        <location line="+7"/>
-        <source>Stash</source>
-        <translation>Criar stash</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <source>Optional stash message:</source>
-        <translation>Mensagem do stash (opcional):</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Pop</source>
-        <translation>Pop</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash pop</source>
-        <translation>Recuperar stash (pop)</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Apply</source>
-        <translation>Aplicar</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash apply</source>
-        <translation>Aplicar stash (apply)</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>▾  HISTORY</source>
-        <translation>▾  HISTÓRICO</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+103"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… e mais %n</numerusform>
-            <numerusform>… e mais %n</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>Isto não é rastreado pelo Git, então descartá-lo exclui permanentemente %n arquivo do disco (git clean -f). Ele não pode ser recuperado:
-%1</numerusform>
-            <numerusform>Isto não é rastreado pelo Git, então descartá-lo exclui permanentemente %n arquivos do disco (git clean -f). Eles não podem ser recuperados:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>%n pasta de repositório aninhado é mantida no lugar.</numerusform>
-            <numerusform>%n pastas de repositórios aninhados são mantidas no lugar.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Discard changes</source>
-        <translation>Descartar alterações</translation>
-    </message>
-    <message>
-        <location line="-20"/>
-        <source>Discard local changes for:
-%1</source>
-        <translation>Descartar as alterações locais de:
-%1</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Delete untracked files</source>
-        <translation>Excluir arquivos não rastreados</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <location line="+156"/>
-        <source>Discard</source>
-        <translation>Descartar</translation>
-    </message>
-    <message>
-        <location line="-124"/>
-        <source>Diff · %1</source>
-        <translation>Diferenças · %1</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <source>(failed to load diff)
-%1</source>
-        <translation>(falha ao carregar o diff)
-%1</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>(file is empty or unreadable)</source>
-        <translation>(o arquivo está vazio ou não pode ser lido)</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>STAGED</source>
-        <translation>ALTERAÇÕES NO STAGE</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>CHANGES</source>
-        <translation>ALTERAÇÕES</translation>
-    </message>
-    <message>
-        <location line="+66"/>
-        <source>Open file</source>
-        <translation>Abrir arquivo</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open diff</source>
-        <translation>Abrir diff</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Git command failed.</source>
-        <translation>O comando Git falhou.</translation>
-    </message>
-</context>
-<context>
     <name>GutterHunkPopup</name>
     <message>
         <location filename="../src/gutter_hunk_popup.cpp" line="+78"/>
@@ -6111,7 +5783,6 @@ Abrir mesmo assim?</translation>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6204,7 +5875,6 @@ Abrir mesmo assim?</translation>
 &lt;h3&gt;REST e Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Cliente REST:&lt;/b&gt; em um arquivo &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt;, &lt;code&gt;%9&lt;/code&gt; (Ferramentas &amp;gt; Enviar requisição) envia a requisição sob o cursor; &lt;code&gt;{{variables}}&lt;/code&gt;, ambientes de &lt;code&gt;http-client.env.json&lt;/code&gt;, Importar cURL / Copiar como cURL e um histórico de requisições.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Integração com Git:&lt;/b&gt; inspecione o status do repositório e os arquivos alterados e trabalhe com o contexto do repositório sem sair do editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Margem do Git:&lt;/b&gt; arquivos modificados mostram marcadores de linhas alteradas diretamente na margem do editor.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7471,7 +7141,6 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7564,7 +7233,6 @@ Todo o processamento é LOCAL. Nada sai da sua máquina.</translation>
 &lt;h3&gt;REST e Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;Cliente REST:&lt;/b&gt; em um arquivo &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt;, &lt;code&gt;%9&lt;/code&gt; (Ferramentas &amp;gt; Enviar requisição) envia a requisição sob o cursor; &lt;code&gt;{{variables}}&lt;/code&gt;, ambientes de &lt;code&gt;http-client.env.json&lt;/code&gt;, Importar cURL / Copiar como cURL e um histórico de requisições.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Integração com Git:&lt;/b&gt; inspecione o status do repositório e os arquivos alterados e trabalhe com o contexto do repositório sem sair do editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Margem do Git:&lt;/b&gt; arquivos modificados mostram marcadores de linhas alteradas diretamente na margem do editor.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -8166,11 +7834,6 @@ Continuar?</translation>
         <location line="+4"/>
         <source>Compare two files or tabs side by side, with every difference marked.</source>
         <translation>Comparação lado a lado de dois arquivos ou abas, com cada diferença marcada.</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Git Integration (inbuilt)</source>
-        <translation>Integração com Git (integrada)</translation>
     </message>
     <message>
         <location line="+40"/>

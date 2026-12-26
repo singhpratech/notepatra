@@ -5460,328 +5460,6 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
-    <message>
-        <location filename="../src/gitpanel.cpp" line="+111"/>
-        <source>SOURCE CONTROL</source>
-        <translation>सोर्स कंट्रोल</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>git not found — install git to enable SCM</source>
-        <translation>git नहीं मिला — SCM सक्षम करने के लिए git इंस्टॉल करें</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <location line="+668"/>
-        <source>⎇  no repo</source>
-        <translation>⎇  कोई रिपॉज़िटरी नहीं</translation>
-    </message>
-    <message>
-        <location line="-665"/>
-        <source>Fetch</source>
-        <translation>फ़ेच करें</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Branch ▾</source>
-        <translation>ब्रांच ▾</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Message (Ctrl+Enter to commit)</source>
-        <translation>संदेश (कमिट करने के लिए Ctrl+Enter)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>✓  Commit</source>
-        <translation>✓  कमिट करें</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>0 files staged</source>
-        <translation>0 फ़ाइलें स्टेज्ड</translation>
-    </message>
-    <message>
-        <location line="+37"/>
-        <source>diff</source>
-        <translation>डिफ़</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Close inline diff</source>
-        <translation>इनलाइन डिफ़ बंद करें</translation>
-    </message>
-    <message>
-        <location line="+46"/>
-        <location line="+573"/>
-        <source>↓ Pull</source>
-        <translation>↓ पुल करें</translation>
-    </message>
-    <message>
-        <location line="-567"/>
-        <location line="+568"/>
-        <source>↑ Push</source>
-        <translation>↑ पुश करें</translation>
-    </message>
-    <message>
-        <location line="-560"/>
-        <source>Stash ▾</source>
-        <translation>स्टैश ▾</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <location line="+726"/>
-        <source>▸  HISTORY</source>
-        <translation>▸  इतिहास</translation>
-    </message>
-    <message>
-        <location line="-706"/>
-        <source>Load 20 more</source>
-        <translation>20 और लोड करें</translation>
-    </message>
-    <message>
-        <location line="+165"/>
-        <source>git command timed out</source>
-        <translation>git कमांड का समय समाप्त हो गया</translation>
-    </message>
-    <message>
-        <location line="+71"/>
-        <source>Git status</source>
-        <translation>Git स्थिति</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>(detached HEAD)</source>
-        <translation>(डिटैच्ड HEAD)</translation>
-    </message>
-    <message>
-        <location line="+110"/>
-        <source>Staged Changes (%1)</source>
-        <translation>स्टेज्ड बदलाव (%1)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Changes (%1)</source>
-        <translation>बदलाव (%1)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Working tree clean</source>
-        <translation>वर्किंग ट्री साफ़ है</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Resolve</source>
-        <translation>हल करें</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Open file with merge-marker helper</source>
-        <translation>मर्ज-मार्कर सहायक के साथ फ़ाइल खोलें</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <location line="+278"/>
-        <location line="+220"/>
-        <source>Unstage</source>
-        <translation>अनस्टेज करें</translation>
-    </message>
-    <message>
-        <location line="-498"/>
-        <location line="+268"/>
-        <location line="+232"/>
-        <source>Stage</source>
-        <translation>स्टेज करें</translation>
-    </message>
-    <message>
-        <location line="-455"/>
-        <source>↓ Pull (%1)</source>
-        <translation>↓ पुल करें (%1)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>↑ Push (%1)</source>
-        <translation>↑ पुश करें (%1)</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>%1 files staged</source>
-        <translation>%1 फ़ाइलें स्टेज्ड</translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>Commit failed</source>
-        <translation>कमिट विफल</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Fetch failed</source>
-        <translation>फ़ेच विफल</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Pull failed</source>
-        <translation>पुल विफल</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Push failed</source>
-        <translation>पुश विफल</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>New branch…</source>
-        <translation>नई ब्रांच…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+5"/>
-        <source>New branch</source>
-        <translation>नई ब्रांच</translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>Branch name:</source>
-        <translation>ब्रांच का नाम:</translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>Checkout</source>
-        <translation>चेकआउट करें</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+3"/>
-        <location line="+7"/>
-        <source>Stash</source>
-        <translation>स्टैश करें</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <source>Optional stash message:</source>
-        <translation>स्टैश संदेश (वैकल्पिक):</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Pop</source>
-        <translation>पॉप करें</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash pop</source>
-        <translation>स्टैश पॉप</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Apply</source>
-        <translation>लागू करें</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash apply</source>
-        <translation>स्टैश लागू करें</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>▾  HISTORY</source>
-        <translation>▾  इतिहास</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+103"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… और %n अन्य</numerusform>
-            <numerusform>… और %n अन्य</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>यह Git में ट्रैक नहीं है, इसलिए इसे मिटाने पर डिस्क से %n फ़ाइल स्थायी रूप से हटा दी जाएगी (git clean -f)। उसे वापस नहीं लाया जा सकता:
-%1</numerusform>
-            <numerusform>यह Git में ट्रैक नहीं है, इसलिए इसे मिटाने पर डिस्क से %n फ़ाइलें स्थायी रूप से हटा दी जाएँगी (git clean -f)। उन्हें वापस नहीं लाया जा सकता:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>%n नेस्टेड रिपॉज़िटरी फ़ोल्डर अपनी जगह पर बना रहेगा।</numerusform>
-            <numerusform>%n नेस्टेड रिपॉज़िटरी फ़ोल्डर अपनी जगह पर बने रहेंगे।</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Discard changes</source>
-        <translation>बदलाव मिटाएँ</translation>
-    </message>
-    <message>
-        <location line="-20"/>
-        <source>Discard local changes for:
-%1</source>
-        <translation>इसके लोकल बदलाव मिटाएँ:
-%1</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Delete untracked files</source>
-        <translation>अनट्रैक्ड फ़ाइलें हटाएँ</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <location line="+156"/>
-        <source>Discard</source>
-        <translation>मिटाएँ</translation>
-    </message>
-    <message>
-        <location line="-124"/>
-        <source>Diff · %1</source>
-        <translation>डिफ़ · %1</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <source>(failed to load diff)
-%1</source>
-        <translation>(डिफ़ लोड नहीं हो सका)
-%1</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>(file is empty or unreadable)</source>
-        <translation>(फ़ाइल खाली है या पढ़ी नहीं जा सकती)</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>STAGED</source>
-        <translation>स्टेज्ड</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>CHANGES</source>
-        <translation>बदलाव</translation>
-    </message>
-    <message>
-        <location line="+66"/>
-        <source>Open file</source>
-        <translation>फ़ाइल खोलें</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open diff</source>
-        <translation>डिफ़ खोलें</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Git command failed.</source>
-        <translation>Git कमांड विफल।</translation>
-    </message>
-</context>
-<context>
     <name>GutterHunkPopup</name>
     <message>
         <location filename="../src/gutter_hunk_popup.cpp" line="+78"/>
@@ -6089,7 +5767,6 @@ Open it anyway?</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6182,7 +5859,6 @@ Open it anyway?</source>
 &lt;h3&gt;REST और Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST क्लाइंट:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; फ़ाइल में &lt;code&gt;%9&lt;/code&gt; (टूल्स &amp;gt; अनुरोध भेजें) कर्सर के नीचे वाला अनुरोध भेजता है; साथ में &lt;code&gt;{{variables}}&lt;/code&gt;, &lt;code&gt;http-client.env.json&lt;/code&gt; से एनवायरनमेंट, cURL आयात करें / cURL के रूप में कॉपी करें, और अनुरोधों का इतिहास।&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git इंटीग्रेशन:&lt;/b&gt; एडिटर छोड़े बिना रिपॉज़िटरी की स्थिति और बदली फ़ाइलें देखें, और रिपॉज़िटरी संदर्भ के साथ काम करें।&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git गटर:&lt;/b&gt; संशोधित फ़ाइलों में बदली पंक्तियों के चिह्न सीधे एडिटर के मार्जिन में दिखते हैं।&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7448,7 +7124,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7541,7 +7216,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST और Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST क्लाइंट:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; फ़ाइल में &lt;code&gt;%9&lt;/code&gt; (टूल्स &amp;gt; अनुरोध भेजें) कर्सर के नीचे वाला अनुरोध भेजता है; साथ में &lt;code&gt;{{variables}}&lt;/code&gt;, &lt;code&gt;http-client.env.json&lt;/code&gt; से एनवायरनमेंट, cURL आयात करें / cURL के रूप में कॉपी करें, और अनुरोधों का इतिहास।&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git इंटीग्रेशन:&lt;/b&gt; एडिटर छोड़े बिना रिपॉज़िटरी की स्थिति और बदली फ़ाइलें देखें, और रिपॉज़िटरी संदर्भ के साथ काम करें।&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git गटर:&lt;/b&gt; संशोधित फ़ाइलों में बदली पंक्तियों के चिह्न सीधे एडिटर के मार्जिन में दिखते हैं।&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -8142,11 +7816,6 @@ Continue?</source>
         <location line="+4"/>
         <source>Compare two files or tabs side by side, with every difference marked.</source>
         <translation>दो फ़ाइलों या टैब की साथ-साथ तुलना, हर अंतर चिह्नित।</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Git Integration (inbuilt)</source>
-        <translation>Git इंटीग्रेशन (बिल्ट-इन)</translation>
     </message>
     <message>
         <location line="+40"/>

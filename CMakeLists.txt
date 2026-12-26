@@ -308,7 +308,6 @@ set(HEADERS
     src/csvanalyst.h
     src/chartrender.h
     src/restclient.h
-    src/gitpanel.h
     src/sqlfmtpanel.h
     src/fmtpanel.h
     src/searchresults.h
@@ -1570,12 +1569,16 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_tools_unicode.
     set_tests_properties(test_git_tools_unicode PROPERTIES LABELS "unit;ai;tools;git;unicode" TIMEOUT 120)
 endif()
 
-# Notepatra's own git refreshes (Git panel, MCP git context, AI git_status)
+# Notepatra's own git refreshes (Tahni's engine, MCP git context, AI git_status)
 # never take .git/index.lock, so a terminal git at that moment never fails.
 if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_refresh_locks.cpp")
     add_executable(test_git_refresh_locks
         test_git_refresh_locks.cpp
-        src/gitpanel.cpp
+        src/git_engine.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
         src/git_write.cpp
         src/ai_tools.cpp
         src/path_denylist.cpp
@@ -1585,9 +1588,9 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_refresh_locks.
         src/dbconnections.cpp
     )
     target_include_directories(test_git_refresh_locks PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
-    target_link_libraries(test_git_refresh_locks PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Sql)
+    target_link_libraries(test_git_refresh_locks PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets Qt5::Sql Qt5::Network)
     notepatra_add_qt_test(test_git_refresh_locks)
-    set_tests_properties(test_git_refresh_locks PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
+    set_tests_properties(test_git_refresh_locks PROPERTIES LABELS "unit;git" TIMEOUT 120)
 endif()
 
 # v0.1.43 — Data Analyst Mode regression suite. Pure-logic tests for the
@@ -4505,49 +4508,6 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_fontpack.cpp")
     notepatra_add_qt_test(test_fontpack)
     set_tests_properties(test_fontpack PROPERTIES LABELS "unit;fontpack;v0175")
     message(STATUS "Font-pack test enabled — target: test_fontpack")
-endif()
-
-# ── GitPanel wiring test (v0.1.48 inline diff + widget tree) ──
-# Offscreen-safe: constructs the panel, asserts the splitter/diff-view
-# plumbing and diff line colours. Never opens a repo, never hits a modal.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel.cpp")
-    add_executable(test_gitpanel
-        test_gitpanel.cpp
-        src/gitpanel.cpp
-    )
-    target_include_directories(test_gitpanel PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(test_gitpanel PRIVATE
-        Qt5::Core Qt5::Gui Qt5::Widgets)
-    notepatra_add_qt_test(test_gitpanel)
-    set_tests_properties(test_gitpanel PROPERTIES LABELS "unit;git;panel")
-    message(STATUS "Regression test enabled — target: test_gitpanel")
-endif()
-
-# Git panel with Hindi file names and content against a real temp repo.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_unicode.cpp")
-    add_executable(test_gitpanel_unicode test_gitpanel_unicode.cpp src/gitpanel.cpp)
-    target_include_directories(test_gitpanel_unicode PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(test_gitpanel_unicode PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
-    notepatra_add_qt_test(test_gitpanel_unicode)
-    set_tests_properties(test_gitpanel_unicode PROPERTIES LABELS "unit;git;panel;unicode" TIMEOUT 120)
-endif()
-
-# Discard on an untracked path says the files are deleted, and lists them.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_discard.cpp")
-    add_executable(test_gitpanel_discard test_gitpanel_discard.cpp src/gitpanel.cpp)
-    target_include_directories(test_gitpanel_discard PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(test_gitpanel_discard PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
-    notepatra_add_qt_test(test_gitpanel_discard)
-    set_tests_properties(test_gitpanel_discard PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
-endif()
-
-# Deleting the Git panel while a git command runs: no hang, no error box.
-if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_gitpanel_teardown.cpp")
-    add_executable(test_gitpanel_teardown test_gitpanel_teardown.cpp src/gitpanel.cpp)
-    target_include_directories(test_gitpanel_teardown PRIVATE ${CMAKE_SOURCE_DIR})
-    target_link_libraries(test_gitpanel_teardown PRIVATE Qt5::Core Qt5::Gui Qt5::Widgets)
-    notepatra_add_qt_test(test_gitpanel_teardown)
-    set_tests_properties(test_gitpanel_teardown PROPERTIES LABELS "unit;git;panel" TIMEOUT 120)
 endif()
 
 # Git tool engine (v0.1.141): every action and its Undo, the activity log,

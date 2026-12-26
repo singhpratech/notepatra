@@ -12,7 +12,7 @@
 #include "config.h"
 #include "mcp_bridge.h"
 #include "fmtpanel.h"
-#include "gitpanel.h"
+#include "gittool.h"
 
 #include <QAction>
 #include <QApplication>
@@ -484,13 +484,16 @@ int main(int argc, char *argv[]) {
                 if (b->text() == QCoreApplication::translate("FormatterPanel", "Show Diff"))
                     b->click();
         }
+        // Tahni's diff of your changes (Plugins > Git (Tahni) opens it).
         if (auto *git = g_mw->findChild<QAction *>(QStringLiteral("actGitIntegration")))
             git->trigger();
         pump(50);
-        if (auto *gp = qobject_cast<GitPanel *>(tm->currentWidget()))
-            emit gp->openDiffInTabWithGit(
-                QCoreApplication::translate("GitPanel", "Diff · %1").arg("a.txt"), "x\n", "y\n",
-                d, "sub/a.txt");
+        if (auto *gt = qobject_cast<GitToolWidget *>(tm->currentWidget()))
+            emit gt->textDiffRequested(
+                QCoreApplication::translate("GitToolWidget", "%1: your changes").arg("a.txt"),
+                "x\n", QCoreApplication::translate("GitToolWidget", "Last commit"), "y\n",
+                QCoreApplication::translate("GitToolWidget", "Working copy"), d, "sub/a.txt",
+                QStringLiteral("a.txt: your changes"));
         pump(100);
         QStringList diffShown;
         for (int i = 0; i < tm->count(); ++i) diffShown << tm->tabText(i);
@@ -500,10 +503,10 @@ int main(int argc, char *argv[]) {
         EXPECT(qPrintable(QStringLiteral("Diff tabs show the translated title (%1)")
                               .arg(diffShown.join(" | "))),
                diffShown.contains(QStringLiteral("\u1E8A[Diff: %1]").arg("\u1E8A[Format]")) &&
-                   diffShown.contains(QStringLiteral("\u1E8A[Diff · %1]").arg("a.txt")));
+                   diffShown.contains(QStringLiteral("\u1E8A[%1: your changes]").arg("a.txt")));
         EXPECT(qPrintable(QStringLiteral("list_open_tabs names Diff tabs in English (%1)")
                               .arg(diffWire.join(" | "))),
-               diffWire.contains("Diff: Format") && diffWire.contains(QString::fromUtf8("Diff · a.txt")) &&
+               diffWire.contains("Diff: Format") && diffWire.contains("a.txt: your changes") &&
                    !diffWire.join(QLatin1Char('|')).contains(QChar(0x1E8A)));
 
         // Rename that cannot save first (Hindi in an ISO-8859-1 tab): MCP gets

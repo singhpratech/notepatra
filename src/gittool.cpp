@@ -1221,7 +1221,10 @@ QWidget *GitToolWidget::buildCenter() {
                              QStringLiteral("commitPushBtn"));
     m_commitBtn = button(tr("Commit (Save version)"),
                          tr("Save the ticked files as a new version with your message "
-                            "(git commit). Nothing ticked: every change goes in."),
+                            "(git commit). Nothing ticked: every change goes in. %1 in the "
+                            "message does the same.")
+                             .arg(QKeySequence(Qt::CTRL | Qt::Key_Return)
+                                      .toString(QKeySequence::NativeText)),
                          QStringLiteral("commitBtn"), QStringLiteral("primary"));
     cr->addWidget(m_commitBtn);
     cr->addWidget(m_commitPushBtn);

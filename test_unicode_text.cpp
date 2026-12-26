@@ -38,7 +38,6 @@
 #include "text_search.h"
 #include <QElapsedTimer>
 #include "preview_pane.h"
-#include "gitpanel.h"
 #include "terminal.h"
 #include <QTextBrowser>
 #include <QPlainTextEdit>
@@ -1369,18 +1368,7 @@ static void testWidgetFontFallbacks(const QString &dir) {
                .toUtf8().constData(),
            codeFamily == mono);
 
-    // Git panel diff view.
-    GitPanel gp;
-    QPlainTextEdit *diff = nullptr;
-    for (QPlainTextEdit *pe : gp.findChildren<QPlainTextEdit *>())
-        if (pe->lineWrapMode() == QPlainTextEdit::NoWrap && pe->isReadOnly()) diff = pe;
-    EXPECT("git diff view found", diff != nullptr);
-    if (diff) {
-        EXPECT(QString("git diff view uses %1 (got %2)").arg(mono, diff->font().family())
-                   .toUtf8().constData(),
-               diff->font().family() == mono);
-        drawsWith("git diff view", diff->font());
-    }
+    // (Tahni shows text diffs in Compare, checked above.)
 
     // Terminal output.
     TerminalWidget term;
@@ -1390,16 +1378,6 @@ static void testWidgetFontFallbacks(const QString &dir) {
 
     if (!shotDir.isEmpty()) {
         pp.grab().save(shotDir + "/preview_markdown.png");
-        if (diff) {
-            diff->setPlainText(u("diff --git a/नोट.txt b/नोट.txt\n-पुराना पाठ 🇮🇳\n+") + sample + "\n");
-            // Detached from the (repo-less, hidden) panel so it can be drawn.
-            diff->setParent(nullptr);
-            diff->resize(700, 120);
-            diff->show();
-            waitMs(200);
-            diff->grab().save(shotDir + "/git_diff.png");
-            diff->setParent(&gp);
-        }
         if (out) {
             out->setPlainText(u("$ echo ") + sample + "\n" + sample + "\n");
             term.resize(700, 160);
@@ -1416,7 +1394,7 @@ static void testWidgetFontFallbacks(const QString &dir) {
             waitMs(200);
             ed.grab().save(QString("%1/editor_emoji_%2.png").arg(shotDir, theme));
         }
-        std::printf("  saved preview, git diff, terminal and editor shots in %s\n",
+        std::printf("  saved preview, terminal and editor shots in %s\n",
                     shotDir.toUtf8().constData());
     }
     Q_UNUSED(dir);
