@@ -7433,523 +7433,523 @@ Trotzdem öffnen?</translation>
     <message>
         <location line="+5"/>
         <source>Delete the branch from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Den Branch vom Server löschen</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>Server zurücksetzen</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deletes %1 on %2. Anyone who already downloaded it keeps a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Löscht %1 auf %2. Wer ihn bereits heruntergeladen hat, behält eine Kopie.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Moves %1 on %2 back to %3 with --force-with-lease. Anyone who already downloaded the new commits will have problems; use only if nobody else uses this branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Setzt %1 auf %2 mit --force-with-lease auf %3 zurück. Wer die neuen Commits bereits heruntergeladen hat, bekommt Probleme; nur verwenden, wenn niemand sonst diesen Branch nutzt.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Delete %1 from server %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 von Server %2 löschen</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Deleting %1 from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 wird vom Server gelöscht</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted branch %1 on %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 auf %2 gelöscht.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Notepatra had no copy of that branch (fetch first next time), so it can&apos;t be put back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra hatte keine Kopie dieses Branches (führen Sie nächstes Mal zuerst einen Fetch aus), daher lässt er sich nicht wiederherstellen.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Upload branch %1 to %2 again at %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 erneut bei %3 nach %2 hochladen.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Clone %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 klonen</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Choose a repository address and an empty or new folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie eine Repository-Adresse und einen leeren oder neuen Ordner.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Clone</source>
-        <translation type="unfinished"></translation>
+        <translation>Klonen</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Downloaded the repository into %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Repository nach %1 heruntergeladen.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>To undo a clone, delete the folder %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Um einen Klon rückgängig zu machen, löschen Sie den Ordner %1.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Turn on versions for this folder (git init)</source>
-        <translation type="unfinished"></translation>
+        <translation>Versionen für diesen Ordner einschalten (git init)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Choose an existing folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie einen vorhandenen Ordner.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Versions are already on for this folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Versionen sind für diesen Ordner bereits eingeschaltet.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Turning on versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Versionen werden eingeschaltet</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>This folder now keeps versions. Nothing is saved yet: save a version to start the timeline.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieser Ordner speichert jetzt Versionen. Noch ist nichts gespeichert: Speichern Sie eine Version, um die Zeitleiste zu beginnen.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>To turn versions off again, delete the hidden .git folder in %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Um Versionen wieder auszuschalten, löschen Sie den versteckten Ordner .git in %1.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Set your name and email</source>
-        <translation type="unfinished"></translation>
+        <translation>Namen und E-Mail-Adresse festlegen</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Enter your name and an email address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Geben Sie Ihren Namen und eine E-Mail-Adresse ein.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Setting your identity</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Identität wird festgelegt</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Your commits will be signed as %1 &lt;%2&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Commits werden als %1 &lt;%2&gt; gezeichnet.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Put back the previous name and email.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vorherigen Namen und E-Mail-Adresse wiederherstellen.</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Remember me (sign-in)</source>
-        <translation type="unfinished"></translation>
+        <translation>Angemeldet bleiben (Anmeldung)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Setting up sign-in</source>
-        <translation type="unfinished"></translation>
+        <translation>Anmeldung wird eingerichtet</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Git will remember your sign-in in memory for an hour. No keychain helper was found on this computer; nothing is written to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git merkt sich Ihre Anmeldung eine Stunde lang im Arbeitsspeicher. Auf diesem Computer wurde kein Schlüsselbund-Helfer gefunden; es wird nichts auf den Datenträger geschrieben.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Git will remember your sign-in in this computer&apos;s keychain (%1). Notepatra never stores passwords or tokens itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git merkt sich Ihre Anmeldung im Schlüsselbund dieses Computers (%1). Notepatra selbst speichert nie Passwörter oder Tokens.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vorherige Anmeldeeinstellung wiederherstellen.</translation>
     </message>
     <message>
         <location filename="../src/git_engine_extra.cpp" line="-94"/>
         <source>Apply stash %1 (keep it)</source>
-        <translation type="unfinished"></translation>
+        <translation>Stash %1 anwenden (behalten)</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Put your files back as before the apply (the stash stays in the list).</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Dateien wieder auf den Stand vor dem Anwenden bringen (der Stash bleibt in der Liste).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Apply stash</source>
-        <translation type="unfinished"></translation>
+        <translation>Stash anwenden</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Brought the stashed changes back into your files. The stash is still in the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die zurückgestellten Änderungen wurden in Ihre Dateien zurückgeholt. Der Stash ist weiterhin in der Liste.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Pull (Get latest, fast-forward only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pull (Neues holen, nur Fast-Forward)</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Your branch and the server&apos;s branch have both moved on, so a fast-forward isn&apos;t possible. Nothing changed. Pull with a merge to combine them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihr Branch und der Branch auf dem Server haben sich beide weiterentwickelt, daher ist kein Fast-Forward möglich. Es hat sich nichts geändert. Führen Sie einen Pull mit Merge aus, um beide zusammenzuführen.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Moved %1 forward to the server&apos;s latest commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 auf den neuesten Commit des Servers vorgerückt.</translation>
     </message>
     <message>
         <location line="+27"/>
         <location filename="../src/git_engine_undo.cpp" line="+295"/>
         <source>Switch to a branch first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wechseln Sie zuerst zu einem Branch.</translation>
     </message>
     <message>
         <location line="+5"/>
         <location filename="../src/git_engine_undo.cpp" line="+9"/>
         <source>Select the commits to change.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie die zu ändernden Commits.</translation>
     </message>
     <message>
         <location line="+34"/>
         <location filename="../src/git_engine_undo.cpp" line="+23"/>
         <source>Select a continuous run of commits that ends with the newest one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie eine zusammenhängende Folge von Commits, die mit dem neuesten endet.</translation>
     </message>
     <message>
         <location line="+14"/>
         <location filename="../src/git_engine_undo.cpp" line="+14"/>
         <source>These commits include a merge. Rewriting merges isn&apos;t supported; pick newer commits.</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Commits enthalten einen Merge. Das Umschreiben von Merges wird nicht unterstützt; wählen Sie neuere Commits.</translation>
     </message>
     <message>
         <location line="+28"/>
         <location filename="../src/git_engine_undo.cpp" line="+62"/>
         <source>A squashed commit needs a kept commit before it to join.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein zusammengefasster Commit braucht davor einen behaltenen Commit, mit dem er vereint wird.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location filename="../src/git_engine_undo.cpp" line="+12"/>
         <source>Write the new message for %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Schreiben Sie die neue Nachricht für %1.</translation>
     </message>
     <message>
         <location line="+8"/>
         <location filename="../src/git_engine_undo.cpp" line="+10"/>
         <source>The very first commit can&apos;t be split.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der allererste Commit kann nicht aufgeteilt werden.</translation>
     </message>
     <message>
         <location line="+20"/>
         <location filename="../src/git_engine_undo.cpp" line="+20"/>
         <source>At least one commit must stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mindestens ein Commit muss bleiben.</translation>
     </message>
     <message numerus="yes">
         <location line="+21"/>
         <source>%n commit(s) after the rewrite.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Commit nach dem Umschreiben.</numerusform>
+            <numerusform>%n Commits nach dem Umschreiben.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/git_engine_undo.cpp" line="-1439"/>
         <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der vorherige Branch hatte noch keine Commits, daher kann Notepatra nicht zu ihm zurückwechseln.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Switching back</source>
-        <translation type="unfinished"></translation>
+        <translation>Wird zurückgewechselt</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Already back at %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bereits wieder bei %1.</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+250"/>
         <source>Switch back to %1 first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wechseln Sie zuerst zurück zu %1 und dann „Rückgängig“.</translation>
     </message>
     <message>
         <location line="-245"/>
         <source>The branch has moved since (newer commits). Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Branch hat sich seitdem verändert (neuere Commits). Machen Sie zuerst die neueren Aktionen rückgängig.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>These commits are already on the server, so they can&apos;t be taken back quietly. Use Revert instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Diese Commits sind bereits auf dem Server, daher lassen sie sich nicht unbemerkt zurücknehmen. Verwenden Sie stattdessen „Revert“.</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Moving back</source>
-        <translation type="unfinished"></translation>
+        <translation>Wird zurückgesetzt</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Moved back, but couldn&apos;t put your staged changes back: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Zurückgesetzt, aber Ihre bereitgestellten Änderungen konnten nicht wiederhergestellt werden: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Moved %1 back to %2. Uncommitted work was kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 auf %2 zurückgesetzt. Nicht committete Arbeit blieb erhalten.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Restoring settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Einstellungen werden wiederhergestellt</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Put the previous settings back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vorherige Einstellungen wiederherstellen.</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Putting the staged changes back</source>
-        <translation type="unfinished"></translation>
+        <translation>Bereitgestellte Änderungen werden wiederhergestellt</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>History is back, but some of your changes couldn&apos;t be put back from the safety copy (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Verlauf ist wiederhergestellt, aber einige Ihrer Änderungen konnten nicht aus der Sicherungskopie zurückgeholt werden (%1): %2</translation>
     </message>
     <message numerus="yes">
         <location line="+14"/>
         <source>%n file(s) have conflicts. Fix them, mark them resolved, then Continue. Or Abort / Undo to go back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n Datei hat Konflikte. Beheben Sie sie, markieren Sie sie als gelöst und klicken Sie dann auf „Fortsetzen“. Oder gehen Sie mit „Abbrechen“ / „Rückgängig“ zurück.</numerusform>
+            <numerusform>%n Dateien haben Konflikte. Beheben Sie sie, markieren Sie sie als gelöst und klicken Sie dann auf „Fortsetzen“. Oder gehen Sie mit „Abbrechen“ / „Rückgängig“ zurück.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Stopped at %1 so you can split it: its changes are now unstaged. Stage and commit them in parts, then Continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bei %1 angehalten, damit Sie ihn aufteilen können: Seine Änderungen sind jetzt nicht mehr bereitgestellt. Stellen Sie sie in Teilen bereit, committen Sie sie und klicken Sie dann auf „Fortsetzen“.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The rewrite is paused. Continue when ready, or Abort.</source>
-        <translation type="unfinished"></translation>
+        <translation>Das Umschreiben ist angehalten. Klicken Sie auf „Fortsetzen“, wenn Sie so weit sind, oder auf „Abbrechen“.</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Choose how to undo this: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Wählen Sie, wie dies rückgängig gemacht werden soll: %1.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: %2 Confirm to go ahead.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 Bestätigen Sie, um fortzufahren.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>An undo can&apos;t be undone from here; do the action again if you need it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Rückgängigmachen lässt sich hier nicht rückgängig machen; führen Sie die Aktion bei Bedarf erneut aus.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>The branch has moved since this commit. Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Branch hat sich seit diesem Commit verändert. Machen Sie zuerst die neueren Aktionen rückgängig.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>This commit is already on the server, so it can&apos;t be taken back quietly. Use Revert to undo it with a new commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieser Commit ist bereits auf dem Server, daher lässt er sich nicht unbemerkt zurücknehmen. Verwenden Sie „Revert“, um ihn mit einem neuen Commit rückgängig zu machen.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Undo commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Commit rückgängig machen</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Took the commit back. Its changes are staged, so nothing is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>Commit zurückgenommen. Seine Änderungen sind bereitgestellt, daher geht nichts verloren.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Putting the staging back</source>
-        <translation type="unfinished"></translation>
+        <translation>Bereitstellung wird wiederhergestellt</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+43"/>
         <source>Your files, staging and branch are back as they were before the restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Dateien, die Bereitstellung und der Branch sind wieder so wie vor der Wiederherstellung.</translation>
     </message>
     <message>
         <location line="-36"/>
         <source>Another %1 is in progress now, not the one this entry started. Finish or abort it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gerade läuft ein anderer Vorgang (%1), nicht der von diesem Eintrag gestartete. Schließen Sie ihn zuerst ab oder brechen Sie ihn ab.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+913"/>
         <location line="+17"/>
         <source>Abort</source>
-        <translation type="unfinished"></translation>
+        <translation>Abbrechen</translation>
     </message>
     <message>
         <location line="-907"/>
         <source>Going back before the saved version</source>
-        <translation type="unfinished"></translation>
+        <translation>Zurück vor die gespeicherte Version</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Another rebase is in progress now, not this rewrite. Finish or abort it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Gerade läuft ein anderer Rebase, nicht dieses Umschreiben. Schließen Sie ihn zuerst ab oder brechen Sie ihn ab.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Abort the rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>Umschreiben abbrechen</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Stopped the rewrite; history is as before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Umschreiben abgebrochen; der Verlauf ist wie zuvor.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>History is back as it was before the rewrite (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Verlauf ist wieder wie vor dem Umschreiben (%1).</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+44"/>
         <source>Switched back, but couldn&apos;t restore your changes: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Zurückgewechselt, aber Ihre Änderungen konnten nicht wiederhergestellt werden: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Switched back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zurückgewechselt.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Branch %1 has new commits since; delete it yourself if you mean to.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 hat seitdem neue Commits; löschen Sie ihn selbst, wenn Sie das wirklich wollen.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Branch %1 is already gone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 ist bereits weg.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Deleted branch %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 wieder gelöscht.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Renaming back</source>
-        <translation type="unfinished"></translation>
+        <translation>Wird zurückbenannt</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch is called %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch heißt wieder %1.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A branch named %1 exists again, so it wasn&apos;t replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ein Branch namens %1 existiert wieder, daher wurde er nicht ersetzt.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Branch %1 is back at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Branch %1 ist wieder bei %2.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Couldn&apos;t restore the staging area: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Bereitstellungsbereich konnte nicht wiederhergestellt werden: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The staging area is back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Bereitstellungsbereich ist wieder wie zuvor.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The branch has moved since. Switch back to the commit you were on (%1) first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Branch hat sich seitdem verändert. Wechseln Sie zuerst zurück zu dem Commit, auf dem Sie waren (%1).</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+158"/>
         <source>Couldn&apos;t restore the files: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Dateien konnten nicht wiederhergestellt werden: %1</translation>
     </message>
     <message>
         <location line="-155"/>
         <source>Brought the discarded changes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die verworfenen Änderungen wurden zurückgeholt.</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+120"/>
         <source>The branch has moved since. Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Branch hat sich seitdem verändert. Machen Sie zuerst die neueren Aktionen rückgängig.</translation>
     </message>
     <message>
         <location line="-96"/>
         <source>Undo reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Zurücksetzen rückgängig machen</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Moved back, but couldn&apos;t restore your changes: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Zurückgesetzt, aber Ihre Änderungen konnten nicht wiederhergestellt werden: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The branch is back at %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Der Branch ist wieder bei %1.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>That stash is gone, so there is nothing to bring back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dieser Stash ist weg, daher gibt es nichts zurückzuholen.</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Bringing the stash back</source>
-        <translation type="unfinished"></translation>
+        <translation>Stash wird wiederhergestellt</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Your files were left as they were; the stash is still there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Dateien blieben unverändert; der Stash ist noch vorhanden.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Your files could not be put back (%1); the safety copy has them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ihre Dateien konnten nicht wiederhergestellt werden (%1); die Sicherungskopie enthält sie.</translation>
     </message>
     <message>
         <location line="+14"/>
