@@ -24,7 +24,6 @@
 #include "terminal.h"
 #include "aipanel.h"
 #include "restclient.h"
-#include "gitpanel.h"
 #include "sqlfmtpanel.h"
 #include "searchresults.h"
 #include "welcome.h"
@@ -191,7 +190,7 @@ public:
 signals:
     // Emitted after applyThemeToAll() has updated Config::theme +
     // the Scintilla editors + statusbar + Welcome + main-window stylesheet.
-    // Theme-aware panels (AIPanel, ProjectSearch, RestClient, GitPanel,
+    // Theme-aware panels (AIPanel, ProjectSearch, RestClient, GitToolWidget,
     // Compare, PreviewPane, HexEditor, Terminal) listen for this so
     // they can re-render against the new palette without an app restart.
     void themeChanged();
@@ -446,7 +445,6 @@ private:
     // about cross-file questions like Cursor / Copilot.
     void populateAiContext(AIPanel *panel);
     RestClient *m_restClient = nullptr;
-    GitPanel *m_gitPanel = nullptr;
     SqlFmtPanel *m_sqlFmtPanel = nullptr;
     SearchResultsPanel *m_searchResults = nullptr;
     QSplitter *m_vertSplitter = nullptr;

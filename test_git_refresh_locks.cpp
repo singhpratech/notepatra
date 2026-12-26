@@ -7,9 +7,10 @@
 // refreshes the index as a side effect), and for that it takes
 // .git/index.lock. A git the user runs in a terminal at that same moment (a
 // commit, the next step of a rebase) then fails: "Unable to create
-// '.../index.lock': File exists". The Git panel refreshes on every file
-// change, the AI git tools and the MCP git context run status too; each must
-// leave the index file alone (GIT_OPTIONAL_LOCKS=0).
+// '.../index.lock': File exists". Tahni (its engine) refreshes when the tab
+// shows and when the git folder changes, the AI git tools and the MCP git
+// context run status too; each must leave the index file alone
+// (GIT_OPTIONAL_LOCKS=0).
 //
 // A control first shows the setup really makes a plain status write the
 // index, so "unchanged" means something.
@@ -17,7 +18,7 @@
 #include "src/ai_tools.h"
 #include "src/git_tools.h"
 #include "src/git_write.h"
-#include "src/gitpanel.h"
+#include "src/git_engine.h"
 
 #include <QApplication>
 #include <QDateTime>
@@ -104,13 +105,6 @@ static IndexStamp stamp(const QString &repo) {
     return {slurp(p), QFileInfo(p).lastModified().toMSecsSinceEpoch()};
 }
 
-static bool panelRunning(GitPanel *panel) {
-    for (QProcess *p : panel->findChildren<QProcess *>())
-        if (p->state() != QProcess::NotRunning)
-            return true;
-    return false;
-}
-
 int main(int argc, char *argv[]) {
     QTemporaryDir home;
     qputenv("HOME", home.path().toUtf8());
@@ -153,28 +147,42 @@ int main(int argc, char *argv[]) {
               !(stamp(repo) == before));
     }
 
-    // The Git panel: open on the repository, then the refresh a file change
-    // triggers.
+    // Tahni: its engine opens the repository, reads the status and refreshes
+    // the refs, as on showing the tab and after a change in the git folder.
     {
-        auto *panel = new GitPanel;
-        panel->show();
         touchAll(repo, secs += 10);
         IndexStamp before = stamp(repo);
-        panel->refresh(repo + "/a.txt");
-        waitFor([panel] { return false; }, 300);
-        waitFor([panel] { return !panelRunning(panel); }, 20000);
-        check("Git panel: opening the repository leaves the index alone", stamp(repo) == before);
+        GitEngine eng(repo);
+        bool opened = false, openOk = false;
+        eng.whenOpen([&](bool ok, const QString &) {
+            opened = true;
+            openOk = ok;
+        });
+        waitFor([&] { return opened; }, 20000);
+        check("Tahni: the engine opens the repository", openOk, eng.openError());
+        bool got = false;
+        GitStatus st;
+        eng.status([&](const GitStatus &s) {
+            st = s;
+            got = true;
+        });
+        waitFor([&] { return got; }, 20000);
+        check("Tahni: the status answers", got && st.ok);
+        eng.refresh();
+        waitFor([&] { return false; }, 300);
+        waitFor([&] { return eng.pendingJobs() == 0; }, 20000);
+        check("Tahni: opening, the status and a refresh leave the index alone",
+              stamp(repo) == before);
         touchAll(repo, secs += 10);
         before = stamp(repo);
-        put(repo + "/b.txt", "b content\n"); // same bytes: a file event, no change
-        waitFor([panel] { return false; }, 800);
-        waitFor([panel] { return !panelRunning(panel); }, 20000);
-        panel->refresh(repo + "/a.txt");
-        waitFor([panel] { return false; }, 300);
-        waitFor([panel] { return !panelRunning(panel); }, 20000);
-        check("Git panel: its refresh after a file change leaves the index alone",
+        got = false;
+        eng.status([&](const GitStatus &) { got = true; });
+        waitFor([&] { return got; }, 20000);
+        eng.refresh();
+        waitFor([&] { return false; }, 300);
+        waitFor([&] { return eng.pendingJobs() == 0; }, 20000);
+        check("Tahni: its refresh after a file change leaves the index alone",
               stamp(repo) == before);
-        delete panel;
     }
 
     // The MCP git context (GitWrite::context runs status).

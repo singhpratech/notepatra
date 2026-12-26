@@ -5426,324 +5426,6 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
-    <message>
-        <location filename="../src/gitpanel.cpp" line="+111"/>
-        <source>SOURCE CONTROL</source>
-        <translation>ソース管理</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>git not found — install git to enable SCM</source>
-        <translation>git が見つかりません — SCM を有効にするには git をインストールしてください</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <location line="+668"/>
-        <source>⎇  no repo</source>
-        <translation>⎇  リポジトリなし</translation>
-    </message>
-    <message>
-        <location line="-665"/>
-        <source>Fetch</source>
-        <translation>フェッチ</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Branch ▾</source>
-        <translation>ブランチ ▾</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>Message (Ctrl+Enter to commit)</source>
-        <translation>メッセージ (Ctrl+Enter でコミット)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>✓  Commit</source>
-        <translation>✓  コミット</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>0 files staged</source>
-        <translation>ステージ済みのファイルなし</translation>
-    </message>
-    <message>
-        <location line="+37"/>
-        <source>diff</source>
-        <translation>差分</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Close inline diff</source>
-        <translation>インラインの差分を閉じる</translation>
-    </message>
-    <message>
-        <location line="+46"/>
-        <location line="+573"/>
-        <source>↓ Pull</source>
-        <translation>↓ プル</translation>
-    </message>
-    <message>
-        <location line="-567"/>
-        <location line="+568"/>
-        <source>↑ Push</source>
-        <translation>↑ プッシュ</translation>
-    </message>
-    <message>
-        <location line="-560"/>
-        <source>Stash ▾</source>
-        <translation>スタッシュ ▾</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <location line="+726"/>
-        <source>▸  HISTORY</source>
-        <translation>▸  履歴</translation>
-    </message>
-    <message>
-        <location line="-706"/>
-        <source>Load 20 more</source>
-        <translation>さらに 20 件読み込む</translation>
-    </message>
-    <message>
-        <location line="+165"/>
-        <source>git command timed out</source>
-        <translation>git コマンドがタイムアウトしました</translation>
-    </message>
-    <message>
-        <location line="+71"/>
-        <source>Git status</source>
-        <translation>Git の状態</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>(detached HEAD)</source>
-        <translation>(切り離された HEAD)</translation>
-    </message>
-    <message>
-        <location line="+110"/>
-        <source>Staged Changes (%1)</source>
-        <translation>ステージ済みの変更 (%1)</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Changes (%1)</source>
-        <translation>変更 (%1)</translation>
-    </message>
-    <message>
-        <location line="+8"/>
-        <source>Working tree clean</source>
-        <translation>作業ツリーに変更はありません</translation>
-    </message>
-    <message>
-        <location line="+54"/>
-        <source>Resolve</source>
-        <translation>解決</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Open file with merge-marker helper</source>
-        <translation>マージマーカー ヘルパーでファイルを開く</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <location line="+278"/>
-        <location line="+220"/>
-        <source>Unstage</source>
-        <translation>ステージ解除</translation>
-    </message>
-    <message>
-        <location line="-498"/>
-        <location line="+268"/>
-        <location line="+232"/>
-        <source>Stage</source>
-        <translation>ステージ</translation>
-    </message>
-    <message>
-        <location line="-455"/>
-        <source>↓ Pull (%1)</source>
-        <translation>↓ プル (%1)</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>↑ Push (%1)</source>
-        <translation>↑ プッシュ (%1)</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>%1 files staged</source>
-        <translation>%1 個のファイルをステージ済み</translation>
-    </message>
-    <message>
-        <location line="+26"/>
-        <source>Commit failed</source>
-        <translation>コミットに失敗しました</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>Fetch failed</source>
-        <translation>フェッチに失敗しました</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <source>Pull failed</source>
-        <translation>プルに失敗しました</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>Push failed</source>
-        <translation>プッシュに失敗しました</translation>
-    </message>
-    <message>
-        <location line="+14"/>
-        <source>New branch…</source>
-        <translation>新しいブランチ…</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <location line="+5"/>
-        <source>New branch</source>
-        <translation>新しいブランチ</translation>
-    </message>
-    <message>
-        <location line="-4"/>
-        <source>Branch name:</source>
-        <translation>ブランチ名:</translation>
-    </message>
-    <message>
-        <location line="+17"/>
-        <source>Checkout</source>
-        <translation>チェックアウト</translation>
-    </message>
-    <message>
-        <location line="+13"/>
-        <location line="+3"/>
-        <location line="+7"/>
-        <source>Stash</source>
-        <translation>スタッシュ</translation>
-    </message>
-    <message>
-        <location line="-6"/>
-        <source>Optional stash message:</source>
-        <translation>スタッシュのメッセージ (省略可能):</translation>
-    </message>
-    <message>
-        <location line="+12"/>
-        <source>Pop</source>
-        <translation>ポップ</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash pop</source>
-        <translation>スタッシュをポップ</translation>
-    </message>
-    <message>
-        <location line="+6"/>
-        <source>Apply</source>
-        <translation>適用</translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Stash apply</source>
-        <translation>スタッシュを適用</translation>
-    </message>
-    <message>
-        <location line="+15"/>
-        <source>▾  HISTORY</source>
-        <translation>▾  履歴</translation>
-    </message>
-    <message numerus="yes">
-        <location line="+103"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… ほか %n 個</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>これは Git で追跡されていないため、破棄すると %n 個のファイルがディスクから完全に削除されます (git clean -f)。元に戻すことはできません:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>入れ子になったリポジトリのフォルダー %n 個はそのまま残ります。</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location line="+4"/>
-        <source>Discard changes</source>
-        <translation>変更の破棄</translation>
-    </message>
-    <message>
-        <location line="-20"/>
-        <source>Discard local changes for:
-%1</source>
-        <translation>次のファイルのローカルの変更を破棄します:
-%1</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Delete untracked files</source>
-        <translation>追跡されていないファイルの削除</translation>
-    </message>
-    <message>
-        <location line="+9"/>
-        <location line="+156"/>
-        <source>Discard</source>
-        <translation>破棄</translation>
-    </message>
-    <message>
-        <location line="-124"/>
-        <source>Diff · %1</source>
-        <translation>差分 · %1</translation>
-    </message>
-    <message>
-        <location line="+27"/>
-        <source>(failed to load diff)
-%1</source>
-        <translation>(差分を読み込めませんでした)
-%1</translation>
-    </message>
-    <message>
-        <location line="+16"/>
-        <source>(file is empty or unreadable)</source>
-        <translation>(ファイルが空か、読み取れません)</translation>
-    </message>
-    <message>
-        <location line="+7"/>
-        <source>STAGED</source>
-        <translation>ステージ済み</translation>
-    </message>
-    <message>
-        <location line="+0"/>
-        <source>CHANGES</source>
-        <translation>変更</translation>
-    </message>
-    <message>
-        <location line="+66"/>
-        <source>Open file</source>
-        <translation>ファイルを開く</translation>
-    </message>
-    <message>
-        <location line="+1"/>
-        <source>Open diff</source>
-        <translation>差分を開く</translation>
-    </message>
-    <message>
-        <location line="+20"/>
-        <source>Git command failed.</source>
-        <translation>Git コマンドに失敗しました。</translation>
-    </message>
-</context>
-<context>
     <name>GutterHunkPopup</name>
     <message>
         <location filename="../src/gutter_hunk_popup.cpp" line="+78"/>
@@ -6050,7 +5732,6 @@ Open it anyway?</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -6143,7 +5824,6 @@ Open it anyway?</source>
 &lt;h3&gt;REST と Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;RESTクライアント:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; ファイルで &lt;code&gt;%9&lt;/code&gt; (ツール &amp;gt; リクエストを送信) を押すと、カーソル位置のリクエストを送信します。&lt;code&gt;{{variables}}&lt;/code&gt;、&lt;code&gt;http-client.env.json&lt;/code&gt; の環境、cURL のインポート / cURL としてコピー、リクエスト履歴に対応しています。&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git 連携:&lt;/b&gt; エディターを離れずに、リポジトリの状態や変更されたファイルを確認し、リポジトリのコンテキストで作業できます。&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Gitガター:&lt;/b&gt; 変更されたファイルでは、エディターの余白に変更行のマーカーが直接表示されます。&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7408,7 +7088,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST and Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;REST Client:&lt;/b&gt; in a &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; file, &lt;code&gt;%9&lt;/code&gt; (Tools &amp;gt; Send Request) sends the request under the caret; &lt;code&gt;{{variables}}&lt;/code&gt;, environments from &lt;code&gt;http-client.env.json&lt;/code&gt;, Import cURL / Copy as cURL and a request history.&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git Integration:&lt;/b&gt; inspect repository status, changed files, and work with repository context without leaving the editor.&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Git gutter:&lt;/b&gt; modified files show changed-line markers directly in the editor margin.&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -7501,7 +7180,6 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;h3&gt;REST と Git&lt;/h3&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;b&gt;RESTクライアント:&lt;/b&gt; &lt;code&gt;.http&lt;/code&gt; / &lt;code&gt;.rest&lt;/code&gt; ファイルで &lt;code&gt;%9&lt;/code&gt; (ツール &amp;gt; リクエストを送信) を押すと、カーソル位置のリクエストを送信します。&lt;code&gt;{{variables}}&lt;/code&gt;、&lt;code&gt;http-client.env.json&lt;/code&gt; の環境、cURL のインポート / cURL としてコピー、リクエスト履歴に対応しています。&lt;/li&gt;
-&lt;li&gt;&lt;b&gt;Git 連携:&lt;/b&gt; エディターを離れずに、リポジトリの状態や変更されたファイルを確認し、リポジトリのコンテキストで作業できます。&lt;/li&gt;
 &lt;li&gt;&lt;b&gt;Gitガター:&lt;/b&gt; 変更されたファイルでは、エディターの余白に変更行のマーカーが直接表示されます。&lt;/li&gt;
 &lt;/ul&gt;
 
@@ -8102,11 +7780,6 @@ Continue?</source>
         <location line="+4"/>
         <source>Compare two files or tabs side by side, with every difference marked.</source>
         <translation>2 つのファイルやタブを左右に並べて比較し、違いをすべて示します。</translation>
-    </message>
-    <message>
-        <location line="+5"/>
-        <source>Git Integration (inbuilt)</source>
-        <translation>Git 連携 (組み込み)</translation>
     </message>
     <message>
         <location line="+40"/>

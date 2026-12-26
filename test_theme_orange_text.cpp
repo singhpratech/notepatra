@@ -483,11 +483,6 @@ int main(int argc, char **argv) {
         check(t.texts.contains("Cancel") && t.texts.contains("Clear history"),
               theme + ": Project Search's Cancel and Clear history were measured",
               QStringList(t.texts.values()).join(", "));
-        if (QAction *gp = actionNamed(mw, "MainWindow", "Git Integration (inbuilt)")) {
-            gp->trigger();
-            pump(800);
-            measure(&mw, theme, "Git panel", t);
-        }
         if (SearchResultsPanel *sr = mw.searchResults()) {
             sr->setVisible(true);
             for (QWidget *p = sr; p; p = p->parentWidget())

@@ -27,8 +27,7 @@ namespace Limits {
     constexpr int kDiffMaxBytes  = 32 * 1024;
     constexpr int kShowMaxBytes  = 32 * 1024;
 
-    // 5-second timeout per git invocation. Matches the runGitSync default
-    // in gitpanel.cpp on file-staging commands; reads of metadata typically
+    // 5-second timeout per git invocation; reads of metadata typically
     // finish in well under 100 ms even on big repos.
     constexpr int kGitTimeoutMs  = 5000;
 
@@ -304,8 +303,8 @@ QByteArray redactSecretDiffs(const QByteArray &raw) {
 // ═══════════════════════════════════════════════════════════════════════
 // Parser — porcelain v2. The shape is documented at
 // https://git-scm.com/docs/git-status#_porcelain_format_version_2
-// We re-implement here (rather than reusing GitPanel's) because that
-// parser writes into widget-state structures; we want plain JSON.
+// Its own parser (Tahni's engine parses into GitStatus structs); this one
+// emits plain JSON.
 // ═══════════════════════════════════════════════════════════════════════
 QJsonObject parsePorcelainV2(const QByteArray &out) {
     QJsonObject result;

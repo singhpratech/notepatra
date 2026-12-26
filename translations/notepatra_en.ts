@@ -484,37 +484,6 @@
     </message>
 </context>
 <context>
-    <name>GitPanel</name>
-    <message numerus="yes">
-        <location filename="../src/gitpanel.cpp" line="+1108"/>
-        <source>… and %n more</source>
-        <translation>
-            <numerusform>… and %n more</numerusform>
-            <numerusform>… and %n more</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+4"/>
-        <source>This is not tracked by Git, so discarding it permanently deletes %n file(s) from disk (git clean -f). They cannot be recovered:
-%1</source>
-        <extracomment>%1 = the list of files, one per line.</extracomment>
-        <translation>
-            <numerusform>This is not tracked by Git, so discarding it permanently deletes %n file from disk (git clean -f). It cannot be recovered:
-%1</numerusform>
-            <numerusform>This is not tracked by Git, so discarding it permanently deletes %n files from disk (git clean -f). They cannot be recovered:
-%1</numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location line="+6"/>
-        <source>%n nested repository folder(s) are left in place.</source>
-        <translation>
-            <numerusform>%n nested repository folder is left in place.</numerusform>
-            <numerusform>%n nested repository folders are left in place.</numerusform>
-        </translation>
-    </message>
-</context>
-<context>
     <name>GitToolWidget</name>
     <message numerus="yes">
         <location filename="../src/gittool.cpp" line="+111"/>
