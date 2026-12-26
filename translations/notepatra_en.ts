@@ -72,25 +72,25 @@
         <location line="+2238"/>
         <source>%n min</source>
         <extracomment>Time limit of a project command, shown after &quot;time limit&quot;</extracomment>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n min</numerusform>
+            <numerusform>%n min</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n s</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n s</numerusform>
+            <numerusform>%n s</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+360"/>
         <source>✗ Timed out after %n s; it was stopped with everything it started.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>✗ Timed out after %n s; it was stopped with everything it started.</numerusform>
+            <numerusform>✗ Timed out after %n s; it was stopped with everything it started.</numerusform>
         </translation>
     </message>
 </context>
@@ -99,9 +99,9 @@
     <message numerus="yes">
         <location filename="../src/agent_command.cpp" line="+1502"/>
         <source>[%n characters of output were not shown here; Open full output has everything]</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>[%n character of output was not shown here; Open full output has everything]</numerusform>
+            <numerusform>[%n characters of output were not shown here; Open full output has everything]</numerusform>
         </translation>
     </message>
 </context>
@@ -342,9 +342,9 @@
     <message numerus="yes">
         <location filename="../src/git_engine.cpp" line="+2360"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>The server didn&apos;t answer within %n second. Check the address and your network, then try again.</numerusform>
+            <numerusform>The server didn&apos;t answer within %n seconds. Check the address and your network, then try again.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -454,9 +454,9 @@
     <message numerus="yes">
         <location line="+938"/>
         <source>%n file(s) you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n file you had deleted is back and was kept, as it has changed since or couldn&apos;t be removed: %1</numerusform>
+            <numerusform>%n files you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -496,9 +496,9 @@
     <message numerus="yes">
         <location filename="../src/git_office_diff.cpp" line="+40"/>
         <source>[%n more character(s) not shown]</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>[%n more character not shown]</numerusform>
+            <numerusform>[%n more characters not shown]</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -512,9 +512,9 @@
     <message numerus="yes">
         <location line="+28"/>
         <source>%n more changed cell(s) in this sheet are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n more changed cell in this sheet is not shown.</numerusform>
+            <numerusform>%n more changed cells in this sheet are not shown.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -528,9 +528,9 @@
     <message numerus="yes">
         <location line="+18"/>
         <source>%n more sheet(s) are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n more sheet is not shown.</numerusform>
+            <numerusform>%n more sheets are not shown.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
