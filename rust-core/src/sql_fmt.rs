@@ -301,9 +301,10 @@ fn substitute_placeholders(
 
 /// Batches split at `GO [count] [comments]` lines in code (token_signature's lexing), each with
 /// what its GO line holds after `GO` (`go_line_tail`).
-fn split_tsql_go_batches(input: &str) -> Vec<(String, Option<String>)> {
+fn split_tsql_go_batches(input: &str) -> Vec<(&str, Option<String>)> {
     let bytes = input.as_bytes();
-    let segs = sql_segments(input, lex_rules("mssql"));
+    // Lexed only once a line reads as GO: most text has none.
+    let mut segs: Option<Vec<(Seg, std::ops::Range<usize>)>> = None;
     let mut seg = 0;
     let mut batches = Vec::new();
     let mut start = 0;
@@ -313,22 +314,24 @@ fn split_tsql_go_batches(input: &str) -> Vec<(String, Option<String>)> {
             .iter()
             .position(|&b| b == b'\n')
             .map_or(bytes.len(), |p| line + p);
-        while seg < segs.len() && segs[seg].1.end <= line {
-            seg += 1;
-        }
-        let in_code = segs
-            .get(seg)
-            .is_some_and(|(kind, r)| *kind == Seg::Code && r.start <= line);
-        if let Some(tail) = in_code.then(|| go_line_tail(&input[line..eol])).flatten() {
+        let tail = go_line_tail(&input[line..eol]).filter(|_| {
+            let segs = segs.get_or_insert_with(|| sql_segments(input, lex_rules("mssql")));
+            while seg < segs.len() && segs[seg].1.end <= line {
+                seg += 1;
+            }
+            segs.get(seg)
+                .is_some_and(|(kind, r)| *kind == Seg::Code && r.start <= line)
+        });
+        if let Some(tail) = tail {
             let batch = input[start..line].trim_end_matches(['\n', '\r']);
-            batches.push((batch.to_string(), Some(tail)));
+            batches.push((batch, Some(tail)));
             start = (eol + 1).min(bytes.len());
         }
         line = eol + 1;
     }
     let rest = input[start..].trim_end_matches(['\n', '\r']);
     if !rest.trim().is_empty() || batches.is_empty() {
-        batches.push((rest.to_string(), None));
+        batches.push((rest, None));
     }
     batches
 }
@@ -595,7 +598,7 @@ fn format_sql_inner(
     let batches = if is_tsql {
         split_tsql_go_batches(input)
     } else {
-        vec![(input.to_string(), None)]
+        vec![(input, None)]
     };
 
     let format_batch = |batch: &str| {
@@ -715,15 +718,12 @@ fn format_one_batch(
     };
     // The AST printer may add `AS` and reorder clauses; anything else it
     // changes (a dropped keyword or literal) goes to sqlformat instead.
-    let ast_kept_tokens = |out: &str| {
-        let sig = |s: &str| {
-            let mut v = token_signature(s, rules);
-            v.retain(|t| t != "as");
-            v
-        };
-        sig(out) == sig(parse_target)
-    };
-    let ast_changed_tokens = printed.as_deref().is_some_and(|o| !ast_kept_tokens(o));
+    let mut ast_trim_safe = false;
+    let ast_changed_tokens = printed.as_deref().is_some_and(|o| {
+        let (same, trim_safe) = same_tokens_trim(o, parse_target, rules, true);
+        ast_trim_safe = trim_safe;
+        !same
+    });
     let raw = match printed {
         Some(out) if !ast_changed_tokens => out,
         _ => {
@@ -774,11 +774,14 @@ fn format_one_batch(
     // splits or joins a word, moves code into or out of a comment, or
     // changes a quoted text, by the dialect's own lexing, the input is
     // given back untouched.
+    let mut sqlformat_trim_safe = false;
     if used_sqlformat {
         let body = out.strip_prefix(FALLBACK_NOTE).unwrap_or(&out);
-        if token_signature(body, rules) != token_signature(input, rules) {
+        let (same, trim_safe) = same_tokens_trim(body, input, rules, false);
+        if !same {
             return input.to_string();
         }
+        sqlformat_trim_safe = trim_safe;
     }
     // A placeholder the formatter split or respaced cannot be restored, and
     // left in place it would drop a comment or a literal: give the input
@@ -787,12 +790,16 @@ fn format_one_batch(
         return input.to_string();
     }
     // Words, quotes and comments must survive every path (`PRINT 'x` came back as `'x;`).
-    let sig = |s: &str| {
-        let mut v = token_signature(s.trim_end(), rules);
-        v.retain(|t| t != "as");
-        v
+    let body = out.strip_prefix(FALLBACK_NOTE).unwrap_or(&out);
+    // A check above already compared these texts (the parser's: when nothing was masked).
+    let checked = if used_sqlformat {
+        sqlformat_trim_safe
+    } else {
+        ast_trim_safe && parse_target == input && out == raw && body.len() == out.len()
     };
-    if sig(out.strip_prefix(FALLBACK_NOTE).unwrap_or(&out)) != sig(input) {
+    #[cfg(any(test, fuzzing))]
+    assert!(!checked || same_tokens(body.trim_end(), input.trim_end(), rules, true));
+    if !checked && !same_tokens(body.trim_end(), input.trim_end(), rules, true) {
         return input.to_string();
     }
     out
@@ -804,7 +811,154 @@ pub(crate) const FALLBACK_NOTE: &str = "-- (parser fallback: syntax unsupported 
 /// aside) and operators (`;` aside), every quoted text with any prefix
 /// touching it (`N'x'` is not `N 'x'`), and every comment (trailing
 /// whitespace aside), in order. Whitespace elsewhere is not part of it.
+#[cfg(any(test, fuzzing))]
 pub(crate) fn token_signature(sql: &str, rules: LexRules) -> Vec<String> {
+    sig_tokens(sql, rules).iter().map(SigTok::text).collect()
+}
+
+/// `token_signature(a) == token_signature(b)`, `AS` aside when `drop_as`, without its strings.
+fn same_tokens(a: &str, b: &str, rules: LexRules, drop_as: bool) -> bool {
+    let keep = |t: &&SigTok| !(drop_as && t.is_as());
+    let (a, b) = (sig_tokens(a, rules), sig_tokens(b, rules));
+    a.iter().filter(keep).eq(b.iter().filter(keep))
+}
+
+/// `same_tokens`, and whether the same would hold for both texts `trim_end`ed.
+fn same_tokens_trim(a: &str, b: &str, rules: LexRules, drop_as: bool) -> (bool, bool) {
+    let keep = |t: &&SigTok| !(drop_as && t.is_as());
+    let (ta, tb) = (sig_tokens(a, rules), sig_tokens(b, rules));
+    let same = ta.iter().filter(keep).eq(tb.iter().filter(keep));
+    (same, trim_keeps_tokens(a, &ta) && trim_keeps_tokens(b, &tb))
+}
+
+/// `toks` are `s.trim_end()`'s tokens too: only ASCII blanks go, not from a quote run to the end.
+fn trim_keeps_tokens(s: &str, toks: &[SigTok]) -> bool {
+    let cut = &s[s.trim_end().len()..];
+    let end = |t: &str| t.as_ptr() as usize + t.len();
+    cut.is_empty()
+        || (cut.is_ascii()
+            && !matches!(toks.last(), Some(SigTok::Quoted(_, q)) if end(q) == end(s)))
+}
+
+/// A `token_signature` token, borrowed from the text: a word keeps its case, compares case-blind.
+#[derive(Clone, Copy, Debug)]
+enum SigTok<'a> {
+    Word(&'a str),
+    Op(&'a str),
+    /// The word touching the quote (or "") and the quoted text.
+    Quoted(&'a str, &'a str),
+    /// Without its trailing whitespace.
+    Comment(&'a str),
+}
+
+impl SigTok<'_> {
+    #[cfg(any(test, fuzzing))]
+    fn text(&self) -> String {
+        let lower = |w: &str| w.chars().flat_map(char::to_lowercase).collect::<String>();
+        match self {
+            SigTok::Word(w) => lower(w),
+            SigTok::Op(o) => o.to_string(),
+            SigTok::Quoted(p, q) => format!("{}'{q}", lower(p)),
+            SigTok::Comment(c) => format!("/{c}"),
+        }
+    }
+
+    fn is_as(&self) -> bool {
+        matches!(self, SigTok::Word(w) if w.eq_ignore_ascii_case("as"))
+    }
+}
+
+/// Words never hold `'` or `/`, operators never hold a letter: no two kinds share a text.
+impl PartialEq for SigTok<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        let same_word = |a: &str, b: &str| {
+            if a.is_ascii() && b.is_ascii() {
+                return a.eq_ignore_ascii_case(b);
+            }
+            (a.chars().flat_map(char::to_lowercase)).eq(b.chars().flat_map(char::to_lowercase))
+        };
+        match (self, other) {
+            (SigTok::Word(a), SigTok::Word(b)) => same_word(a, b),
+            (SigTok::Op(a), SigTok::Op(b)) | (SigTok::Comment(a), SigTok::Comment(b)) => a == b,
+            (SigTok::Quoted(pa, a), SigTok::Quoted(pb, b)) => a == b && same_word(pa, pb),
+            _ => false,
+        }
+    }
+}
+
+fn sig_tokens(sql: &str, rules: LexRules) -> Vec<SigTok<'_>> {
+    // Longest first: `->>` before `->`.
+    const OPERATORS: [&str; 30] = [
+        "!~~*", "->>", "#>>", "<=>", "<->", "!~*", "!~~", "||/", "<=", ">=", "<>", "!=", "||",
+        "::", "->", "<<", ">>", "**", "!<", "!>", ":=", "=>", "@>", "<@", "&&", "#>", "~~", "!~",
+        "~*", "|/",
+    ];
+    let mut sig: Vec<SigTok> = Vec::new();
+    // The last token is a word that ends where the next segment starts.
+    let mut word_touches = false;
+    for (kind, r) in sql_segments(sql, rules) {
+        let text = &sql[r];
+        match kind {
+            Seg::Code => {
+                let mut word: Option<usize> = None;
+                let mut chars = text.char_indices().peekable();
+                while let Some((i, ch)) = chars.next() {
+                    let next_is_word = chars
+                        .peek()
+                        .is_some_and(|&(_, n)| n.is_alphanumeric() || matches!(n, '_' | '@' | '#'));
+                    let in_word = ch.is_alphanumeric()
+                        || matches!(ch, '_' | '$')
+                        || !ch.is_ascii()
+                        || (matches!(ch, '@' | '#') && (next_is_word || word.is_some()));
+                    if in_word {
+                        word.get_or_insert(i);
+                        continue;
+                    }
+                    if let Some(start) = word.take() {
+                        sig.push(SigTok::Word(&text[start..i]));
+                    }
+                    if ch.is_whitespace() || ch == ';' {
+                        continue;
+                    }
+                    // ASCII here: a non-ASCII character is part of a word.
+                    let rest = &text[i..];
+                    let op = OPERATORS
+                        .iter()
+                        .find(|op| rest.starts_with(*op))
+                        .map_or(&rest[..1], |op| &rest[..op.len()]);
+                    for _ in 1..op.len() {
+                        chars.next();
+                    }
+                    sig.push(SigTok::Op(op));
+                }
+                word_touches = word.is_some();
+                if let Some(start) = word {
+                    sig.push(SigTok::Word(&text[start..]));
+                }
+            }
+            Seg::Quoted => {
+                let prefix = match sig.last() {
+                    Some(&SigTok::Word(w)) if word_touches => {
+                        sig.pop();
+                        w
+                    }
+                    _ => "",
+                };
+                sig.push(SigTok::Quoted(prefix, text));
+                word_touches = false;
+            }
+            Seg::LineComment | Seg::BlockComment => {
+                sig.push(SigTok::Comment(text.trim_end()));
+                word_touches = false;
+            }
+        }
+    }
+    sig
+}
+
+/// The string signature as first written: the oracle for `sig_tokens` and `same_tokens`.
+#[cfg(any(test, fuzzing))]
+fn token_signature_reference(sql: &str, rules: LexRules) -> Vec<String> {
     // Longest first: `->>` before `->`.
     const OPERATORS: [&str; 30] = [
         "!~~*", "->>", "#>>", "<=>", "<->", "!~*", "!~~", "||/", "<=", ">=", "<>", "!=", "||",
@@ -867,6 +1021,31 @@ pub(crate) fn token_signature(sql: &str, rules: LexRules) -> Vec<String> {
         }
     }
     sig
+}
+
+/// Panics unless `sig_tokens` and `same_tokens` agree with the reference signature on `a` and `b`.
+#[cfg(any(test, fuzzing))]
+pub(crate) fn check_sig_tokens(a: &str, b: &str, rules: LexRules) {
+    let reference = |s: &str, drop_as: bool| {
+        let mut v = token_signature_reference(s, rules);
+        v.retain(|t| !(drop_as && t == "as"));
+        v
+    };
+    assert_eq!(token_signature(a, rules), reference(a, false), "{a:?}");
+    for s in [a, b] {
+        if trim_keeps_tokens(s, &sig_tokens(s, rules)) {
+            assert_eq!(reference(s.trim_end(), false), reference(s, false), "{s:?}");
+        }
+    }
+    for drop_as in [false, true] {
+        let same = reference(a, drop_as) == reference(b, drop_as);
+        assert_eq!(same_tokens(a, b, rules, drop_as), same, "{a:?} vs {b:?}");
+        assert_eq!(
+            same_tokens_trim(a, b, rules, drop_as).0,
+            same,
+            "{a:?} vs {b:?}"
+        );
+    }
 }
 
 /// How one dialect splits text into code, quoted text and comments. Used to
@@ -4466,7 +4645,10 @@ mod fuzz_found {
         for f in [pretty, compact] {
             let (one, two) = (f("SELECT 1"), f("SELECT 2"));
             for (sql, go) in [
-                ("SELECT 1\nGO -- end of batch\nSELECT 2", "GO -- end of batch"),
+                (
+                    "SELECT 1\nGO -- end of batch\nSELECT 2",
+                    "GO -- end of batch",
+                ),
                 ("SELECT 1\nGO /* x */\nSELECT 2", "GO /* x */"),
                 ("SELECT 1\nGO 2 -- c\nSELECT 2", "GO 2 -- c"),
                 (
@@ -4492,6 +4674,51 @@ mod fuzz_found {
                 };
                 assert_eq!(gos(sql), 0, "{sql:?}");
                 assert_eq!(gos(&f(sql)), 0, "{sql:?} -> {:?}", f(sql));
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod sig_tokens_tests {
+    use super::*;
+
+    // The formatter's checks compare borrowed tokens; they must agree with the string signature.
+    #[test]
+    fn borrowed_tokens_match_the_string_signature() {
+        let pieces = [
+            "SELECT a AS b, \"Q\" as c FROM t WHERE x->>'k' <> 1 AND y::int >= 2;",
+            "select N'é' , E'a\\'b', U&'d\\0061t', $tag$ x $tag$, $$y$$, $1 FROM [my t]",
+            "-- note  \n/* a /* b */ c */ # mysql\r\nSELECT `x`, @v, @@rowcount, #tmp, ##g",
+            "SELECT ÄÖ, ǅx, İstanbul, straße, ΣΑΣ, नाम'x', x'y', AS'z' FROM café\u{a0}t",
+            "a--1 a - -1 !~~* !~* ||/ |/ <=> <-> #>> -> => := @> <@ && ** !< !> ~~ ~*",
+            "UPDATE t SET a = a + 1 WHERE b LIKE '%x%' ESCAPE '\\'; PRINT 'it''s'",
+            "SELECT 'unterminated   ",
+            "SELECT [a\nGO\nselect 2 /* open",
+            "@ # @$ #1 a@b a#b $a a$ _x 1e3 1.5 0x1F",
+            "SELECT 'open quote  \n ",
+            "SELECT x\u{a0}",
+            "SELECT x\u{a0};",
+            "SELECT 1 -- c \u{3000}\n\t ",
+        ];
+        let dialects = ["ansi", "postgres", "mysql", "mssql", "sqlite", "plsql"];
+        for d in dialects {
+            let rules = lex_rules(d);
+            for a in pieces {
+                for b in pieces {
+                    check_sig_tokens(a, b, rules);
+                }
+                for out in [
+                    format_sql_dialect(a, 4, true, d),
+                    format_sql_compact(a, 2, false, d),
+                    a.to_uppercase(),
+                    a.to_lowercase(),
+                    a.replace(' ', "\n  "),
+                    a.replace("AS ", ""),
+                ] {
+                    check_sig_tokens(&out, a, rules);
+                    check_sig_tokens(out.trim_end(), a.trim_end(), rules);
+                }
             }
         }
     }

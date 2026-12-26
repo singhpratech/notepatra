@@ -447,6 +447,7 @@ pub fn sql(data: &[u8]) {
         } else {
             sql_fmt::format_sql_dialect(&s, indent, upper, dialect)
         };
+        sql_fmt::check_sig_tokens(&out, &s, sql_fmt::lex_rules(dialect));
         if s.contains(sql_fmt::FALLBACK_NOTE) || s.contains("__NP_") {
             continue;
         }
