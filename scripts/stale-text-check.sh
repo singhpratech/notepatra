@@ -184,6 +184,28 @@ assert_contains "README intro: backend count" \
     README.md "**$BACKEND_COUNT entries**"
 assert_contains "README: latest version row in releases table" \
     README.md "v$VERSION"
+assert_contains "README showcase: $UI_LANGUAGE_COUNT interface languages" \
+    README.md "The interface in $UI_LANGUAGE_COUNT languages"
+assert_contains "README showcase: $VKB_LAYOUT_COUNT keyboard layouts" \
+    README.md "$VKB_LAYOUT_COUNT layouts"
+
+# The "What's new in vX" box at the top of README.md must always describe the
+# CURRENT release (the version in CMakeLists.txt). bump_version.sh deliberately
+# does not rewrite it: the bullets have to be replaced from the new release
+# notes by hand, and this check fails until they are. It also fails when the
+# box is missing, and when its release-notes link points at another version.
+whats_new_versions=$(grep -oE "^## What's new in v0\.1\.[0-9]+" README.md | grep -oE "0\.1\.[0-9]+" | sort -u || true)
+whats_new_notes=$(grep -A40 -E "^## What's new in v" README.md | grep -oE "release_notes/v0\.1\.[0-9]+\.md" | grep -oE "0\.1\.[0-9]+" | sort -u || true)
+if [[ "$whats_new_versions" == "$VERSION" && "$whats_new_notes" == "$VERSION" ]]; then
+    printf "  ✓ README \"What's new in v%s\" box names the current release and links its notes\n" "$VERSION"
+    PASS=$((PASS + 1))
+else
+    printf "  ✗ README \"What's new\" box is stale or missing: heading names '%s', notes link names '%s', CMakeLists.txt VERSION is %s\n" \
+           "$(echo $whats_new_versions)" "$(echo $whats_new_notes)" "$VERSION"
+    echo "      Rewrite the box at the top of README.md from release_notes/v$VERSION.md"
+    echo "      (heading \"## What's new in v$VERSION\", 3-6 bullets, link to release_notes/v$VERSION.md)."
+    FAIL=$((FAIL + 1))
+fi
 
 echo
 echo "── docs/index.html ──"
@@ -274,7 +296,9 @@ if sum(tiers.values()) != total:
     print("BAD tools.rs tier arrays sum to %d, MCP_TOOL_COUNT=%d" % (sum(tiers.values()), total))
 allowed = {total, *tiers.values()}
 files = sys.argv[1:] or (
-    ["README.md", "notepatra-mcp/README.md", "notepatra-mcp/Cargo.toml",
+    ["README.md", "notepatra-mcp/README.md", "notepatra-mcp/Cargo.toml"]
+    + sorted("guide/" + f for f in (os.listdir("guide") if os.path.isdir("guide") else []) if f.endswith(".md"))
+    + [
      "notepatra-mcp/mcpb/manifest.json", "docs/llms.txt", "scripts/make-og-card.py"]
     + sorted("docs/" + f for f in os.listdir("docs") if f.endswith(".html"))
     + sorted("docs/%s/%s" % (d, f) for d in os.listdir("docs") if os.path.isdir("docs/" + d)
@@ -543,7 +567,7 @@ assert_contains "verify-download-sizes.sh checks the Full MSI size" scripts/veri
 assert_contains "README updater text: same kind of package as the install" README.md 'same kind of package your copy was installed with'
 
 echo
-echo "── installer-filename pinning (README admin/fleet install commands) ──"
+echo "── installer-filename pinning (README + guide/INSTALL.md admin/fleet install commands) ──"
 # Bug class caught in v0.1.86 follow-up: README:281-297 had install commands
 # like `notepatra-0.1.78.msi` that didn't get bumped during the version sweep
 # because they're inside table cells / code spans, not in the patterns the
@@ -554,19 +578,20 @@ echo "── installer-filename pinning (README admin/fleet install commands) �
 # (lines containing `releases/tag/v0.1.X` are release-row narrative, not
 # install commands meant for the current user). Skip lines inside the
 # CHANGELOG-style release history that document old versions.
-stale_installers=$(grep -vE 'releases/tag/v0\.1\.' README.md \
+# README.md plus guide/*.md: the fleet-install commands live in guide/INSTALL.md.
+stale_installers=$(cat README.md guide/*.md 2>/dev/null | grep -vE 'releases/tag/v0\.1\.' \
     | grep -hoiE 'notepatra(-local-ai)?[-_][^"`]*?0\.1\.[0-9]+(_amd64|_arm64|-1\.x86_64|-1\.aarch64|-x86_64|-aarch64)?\.(msi|deb|rpm|AppImage|tar\.gz|zip|dmg|exe)' \
     | grep -oE "0\.1\.[0-9]+" \
     | sort -u \
     | grep -v "^$VERSION$" || true)
 if [[ -z "$stale_installers" ]]; then
-    printf "  ✓ every versioned installer filename in README install commands matches $VERSION\n"
+    printf "  ✓ every versioned installer filename in README + guide/ install commands matches $VERSION\n"
     PASS=$((PASS + 1))
 else
-    echo "  ✗ stale installer filename versions found in README.md install commands:"
+    echo "  ✗ stale installer filename versions found in README.md / guide/*.md install commands:"
     for v in $stale_installers; do
         echo "      $v — bump to $VERSION"
-        grep -vE 'releases/tag/v0\.1\.' README.md | grep -nE "notepatra(-local-ai)?[-_][^\"\`]*?$v" | head -2 | sed 's/^/        /'
+        grep -HnE "notepatra(-local-ai)?[-_][^\"\`]*?$v" README.md guide/*.md 2>/dev/null | grep -vE 'releases/tag/v0\.1\.' | head -2 | sed 's/^/        /'
     done
     FAIL=$((FAIL + 1))
 fi
@@ -601,13 +626,14 @@ jan_context_pat='(Ollama|llama\.cpp|LM Studio|vLLM|KoboldCpp)[^<>]{0,80}\bJan\b|
 # past releases factually and stay as-is. Pattern-based (not a hardcoded line
 # range) so adding a new release row can't silently un-skip an older one — the
 # v0.1.35 row drifted past a hardcoded 650 bound when the v0.1.102 row landed.
-readme_filtered=$(grep -nvE 'releases/tag/v0\.1\.' README.md)
+# README.md and its deep dives in guide/*.md (each line prefixed file:line:).
+readme_filtered=$(grep -HnvE 'releases/tag/v0\.1\.' README.md guide/*.md 2>/dev/null || true)
 
 stale_hits=$(
     grep -nE "$stale_backend_pat" docs/index.html docs/docs.html docs/enterprise.html 2>/dev/null || true
     grep -nE "$jan_context_pat" docs/index.html docs/docs.html docs/enterprise.html 2>/dev/null || true
-    echo "$readme_filtered" | grep -E "$stale_backend_pat" | sed 's|^|README.md:|' || true
-    echo "$readme_filtered" | grep -E "$jan_context_pat" | sed 's|^|README.md:|' || true
+    echo "$readme_filtered" | grep -E "$stale_backend_pat" || true
+    echo "$readme_filtered" | grep -E "$jan_context_pat" || true
 )
 stale_hits=$(echo "$stale_hits" | grep -v '^$' || true)
 
@@ -673,7 +699,8 @@ echo "── content-honesty sweep: DuckDB-bundled + macOS inline-charts (v0.1.1
 # party AI servers) is deliberately excluded — we require the "prebuilt"
 # qualifier so legitimate uses don't false-positive.
 honesty_fail=0
-HONESTY_DOCS="docs/index.html docs/docs.html docs/enterprise.html README.md"
+# guide/*.md holds the README's deep dives (moved out of README.md); same rules.
+HONESTY_DOCS="docs/index.html docs/docs.html docs/enterprise.html README.md $(ls guide/*.md 2>/dev/null | tr '\n' ' ')"
 
 # (1) DuckDB-is-build-from-source / not-bundled — FALSE since v0.1.107.
 duckdb_stale_phrases=(

@@ -139,7 +139,9 @@ nav {
 
 /* Hero */
 .hero {
-    padding: 176px 24px 60px;
+    /* The fixed nav is ~97 px tall here (~123 px once its links wrap below
+       1180 px): start the hero ~30 px under it, not ~80 px. */
+    padding: 128px 24px 60px;
     text-align: center;
     max-width: 980px;
     margin: 0 auto;
@@ -161,7 +163,12 @@ nav {
     font-weight: 800;
     line-height: 1.05;
     letter-spacing: -0.03em;
-    margin-bottom: 24px;
+    /* Gradient text is painted only inside the padding box. With line-height
+       1.05, marks above and below the line (Devanagari ि ु ृ, accents, Cyrillic
+       descenders) fell outside it and were cut off. Pad the box and take the
+       same amount back from the margins, so nothing else moves. */
+    padding: 0.18em 0.06em 0.32em;
+    margin: -0.18em -0.06em calc(24px - 0.32em);
     background: linear-gradient(135deg, var(--c-text) 0%, var(--c-accent) 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1011,7 +1018,9 @@ section {
 .cta h2 {
     font-size: 42px;
     font-weight: 800;
-    margin-bottom: 16px;
+    /* Same room for tall marks as the hero headline (see .hero h1). */
+    padding: 0.18em 0.06em 0.32em;
+    margin: -0.18em -0.06em calc(16px - 0.32em);
     background: linear-gradient(135deg, var(--c-text), var(--c-accent));
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -1047,7 +1056,6 @@ footer a:hover { text-decoration: underline; }
     .ai-grid { grid-template-columns: 1fr; }
     .ai-section { padding: 32px 24px; }
     .stats { gap: 24px; }
-    .hero { padding-top: 160px; }
 }
 /* Narrow screens: the nav links no longer fit beside the logo
    (about 1,130 px of content), so they become one horizontally
@@ -1057,6 +1065,7 @@ footer a:hover { text-decoration: underline; }
 @media (max-width: 1180px) {
     html { scroll-padding-top: 130px; }
     nav { padding: 10px 0 0; }
+    .hero { padding-top: 154px; }
     .nav-inner { flex-wrap: wrap; }
     .nav-links {
         order: 3;

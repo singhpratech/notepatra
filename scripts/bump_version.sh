@@ -13,7 +13,8 @@
 # Files touched:
 #   docs/index.html         — JSON-LD softwareVersion, hero badge, "Download v…" label
 #   docs/<lang>/index.html  — JSON-LD softwareVersion, hero badge (translated homes)
-#   README.md               — "Latest release: v…" link, version table top row
+#   README.md               — "Latest release: v…" link, version table top row (newest 3 rows kept)
+#   guide/RELEASES.md       — full version table top row; guide/INSTALL.md "Latest release: v…"
 #   CHANGELOG.md            — adds new ## [X.Y.Z] — date stub at the top
 #   release_notes/<v>.md    — creates blank stub if missing
 #
@@ -74,19 +75,35 @@ sed -i "s|Latest release: v$OLD|Latest release: v$NEW|"                  README.
 # the `| Version | Date | Highlights |` header row first, THEN insert after
 # the next `|---|---|---|` separator. Without this guard the script would
 # insert into the keyboard shortcuts table instead (also has 3 columns).
-if ! grep -q "tag/v$NEW" README.md; then
-    awk -v new="$NEW" -v today="$TODAY" '
+# The full history lives in guide/RELEASES.md (same table header); README.md
+# keeps only the newest three rows, so the README table is trimmed after the
+# insert (keep=3). guide/RELEASES.md keeps every row (keep=0 means no trim).
+# README's "What's new in vX" box is NOT bumped here on purpose: it must be
+# rewritten from the new release notes, and stale-text-check.sh fails until it is.
+sed -i "s|Latest release: v$OLD|Latest release: v$NEW|"                  guide/INSTALL.md
+prepend_release_row() {
+    local file="$1" keep="$2"
+    [ -f "$file" ] || return 0
+    grep -q "tag/v$NEW)" "$file" && return 0
+    awk -v new="$NEW" -v today="$TODAY" -v keep="$keep" '
         /^\| Version \| Date \| Highlights \|/ { in_version_table=1 }
         /^\|---\|---\|---\|/ && in_version_table && !inserted {
             print
             print "| [**v" new "**](https://github.com/singhpratech/notepatra/releases/tag/v" new ") | " today " | TODO: short description of this release. |"
             inserted=1
-            in_version_table=0
+            rows=1
             next
         }
+        inserted && in_version_table {
+            if ($0 !~ /^\|/) { in_version_table=0; print; next }
+            rows++
+            if (keep > 0 && rows > keep) next
+        }
         { print }
-    ' README.md > README.md.tmp && mv README.md.tmp README.md
-fi
+    ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+}
+prepend_release_row README.md 3
+prepend_release_row guide/RELEASES.md 0
 
 # ─── CHANGELOG.md — prepend a new section header (don't touch existing) ─
 if ! grep -q "^## \[$NEW\]" CHANGELOG.md; then
