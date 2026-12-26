@@ -7190,1176 +7190,1176 @@ Open it anyway?</source>
     <message>
         <location line="+5"/>
         <source>Bring tag %1 back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть тег %1.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Push tag %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Отправить тег %1 на %2</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Unknown remote or tag.</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестный сервер или тег.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Pushing tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Отправка тега %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Uploaded tag %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тег %1 отправлен на %2.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete tag %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить тег %1 с %2.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Delete the tag from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить тег с сервера</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Others may already have downloaded it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Возможно, другие уже скачали его.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Add server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавить сервер %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Use a simple name (like origin) and the repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Используйте простое имя (например, origin) и адрес репозитория.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Adding server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавление сервера %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A server named %1 already exists.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер с именем %1 уже существует.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This repository now knows the server %1 as &quot;%2&quot;. Fetch or Push to use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Теперь этот репозиторий знает сервер %1 как «%2». Чтобы использовать его, нажмите «Получить» или «Отправить».</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Remove server %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Снова удалить сервер %1.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Remove server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить сервер %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unknown server %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестный сервер %1.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>There is no server named %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервера с именем %1 нет.</translation>
     </message>
     <message>
         <location line="+38"/>
         <location filename="../src/git_engine_undo.cpp" line="+29"/>
         <source>Removing server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Удаление сервера %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This repository no longer knows the server %1. Nothing on the server changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Этот репозиторий больше не знает сервер %1. На сервере ничего не изменилось.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Add server %1 back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть сервер %1 в прежнем виде.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Rename server %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Переименовать сервер %1 в %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Use a simple name like origin.</source>
-        <translation type="unfinished"></translation>
+        <translation>Используйте простое имя, например origin.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Renaming server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Переименование сервера %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Server %1 is now called %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер %1 теперь называется %2.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Rename server %1 back to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Переименовать сервер %1 обратно в %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Change the address of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить адрес %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Enter the repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введите адрес репозитория.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Changing the address of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменение адреса %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 now points to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 теперь указывает на %2.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Point %1 back to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Снова направить %1 на %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Fetch (Check the server for news)</source>
-        <translation type="unfinished"></translation>
+        <translation>Получить (проверить новое на сервере)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translation>Получение</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Downloaded what&apos;s new on the servers. Your files and branches didn&apos;t change; Pull to bring changes in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Новое с серверов скачано. Ваши файлы и ветки не изменились; чтобы внести изменения, нажмите «Извлечь».</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Fetch only downloads; nothing of yours changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>«Получить» только скачивает; у вас ничего не изменилось.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Pull (Get latest)</source>
-        <translation type="unfinished"></translation>
+        <translation>Извлечь (взять новое)</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+174"/>
         <location filename="../src/git_engine_extra.cpp" line="-57"/>
         <source>Unknown server or branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестный сервер или ветка.</translation>
     </message>
     <message>
         <location line="-169"/>
         <location line="+47"/>
         <location filename="../src/git_engine_extra.cpp" line="+6"/>
         <source>You&apos;re not on a branch. Switch to a branch first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вы не на ветке. Сначала переключитесь на ветку.</translation>
     </message>
     <message>
         <location line="-31"/>
         <location filename="../src/git_engine_extra.cpp" line="+19"/>
         <source>This branch isn&apos;t linked to a server branch yet. Push it with &quot;link to server&quot; first, or choose the server and branch to pull.</source>
-        <translation type="unfinished"></translation>
+        <translation>Эта ветка ещё не связана с веткой на сервере. Сначала отправьте её с параметром «связать с сервером» или выберите сервер и ветку для извлечения.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location filename="../src/git_engine_extra.cpp" line="+14"/>
         <source>Pull</source>
-        <translation type="unfinished"></translation>
+        <translation>Извлечение</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Got the latest changes from the server and merged them into your branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Последние изменения получены с сервера и слиты с вашей веткой.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Push (Upload)</source>
-        <translation type="unfinished"></translation>
+        <translation>Отправить (на сервер)</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>There is no local branch %1 (make a commit first).</source>
-        <translation type="unfinished"></translation>
+        <translation>Локальной ветки %1 нет (сначала сделайте коммит).</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Add a server first (Connect a host), then push.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала добавьте сервер («Подключить хостинг»), затем отправляйте.</translation>
     </message>
     <message>
         <location line="+39"/>
         <location filename="../src/git_engine_undo.cpp" line="+170"/>
         <source>Push</source>
-        <translation type="unfinished"></translation>
+        <translation>Отправка</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The server already had everything; nothing was uploaded.</source>
-        <translation type="unfinished"></translation>
+        <translation>На сервере уже всё было; ничего не отправлено.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Uploaded branch %1 to %2 as a new branch there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка %1 отправлена на %2 как новая ветка.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Uploaded your new commits on %1 to %2 (%3 to %4).</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваши новые коммиты в %1 отправлены на %2 (с %3 на %4).</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>A push can&apos;t be taken back silently. Choose Revert and push (safe), or move the server back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Отправку нельзя тихо отменить. Выберите «Откатить и отправить» (безопасно) или верните сервер назад.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Revert and push (safe)</source>
-        <translation type="unfinished"></translation>
+        <translation>Откатить и отправить (безопасно)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Makes new commits that undo the uploaded ones and uploads them. History is kept, so nobody&apos;s copy breaks.</source>
-        <translation type="unfinished"></translation>
+        <translation>Создаёт новые коммиты, отменяющие отправленные, и отправляет их. История сохраняется, поэтому ни у кого копия не сломается.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Delete the branch from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить ветку с сервера</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть сервер назад</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deletes %1 on %2. Anyone who already downloaded it keeps a copy.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удаляет %1 на %2. У тех, кто уже скачал её, останется копия.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Moves %1 on %2 back to %3 with --force-with-lease. Anyone who already downloaded the new commits will have problems; use only if nobody else uses this branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Возвращает %1 на %2 к %3 с --force-with-lease. У тех, кто уже скачал новые коммиты, возникнут проблемы; используйте, только если этой веткой больше никто не пользуется.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Delete %1 from server %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить %1 с сервера %2</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Deleting %1 from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Удаление %1 с сервера</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted branch %1 on %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка %1 на %2 удалена.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Notepatra had no copy of that branch (fetch first next time), so it can&apos;t be put back.</source>
-        <translation type="unfinished"></translation>
+        <translation>У Notepatra не было копии этой ветки (в следующий раз сначала нажмите «Получить»), поэтому её нельзя вернуть.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Upload branch %1 to %2 again at %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>Снова отправить ветку %1 на %2 в состоянии %3.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Clone %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Клонировать %1</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Choose a repository address and an empty or new folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите адрес репозитория и пустую или новую папку.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Clone</source>
-        <translation type="unfinished"></translation>
+        <translation>Клонирование</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Downloaded the repository into %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Репозиторий скачан в %1.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>To undo a clone, delete the folder %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Чтобы отменить клонирование, удалите папку %1.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Turn on versions for this folder (git init)</source>
-        <translation type="unfinished"></translation>
+        <translation>Включить версии для этой папки (git init)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Choose an existing folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите существующую папку.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Versions are already on for this folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>Версии для этой папки уже включены.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Turning on versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Включение версий</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>This folder now keeps versions. Nothing is saved yet: save a version to start the timeline.</source>
-        <translation type="unfinished"></translation>
+        <translation>Теперь эта папка хранит версии. Пока ничего не сохранено: сохраните версию, чтобы начать историю.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>To turn versions off again, delete the hidden .git folder in %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Чтобы снова отключить версии, удалите скрытую папку .git в %1.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Set your name and email</source>
-        <translation type="unfinished"></translation>
+        <translation>Указать имя и email</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Enter your name and an email address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Введите имя и адрес email.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Setting your identity</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройка имени и email</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Your commits will be signed as %1 &lt;%2&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваши коммиты будут подписаны как %1 &lt;%2&gt;.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Put back the previous name and email.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть прежние имя и email.</translation>
     </message>
     <message>
         <location line="+32"/>
         <source>Remember me (sign-in)</source>
-        <translation type="unfinished"></translation>
+        <translation>Запомнить меня (вход)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Setting up sign-in</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройка входа</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Git will remember your sign-in in memory for an hour. No keychain helper was found on this computer; nothing is written to disk.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git будет помнить ваш вход в памяти в течение часа. Связка ключей на этом компьютере не найдена; на диск ничего не записывается.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Git will remember your sign-in in this computer&apos;s keychain (%1). Notepatra never stores passwords or tokens itself.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git будет помнить ваш вход в связке ключей этого компьютера (%1). Сам Notepatra никогда не хранит пароли и токены.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть прежнюю настройку входа.</translation>
     </message>
     <message>
         <location filename="../src/git_engine_extra.cpp" line="-94"/>
         <source>Apply stash %1 (keep it)</source>
-        <translation type="unfinished"></translation>
+        <translation>Применить спрятанное %1 (оставить в списке)</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Put your files back as before the apply (the stash stays in the list).</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть файлы в состояние до применения (спрятанное остаётся в списке).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Apply stash</source>
-        <translation type="unfinished"></translation>
+        <translation>Применение спрятанного</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Brought the stashed changes back into your files. The stash is still in the list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спрятанные изменения возвращены в файлы. Они по-прежнему в списке.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Pull (Get latest, fast-forward only)</source>
-        <translation type="unfinished"></translation>
+        <translation>Извлечь (взять новое, только перемотка)</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Your branch and the server&apos;s branch have both moved on, so a fast-forward isn&apos;t possible. Nothing changed. Pull with a merge to combine them.</source>
-        <translation type="unfinished"></translation>
+        <translation>И ваша ветка, и ветка на сервере ушли вперёд, поэтому перемотка невозможна. Ничего не изменилось. Чтобы объединить их, извлеките изменения со слиянием.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Moved %1 forward to the server&apos;s latest commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 перемотана вперёд до последнего коммита на сервере.</translation>
     </message>
     <message>
         <location line="+27"/>
         <location filename="../src/git_engine_undo.cpp" line="+295"/>
         <source>Switch to a branch first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала переключитесь на ветку.</translation>
     </message>
     <message>
         <location line="+5"/>
         <location filename="../src/git_engine_undo.cpp" line="+9"/>
         <source>Select the commits to change.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите коммиты, которые нужно изменить.</translation>
     </message>
     <message>
         <location line="+34"/>
         <location filename="../src/git_engine_undo.cpp" line="+23"/>
         <source>Select a continuous run of commits that ends with the newest one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите непрерывный ряд коммитов, заканчивающийся самым новым.</translation>
     </message>
     <message>
         <location line="+14"/>
         <location filename="../src/git_engine_undo.cpp" line="+14"/>
         <source>These commits include a merge. Rewriting merges isn&apos;t supported; pick newer commits.</source>
-        <translation type="unfinished"></translation>
+        <translation>Среди этих коммитов есть слияние. Переписывание слияний не поддерживается; выберите более новые коммиты.</translation>
     </message>
     <message>
         <location line="+28"/>
         <location filename="../src/git_engine_undo.cpp" line="+62"/>
         <source>A squashed commit needs a kept commit before it to join.</source>
-        <translation type="unfinished"></translation>
+        <translation>Объединяемому коммиту нужен предшествующий оставляемый коммит, к которому его присоединить.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location filename="../src/git_engine_undo.cpp" line="+12"/>
         <source>Write the new message for %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Напишите новое сообщение для %1.</translation>
     </message>
     <message>
         <location line="+8"/>
         <location filename="../src/git_engine_undo.cpp" line="+10"/>
         <source>The very first commit can&apos;t be split.</source>
-        <translation type="unfinished"></translation>
+        <translation>Самый первый коммит нельзя разделить.</translation>
     </message>
     <message>
         <location line="+20"/>
         <location filename="../src/git_engine_undo.cpp" line="+20"/>
         <source>At least one commit must stay.</source>
-        <translation type="unfinished"></translation>
+        <translation>Должен остаться хотя бы один коммит.</translation>
     </message>
     <message numerus="yes">
         <location line="+21"/>
         <source>%n commit(s) after the rewrite.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>После переписывания: %n коммит.</numerusform>
+            <numerusform>После переписывания: %n коммита.</numerusform>
+            <numerusform>После переписывания: %n коммитов.</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/git_engine_undo.cpp" line="-1439"/>
         <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>В предыдущей ветке ещё не было коммитов, поэтому Notepatra не может вернуться на неё.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Switching back</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат на прежнюю ветку</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Already back at %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Уже на %1.</translation>
     </message>
     <message>
         <location line="+5"/>
         <location line="+250"/>
         <source>Switch back to %1 first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала вернитесь на %1, затем нажмите «Отменить».</translation>
     </message>
     <message>
         <location line="-245"/>
         <source>The branch has moved since (newer commits). Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>С тех пор ветка сдвинулась (появились новые коммиты). Сначала отмените более новые действия.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>These commits are already on the server, so they can&apos;t be taken back quietly. Use Revert instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Эти коммиты уже на сервере, поэтому их нельзя тихо отменить. Используйте «Откатить».</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>Moving back</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемещение назад</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Moved back, but couldn&apos;t put your staged changes back: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемещено назад, но не удалось вернуть индексированные изменения: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Moved %1 back to %2. Uncommitted work was kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 перемещена назад на %2. Незафиксированная работа сохранена.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Restoring settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Восстановление настроек</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Put the previous settings back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть прежние настройки.</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Putting the staged changes back</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат индексированных изменений</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>History is back, but some of your changes couldn&apos;t be put back from the safety copy (%1): %2</source>
-        <translation type="unfinished"></translation>
+        <translation>История возвращена, но часть ваших изменений не удалось вернуть из страховочной копии (%1): %2</translation>
     </message>
     <message numerus="yes">
         <location line="+14"/>
         <source>%n file(s) have conflicts. Fix them, mark them resolved, then Continue. Or Abort / Undo to go back.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Конфликт в %n файле. Исправьте конфликты, отметьте файлы как решённые, затем нажмите «Продолжить». Или «Прервать» / «Отменить», чтобы вернуться.</numerusform>
+            <numerusform>Конфликты в %n файлах. Исправьте конфликты, отметьте файлы как решённые, затем нажмите «Продолжить». Или «Прервать» / «Отменить», чтобы вернуться.</numerusform>
+            <numerusform>Конфликты в %n файлах. Исправьте конфликты, отметьте файлы как решённые, затем нажмите «Продолжить». Или «Прервать» / «Отменить», чтобы вернуться.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Stopped at %1 so you can split it: its changes are now unstaged. Stage and commit them in parts, then Continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>Остановлено на %1, чтобы вы могли его разделить: его изменения теперь не индексированы. Индексируйте и зафиксируйте их по частям, затем нажмите «Продолжить».</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The rewrite is paused. Continue when ready, or Abort.</source>
-        <translation type="unfinished"></translation>
+        <translation>Переписывание приостановлено. Когда будете готовы, нажмите «Продолжить» или «Прервать».</translation>
     </message>
     <message>
         <location line="+36"/>
         <source>Choose how to undo this: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите, как это отменить: %1.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>%1: %2 Confirm to go ahead.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2 Подтвердите, чтобы продолжить.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>An undo can&apos;t be undone from here; do the action again if you need it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмену нельзя отменить отсюда; при необходимости выполните действие снова.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>The branch has moved since this commit. Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>С тех пор как был сделан этот коммит, ветка сдвинулась. Сначала отмените более новые действия.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>This commit is already on the server, so it can&apos;t be taken back quietly. Use Revert to undo it with a new commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Этот коммит уже на сервере, поэтому его нельзя тихо отменить. Используйте «Откатить», чтобы отменить его новым коммитом.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Undo commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмена коммита</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Took the commit back. Its changes are staged, so nothing is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>Коммит отменён. Его изменения индексированы, поэтому ничего не потеряно.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>Putting the staging back</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат индекса</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+43"/>
         <source>Your files, staging and branch are back as they were before the restore.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваши файлы, индекс и ветка возвращены в состояние до восстановления.</translation>
     </message>
     <message>
         <location line="-36"/>
         <source>Another %1 is in progress now, not the one this entry started. Finish or abort it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сейчас идёт другая операция (%1), а не та, которую начала эта запись. Сначала завершите или прервите её.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+913"/>
         <location line="+17"/>
         <source>Abort</source>
-        <translation type="unfinished"></translation>
+        <translation>Прервать</translation>
     </message>
     <message>
         <location line="-907"/>
         <source>Going back before the saved version</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат к состоянию до сохранённой версии</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Another rebase is in progress now, not this rewrite. Finish or abort it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сейчас идёт другое перебазирование, а не это переписывание. Сначала завершите или прервите его.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Abort the rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>Прервать переписывание</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Stopped the rewrite; history is as before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Переписывание остановлено; история прежняя.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>History is back as it was before the rewrite (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>История возвращена к состоянию до переписывания (%1).</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+44"/>
         <source>Switched back, but couldn&apos;t restore your changes: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат выполнен, но не удалось восстановить ваши изменения: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Switched back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат на прежнюю ветку выполнен.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Branch %1 has new commits since; delete it yourself if you mean to.</source>
-        <translation type="unfinished"></translation>
+        <translation>С тех пор в ветке %1 появились новые коммиты; если вы действительно этого хотите, удалите её сами.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Branch %1 is already gone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветки %1 уже нет.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Deleted branch %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка %1 снова удалена.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Renaming back</source>
-        <translation type="unfinished"></translation>
+        <translation>Обратное переименование</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch is called %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка снова называется %1.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A branch named %1 exists again, so it wasn&apos;t replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка с именем %1 снова существует, поэтому она не заменена.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Branch %1 is back at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка %1 снова на %2.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Couldn&apos;t restore the staging area: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось восстановить индекс: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The staging area is back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>Индекс возвращён в прежнее состояние.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The branch has moved since. Switch back to the commit you were on (%1) first.</source>
-        <translation type="unfinished"></translation>
+        <translation>С тех пор ветка сдвинулась. Сначала вернитесь на коммит, на котором вы были (%1).</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+158"/>
         <source>Couldn&apos;t restore the files: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось восстановить файлы: %1</translation>
     </message>
     <message>
         <location line="-155"/>
         <source>Brought the discarded changes back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Отброшенные изменения возвращены.</translation>
     </message>
     <message>
         <location line="+14"/>
         <location line="+120"/>
         <source>The branch has moved since. Undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>С тех пор ветка сдвинулась. Сначала отмените более новые действия.</translation>
     </message>
     <message>
         <location line="-96"/>
         <source>Undo reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмена сброса</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Moved back, but couldn&apos;t restore your changes: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Перемещено назад, но не удалось восстановить ваши изменения: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The branch is back at %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка снова на %1.</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>That stash is gone, so there is nothing to bring back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Этих спрятанных изменений больше нет, возвращать нечего.</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Bringing the stash back</source>
-        <translation type="unfinished"></translation>
+        <translation>Восстановление спрятанного</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Your files were left as they were; the stash is still there.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваши файлы оставлены как были; спрятанное по-прежнему на месте.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Your files could not be put back (%1); the safety copy has them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось вернуть ваши файлы (%1); они есть в страховочной копии.</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Your stashed changes are back in your files, but not staged: what was staged no longer fits. A copy of the stash is kept (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Спрятанные изменения возвращены в файлы, но не индексированы: прежнее индексированное состояние больше не подходит. Копия спрятанного сохранена (%1).</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Your stashed changes are back in your files.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спрятанные изменения возвращены в ваши файлы.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The stash had been removed from the list outside Notepatra; it was brought back from the copy Notepatra keeps.</source>
-        <translation type="unfinished"></translation>
+        <translation>Спрятанное было удалено из списка вне Notepatra; оно восстановлено из копии, которую хранит Notepatra.</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+27"/>
         <source>Putting the stash back</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат в спрятанное</translation>
     </message>
     <message>
         <location line="-6"/>
         <source>The changes are back in the stash and your files are as before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменения снова спрятаны, а ваши файлы в прежнем состоянии.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>The stash is back (at the top of the list).</source>
-        <translation type="unfinished"></translation>
+        <translation>Спрятанное снова в списке (наверху).</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The merge (or rebase, cherry-pick, revert) is finished, so the conflict can&apos;t come back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Слияние (или перебазирование, cherry-pick, откат) завершено, поэтому конфликт вернуть нельзя.</translation>
     </message>
     <message>
         <location line="+49"/>
         <source>Putting the conflict back</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат конфликта</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Marked as conflicted again; the files are as you left them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Снова отмечено как конфликт; файлы остались такими, какими вы их оставили.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>The conflict is back, with the file as it was before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Конфликт возвращён, файл в прежнем состоянии.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Tag %1 has changed since; it was left alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тег %1 с тех пор изменился; он не тронут.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Deleted tag %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тег %1 снова удалён.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>A tag named %1 exists again, so it wasn&apos;t replaced.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тег с именем %1 снова существует, поэтому он не заменён.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tag %1 is back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тег %1 возвращён.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Deleting the tag from the server</source>
-        <translation type="unfinished"></translation>
+        <translation>Удаление тега с сервера</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted tag %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Тег %1 удалён с %2.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Server %1 is removed again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер %1 снова удалён.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>A server named %1 exists again, so it was left alone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер с именем %1 снова существует, поэтому он не тронут.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Adding server %1 back</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат сервера %1</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Server %1 is back with its settings.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер %1 возвращён вместе с настройками.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Renaming the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>Обратное переименование сервера</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Server is called %1 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер снова называется %1.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Restoring the address</source>
-        <translation type="unfinished"></translation>
+        <translation>Восстановление адреса</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 points to %2 again.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 снова указывает на %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Uploading the branch again</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторная отправка ветки</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch %1 is back on %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка %1 снова на %2.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Moving the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>Возврат сервера назад</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Deleted %1 from %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалено: %1 с %2.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1 on %2 is back at %3. Your local branch still has the commits; Reset it too if you want them gone here.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 на %2 снова на %3. В вашей локальной ветке коммиты остались; если хотите убрать их и здесь, сбросьте и её.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Switch to %1 first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала переключитесь на %1, затем нажмите «Отменить».</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>The upload contains a merge, which can&apos;t be reverted in one step. Revert the merge commit from History instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>Отправка содержит слияние, которое нельзя откатить за один шаг. Вместо этого откатите коммит слияния из «Истории».</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>You have unsaved changes in files the upload changed (%1). Commit (Save version), stash or discard them first, then Undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>В файлах, которые изменила отправка, есть ваши несохранённые изменения (%1). Сначала сделайте коммит («Сохранить версию»), спрячьте или отбросьте их, затем нажмите «Отменить».</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>The revert commits are made locally; push again when ready.</source>
-        <translation type="unfinished"></translation>
+        <translation>Коммиты отката созданы локально; когда будете готовы, отправьте снова.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Made commits that undo the upload and pushed them. History is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Созданы коммиты, отменяющие отправку, и они отправлены. История сохранена.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>%1 has moved again since; undo the newer actions first.</source>
-        <translation type="unfinished"></translation>
+        <translation>С тех пор %1 снова сдвинулась; сначала отмените более новые действия.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>%1 has commits that are already on the server. Use Revert instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>В %1 есть коммиты, которые уже на сервере. Используйте «Откатить».</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Restoring %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Восстановление %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Branches and tags are back as they were before the command.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветки и теги возвращены в состояние до команды.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Unknown undo kind %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Неизвестный тип отмены %1.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Undo: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмена: %1</translation>
     </message>
     <message numerus="yes">
         <location line="+48"/>
         <source>%n file(s) you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n удалённый вами файл возвращён и сохранён, так как он с тех пор изменился или его не удалось удалить: %1</numerusform>
+            <numerusform>%n удалённых вами файла возвращены и сохранены, так как они с тех пор изменились или их не удалось удалить: %1</numerusform>
+            <numerusform>%n удалённых вами файлов возвращены и сохранены, так как они с тех пор изменились или их не удалось удалить: %1</numerusform>
         </translation>
     </message>
     <message>
         <location line="+18"/>
         <location line="+65"/>
         <source>Continue</source>
-        <translation type="unfinished">Продолжить</translation>
+        <translation>Продолжить</translation>
     </message>
     <message>
         <location line="-60"/>
         <location line="+129"/>
         <source>Nothing is in progress.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет незавершённых операций.</translation>
     </message>
     <message numerus="yes">
         <location line="-102"/>
         <source>%n file(s) still have conflicts. Resolve them first.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>В %n файле ещё есть конфликты. Сначала разрешите их.</numerusform>
+            <numerusform>В %n файлах ещё есть конфликты. Сначала разрешите их.</numerusform>
+            <numerusform>В %n файлах ещё есть конфликты. Сначала разрешите их.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+51"/>
         <source>Abort and go back to how things were.</source>
-        <translation type="unfinished"></translation>
+        <translation>Прервать и вернуть всё как было.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Finished. %1 is at %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Готово. %1 на %2.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>This was started outside Notepatra, so the starting point isn&apos;t known.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это было начато вне Notepatra, поэтому начальная точка неизвестна.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Go back to %1, before it all started.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуться к %1, до того как всё началось.</translation>
     </message>
     <message>
         <location line="+37"/>
         <source>Stopped and went back to how things were before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Остановлено, всё возвращено как было.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>An abort can&apos;t be undone, but a safety copy of your files was saved (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Прерывание нельзя отменить, но страховочная копия ваших файлов сохранена (%1).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>nothing to save</source>
-        <translation type="unfinished"></translation>
+        <translation>сохранять нечего</translation>
     </message>
     <message numerus="yes">
         <location line="+10"/>
         <source>Rewrite history (%n commit(s))</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Переписать историю (%n коммит)</numerusform>
+            <numerusform>Переписать историю (%n коммита)</numerusform>
+            <numerusform>Переписать историю (%n коммитов)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+58"/>
         <source>%n of these commits are already on the server. Rewriting them changes history that others may have. Use Revert instead, or confirm to rewrite (you&apos;ll need to push with force-with-lease afterwards).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n из этих коммитов уже на сервере. Их переписывание изменит историю, которая может быть у других. Используйте «Откатить» или подтвердите переписывание (потом нужно будет отправить с force-with-lease).</numerusform>
+            <numerusform>%n из этих коммитов уже на сервере. Их переписывание изменит историю, которая может быть у других. Используйте «Откатить» или подтвердите переписывание (потом нужно будет отправить с force-with-lease).</numerusform>
+            <numerusform>%n из этих коммитов уже на сервере. Их переписывание изменит историю, которая может быть у других. Используйте «Откатить» или подтвердите переписывание (потом нужно будет отправить с force-with-lease).</numerusform>
         </translation>
     </message>
     <message>
         <location line="+88"/>
         <location line="+15"/>
         <source>Couldn&apos;t prepare the rewrite: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось подготовить переписывание: %1</translation>
     </message>
     <message>
         <location line="+54"/>
         <source>Put history back as it was before the rewrite (%1).</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть историю к состоянию до переписывания (%1).</translation>
     </message>
     <message>
         <location line="+15"/>
         <location line="+33"/>
         <location line="+21"/>
         <source>Rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>Переписывание</translation>
     </message>
     <message>
         <location line="-52"/>
         <location line="+56"/>
         <source>The rewrite didn&apos;t start; nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Переписывание не началось; ничего не изменилось.</translation>
     </message>
     <message>
         <location line="-42"/>
         <source>Your uncommitted changes are safe in the newest stash entry; apply it to get them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваши незафиксированные изменения в безопасности в самой новой записи спрятанного; примените её, чтобы вернуть их.</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>The rewrite couldn&apos;t go through, so everything is back as it was.</source>
-        <translation type="unfinished"></translation>
+        <translation>Переписывание не удалось выполнить, поэтому всё возвращено как было.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>The rewrite was taken back; nothing changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Переписывание отменено; ничего не изменилось.</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Rewrote the history of %1. These commits were on the server, so push with force-with-lease to update it. Undo restores the old history.</source>
-        <translation type="unfinished"></translation>
+        <translation>История %1 переписана. Эти коммиты были на сервере, поэтому отправьте с force-with-lease, чтобы обновить его. «Отменить» восстановит прежнюю историю.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Rewrote the history of %1. Undo restores the old history.</source>
-        <translation type="unfinished"></translation>
+        <translation>История %1 переписана. «Отменить» восстановит прежнюю историю.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Rewrote history, but your uncommitted changes conflicted when put back. They are safe in the stash.</source>
-        <translation type="unfinished"></translation>
+        <translation>История переписана, но при возврате ваших незафиксированных изменений возник конфликт. Они в безопасности в спрятанном.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Switched from %1 to %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Переключено с %1 на %2.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Created tag %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Создан тег %1.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Created branch %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Создана ветка %1.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Deleted tag %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалён тег %1.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Deleted branch %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалена ветка %1.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Moved %1 from %2 to %3.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: перемещено с %2 на %3.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Ran in terminal: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Выполнено в терминале: %1</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Interrupted: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Прервано: %1</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Notepatra couldn&apos;t see the repository before and after.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra не смог увидеть репозиторий до и после.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This command didn&apos;t move any branch or tag, so there is nothing Notepatra can undo for it. File changes are in Changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Эта команда не сдвинула ни одну ветку или тег, поэтому Notepatra нечего для неё отменять. Изменения файлов — в разделе «Изменения».</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Put branches and tags back as they were before the command.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть ветки и теги в состояние до команды.</translation>
     </message>
 </context>
 <context>
@@ -8367,22 +8367,22 @@ Open it anyway?</source>
     <message>
         <location filename="../src/git_history_model.cpp" line="+290"/>
         <source>Message</source>
-        <translation type="unfinished"></translation>
+        <translation>Сообщение</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Author</source>
-        <translation type="unfinished"></translation>
+        <translation>Автор</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Date</source>
-        <translation type="unfinished"></translation>
+        <translation>Дата</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Коммит</translation>
     </message>
 </context>
 <context>
@@ -8390,17 +8390,17 @@ Open it anyway?</source>
     <message>
         <location filename="../src/git_host.cpp" line="+111"/>
         <source>This computer</source>
-        <translation type="unfinished"></translation>
+        <translation>Этот компьютер</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Git server</source>
-        <translation type="unfinished"></translation>
+        <translation>Git-сервер</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>a folder on this computer</source>
-        <translation type="unfinished"></translation>
+        <translation>папка на этом компьютере</translation>
     </message>
 </context>
 <context>
@@ -8408,32 +8408,32 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+26"/>
         <source>Merge a branch</source>
-        <translation type="unfinished"></translation>
+        <translation>Слияние ветки</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Bring changes into &lt;b&gt;%1&lt;/b&gt; from:</source>
-        <translation type="unfinished"></translation>
+        <translation>Перенести изменения в &lt;b&gt;%1&lt;/b&gt; из:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Branch to merge</source>
-        <translation type="unfinished"></translation>
+        <translation>Ветка для слияния</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Git joins the two lines of work. If both changed the same lines you choose which to keep, and Undo puts things back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Git объединит две линии работы. Если обе изменили одни и те же строки, вы выберете, что оставить, а «Отменить» вернёт всё назад.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Cancel</source>
-        <translation type="unfinished">Отмена</translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Merge</source>
-        <translation type="unfinished"></translation>
+        <translation>Слить</translation>
     </message>
 </context>
 <context>
@@ -8441,255 +8441,255 @@ Open it anyway?</source>
     <message numerus="yes">
         <location filename="../src/git_office_diff.cpp" line="+40"/>
         <source>[%n more character(s) not shown]</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>[ещё %n символ не показан]</numerusform>
+            <numerusform>[ещё %n символа не показаны]</numerusform>
+            <numerusform>[ещё %n символов не показаны]</numerusform>
         </translation>
     </message>
     <message>
         <location line="+84"/>
         <source>Cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Ячейка</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Before</source>
-        <translation type="unfinished">До</translation>
+        <translation>До</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>After</source>
-        <translation type="unfinished">После</translation>
+        <translation>После</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменение</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>edited</source>
-        <translation type="unfinished"></translation>
+        <translation>изменено</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>added</source>
-        <translation type="unfinished"></translation>
+        <translation>добавлено</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>removed</source>
-        <translation type="unfinished"></translation>
+        <translation>удалено</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>new sheet</source>
-        <translation type="unfinished"></translation>
+        <translation>новый лист</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>sheet removed</source>
-        <translation type="unfinished"></translation>
+        <translation>лист удалён</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>no cell changed</source>
-        <translation type="unfinished"></translation>
+        <translation>ячейки не изменились</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n cell(s) changed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>изменена %n ячейка</numerusform>
+            <numerusform>изменены %n ячейки</numerusform>
+            <numerusform>изменено %n ячеек</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>tab moved, %1</source>
-        <translation type="unfinished"></translation>
+        <translation>вкладка перемещена, %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>renamed, %1</source>
-        <translation type="unfinished"></translation>
+        <translation>переименован, %1</translation>
     </message>
     <message numerus="yes">
         <location line="+24"/>
         <source>%n more changed cell(s) in this sheet are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ещё %n изменённая ячейка этого листа не показана.</numerusform>
+            <numerusform>Ещё %n изменённые ячейки этого листа не показаны.</numerusform>
+            <numerusform>Ещё %n изменённых ячеек этого листа не показаны.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+8"/>
         <source>%n cell(s) changed in this version.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>В этой версии изменена %n ячейка.</numerusform>
+            <numerusform>В этой версии изменены %n ячейки.</numerusform>
+            <numerusform>В этой версии изменено %n ячеек.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No cell changed; the sheet tabs were reordered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ячейки не изменились; изменён порядок вкладок листов.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No cell changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ячейки не изменились.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compares cell values and formulas. Formatting, comments, charts, merged cells and whether a sheet is hidden are not compared; dates show as the number stored in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сравниваются значения и формулы ячеек. Форматирование, примечания, диаграммы, объединённые ячейки и скрытость листов не сравниваются; даты показываются как числа, хранящиеся в файле.</translation>
     </message>
     <message numerus="yes">
         <location line="+14"/>
         <source>%n more sheet(s) are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Ещё %n лист не показан.</numerusform>
+            <numerusform>Ещё %n листа не показаны.</numerusform>
+            <numerusform>Ещё %n листов не показаны.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Showing %1 of %2 changed cells.</source>
-        <translation type="unfinished"></translation>
+        <translation>Показано изменённых ячеек: %1 из %2.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>heading %1</source>
-        <translation type="unfinished"></translation>
+        <translation>заголовок %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>list item</source>
-        <translation type="unfinished"></translation>
+        <translation>элемент списка</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>table row</source>
-        <translation type="unfinished"></translation>
+        <translation>строка таблицы</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>body text</source>
-        <translation type="unfinished"></translation>
+        <translation>основной текст</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>(was %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>(было: %1)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>No paragraph changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Абзацы не изменились.</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n paragraph(s) changed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Изменён %n абзац.</numerusform>
+            <numerusform>Изменены %n абзаца.</numerusform>
+            <numerusform>Изменено %n абзацев.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Compares the body text: paragraphs, headings, lists, tables and text boxes. Headers, footers, footnotes, endnotes, comments and formatting are not compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сравнивается основной текст: абзацы, заголовки, списки, таблицы и надписи. Колонтитулы, сноски, концевые сноски, примечания и форматирование не сравниваются.</translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>... %n unchanged paragraph(s) ...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... %n неизменённый абзац ...</numerusform>
+            <numerusform>... %n неизменённых абзаца ...</numerusform>
+            <numerusform>... %n неизменённых абзацев ...</numerusform>
         </translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Showing %1 of %2 changed paragraphs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Показано изменённых абзацев: %1 из %2.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>One version is a spreadsheet and the other a text document, so they can&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Одна версия — электронная таблица, а другая — текстовый документ, поэтому их нельзя сравнить.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The file is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл пуст.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is protected with a password, so its contents can&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл защищён паролем, поэтому его содержимое нельзя сравнить.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This is an old-style .xls or .doc file. Only .xlsx, .ods, .docx and .odt can be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это файл старого формата .xls или .doc. Сравнивать можно только .xlsx, .ods, .docx и .odt.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The file isn&apos;t a Word, Excel or OpenDocument file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это не файл Word, Excel или OpenDocument.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This kind of Office file can&apos;t be compared yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Такой тип файлов Office пока нельзя сравнивать.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is too large to compare here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл слишком велик для сравнения здесь.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is damaged or not a valid Office file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл повреждён или не является допустимым файлом Office.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file couldn&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сравнить файл.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Old version: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Старая версия: %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>New version: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Новая версия: %1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>New binary file, %1 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Новый двоичный файл, байт: %1.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Binary file deleted (it had %1 bytes).</source>
-        <translation type="unfinished"></translation>
+        <translation>Двоичный файл удалён (в нём было байт: %1).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Binary file changed: %1 bytes before, %2 bytes now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Двоичный файл изменён: байт было %1, теперь %2.</translation>
     </message>
 </context>
 <context>
@@ -8697,42 +8697,42 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+452"/>
         <source>Reset to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Сброс до %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Move &lt;b&gt;%1&lt;/b&gt; back to commit %2. Commits after it leave the branch (Undo brings them back).</source>
-        <translation type="unfinished"></translation>
+        <translation>Переместить &lt;b&gt;%1&lt;/b&gt; назад на коммит %2. Последующие коммиты уйдут из ветки («Отменить» вернёт их).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Soft: keep the changes, ready to commit again</source>
-        <translation type="unfinished"></translation>
+        <translation>Мягкий (soft): сохранить изменения, готовые к новому коммиту</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Mixed: keep the changes as unsaved edits</source>
-        <translation type="unfinished"></translation>
+        <translation>Смешанный (mixed): сохранить изменения как несохранённые правки</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hard: throw the changes away</source>
-        <translation type="unfinished"></translation>
+        <translation>Жёсткий (hard): отбросить изменения</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Hard reset also throws away every change you have not committed. Those can&apos;t be brought back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Жёсткий сброс также отбрасывает все изменения, которые вы не зафиксировали. Их нельзя будет вернуть.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Cancel</source>
-        <translation type="unfinished">Отмена</translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reset</source>
-        <translation type="unfinished">Сбросить</translation>
+        <translation>Сбросить</translation>
     </message>
 </context>
 <context>
@@ -8741,58 +8741,58 @@ Open it anyway?</source>
         <location line="-453"/>
         <location line="+52"/>
         <source>Reword</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить сообщение</translation>
     </message>
     <message>
         <location line="-50"/>
         <location line="+51"/>
         <source>Squash</source>
-        <translation type="unfinished"></translation>
+        <translation>Объединить</translation>
     </message>
     <message>
         <location line="-49"/>
         <location line="+51"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <location line="-49"/>
         <location line="+50"/>
         <source>Split</source>
-        <translation type="unfinished"></translation>
+        <translation>Разделить</translation>
     </message>
     <message>
         <location line="-46"/>
         <location line="+41"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>Оставить</translation>
     </message>
     <message>
         <location line="-33"/>
         <location line="+131"/>
         <location line="+272"/>
         <source>Rewrite history</source>
-        <translation type="unfinished"></translation>
+        <translation>Переписать историю</translation>
     </message>
     <message>
         <location line="-393"/>
         <source>Change the most recent commits on this branch. Nothing happens until you press Rewrite history, and the whole rewrite can be undone from the activity log.</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменение последних коммитов этой ветки. Ничего не произойдёт, пока вы не нажмёте «Переписать историю», а всё переписывание можно отменить из журнала действий.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Commits (newest first)</source>
-        <translation type="unfinished"></translation>
+        <translation>Коммиты (сначала новые)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>Действие</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Коммит</translation>
     </message>
     <message>
         <location line="+0"/>
