@@ -1369,7 +1369,7 @@ void GitEngine::rewrite(const QVector<GitRewriteStep> &steps, bool allowPushed, 
             }
             if (!ctx.state().isEmpty()) {
                 fail(o, QLatin1String(GitErrorKind::InProgress),
-                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                     ctx.busyReason());
                 return;
             }
             if (steps.isEmpty()) {

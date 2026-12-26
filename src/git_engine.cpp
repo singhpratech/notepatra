@@ -1781,8 +1781,7 @@ GitEngine::GitEngine(const QString &dir, QObject *parent)
                 QStringList left;
                 const QString st = ctx.state();
                 if (!st.isEmpty())
-                    left << tr("The %1 it started is still in progress: Continue or Abort it.")
-                                .arg(st);
+                    left << ctx.busyReason();
                 for (const char *lock : {"index.lock", "HEAD.lock"})
                     if (QFileInfo::exists(QDir(gitDir).filePath(QLatin1String(lock))))
                         left << tr("git's lock file %1 is still there. If no git program is "
@@ -3139,7 +3138,7 @@ void GitEngine::discardAll(bool includeUntracked, GitSource src, Done done) {
             // no undo brings it back; Abort is the way out of those.
             if (!ctx.state().isEmpty()) {
                 fail(o, QLatin1String(GitErrorKind::InProgress),
-                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                     ctx.busyReason());
                 return;
             }
             QString err;
@@ -3235,7 +3234,7 @@ void GitEngine::resetTo(const QString &target, const QString &mode, GitSource sr
             // which no undo can bring back; Abort is the way out of those.
             if (!ctx.state().isEmpty()) {
                 fail(o, QLatin1String(GitErrorKind::InProgress),
-                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                     ctx.busyReason());
                 return;
             }
             const GitRunResult it = ctx.git({QStringLiteral("write-tree")});
@@ -3365,7 +3364,7 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
             }
             if (!ctx.state().isEmpty()) {
                 fail(o, QLatin1String(GitErrorKind::InProgress),
-                     tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                     ctx.busyReason());
                 return;
             }
             const QString branch = ctx.headBranch();
@@ -3483,7 +3482,8 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
                     rollBack();
                     return;
                 }
-                if (!commitAll(tr("Saved before restoring %1").arg(shortOid(target)))) {
+                // Repository history stays in English, whatever the UI language.
+                if (!commitAll(QStringLiteral("Saved before restoring %1").arg(shortOid(target)))) {
                     rollBack();
                     return;
                 }
@@ -3500,7 +3500,7 @@ void GitEngine::restoreVersion(const QString &oid, const QString &message, GitSo
                 return;
             }
             const QString note = message.trimmed().isEmpty()
-                                     ? tr("Restored the version %1").arg(shortOid(target))
+                                     ? QStringLiteral("Restored the version %1").arg(shortOid(target))
                                      : message.trimmed();
             if (!commitAll(note)) {
                 rollBack();

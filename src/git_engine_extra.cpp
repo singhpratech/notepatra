@@ -173,7 +173,7 @@ void GitEngine::rewritePlan(const QVector<GitRewriteStep> &steps, Done done) {
             refuse(GitErrorKind::Refused, tr("Switch to a branch first."));
         } else if (!ctx.state().isEmpty()) {
             refuse(GitErrorKind::InProgress,
-                   tr("Finish or abort the %1 in progress first.").arg(ctx.state()));
+                   ctx.busyReason());
         } else if (steps.isEmpty()) {
             refuse(GitErrorKind::Refused, tr("Select the commits to change."));
         }
