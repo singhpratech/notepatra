@@ -9,6 +9,7 @@
 // design language. The implementation here is a fresh Qt + Rust port.
 
 #include "compare.h"
+#include "scintilla_keys.h"
 #include "unicode_text.h"
 #include "grapheme.h"
 #include "editor_symbols.h"
@@ -858,11 +859,13 @@ CompareWidget::CompareWidget(QWidget *parent) : QWidget(parent) {
         .arg(uiPal.splitterBg.name(), uiPal.splitterBorder.name()));
 
     m_leftEditor = new QsciScintilla;
+    NpScintillaKeys::install(m_leftEditor);
     m_leftEditor->setObjectName("compareLeftEditor");
     setupEditor(m_leftEditor);
     m_splitter->addWidget(m_leftEditor);
 
     m_rightEditor = new QsciScintilla;
+    NpScintillaKeys::install(m_rightEditor);
     m_rightEditor->setObjectName("compareRightEditor");
     setupEditor(m_rightEditor);
     m_splitter->addWidget(m_rightEditor);

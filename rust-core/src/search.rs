@@ -50,10 +50,13 @@ pub fn find_all(
         }
     } else if case_sensitive {
         // Aho-Corasick for fast literal search
-        let ac = AhoCorasick::new([needle]).unwrap();
-        ac.find_iter(haystack)
-            .map(|m| (m.start(), m.end()))
-            .collect()
+        match AhoCorasick::new([needle]) {
+            Ok(ac) => ac
+                .find_iter(haystack)
+                .map(|m| (m.start(), m.end()))
+                .collect(),
+            Err(_) => Vec::new(),
+        }
     } else {
         // Searches the ORIGINAL haystack with a case-insensitive regex over the
         // escaped needle. The previous implementation lowercased the whole
@@ -312,7 +315,9 @@ pub fn count_matches(haystack: &str, needle: &str, is_regex: bool, case_sensitiv
             Err(_) => 0,
         }
     } else if case_sensitive {
-        let ac = AhoCorasick::new([needle]).unwrap();
+        let Ok(ac) = AhoCorasick::new([needle]) else {
+            return 0;
+        };
         ac.find_iter(haystack).count()
     } else {
         // Same engine as find_all's case-insensitive branch. Counting a
@@ -363,10 +368,13 @@ pub fn replace_all(
         // NoExpand disables template parsing entirely. Escaping `$` to `$$`
         // would also work but is one more rule to get right at every call site;
         // this makes expansion impossible rather than merely unlikely.
-        let re = RegexBuilder::new(&regex::escape(needle))
+        // Past the regex size limit: nothing found, as in find_all (this panicked).
+        let Ok(re) = RegexBuilder::new(&regex::escape(needle))
             .case_insensitive(true)
             .build()
-            .unwrap();
+        else {
+            return haystack.to_string();
+        };
         re.replace_all(haystack, regex::NoExpand(replacement))
             .into_owned()
     }
@@ -715,5 +723,21 @@ mod tests {
     fn whole_word_matches_report_their_length() {
         let r = find_all("cat cathode cat", "cat", false, true, true);
         assert_eq!(spans_of(r), vec![(0, 3), (12, 3)]);
+    }
+}
+
+#[cfg(test)]
+mod fuzz_found {
+    use super::*;
+
+    // Found by fuzzing: a 200 KB case-insensitive literal aborted the app across the FFI.
+    #[test]
+    fn huge_case_insensitive_literal_does_not_panic() {
+        let needle = "ab".repeat(100_000);
+        let hay = format!("xx{needle}yy");
+        assert_eq!(count_matches(&hay, &needle, false, false), 0);
+        assert_eq!(replace_all(&hay, &needle, "Z", false, false), hay);
+        // Within the limit it still works.
+        assert_eq!(replace_all("xAbx", "ab", "Z", false, false), "xZx");
     }
 }

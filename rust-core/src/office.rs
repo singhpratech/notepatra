@@ -3399,4 +3399,4 @@ fn diff_docs(old: &[Item], new: &[Item], lim: &Limits, out: &mut String) {
 
 #[cfg(test)]
 #[path = "office_tests.rs"]
-mod tests;
+pub(crate) mod tests;

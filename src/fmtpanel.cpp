@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "fmtpanel.h"
+#include "scintilla_keys.h"
 #include "ui_language.h"
 #include "ui_retranslate.h"
 
@@ -204,6 +205,7 @@ FormatterPanel::FormatterPanel(const QString &title, const QString &language, QW
     QFont mono = notepatraCodeFont();
 
     m_output = new QsciScintilla;
+    NpScintillaKeys::install(m_output);
     m_output->setFont(mono);
     m_output->setMarginsFont(mono);
     m_output->setUtf8(true);

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "sqlfmtpanel.h"
+#include "scintilla_keys.h"
 #include "editor_symbols.h"
 #include "rustbridge.h"
 #include "npp_palette.h"
@@ -108,6 +109,7 @@ SqlFmtPanel::SqlFmtPanel(QWidget *parent) : QWidget(parent) {
     QFont mono = notepatraCodeFont();
 
     m_output = new QsciScintilla;
+    NpScintillaKeys::install(m_output);
     m_output->setFont(mono);
     m_output->setMarginsFont(mono);
     m_output->setUtf8(true);

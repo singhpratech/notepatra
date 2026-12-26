@@ -323,6 +323,8 @@ public:
     // when larger; Enter then still starts a new line (Tab takes a word). A Devanagari word gets Hindi suggestions: this document's
     // words, then other open documents', then the bundled list (hindi_words.h).
     bool showUnicodeWordCompletion(bool fromTyping, int typedKeys = 0);
+    // True when a completion list at the caret's word (or `anchor`) has a screen under it.
+    bool completionAnchorOnScreen(long anchor = -1);
     // What that completion has cost so far: full word counts, document bytes
     // read on the GUI thread, and bytes counted on the worker instead (this
     // document's words wanted for another document's Hindi suggestions).
@@ -344,6 +346,7 @@ public slots:
     // showUnicodeWordCompletion(). ASCII prefixes go to QScintilla as before.
     void autoCompleteFromDocument() override;
     void autoCompleteFromAll() override;
+    void autoCompleteFromAPIs() override;
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;

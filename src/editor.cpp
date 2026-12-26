@@ -2,12 +2,14 @@
 
 #include "editor.h"
 #include "typing_flush.h"
+#include "scintilla_keys.h"
 #include <algorithm>
 #include <QAccessible>
 #include <QAccessibleWidget>
 #include <QApplication>
 #include <QFutureInterface>
 #include <QFutureWatcher>
+#include <QGuiApplication>
 #include <QPointer>
 #include <QRunnable>
 #include <QThreadPool>
@@ -451,6 +453,16 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
 
     connect(this, &QsciScintilla::cursorPositionChanged, this, &Editor::onCursorMoved);
     connect(this, &QsciScintilla::marginClicked, this, &Editor::onMarginClicked);
+
+    // QScintilla's own handler first, as before, minus a list with no screen under it.
+    if (disconnect(this, SIGNAL(SCN_CHARADDED(int)), this, SLOT(handleCharAdded(int))))
+        connect(this, &QsciScintillaBase::SCN_CHARADDED, this, [this](int ch) {
+            const AutoCompletionSource src = autoCompletionSource();
+            const bool hold = src != AcsNone && !completionAnchorOnScreen();
+            if (hold) setAutoCompletionSource(AcsNone);
+            QMetaObject::invokeMethod(this, "handleCharAdded", Qt::DirectConnection, Q_ARG(int, ch));
+            if (hold) setAutoCompletionSource(src);
+        });
 
     // v0.1.91 — manual change-history tracking. SCN_MODIFIED tells us which
     // lines changed; SCN_SAVEPOINTREACHED tells us the user just saved (or
@@ -1330,6 +1342,8 @@ bool Editor::showUnicodeWordCompletion(bool fromTyping, int typedKeys) {
         }
     }
     if (words.isEmpty()) return false;
+    if (!completionAnchorOnScreen(SendScintilla(SCI_GETCURRENTPOS) - long(prefix.toUtf8().size())))
+        return false;
     const long oldSep = SendScintilla(SCI_AUTOCGETSEPARATOR);
     const long oldOrder = SendScintilla(SCI_AUTOCGETORDER);
     const long oldSingle = SendScintilla(SCI_AUTOCGETCHOOSESINGLE);
@@ -1659,10 +1673,32 @@ void Editor::trackCompletionWords(int pos, int type, int length) {
     }
 }
 
+// QScintilla 2.14.1 crashes (null QScreen) opening a list whose word start is on no screen.
+bool Editor::completionAnchorOnScreen(long anchor) {
+    const long caret = SendScintilla(SCI_GETCURRENTPOS);
+    const long lineStart =
+        SendScintilla(SCI_POSITIONFROMLINE, SendScintilla(SCI_LINEFROMPOSITION, caret));
+    const long from = qMax(lineStart, caret - 4096);
+    QByteArray before = bytes(int(from), int(caret));
+    before.truncate(int(caret - from));
+    const int blank = qMax(before.lastIndexOf(' '), before.lastIndexOf('\t'));
+    if (blank < 0 && from > lineStart) return false;  // no blank in 4 KB: unknown start
+    const long run = from + blank + 1;
+    const long word = SendScintilla(SCI_WORDSTARTPOSITION, caret, 1L);
+    for (const long pos : {caret, word, run, anchor}) {
+        if (pos < 0) continue;
+        const QPoint at(int(SendScintilla(SCI_POINTXFROMPOSITION, 0UL, pos)),
+                        int(SendScintilla(SCI_POINTYFROMPOSITION, 0UL, pos)));
+        if (!QGuiApplication::screenAt(viewport()->mapToGlobal(at))) return false;
+    }
+    return true;
+}
+
 // QScintilla's own word lists read the whole document each time: not above
 // kAutoCompleteMaxBytes (the non-ASCII list keeps its counted words).
 void Editor::autoCompleteFromDocument() {
     m_suggestEnterIsNewline = false;
+    if (!completionAnchorOnScreen()) return;
     if (!showUnicodeWordCompletion(false) &&
         SendScintilla(SCI_GETLENGTH) <= NpLargeDoc::kAutoCompleteMaxBytes)
         QsciScintilla::autoCompleteFromDocument();
@@ -1670,9 +1706,14 @@ void Editor::autoCompleteFromDocument() {
 
 void Editor::autoCompleteFromAll() {
     m_suggestEnterIsNewline = false;
+    if (!completionAnchorOnScreen()) return;
     if (!showUnicodeWordCompletion(false) &&
         SendScintilla(SCI_GETLENGTH) <= NpLargeDoc::kAutoCompleteMaxBytes)
         QsciScintilla::autoCompleteFromAll();
+}
+
+void Editor::autoCompleteFromAPIs() {
+    if (completionAnchorOnScreen()) QsciScintilla::autoCompleteFromAPIs();
 }
 
 bool Editor::normalizeToNfc() {
@@ -1828,27 +1869,7 @@ static QStringList codePoints(const QString &text) {
     return out;
 }
 
-// Typed text QScintilla's key path cannot take. It inserts e->text() only
-// when text[0].isPrint(), and hands the whole string to Scintilla as ONE
-// character. So:
-//   * more than one code point in one event (Hindi InScript ligature keys
-//     "क्ष", emoji flags, ZWJ sequences, skin tones, keycaps, emoji + VS16)
-//     throws std::runtime_error "UTF32FromUTF8: attempted write beyond end"
-//     in QScintilla 2.14.1 and the app aborts;
-//   * a supplementary-plane character (😀, 𝒜) starts with a surrogate,
-//     which is not isPrint(), so it was silently dropped;
-//   * format characters (ZWNJ, ZWJ, ZWSP, U+FEFF) are not isPrint() either,
-//     and ZWNJ is a real key on Hindi and Persian layouts.
-// Such text goes through QScintilla's input-method commit path, which adds
-// one code point at a time through the same typing code (selection
-// replacement, overtype, multiple carets, autocomplete triggers), as one
-// undo step. Shortcuts (Ctrl/Alt/Meta) and control keys are untouched.
-static bool needsCommitPath(const QString &text) {
-    if (text.isEmpty()) return false;
-    for (QChar c : text)
-        if (c.unicode() < 0x20 || c.unicode() == 0x7F) return false;
-    return text.size() > 1 || !text.at(0).isPrint();
-}
+using NpScintillaKeys::needsCommitPath;  // scintilla_keys.h says why
 
 // Document bytes [start, end). QsciScintilla::bytes() appends a NUL.
 static QByteArray rangeBytes(const Editor *e, int start, int end) {
@@ -2065,12 +2086,15 @@ void Editor::keyPressEvent(QKeyEvent *event) {
         }
         return;
     }
-    if (!(event->modifiers() & cmd) && !isReadOnly() && needsCommitPath(event->text())) {
-        QInputMethodEvent commit;
-        commit.setCommitString(event->text());
-        beginUndoAction();
-        QsciScintilla::inputMethodEvent(&commit);
-        endUndoAction();
+    if (!(event->modifiers() & cmd) && needsCommitPath(event->text())) {
+        // Read-only, QScintilla still aborted on it.
+        if (!isReadOnly()) {
+            QInputMethodEvent commit;
+            commit.setCommitString(event->text());
+            beginUndoAction();
+            QsciScintilla::inputMethodEvent(&commit);
+            endUndoAction();
+        }
         event->accept();
         return;
     }

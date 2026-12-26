@@ -44,6 +44,17 @@ if(NOTEPATRA_NO_CLOUD)
     message(STATUS "Building cloud-free variant: public LLM endpoints will be refused at runtime")
 endif()
 
+# Sanitizers for the crash-hunt CI job, e.g. -DNOTEPATRA_SANITIZE=address,undefined.
+set(NOTEPATRA_SANITIZE "" CACHE STRING "Sanitizers for a GCC/Clang test build (e.g. address,undefined); empty = off")
+if(NOTEPATRA_SANITIZE)
+    if(MSVC)
+        message(FATAL_ERROR "NOTEPATRA_SANITIZE needs GCC or Clang")
+    endif()
+    add_compile_options(-fsanitize=${NOTEPATRA_SANITIZE} -fno-omit-frame-pointer -fno-sanitize-recover=all)
+    add_link_options(-fsanitize=${NOTEPATRA_SANITIZE})
+    message(STATUS "Sanitizers: ${NOTEPATRA_SANITIZE}")
+endif()
+
 if(BUILD_TESTING OR BUILD_LEXER_TEST)
     enable_testing()
     set(NOTEPATRA_BUILD_TESTS ON)
@@ -3796,7 +3807,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_text.cpp")
     add_executable(test_unicode_text
         test_unicode_text.cpp ${UNICODE_TEXT_SOURCES} ${HEADERS})
     add_dependencies(test_unicode_text rust_core)
-    target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     target_include_directories(test_unicode_text PRIVATE
         ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
         ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
@@ -5930,6 +5942,37 @@ if(NOTEPATRA_BUILD_TESTS)
     message(STATUS "Regression test enabled — target: test_i18n_live_switch")
 endif()
 
+# Monkey test (seeded random input into a real MainWindow); Linux only, offscreen message boxes crash Windows.
+if(NOTEPATRA_BUILD_TESTS AND UNIX AND NOT APPLE AND EXISTS "${CMAKE_SOURCE_DIR}/test_monkey.cpp")
+    set(MONKEY_SOURCES ${SOURCES})
+    list(FILTER MONKEY_SOURCES EXCLUDE REGEX "src/main\\.cpp$")
+    add_executable(test_monkey test_monkey.cpp ${MONKEY_SOURCES} ${HEADERS})
+    add_dependencies(test_monkey rust_core)
+    target_compile_definitions(test_monkey PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_include_directories(test_monkey PRIVATE
+        ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
+        ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
+    target_link_libraries(test_monkey PRIVATE notepatra_i18n
+        Qt5::Widgets Qt5::PrintSupport Qt5::Network Qt5::Concurrent Qt5::Sql Qt5::Charts Qt5::Test
+        ${QSCINTILLA_LIB} ${RUST_LIB} pthread dl m xcb)
+    if(NOTEPATRA_WITH_WEBENGINE)
+        target_compile_definitions(test_monkey PRIVATE NOTEPATRA_WITH_WEBENGINE=1)
+        target_link_libraries(test_monkey PRIVATE Qt5::WebEngineWidgets)
+    endif()
+    if(NOTEPATRA_USE_DUCKDB AND DUCKDB_INCLUDE_DIR AND DUCKDB_LIBRARY)
+        target_compile_definitions(test_monkey PRIVATE NOTEPATRA_HAVE_DUCKDB=1)
+        target_include_directories(test_monkey PRIVATE ${DUCKDB_INCLUDE_DIR})
+        target_link_libraries(test_monkey PRIVATE ${DUCKDB_LIBRARY})
+    endif()
+    add_test(NAME test_monkey COMMAND $<TARGET_FILE:test_monkey>)
+    # 30 s by default (NOTEPATRA_MONKEY_SECS); its watchdog ends a run at that plus 240 s.
+    set_tests_properties(test_monkey PROPERTIES
+        LABELS "integration;mainwindow;monkey"
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+        TIMEOUT 420)
+    message(STATUS "Regression test enabled — target: test_monkey")
+endif()
+
 # v0.1.141 — the brand orange as TEXT reads at WCAG AA (4.5:1) in Light, Dark
 # and Monokai: the text shades, every orange text a real MainWindow draws
 # (also under the mouse), and no orange literal outside theme_detect.h
@@ -6254,6 +6297,32 @@ if(NOTEPATRA_BUILD_TESTS)
         list(LENGTH _test_targets _n)
         message(STATUS "Aggregated ${_n} test_* executables into notepatra_all_tests")
     endif()
+endif()
+
+# Sanitizer subset: tests that do not compile the whole app, plus these integration tests.
+if(NOTEPATRA_BUILD_TESTS AND NOTEPATRA_SANITIZE)
+    set(_np_san_integration test_git_tool test_edit_journal test_ai_agent_loop test_monkey)
+    get_property(_np_targets DIRECTORY "${CMAKE_SOURCE_DIR}" PROPERTY BUILDSYSTEM_TARGETS)
+    set(_np_san_targets "")
+    foreach(_t IN LISTS _np_targets)
+        if(NOT _t MATCHES "^test_")
+            continue()
+        endif()
+        get_target_property(_type ${_t} TYPE)
+        if(NOT _type STREQUAL "EXECUTABLE")
+            continue()
+        endif()
+        get_target_property(_srcs ${_t} SOURCES)
+        list(FILTER _srcs INCLUDE REGEX "src/mainwindow\\.cpp$")
+        if(NOT _srcs OR _t IN_LIST _np_san_integration)
+            list(APPEND _np_san_targets ${_t})
+        endif()
+    endforeach()
+    add_custom_target(notepatra_sanitize_tests DEPENDS ${_np_san_targets})
+    list(JOIN _np_san_targets "\n" _np_san_lines)
+    file(WRITE "${CMAKE_BINARY_DIR}/sanitize-tests.txt" "${_np_san_lines}\n")
+    list(LENGTH _np_san_targets _n)
+    message(STATUS "Sanitizer subset: ${_n} test targets in notepatra_sanitize_tests")
 endif()
 
 # v0.1.114's second tag run: a test with no TIMEOUT hung macOS CI for 2 hours
