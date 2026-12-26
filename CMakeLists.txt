@@ -3796,7 +3796,8 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_unicode_text.cpp")
     add_executable(test_unicode_text
         test_unicode_text.cpp ${UNICODE_TEXT_SOURCES} ${HEADERS})
     add_dependencies(test_unicode_text rust_core)
-    target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}")
+    target_compile_definitions(test_unicode_text PRIVATE NOTEPATRA_VERSION="${PROJECT_VERSION}"
+        NOTEPATRA_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
     target_include_directories(test_unicode_text PRIVATE
         ${CMAKE_SOURCE_DIR}/src ${CMAKE_SOURCE_DIR}/src/charts
         ${CMAKE_SOURCE_DIR}/rust-core/include ${QSCINTILLA_INCLUDE})
