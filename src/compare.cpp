@@ -804,7 +804,7 @@ CompareWidget::CompareWidget(QWidget *parent) : QWidget(parent) {
     toolbar->addWidget(closeBtn);
     layout->addLayout(toolbar);
 
-    // Shown when the diff hit its time limit, so a coarse result is never taken for the smallest one.
+    // Shown when the diff hit its time limit: a coarse result is never taken for the smallest.
     m_cutShortNotice = new QLabel(this);
     m_cutShortNotice->setObjectName("compareCutShortNotice");
     m_cutShortNotice->setWordWrap(true);

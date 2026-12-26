@@ -364,8 +364,8 @@ int main(int argc, char *argv[]) {
             std::fprintf(stderr, "✗ Test 8: compareCutShortNotice label not found\n");
             failed++;
         } else if (!shown) {
-            std::fprintf(stderr, "✗ Test 8: a diff cut short at 1 ms must show the notice (visible=%d, text=%s)\n",
-                         notice->isVisible(), qPrintable(notice->text()));
+            std::fprintf(stderr, "✗ Test 8: a diff cut short must show the notice (visible=%d)\n",
+                         notice->isVisible());
             failed++;
         } else if (!hidden) {
             std::fprintf(stderr, "✗ Test 8: an exact diff must hide the notice again\n");

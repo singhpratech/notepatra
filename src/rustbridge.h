@@ -126,7 +126,7 @@ struct DiffInfo {
     bool cutShort = false;  // the time limit stopped it: the changes may not be the smallest set
 };
 
-// Exact line diff. With timeLimitMs > 0 it settles for a coarser one after about that long (cutShort).
+// Exact line diff; with timeLimitMs > 0 it settles for a coarser one after that long (cutShort).
 DiffInfo computeDiff(const QString &left, const QString &right, int timeLimitMs = 0);
 
 // SQL Formatter

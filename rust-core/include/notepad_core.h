@@ -120,12 +120,12 @@ typedef struct {
     DiffLine *lines;
     size_t count;
     int added, removed, changed;
-    int cut_short;    /* 1: the time limit stopped the search, so the changes may not be the smallest set */
+    int cut_short;    /* 1: the time limit stopped it; the changes may not be the smallest set */
 } DiffResult;
 
 /* Exact: the smallest set of changes, however long it takes. */
 DiffResult npc_diff(const char *left, size_t left_len, const char *right, size_t right_len);
-/* Like npc_diff, but with limit_ms > 0 it settles for a coarser diff after about limit_ms and sets cut_short. */
+/* Like npc_diff; with limit_ms > 0 it settles for a coarser diff after that long (cut_short). */
 DiffResult npc_diff_limited(const char *left, size_t left_len, const char *right, size_t right_len,
                             int limit_ms);
 void npc_free_diff(DiffResult result);
