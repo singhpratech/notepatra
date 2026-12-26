@@ -10627,7 +10627,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     <message>
         <location line="+28"/>
         <source>Copy commit id</source>
-        <translation>Copiar el id del commit</translation>
+        <translation>Copiar el ID del commit</translation>
     </message>
     <message>
         <location line="+14"/>

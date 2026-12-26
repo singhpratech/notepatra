@@ -10628,7 +10628,7 @@ Basculer quand même&#x202f;? Notepatra garde d&apos;abord une copie de vos modi
     <message>
         <location line="+28"/>
         <source>Copy commit id</source>
-        <translation>Copier l&apos;identifiant du commit</translation>
+        <translation>Copier l&apos;ID du commit</translation>
     </message>
     <message>
         <location line="+14"/>
