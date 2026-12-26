@@ -343,7 +343,7 @@ private:
         QList<QAbstractButton *> buttons;
         for (QAbstractButton *b : g->findChildren<QAbstractButton *>())
             if (b->isVisible() && b->isEnabled() && !unsafe(plain(b->text())) &&
-                !unsafe(b->toolTip()) && !reachesOut(b->toolTip()))
+                !unsafe(b->toolTip()) && !reachesOut(b->toolTip()) && !unsafe(b->objectName()))
                 buttons << b;
         if (buttons.isEmpty()) return;
         QAbstractButton *b = buttons[pick(buttons.size())];
@@ -549,6 +549,8 @@ int main(int argc, char *argv[]) {
                     "[init]\n\tdefaultBranch = main\n");
     qputenv("GIT_CONFIG_GLOBAL", gitCfg.toUtf8());
     qputenv("GIT_CONFIG_NOSYSTEM", "1");
+    qputenv("GIT_TERMINAL_PROMPT", "0");  // translated buttons slip past the skip list
+    qputenv("GIT_SSH_COMMAND", "ssh -o BatchMode=yes -o ConnectTimeout=5");
     for (const char *v : {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_ASKPASS", "SSH_ASKPASS"})
         qunsetenv(v);
     QDir::setCurrent(base);
