@@ -4079,13 +4079,26 @@ void GitEngine::remoteRemove(const QString &name, GitSource src, Done done) {
                 if (it.value() == name)
                     links.append(QJsonObject{{QStringLiteral("branch"), it.key()},
                                              {QStringLiteral("merge"), mergeOf.value(it.key())}});
+            // origin/HEAD names a branch rather than a commit; keep that link.
+            QMap<QString, QString> symOf;
+            for (const QString &line :
+                 lines(ctx.git({QStringLiteral("for-each-ref"),
+                                QStringLiteral("--format=%(refname) %(symref)"),
+                                QStringLiteral("refs/remotes/%1/").arg(name)})
+                           .out)) {
+                const int sp = line.indexOf(QLatin1Char(' '));
+                if (sp > 0 && sp + 1 < line.size())
+                    symOf.insert(line.left(sp), line.mid(sp + 1));
+            }
             QJsonArray tracking;
             QStringList keep;
             for (auto it = ctx.before.refs.constBegin(); it != ctx.before.refs.constEnd(); ++it) {
                 if (!it.key().startsWith(QStringLiteral("refs/remotes/%1/").arg(name)))
                     continue;
-                tracking.append(QJsonObject{{QStringLiteral("ref"), it.key()},
-                                            {QStringLiteral("oid"), it.value()}});
+                QJsonObject t{{QStringLiteral("ref"), it.key()}, {QStringLiteral("oid"), it.value()}};
+                if (symOf.contains(it.key()))
+                    t.insert(QStringLiteral("symref"), symOf.value(it.key()));
+                tracking.append(t);
                 keep << it.value();
             }
             ctx.protectMany(o.entry.id, QStringLiteral("r"), keep);

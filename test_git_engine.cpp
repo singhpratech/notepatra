@@ -702,6 +702,8 @@ int main(int argc, char **argv) {
           describe(u));
     git(repo, {"fetch", "-q", "origin"});
     const QString trackingMain = rev(repo, "refs/remotes/origin/main");
+    // origin/HEAD follows a branch (as after a clone); Undo must keep that.
+    git(repo, {"symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"});
     o = wait([&](GitEngine::Done d) { eng.remoteRemove("origin", GitSource::Button, d); });
     check("remote remove",
           o.ok && git(repo, {"remote"}).out.isEmpty() &&
@@ -713,6 +715,10 @@ int main(int argc, char **argv) {
               rev(repo, "refs/remotes/origin/main") == trackingMain &&
               git(repo, {"config", "branch.main.remote"}).out == "origin",
           describe(u));
+    check("undo remote remove: origin/HEAD follows origin/main again, not a fixed commit",
+          git(repo, {"symbolic-ref", "-q", "refs/remotes/origin/HEAD"}).out ==
+              "refs/remotes/origin/main",
+          git(repo, {"show-ref", "refs/remotes/origin/HEAD"}).out);
 
     std::printf("== history rewrite ==\n");
     git(repo, {"checkout", "-q", "-b", "rw"});

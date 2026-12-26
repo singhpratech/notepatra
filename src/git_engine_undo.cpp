@@ -931,11 +931,17 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                                  l.value(QLatin1String("merge")).toString()});
                 }
                 QByteArray in;
+                QList<QPair<QString, QString>> syms;
                 for (const QJsonValue &v : d.value(QLatin1String("tracking")).toArray()) {
                     const QJsonObject t = v.toObject();
+                    const QString ref = t.value(QLatin1String("ref")).toString();
+                    const QString sym = t.value(QLatin1String("symref")).toString();
+                    if (!sym.isEmpty()) {
+                        syms.append({ref, sym});
+                        continue;
+                    }
                     in += QStringLiteral("create %1 %2\n")
-                              .arg(t.value(QLatin1String("ref")).toString(),
-                                   t.value(QLatin1String("oid")).toString())
+                              .arg(ref, t.value(QLatin1String("oid")).toString())
                               .toUtf8();
                 }
                 if (!in.isEmpty()) {
@@ -943,6 +949,8 @@ void GitEngine::undo(const QString &entryId, const QString &optionIn, bool confi
                     io.input = in;
                     ctx.act({QStringLiteral("update-ref"), QStringLiteral("--stdin")}, io);
                 }
+                for (const auto &sr : syms)
+                    ctx.act({QStringLiteral("symbolic-ref"), sr.first, sr.second});
                 o.entry.explanation = tr("Server %1 is back with its settings.").arg(name);
             } else if (kind == QLatin1String("remote_rename")) {
                 const GitRunResult r = ctx.act(
