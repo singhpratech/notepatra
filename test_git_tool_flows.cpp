@@ -864,8 +864,12 @@ static void runFlows(const QString &theme, const QString &dir) {
         const QString fetch = child<QPushButton>("fetchBtn") ? child<QPushButton>("fetchBtn")->text()
                                                              : QString();
         check("the tool's buttons follow the switch", fetch.contains(QChar(0x27e6)), fetch);
+        // "Tahni · <folder>" is a name and a folder: it stays as it is.
         const QString title = tabs->tabText(tabs->indexOf(g_tool));
-        check("the tab title follows the switch", title.contains(QChar(0x27e6)), title);
+        check("the tab title stays \"Tahni · <folder>\" after the switch",
+              title.startsWith(QStringLiteral("Tahni \u00B7 ")) && !title.contains(QChar(0x27e6)) &&
+                  title.size() > 8,
+              title);
         bool status = false;
         if (auto *sb = mw.findChild<NppStatusBar *>())
             for (QLabel *l : sb->findChildren<QLabel *>())
