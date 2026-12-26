@@ -8400,172 +8400,172 @@ Open it anyway?</source>
     <message>
         <location line="+2"/>
         <source>renamed, %1</source>
-        <translation type="unfinished"></translation>
+        <translation>이름 바뀜, %1</translation>
     </message>
     <message numerus="yes">
         <location line="+24"/>
         <source>%n more changed cell(s) in this sheet are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 시트에서 변경된 셀 %n개가 더 있으며 표시되지 않습니다.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+8"/>
         <source>%n cell(s) changed in this version.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 버전에서 셀 %n개가 변경되었습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No cell changed; the sheet tabs were reordered.</source>
-        <translation type="unfinished"></translation>
+        <translation>변경된 셀이 없습니다. 시트 탭 순서가 바뀌었습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No cell changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>변경된 셀이 없습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compares cell values and formulas. Formatting, comments, charts, merged cells and whether a sheet is hidden are not compared; dates show as the number stored in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>셀 값과 수식을 비교합니다. 서식, 메모, 차트, 병합된 셀, 시트 숨김 여부는 비교하지 않으며, 날짜는 파일에 저장된 숫자로 표시됩니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+14"/>
         <source>%n more sheet(s) are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>시트 %n개가 더 있으며 표시되지 않습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Showing %1 of %2 changed cells.</source>
-        <translation type="unfinished"></translation>
+        <translation>변경된 셀 %2개 중 %1개를 표시합니다.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>heading %1</source>
-        <translation type="unfinished"></translation>
+        <translation>제목 %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>list item</source>
-        <translation type="unfinished"></translation>
+        <translation>목록 항목</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>table row</source>
-        <translation type="unfinished"></translation>
+        <translation>표 행</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>body text</source>
-        <translation type="unfinished"></translation>
+        <translation>본문</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>(was %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>(이전: %1)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>No paragraph changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>변경된 단락이 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n paragraph(s) changed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>단락 %n개가 변경되었습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Compares the body text: paragraphs, headings, lists, tables and text boxes. Headers, footers, footnotes, endnotes, comments and formatting are not compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>본문(단락, 제목, 목록, 표, 텍스트 상자)을 비교합니다. 머리글, 바닥글, 각주, 미주, 메모, 서식은 비교하지 않습니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>... %n unchanged paragraph(s) ...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... 변경되지 않은 단락 %n개 ...</numerusform>
         </translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Showing %1 of %2 changed paragraphs.</source>
-        <translation type="unfinished"></translation>
+        <translation>변경된 단락 %2개 중 %1개를 표시합니다.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>One version is a spreadsheet and the other a text document, so they can&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>한 버전은 스프레드시트이고 다른 버전은 텍스트 문서이므로 비교할 수 없습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The file is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일이 비어 있습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is protected with a password, so its contents can&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일이 비밀번호로 보호되어 있어 내용을 비교할 수 없습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This is an old-style .xls or .doc file. Only .xlsx, .ods, .docx and .odt can be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>이전 형식의 .xls 또는 .doc 파일입니다. .xlsx, .ods, .docx, .odt만 비교할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The file isn&apos;t a Word, Excel or OpenDocument file.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 파일은 Word, Excel 또는 OpenDocument 파일이 아닙니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This kind of Office file can&apos;t be compared yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 종류의 Office 파일은 아직 비교할 수 없습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is too large to compare here.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일이 너무 커서 여기에서 비교할 수 없습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is damaged or not a valid Office file.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일이 손상되었거나 올바른 Office 파일이 아닙니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file couldn&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일을 비교할 수 없습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Old version: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>이전 버전: %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>New version: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>새 버전: %1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>New binary file, %1 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 바이너리 파일, %1바이트.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Binary file deleted (it had %1 bytes).</source>
-        <translation type="unfinished"></translation>
+        <translation>바이너리 파일이 삭제되었습니다(%1바이트였음).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Binary file changed: %1 bytes before, %2 bytes now.</source>
-        <translation type="unfinished"></translation>
+        <translation>바이너리 파일이 변경되었습니다: 이전 %1바이트, 현재 %2바이트.</translation>
     </message>
 </context>
 <context>
@@ -8573,42 +8573,42 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+452"/>
         <source>Reset to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1(으)로 리셋</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Move &lt;b&gt;%1&lt;/b&gt; back to commit %2. Commits after it leave the branch (Undo brings them back).</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;을(를) 커밋 %2(으)로 되돌립니다. 그 이후의 커밋은 브랜치에서 빠집니다([실행 취소]로 되살릴 수 있음).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Soft: keep the changes, ready to commit again</source>
-        <translation type="unfinished"></translation>
+        <translation>소프트: 변경 내용을 유지하고 다시 커밋할 수 있게 함</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Mixed: keep the changes as unsaved edits</source>
-        <translation type="unfinished"></translation>
+        <translation>혼합: 변경 내용을 저장되지 않은 편집으로 유지</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hard: throw the changes away</source>
-        <translation type="unfinished"></translation>
+        <translation>하드: 변경 내용 버리기</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Hard reset also throws away every change you have not committed. Those can&apos;t be brought back.</source>
-        <translation type="unfinished"></translation>
+        <translation>하드 리셋은 커밋하지 않은 모든 변경 내용도 버립니다. 이 내용은 되살릴 수 없습니다.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Cancel</source>
-        <translation type="unfinished">취소</translation>
+        <translation>취소</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reset</source>
-        <translation type="unfinished">초기화</translation>
+        <translation>리셋</translation>
     </message>
 </context>
 <context>
@@ -8617,185 +8617,185 @@ Open it anyway?</source>
         <location line="-453"/>
         <location line="+52"/>
         <source>Reword</source>
-        <translation type="unfinished"></translation>
+        <translation>메시지 수정</translation>
     </message>
     <message>
         <location line="-50"/>
         <location line="+51"/>
         <source>Squash</source>
-        <translation type="unfinished"></translation>
+        <translation>스쿼시</translation>
     </message>
     <message>
         <location line="-49"/>
         <location line="+51"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제</translation>
     </message>
     <message>
         <location line="-49"/>
         <location line="+50"/>
         <source>Split</source>
-        <translation type="unfinished"></translation>
+        <translation>분할</translation>
     </message>
     <message>
         <location line="-46"/>
         <location line="+41"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>유지</translation>
     </message>
     <message>
         <location line="-33"/>
         <location line="+131"/>
         <location line="+272"/>
         <source>Rewrite history</source>
-        <translation type="unfinished"></translation>
+        <translation>기록 다시 쓰기</translation>
     </message>
     <message>
         <location line="-393"/>
         <source>Change the most recent commits on this branch. Nothing happens until you press Rewrite history, and the whole rewrite can be undone from the activity log.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 브랜치의 최근 커밋을 변경합니다. [기록 다시 쓰기]를 누르기 전까지는 아무 일도 일어나지 않으며, 전체 다시 쓰기는 활동 로그에서 실행 취소할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Commits (newest first)</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋(최신순)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translation>작업</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+272"/>
         <source>Message</source>
-        <translation type="unfinished"></translation>
+        <translation>메시지</translation>
     </message>
     <message>
         <location line="-270"/>
         <source>Commits to rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 쓸 커밋</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Keep the commit as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋을 그대로 유지합니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change the commit&apos;s message.</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋 메시지를 변경합니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Join the commit into the older one below it.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋을 아래의 이전 커밋에 합칩니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove the commit and its changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋과 그 변경 내용을 제거합니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Stop at this commit with its changes unsaved, so you can save them as several commits, then press Continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋에서 변경 내용을 저장되지 않은 상태로 멈춥니다. 여러 커밋으로 나누어 저장한 다음 [계속]을 누르세요.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Move up (newer)</source>
-        <translation type="unfinished"></translation>
+        <translation>위로 이동(최신)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move up</source>
-        <translation type="unfinished"></translation>
+        <translation>위로 이동</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Move down (older)</source>
-        <translation type="unfinished"></translation>
+        <translation>아래로 이동(이전)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move down</source>
-        <translation type="unfinished"></translation>
+        <translation>아래로 이동</translation>
     </message>
     <message>
         <location line="+19"/>
         <location line="+6"/>
         <source>New message</source>
-        <translation type="unfinished"></translation>
+        <translation>새 메시지</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Preview: the new history</source>
-        <translation type="unfinished"></translation>
+        <translation>미리 보기: 새 기록</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Preview of the new history</source>
-        <translation type="unfinished"></translation>
+        <translation>새 기록 미리 보기</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Rewrite anyway. I will force-push, and everyone else must fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>그래도 다시 씁니다. 강제 푸시할 것이며 다른 모든 사람은 다시 페치해야 합니다.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Revert instead (safe)</source>
-        <translation type="unfinished"></translation>
+        <translation>대신 되돌리기(안전)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Adds new commits that undo the dropped ones; nothing on the server is rewritten.</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제한 커밋을 취소하는 새 커밋을 추가합니다. 서버의 내용은 다시 쓰지 않습니다.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cancel</source>
-        <translation type="unfinished">취소</translation>
+        <translation>취소</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>These commits are on a server. Tick the box to rewrite anyway, or use Revert.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋들은 서버에 있습니다. 그래도 다시 쓰려면 확인란을 선택하거나 되돌리기를 사용하세요.</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>The oldest commit here has nothing older to join. Select one more commit below it in History first.</source>
-        <translation type="unfinished"></translation>
+        <translation>여기에서 가장 오래된 커밋에는 합칠 이전 커밋이 없습니다. 먼저 [기록]에서 그 아래 커밋을 하나 더 선택하세요.</translation>
     </message>
     <message>
         <location line="+112"/>
         <source>Message of the joined commit</source>
-        <translation type="unfinished"></translation>
+        <translation>합친 커밋의 메시지</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>%1  (split into several commits)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1  (여러 커밋으로 분할)</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>... older history stays as it is</source>
-        <translation type="unfinished"></translation>
+        <translation>... 이전 기록은 그대로 유지됨</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Some of these commits are already on a server. Rewriting them means a force push, and anyone who has them must fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋 중 일부는 이미 서버에 있습니다. 다시 쓰면 강제 푸시가 필요하며, 이 커밋을 가진 사람은 모두 다시 페치해야 합니다.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Rewriting...</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 쓰는 중...</translation>
     </message>
 </context>
 <context>
@@ -8803,37 +8803,37 @@ Open it anyway?</source>
     <message>
         <location line="+74"/>
         <source>Tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 태그 지정</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Name:</source>
-        <translation type="unfinished">이름:</translation>
+        <translation>이름:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>optional note</source>
-        <translation type="unfinished"></translation>
+        <translation>메모(선택 사항)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Note:</source>
-        <translation type="unfinished"></translation>
+        <translation>메모:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A tag is a name for this exact version, such as a release number. Push the tag to share it.</source>
-        <translation type="unfinished"></translation>
+        <translation>태그는 릴리스 번호처럼 이 버전 자체에 붙이는 이름입니다. 공유하려면 태그를 푸시하세요.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Cancel</source>
-        <translation type="unfinished">취소</translation>
+        <translation>취소</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Create tag</source>
-        <translation type="unfinished"></translation>
+        <translation>태그 만들기</translation>
     </message>
 </context>
 <context>
@@ -8841,12 +8841,12 @@ Open it anyway?</source>
     <message>
         <location line="-917"/>
         <source>Cancel</source>
-        <translation type="unfinished">취소</translation>
+        <translation>취소</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>확인</translation>
     </message>
 </context>
 <context>
@@ -8854,371 +8854,373 @@ Open it anyway?</source>
     <message>
         <location filename="../src/gittool.cpp" line="+251"/>
         <source>just now</source>
-        <translation type="unfinished"></translation>
+        <translation>방금</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n minute(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n분 전</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n hour(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n시간 전</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n day(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n일 전</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <source>terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>터미널</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>MCP</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>button</source>
-        <translation type="unfinished"></translation>
+        <translation>버튼</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Conflict</source>
-        <translation type="unfinished"></translation>
+        <translation>충돌</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>New</source>
-        <translation type="unfinished">새로 만들기</translation>
+        <translation>새 파일</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Added</source>
-        <translation type="unfinished"></translation>
+        <translation>추가됨</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제됨</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Renamed</source>
-        <translation type="unfinished"></translation>
+        <translation>이름 바뀜</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copied</source>
-        <translation type="unfinished"></translation>
+        <translation>복사됨</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Type changed</source>
-        <translation type="unfinished"></translation>
+        <translation>유형 변경됨</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Changed</source>
-        <translation type="unfinished"></translation>
+        <translation>변경됨</translation>
     </message>
     <message>
         <location line="+105"/>
         <source>%1 by %2 · %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · 작성자 %2 · %3</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Cancel</source>
-        <translation type="unfinished">취소</translation>
+        <translation>취소</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Stop the git command that is running now.</source>
-        <translation type="unfinished"></translation>
+        <translation>지금 실행 중인 git 명령을 중지합니다.</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Hide this message</source>
-        <translation type="unfinished"></translation>
+        <translation>이 메시지 숨기기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hide message</source>
-        <translation type="unfinished"></translation>
+        <translation>메시지 숨기기</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>Open another folder or repository</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 폴더 또는 저장소 열기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Open another folder</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 폴더 열기</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1194"/>
         <location line="+4"/>
         <source>Tahni</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
     </message>
     <message>
         <location line="-1189"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 브랜치입니다. ↑는 아직 업로드하지 않은 커밋, ↓는 서버에 있지만 아직 받지 않은 커밋입니다.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+3279"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translation>페치</translation>
     </message>
     <message>
         <location line="-3278"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
-        <translation type="unfinished"></translation>
+        <translation>파일을 변경하지 않고 서버에 새 커밋이 있는지 확인합니다(git fetch).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Pull (Get latest)</source>
-        <translation type="unfinished"></translation>
+        <translation>풀(최신 가져오기)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+1814"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
-        <translation type="unfinished"></translation>
+        <translation>서버의 새 커밋을 내려받아 이 브랜치에 병합합니다(git pull).</translation>
     </message>
     <message>
         <location line="-1811"/>
         <location line="+204"/>
         <location line="+1598"/>
         <source>Push (Upload)</source>
-        <translation type="unfinished"></translation>
+        <translation>푸시(업로드)</translation>
     </message>
     <message>
         <location line="-1801"/>
         <location line="+1804"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
-        <translation type="unfinished"></translation>
+        <translation>저장한 버전(커밋)을 서버에 업로드합니다(git push).</translation>
     </message>
     <message>
         <location line="-1802"/>
         <source>Merge...</source>
-        <translation type="unfinished"></translation>
+        <translation>병합...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Bring another branch&apos;s changes into this one (git merge).</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 브랜치의 변경 내용을 이 브랜치로 가져옵니다(git merge).</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Clone...</source>
-        <translation type="unfinished"></translation>
+        <translation>복제...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+934"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
-        <translation type="unfinished"></translation>
+        <translation>서버에서 이 컴퓨터로 저장소를 복사합니다(git clone).</translation>
     </message>
     <message>
         <location line="-929"/>
         <source>Simple</source>
-        <translation type="unfinished"></translation>
+        <translation>간단</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Simple: save versions and bring old ones back.</source>
-        <translation type="unfinished"></translation>
+        <translation>간단: 버전을 저장하고 이전 버전을 되살립니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Full</source>
-        <translation type="unfinished"></translation>
+        <translation>전체</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Full: branches, history, remotes, tags and more.</source>
-        <translation type="unfinished"></translation>
+        <translation>전체: 브랜치, 기록, 원격, 태그 등.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>가이드</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Step by step: your name, a host, the first commit and the first push.</source>
-        <translation type="unfinished"></translation>
+        <translation>단계별 안내: 이름, 호스트, 첫 커밋, 첫 푸시.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Terminal</source>
-        <translation type="unfinished">터미널</translation>
+        <translation>터미널</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show or hide your own terminal, open in this repository.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 저장소에서 열린 내 터미널을 표시하거나 숨깁니다.</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+394"/>
         <source>More</source>
-        <translation type="unfinished"></translation>
+        <translation>더 보기</translation>
     </message>
     <message>
         <location line="-393"/>
         <location line="+394"/>
         <source>The buttons that do not fit in this window</source>
-        <translation type="unfinished"></translation>
+        <translation>이 창에 다 들어가지 않는 버튼</translation>
     </message>
     <message>
         <location line="-388"/>
         <source>Read the repository again</source>
-        <translation type="unfinished"></translation>
+        <translation>저장소 다시 읽기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Refresh</source>
-        <translation type="unfinished">새로 고침</translation>
+        <translation>새로 고침</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Open a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>폴더 열기</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Tell git who you are</source>
-        <translation type="unfinished"></translation>
+        <translation>git에 내 정보 알려 주기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your name and email go on every commit you make.</source>
-        <translation type="unfinished"></translation>
+        <translation>이름과 이메일은 내가 만드는 모든 커밋에 기록됩니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1"/>
         <source>Your name</source>
-        <translation type="unfinished"></translation>
+        <translation>이름</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>you@example.com</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>you@example.com</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your email</source>
-        <translation type="unfinished"></translation>
+        <translation>이메일</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save</source>
-        <translation type="unfinished">저장</translation>
+        <translation>저장</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Saves your name and email for all your repositories (git config --global).</source>
-        <translation type="unfinished"></translation>
+        <translation>이름과 이메일을 모든 저장소에 사용하도록 저장합니다(git config --global).</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Connect a host</source>
-        <translation type="unfinished"></translation>
+        <translation>호스트 연결</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Make an empty repository on your host, then paste its address.</source>
-        <translation type="unfinished"></translation>
+        <translation>호스트에 빈 저장소를 만든 다음 주소를 붙여넣으세요.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Host</source>
-        <translation type="unfinished"></translation>
+        <translation>호스트</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Create repository</source>
-        <translation type="unfinished"></translation>
+        <translation>저장소 만들기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Opens the host&apos;s &quot;new repository&quot; page in your browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>호스트의 &quot;새 저장소&quot; 페이지를 브라우저에서 엽니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Connect...</source>
-        <translation type="unfinished"></translation>
+        <translation>연결...</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Paste the new repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 저장소의 주소를 붙여넣으세요.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save your first version</source>
-        <translation type="unfinished"></translation>
+        <translation>첫 버전 저장</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tick the files, write what you did, press Commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일을 선택하고 한 일을 적은 다음 [커밋]을 누르세요.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to changes</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 사항으로 이동</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Shows the files you changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>변경한 파일을 표시합니다.</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+2298"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 이 폴더에서 버전 관리를 켜세요.</translation>
     </message>
     <message>
         <location line="-2346"/>
         <source>Upload it (push)</source>
-        <translation type="unfinished"></translation>
+        <translation>업로드(푸시)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sends your commits to the host so they&apos;re safe and shareable.</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋을 호스트로 보내 안전하게 보관하고 공유할 수 있게 합니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Upload your commits to the server (git push).</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋을 서버에 업로드합니다(git push).</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Words you will see: a commit is a saved version · push uploads your versions · pull downloads other people&apos;s · a branch is a separate line of work you can merge back. Hover any button to see what it does.</source>
-        <translation type="unfinished"></translation>
+        <translation>자주 보게 될 용어: 커밋은 저장된 버전 · 푸시는 내 버전 업로드 · 풀은 다른 사람의 버전 다운로드 · 브랜치는 나중에 다시 병합할 수 있는 별도의 작업 흐름입니다. 버튼 위에 마우스를 올리면 기능이 표시됩니다.</translation>
     </message>
     <message>
         <location line="+21"/>
@@ -9227,12 +9229,12 @@ Open it anyway?</source>
         <location line="+1754"/>
         <location line="+4"/>
         <source>Abort</source>
-        <translation type="unfinished"></translation>
+        <translation>중단</translation>
     </message>
     <message>
         <location line="-1787"/>
         <source>Stop and put everything back as it was before.</source>
-        <translation type="unfinished"></translation>
+        <translation>중지하고 모든 것을 이전 상태로 되돌립니다.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9240,441 +9242,442 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
-        <translation type="unfinished">계속</translation>
+        <translation>계속</translation>
     </message>
     <message>
         <location line="-1784"/>
         <source>Finish once every conflict is resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 충돌을 해결하면 마무리합니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+10"/>
         <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>파일 %n개에 아직 충돌이 있습니다. [내 쪽 유지] 또는 [상대 쪽 유지]를 선택하거나, 파일을 편집한 다음 [해결됨으로 표시]를 누르세요.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation type="unfinished"></translation>
+        <translation>중지하고 파일을 시작 전 상태로 되돌리시겠습니까?</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Branches, remotes, tags and stashes</source>
-        <translation type="unfinished"></translation>
+        <translation>브랜치, 원격, 태그, 스태시</translation>
     </message>
     <message>
         <location line="+38"/>
         <location line="+1"/>
         <source>New branch name</source>
-        <translation type="unfinished"></translation>
+        <translation>새 브랜치 이름</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Create</source>
-        <translation type="unfinished"></translation>
+        <translation>만들기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Make a new branch from where you are now and switch to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 위치에서 새 브랜치를 만들고 전환합니다.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>+ Add remote</source>
-        <translation type="unfinished"></translation>
+        <translation>+ 원격 추가</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Connect this repository to a server (GitHub, GitLab, ...).</source>
-        <translation type="unfinished"></translation>
+        <translation>이 저장소를 서버(GitHub, GitLab 등)에 연결합니다.</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+1"/>
         <source>Stash note</source>
-        <translation type="unfinished"></translation>
+        <translation>스태시 메모</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stash</source>
-        <translation type="unfinished"></translation>
+        <translation>스태시</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Put your uncommitted changes aside so the files are clean; Pop brings them back (git stash).</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋하지 않은 변경 내용을 잠시 치워 두어 파일을 깨끗한 상태로 만듭니다. [팝]으로 되가져올 수 있습니다(git stash).</translation>
     </message>
     <message>
         <location line="+38"/>
         <location line="+40"/>
         <source>History</source>
-        <translation type="unfinished">기록</translation>
+        <translation>기록</translation>
     </message>
     <message>
         <location line="-29"/>
         <location line="+3029"/>
         <source>Reword...</source>
-        <translation type="unfinished"></translation>
+        <translation>메시지 수정...</translation>
     </message>
     <message>
         <location line="-3029"/>
         <source>Change the message of the selected commits.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 커밋의 메시지를 변경합니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+3028"/>
         <source>Squash...</source>
-        <translation type="unfinished"></translation>
+        <translation>스쿼시...</translation>
     </message>
     <message>
         <location line="-3028"/>
         <source>Join the selected commits into one.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 커밋을 하나로 합칩니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+3027"/>
         <source>Drop...</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제...</translation>
     </message>
     <message>
         <location line="-3027"/>
         <source>Remove the selected commits from this branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 커밋을 이 브랜치에서 제거합니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reorder or split...</source>
-        <translation type="unfinished"></translation>
+        <translation>순서 변경 또는 분할...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move commits up or down, or split one into several. Shows the new history before anything changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋을 위아래로 옮기거나 하나를 여러 개로 분할합니다. 변경하기 전에 새 기록을 보여 줍니다.</translation>
     </message>
     <message>
         <location line="+111"/>
         <source>Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 사항</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tick all</source>
-        <translation type="unfinished"></translation>
+        <translation>모두 선택</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Include every changed file in the next commit (git add -A).</source>
-        <translation type="unfinished"></translation>
+        <translation>변경된 모든 파일을 다음 커밋에 포함합니다(git add -A).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Untick all</source>
-        <translation type="unfinished"></translation>
+        <translation>모두 선택 해제</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Include nothing yet (git reset).</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 아무것도 포함하지 않습니다(git reset).</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Discard all...</source>
-        <translation type="unfinished"></translation>
+        <translation>모두 버리기...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away every uncommitted change. Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋하지 않은 모든 변경 내용을 버립니다. Notepatra가 먼저 사본을 보관하므로 [실행 취소]로 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Discard all changes</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 변경 내용 버리기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away every change you have not committed, new files included? Notepatra keeps a copy first, so Undo in the activity log brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>새 파일을 포함해 커밋하지 않은 모든 변경 내용을 버리시겠습니까? Notepatra가 먼저 사본을 보관하므로 활동 로그의 [실행 취소]로 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2909"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>버리기</translation>
     </message>
     <message>
         <location line="-2898"/>
         <source>Changed files</source>
-        <translation type="unfinished"></translation>
+        <translation>변경된 파일</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+128"/>
         <location line="+195"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>파일</translation>
     </message>
     <message>
         <location line="-323"/>
         <source>Status</source>
-        <translation type="unfinished">상태</translation>
+        <translation>상태</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ticked files go into the next commit. Click a file to see what changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 파일이 다음 커밋에 포함됩니다. 파일을 클릭하면 변경 내용을 볼 수 있습니다.</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Describe what you changed</source>
-        <translation type="unfinished"></translation>
+        <translation>변경한 내용을 설명하세요</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Commit message</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋 메시지</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Commit &amp;&amp; Push</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋 &amp;&amp; 푸시</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save a version and upload it to the server in one go.</source>
-        <translation type="unfinished"></translation>
+        <translation>버전을 저장하고 한 번에 서버에 업로드합니다.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save the ticked files as a new version with your message (git commit). Nothing ticked: every change goes in. %1 in the message does the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 파일을 메시지와 함께 새 버전으로 저장합니다(git commit). 아무것도 선택하지 않으면 모든 변경 내용이 포함됩니다. 메시지 입력란에서 %1을(를) 눌러도 같습니다.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commit (Save version)</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋(버전 저장)</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select a commit in History to see who changed what.</source>
-        <translation type="unfinished"></translation>
+        <translation>[기록]에서 커밋을 선택하면 누가 무엇을 바꿨는지 볼 수 있습니다.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Files in this commit</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋의 파일</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Click a file to compare it with the version before.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일을 클릭하면 이전 버전과 비교할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Checkout</source>
-        <translation type="unfinished"></translation>
+        <translation>체크아웃</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Look at the files exactly as they were in this commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋 당시의 파일을 그대로 봅니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2697"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>되돌리기</translation>
     </message>
     <message>
         <location line="-2696"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋을 취소하는 새 커밋을 추가합니다. 이미 서버에 있는 커밋에도 안전합니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+2699"/>
         <source>Cherry-pick</source>
-        <translation type="unfinished"></translation>
+        <translation>체리픽</translation>
     </message>
     <message>
         <location line="-2699"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋의 변경 내용을 내 브랜치로 복사합니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Tag...</source>
-        <translation type="unfinished"></translation>
+        <translation>태그...</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Give this commit a name, such as v1.0.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 커밋에 v1.0 같은 이름을 붙입니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reset here...</source>
-        <translation type="unfinished"></translation>
+        <translation>여기로 리셋...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move your branch back to this commit (soft, mixed or hard).</source>
-        <translation type="unfinished"></translation>
+        <translation>브랜치를 이 커밋으로 되돌립니다(소프트, 혼합, 하드).</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Check out %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 체크아웃</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your files will show this old version, outside any branch. Switch back to a branch to keep working, or create a branch here.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일이 어떤 브랜치에도 속하지 않은 이 이전 버전으로 표시됩니다. 계속 작업하려면 브랜치로 다시 전환하거나 여기에서 브랜치를 만드세요.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2469"/>
         <location line="+136"/>
         <source>Check out</source>
-        <translation type="unfinished"></translation>
+        <translation>체크아웃</translation>
     </message>
     <message>
         <location line="-2565"/>
         <source>HEAD</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>HEAD</translation>
     </message>
     <message>
         <location line="+35"/>
         <source>Save a version whenever you like. Compare any two, or bring an old one back. Word and Excel files show what changed inside them.</source>
-        <translation type="unfinished"></translation>
+        <translation>언제든지 버전을 저장하세요. 두 버전을 비교하거나 이전 버전을 되살릴 수 있습니다. Word와 Excel 파일은 내부에서 무엇이 바뀌었는지 보여 줍니다.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>What did you change? (optional)</source>
-        <translation type="unfinished"></translation>
+        <translation>무엇을 바꾸셨나요? (선택 사항)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Version note</source>
-        <translation type="unfinished"></translation>
+        <translation>버전 메모</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save a version</source>
-        <translation type="unfinished"></translation>
+        <translation>버전 저장</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Saves every file in this folder as a new version.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 폴더의 모든 파일을 새 버전으로 저장합니다.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Saved versions</source>
-        <translation type="unfinished"></translation>
+        <translation>저장된 버전</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>See changes</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 내용 보기</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Show what changed in this version.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 버전에서 무엇이 바뀌었는지 보여 줍니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+1951"/>
         <source>Restore this version</source>
-        <translation type="unfinished"></translation>
+        <translation>이 버전 복원</translation>
     </message>
     <message>
         <location line="-1950"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 파일을 이 버전으로 되돌립니다. 현재 상태가 먼저 버전으로 저장되므로 잃는 것은 없습니다.</translation>
     </message>
     <message>
         <location line="+29"/>
         <location line="+5"/>
         <source>Files in this version</source>
-        <translation type="unfinished"></translation>
+        <translation>이 버전의 파일</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>변경</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Click a file to see what changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>파일을 클릭하면 변경 내용을 볼 수 있습니다.</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Keep versions of your work</source>
-        <translation type="unfinished"></translation>
+        <translation>작업 버전 보관하기</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Turn on versions for this folder</source>
-        <translation type="unfinished"></translation>
+        <translation>이 폴더에서 버전 관리 켜기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Starts keeping versions of this folder (git init). Nothing is uploaded anywhere.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 폴더의 버전 보관을 시작합니다(git init). 아무 곳에도 업로드하지 않습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Clone a repository...</source>
-        <translation type="unfinished"></translation>
+        <translation>저장소 복제...</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open another folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 폴더 열기...</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Pick a different folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>다른 폴더를 선택합니다.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>뒤로</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Back to the list</source>
-        <translation type="unfinished"></translation>
+        <translation>목록으로 돌아가기</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>What changed</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 내용</translation>
     </message>
     <message>
         <location line="+22"/>
         <location line="+40"/>
         <source>Git activity</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 활동</translation>
     </message>
     <message>
         <location line="-39"/>
         <location line="+2"/>
         <source>what the buttons ran, and what it did</source>
-        <translation type="unfinished"></translation>
+        <translation>버튼이 실행한 명령과 그 결과</translation>
     </message>
     <message>
         <location line="+8"/>
@@ -9683,861 +9686,866 @@ Open it anyway?</source>
         <location line="+136"/>
         <location line="+9"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 취소</translation>
     </message>
     <message>
         <location line="-2138"/>
         <source>Put things back as they were before the selected action.</source>
-        <translation type="unfinished"></translation>
+        <translation>선택한 작업 이전 상태로 되돌립니다.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Show the activity log and the terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>활동 로그와 터미널 표시</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Time</source>
-        <translation type="unfinished">시간</translation>
+        <translation>시간</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>What</source>
-        <translation type="unfinished"></translation>
+        <translation>내용</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>From</source>
-        <translation type="unfinished"></translation>
+        <translation>출처</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Result</source>
-        <translation type="unfinished"></translation>
+        <translation>결과</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Commands and output</source>
-        <translation type="unfinished"></translation>
+        <translation>명령과 출력</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Select an action to see the exact commands, their output, and what it did.</source>
-        <translation type="unfinished"></translation>
+        <translation>작업을 선택하면 정확한 명령, 출력, 수행한 내용을 볼 수 있습니다.</translation>
     </message>
     <message>
         <location line="+30"/>
         <source>Your terminal</source>
-        <translation type="unfinished"></translation>
+        <translation>내 터미널</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+2"/>
         <source>type any command; the panels above follow along</source>
-        <translation type="unfinished"></translation>
+        <translation>아무 명령이나 입력하세요. 위의 패널이 따라서 업데이트됩니다</translation>
     </message>
     <message>
         <location line="+41"/>
         <source>opening...</source>
-        <translation type="unfinished"></translation>
+        <translation>여는 중...</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Git is not installed on this computer. Install it from git-scm.com, then open this tab again.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 컴퓨터에 Git이 설치되어 있지 않습니다. git-scm.com에서 설치한 다음 이 탭을 다시 여세요.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open a file from a project, or choose a folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>프로젝트의 파일을 열거나 폴더를 선택하세요.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>%1 is your home folder. Choose a project folder inside it to keep versions of.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) 홈 폴더입니다. 버전을 보관할 프로젝트 폴더를 그 안에서 선택하세요.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 doesn&apos;t keep versions yet. Turn them on to save versions of your files and bring old ones back; nothing is uploaded unless you connect a server.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) 아직 버전을 보관하지 않습니다. 켜면 파일의 버전을 저장하고 이전 버전을 되살릴 수 있습니다. 서버를 연결하지 않으면 아무것도 업로드되지 않습니다.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>no versions yet</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 버전 없음</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Tahni · %1</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni · %1</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>%n commit(s) loaded, more as you scroll</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>커밋 %n개를 불러왔습니다. 스크롤하면 더 불러옵니다</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+1"/>
         <source>%n commit(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>커밋 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location line="+189"/>
         <source>Make the window taller to see this step&apos;s buttons.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 단계의 버튼을 보려면 창을 더 길게 늘리세요.</translation>
     </message>
     <message>
         <location line="+322"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
-        <translation type="unfinished"></translation>
+        <translation>Git이 이 저장소를 읽을 수 없습니다. 폴더가 이동되었거나 삭제되었나요?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Git couldn&apos;t read this repository: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Git이 이 저장소를 읽을 수 없습니다: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>No versions saved yet. Press Save a version to keep the first one.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 저장된 버전이 없습니다. [버전 저장]을 눌러 첫 버전을 보관하세요.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Nothing changed since the last version.</source>
-        <translation type="unfinished"></translation>
+        <translation>마지막 버전 이후 변경된 내용이 없습니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n file(s) changed since the last version.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>마지막 버전 이후 파일 %n개가 변경되었습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Versions of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 버전</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>no branch (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>브랜치 없음(%1)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>(not on a server yet)</source>
-        <translation type="unfinished"></translation>
+        <translation>(아직 서버에 없음)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Publish branch</source>
-        <translation type="unfinished"></translation>
+        <translation>브랜치 게시</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Upload this branch to the server for the first time (git push -u).</source>
-        <translation type="unfinished"></translation>
+        <translation>이 브랜치를 처음으로 서버에 업로드합니다(git push -u).</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>This branch isn&apos;t connected to a server branch yet. Publish it first.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 브랜치는 아직 서버 브랜치에 연결되지 않았습니다. 먼저 게시하세요.</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Local branches</source>
-        <translation type="unfinished"></translation>
+        <translation>로컬 브랜치</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>local only</source>
-        <translation type="unfinished"></translation>
+        <translation>로컬 전용</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 is only on this computer. Right-click &gt; Publish to upload it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) 이 컴퓨터에만 있습니다. 업로드하려면 마우스 오른쪽 버튼 &gt; [게시]를 선택하세요.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>%1 follows %2. Click to switch to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1은(는) %2을(를) 따릅니다. 클릭하면 전환합니다.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>You&apos;re on %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 %1에 있습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Remotes</source>
-        <translation type="unfinished"></translation>
+        <translation>원격</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>%1 on the server. Double-click to work on it here.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버의 %1입니다. 두 번 클릭하면 여기에서 작업할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>No server yet</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 서버 없음</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Tags</source>
-        <translation type="unfinished"></translation>
+        <translation>태그</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Stashes</source>
-        <translation type="unfinished"></translation>
+        <translation>스태시</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Right-click it, or press Enter, to Pop (bring back) or Drop (throw away).</source>
-        <translation type="unfinished"></translation>
+        <translation>마우스 오른쪽 버튼을 클릭하거나 Enter 키를 눌러 [팝](되가져오기) 또는 [삭제](버리기)를 선택하세요.</translation>
     </message>
     <message>
         <location line="+50"/>
         <location line="+212"/>
         <source>Renamed from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에서 이름 바뀜</translation>
     </message>
     <message>
         <location line="-204"/>
         <source>Changes: couldn&apos;t be read</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 사항: 읽을 수 없음</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Changes: none, everything is saved</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 사항: 없음, 모두 저장됨</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Changes (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 사항(%1)</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>Merging into %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1(으)로 병합하는 중</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Merging %1 into %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) %2(으)로 병합하는 중</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Continue merge</source>
-        <translation type="unfinished"></translation>
+        <translation>병합 계속</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Abort merge</source>
-        <translation type="unfinished"></translation>
+        <translation>병합 중단</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>History rewrite paused, so you can split a commit: save the pieces as commits, then Continue</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋을 분할할 수 있도록 기록 다시 쓰기가 일시 중지되었습니다. 나눈 부분을 커밋으로 저장한 다음 [계속]을 누르세요</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Rewriting history</source>
-        <translation type="unfinished"></translation>
+        <translation>기록을 다시 쓰는 중</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Abort rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>다시 쓰기 중단</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copying a commit (cherry-pick)</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋 복사 중(체리픽)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Reverting a commit</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋 되돌리는 중</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>&lt;b&gt;%1&lt;/b&gt; — resolve the conflicts, then continue</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; — 충돌을 해결한 다음 계속하세요</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>Keep mine</source>
-        <translation type="unfinished"></translation>
+        <translation>내 쪽 유지</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Use your version of %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 내 버전을 사용합니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Keep theirs</source>
-        <translation type="unfinished"></translation>
+        <translation>상대 쪽 유지</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Use the incoming version of %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 들어오는 버전을 사용합니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Open in editor</source>
-        <translation type="unfinished"></translation>
+        <translation>편집기에서 열기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Choose line by line in the editor, then press Mark resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>편집기에서 줄 단위로 선택한 다음 [해결됨으로 표시]를 누르세요.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Mark resolved</source>
-        <translation type="unfinished"></translation>
+        <translation>해결됨으로 표시</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>You fixed %1 by hand: use it as it is now.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) 직접 수정했다면 현재 내용 그대로 사용합니다.</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>%1 still has conflict markers (&lt;&lt;&lt;&lt;&lt;&lt;&lt; or &gt;&gt;&gt;&gt;&gt;&gt;&gt;). Choose a side, or edit them out first.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 아직 충돌 표시(&lt;&lt;&lt;&lt;&lt;&lt;&lt; 또는 &gt;&gt;&gt;&gt;&gt;&gt;&gt;)가 남아 있습니다. 한쪽을 선택하거나 먼저 편집해서 제거하세요.</translation>
     </message>
     <message numerus="yes">
         <location line="+15"/>
         <source>and %n more file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>외 파일 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>마무리합니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Resolve every file first.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 모든 파일을 해결하세요.</translation>
     </message>
     <message>
         <location line="+12"/>
         <source>Step %1 done</source>
-        <translation type="unfinished"></translation>
+        <translation>%1단계 완료</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Step %1 to do</source>
-        <translation type="unfinished"></translation>
+        <translation>%1단계 할 일</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>%1 &lt;%2&gt;
 %3 · %4</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>%1 &lt;%2&gt;
+%3 · %4</translation>
     </message>
     <message numerus="yes">
         <location line="+23"/>
         <source>%n file(s) in this version</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 버전의 파일 %n개</numerusform>
         </translation>
     </message>
     <message>
         <location line="+14"/>
         <source>%1 in %2</source>
-        <translation type="unfinished">%2에서 %1</translation>
+        <translation>%2의 %1</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>(nothing)</source>
-        <translation type="unfinished"></translation>
+        <translation>(없음)</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>%1: your changes</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 내 변경 내용</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Last commit</source>
-        <translation type="unfinished"></translation>
+        <translation>마지막 커밋</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Working copy</source>
-        <translation type="unfinished">작업 사본</translation>
+        <translation>작업 사본</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Comparing...</source>
-        <translation type="unfinished"></translation>
+        <translation>비교하는 중...</translation>
     </message>
     <message>
         <location line="+58"/>
         <source>Are you sure?</source>
-        <translation type="unfinished"></translation>
+        <translation>계속하시겠습니까?</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go ahead</source>
-        <translation type="unfinished"></translation>
+        <translation>계속 진행</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Done.</source>
-        <translation type="unfinished"></translation>
+        <translation>완료되었습니다.</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>%1: done.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: 완료되었습니다.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>That didn&apos;t work.</source>
-        <translation type="unfinished"></translation>
+        <translation>작업이 실패했습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Use Add remote &gt; Test connection to check the address and sign-in.</source>
-        <translation type="unfinished"></translation>
+        <translation>[원격 추가] &gt; [연결 테스트]로 주소와 로그인을 확인하세요.</translation>
     </message>
     <message>
         <location line="+87"/>
         <source>Connect a server first: Add remote, then Push.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 서버를 연결하세요: [원격 추가]한 다음 [푸시]하세요.</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>There is no other branch to merge yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 병합할 다른 브랜치가 없습니다.</translation>
     </message>
     <message>
         <location line="+50"/>
         <location line="+79"/>
         <source>Checking %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 확인하는 중...</translation>
     </message>
     <message>
         <location line="-72"/>
         <location line="+77"/>
         <source>Connected. The repository is there and you can read it.</source>
-        <translation type="unfinished"></translation>
+        <translation>연결되었습니다. 저장소가 있으며 읽을 수 있습니다.</translation>
     </message>
     <message>
         <location line="-75"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버에 로그인해야 합니다. HTTPS는 처음에 git이 토큰을 묻고, SSH는 공개 키를 계정에 추가해야 합니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
-        <translation type="unfinished"></translation>
+        <translation>해당 주소에서 아무것도 찾을 수 없습니다. 주소를 확인하고 저장소가 있는지, 접근 권한이 있는지 확인하세요.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Couldn&apos;t reach the server. Check your internet connection and the address.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버에 연결할 수 없습니다. 인터넷 연결과 주소를 확인하세요.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Adding %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 추가하는 중...</translation>
     </message>
     <message>
         <location line="+69"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
-        <translation type="unfinished"></translation>
+        <translation>아직 없는 폴더를 선택하세요. 사본이 그곳에 만들어집니다.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Cloning...</source>
-        <translation type="unfinished"></translation>
+        <translation>복제하는 중...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Clone</source>
-        <translation type="unfinished"></translation>
+        <translation>복제</translation>
     </message>
     <message>
         <location line="+31"/>
         <source>Turning on versions</source>
-        <translation type="unfinished"></translation>
+        <translation>버전 관리를 켜는 중</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Write a short message saying what you changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>무엇을 바꿨는지 짧은 메시지를 적으세요.</translation>
     </message>
     <message>
         <location line="+48"/>
         <source>Version of %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 버전</translation>
     </message>
     <message>
         <location line="+43"/>
         <source>Bring every file back to the version from %1? Your current files are saved as a version first, so you can come back to them.</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 파일을 %1의 버전으로 되돌리시겠습니까? 현재 파일이 먼저 버전으로 저장되므로 나중에 다시 돌아올 수 있습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Restore</source>
-        <translation type="unfinished"></translation>
+        <translation>복원</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Select one or more commits in History first.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 [기록]에서 커밋을 하나 이상 선택하세요.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Switch to a branch first; history is rewritten on a branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>먼저 브랜치로 전환하세요. 기록 다시 쓰기는 브랜치에서 수행됩니다.</translation>
     </message>
     <message>
         <location line="+10"/>
         <source>Only commits of the current branch, counted from the newest, can be rewritten. Pick commits on %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 브랜치에서 최신 커밋부터 이어지는 커밋만 다시 쓸 수 있습니다. %1의 커밋을 선택하세요.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>The range includes a merge commit (%1); merges can&apos;t be rewritten here.</source>
-        <translation type="unfinished"></translation>
+        <translation>범위에 병합 커밋(%1)이 포함되어 있습니다. 여기에서는 병합을 다시 쓸 수 없습니다.</translation>
     </message>
     <message>
         <location line="+126"/>
         <source>done</source>
-        <translation type="unfinished"></translation>
+        <translation>완료</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>failed</source>
-        <translation type="unfinished"></translation>
+        <translation>실패</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>paused</source>
-        <translation type="unfinished"></translation>
+        <translation>일시 중지</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>undone</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 취소됨</translation>
     </message>
     <message>
         <location line="+23"/>
         <location line="+59"/>
         <location line="+3"/>
         <source>Already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>이미 실행 취소되었습니다.</translation>
     </message>
     <message>
         <location line="-60"/>
         <location line="+62"/>
         <source>Nothing to undo.</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 취소할 것이 없습니다.</translation>
     </message>
     <message>
         <location line="-56"/>
         <location line="+64"/>
         <source>What this did: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>수행한 작업: %1</translation>
     </message>
     <message>
         <location line="-57"/>
         <source>exit 0</source>
-        <translation type="unfinished"></translation>
+        <translation>종료 0</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+63"/>
         <source>exit %1</source>
-        <translation type="unfinished"></translation>
+        <translation>종료 %1</translation>
     </message>
     <message>
         <location line="-26"/>
         <source>Select an action in the list to undo it.</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 취소하려면 목록에서 작업을 선택하세요.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>from the %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에서</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Problem: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>문제: %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>ok</source>
-        <translation type="unfinished"></translation>
+        <translation>성공</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>That action is already undone.</source>
-        <translation type="unfinished"></translation>
+        <translation>해당 작업은 이미 실행 취소되었습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>That action is no longer in the log.</source>
-        <translation type="unfinished"></translation>
+        <translation>해당 작업이 더 이상 로그에 없습니다.</translation>
     </message>
     <message>
         <location line="+12"/>
         <location line="+9"/>
         <source>Undo anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>그래도 실행 취소</translation>
     </message>
     <message>
         <location line="+46"/>
         <source>Switch to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1(으)로 전환</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>%1
 
 Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1
+
+그래도 전환하시겠습니까? Notepatra가 먼저 편집 내용의 사본을 보관하므로 [실행 취소]로 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Switch anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>그래도 전환</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Publish to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 게시</translation>
     </message>
     <message>
         <location line="+8"/>
         <location line="+101"/>
         <source>Merge into %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1(으)로 병합</translation>
     </message>
     <message>
         <location line="-99"/>
         <location line="+66"/>
         <source>Rename...</source>
-        <translation type="unfinished">이름 바꾸기...</translation>
+        <translation>이름 바꾸기...</translation>
     </message>
     <message>
         <location line="-65"/>
         <source>Rename branch</source>
-        <translation type="unfinished"></translation>
+        <translation>브랜치 이름 바꾸기</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+66"/>
         <source>New name for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 새 이름:</translation>
     </message>
     <message>
         <location line="-55"/>
         <source>Delete...</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+8"/>
         <source>Delete branch</source>
-        <translation type="unfinished"></translation>
+        <translation>브랜치 삭제</translation>
     </message>
     <message>
         <location line="-7"/>
         <source>Delete the branch %1 on this computer? Undo brings it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 컴퓨터에서 %1 브랜치를 삭제하시겠습니까? [실행 취소]로 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Delete</source>
-        <translation type="unfinished">삭제</translation>
+        <translation>삭제</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Delete anyway</source>
-        <translation type="unfinished"></translation>
+        <translation>그래도 삭제</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+70"/>
         <source>Push %1 here</source>
-        <translation type="unfinished"></translation>
+        <translation>%1을(를) 여기로 푸시</translation>
     </message>
     <message>
         <location line="-62"/>
         <source>Copy address</source>
-        <translation type="unfinished"></translation>
+        <translation>주소 복사</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Open on %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에서 열기</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Change address...</source>
-        <translation type="unfinished"></translation>
+        <translation>주소 변경...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change address</source>
-        <translation type="unfinished"></translation>
+        <translation>주소 변경</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New address for %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 새 주소:</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Rename remote</source>
-        <translation type="unfinished"></translation>
+        <translation>원격 이름 바꾸기</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Remove...</source>
-        <translation type="unfinished"></translation>
+        <translation>제거...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove remote</source>
-        <translation type="unfinished"></translation>
+        <translation>원격 제거</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Forget the server %1? Nothing on the server is deleted.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버 %1을(를) 목록에서 지우시겠습니까? 서버의 내용은 아무것도 삭제되지 않습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>제거</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Work on it here (track)</source>
-        <translation type="unfinished"></translation>
+        <translation>여기에서 작업(추적)</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Delete on server...</source>
-        <translation type="unfinished"></translation>
+        <translation>서버에서 삭제...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+4"/>
         <source>Delete on server</source>
-        <translation type="unfinished"></translation>
+        <translation>서버에서 삭제</translation>
     </message>
     <message>
         <location line="-3"/>
         <source>Delete the branch %1 from the server %2? Other people lose it too. Undo can put it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버 %2에서 %1 브랜치를 삭제하시겠습니까? 다른 사람도 이 브랜치를 잃게 됩니다. [실행 취소]로 되돌릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Push tag to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>태그를 %1에 푸시</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Delete tag</source>
-        <translation type="unfinished"></translation>
+        <translation>태그 삭제</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Pop (bring back)</source>
-        <translation type="unfinished"></translation>
+        <translation>팝(되가져오기)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Apply (keep it in the list)</source>
-        <translation type="unfinished"></translation>
+        <translation>적용(목록에 유지)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Drop (throw away)...</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제(버리기)...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop stash</source>
-        <translation type="unfinished"></translation>
+        <translation>스태시 삭제</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Throw away these put-aside changes? Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>잠시 치워 둔 이 변경 내용을 버리시겠습니까? [실행 취소]로 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Create branch here...</source>
-        <translation type="unfinished"></translation>
+        <translation>여기에 브랜치 만들기...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>New branch</source>
-        <translation type="unfinished"></translation>
+        <translation>새 브랜치</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Name of the new branch at %1:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에 만들 새 브랜치의 이름:</translation>
     </message>
     <message>
         <location line="+28"/>
         <source>Copy commit id</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋 ID 복사</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Show changes</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 내용 보기</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Open file</source>
-        <translation type="unfinished">파일 열기</translation>
+        <translation>파일 열기</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Discard changes...</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 내용 버리기...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Discard changes</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 내용 버리기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1의 변경 내용을 버리시겠습니까? Notepatra가 먼저 사본을 보관하므로 [실행 취소]로 되살릴 수 있습니다.</translation>
     </message>
 </context>
 <context>
@@ -10545,32 +10553,32 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+937"/>
         <source>Undo: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 취소: %1</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>How should this be undone?</source>
-        <translation type="unfinished"></translation>
+        <translation>어떻게 실행 취소할까요?</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버의 브랜치를 다시 씁니다. 이미 페치한 사람에게는 서버에 더 이상 없는 커밋이 남게 됩니다.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>I understand, move the server back</source>
-        <translation type="unfinished"></translation>
+        <translation>이해했습니다. 서버를 되돌립니다</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cancel</source>
-        <translation type="unfinished">취소</translation>
+        <translation>취소</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Undo</source>
-        <translation type="unfinished"></translation>
+        <translation>실행 취소</translation>
     </message>
 </context>
 <context>
@@ -12380,7 +12388,13 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 &lt;/ul&gt;
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;h3&gt;Tahni (git)&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Tahni&lt;/b&gt;는 기본 제공 git 클라이언트입니다. 아이콘 행의 &lt;b&gt;Tahni&lt;/b&gt; 버튼, &lt;b&gt;도구 &amp;gt; Tahni&lt;/b&gt; 또는 &lt;code&gt;%1&lt;/code&gt;(으)로 현재 파일의 폴더에 대해 엽니다. 버전 저장, 브랜치 전환과 병합, 기록 보기, 푸시와 풀을 할 수 있으며 모든 작업은 &lt;b&gt;실행 취소&lt;/b&gt;할 수 있습니다.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;git&lt;/code&gt;을 실행하므로 git이 설치되어 있어야 합니다. &lt;b&gt;Git 활동&lt;/b&gt;에는 각 버튼이 실행한 git 명령이 표시되고, &lt;b&gt;내 터미널&lt;/b&gt;에서는 어떤 git 명령이든 입력할 수 있으며 패널이 그에 맞춰 업데이트됩니다.&lt;/li&gt;
+&lt;/ul&gt;
+
+</translation>
     </message>
     <message>
         <location line="+7"/>
@@ -12562,58 +12576,59 @@ All processing is LOCAL. Nothing leaves your machine.</source>
     <message>
         <location line="+226"/>
         <source>Show Control Characters and Line Breaks</source>
-        <translation type="unfinished"></translation>
+        <translation>제어 문자 및 줄 바꿈 표시</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Control characters such as ESC and BEL, and the line breaks that are not CR or LF: vertical tab, form feed, next line, line and paragraph separator</source>
-        <translation type="unfinished"></translation>
+        <translation>ESC, BEL 같은 제어 문자와 CR, LF가 아닌 줄 바꿈: 세로 탭, 폼 피드, 다음 줄, 줄 구분 기호와 단락 구분 기호</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Format Characters and Special Spaces</source>
-        <translation type="unfinished"></translation>
+        <translation>서식 문자 및 특수 공백 표시</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Zero-width and bidirectional formatting characters, the byte order mark, tag characters, and every space other than the plain one</source>
-        <translation type="unfinished"></translation>
+        <translation>너비가 0인 문자와 양방향 서식 문자, 바이트 순서 표시, 태그 문자, 그리고 일반 공백을 제외한 모든 공백</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Show Default-Ignorable Characters</source>
-        <translation type="unfinished"></translation>
+        <translation>기본 무시 가능 문자 표시</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Characters Unicode lets a font draw as nothing: variation selectors, Hangul fillers, joiners and the format characters among them</source>
-        <translation type="unfinished"></translation>
+        <translation>유니코드에서 글꼴이 아무것도 그리지 않아도 되는 문자: 이형 선택자, 한글 채움 문자, 결합 문자 및 그중의 서식 문자</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Symbol Labels</source>
-        <translation type="unfinished"></translation>
+        <translation>기호 레이블</translation>
     </message>
     <message>
         <location line="+22"/>
         <source>Short Name</source>
-        <translation type="unfinished"></translation>
+        <translation>약어</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Code Point</source>
-        <translation type="unfinished"></translation>
+        <translation>코드 포인트</translation>
     </message>
     <message>
         <location line="+255"/>
         <location filename="../src/mainwindow_gittool.cpp" line="+151"/>
         <source>Tahni</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Opens Tahni, the built-in git client: save versions, branches, history, push and pull, with Undo for every action.</source>
-        <translation type="unfinished"></translation>
+        <translation>기본 제공 git 클라이언트인 Tahni를 엽니다: 버전 저장, 브랜치, 기록, 푸시와 풀. 모든 작업을 실행 취소할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+225"/>
@@ -13356,7 +13371,10 @@ Notepatra를 다시 시작하세요.</translation>
 
 GIT
   %1Tahni (versions, branches, Undo)</source>
-        <translation type="unfinished"></translation>
+        <translation>
+
+GIT
+  %1Tahni(버전, 브랜치, 실행 취소)</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -13807,7 +13825,7 @@ INSERT
     <message>
         <location line="+3"/>
         <source>Open Tahni, the git client: branches, history, commit, push and pull</source>
-        <translation type="unfinished"></translation>
+        <translation>git 클라이언트 Tahni 열기: 브랜치, 기록, 커밋, 푸시, 풀</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -13891,7 +13909,7 @@ INSERT
     <message>
         <location line="+101"/>
         <source>Unsaved edits from the last session were not replayed: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>지난 세션의 저장되지 않은 편집 내용을 다시 적용하지 않았습니다: %1.</translation>
     </message>
     <message>
         <location line="+265"/>
@@ -13912,7 +13930,7 @@ To retry, remove the problematic entry from that file, then rename it back to se
     <message>
         <location line="+88"/>
         <source>The latest edits of tab &quot;%1&quot; were not replayed: %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>탭 &quot;%1&quot;의 최근 편집 내용을 다시 적용하지 않았습니다: %2.</translation>
     </message>
     <message>
         <location line="+41"/>
@@ -13945,7 +13963,9 @@ To retry, remove the problematic entry from that file, then rename it back to se
         <source>The Git action took &quot;%1&quot; out of the folder.
 
 Keep this file in editor?</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 작업으로 &quot;%1&quot;이(가) 폴더에서 빠졌습니다.
+
+이 파일을 편집기에 유지하시겠습니까?</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -13969,7 +13989,12 @@ Do you want to reload it?
 
   Yes = Reload from disk (lose your changes)
   No = Keep your version</source>
-        <translation type="unfinished"></translation>
+        <translation>Git 작업으로 &quot;%1&quot;이(가) 변경되었으며, 해당 탭에 저장하지 않은 변경 내용이 있습니다.
+
+다시 불러오시겠습니까?
+
+  예 = 디스크에서 다시 불러오기(변경 내용 손실)
+  아니요 = 현재 버전 유지</translation>
     </message>
     <message>
         <location line="+5"/>
@@ -14175,12 +14200,12 @@ Notepatra v%1</translation>
     <message>
         <location filename="../src/mainwindow_gittool.cpp" line="-37"/>
         <source>Resolve conflicts - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>충돌 해결 - %1</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>All conflicts resolved. Save the file, then press Mark resolved in Tahni.</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 충돌을 해결했습니다. 파일을 저장한 다음 Tahni에서 [해결됨으로 표시]를 누르세요.</translation>
     </message>
 </context>
 <context>
@@ -14557,32 +14582,32 @@ Matches per tab:
     <message numerus="yes">
         <location line="-77"/>
         <source>discard the uncommitted changes (staged and unstaged) in %n file(s) in %1</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1에서 파일 %n개의 커밋되지 않은 변경 내용(스테이징됨 및 스테이징 안 됨)을 버림</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+6"/>
         <source>and delete %n untracked file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>그리고 추적되지 않는 파일 %n개 삭제</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Deleted:</source>
-        <translation type="unfinished"></translation>
+        <translation>삭제 대상:</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Data loss risk: the uncommitted changes in these files are thrown away (staged ones too). A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>데이터 손실 위험: 이 파일들의 커밋되지 않은 변경 내용(스테이징된 것 포함)이 버려집니다. 안전 사본이 보관되므로 Tahni의 [실행 취소](또는 git_undo)로 되살릴 수 있습니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>git commit --amend on branch &apos;%1&apos; in %2: replace the last commit (%n staged file(s) added); hooks run</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%2의 &apos;%1&apos; 브랜치에서 git commit --amend: 마지막 커밋을 대체합니다(스테이징된 파일 %n개 추가). 후크가 실행됩니다</numerusform>
         </translation>
     </message>
     <message>
@@ -14611,12 +14636,12 @@ Staged files:
     <message>
         <location line="+4"/>
         <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 &apos;%2&apos; 위치에 &apos;%1&apos; 브랜치를 만들고 전환</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>create branch &apos;%1&apos; at &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 &apos;%2&apos; 위치에 &apos;%1&apos; 브랜치 만들기</translation>
     </message>
     <message>
         <location line="+66"/>
@@ -14626,267 +14651,267 @@ Staged files:
     <message numerus="yes">
         <location line="+79"/>
         <source>git stash push in %1: set aside the changes in %n tracked file(s) (untracked files stay)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1에서 git stash push: 추적 중인 파일 %n개의 변경 내용을 잠시 치워 둠(추적되지 않는 파일은 그대로)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+33"/>
         <source>git stash drop in %1: delete stash@{%2} (&apos;%3&apos;)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에서 git stash drop: stash@{%2}(&apos;%3&apos;) 삭제</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>A copy is kept, so Undo in Tahni (or git_undo) can bring the stash back.</source>
-        <translation type="unfinished"></translation>
+        <translation>사본이 보관되므로 Tahni의 [실행 취소](또는 git_undo)로 스태시를 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and drop it if it applies cleanly</source>
         <extracomment>%1 is the git stash action, pop or apply (kept in English).</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 git stash %1: stash@{%3}(&apos;%4&apos;)을(를) 다시 적용하고 깔끔하게 적용되면 삭제</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>git stash %1 in %2: re-apply stash@{%3} (&apos;%4&apos;) and keep it</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 git stash %1: stash@{%3}(&apos;%4&apos;)을(를) 다시 적용하고 유지</translation>
     </message>
     <message numerus="yes">
         <location line="+39"/>
         <source>git fetch --all --prune in %1: download what is new from %n remote(s) (network; your files and branches do not change)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1에서 git fetch --all --prune: 원격 %n개에서 새 내용을 내려받음(네트워크 사용, 파일과 브랜치는 바뀌지 않음)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+372"/>
         <source>undo in %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에서 실행 취소: %2</translation>
     </message>
     <message numerus="yes">
         <location line="+390"/>
         <source>rewrite history of &apos;%1&apos; in %2: the newest %n commit(s) become %3</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%2에서 &apos;%1&apos;의 기록 다시 쓰기: 최신 커밋 %n개가 %3이(가) 됩니다</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commit ids change. A backup is kept, so Undo in the Git tool (or git_undo) puts the history back.</source>
-        <translation type="unfinished"></translation>
+        <translation>커밋 ID가 바뀝니다. 백업이 보관되므로 Git 도구의 [실행 취소](또는 git_undo)로 기록을 되돌릴 수 있습니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+4"/>
         <source>%n of these commits are already on the server.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>이 커밋 중 %n개는 이미 서버에 있습니다.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+36"/>
         <source>git merge --no-ff &apos;%1&apos; into &apos;%2&apos; in %3 (always makes a merge commit; stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 git merge --no-ff: &apos;%1&apos;을(를) &apos;%2&apos;(으)로 병합(항상 병합 커밋을 만듦, 충돌 시 중지)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git merge &apos;%1&apos; into &apos;%2&apos; in %3 (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 git merge: &apos;%1&apos;을(를) &apos;%2&apos;(으)로 병합(충돌 시 중지)</translation>
     </message>
     <message>
         <location line="+34"/>
         <source>git revert %1 in %2: add a new commit on &apos;%3&apos; that undoes it (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 git revert %1: &apos;%3&apos;에 이를 취소하는 새 커밋 추가(충돌 시 중지)</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>git cherry-pick %1 in %2: copy it onto &apos;%3&apos; as a new commit (stops on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 git cherry-pick %1: 새 커밋으로 &apos;%3&apos;에 복사(충돌 시 중지)</translation>
     </message>
     <message numerus="yes">
         <location line="+70"/>
         <source>mark %n file(s) as resolved in %1 (git add)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1에서 파일 %n개를 해결됨으로 표시(git add)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+16"/>
         <source>resolve %n conflicted file(s) in %1 by keeping our side (the current branch)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1에서 충돌한 파일 %n개를 우리 쪽(현재 브랜치)을 유지하여 해결</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+3"/>
         <source>resolve %n conflicted file(s) in %1 by keeping their side (the incoming change)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1에서 충돌한 파일 %n개를 상대 쪽(들어오는 변경)을 유지하여 해결</numerusform>
         </translation>
     </message>
     <message>
         <location line="+4"/>
         <source>The other side&apos;s changes in these files are dropped. Undo in Tahni (or git_undo) brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>이 파일들에서 다른 쪽의 변경 내용은 버려집니다. Tahni의 [실행 취소](또는 git_undo)로 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+52"/>
         <source>continue the %1 in progress in %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 진행 중인 %1 계속</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>abort the %1 in progress in %2 and go back to how things were before it started</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 진행 중인 %1을(를) 중단하고 시작 전 상태로 되돌림</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Changes made while resolving are thrown away. A safety copy of your files is kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>해결하는 동안 만든 변경 내용은 버려집니다. 파일의 안전 사본은 보관됩니다.</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>create tag &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 %2에 태그 &apos;%1&apos; 만들기</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>create annotated tag &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 %2에 주석 태그 &apos;%1&apos; 만들기</translation>
     </message>
     <message>
         <location line="+19"/>
         <source>delete tag &apos;%1&apos; in %2 (only here, not on the server)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 태그 &apos;%1&apos; 삭제(여기에서만, 서버에서는 삭제 안 함)</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>git push %1 tag &apos;%2&apos; from %3 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 git push %1(으)로 태그 &apos;%2&apos; 푸시(네트워크 사용)</translation>
     </message>
     <message>
         <location line="+91"/>
         <source>check that %1 answers (git ls-remote; network; nothing changes)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1이(가) 응답하는지 확인(git ls-remote, 네트워크 사용, 아무것도 바뀌지 않음)</translation>
     </message>
     <message>
         <location line="+39"/>
         <source>git remote add &apos;%1&apos; %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 git remote add &apos;%1&apos; %2</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>point remote &apos;%1&apos; at %2 in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 원격 &apos;%1&apos;이(가) %2을(를) 가리키게 함</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>rename remote &apos;%1&apos; to &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 원격 &apos;%1&apos;의 이름을 &apos;%2&apos;(으)로 바꿈</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>remove remote &apos;%1&apos; from %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 원격 &apos;%1&apos; 제거</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Its remote-tracking branches go too. Undo in Tahni (or git_undo) adds it back.</source>
-        <translation type="unfinished"></translation>
+        <translation>해당 원격 추적 브랜치도 함께 제거됩니다. Tahni의 [실행 취소](또는 git_undo)로 다시 추가할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+82"/>
         <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3 and switch to it</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 &apos;%2&apos;을(를) 추적하는 로컬 브랜치 &apos;%1&apos;을(를) 만들고 전환</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>create local branch &apos;%1&apos; tracking &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 &apos;%2&apos;을(를) 추적하는 로컬 브랜치 &apos;%1&apos; 만들기</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>git push -u %1 %2 in %3: publish &apos;%2&apos; and link it (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 git push -u %1 %2: &apos;%2&apos;을(를) 게시하고 연결(네트워크 사용, 강제 푸시 안 함)</translation>
     </message>
     <message>
         <location line="+53"/>
         <source>delete branch &apos;%1&apos; on the server &apos;%2&apos; (from %3; network)</source>
-        <translation type="unfinished"></translation>
+        <translation>서버 &apos;%2&apos;의 &apos;%1&apos; 브랜치 삭제(%3에서, 네트워크 사용)</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Notepatra has no copy of this branch, so it cannot be restored afterwards.</source>
-        <translation type="unfinished"></translation>
+        <translation>Notepatra에 이 브랜치의 사본이 없으므로 나중에 복원할 수 없습니다.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>It goes for everyone using the server. Undo in Tahni (or git_undo) can upload it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>서버를 사용하는 모든 사람에게서 사라집니다. Tahni의 [실행 취소](또는 git_undo)로 다시 업로드할 수 있습니다.</translation>
     </message>
     <message>
         <location line="+65"/>
         <source>rename branch &apos;%1&apos; to &apos;%2&apos; in %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 &apos;%1&apos; 브랜치 이름을 &apos;%2&apos;(으)로 바꿈</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>delete branch &apos;%1&apos; in %2, even if it has commits no other branch has (it was at %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 &apos;%1&apos; 브랜치 삭제(다른 브랜치에 없는 커밋이 있어도 삭제, %3에 있었음)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>delete branch &apos;%1&apos; in %2 (it was at %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 &apos;%1&apos; 브랜치 삭제(%3에 있었음)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Its last commit is kept, so Undo in Tahni (or git_undo) can bring the branch back.</source>
-        <translation type="unfinished"></translation>
+        <translation>마지막 커밋이 보관되므로 Tahni의 [실행 취소](또는 git_undo)로 브랜치를 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>link branch &apos;%1&apos; to &apos;%2&apos; in %3 (pull and push use it)</source>
-        <translation type="unfinished"></translation>
+        <translation>%3에서 &apos;%1&apos; 브랜치를 &apos;%2&apos;에 연결(풀과 푸시에서 사용)</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>git reset --%1 in %2: move &apos;%3&apos; to %4</source>
-        <translation type="unfinished"></translation>
+        <translation>%2에서 git reset --%1: &apos;%3&apos;을(를) %4(으)로 이동</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commits that leave the branch:</source>
-        <translation type="unfinished"></translation>
+        <translation>브랜치에서 빠지는 커밋:</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Uncommitted changes thrown away:</source>
-        <translation type="unfinished"></translation>
+        <translation>버려지는 커밋되지 않은 변경 내용:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Data loss risk: uncommitted changes in tracked files are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>데이터 손실 위험: 추적 중인 파일의 커밋되지 않은 변경 내용이 버려집니다. 안전 사본이 보관되므로 Tahni의 [실행 취소](또는 git_undo)로 되살릴 수 있습니다.</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>set your git name and email for every repository (global) to %1 &lt;%2&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>모든 저장소(전역)의 git 이름과 이메일을 %1 &lt;%2&gt;(으)로 설정</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>set your git name and email for %3 to %1 &lt;%2&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>%3의 git 이름과 이메일을 %1 &lt;%2&gt;(으)로 설정</translation>
     </message>
     <message>
         <location line="+94"/>
         <source>git clone %1 into %2 (network)</source>
-        <translation type="unfinished"></translation>
+        <translation>git clone: %1을(를) %2에 복제(네트워크 사용)</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>git init in %1: start keeping versions of this folder</source>
-        <translation type="unfinished"></translation>
+        <translation>%1에서 git init: 이 폴더의 버전 보관 시작</translation>
     </message>
     <message>
         <source>git stash push -u in %1: set aside the changes in %2 file(s), untracked ones included</source>
@@ -14928,12 +14953,12 @@ Staged files:
     <message>
         <location line="+3"/>
         <source>git pull: merge &apos;%2&apos; into &apos;%1&apos; in %3 (network; may create a merge commit or stop on conflicts)</source>
-        <translation type="unfinished"></translation>
+        <translation>git pull: %3에서 &apos;%2&apos;을(를) &apos;%1&apos;(으)로 병합(네트워크 사용, 병합 커밋이 만들어지거나 충돌 시 중지될 수 있음)</translation>
     </message>
     <message>
         <location line="+89"/>
         <source>git push -u: send &apos;%1&apos; to &apos;%2&apos; in %3 and link them (network; never forced)</source>
-        <translation type="unfinished"></translation>
+        <translation>git push -u: %3에서 &apos;%1&apos;을(를) &apos;%2&apos;(으)로 보내고 연결(네트워크 사용, 강제 푸시 안 함)</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -15085,14 +15110,14 @@ Staged files:
     <message numerus="yes">
         <location line="+149"/>
         <source>switch branch in %1: &apos;%2&apos; -&gt; &apos;%3&apos;, throwing away the uncommitted changes in %n file(s) (open files reload from disk)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%1에서 브랜치 전환: &apos;%2&apos; -&gt; &apos;%3&apos;, 파일 %n개의 커밋되지 않은 변경 내용을 버림(열린 파일은 디스크에서 다시 불러옴)</numerusform>
         </translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Data loss risk: uncommitted changes are thrown away. A safety copy is kept, so Undo in Tahni (or git_undo) can bring them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>데이터 손실 위험: 커밋되지 않은 변경 내용이 버려집니다. 안전 사본이 보관되므로 Tahni의 [실행 취소](또는 git_undo)로 되살릴 수 있습니다.</translation>
     </message>
     <message numerus="yes">
         <location line="+57"/>
