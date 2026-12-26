@@ -18,9 +18,10 @@ concurrency:
 jobs:
   build-linux:
     runs-on: ubuntu-24.04
-    # Fail fast instead of burning the 360-minute default on a wedge. 150, not
-    # 120: the last step builds and runs the Full-only DuckDB tests too.
-    timeout-minutes: 150
+    # Fail fast instead of burning the 360-minute default on a wedge. 240:
+    # 55 integration tests each compile the whole app (about 100 minutes as
+    # of v0.1.141), then the suite and the Full-only DuckDB tests run.
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
 
@@ -335,7 +336,7 @@ jobs:
   build-linux-arm:
     runs-on: ubuntu-24.04-arm
     # Fail fast instead of burning the 360-minute default on a wedge.
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
