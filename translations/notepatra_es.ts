@@ -9063,260 +9063,263 @@ Open it anyway?</source>
     <message>
         <location line="+1"/>
         <source>Open another folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir otra carpeta</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1194"/>
         <location line="+4"/>
         <source>Tahni</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Tahni</translation>
     </message>
     <message>
         <location line="-1189"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>La rama en la que estás. ↑ commits aún no subidos, ↓ commits del servidor que aún no tienes.</translation>
     </message>
     <message>
         <location line="+4"/>
         <location line="+3279"/>
         <source>Fetch</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Fetch</translation>
     </message>
     <message>
         <location line="-3278"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar commits nuevos en el servidor sin cambiar tus archivos (git fetch).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Pull (Get latest)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pull (traer lo último)</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+1814"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargar los commits nuevos del servidor y fusionarlos en esta rama (git pull).</translation>
     </message>
     <message>
         <location line="-1811"/>
         <location line="+204"/>
         <location line="+1598"/>
         <source>Push (Upload)</source>
-        <translation type="unfinished"></translation>
+        <translation>Push (subir)</translation>
     </message>
     <message>
         <location line="-1801"/>
         <location line="+1804"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
-        <translation type="unfinished"></translation>
+        <translation>Subir tus versiones guardadas (commits) al servidor (git push).</translation>
     </message>
     <message>
         <location line="-1802"/>
         <source>Merge...</source>
-        <translation type="unfinished"></translation>
+        <translation>Fusionar...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Bring another branch&apos;s changes into this one (git merge).</source>
-        <translation type="unfinished"></translation>
+        <translation>Traer los cambios de otra rama a esta (git merge).</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Clone...</source>
-        <translation type="unfinished"></translation>
+        <translation>Clonar...</translation>
     </message>
     <message>
         <location line="+1"/>
         <location line="+934"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar un repositorio de un servidor a este equipo (git clone).</translation>
     </message>
     <message>
         <location line="-929"/>
         <source>Simple</source>
-        <translation type="unfinished"></translation>
+        <translation>Sencillo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Simple: save versions and bring old ones back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sencillo: guardar versiones y recuperar las anteriores.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Full</source>
-        <translation type="unfinished"></translation>
+        <translation>Completo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Full: branches, history, remotes, tags and more.</source>
-        <translation type="unfinished"></translation>
+        <translation>Completo: ramas, historial, remotos, etiquetas y más.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guía</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Step by step: your name, a host, the first commit and the first push.</source>
-        <translation type="unfinished"></translation>
+        <translation>Paso a paso: tu nombre, un proveedor, el primer commit y el primer push.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Terminal</source>
-        <translation type="unfinished">Terminal</translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Terminal</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Show or hide your own terminal, open in this repository.</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar u ocultar tu propia terminal, abierta en este repositorio.</translation>
     </message>
     <message>
         <location line="+10"/>
         <location line="+394"/>
         <source>More</source>
-        <translation type="unfinished"></translation>
+        <translation>Más</translation>
     </message>
     <message>
         <location line="-393"/>
         <location line="+394"/>
         <source>The buttons that do not fit in this window</source>
-        <translation type="unfinished"></translation>
+        <translation>Los botones que no caben en esta ventana</translation>
     </message>
     <message>
         <location line="-388"/>
         <source>Read the repository again</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver a leer el repositorio</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Refresh</source>
-        <translation type="unfinished">Actualizar</translation>
+        <translation>Actualizar</translation>
     </message>
     <message>
         <location line="+25"/>
         <source>Open a folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir una carpeta</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>Tell git who you are</source>
-        <translation type="unfinished"></translation>
+        <translation>Dile a git quién eres</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your name and email go on every commit you make.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tu nombre y correo aparecen en cada commit que hagas.</translation>
     </message>
     <message>
         <location line="+3"/>
         <location line="+1"/>
         <source>Your name</source>
-        <translation type="unfinished"></translation>
+        <translation>Tu nombre</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>you@example.com</source>
-        <translation type="unfinished"></translation>
+        <translation>tu@ejemplo.com</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Your email</source>
-        <translation type="unfinished"></translation>
+        <translation>Tu correo electrónico</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save</source>
-        <translation type="unfinished">Guardar</translation>
+        <translation>Guardar</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Saves your name and email for all your repositories (git config --global).</source>
-        <translation type="unfinished"></translation>
+        <translation>Guarda tu nombre y correo para todos tus repositorios (git config --global).</translation>
     </message>
     <message>
         <location line="+29"/>
         <source>Connect a host</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar un proveedor</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Make an empty repository on your host, then paste its address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Crea un repositorio vacío en tu proveedor y luego pega su dirección.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Host</source>
-        <translation type="unfinished"></translation>
+        <translation>Proveedor</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Create repository</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear repositorio</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Opens the host&apos;s &quot;new repository&quot; page in your browser.</source>
-        <translation type="unfinished"></translation>
+        <translation>Abre la página &quot;nuevo repositorio&quot; del proveedor en tu navegador.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Connect...</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar...</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Paste the new repository&apos;s address.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pega la dirección del repositorio nuevo.</translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Save your first version</source>
-        <translation type="unfinished"></translation>
+        <translation>Guarda tu primera versión</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Tick the files, write what you did, press Commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Marca los archivos, escribe lo que hiciste y pulsa Confirmar.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Go to changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ir a los cambios</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Shows the files you changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Muestra los archivos que cambiaste.</translation>
     </message>
     <message>
         <location line="+7"/>
         <location line="+2298"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa primero las versiones para esta carpeta.</translation>
     </message>
     <message>
         <location line="-2346"/>
         <source>Upload it (push)</source>
-        <translation type="unfinished"></translation>
+        <translation>Subirla (push)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Sends your commits to the host so they&apos;re safe and shareable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Envía tus commits al proveedor para que estén a salvo y se puedan compartir.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Upload your commits to the server (git push).</source>
-        <translation type="unfinished"></translation>
+        <translation>Subir tus commits al servidor (git push).</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Words you will see: a commit is a saved version · push uploads your versions · pull downloads other people&apos;s · a branch is a separate line of work you can merge back. Hover any button to see what it does.</source>
-        <translation type="unfinished"></translation>
+        <translation>Palabras que verás: un commit es una versión guardada · push sube tus versiones · pull descarga las de otras personas · una rama es una línea de trabajo aparte que puedes volver a fusionar. Pasa el ratón por encima de cualquier botón para ver qué hace.</translation>
     </message>
     <message>
         <location line="+21"/>
@@ -9325,12 +9328,12 @@ Open it anyway?</source>
         <location line="+1754"/>
         <location line="+4"/>
         <source>Abort</source>
-        <translation type="unfinished"></translation>
+        <translation>Abortar</translation>
     </message>
     <message>
         <location line="-1787"/>
         <source>Stop and put everything back as it was before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Detener y dejarlo todo como estaba antes.</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -9338,260 +9341,261 @@ Open it anyway?</source>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
-        <translation type="unfinished">Continuar</translation>
+        <translation>Continuar</translation>
     </message>
     <message>
         <location line="-1784"/>
         <source>Finish once every conflict is resolved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Terminar cuando todos los conflictos estén resueltos.</translation>
     </message>
     <message numerus="yes">
         <location line="+10"/>
         <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n archivo aún tiene conflictos. Elige Conservar la mía o Conservar la suya, o edita el archivo y pulsa Marcar como resuelto.</numerusform>
+            <numerusform>%n archivos aún tienen conflictos. Elige Conservar la mía o Conservar la suya, o edita el archivo y pulsa Marcar como resuelto.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Detener y dejar los archivos como estaban antes de empezar?</translation>
     </message>
     <message>
         <location line="+38"/>
         <source>Branches, remotes, tags and stashes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ramas, remotos, etiquetas y stashes</translation>
     </message>
     <message>
         <location line="+38"/>
         <location line="+1"/>
         <source>New branch name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de la rama nueva</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Create</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Make a new branch from where you are now and switch to it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear una rama nueva desde donde estás ahora y cambiar a ella.</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>+ Add remote</source>
-        <translation type="unfinished"></translation>
+        <translation>+ Añadir remoto</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Connect this repository to a server (GitHub, GitLab, ...).</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar este repositorio a un servidor (GitHub, GitLab, ...).</translation>
     </message>
     <message>
         <location line="+9"/>
         <location line="+1"/>
         <source>Stash note</source>
-        <translation type="unfinished"></translation>
+        <translation>Nota del stash</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Stash</source>
-        <translation type="unfinished"></translation>
+        <translation>Apartar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Put your uncommitted changes aside so the files are clean; Pop brings them back (git stash).</source>
-        <translation type="unfinished"></translation>
+        <translation>Aparta tus cambios sin confirmar para que los archivos queden limpios; Recuperar los trae de vuelta (git stash).</translation>
     </message>
     <message>
         <location line="+38"/>
         <location line="+40"/>
         <source>History</source>
-        <translation type="unfinished">Historial</translation>
+        <translation>Historial</translation>
     </message>
     <message>
         <location line="-29"/>
         <location line="+3029"/>
         <source>Reword...</source>
-        <translation type="unfinished"></translation>
+        <translation>Reformular...</translation>
     </message>
     <message>
         <location line="-3029"/>
         <source>Change the message of the selected commits.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar el mensaje de los commits seleccionados.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+3028"/>
         <source>Squash...</source>
-        <translation type="unfinished"></translation>
+        <translation>Combinar...</translation>
     </message>
     <message>
         <location line="-3028"/>
         <source>Join the selected commits into one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unir los commits seleccionados en uno solo.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+3027"/>
         <source>Drop...</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar...</translation>
     </message>
     <message>
         <location line="-3027"/>
         <source>Remove the selected commits from this branch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar los commits seleccionados de esta rama.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Reorder or split...</source>
-        <translation type="unfinished"></translation>
+        <translation>Reordenar o dividir...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move commits up or down, or split one into several. Shows the new history before anything changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Subir o bajar commits, o dividir uno en varios. Muestra el historial nuevo antes de cambiar nada.</translation>
     </message>
     <message>
         <location line="+111"/>
         <source>Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambios</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Tick all</source>
-        <translation type="unfinished"></translation>
+        <translation>Marcar todo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Include every changed file in the next commit (git add -A).</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir todos los archivos cambiados en el próximo commit (git add -A).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Untick all</source>
-        <translation type="unfinished"></translation>
+        <translation>Desmarcar todo</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Include nothing yet (git reset).</source>
-        <translation type="unfinished"></translation>
+        <translation>No incluir nada todavía (git reset).</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Discard all...</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar todo...</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away every uncommitted change. Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar todos los cambios sin confirmar. Notepatra guarda antes una copia, así que Deshacer los recupera.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Discard all changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar todos los cambios</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Throw away every change you have not committed, new files included? Notepatra keeps a copy first, so Undo in the activity log brings them back.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Descartar todos los cambios que no hayas confirmado, incluidos los archivos nuevos? Notepatra guarda antes una copia, así que Deshacer en el registro de actividad los recupera.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2909"/>
         <source>Discard</source>
-        <translation type="unfinished"></translation>
+        <translation>Descartar</translation>
     </message>
     <message>
         <location line="-2898"/>
         <source>Changed files</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos cambiados</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+128"/>
         <location line="+195"/>
         <source>File</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivo</translation>
     </message>
     <message>
         <location line="-323"/>
         <source>Status</source>
-        <translation type="unfinished">Estado</translation>
+        <translation>Estado</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Ticked files go into the next commit. Click a file to see what changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Los archivos marcados van al próximo commit. Haz clic en un archivo para ver qué cambió.</translation>
     </message>
     <message>
         <location line="+40"/>
         <source>Describe what you changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Describe lo que cambiaste</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Commit message</source>
-        <translation type="unfinished"></translation>
+        <translation>Mensaje del commit</translation>
     </message>
     <message>
         <location line="+20"/>
         <source>Commit &amp;&amp; Push</source>
-        <translation type="unfinished"></translation>
+        <translation>Confirmar &amp;&amp; subir</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Save a version and upload it to the server in one go.</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar una versión y subirla al servidor de una vez.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Save the ticked files as a new version with your message (git commit). Nothing ticked: every change goes in. %1 in the message does the same.</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar los archivos marcados como una versión nueva con tu mensaje (git commit). Si no hay nada marcado, entran todos los cambios. %1 en el mensaje hace lo mismo.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Commit (Save version)</source>
-        <translation type="unfinished"></translation>
+        <translation>Confirmar (guardar versión)</translation>
     </message>
     <message>
         <location line="+27"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Confirmar</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Select a commit in History to see who changed what.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona un commit en el Historial para ver quién cambió qué.</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Files in this commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos de este commit</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Click a file to compare it with the version before.</source>
-        <translation type="unfinished"></translation>
+        <translation>Haz clic en un archivo para compararlo con la versión anterior.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Checkout</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Checkout</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Look at the files exactly as they were in this commit.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ver los archivos exactamente como estaban en este commit.</translation>
     </message>
     <message>
         <location line="+2"/>
         <location line="+2697"/>
         <source>Revert</source>
-        <translation type="unfinished"></translation>
+        <translation>Revertir</translation>
     </message>
     <message>
         <location line="-2696"/>
