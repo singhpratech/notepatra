@@ -6806,8 +6806,8 @@ EOL: %6</source>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>将 AI 助手停靠在右侧    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>将 AI 助手停靠在右侧</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6838,11 +6838,6 @@ EOL: %6</source>
         <location line="+7"/>
         <source>Search</source>
         <translation>搜索</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>项目搜索      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6942,8 +6937,8 @@ EOL: %6</source>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter——会议记事本（切换）        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter——会议记事本（切换）</translation>
     </message>
     <message>
         <location line="+4"/>

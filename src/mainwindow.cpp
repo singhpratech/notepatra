@@ -5003,7 +5003,7 @@ void MainWindow::buildMenus() {
     sectionHeader(QT_TR_NOOP("AI"));
 
     // --- Dock AI on the right (Cursor-style 3-column layout) ---
-    auto *aiDockAct = feat->addAction(tr("Dock AI Assistant on Right    Ctrl+Alt+A"));
+    auto *aiDockAct = feat->addAction(tr("Dock AI Assistant on Right"));
     aiDockAct->setCheckable(true);
     aiDockAct->setShortcut(QKeySequence("Ctrl+Alt+A"));
     aiDockAct->setStatusTip(tr("Toggle the AI Assistant as a right-side panel — "
@@ -5045,7 +5045,7 @@ void MainWindow::buildMenus() {
     sectionHeader(QT_TR_NOOP("Search"));
 
     // --- Project Search — fast folder-wide file-name + content search ---
-    auto *projectSearchAct = feat->addAction(tr("Project Search      Ctrl+Shift+G"));
+    auto *projectSearchAct = feat->addAction(tr("Project Search"));
     projectSearchAct->setProperty(kFeatureActionProp, QStringLiteral("ProjectSearch"));
     projectSearchAct->setShortcut(QKeySequence("Ctrl+Shift+G"));
     projectSearchAct->setStatusTip(tr("Recursively search file names AND file contents across a folder tree, streamed to a clickable tree."));
@@ -5234,7 +5234,7 @@ void MainWindow::buildMenus() {
     // v0.1.112 — "(toggle)" in the label because triggering it CLOSES the
     // tab when Noter is already focused (see the connect below). The
     // feature toolbar and Welcome cards find it by its kFeatureActionProp key.
-    m_noterAct = feat->addAction(tr("Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N"));
+    m_noterAct = feat->addAction(tr("Noter — Meeting Thinkpad (toggle)"));
     m_noterAct->setProperty(kFeatureActionProp, QStringLiteral("Noter"));
     m_noterAct->setCheckable(true);
     m_noterAct->setShortcut(QKeySequence("Ctrl+Alt+N"));

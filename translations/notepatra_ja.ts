@@ -6806,8 +6806,8 @@ EOL: %6</source>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>AIアシスタントを右側にドッキング    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>AIアシスタントを右側にドッキング</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6838,11 +6838,6 @@ EOL: %6</source>
         <location line="+7"/>
         <source>Search</source>
         <translation>検索</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>プロジェクト検索      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6942,8 +6937,8 @@ EOL: %6</source>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter — Meeting Thinkpad (切り替え)        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter — Meeting Thinkpad (切り替え)</translation>
     </message>
     <message>
         <location line="+4"/>

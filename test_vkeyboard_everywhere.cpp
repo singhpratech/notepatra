@@ -620,7 +620,7 @@ static void testMainWindow() {
     if (Editor *e = g_mw->currentEditor()) e->setText("text\n");
     // Panels and tool tabs (no network, no files outside the test's home).
     trigger("Terminal");
-    trigger("Project Search      Ctrl+Shift+G");
+    trigger("Project Search");
     trigger("REST Client (.http)");
     trigger("Diagram — Flow / ER / System (.npd)");
     trigger("Password Generator — Passwords / Passphrases / SSH keys");
@@ -709,7 +709,7 @@ static void testMainWindow() {
     g_mw->openFile(QDir::home().filePath(QStringLiteral("data.csv")));
     settle(8);
     walk(g_mw, "Preview pane (CSV)");
-    trigger("Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N");
+    trigger("Noter — Meeting Thinkpad (toggle)");
     waitForAiChecks("Noter");
     walkTabs("main window (Noter open)");
 }

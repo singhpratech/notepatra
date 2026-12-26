@@ -6863,8 +6863,8 @@ EOL: %6</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>Acoplar el Asistente de IA a la derecha    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>Acoplar el Asistente de IA a la derecha</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6895,11 +6895,6 @@ EOL: %6</translation>
         <location line="+7"/>
         <source>Search</source>
         <translation>Búsqueda</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>Búsqueda en el proyecto      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -7000,8 +6995,8 @@ EOL: %6</translation>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter — Cuaderno de reuniones (alternar)        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter — Cuaderno de reuniones (alternar)</translation>
     </message>
     <message>
         <location line="+4"/>

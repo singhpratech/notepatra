@@ -6842,8 +6842,8 @@ EOL: %6</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>AI सहायक को दाईं ओर डॉक करें    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>AI सहायक को दाईं ओर डॉक करें</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6874,11 +6874,6 @@ EOL: %6</translation>
         <location line="+7"/>
         <source>Search</source>
         <translation>खोज</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>प्रोजेक्ट खोज      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6978,8 +6973,8 @@ EOL: %6</translation>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter — मीटिंग थिंकपैड (टॉगल)        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter — मीटिंग थिंकपैड (टॉगल)</translation>
     </message>
     <message>
         <location line="+4"/>

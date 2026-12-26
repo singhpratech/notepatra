@@ -6865,8 +6865,8 @@ Zeilenende: %6</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>KI-Assistent rechts andocken    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>KI-Assistent rechts andocken</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6897,11 +6897,6 @@ Zeilenende: %6</translation>
         <location line="+7"/>
         <source>Search</source>
         <translation>Suche</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>Projektsuche      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -7002,8 +6997,8 @@ Zeilenende: %6</translation>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter – Besprechungsnotizen (umschalten)        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter – Besprechungsnotizen (umschalten)</translation>
     </message>
     <message>
         <location line="+4"/>

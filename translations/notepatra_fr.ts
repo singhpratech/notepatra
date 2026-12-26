@@ -6860,8 +6860,8 @@ Fin de ligne&#xa0;: %6</translation>
     </message>
     <message>
         <location line="+3"/>
-        <source>Dock AI Assistant on Right    Ctrl+Alt+A</source>
-        <translation>Ancrer l&apos;Assistant IA à droite    Ctrl+Alt+A</translation>
+        <source>Dock AI Assistant on Right</source>
+        <translation>Ancrer l&apos;Assistant IA à droite</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6892,11 +6892,6 @@ Fin de ligne&#xa0;: %6</translation>
         <location line="+7"/>
         <source>Search</source>
         <translation>Rechercher</translation>
-    </message>
-    <message>
-        <location line="+3"/>
-        <source>Project Search      Ctrl+Shift+G</source>
-        <translation>Recherche dans le projet      Ctrl+Shift+G</translation>
     </message>
     <message>
         <location line="+3"/>
@@ -6997,8 +6992,8 @@ Fin de ligne&#xa0;: %6</translation>
     </message>
     <message>
         <location line="+42"/>
-        <source>Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N</source>
-        <translation>Noter — Meeting Thinkpad (afficher/masquer)        Ctrl+Alt+N</translation>
+        <source>Noter — Meeting Thinkpad (toggle)</source>
+        <translation>Noter — Meeting Thinkpad (afficher/masquer)</translation>
     </message>
     <message>
         <location line="+4"/>
