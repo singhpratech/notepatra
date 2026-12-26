@@ -6071,17 +6071,17 @@ Abrir mesmo assim?</translation>
     <message>
         <location line="+6"/>
         <source>%1 was cancelled.</source>
-        <translation>%1 foi cancelado.</translation>
+        <translation>%1: operação cancelada.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>%1 took too long and was stopped.</source>
-        <translation>%1 demorou demais e foi interrompido.</translation>
+        <translation>%1: a operação demorou demais e foi interrompida.</translation>
     </message>
     <message>
         <location line="+15"/>
         <source>%1 failed: %2</source>
-        <translation>%1 falhou: %2</translation>
+        <translation>%1 — falha: %2</translation>
     </message>
     <message>
         <location line="+3"/>
