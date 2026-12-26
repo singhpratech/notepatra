@@ -8486,177 +8486,177 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="+2"/>
         <source>renamed, %1</source>
-        <translation type="unfinished"></translation>
+        <translation>renommé, %1</translation>
     </message>
     <message numerus="yes">
         <location line="+24"/>
         <source>%n more changed cell(s) in this sheet are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n autre cellule modifiée de cette feuille n&apos;est pas affichée.</numerusform>
+            <numerusform>%n autres cellules modifiées de cette feuille ne sont pas affichées.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+8"/>
         <source>%n cell(s) changed in this version.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n cellule modifiée dans cette version.</numerusform>
+            <numerusform>%n cellules modifiées dans cette version.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No cell changed; the sheet tabs were reordered.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune cellule modifiée&#x202f;; les onglets des feuilles ont été réordonnés.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>No cell changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucune cellule modifiée.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Compares cell values and formulas. Formatting, comments, charts, merged cells and whether a sheet is hidden are not compared; dates show as the number stored in the file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Compare les valeurs et les formules des cellules. La mise en forme, les commentaires, les graphiques, les cellules fusionnées et le masquage des feuilles ne sont pas comparés&#x202f;; les dates s&apos;affichent sous la forme du nombre stocké dans le fichier.</translation>
     </message>
     <message numerus="yes">
         <location line="+14"/>
         <source>%n more sheet(s) are not shown.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n autre feuille n&apos;est pas affichée.</numerusform>
+            <numerusform>%n autres feuilles ne sont pas affichées.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Showing %1 of %2 changed cells.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 cellules modifiées affichées sur %2.</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>heading %1</source>
-        <translation type="unfinished"></translation>
+        <translation>titre %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>list item</source>
-        <translation type="unfinished"></translation>
+        <translation>élément de liste</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>table row</source>
-        <translation type="unfinished"></translation>
+        <translation>ligne de tableau</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>body text</source>
-        <translation type="unfinished"></translation>
+        <translation>corps de texte</translation>
     </message>
     <message>
         <location line="+71"/>
         <source>(was %1)</source>
-        <translation type="unfinished"></translation>
+        <translation>(était %1)</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>No paragraph changed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun paragraphe modifié.</translation>
     </message>
     <message numerus="yes">
         <location line="+0"/>
         <source>%n paragraph(s) changed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n paragraphe modifié.</numerusform>
+            <numerusform>%n paragraphes modifiés.</numerusform>
         </translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Compares the body text: paragraphs, headings, lists, tables and text boxes. Headers, footers, footnotes, endnotes, comments and formatting are not compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Compare le corps du texte&#xa0;: paragraphes, titres, listes, tableaux et zones de texte. Les en-têtes, pieds de page, notes de bas de page, notes de fin, commentaires et la mise en forme ne sont pas comparés.</translation>
     </message>
     <message numerus="yes">
         <location line="+47"/>
         <source>... %n unchanged paragraph(s) ...</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>... %n paragraphe inchangé ...</numerusform>
+            <numerusform>... %n paragraphes inchangés ...</numerusform>
         </translation>
     </message>
     <message>
         <location line="+13"/>
         <source>Showing %1 of %2 changed paragraphs.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 paragraphes modifiés affichés sur %2.</translation>
     </message>
     <message>
         <location line="+17"/>
         <source>One version is a spreadsheet and the other a text document, so they can&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Une version est un classeur et l&apos;autre un document texte&#xa0;: elles ne peuvent donc pas être comparées.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The file is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fichier est vide.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is protected with a password, so its contents can&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fichier est protégé par un mot de passe&#xa0;: son contenu ne peut donc pas être comparé.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This is an old-style .xls or .doc file. Only .xlsx, .ods, .docx and .odt can be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il s&apos;agit d&apos;un ancien fichier .xls ou .doc. Seuls les fichiers .xlsx, .ods, .docx et .odt peuvent être comparés.</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>The file isn&apos;t a Word, Excel or OpenDocument file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fichier n&apos;est pas un fichier Word, Excel ou OpenDocument.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>This kind of Office file can&apos;t be compared yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ce type de fichier Office ne peut pas encore être comparé.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is too large to compare here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fichier est trop volumineux pour être comparé ici.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file is damaged or not a valid Office file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fichier est endommagé ou n&apos;est pas un fichier Office valide.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>The file couldn&apos;t be compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le fichier n&apos;a pas pu être comparé.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Old version: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ancienne version&#xa0;: %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>New version: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouvelle version&#xa0;: %1</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>New binary file, %1 bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveau fichier binaire, %1 octets.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Binary file deleted (it had %1 bytes).</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier binaire supprimé (il faisait %1 octets).</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Binary file changed: %1 bytes before, %2 bytes now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fichier binaire modifié&#xa0;: %1 octets avant, %2 octets maintenant.</translation>
     </message>
 </context>
 <context>
@@ -8664,42 +8664,42 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location filename="../src/gittool_dialogs.cpp" line="+452"/>
         <source>Reset to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Réinitialiser sur %1</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Move &lt;b&gt;%1&lt;/b&gt; back to commit %2. Commits after it leave the branch (Undo brings them back).</source>
-        <translation type="unfinished"></translation>
+        <translation>Ramener &lt;b&gt;%1&lt;/b&gt; au commit %2. Les commits suivants quittent la branche (Annuler les restaure).</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Soft: keep the changes, ready to commit again</source>
-        <translation type="unfinished"></translation>
+        <translation>Soft&#xa0;: garder les modifications, prêtes à être validées de nouveau</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Mixed: keep the changes as unsaved edits</source>
-        <translation type="unfinished"></translation>
+        <translation>Mixed&#xa0;: garder les modifications comme changements non enregistrés</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Hard: throw the changes away</source>
-        <translation type="unfinished"></translation>
+        <translation>Hard&#xa0;: jeter les modifications</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Hard reset also throws away every change you have not committed. Those can&apos;t be brought back.</source>
-        <translation type="unfinished"></translation>
+        <translation>Une réinitialisation Hard jette aussi toutes les modifications que vous n&apos;avez pas validées. Elles ne pourront pas être récupérées.</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Cancel</source>
-        <translation type="unfinished">Annuler</translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Reset</source>
-        <translation type="unfinished">Réinitialiser</translation>
+        <translation>Réinitialiser</translation>
     </message>
 </context>
 <context>
@@ -8708,185 +8708,188 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="-453"/>
         <location line="+52"/>
         <source>Reword</source>
-        <translation type="unfinished"></translation>
+        <translation>Reformuler</translation>
     </message>
     <message>
         <location line="-50"/>
         <location line="+51"/>
         <source>Squash</source>
-        <translation type="unfinished"></translation>
+        <translation>Combiner</translation>
     </message>
     <message>
         <location line="-49"/>
         <location line="+51"/>
         <source>Drop</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer</translation>
     </message>
     <message>
         <location line="-49"/>
         <location line="+50"/>
         <source>Split</source>
-        <translation type="unfinished"></translation>
+        <translation>Scinder</translation>
     </message>
     <message>
         <location line="-46"/>
         <location line="+41"/>
         <source>Keep</source>
-        <translation type="unfinished"></translation>
+        <translation>Garder</translation>
     </message>
     <message>
         <location line="-33"/>
         <location line="+131"/>
         <location line="+272"/>
         <source>Rewrite history</source>
-        <translation type="unfinished"></translation>
+        <translation>Réécrire l&apos;historique</translation>
     </message>
     <message>
         <location line="-393"/>
         <source>Change the most recent commits on this branch. Nothing happens until you press Rewrite history, and the whole rewrite can be undone from the activity log.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifiez les commits les plus récents de cette branche. Rien ne se passe tant que vous n&apos;appuyez pas sur Réécrire l&apos;historique, et toute la réécriture peut être annulée depuis le journal d&apos;activité.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Commits (newest first)</source>
-        <translation type="unfinished"></translation>
+        <translation>Commits (les plus récents d&apos;abord)</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Action</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Action</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Commit</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Commit</translation>
     </message>
     <message>
         <location line="+0"/>
         <location line="+272"/>
         <source>Message</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Message</translation>
     </message>
     <message>
         <location line="-270"/>
         <source>Commits to rewrite</source>
-        <translation type="unfinished"></translation>
+        <translation>Commits à réécrire</translation>
     </message>
     <message>
         <location line="+8"/>
         <source>Keep the commit as it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Garder le commit tel quel.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Change the commit&apos;s message.</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifier le message du commit.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Join the commit into the older one below it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Joindre le commit au plus ancien situé en dessous.</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Remove the commit and its changes.</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimer le commit et ses modifications.</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Stop at this commit with its changes unsaved, so you can save them as several commits, then press Continue.</source>
-        <translation type="unfinished"></translation>
+        <translation>S&apos;arrêter sur ce commit avec ses modifications non enregistrées, pour que vous puissiez les enregistrer en plusieurs commits, puis appuyer sur Continuer.</translation>
     </message>
     <message>
         <location line="+18"/>
         <source>Move up (newer)</source>
-        <translation type="unfinished"></translation>
+        <translation>Monter (plus récent)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move up</source>
-        <translation type="unfinished"></translation>
+        <translation>Monter</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Move down (older)</source>
-        <translation type="unfinished"></translation>
+        <translation>Descendre (plus ancien)</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Move down</source>
-        <translation type="unfinished"></translation>
+        <translation>Descendre</translation>
     </message>
     <message>
         <location line="+19"/>
         <location line="+6"/>
         <source>New message</source>
-        <translation type="unfinished"></translation>
+        <translation>Nouveau message</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>Preview: the new history</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçu&#xa0;: le nouvel historique</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Preview of the new history</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperçu du nouvel historique</translation>
     </message>
     <message>
         <location line="+14"/>
         <source>Rewrite anyway. I will force-push, and everyone else must fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Réécrire quand même. Je ferai un push forcé, et tous les autres devront refaire un fetch.</translation>
     </message>
     <message>
         <location line="+7"/>
         <source>Revert instead (safe)</source>
-        <translation type="unfinished"></translation>
+        <translation>Inverser plutôt (sûr)</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Adds new commits that undo the dropped ones; nothing on the server is rewritten.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajoute de nouveaux commits qui annulent ceux supprimés&#x202f;; rien n&apos;est réécrit sur le serveur.</translation>
     </message>
     <message>
         <location line="+5"/>
         <source>Cancel</source>
-        <translation type="unfinished">Annuler</translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+9"/>
         <source>These commits are on a server. Tick the box to rewrite anyway, or use Revert.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ces commits sont sur un serveur. Cochez la case pour réécrire quand même, ou utilisez Inverser.</translation>
     </message>
     <message>
         <location line="+45"/>
         <source>The oldest commit here has nothing older to join. Select one more commit below it in History first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le commit le plus ancien ici n&apos;a rien de plus ancien auquel se joindre. Sélectionnez d&apos;abord un commit de plus en dessous dans l&apos;Historique.</translation>
     </message>
     <message>
         <location line="+112"/>
         <source>Message of the joined commit</source>
-        <translation type="unfinished"></translation>
+        <translation>Message du commit joint</translation>
     </message>
     <message>
         <location line="+57"/>
         <source>%1  (split into several commits)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1  (scindé en plusieurs commits)</translation>
     </message>
     <message>
         <location line="+23"/>
         <source>... older history stays as it is</source>
-        <translation type="unfinished"></translation>
+        <translation>... l&apos;historique plus ancien reste tel quel</translation>
     </message>
     <message>
         <location line="+11"/>
         <source>Some of these commits are already on a server. Rewriting them means a force push, and anyone who has them must fetch again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Certains de ces commits sont déjà sur un serveur. Les réécrire implique un push forcé, et tous ceux qui les ont devront refaire un fetch.</translation>
     </message>
     <message>
         <location line="+16"/>
         <source>Rewriting...</source>
-        <translation type="unfinished"></translation>
+        <translation>Réécriture...</translation>
     </message>
 </context>
 <context>
@@ -8894,37 +8897,37 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="+74"/>
         <source>Tag %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Étiqueter %1</translation>
     </message>
     <message>
         <location line="+6"/>
         <source>Name:</source>
-        <translation type="unfinished">Nom&#xa0;:</translation>
+        <translation>Nom&#xa0;:</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>optional note</source>
-        <translation type="unfinished"></translation>
+        <translation>note facultative</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Note:</source>
-        <translation type="unfinished"></translation>
+        <translation>Note&#xa0;:</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>A tag is a name for this exact version, such as a release number. Push the tag to share it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Une étiquette est un nom pour cette version précise, comme un numéro de version. Envoyez l&apos;étiquette (push) pour la partager.</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>Cancel</source>
-        <translation type="unfinished">Annuler</translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Create tag</source>
-        <translation type="unfinished"></translation>
+        <translation>Créer l&apos;étiquette</translation>
     </message>
 </context>
 <context>
@@ -8932,12 +8935,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="-917"/>
         <source>Cancel</source>
-        <translation type="unfinished">Annuler</translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>OK</source>
-        <translation type="unfinished"></translation>
+        <translation>OK</translation>
     </message>
 </context>
 <context>
@@ -8945,116 +8948,117 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location filename="../src/gittool.cpp" line="+251"/>
         <source>just now</source>
-        <translation type="unfinished"></translation>
+        <translation>à l&apos;instant</translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n minute(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>il y a %n minute</numerusform>
+            <numerusform>il y a %n minutes</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n hour(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>il y a %n heure</numerusform>
+            <numerusform>il y a %n heures</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location line="+2"/>
         <source>%n day(s) ago</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>il y a %n jour</numerusform>
+            <numerusform>il y a %n jours</numerusform>
         </translation>
     </message>
     <message>
         <location line="+7"/>
         <source>terminal</source>
-        <translation type="unfinished"></translation>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>terminal</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>MCP</source>
-        <translation type="unfinished"></translation>
+        <translation>MCP</translation>
     </message>
     <message>
         <location line="+4"/>
         <source>button</source>
-        <translation type="unfinished"></translation>
+        <translation>bouton</translation>
     </message>
     <message>
         <location line="+21"/>
         <source>Conflict</source>
-        <translation type="unfinished"></translation>
+        <translation>Conflit</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>New</source>
-        <translation type="unfinished">Nouveau</translation>
+        <translation>Nouveau</translation>
     </message>
     <message>
         <location line="+3"/>
         <source>Added</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajouté</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Deleted</source>
-        <translation type="unfinished"></translation>
+        <translation>Supprimé</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Renamed</source>
-        <translation type="unfinished"></translation>
+        <translation>Renommé</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Copied</source>
-        <translation type="unfinished"></translation>
+        <translation>Copié</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Type changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Type modifié</translation>
     </message>
     <message>
         <location line="+2"/>
         <source>Changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifié</translation>
     </message>
     <message>
         <location line="+105"/>
         <source>%1 by %2 · %3</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 par %2 · %3</translation>
     </message>
     <message>
         <location line="+60"/>
         <source>Cancel</source>
-        <translation type="unfinished">Annuler</translation>
+        <translation>Annuler</translation>
     </message>
     <message>
         <location line="+0"/>
         <source>Stop the git command that is running now.</source>
-        <translation type="unfinished"></translation>
+        <translation>Arrêter la commande git en cours.</translation>
     </message>
     <message>
         <location line="+26"/>
         <source>Hide this message</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer ce message</translation>
     </message>
     <message>
         <location line="+1"/>
         <source>Hide message</source>
-        <translation type="unfinished"></translation>
+        <translation>Masquer le message</translation>
     </message>
     <message>
         <location line="+56"/>
         <source>Open another folder or repository</source>
-        <translation type="unfinished"></translation>
+        <translation>Ouvrir un autre dossier ou dépôt</translation>
     </message>
     <message>
         <location line="+1"/>
