@@ -161,8 +161,10 @@ pub fn codecs(data: &[u8]) {
     let esc = take_text(unsafe { crate::npc_regex_escape(s.as_ptr().cast(), s.len()) });
     let esc = String::from_utf8(esc).expect("escape is UTF-8");
     // Past the regex size limit the search code finds nothing; check compiled ones only.
-    if let (false, Ok(re)) = (s.is_empty(), regex::Regex::new(&esc)) {
-        assert_eq!(re.find(&s).map(|m| m.range()), Some(0..s.len()), "escape");
+    // Anchored: unanchored, a long repetitive literal is a quadratic search (73 KB: 14 s).
+    let whole = format!(r"\A(?:{esc})\z");
+    if let (false, Ok(re)) = (s.is_empty(), regex::Regex::new(&whole)) {
+        assert!(re.is_match(&s), "escape");
     }
 }
 
