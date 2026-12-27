@@ -282,7 +282,8 @@ static void replaceIn(Editor *e, const Step &s, bool bigDoc) {
     } else {
         long head = 1;
         while (head < bytes.size() && (uchar(bytes.at(int(head))) & 0xC0) == 0x80) ++head;
-        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, uintptr_t(0), 0L);
+        // Not uintptr_t(0), 0L: ambiguous on MSVC (a 64-bit uintptr_t, a 32-bit long).
+        e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, 0UL, 0L);
         e->SendScintilla(QsciScintilla::SCI_REPLACETARGET, uintptr_t(head), bytes.constData());
         e->SendScintilla(QsciScintilla::SCI_DELETERANGE, uintptr_t(head), len);
         e->SendScintilla(QsciScintilla::SCI_SETTARGETRANGE, uintptr_t(head), head);
