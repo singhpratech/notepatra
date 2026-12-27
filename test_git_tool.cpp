@@ -2699,8 +2699,9 @@ int main(int argc, char **argv) {
               QString("%1 texts, %2 pseudo").arg(g_textsChecked).arg(g_pseudoTexts));
         for (const QString &l : lines.mid(0, 80))
             std::printf("    %s\n", qPrintable(l));
-        check("no text is cut off or outside its widget, in the tab or its dialogs (1024x768 to "
-              "4K, Simple and Full, guide on and off, en de hi ja and pseudo)",
+        check(QString("no text is cut off or outside its widget, in the tab or its dialogs (1024x768 "
+                      "to 4K, Simple and Full, guide on and off, %1)")
+                  .arg(langs.join(' ')),
               kinds.isEmpty(), QString("%1 distinct").arg(kinds.size()));
     }
     // ---- end section ----

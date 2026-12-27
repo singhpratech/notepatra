@@ -37,6 +37,9 @@ if [ ${#rest[@]} -gt 0 ]; then
     rc_rest=$?
 fi
 if [ ${#mine[@]} -gt 0 ]; then
+    # test_git_tool's layout sweep (every language x theme x size) is two thirds of its
+    # time; the plain builds run all of it, here one translation and the longest text do.
+    NP_GATE_LANGS=${NP_GATE_LANGS:-hi pseudo} \
     ctest --output-on-failure -j1 -R "$(join_re "${mine[@]}")" > ctest-named.log 2>&1
     rc_named=$?
 fi
