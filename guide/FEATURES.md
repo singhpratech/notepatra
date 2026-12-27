@@ -88,6 +88,7 @@ Every built-in tool opens in its own tab. Real UI, not just a menu click.
 - **Your terminal** — a command box beside the activity log runs any git command, and commits, rebases and branch changes made in any other terminal show up within 2 seconds.
 - **Keyboard** — every control is reachable with Tab; Enter on a branch switches to it; Shift+F10 opens a list's menu; `Ctrl+Enter` commits.
 - **Sign-in** — fetch, pull, push and clone use your SSH key or git's credential manager; Tahni never asks for a password, and a password or token inside a server address is masked in the log.
+- **Word and Excel compare** — a changed `.docx` or `.xlsx`, among your changes or inside any commit, shows what changed in its content: paragraphs, headings, lists, tables and text boxes for Word; cell values and formulas, sheet by sheet, for Excel. What is not compared (Word headers, footers, footnotes, comments and formatting; Excel formatting, comments, charts and merged cells) is said on the page.
 - **Git gutter** — green/yellow/red markers in the editor margin for changed lines.
 - **MCP** — every Tahni action is also an MCP `git_*` tool, behind the same Approve/Deny card; each change lands in the same activity log, and `git_undo` reverses it.
 

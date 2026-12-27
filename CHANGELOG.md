@@ -7,6 +7,42 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ---
 
+## [0.1.141] — 2026-12-27
+
+**Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that can run your project's commands with your approval; the MCP server grows to 136 tools; and big files that stay fast.**
+
+### Added
+- **Tahni (टहनी, "twig"), the Git client.** Toolbar > Tahni or Tools > Tahni (`Ctrl+Alt+G`) opens a repository in a tab. Simple mode shows what changed and Save version; Full mode adds branches, remotes, stashes, tags, history and history rewriting (reword, squash, drop, reorder, split). A 4-step guide sets up a new repository. Every action has Undo from the activity log, including merges, pulls, stashes, rewrites and branch switches; commits already on the server are never taken back quietly (Undo refuses and suggests Revert). Content in your files or staged stays recoverable after any action and any Undo, even after `git gc`. A crash or power cut half-way is reported at the next start, with finish, abort or undo. Commits made in any other terminal show up within 2 seconds. Conflicts get a banner with Keep mine, Keep theirs, Open in editor, Mark resolved, Continue, Abort or Undo. Every control is reachable by keyboard. Passwords and tokens in addresses are masked; sign-in is by SSH key or git's credential manager. On 100,000 files and 50,000 commits every action finishes in under 3 seconds. Needs git installed. Replaces the old Git panel.
+- **Word and Excel compare** in Tahni: a changed .docx or .xlsx shows what changed in its content (paragraphs, headings, lists, tables and text boxes; cell values and formulas sheet by sheet), for your edits and inside any commit. What isn't compared is said on the page.
+- **run_project_command** for the coding agent: each command shows a card with the command, the shell and the folder; nothing runs until you click Run.
+- **MCP: 136 tools** (119 before): every Tahni action is a `git_*` tool, each write behind the Approve/Deny card.
+- Crash hunt in CI: fuzzing of the Rust core (12 targets), a random-input test that drives the whole window (`test_monkey`), and AddressSanitizer/UBSan runs of the test suite.
+
+### Fixed
+- Text arriving as one key event with several characters (an InScript ligature key, an emoji sequence, an accented letter followed by a control character) could close the app in a read-only tab, in Compare or in the formatter result panes.
+- Word completion closed the app when the caret was off every screen.
+- SQL Formatter, T-SQL: `GO 5` keeps its count, the last `GO` is kept, `GO` inside a [bracketed name] or nested comment no longer splits the batch, a `GO` line may carry a comment, and an unclosed string after `PRINT` no longer gets a `;` inside it.
+- SQL Formatter: a batch nested more than 64 levels deep is left as it was instead of using gigabytes of memory; the panel says "Nothing was changed." when the text comes back the same.
+- Compare: two very different large files no longer keep the window busy for minutes; after 5 seconds it shows what it found, with a note that the changes may not be the smallest set.
+- MCP SQL tools no longer freeze the window: a 20 MB CSV query blocks it 7 ms instead of half a second; a disconnect or timeout cancels the query.
+- MCP find, count and replace with Match case off now find a search text of about 200 KB or more; they reported no match.
+
+### Changed
+- Big files: Find All on 100,000 lines 18.5 s → 32 ms; Replace All on 20 MB 1.4 s → 0.23 s; wheel scrolling on 20 MB 118 → 9.5 ms per step; typing at the end of a 200 MB file 0.76 s → about 5 ms per key; a 4 KB search with Match case off in 1 MB of repetitive text 13 s → 5 ms. Unsaved edits reach disk within a fraction of a second, whatever the file size.
+- Full accessibility turns on when a screen reader is running (Preferences > Screen-reader support: Automatic or Always on).
+- Show Symbol's invisible-character labels come from the Unicode Character Database 18.0.0 (517 characters).
+- Small orange text uses a darker shade of the brand orange per theme, for contrast; buttons keep the brand colour.
+
+### Known limits
+- Typing near the end of very large files stays slower while a screen reader is running. Redo of Replace All on 20 MB takes about 1.3 s.
+- Word compare shows a moved paragraph as removed and added; Excel dates show as serial numbers; a 9.5 MB workbook can use up to about 700 MB while compared.
+- Two Notepatra windows on the same repository don't share Tahni's activity log.
+- MCP SQL: only SQLite queries can be interrupted.
+- Git itself stores a password typed into a server address in `.git/config`; Tahni masks it but can't stop git saving it.
+- Through MCP, a whole-word replace with a search text of about 200 KB or more (500 KB with Match case on) finds nothing.
+
+---
+
 ## [0.1.140] — 2026-12-23
 
 **Switch the interface language without a restart, Russian phonetic typing, an on-screen keyboard that reaches every field and dialog, Hindi typing that turns on by itself with Hindi word suggestions, and Preferences that saves again when a stored AI Base URL uses http://.**
