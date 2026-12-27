@@ -88,30 +88,39 @@ html[lang|="hi"] body *:not(.hero-badge):not(.lang-bar a):not(code):not(pre),
     box-shadow: inset 0 -2px 0 #CC785C;
     border-radius: 0;
 }
-/* Home pages: the bar is the first row of the fixed nav. */
-nav > .lang-bar { margin: -8px 0 6px; }
+/* Home pages: the bar is the first row of the fixed nav (from 1180 px down it
+   shares the logo row, or sits above it on phones: see home.css). */
+nav > .lang-bar { margin: -2px 0 4px; }
 /* Other pages: a plain strip above the page header. */
 body > .lang-bar {
     padding: 3px 0;
     background: #F5F4EE;
     border-bottom: 1px solid #E8E6DC;
 }
-@media (max-width: 1180px) {
-    nav > .lang-bar { margin: -4px 0 4px; }
-}
 /* Translated menus run up to ~1,280 px of labels (Russian, Japanese, Spanish)
    against ~1,100 in English: a wider row and a tighter gap keep them on one
-   line at 1280, and the two-row scrolling menu of home.css (English: <=1180)
-   starts at 1240. Labels never wrap inside (see "nav a" above). */
+   line at 1280, and the two-row header of home.css (English: <=1180: logo and
+   language strip, then the scrolling links) starts at 1240. Labels never wrap
+   inside (see "nav a" above). */
 html:not([lang="en"]) .nav-inner, html:not([lang="en"]) nav > .lang-bar .lang-bar-inner { max-width: 1320px; }
 html:not([lang="en"]) .nav-links { gap: 24px; }
 @media (min-width: 1181px) and (max-width: 1240px) {
-    html:not([lang="en"]) { scroll-padding-top: 130px; }
-    html:not([lang="en"]) nav { padding: 10px 0 0; }
-    html:not([lang="en"]) nav > .lang-bar { margin: -4px 0 4px; }
-    html:not([lang="en"]) .nav-inner { flex-wrap: wrap; }
+    html:not([lang="en"]) { scroll-padding-top: 100px; }
+    html:not([lang="en"]) .hero { padding-top: 120px; }
+    html:not([lang="en"]) nav {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: "logo lang" "links links";
+        align-items: center;
+        column-gap: 16px;
+        padding: 6px 24px 0;
+    }
+    html:not([lang="en"]) nav > .lang-bar { grid-area: lang; margin: 0; }
+    html:not([lang="en"]) nav > .lang-bar .lang-bar-inner { max-width: none; margin: 0; padding: 0; }
+    html:not([lang="en"]) .nav-inner { display: contents; }
+    html:not([lang="en"]) .nav-logo { grid-area: logo; }
     html:not([lang="en"]) .nav-links {
-        order: 3;
+        grid-area: links;
         width: 100%;
         gap: 20px;
         margin-top: 2px;
@@ -149,7 +158,7 @@ html:not([lang="en"]) .nav-links { gap: 24px; }
     font-size: 14px;
     color: #141413;
 }
-.lang-hint a { color: #B8684F; font-weight: 600; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.lang-hint a { color: #8F4A35; font-weight: 600; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
 .lang-hint a:hover { text-decoration: underline; }
 .lang-hint button {
     flex-shrink: 0;
@@ -199,8 +208,7 @@ html:not([lang="en"]) .nav-links { gap: 24px; }
 }
 .speaks-langs a:hover { border-color: #CC785C; }
 .speaks-langs a.first { border-color: #CC785C; background: #F5E6DE; font-weight: 600; }
-.speaks-more { color: #B8684F; font-weight: 600; text-decoration: none; }
-.speaks-more:hover { text-decoration: underline; }
+.speaks-more { color: #8F4A35; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .speaks-demo { min-width: 0; }
 .statusbar-demo {
     display: flex;

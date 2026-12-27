@@ -419,11 +419,6 @@ if [ "$OS" = "darwin" ]; then
         echo "     open \"$APP_PATH\""
         echo "     notepatra      # CLI shortcut (open a new terminal first)"
     fi
-    echo ""
-    echo "  💡 Why this extra step? Apple charges \$99/yr for 'Developer ID'"
-    echo "     code signing + notarization. Notepatra is free GPL software"
-    echo "     and doesn't pay Apple that tax. You only do this ONCE per"
-    echo "     install."
 else
     # Linux — download binary
     umask 077
