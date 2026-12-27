@@ -431,7 +431,9 @@ static void installTextViewAccessible() {
 
 // QScintilla's destructor still sends notices (it closes an open list), and
 // Qt drops this editor's own connections only after it: drop them first.
+// That drops its own destroyed() connections too, so it leaves the list here.
 Editor::~Editor() {
+    liveEditors().removeAll(this);
     disconnect(this, nullptr, this, nullptr);
 }
 
@@ -442,8 +444,7 @@ Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     m_settleTimer->setInterval(0);
     connect(m_settleTimer, &QTimer::timeout, this, &Editor::settleChange);
     installTextViewAccessible();
-    liveEditors().append(this);
-    connect(this, &QObject::destroyed, [self = this]() { liveEditors().removeAll(self); });
+    liveEditors().append(this);  // ~Editor() takes it out
     setupEditor();
     setupMargins();
 

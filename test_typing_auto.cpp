@@ -507,6 +507,37 @@ static void testSuggestions(MainWindow &mw, const QString &dir) {
            l3.indexOf(u("नमज़ोरियत")) >= 0 && l3.indexOf(u("नमस्कार")) > l3.indexOf(u("नमज़ोरियत")));
     QTest::keyClick(third, Qt::Key_Escape);
 
+    std::printf("-- a closed document's words are no longer offered\n");
+    {
+        auto *gone = new Editor;
+        gone->setText(u("नमगायबशब्द\n"));
+        // The keystroke asks for its words; they are counted soon after.
+        QTest::keyClick(third, Qt::Key_Backspace);
+        typeDeva(third, u("म"));
+        QTest::keyClick(third, Qt::Key_Escape);
+        QElapsedTimer t;
+        t.start();
+        while (!gone->completionWords().contains(u("नमगायबशब्द")) && t.elapsed() < 5000) {
+            QApplication::processEvents();
+            QTest::qWait(5);
+        }
+        QTest::keyClick(third, Qt::Key_Backspace);
+        typeDeva(third, u("म"));
+        settle();
+        const QStringList open = third->lastCompletionList();
+        EXPECT(shown("while it is open, its words are offered", open.join(' ')),
+               open.contains(u("नमगायबशब्द")));
+        QTest::keyClick(third, Qt::Key_Escape);
+        delete gone;
+    }
+    QTest::keyClick(third, Qt::Key_Backspace);
+    typeDeva(third, u("म"));
+    settle();
+    const QStringList closed = third->lastCompletionList();
+    EXPECT(shown("once it is closed, they are not", closed.join(' ')),
+           closed.contains(u("नमस्कार")) && !closed.contains(u("नमगायबशब्द")));
+    QTest::keyClick(third, Qt::Key_Escape);
+
     std::printf("-- the threshold and the switch are respected\n");
     Config::instance().autoCompleteThreshold = 3;
     Editor *t3 = freshTab(mw);
