@@ -4781,30 +4781,47 @@ mod deep_nesting {
 
     const DIALECTS: [&str; 6] = ["ansi", "postgres", "mysql", "mssql", "sqlite", "plsql"];
 
-    // Fuzz-found: 37 KB nested 3,000 blocks deep came back as 98 MB of indentation (684 MB held).
-    #[test]
-    fn deep_nesting_does_not_square_the_output() {
-        let deep = format!(
-            "{}WHERE b LIKE '%x%' ESCAPE '\\'; DELETE FROM t WHERE a IS NULL;",
-            "UPDATE(t SET a = a + 1 WHERE E(".repeat(1500)
-        );
-        for d in DIALECTS {
-            for compact in [false, true] {
+    /// `open` nested 1,500 deep, then `tail`, formats in linear room in every dialect and mode.
+    fn assert_bounded(open: &str, tail: &str) {
+        let deep = format!("{}{tail}", open.repeat(1500));
+        for d in DIALECTS.iter().chain(&["tsql"]) {
+            let modes = [
+                (false, 15, false),
+                (true, 15, false),
+                (false, 14, true),
+                (true, 14, true),
+            ];
+            for (compact, indent, upper) in modes {
                 let (out, peak) = peak_of(|| {
                     if compact {
-                        format_sql_compact(&deep, 15, false, d)
+                        format_sql_compact(&deep, indent, upper, d)
                     } else {
-                        format_sql_dialect(&deep, 15, false, d)
+                        format_sql_dialect(&deep, indent, upper, d)
                     }
                 });
-                assert!(
-                    out.len() <= 2 * deep.len(),
-                    "{d} compact={compact}: {} bytes",
-                    out.len()
-                );
-                assert!(peak <= 32 << 20, "{d} compact={compact}: {peak} bytes held");
+                let case = format!("{d} compact={compact} indent={indent} upper={upper}");
+                assert!(out.len() <= 2 * deep.len(), "{case}: {} bytes", out.len());
+                assert!(peak <= 32 << 20, "{case}: {peak} bytes held");
             }
         }
+    }
+
+    // Fuzz-found: 37 KB came back as 98 MB of indentation (684 MB held at once).
+    #[test]
+    fn deep_update_nesting_does_not_square_the_output() {
+        assert_bounded(
+            "UPDATE(t SET a = a + 1 WHERE E(",
+            "WHERE b LIKE '%x%' ESCAPE '\\'; DELETE FROM t WHERE a IS NULL;",
+        );
+    }
+
+    // Fuzz-found: 68 KB of T-SQL held 1.1 GB at once.
+    #[test]
+    fn deep_in_list_nesting_does_not_square_the_output() {
+        assert_bounded(
+            "SELECT a, b AS c FROM t WHERE x = 1 AND y IN (1,",
+            " 2) ORDER BY a DESC LIMIT 5;",
+        );
     }
 
     #[test]
