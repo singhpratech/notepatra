@@ -39,7 +39,7 @@
 
 /* scroll-padding-top = the fixed nav's height, so #anchors land
    below it rather than under it (phone value in the 768px block). */
-html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
 
 /* Skip link: off-screen until it receives keyboard focus. */
 .skip-link {
@@ -101,7 +101,7 @@ nav {
     top: 0;
     width: 100%;
     z-index: 100;
-    padding: 16px 0;
+    padding: 10px 0;
     backdrop-filter: blur(20px);
     background: rgba(245,244,238,0.85);
     border-bottom: 1px solid var(--border);
@@ -139,9 +139,9 @@ nav {
 
 /* Hero */
 .hero {
-    /* The fixed nav is ~97 px tall here (~123 px once its links wrap below
-       1180 px): start the hero ~30 px under it, not ~80 px. */
-    padding: 128px 24px 60px;
+    /* The fixed nav is ~83 px tall here (~89 px from 761 to 1180 px, ~80 px
+       on phones): start the hero ~30 px under it. */
+    padding: 114px 24px 44px;
     text-align: center;
     max-width: 980px;
     margin: 0 auto;
@@ -226,7 +226,7 @@ nav {
     overflow-x: auto;
 }
 .install-cmd.active { display: block; }
-.install-cmd .prompt { color: #6A9955; user-select: none; }
+.install-cmd .prompt { color: #3D6B2E; user-select: none; }
 .install-cmd .copy-btn {
     position: absolute;
     top: 16px;
@@ -446,13 +446,13 @@ nav {
    ───────────────────────────────────────────────────────── */
 .pillars {
     max-width: 1120px;
-    margin: 100px auto 40px;
+    margin: 56px auto 24px;
     padding: 0 24px;
 }
 .pillars-header {
     text-align: center;
     max-width: 640px;
-    margin: 0 auto 48px;
+    margin: 0 auto 36px;
 }
 .pillars-header h2 {
     font-size: clamp(32px, 4.5vw, 52px);
@@ -512,7 +512,7 @@ nav {
     display: flex;
     justify-content: center;
     gap: 48px;
-    padding: 60px 24px 30px;
+    padding: 40px 24px 8px;
     flex-wrap: wrap;
 }
 .stat { text-align: center; }
@@ -532,7 +532,7 @@ nav {
 section {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 80px 24px;
+    padding: clamp(36px, 4.5vw, 56px) 24px;
 }
 .section-label {
     font-size: 13px;
@@ -552,7 +552,7 @@ section {
     font-size: 18px;
     color: var(--text-dim);
     max-width: 680px;
-    margin-bottom: 48px;
+    margin-bottom: 32px;
 }
 
 /* Downloads grid — ALL 4 always on ONE line. No wrapping. */
@@ -769,7 +769,7 @@ section {
     grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
     gap: 20px;
 }
-.version-section h5 {
+.version-section h4 {
     color: var(--green);
     font-size: 12px;
     text-transform: uppercase;
@@ -885,7 +885,7 @@ section {
     border: 1px solid var(--border);
     border-radius: 24px;
     padding: 64px;
-    margin: 40px auto;
+    margin: 24px auto;
     max-width: 1200px;
 }
 .ai-grid {
@@ -918,10 +918,10 @@ section {
     line-height: 1.8;
     overflow-x: auto;
 }
-.ai-code .comment { color: #6A9955; }
+.ai-code .comment { color: #3D6B2E; }
 .ai-code .keyword { color: #569CD6; }
-.ai-code .string { color: #CE9178; }
-.ai-code .number { color: #B5CEA8; }
+.ai-code .string { color: #9A4A26; }
+.ai-code .number { color: #2F6B5A; }
 .ai-code .cursor { animation: blink 1s infinite; color: var(--green); }
 @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
@@ -947,7 +947,7 @@ section {
 }
 .compare-table td:first-child { font-weight: 600; color: var(--c-text); }
 .check { color: var(--green); }
-.cross { color: #F44336; }
+.cross { color: #C62828; }
 .highlight-row { background: rgba(204,120,92,0.06); }
 .highlight-row td { color: var(--c-text); font-weight: 600; }
 
@@ -994,13 +994,13 @@ section {
 .story {
     max-width: 760px;
     margin: 0 auto;
-    padding: 80px 24px;
+    padding: clamp(36px, 4.5vw, 56px) 24px 16px;
     text-align: center;
 }
 .story h2 {
     font-size: 32px;
     color: var(--c-text);
-    margin-bottom: 32px;
+    margin-bottom: 24px;
 }
 .story p {
     font-size: 17px;
@@ -1013,7 +1013,7 @@ section {
 /* CTA */
 .cta {
     text-align: center;
-    padding: 100px 24px;
+    padding: clamp(32px, 4vw, 48px) 24px clamp(40px, 5vw, 64px);
 }
 .cta h2 {
     font-size: 42px;
@@ -1034,7 +1034,7 @@ section {
 /* Footer */
 footer {
     border-top: 1px solid var(--border);
-    padding: 48px 24px;
+    padding: 40px 24px;
     text-align: center;
 }
 footer p {
@@ -1063,11 +1063,25 @@ footer a:hover { text-decoration: underline; }
    hints that the row scrolls; padding-right lets the last link
    scroll fully clear of the fade. */
 @media (max-width: 1180px) {
-    html { scroll-padding-top: 130px; }
-    nav { padding: 10px 0 0; }
-    .hero { padding-top: 154px; }
-    .nav-inner { flex-wrap: wrap; }
+    html { scroll-padding-top: 100px; }
+    .hero { padding-top: 120px; }
+    /* Two rows, not three: the logo and the language strip share the first,
+       the scrolling links fill the second. .nav-inner steps aside
+       (display: contents) so its logo and links join the nav's grid. */
+    nav {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas: "logo lang" "links links";
+        align-items: center;
+        column-gap: 16px;
+        padding: 6px 24px 0;
+    }
+    nav > .lang-bar { grid-area: lang; margin: 0; }
+    nav > .lang-bar .lang-bar-inner { max-width: none; margin: 0; padding: 0; }
+    .nav-inner { display: contents; }
+    .nav-logo { grid-area: logo; }
     .nav-links {
+        grid-area: links;
         order: 3;
         width: 100%;
         gap: 20px;
@@ -1083,8 +1097,24 @@ footer a:hover { text-decoration: underline; }
     .nav-links a { flex-shrink: 0; white-space: nowrap; padding: 12px 0; }
     .nav-links a.btn-primary { padding: 6px 14px !important; margin: 6px 0; }
 }
+@media (max-width: 760px) {
+    html { scroll-padding-top: 88px; }
+    .hero { padding-top: 104px; }
+    nav {
+        grid-template-areas: "lang lang" "logo links";
+        column-gap: 14px;
+        padding: 2px 16px 0;
+        transition: transform 0.25s ease;
+    }
+    nav.nav-away { transform: translateY(-100%); }
+    nav:focus-within { transform: none; }
+    .nav-logo { font-size: 17px; gap: 8px; }
+    .nav-logo img { width: 28px; height: 28px; }
+    .nav-links { gap: 18px; }
+}
 @media (max-width: 768px) {
-    section { padding: 60px 20px; }
+    section { padding: 36px 20px; }
+    .cta { padding: 28px 20px 44px; }
     .install-cmd { font-size: 12px; padding: 18px; }
     /* Copy button beside the command, not on top of it: the
        command scrolls in its own box and the button stays put. */
@@ -1143,6 +1173,7 @@ footer a:hover { text-decoration: underline; }
 }
 @media (prefers-reduced-motion: reduce) {
     .reveal, .reveal-in { opacity: 1; transform: none; transition: none; }
+    nav { transition: none; }
     #scroll-progress { transition: none; }
     #sticky-cta { transition: none; }
 }

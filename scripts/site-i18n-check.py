@@ -20,7 +20,8 @@ is caught in every translation too:
   - inline scripts byte-identical, page strings and JSON-LD valid JSON;
   - <html lang>, self canonical, the full hreflang set + x-default, og:locale;
   - the same hreflang set and language bar on the English pages;
-  - no AI-assistant attribution and no rival product names.
+  - no AI-assistant attribution and no rival product names, on every page:
+    the translations, the English pages (docs/*.html) and docs/llms.txt.
 Prints "BAD ..." lines; exit 1 if any.
 """
 import json
@@ -46,9 +47,23 @@ SWITCHER_ORDER = ["EN", "भा", "日本", "한국", "FR", "ES", "DE", "PT", "�
 TEXT_ATTRS = {"alt", "title", "aria-label", "content", "placeholder"}
 IGNORE_ATTRS = {"aria-current"}
 LOOSE_TAGS = {"strong", "em", "b", "i", "br", "span", "sup", "wbr"}
-FORBIDDEN = ["Built with Claude", "constructed with Claude", "Claude's help", "Generated with",
-             "Notepad++", "VS Code", "Visual Studio Code", "Sublime", "Vim ", "vim,", "Cursor-style",
-             "alternative to"]
+# No AI-assistant attribution and no rival product names, in any language.
+# Naming an MCP client (Claude Desktop, Codex) or a model is fine; crediting a
+# tool for writing Notepatra is not. A font that carries a vendor's name
+# (JetBrains Mono) is a feature name, not a comparison.
+FORBIDDEN = ["Built with Claude", "built with Claude", "constructed with Claude", "with Claude.",
+             "Claude's help", "Generated with", "Co-Authored-By",
+             "Notepad++", "VS Code", "Visual Studio Code", "Sublime", "Vim ", "vim,", "<code>vim</code>",
+             "Emacs", "emacs", "Neovim", "Kate ", "Cursor-style", "Cursor / ", "Cursor 3", "Windsurf",
+             "Copilot", "Continue.dev", "ComparePlus", "comparePlus", "JetBrains HTTP", "-class editor",
+             "-class code editor", "alternative to"]
+
+
+def check_forbidden(path, raw):
+    text = re.sub(r"<!--.*?-->", "", raw, flags=re.S)
+    for f in FORBIDDEN:
+        if f in text:
+            BAD("%s: forbidden text %r (no rival product names, no AI attribution)" % (path, f))
 
 bad = []
 
@@ -244,10 +259,7 @@ def check_pair(en_path, tr_path, d, kind, hl, loc, counts):
                 je = json.loads([s2 for a2, s2 in en.scripts if a2.get("id") == "page-strings"][0])
                 if set(j) != set(je) or "{total}" not in j.get("total", "") or "{time}" not in j.get("total", ""):
                     BAD("%s: page-strings keys/placeholders differ from English" % tr_path)
-    low = tr_raw
-    for f in FORBIDDEN:
-        if f in re.sub(r"<!--.*?-->", "", low, flags=re.S):
-            BAD("%s: forbidden text %r (no rival product names, no AI attribution)" % (tr_path, f))
+    check_forbidden(tr_path, tr_raw)
     if "<section id=\"compare\"" in tr_raw:
         BAD("%s: the comparison table names rival products; translations leave it out" % tr_path)
 
@@ -266,6 +278,11 @@ def main():
         for c in langs:
             d, hl, loc, _ = SITE_LANG[c]
             check_pair(en_path, os.path.join(DOCS, d, fname), d, kind, hl, loc, counts)
+    for p in sorted(os.listdir(DOCS)):
+        if p.endswith(".html") or p == "llms.txt":
+            check_forbidden(os.path.join(DOCS, p), open(os.path.join(DOCS, p), encoding="utf-8").read())
+    if '<section id="compare"' in open(os.path.join(DOCS, "index.html"), encoding="utf-8").read():
+        BAD("%s/index.html: the comparison table names rival products" % DOCS)
     for p in ("docs.html", "mcp.html", "enterprise.html", "404.html"):
         doc = Doc(open(os.path.join(DOCS, p), encoding="utf-8").read(), "")
         codes = [x[3][:2] for x in doc.langbar]
