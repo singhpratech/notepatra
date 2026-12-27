@@ -89,6 +89,14 @@ static void check(const QString &label, bool ok) {
     else    { ++g_fail; std::printf("  [FAIL] %s\n", qPrintable(label)); }
 }
 
+// An AI panel line as a card shows it (in the UI language, HTML-escaped),
+// its %1 (the seconds a run took) matched as any text.
+static bool showsLine(const QString &shown, const char *source) {
+    const QString line = AIPanel::tr(source).toHtmlEscaped();
+    return shown.contains(line.section(QLatin1String("%1"), 0, 0))
+           && shown.contains(line.section(QLatin1String("%1"), 1));
+}
+
 // ── Child modes: this binary as the command that runs ──────────────────
 static int childMain(int argc, char **argv) {
     const QString mode = QString::fromLocal8Bit(argv[2]);
@@ -1063,7 +1071,8 @@ static void testDenyApproveEdit(MockOllama &mock, const QString &ws) {
     AIPanelTestAccess::rerender(p);
     const QStringList onScreen = AIPanelTestAccess::cardsOnScreen(p);
     check(QStringLiteral("the declined card stays in the transcript after a re-render (%1)").arg(onScreen.join(QLatin1String(" | "))),
-          onScreen.size() == 1 && onScreen.value(0).contains(QLatin1String("Don't run")));
+          onScreen.size() == 1
+              && onScreen.value(0).contains(AIPanel::tr("✗ Not run: you chose Don't run.").toHtmlEscaped()));
 
     // Run: the result shape.
     s.steps = {[&](const QJsonObject &) { return chatReply("", QJsonArray{runCall(selfCmd({"lines", "2"}))}); },
@@ -1083,7 +1092,7 @@ static void testDenyApproveEdit(MockOllama &mock, const QString &ws) {
     auto ran = AIPanelTestAccess::lastRun(p);
     check("the card stays with the output and the outcome",
           AIPanelTestAccess::done(ran) && AIPanelTestAccess::shown(ran).contains(QLatin1String("line 2"))
-              && AIPanelTestAccess::outcome(ran).contains(QLatin1String("exit code 0")));
+              && showsLine(AIPanelTestAccess::outcome(ran), "✓ Finished in %1 s (exit code 0)."));
     AIPanelTestAccess::rerender(p);
     check("... also after a re-render", ran->command && ran->command->view && ran->command->logBtn);
 
@@ -1151,10 +1160,12 @@ static void testCardTitleAndLayout(MockOllama &mock, const QString &ws) {
     settle(300);
     const QString labels = AIPanelTestAccess::cardLabels(card).join(QLatin1String(" | "));
     check(QStringLiteral("the card has a plain title, not the tool's name (%1)").arg(labels.left(160)),
-          labels.contains(QLatin1String("Run a command")) && !labels.contains(QLatin1String("run_project_command")));
+          labels.contains(AIPanel::tr("Run a command").toHtmlEscaped())
+              && !labels.contains(QLatin1String("run_project_command")));
     check("its heading names the project folder and the time limit",
-          labels.contains(QStringLiteral("in ") + QFileInfo(ws).fileName())
-              && labels.contains(QLatin1String("time limit 2 min")));
+          labels.contains(AIPanel::tr("in %1 · time limit %2")
+                              .arg(QFileInfo(ws).fileName(), AIPanel::tr("%n min", nullptr, 2))
+                              .toHtmlEscaped()));
     // Every row is exactly as tall as it needs; the free height of a short
     // transcript goes below the last row.
     auto rowsFit = [&](const QString &when) {
@@ -1377,7 +1388,7 @@ static void testStopAndClose(MockOllama &mock, const QString &ws) {
     waitUntil([&]() { return AIPanelTestAccess::done(running); }, 15000);
     waitUntil([&]() { return !pidAlive(pids.value(0)) && !pidAlive(pids.value(1)); }, 8000);
     check("Stop: the run ended as stopped", AIPanelTestAccess::done(running)
-                                               && AIPanelTestAccess::outcome(running).contains(QLatin1String("Stopped")));
+                                               && showsLine(AIPanelTestAccess::outcome(running), "Stopped after %1 s."));
     check("Stop: the whole tree died", pids.size() == 2 && !pidAlive(pids.value(0)) && !pidAlive(pids.value(1)));
     check("Stop: the turn ended", waitUntil([&]() { return !AIPanelTestAccess::turnRunning(p); }, 10000));
 
@@ -1395,7 +1406,8 @@ static void testStopAndClose(MockOllama &mock, const QString &ws) {
     waitUntil([&]() { return AIPanelTestAccess::done(running); }, 15000);
     waitUntil([&]() { return !pidAlive(pids.value(0)) && !pidAlive(pids.value(1)); }, 8000);
     check("closing the panel stopped the run", AIPanelTestAccess::done(running)
-                                                   && AIPanelTestAccess::outcome(running).contains(QLatin1String("closed")));
+                                                   && showsLine(AIPanelTestAccess::outcome(running),
+                                                                "Stopped after %1 s: the AI panel was closed."));
     check("closing the panel killed the tree", pids.size() == 2 && !pidAlive(pids.value(0)) && !pidAlive(pids.value(1)));
     waitUntil([&]() { return !AIPanelTestAccess::turnRunning(p); }, 15000);
     const QJsonObject res = lastToolResult(s.seen.value(1));
@@ -1458,7 +1470,8 @@ static void testFloodKeepsGuiAlive(MockOllama &mock, const QString &ws) {
     const qint64 ms = total.elapsed();
     std::printf("  [info] 50 MB in %.1f s, watchdog ticks %d, longest gap %lld ms\n", ms / 1000.0, ticks, maxGap);
     auto run = AIPanelTestAccess::lastRun(p);
-    check("the flood finished", AIPanelTestAccess::done(run) && AIPanelTestAccess::outcome(run).contains(QLatin1String("exit code 0")));
+    check("the flood finished", AIPanelTestAccess::done(run)
+                                    && showsLine(AIPanelTestAccess::outcome(run), "✓ Finished in %1 s (exit code 0)."));
     check("the watchdog kept firing (longest gap < 1500 ms)", maxGap < 1500 && ticks > 20);
     const QJsonObject res = lastToolResult(s.seen.value(1)).value("result").toObject();
     if (!res.value("output").toString().startsWith(QLatin1String("flood line 1 ")))

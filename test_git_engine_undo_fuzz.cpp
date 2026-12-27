@@ -88,6 +88,7 @@
 #include <functional>
 #include <memory>
 #include <type_traits>
+#include "test_env.h"
 
 // ── Reporting ──────────────────────────────────────────────────────────
 
@@ -500,6 +501,12 @@ static QString whereLost(const QStringList &lost, const State &s) {
     return out.join("; ");
 }
 
+// fsck's commit-graph and multi-pack-index checks run as child gits given
+// the object folder by path; under a non-ASCII path in a linked worktree on
+// macOS they die finding it. The tests never write either file.
+static const QStringList kFsck{"-c", "core.commitGraph=false", "-c", "core.multiPackIndex=false",
+                               "fsck"};
+
 // No lock files, status works, fsck clean (fsck only when asked: it is slow).
 static QStringList sanity(const QString &repo, bool fsck) {
     QStringList out;
@@ -510,7 +517,7 @@ static QStringList sanity(const QString &repo, bool fsck) {
     if (!git(repo, {"status", "--porcelain"}).ok)
         out << "git status fails";
     if (fsck) {
-        const Sh f = git(repo, {"fsck", "--no-progress", "--no-dangling"});
+        const Sh f = git(repo, kFsck + QStringList{"--no-progress", "--no-dangling"});
         if (!f.ok)
             out << "fsck: " + f.err.left(500) + f.out.left(500);
     }
@@ -2357,7 +2364,7 @@ static void runRegressions(const QString &base) {
         put(L.dir, "askpass.sh", QString("#!/bin/sh\ntouch '%1'\nsleep 20\necho secret\n").arg(marker).toUtf8());
         QFile::setPermissions(script, QFile::permissions(script) | QFile::ExeOwner | QFile::ExeUser);
         const QByteArray oldAsk = qgetenv("SSH_ASKPASS");
-        qputenv("SSH_ASKPASS", script.toUtf8());
+        npSetEnv("SSH_ASKPASS", script);
         GitEngine &e = L.open();
         QElapsedTimer t;
         t.start();
@@ -3431,9 +3438,9 @@ int main(int argc, char **argv) {
                 "[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n"
                 "[core]\n\tautocrlf = false\n[gc]\n\tauto = 0\n");
     }
-    qputenv("HOME", (base + "/home").toUtf8());
-    qputenv("XDG_CONFIG_HOME", (base + "/home/.config").toUtf8());
-    qputenv("GIT_CONFIG_GLOBAL", globalCfg.toUtf8());
+    npSetEnv("HOME", base + "/home");
+    npSetEnv("XDG_CONFIG_HOME", base + "/home/.config");
+    npSetEnv("GIT_CONFIG_GLOBAL", globalCfg);
     qputenv("GIT_CONFIG_NOSYSTEM", "1");
     qputenv("GIT_TERMINAL_PROMPT", "0");
     for (const char *v : {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_ASKPASS",

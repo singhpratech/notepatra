@@ -71,6 +71,7 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 #endif
+#include "test_sanitizer.h"
 
 static int g_pass = 0, g_fail = 0;
 #define EXPECT(label, cond)                                                                        \
@@ -155,6 +156,16 @@ static void writeConfig(int autosaveSec) {
     writeFile(Config::appConfigDir() + "/config.json",
               QByteArray("{\"showWelcomeOnStartup\": false, \"autoSaveIntervalSec\": ") +
                   QByteArray::number(autosaveSec) + "}\n");
+}
+
+// A window that starts with no session. Section 2 deletes its window with
+// unsaved tabs, so their journals stay on disk, one of them refused (its base
+// file changed on disk): the next window would restore them and show the
+// startup-notices box, a QMessageBox, which crashes Qt's offscreen platform on
+// Windows (MAINTAINING.md). Every section after 2 starts from nothing.
+static void freshSession() {
+    QDir(Config::appConfigDir() + "/recovery").removeRecursively();
+    QFile::remove(Config::appConfigDir() + "/session.json");
 }
 
 // ── the edit script: the same steps in the child and in the parent's mirror ──
@@ -1251,11 +1262,15 @@ int main(int argc, char *argv[]) {
     }
     if (sections.contains('3')) {
     std::printf("\n-- 3. MCP reads and Find in a long-line view\n");
+    freshSession();
     {
         auto *mw = new MainWindow();
         mw->resize(1000, 700);
         mw->show();
         mw->runStartupNow();
+        EXPECT("a fresh window: no startup notice (" +
+                   mw->pendingStartupNotices().join(" | ").toUtf8() + ")",
+               mw->pendingStartupNotices().isEmpty());
         pump(100);
         auto *tm = mw->findChild<TabManager *>();
         QByteArray json = "[";
@@ -1366,6 +1381,7 @@ int main(int argc, char *argv[]) {
     }
     if (sections.contains('5')) {
     std::printf("\n-- 5. speed\n");
+    freshSession();
     {
         auto *mw = new MainWindow();
         mw->resize(1000, 700);
@@ -1454,9 +1470,14 @@ int main(int argc, char *argv[]) {
         // without room, so a typed line soon makes it grow by copying it
         // (~50 ms once at 200 MB). 100 ms still catches any copy of the text
         // on the GUI thread.
+#ifdef NP_UNDER_ASAN
+        // AddressSanitizer slows every step (107 ms seen); the normal builds hold the line.
+        std::printf("     the 100 ms ceiling is not checked under AddressSanitizer\n");
+#else
         EXPECT("typing into the big file never stalls 100 ms (" + QByteArray::number(worst) +
                    " ms)",
                worst < 100);
+#endif
         EXPECT("its journal starts from the file (no copy)", j->statsFor(eb).fileBase);
         // A pause: the copy goes in pieces, and typing right after is not held up.
         j->setQuietMs(300);

@@ -175,6 +175,13 @@ QString gitIn(const QString &dir, const QStringList &args) {
     return QString::fromUtf8(p.readAll()).trimmed();
 }
 
+// A card's description says the translated `tmpl` (the other arguments
+// filled in) with `skip` left out: a repository path or an address, shown as
+// the bridge words it. Card text is UI text: never English under a UI language.
+bool cardSays(const QString &desc, const QString &tmpl, const QString &skip) {
+    return desc.contains(tmpl.section(skip, 0, 0)) && desc.contains(tmpl.section(skip, 1));
+}
+
 // The engine's own record of an activity entry (not the wire's).
 const GitActivityEntry *entryOf(const QString &repo, const QString &id) {
     GitEngine *e = GitEngineRegistry::instance()->findOpen(repo);
@@ -357,7 +364,10 @@ int main(int argc, char *argv[]) {
     r = approve("git_push", {});
     EXPECT("git_push: the server has the commit; the card says never forced",
            ok(r) && gitIn(base, {"--git-dir", bare, "rev-parse", "main"}) == c3 &&
-               g_cardDesc.contains("never forced"));
+               cardSays(g_cardDesc,
+                        McpBridge::tr("git push: send '%1' to '%2' in %3 (network; never forced)")
+                            .arg(QStringLiteral("main"), QStringLiteral("origin/main")),
+                        QStringLiteral("%3")));
     r = approve("git_fetch", {});
     EXPECT("git_fetch", ok(r) && !actId(r).isEmpty());
     r = approve("git_pull", {});
@@ -450,7 +460,13 @@ int main(int argc, char *argv[]) {
         const QJsonObject rr = readObj(60000);
         pump(30);
         EXPECT("an approved reset never moves a branch its card didn't name",
-               card && desc.contains("'main'") && !ok(rr) &&
+               card &&
+                   cardSays(desc,
+                            McpBridge::tr("git reset --%1 in %2: move '%3' to %4")
+                                .arg(QStringLiteral("soft"), QStringLiteral("%2"),
+                                     QStringLiteral("main"), target.left(7)),
+                            QStringLiteral("%2")) &&
+                   !ok(rr) &&
                    gitIn(repo, {"rev-parse", "card-other"}) == otherTip &&
                    gitIn(repo, {"rev-parse", "main"}) == mainTip);
         if (ok(rr) || !card)
@@ -577,7 +593,11 @@ int main(int argc, char *argv[]) {
            ok(r) && res(r).value("reachable").toBool() && res(r).value("activity_id").isNull());
     r = approve("git_remote", {{"action", "test"}, {"url", bare}}, false);
     EXPECT("testing a new address waits for the card (Deny: no request)",
-           errOf(r) == "denied by user" && g_cardDesc.contains("ls-remote"));
+           errOf(r) == "denied by user" &&
+               cardSays(g_cardDesc,
+                        McpBridge::tr(
+                            "check that %1 answers (git ls-remote; network; nothing changes)"),
+                        QStringLiteral("%1")));
     r = approve("git_remote", {{"action", "test"}, {"url", bare}});
     EXPECT("approved: the address answers", ok(r) && res(r).value("reachable").toBool());
     r = call("git_remote",

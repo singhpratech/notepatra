@@ -35,6 +35,7 @@
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include "test_env.h"
 
 static int g_pass = 0, g_fail = 0;
 
@@ -314,12 +315,12 @@ int main(int argc, char **argv) {
         put(cfg, c);
     };
     config(QString());
-    qputenv("HOME", home.toUtf8());
-    qputenv("XDG_CONFIG_HOME", (home + "/.config").toUtf8());
-    qputenv("GIT_CONFIG_GLOBAL", cfg.toUtf8());
+    npSetEnv("HOME", home);
+    npSetEnv("XDG_CONFIG_HOME", home + "/.config");
+    npSetEnv("GIT_CONFIG_GLOBAL", cfg);
     qputenv("GIT_CONFIG_NOSYSTEM", "1");
-    qputenv("GIT_ASKPASS", (bin + "/askpass.sh").toUtf8());
-    qputenv("SSH_ASKPASS", (bin + "/askpass.sh").toUtf8());
+    npSetEnv("GIT_ASKPASS", bin + "/askpass.sh");
+    npSetEnv("SSH_ASKPASS", bin + "/askpass.sh");
     qputenv("SSH_ASKPASS_REQUIRE", "force");
     qputenv("DISPLAY", ":0");
     // The engine has to turn the terminal prompt off itself.

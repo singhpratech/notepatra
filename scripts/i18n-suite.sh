@@ -102,6 +102,9 @@ UI_LOOKUPS = [
         "the second waits for the first", "Stop cancels the queued change",
         "vacuity: refused, nothing sent", "N16 vacuity: the change ended",
         "the line ends with the translation's full stop")],
+    # check labels quoting the command card they check (its status line, its labels)
+    ("test_agent_run_command", "the declined card stays in the transcript"),
+    ("test_agent_run_command", "the card has a plain title"),
 ]
 def excused_line(test, line):
     return any(t == test and (c == "" or c in line) for t, c in UI_LOOKUPS)

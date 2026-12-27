@@ -184,8 +184,14 @@ static QStringList lostSince(const QSet<QString> &before, const QString &repo, b
     return lost;
 }
 
+// fsck's commit-graph and multi-pack-index checks run as child gits given
+// the object folder by path; under a non-ASCII path in a linked worktree on
+// macOS they die finding it. The tests never write either file.
+static const QStringList kFsck{"-c", "core.commitGraph=false", "-c", "core.multiPackIndex=false",
+                               "fsck"};
+
 static QString fsckProblem(const QString &repo) {
-    const Sh f = git(repo, {"fsck", "--no-progress", "--no-dangling"});
+    const Sh f = git(repo, kFsck + QStringList{"--no-progress", "--no-dangling"});
     if (f.ok && !f.err.contains("error") && !f.err.contains("missing") && !f.err.contains("broken"))
         return QString();
     return f.out + "\n" + f.err;

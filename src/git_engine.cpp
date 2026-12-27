@@ -1424,14 +1424,58 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
             if (!snapSet.contains(p))
                 extra << p;
     }
+    // On a case-insensitive disk a.txt and A.txt are one file.
+    int icase = -1;
+    auto caseInsensitive = [&]() {
+        if (icase < 0)
+            icase = git({QStringLiteral("config"), QStringLiteral("--bool"),
+                         QStringLiteral("core.ignorecase")})
+                            .out.trimmed() == "true";
+        return icase == 1;
+    };
+    QSet<QString> snapFolded; // the snapshot's files, case folded
+    if (!extra.isEmpty() && caseInsensitive())
+        for (const QString &f : nulSplit(git({QStringLiteral("ls-tree"), QStringLiteral("-r"),
+                                              QStringLiteral("-z"), QStringLiteral("--name-only"),
+                                              QStringLiteral("--full-tree"), wTree},
+                                             lit)
+                                             .out))
+            snapFolded.insert(f.toCaseFolded());
     for (const QString &f : extra) {
         const QString abs = QDir(root()).filePath(f);
         const QFileInfo fi(abs);
-        // Never delete what no snapshot could have held.
-        if (s.skipped.contains(f) || (!fi.isSymLink() && fi.size() > kSnapshotMaxFile))
+        // Never delete what no snapshot could have held, nor a file the
+        // snapshot has under another spelling.
+        if (s.skipped.contains(f) || (!fi.isSymLink() && fi.size() > kSnapshotMaxFile) ||
+            snapFolded.contains(f.toCaseFolded()))
             continue;
         if (fi.isFile() || fi.isSymLink())
             QFile::remove(abs);
+    }
+    // git restore removes the index's spelling of a file the snapshot has
+    // under another: write those again.
+    if (!inSnap.isEmpty() && caseInsensitive()) {
+        const QDir top(root());
+        QStringList missing;
+        for (const QString &f : inSnap) {
+            const QFileInfo fi(top.filePath(f));
+            if (!fi.exists() && !fi.isSymLink())
+                missing << f;
+        }
+        if (!missing.isEmpty()) {
+            const GitRunResult r =
+                act(QStringList{QStringLiteral("restore"), QStringLiteral("--source=") + s.commit,
+                                QStringLiteral("--worktree"), QStringLiteral("--")} +
+                        missing,
+                    lit);
+            if (!r.ok) {
+                if (err)
+                    *err = r.text();
+                return false;
+            }
+            if (!s.raw.isEmpty() && !writeRawCopy(s.raw, missing, err))
+                return false;
+        }
     }
     // Index: exactly as it was, conflict stages included.
     QSet<QString> unmergedPaths;

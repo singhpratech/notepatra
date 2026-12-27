@@ -17,8 +17,9 @@
 // answers with what it would do. The card names the repository; Approve
 // re-checks that the workspace still points at it (R6).
 //
-// Card text is UI text (McpBridge::tr); error and next_step text is for the
-// calling program and stays English.
+// Card text is UI text (McpBridge::tr); error_kind and next_step are for the
+// calling program and stay English. message and error carry the engine's own
+// words, which are in the UI language.
 
 #include "mcp_bridge.h"
 #include "mcp_bridge_p.h"

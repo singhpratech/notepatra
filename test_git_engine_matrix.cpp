@@ -52,6 +52,7 @@
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include "test_env.h"
 
 static int g_pass = 0, g_fail = 0;
 static bool g_verbose = false;
@@ -264,8 +265,14 @@ static QStringList locksLeft(const QString &repo) {
     return out;
 }
 
+// fsck's commit-graph and multi-pack-index checks run as child gits given
+// the object folder by path; under a non-ASCII path in a linked worktree on
+// macOS they die finding it. The tests never write either file.
+static const QStringList kFsck{"-c", "core.commitGraph=false", "-c", "core.multiPackIndex=false",
+                               "fsck"};
+
 static QString fsckProblem(const QString &repo) {
-    const Sh f = git(repo, {"fsck", "--no-progress", "--no-dangling"});
+    const Sh f = git(repo, kFsck + QStringList{"--no-progress", "--no-dangling"});
     if (f.ok && !f.err.contains("error") && !f.err.contains("missing") && !f.err.contains("broken"))
         return QString();
     return (f.out + "\n" + f.err).left(600);
@@ -638,6 +645,9 @@ static void runOne(const QString &base, const Scenario &sc, const Action &a) {
     if (g_verbose || ms > 20000)
         std::printf("  %s %s in %lld ms\n", qPrintable(tag), o.ok ? "worked" : "stopped",
                     static_cast<long long>(ms));
+    if (g_verbose)
+        for (const QString &l : diffState(s0, s1))
+            std::printf("         after the action: %s\n", qPrintable(l));
 
     if (o.errorKind == "test_timeout") {
         check(tag + " the engine answers", false, describe(o));
@@ -984,6 +994,12 @@ static QList<Scenario> scenarios(const QString &base) {
         git(repo, {"checkout", "-q", "main"});
         localChanges(repo);
         git(repo, {"mv", "a.txt", "A.txt"}); // staged, case only
+        // A casefold Linux folder keeps the old spelling on disk; APFS and
+        // NTFS take the new one, as people see it.
+        if (QDir(repo).entryList(QDir::Files).contains("a.txt")) {
+            QDir(repo).rename("a.txt", "a.txt.case");
+            QDir(repo).rename("a.txt.case", "A.txt");
+        }
         return repo;
     };
     l << caseOnly;
@@ -1167,9 +1183,9 @@ int main(int argc, char **argv) {
     put(cfg, "[user]\n\tname = Matrix User\n\temail = matrix@example.invalid\n"
              "[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n"
              "[gc]\n\tauto = 0\n[protocol \"file\"]\n\tallow = always\n");
-    qputenv("HOME", (base + "/home").toUtf8());
-    qputenv("XDG_CONFIG_HOME", (base + "/home/.config").toUtf8());
-    qputenv("GIT_CONFIG_GLOBAL", cfg.toUtf8());
+    npSetEnv("HOME", base + "/home");
+    npSetEnv("XDG_CONFIG_HOME", base + "/home/.config");
+    npSetEnv("GIT_CONFIG_GLOBAL", cfg);
     qputenv("GIT_CONFIG_NOSYSTEM", "1");
     qputenv("GIT_TERMINAL_PROMPT", "0");
     for (const char *v : {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_EDITOR",

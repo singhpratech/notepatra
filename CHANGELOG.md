@@ -24,7 +24,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - SQL Formatter, T-SQL: `GO 5` keeps its count, the last `GO` is kept, `GO` inside a [bracketed name] or nested comment no longer splits the batch, a `GO` line may carry a comment, and an unclosed string after `PRINT` no longer gets a `;` inside it.
 - SQL Formatter: a batch nested more than 64 levels deep is left as it was instead of using gigabytes of memory; the panel says "Nothing was changed." when the text comes back the same.
 - Compare: two very different large files no longer keep the window busy for minutes; after 5 seconds it shows what it found, with a note that the changes may not be the smallest set.
-- MCP SQL tools no longer freeze the window: a 20 MB CSV query blocks it 7 ms instead of half a second; a disconnect or timeout cancels the query.
+- MCP SQL tools no longer freeze the window: a 20 MB CSV query blocks it 7 ms instead of half a second. After a disconnect or timeout nothing more is sent for the query, and an SQLite query stops at once where Qt's SQLite driver exposes the interrupt (the Linux builds).
 - MCP find, count and replace with Match case off now find a search text of about 200 KB or more; they reported no match.
 
 ### Changed
@@ -37,7 +37,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - Typing near the end of very large files stays slower while a screen reader is running. Redo of Replace All on 20 MB takes about 1.3 s.
 - Word compare shows a moved paragraph as removed and added; Excel dates show as serial numbers; a 9.5 MB workbook can use up to about 700 MB while compared.
 - Two Notepatra windows on the same repository don't share Tahni's activity log.
-- MCP SQL: only SQLite queries can be interrupted.
+- MCP SQL: a cancelled query stops at once only on SQLite through a driver that exposes the interrupt (the Linux builds); elsewhere it runs to its end in the background and its result is dropped. Queries to MySQL, PostgreSQL and other servers are abandoned on cancel.
 - Git itself stores a password typed into a server address in `.git/config`; Tahni masks it but can't stop git saving it.
 - Through MCP, a whole-word replace with a search text of about 200 KB or more (500 KB with Match case on) finds nothing.
 

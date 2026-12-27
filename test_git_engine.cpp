@@ -29,6 +29,7 @@
 #include <cstdio>
 #include <functional>
 #include <memory>
+#include "test_env.h"
 
 static int g_pass = 0, g_fail = 0;
 static void check(const QString &what, bool ok, const QString &detail = QString()) {
@@ -174,9 +175,9 @@ int main(int argc, char **argv) {
         f.write("[user]\n\tname = Test User\n\temail = test@example.invalid\n"
                 "[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n");
     }
-    qputenv("HOME", (base + "/home").toUtf8());
-    qputenv("XDG_CONFIG_HOME", (base + "/home/.config").toUtf8());
-    qputenv("GIT_CONFIG_GLOBAL", globalCfg.toUtf8());
+    npSetEnv("HOME", base + "/home");
+    npSetEnv("XDG_CONFIG_HOME", base + "/home/.config");
+    npSetEnv("GIT_CONFIG_GLOBAL", globalCfg);
     qputenv("GIT_CONFIG_NOSYSTEM", "1");
     qunsetenv("GIT_DIR");
     qunsetenv("GIT_WORK_TREE");

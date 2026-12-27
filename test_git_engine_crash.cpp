@@ -333,6 +333,12 @@ static Scene makeScene(const QString &base, const QString &name, const QString &
     return s;
 }
 
+// fsck's commit-graph and multi-pack-index checks run as child gits given
+// the object folder by path; under a non-ASCII path in a linked worktree on
+// macOS they die finding it. The tests never write either file.
+static const QStringList kFsck{"-c", "core.commitGraph=false", "-c", "core.multiPackIndex=false",
+                               "fsck"};
+
 static void scenario(const QString &base, const QString &self, const QString &action,
                      const QString &point, const QString &mode, bool tornLog) {
     const QString name = QString("%1 at %2, %3").arg(action, point, mode);
@@ -397,7 +403,7 @@ static void scenario(const QString &base, const QString &self, const QString &ac
             log.write("{\"id\":\"torn"); // a write cut short, no newline
     }
     // ── Restart ──
-    const Sh fsck = git(s.repo, {"fsck", "--full", "--no-progress", "--no-dangling"});
+    const Sh fsck = git(s.repo, kFsck + QStringList{"--full", "--no-progress", "--no-dangling"});
     check(name + ": git fsck --full is clean",
           fsck.ok && !fsck.err.contains("error") && !fsck.err.contains("missing"),
           fsck.out + "\n" + fsck.err);
@@ -450,7 +456,7 @@ static void scenario(const QString &base, const QString &self, const QString &ac
               describe(u));
     }
     settle(e);
-    const Sh fsck2 = git(s.repo, {"fsck", "--full", "--no-progress", "--no-dangling"});
+    const Sh fsck2 = git(s.repo, kFsck + QStringList{"--full", "--no-progress", "--no-dangling"});
     check(name + ": still clean after going on", fsck2.ok && git(s.repo, {"status"}).ok,
           fsck2.err);
     QStringList lost;

@@ -927,7 +927,8 @@ mod tests {
     // An rlib next to the staticlib made cargo drop `lto` (the .a went 20 -> 95 MB); CI's fuzz sed matches this line.
     #[test]
     fn shipped_manifest_keeps_lto() {
-        let toml = include_str!("../Cargo.toml");
+        // A Windows checkout has CRLF line ends.
+        let toml = include_str!("../Cargo.toml").replace("\r\n", "\n");
         let types: Vec<&str> = toml.lines().filter(|l| l.contains("crate-type")).collect();
         assert_eq!(
             types,

@@ -212,6 +212,28 @@ qint64 rowsFor(int targetMs) {
     return qBound<qint64>(200000, rate * targetMs / 1000, 2000000000);
 }
 
+// Whether a started statement on Qt's SQLite driver can be interrupted here.
+// DbConnections::bindSqliteInterrupt reaches sqlite3_interrupt only where the
+// driver's SQLite exports it (a system libsqlite3, as on Linux). The plugins
+// of Qt's own Windows build and of Homebrew's qt@5 carry their own copy of
+// SQLite, which does not export it: there a started statement runs to its end.
+bool sqliteInterruptible() {
+    bool bound = false;
+    {
+        QSqlDatabase db =
+            QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("probe"));
+        db.setDatabaseName(QStringLiteral(":memory:"));
+        DbConnections::QueryInterruptToken token;
+        if (db.open() && DbConnections::bindSqliteInterrupt(QStringLiteral("probe"), &token)) {
+            bound = true;
+            token.unbind();
+        }
+        db.close();
+    }
+    QSqlDatabase::removeDatabase(QStringLiteral("probe"));
+    return bound;
+}
+
 bool writeCsv(const QString &path, qint64 bytes, qint64 *rowsOut) {
     QFile f(path);
     if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate))
@@ -288,6 +310,27 @@ int main(int argc, char *argv[]) {
     const qint64 slowN = rowsFor(1500);
     std::printf("  calibrated: counting to %lld takes ~1.5 s here\n",
                 static_cast<long long>(slowN));
+    // S3, S4 and S8 stop a running query. Where the driver cannot interrupt a
+    // started statement, they stop a finite one and check what the user gets
+    // instead: no reply for it, the bridge answering, the worker ending with
+    // the statement (CHANGELOG, Known limits).
+    const bool canInterrupt = sqliteInterruptible();
+    if (!canInterrupt)
+        std::printf("  [SKIP] S3/S4/S8 interrupting a started statement: this Qt's SQLite driver "
+                    "does not export sqlite3_interrupt; they check the fallback instead\n");
+#ifdef Q_OS_LINUX
+    {
+        // A driver on the system libsqlite3 (the distributions' Qt, which the
+        // Linux builds use) can: a broken lookup must not pass as the fallback.
+        QFile maps(QStringLiteral("/proc/self/maps"));
+        const bool systemSqlite =
+            maps.open(QIODevice::ReadOnly) && maps.readAll().contains("/libsqlite3.so");
+        EXPECT("a driver on the system libsqlite3 can interrupt a statement",
+               !systemSqlite || canInterrupt);
+    }
+#endif
+    const QString stopSql = canInterrupt ? QString::fromLatin1(kForever) : countTo(slowN);
+    const int stopWaitMs = canInterrupt ? 3000 : 20000;
 
     g_mw = new MainWindow();
     g_mw->resize(1000, 700);
@@ -366,18 +409,25 @@ int main(int argc, char *argv[]) {
     // ── S3: the client disconnects mid-query: the query stops ──
     {
         QLocalSocket *c = connectClient();
-        send(c, "run_sql", {{"sql", kForever}});
+        send(c, "run_sql", {{"sql", stopSql}});
         const bool started = waitUntil(running, 3000);
         pump(300); // the statement is stepping now
-        EXPECT("S3 vacuity: an endless query runs on a worker", started && running());
+        EXPECT("S3 vacuity: a long query runs on a worker", started && running());
         QElapsedTimer t;
         t.start();
         c->abort();
         delete c;
-        const bool stopped = waitUntil([] { return McpSqlJobs::activeCount() == 0; }, 3000);
-        EXPECT(QStringLiteral("S3 the disconnect interrupted the endless query (%1 ms)")
-                   .arg(t.elapsed()),
-               stopped && t.elapsed() < 2000);
+        const bool stopped =
+            waitUntil([] { return McpSqlJobs::activeCount() == 0; }, stopWaitMs);
+        const qint64 ms = t.elapsed();
+        if (canInterrupt)
+            EXPECT(QStringLiteral("S3 the disconnect interrupted the endless query (%1 ms)").arg(ms),
+                   stopped && ms < 2000);
+        else
+            EXPECT(QStringLiteral("S3 after the disconnect the statement ran to its end and its "
+                                  "worker is free (%1 ms)")
+                       .arg(ms),
+                   stopped);
         bailIfStuck("S3");
         r = call(s, "app_info");
         EXPECT("S3 the bridge goes on answering", ok(r));
@@ -389,11 +439,14 @@ int main(int argc, char *argv[]) {
         EXPECT("S4 fixture: the window's bridge", bridge != nullptr);
         if (bridge)
             bridge->setSqlTimeoutMs(400);
-        const int id = send(s, "run_sql", {{"sql", kForever}});
+        const int id = send(s, "run_sql", {{"sql", stopSql}});
         const bool started = waitUntil(running, 3000);
-        const bool stopped = waitUntil([] { return McpSqlJobs::activeCount() == 0; }, 3000);
+        const bool stopped =
+            waitUntil([] { return McpSqlJobs::activeCount() == 0; }, stopWaitMs);
         pump(300);
-        EXPECT("S4 the timeout interrupted the endless query", started && stopped);
+        EXPECT(canInterrupt ? "S4 the timeout interrupted the endless query"
+                            : "S4 after the timeout the statement ran to its end, its worker free",
+               started && stopped);
         EXPECT("S4 ...and sent nothing for it", !s->canReadLine());
         bailIfStuck("S4");
         const int next = send(s, "app_info", {});
@@ -519,7 +572,7 @@ int main(int argc, char *argv[]) {
     // ── S8: closing the window mid-query ──
     {
         QLocalSocket *c = connectClient();
-        const int id = send(c, "run_sql", {{"sql", kForever}});
+        const int id = send(c, "run_sql", {{"sql", stopSql}});
         const bool started = waitUntil(running, 3000);
         pump(200);
         QElapsedTimer t;
@@ -528,10 +581,12 @@ int main(int argc, char *argv[]) {
         g_mw = nullptr;
         const qint64 ms = t.elapsed();
         EXPECT(
-            QStringLiteral("S8 the window closed in %1 ms with an endless query running").arg(ms),
+            QStringLiteral("S8 the window closed in %1 ms with a long query running").arg(ms),
             started && ms < 3000);
-        EXPECT("S8 the query was interrupted, nothing is left running",
-               waitUntil([] { return McpSqlJobs::activeCount() == 0; }, 2000) &&
+        EXPECT(canInterrupt ? "S8 the query was interrupted, nothing is left running"
+                            : "S8 the statement ran to its end, nothing is left running",
+               waitUntil([] { return McpSqlJobs::activeCount() == 0; },
+                         canInterrupt ? 2000 : stopWaitMs) &&
                    !McpSqlJobs::leftRunning());
         const QJsonObject rc = readObj(c, 2000);
         EXPECT(QStringLiteral("S8 the client is told it was cancelled (\"%1\")").arg(errOf(rc)),

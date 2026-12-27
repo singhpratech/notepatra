@@ -73,6 +73,7 @@
 #endif
 #include <memory>
 #include <utility>
+#include "test_env.h"
 
 static int g_pass = 0, g_fail = 0;
 static void check(const QString &what, bool ok, const QString &detail = QString()) {
@@ -746,14 +747,14 @@ int main(int argc, char **argv) {
         f.open(QIODevice::WriteOnly);
         f.write("[init]\n\tdefaultBranch = main\n[advice]\n\tdetachedHead = false\n");
     }
-    qputenv("HOME", (base + "/home").toUtf8());
-    qputenv("XDG_CONFIG_HOME", (base + "/home/.config").toUtf8());
-    qputenv("XDG_DATA_HOME", (base + "/home/.local/share").toUtf8());
+    npSetEnv("HOME", base + "/home");
+    npSetEnv("XDG_CONFIG_HOME", base + "/home/.config");
+    npSetEnv("XDG_DATA_HOME", base + "/home/.local/share");
 #ifdef Q_OS_WIN
-    qputenv("APPDATA", (base + "/home").toUtf8());
-    qputenv("USERPROFILE", (base + "/home").toUtf8());
+    npSetEnv("APPDATA", base + "/home");
+    npSetEnv("USERPROFILE", base + "/home");
 #endif
-    qputenv("GIT_CONFIG_GLOBAL", globalCfg.toUtf8());
+    npSetEnv("GIT_CONFIG_GLOBAL", globalCfg);
     qputenv("GIT_CONFIG_NOSYSTEM", "1");
     for (const char *v : {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_ASKPASS",
                           "SSH_ASKPASS", "GIT_EDITOR", "GIT_SEQUENCE_EDITOR", "EMAIL",
