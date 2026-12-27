@@ -87,7 +87,7 @@ pub fn minify_html_report(input: &str) -> HtmlOutcome {
 /// HTML whitespace for the tokenizer and tree builder (CR counts: the input
 /// stream preprocessor turns it into LF).
 #[inline]
-fn is_ws(c: u8) -> bool {
+pub(crate) fn is_ws(c: u8) -> bool {
     matches!(c, b'\t' | b'\n' | b'\x0C' | b'\r' | b' ')
 }
 

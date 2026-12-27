@@ -95,6 +95,19 @@ fn invalid(r: &Value) {
     assert_eq!(r["error"]["code"], -32602, "expected -32602: {r}");
 }
 
+/// The message of a tool error: git tools (v0.1.141) send a JSON object with
+/// error / error_kind / next_step; the rest send the plain text.
+fn err_msg(r: &Value) -> (String, Option<String>) {
+    let t = tool_err(r);
+    match serde_json::from_str::<Value>(&t) {
+        Ok(v) if v.get("error_kind").is_some() => (
+            v["error"].as_str().unwrap_or_default().to_string(),
+            v["error_kind"].as_str().map(str::to_string),
+        ),
+        _ => (t, None),
+    }
+}
+
 fn with_mode(mode: ApprovalMode) -> MockEditor {
     let mut e = MockEditor::default();
     e.set_approval(mode);
@@ -167,7 +180,7 @@ fn valid_write_calls() -> Vec<(&'static str, Value)> {
 fn every_phase3_tool_is_listed_tiered_and_well_formed() {
     let defs = definitions();
     let tools = defs.as_array().unwrap();
-    assert_eq!(tools.len(), 119);
+    assert_eq!(tools.len(), 136);
     for name in READS.iter().chain(ACTS).chain(WRITES) {
         let t = tools
             .iter()
@@ -210,10 +223,16 @@ fn writes_that_leave_the_editor_are_marked_external() {
         "git_fetch",
         "git_pull",
         "git_push",
+        // v0.1.141
+        "git_clone",
+        "git_remote",
+        "git_remote_branch",
+        "git_tag",
+        "git_undo",
     ] {
         assert!(EXTERNAL_WRITE_TOOLS.contains(&t), "{t}");
     }
-    assert_eq!(EXTERNAL_WRITE_TOOLS.len(), 5);
+    assert_eq!(EXTERNAL_WRITE_TOOLS.len(), 10);
 }
 
 #[test]
@@ -246,10 +265,20 @@ fn every_write_round_trips_and_is_denied_and_times_out() {
     for (name, args) in valid_write_calls() {
         let r = run(MockEditor::default(), &[(name, args.clone())]);
         ok(&r[0]);
+        let git = name.starts_with("git_") || name == "resolve_conflict";
         let r = run(with_mode(ApprovalMode::Deny), &[(name, args.clone())]);
-        assert_eq!(tool_err(&r[0]), "denied by user", "{name}");
+        let (msg, kind) = err_msg(&r[0]);
+        assert_eq!(msg, "denied by user", "{name}");
+        assert_eq!(kind.is_some(), git, "{name}");
+        if git {
+            assert_eq!(kind.as_deref(), Some("denied"), "{name}");
+        }
         let r = run(with_mode(ApprovalMode::Timeout), &[(name, args)]);
-        assert_eq!(tool_err(&r[0]), "approval timed out", "{name}");
+        let (msg, kind) = err_msg(&r[0]);
+        assert_eq!(msg, "approval timed out", "{name}");
+        if git {
+            assert_eq!(kind.as_deref(), Some("approval_timeout"), "{name}");
+        }
     }
 }
 
@@ -306,7 +335,6 @@ fn git_arguments_are_validated_before_the_editor() {
             ("git_stage", json!({ "paths": [""] })),
             ("git_commit", json!({ "message": "   " })),
             ("git_push", json!({ "force": true })),
-            ("git_stash", json!({ "action": "drop" })),
             ("git_stash", json!({ "action": "pop", "message": "x" })),
             (
                 "git_hunk",
@@ -319,8 +347,15 @@ fn git_arguments_are_validated_before_the_editor() {
             ("git_diff", json!({ "staged": "yes" })),
         ],
     );
+    // v0.1.141: every git tool answers bad arguments with a structured tool
+    // error (error_kind invalid_arguments + next_step), not -32602.
     for (i, resp) in r.iter().enumerate() {
-        assert_eq!(resp["error"]["code"], -32602, "call #{i}: {resp}");
+        let (_, kind) = err_msg(resp);
+        assert_eq!(
+            kind.as_deref(),
+            Some("invalid_arguments"),
+            "call #{i}: {resp}"
+        );
     }
     let r = run(
         MockEditor::default(),

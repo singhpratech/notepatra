@@ -338,8 +338,45 @@ int main(int argc, char *argv[]) {
         }
     }
 
+    // Test 8: a diff its time limit cut short says so on the page; an exact one does not.
+    {
+        CompareWidget widget;
+        widget.resize(1100, 720);
+        widget.show();
+        auto *notice = widget.findChild<QLabel *>("compareCutShortNotice");
+        const QString want = QCoreApplication::translate(
+            "CompareWidget", "These files differ too much to compare line by line quickly; "
+                             "the changes shown may not be the smallest set.");
+        QString left, right;
+        for (int i = 0; i < 3000; ++i) {
+            left += QStringLiteral("left line %1\n").arg(i);
+            right += QStringLiteral("other %1 text\n").arg(i);
+        }
+        widget.setDiffTimeLimitMs(1);
+        widget.compare(left, "left.txt", right, "right.txt");
+        QApplication::processEvents();
+        const bool shown = notice && notice->isVisible() && notice->text() == want;
+        widget.setDiffTimeLimitMs(0);
+        widget.compare("a\nb\nc\n", "left.txt", "a\nB\nc\n", "right.txt");
+        QApplication::processEvents();
+        const bool hidden = notice && !notice->isVisible() && widget.diffCount() == 1;
+        if (!notice) {
+            std::fprintf(stderr, "✗ Test 8: compareCutShortNotice label not found\n");
+            failed++;
+        } else if (!shown) {
+            std::fprintf(stderr, "✗ Test 8: a diff cut short must show the notice (visible=%d)\n",
+                         notice->isVisible());
+            failed++;
+        } else if (!hidden) {
+            std::fprintf(stderr, "✗ Test 8: an exact diff must hide the notice again\n");
+            failed++;
+        } else {
+            std::fprintf(stdout, "✓ Test 8: a diff cut short says so; an exact one does not\n");
+        }
+    }
+
     if (failed == 0) {
-        std::fprintf(stdout, "\n=== ALL %d TESTS PASS ===\n", 7);
+        std::fprintf(stdout, "\n=== ALL %d TESTS PASS ===\n", 8);
         return 0;
     }
 

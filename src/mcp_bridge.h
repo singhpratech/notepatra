@@ -228,8 +228,10 @@ struct McpEditorHost {
     using Op = std::function<QJsonObject(const QString &op, const QJsonObject &args,
                                          QString *err)>;
     using AsyncOp = std::function<void(const QString &op, const QJsonObject &args, Done done)>;
-    Op gitOp;           // context, list_hunks, list_conflicts, hunk_info and the git writes
-    AsyncOp gitAsync;   // git_fetch / git_pull / git_push (network, 60 s timeout)
+    // context, list_hunks, list_conflicts, git_hunk, resolve_conflict, and
+    // "refresh" (repaint gutters after a GitEngine change). The other git
+    // verbs run through the shared GitEngine (mcp_bridge_git.cpp).
+    Op gitOp;
     Op noterOp;         // search_notes, note_info and the Noter writes
     Op settingsOp;      // get_preferences, set_preference, set_workspace_folder
     Op dataOp;          // connection_info, describe_table, connection CRUD, dialogs
@@ -237,12 +239,26 @@ struct McpEditorHost {
     Op restOp;          // parse_http_file, curl_to_request, request_to_curl, resolve
     AsyncOp restAsync;  // rest_request (send, 30 s timeout)
     Op miscOp;          // hex_dump, clear_recent_files
+
+    // ── v0.1.141: the SQL reads off the GUI thread. Optional: unset ⇒ the
+    //    synchronous runSql / runNamedQuery / listTables / dataOp
+    //    describe_table answer on the GUI thread, as before. ──
+    // Stops a request sqlAsync started (an interrupt where the engine allows
+    // one); its done is then never called.
+    using Cancel = std::function<void()>;
+    // op: run_sql {sql,csv_path}, run_query {connection_name,sql,max_rows},
+    // list_tables {connection_name} → {tables}, describe_table
+    // {connection_name,table}. Editor state is read now, on the GUI thread;
+    // done gets what the synchronous field would return, once, on the GUI
+    // thread (at once for a refusal).
+    std::function<Cancel(const QString &op, const QJsonObject &args, Done done)> sqlAsync;
 };
 
 // Editor-side MCP bridge: a dedicated QLocalServer, deliberately separate from
 // the single-instance server. Newline-delimited JSON; greeting-before-payload.
 class McpBridge : public QObject {
     Q_OBJECT
+    friend class McpGitVerbs; // v0.1.141 git verbs (mcp_bridge_git.cpp)
 public:
     // Single-instance server name (SingleInstance::serverName()) + "-mcp".
     static QString defaultServerName();
@@ -267,6 +283,10 @@ public:
 
     // Test hook: shrink the human-approval timeout (production default 120 s).
     void setApprovalTimeoutMs(int ms);
+    // Test hook: the editor's own limit on one SQL read (default 60 s). Past
+    // it the query is interrupted and nothing is sent: the sidecar has given
+    // up long before (it waits 30 s at most, then drops the connection).
+    void setSqlTimeoutMs(int ms);
 
     // Refusal text when `path` must never be a write destination (credential
     // store or a write-only-dangerous target such as authorized_keys, a shell
@@ -302,6 +322,9 @@ private:
     void sendObject(QLocalSocket *client, const QJsonObject &obj);
     void sendResult(QLocalSocket *client, int id, const QJsonObject &result);
     void sendError(QLocalSocket *client, int id, const QString &message);
+    // An error that also carries machine-readable fields (error_kind, ...).
+    void sendErrorDetail(QLocalSocket *client, int id, const QString &message,
+                         const QJsonObject &detail);
 
     void verbOpenFile(QLocalSocket *client, int id, const QJsonObject &args);
     void verbListOpenTabs(QLocalSocket *client, int id);
@@ -509,6 +532,27 @@ private:
     void dropClientApprovals(QLocalSocket *client);
     void positionCard();
 
+    // v0.1.141: SQL reads running off the GUI thread (host.sqlAsync). A
+    // request is answered when its work finishes; its client disconnecting
+    // or the SQL timeout cancels it and nothing is sent.
+    struct PendingSql {
+        QPointer<QLocalSocket> client;
+        McpEditorHost::Cancel cancel;
+        QTimer *timer = nullptr;
+        std::function<void()> onTimeout;
+    };
+    using SqlReply =
+        std::function<void(QLocalSocket *client, const QJsonObject &result, const QString &err)>;
+    // reply runs on the GUI thread, only while the client is still connected.
+    // A non-empty timeoutError is sent through reply when the timeout cancels
+    // (an approved export the user waits for); a read sends nothing.
+    void startSql(QLocalSocket *client, const QString &op, const QJsonObject &args,
+                  SqlReply reply, const QString &timeoutError = QString());
+    void cancelSql(quint64 key);
+    void dropClientSql(QLocalSocket *client);
+    // The row/cell-capped run_sql / run_query reply.
+    void sendSqlRows(QLocalSocket *client, int id, const QJsonObject &r, const QString &err);
+
     // Endpoint discovery: write/remove <dir>/mcp-endpoint.json describing the
     // bound socket so the sidecar reads the truth instead of guessing it.
     void publishEndpoint(const QString &dir);
@@ -535,6 +579,10 @@ private:
     QTimer *m_countdownTimer = nullptr;
     QPointer<QLabel> m_cardCountdown;
     qint64 m_approvalDeadlineMs = 0; // QDateTime msecs since epoch
+
+    QHash<quint64, PendingSql> m_sql;
+    quint64 m_sqlSerial = 0;
+    int m_sqlTimeoutMs = 60000;
 };
 
 #endif

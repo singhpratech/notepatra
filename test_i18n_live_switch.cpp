@@ -341,7 +341,8 @@ Surfaces open(MainWindow &mw) {
     if (QAction *welcome = actionFor(mw, "MainWindow", "Show Welcome Tab")) welcome->trigger();
     check(mw.findChildren<QTabWidget *>().size() > 0, QStringLiteral("window has tabs"));
     // Every tool tab that opens without asking anything (Compare asks for
-    // two files), the Git panel, the Function List and Search Results.
+    // two files), Tahni (Tools > Tahni), the Function List and
+    // Search Results.
     for (const char *id : {"Terminal", "ProjectSearch", "RESTClient", "Diagram", "PasswordGenerator",
                            "SQLFormatter", "JSONTools", "HTMLTools", "BracketTools", "Noter"}) {
 #ifdef Q_OS_WIN
@@ -354,7 +355,9 @@ Surfaces open(MainWindow &mw) {
         if (a) a->trigger();
         pump();
     }
-    if (QAction *git = actionFor(mw, "MainWindow", "Git Integration (inbuilt)")) git->trigger();
+    QAction *git = featureAction(mw, QStringLiteral("Git"));
+    check(git != nullptr, QStringLiteral("Tools > Tahni found"));
+    if (git) git->trigger();
     if (QAction *fl = actionFor(mw, "MainWindow", "Function List")) fl->trigger();
     mw.searchResults()->setVisible(true);
     pump();
@@ -382,6 +385,27 @@ Surfaces open(MainWindow &mw) {
     if (s.editor) s.editor->setFocus();
     pump();
     return s;
+}
+
+// Tahni is out of sight when the language changes, and Qt lays out a hidden
+// splitter only when it is shown again; the user sees it only then. Both
+// windows show it once, then the editor again, before they are compared.
+void lookAtTahni(MainWindow &mw, Editor *editor) {
+    QWidget *git = mw.findChild<QWidget *>(QStringLiteral("gitTool"));
+    bool shown = false;
+    for (QTabWidget *tw : mw.findChildren<QTabWidget *>()) {
+        const int i = git ? tw->indexOf(git) : -1;
+        if (i < 0) continue;
+        const int was = tw->currentIndex();
+        tw->setCurrentIndex(i);
+        pump();
+        shown = shown || git->isVisible();
+        tw->setCurrentIndex(was);
+        pump();
+    }
+    check(shown, QStringLiteral("the Tahni tab was shown before the comparison"));
+    if (editor) editor->setFocus();
+    pump();
 }
 
 // Lets the window's timers run (word count, deferred layout, the AI
@@ -519,6 +543,7 @@ int main(int argc, char *argv[]) {
         npSetNativeDigits(npNativeDigitsWanted(got, Config::instance().uiNumerals));
         MainWindow mw(true);
         const Surfaces opened = open(mw);
+        lookAtTahni(mw, opened.editor);
         openMenus(mw);
         Fresh f;
         f.window = Snapshot::of(&mw).lines;
@@ -540,6 +565,25 @@ int main(int argc, char *argv[]) {
         const auto d = diff(en.window, fresh[QStringLiteral("ja")].window);
         check(d.first.size() > 500,
               QStringLiteral("English and Japanese differ in > 500 window texts (%1)").arg(d.first.size()));
+    }
+
+    // No credit to another product in the UI, in any language (owner
+    // decision): the Compare action's tooltip named a Notepad++ plugin and
+    // its author. Source comments may keep the credit.
+    {
+        QStringList credits;
+        int tooltips = 0;
+        for (auto it = fresh.cbegin(); it != fresh.cend(); ++it)
+            for (const QString &l : it.value().window + it.value().preferences) {
+                tooltips += l.contains(QLatin1String("|toolTip|"));
+                if (l.contains(QLatin1String("ComparePlus"), Qt::CaseInsensitive) ||
+                    l.contains(QLatin1String("pnedev"), Qt::CaseInsensitive) ||
+                    l.contains(QLatin1String("Pavel Nedev")))
+                    credits << QStringLiteral("[%1] %2").arg(it.key(), l.left(160));
+            }
+        check(tooltips > 500, QStringLiteral("the walk reads tooltips (%1)").arg(tooltips));
+        check(credits.isEmpty(), QStringLiteral("no other product is credited in the UI: %1")
+                                     .arg(credits.mid(0, 3).join(QStringLiteral(" / "))));
     }
 
     // ── 2. One window, switched live ──
@@ -580,6 +624,7 @@ int main(int argc, char *argv[]) {
             });
             check(applied, QStringLiteral("[%1] Apply put the language in effect (in effect: %2)")
                                .arg(code, UiLanguage::inEffect()));
+            lookAtTahni(mw, s.editor);
             openMenus(mw);
             const QStringList live = Snapshot::of(&mw).lines;
             if (first) {

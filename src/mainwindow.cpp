@@ -4,6 +4,9 @@
 #include "unicode_text.h"
 #include "save_report.h"
 #include "editor.h"
+#include "large_doc.h"
+#include "session_snapshot.h"
+#include "edit_journal.h"
 #include "emoji_data.h"
 #include "emoji_picker.h"
 #include "text_field.h"
@@ -286,6 +289,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "diagram/diagram_view.h"
 // v0.1.119 — MCP depth verbs reuse the real app code paths.
 #include "git_tools.h"
+#include "gittool.h"
 #include "ai_tools.h"
 #include "dbconnections.h"
 #include "tool_colors.h"
@@ -334,6 +338,7 @@ static QString tolerantPrettyJson(const QString &input, int indentSize = 4) {
 #include "typing_auto.h"
 #include "typing_schemes.h"
 #include "ui_language.h"
+#include "np_a11y.h"
 #include "ui_retranslate.h"
 
 // macOS truncates the titles of 14 top-level menus, so there the menu bar
@@ -769,24 +774,36 @@ static void drawNoterFeatureGlyph(QPainter &painter, const QRectF &rect) {
 }
 
 static void drawGitFeatureGlyph(QPainter &painter, const QRectF &rect) {
-    painter.setPen(QPen(Qt::white, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    // A Notepatra leaf whose midrib is the main line of commits, with one
+    // branch vein: the brand leaf, read as a version graph.
+    const qreal ox = rect.left() - 1.0, oy = rect.top() - 1.0;
+    auto at = [ox, oy](qreal x, qreal y) { return QPointF(ox + x, oy + y); };
+
+    QPainterPath leaf(at(16.0, 4.2));
+    leaf.cubicTo(at(18.2, 8.4), at(25.6, 10.0), at(25.6, 16.0));
+    leaf.cubicTo(at(25.6, 22.6), at(20.0, 24.2), at(16.0, 23.6));
+    leaf.cubicTo(at(12.0, 24.2), at(6.4, 22.6), at(6.4, 16.0));
+    leaf.cubicTo(at(6.4, 10.0), at(13.8, 8.4), at(16.0, 4.2));
+
     painter.setBrush(Qt::NoBrush);
+    painter.setPen(QPen(Qt::white, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.drawPath(leaf);
+    painter.drawLine(at(16.0, 23.6), at(16.0, 28.0));  // stem
 
-    QPointF top(rect.left() + 10.0, rect.top() + 8.0);
-    QPointF mid(rect.center().x(), rect.center().y());
-    QPointF bottom(rect.left() + 10.0, rect.bottom() - 8.0);
-    QPointF right(rect.right() - 9.0, rect.top() + 11.0);
+    painter.setPen(QPen(Qt::white, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter.drawLine(at(16.0, 23.6), at(16.0, 8.5));   // midrib: the main line
+    QPainterPath branch(at(16.0, 19.0));
+    branch.cubicTo(at(16.0, 16.5), at(20.5, 15.5), at(20.5, 12.5));
+    painter.drawPath(branch);
 
-    painter.drawLine(top, mid);
-    painter.drawLine(mid, bottom);
-    painter.drawLine(mid, right);
-
+    const QColor hole = notepatraToolAccent(QStringLiteral("Git")).darker(115);
     painter.setPen(Qt::NoPen);
-    painter.setBrush(QColor("#D6ECFF"));
-    painter.drawEllipse(top, 2.2, 2.2);
-    painter.drawEllipse(mid, 2.2, 2.2);
-    painter.drawEllipse(bottom, 2.2, 2.2);
-    painter.drawEllipse(right, 2.2, 2.2);
+    for (const QPointF &c : {at(16.0, 19.0), at(16.0, 13.5), at(20.5, 12.5)}) {
+        painter.setBrush(Qt::white);
+        painter.drawEllipse(c, 2.0, 2.0);
+        painter.setBrush(hole);
+        painter.drawEllipse(c, 0.9, 0.9);
+    }
 }
 
 static void drawDiagramFeatureGlyph(QPainter &painter, const QRectF &rect) {
@@ -874,16 +891,14 @@ static QIcon makeFeatureIcon(const QColor &base, const QString &iconKind, const 
     //      pixmap holds enough pixels for the actual display density.
     //   2. Tag the pixmap with `setDevicePixelRatio(dpr)` so Qt treats
     //      it as logical 32×32 (and doesn't re-scale it again on draw).
-    //   3. Scale every QPainter coordinate by `dpr` so the gradient,
-    //      rounded-rect, and glyph are drawn in real device pixels —
-    //      i.e. each pen stroke + circle remains sub-pixel-precise
-    //      instead of being rasterized at 32-px resolution and then
-    //      stretched.
     //
-    // The drawXxxFeatureGlyph() helpers take a QRect in painter coords;
-    // we pass a scaled rect so they produce a 48×48 (at 1.5×) image
-    // already at the correct density. AA_UseHighDpiPixmaps from main.cpp
-    // tells Qt to use the result without any further scaling.
+    // A QPainter on that pixmap already maps logical to device pixels
+    // (it scales by the pixmap's ratio itself), so the drawXxxFeatureGlyph()
+    // helpers draw in logical 32-px coordinates and come out at the full
+    // density. Scaling the painter by `dpr` again drew the icon at dpr²:
+    // at 2× only its top-left quarter fitted, so every toolbar icon looked
+    // cut off. AA_UseHighDpiPixmaps from main.cpp tells Qt to use the
+    // result without any further scaling.
     const qreal dpr = qApp ? qApp->devicePixelRatio() : 1.0;
     const int   nat = static_cast<int>(32 * dpr + 0.5);  // device-px backing
     QPixmap pixmap(nat, nat);
@@ -893,9 +908,6 @@ static QIcon makeFeatureIcon(const QColor &base, const QString &iconKind, const 
     QPainter painter(&pixmap);
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    // Scale the painter so every drawXxxFeatureGlyph() helper's "32"
-    // means "32 logical px"; we render that into `nat × nat` device px.
-    painter.scale(dpr, dpr);
 
     QRect rect = QRect(0, 0, 32, 32).adjusted(1, 1, -1, -1);
     QLinearGradient gradient(rect.topLeft(), rect.bottomRight());
@@ -1060,7 +1072,6 @@ ul { margin-top: 4px; }
             "<h3>REST and Git</h3>\n"
             "<ul>\n"
             "<li><b>REST Client:</b> in a <code>.http</code> / <code>.rest</code> file, <code>%9</code> (Tools &gt; Send Request) sends the request under the caret; <code>{{variables}}</code>, environments from <code>http-client.env.json</code>, Import cURL / Copy as cURL and a request history.</li>\n"
-            "<li><b>Git Integration:</b> inspect repository status, changed files, and work with repository context without leaving the editor.</li>\n"
             "<li><b>Git gutter:</b> modified files show changed-line markers directly in the editor margin.</li>\n"
             "</ul>\n"
             "\n"
@@ -1115,6 +1126,13 @@ ul { margin-top: 4px; }
             "<li>Setup snippets for each client: <a href=\"https://notepatra.org/mcp.html\">notepatra.org/mcp.html</a>.</li>\n"
             "</ul>\n"
             "\n")
+        + QCoreApplication::translate("MainWindow",
+            "<h3>Tahni (git)</h3>\n"
+            "<ul>\n"
+            "<li><b>Tahni</b> is the built-in git client. The <b>Tahni</b> button in the icon row, <b>Tools &gt; Tahni</b> or <code>%1</code> opens it for the current file's folder: save versions, switch and merge branches, read the history, push and pull, with <b>Undo</b> for every action.</li>\n"
+            "<li>It runs <code>git</code>, which must be installed. <b>Git activity</b> lists the git commands each button ran; <b>Your terminal</b> takes any git command, and the panels follow.</li>\n"
+            "</ul>\n"
+            "\n").arg(Shortcuts::nativeText(Shortcuts::gitTool()).toHtmlEscaped())
         + QCoreApplication::translate("MainWindow",
             "<h2>Tools, Utilities, and Panels</h2>\n"
             "<ul>\n"
@@ -1965,6 +1983,13 @@ MainWindow::MainWindow(bool standaloneNoSession)
         host.tabTitle = [this](int i) {
             const QString shown = m_tabs->tabText(i);
             const QWidget *w = m_tabs->widget(i);
+            // Tahni names its tab from the repository: the same in English.
+            if (auto *g = qobject_cast<const GitToolWidget *>(w)) {
+                const QString root = g->engine() ? g->engine()->root() : QString();
+                return root.isEmpty()
+                           ? QStringLiteral("Tahni")
+                           : QStringLiteral("Tahni \u00B7 %1").arg(QFileInfo(root).fileName());
+            }
             const QString key = w ? w->property(kToolKeyProp).toString() : QString();
             if (!key.isEmpty() &&
                 shown == QCoreApplication::translate("MainWindow", key.toUtf8().constData()))
@@ -1995,14 +2020,14 @@ MainWindow::MainWindow(bool standaloneNoSession)
         // at Approve so typing during the wait is never discarded unseen.
         host.tabRevision = [this](int i) -> QByteArray {
             QString text;
-            if (Editor *ed = m_tabs->editorAt(i)) text = ed->text();
+            if (Editor *ed = m_tabs->editorAt(i)) text = ed->fileText();
             else if (auto *de = qobject_cast<DiagramEditor *>(m_tabs->widget(i))) text = de->npdText();
             else return QByteArray();
             return QCryptographicHash::hash(text.toUtf8(), QCryptographicHash::Sha256);
         };
         host.tabText = [this](int i) {
             auto *ed = m_tabs->editorAt(i);
-            return ed ? ed->text() : QString();
+            return ed ? ed->fileText() : QString();  // a long-line view without its cuts
         };
         // v0.1.121 (issue #1): only tabs backed by a real Editor are editable
         // text buffers. editorAt() is nullptr for the Welcome page, a Diagram
@@ -2040,7 +2065,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
         host.selection = [this](int *tabIndex) {
             if (tabIndex) *tabIndex = m_tabs->currentIndex();
             auto *ed = currentEditor();
-            return ed ? ed->selectedText() : QString();
+            return ed ? ed->selectedFileText() : QString();
         };
         // STRICT folder-only. NOT a current-file fallback: with a single file
         // open in $HOME that fallback resolves to $HOME, and search_project
@@ -2437,104 +2462,7 @@ MainWindow::MainWindow(bool standaloneNoSession)
             if (out) *out = de->npdText();
             return true;
         };
-        // READ: SELECT-only SQL through the REAL classifier + runQuery.
-        host.runSql = [this](const QString &sql, const QString &csvPath,
-                             QString *err) -> QJsonObject {
-            // restrictFilesystem=true: the MCP sandbox must never become an
-            // arbitrary-file-read primitive via DuckDB's read_text/read_csv_auto/
-            // read_blob/… table functions (all read-only SQL, so the base
-            // classifier passes them). The desktop data-analyst calls classifySql
-            // WITHOUT this flag, so a power user typing read_csv_auto('x.csv')
-            // in the SQL console is unaffected.
-            // The engine is DuckDB (a CSV in Full) or SQLite (a CSV in Lite,
-            // or no CSV): neither needs MySQL's reading of '--'.
-#ifdef NOTEPATRA_HAVE_DUCKDB
-            const QString engineDriver =
-                csvPath.isEmpty() ? QStringLiteral("QSQLITE") : QStringLiteral("DUCKDB");
-#else
-            const QString engineDriver = QStringLiteral("QSQLITE");
-#endif
-            const DbConnections::SqlVerdict v = DbConnections::classifySql(
-                sql, /*restrictFilesystem=*/true, /*strictBatch=*/false, engineDriver);
-            if (!(v.singleStatement && v.readOnly)) {
-                if (err)
-                    *err = v.reason.isEmpty()
-                        ? QStringLiteral("query is not read-only (SELECT only)")
-                        : QStringLiteral("query rejected: %1").arg(v.reason);
-                return QJsonObject();
-            }
-            DbConnections::Record rec;
-            rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
-            QString engine;
-            if (!csvPath.isEmpty()) {
-                // Confine csv_path to the workspace root the git verbs use
-                // (FileExplorer::rootPath), via the SAME resolveSafePath helper:
-                // canonicalize + symlink-escape rejection + credential deny-list.
-                // Also require an EXISTING regular file (resolveSafePath already
-                // rejects non-existent paths; the isFile() guard blocks a
-                // directory canonicalizing cleanly). When no folder root is open
-                // the root is empty and resolveSafePath rejects everything —
-                // matching the git verbs' behavior.
-                // Deliberately NOT the workspaceRoot fallback: csv sandbox root
-                // stays folder-open-only.
-                const QString wsRoot =
-                    m_explorer ? m_explorer->workspaceRoot() : QString();
-                QString csvCanon;
-                if (!AiTools::resolveSafePath(csvPath, wsRoot, &csvCanon,
-                                              nullptr)
-                    || !QFileInfo(csvCanon).isFile()) {
-                    if (err) *err = QStringLiteral("csv_path is not an allowed file");
-                    return QJsonObject();
-                }
-#ifdef NOTEPATRA_HAVE_DUCKDB
-                rec.driver = QStringLiteral("DUCKDB");
-                rec.database = csvCanon;
-                // Engine-level filesystem sandbox — the AUTHORITATIVE control
-                // that stops this MCP path becoming an arbitrary-host-file-read
-                // primitive. openDuckDbForRecord materializes the CSV into an
-                // in-memory table (one read) then issues `SET
-                // enable_external_access=false`, so the untrusted SQL can query
-                // `data` but the DuckDB replacement scan (SELECT * FROM
-                // '/etc/passwd') and read_text/read_csv_auto/read_blob/glob all
-                // fail at the engine — the classifier denylist is now only
-                // defense-in-depth.
-                rec.sandboxFilesystem = true;
-                engine = QStringLiteral("duckdb");
-#else
-                // v0.1.133: Lite answers from an in-memory SQLite copy (table
-                // `data`, also `csv`); the read-only gate above already ran.
-                return mcpQueryCsvSqlite(csvCanon, sql, err);
-#endif
-            } else {
-                rec.driver = QStringLiteral("QSQLITE");
-                rec.database = QStringLiteral(":memory:");
-                engine = QStringLiteral("sqlite");
-            }
-            // Fetch one past the bridge's 200-row cap so truncation is exact;
-            // allowMutation=false is the second, engine-level read-only gate.
-            const DbConnections::QueryResult qr =
-                DbConnections::runQuery(rec, sql, 201, false, nullptr);
-            if (!qr.ok) {
-                if (err)
-                    *err = qr.error.isEmpty() ? QStringLiteral("query failed")
-                                              : qr.error;
-                return QJsonObject();
-            }
-            QJsonArray cols;
-            for (const QString &c : qr.columns) cols.append(c);
-            QJsonArray rows;
-            for (const QVector<QString> &row : qr.rows) {
-                QJsonArray jr;
-                for (const QString &cell : row) jr.append(cell);
-                rows.append(jr);
-            }
-            QJsonObject out;
-            out[QStringLiteral("columns")] = cols;
-            out[QStringLiteral("rows")] = rows;
-            out[QStringLiteral("truncated")] = qr.truncated;
-            out[QStringLiteral("engine")] = engine;
-            return out;
-        };
+        // run_sql, run_query, list_tables: mcp_host_control.cpp (off the GUI thread).
         // ACT: open a Noter note in the Noter tab (path already root-confined).
         host.openNote = [this](const QString &absFile,
                                QString *err) -> QString {
@@ -2730,98 +2658,6 @@ MainWindow::MainWindow(bool standaloneNoSession)
                               ? QStringLiteral("query is not read-only (SELECT only)")
                               : v.reason;
             return false;
-        };
-        // READ: SELECT-only query on a SAVED connection (what run_sql can't reach).
-        host.runNamedQuery = [](const QString &name, const QString &sql,
-                                int maxRows, QString *err) -> QJsonObject {
-            DbConnections::Record known;  // its driver picks the engines' reading
-            const QString driver =
-                DbConnections::findByName(name, &known) ? known.driver : QString();
-            const DbConnections::SqlVerdict v = DbConnections::classifySql(
-                sql, /*restrictFilesystem=*/true, /*strictBatch=*/false, driver);
-            if (!(v.singleStatement && v.readOnly)) {
-                if (err)
-                    *err = v.reason.isEmpty()
-                               ? QStringLiteral("query is not read-only (SELECT only)")
-                               : QStringLiteral("query rejected: %1").arg(v.reason);
-                return QJsonObject();
-            }
-            DbConnections::Record rec;
-            if (!DbConnections::findByName(name, &rec)) {
-                if (err) *err = QStringLiteral("no connection named: %1").arg(name);
-                return QJsonObject();
-            }
-            if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
-#ifdef NOTEPATRA_HAVE_DUCKDB
-                rec.sandboxFilesystem = true; // engine-level file-read lockdown
-                rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
-#else
-                if (err)
-                    *err = QStringLiteral(
-                        "this connection requires the Full edition (DuckDB)");
-                return QJsonObject();
-#endif
-            }
-            const DbConnections::QueryResult qr =
-                DbConnections::runQuery(rec, sql, maxRows, /*allowMutation=*/false,
-                                        nullptr);
-            if (!qr.ok) {
-                if (err)
-                    *err = qr.error.isEmpty() ? QStringLiteral("query failed")
-                                              : qr.error;
-                return QJsonObject();
-            }
-            QJsonArray cols;
-            for (const QString &c : qr.columns) cols.append(c);
-            QJsonArray rows;
-            for (const QVector<QString> &row : qr.rows) {
-                QJsonArray jr;
-                for (const QString &cell : row) jr.append(cell);
-                rows.append(jr);
-            }
-            QString engine = QStringLiteral("odbc");
-            if (rec.driver == QLatin1String("QSQLITE"))
-                engine = QStringLiteral("sqlite");
-            else if (rec.driver == QLatin1String("QPSQL"))
-                engine = QStringLiteral("postgres");
-            else if (rec.driver == QLatin1String("QMYSQL"))
-                engine = QStringLiteral("mysql");
-            else if (rec.driver == QLatin1String("DUCKDB"))
-                engine = QStringLiteral("duckdb");
-            QJsonObject out;
-            out[QStringLiteral("columns")] = cols;
-            out[QStringLiteral("rows")] = rows;
-            out[QStringLiteral("truncated")] = qr.truncated;
-            out[QStringLiteral("engine")] = engine;
-            return out;
-        };
-        // READ: table list over a saved connection.
-        host.listTables = [](const QString &name, QString *err) -> QJsonArray {
-            DbConnections::Record rec;
-            if (!DbConnections::findByName(name, &rec)) {
-                if (err) *err = QStringLiteral("no connection named: %1").arg(name);
-                return QJsonArray();
-            }
-            if (rec.driver.compare(QLatin1String("DUCKDB"), Qt::CaseInsensitive) == 0) {
-#ifdef NOTEPATRA_HAVE_DUCKDB
-                rec.sandboxFilesystem = true; // engine-level file-read lockdown
-                rec.usedBy = QString::fromLatin1(QT_TRANSLATE_NOOP("DuckDb", "a query from an MCP client"));
-#else
-                if (err)
-                    *err = QStringLiteral(
-                        "this connection requires the Full edition (DuckDB)");
-                return QJsonArray();
-#endif
-            }
-            bool ok = true;
-            const QStringList tables = DbConnections::listTables(rec, &ok);
-            if (!ok) {
-                if (err) *err = QStringLiteral("could not connect to: %1").arg(name);
-                return QJsonArray();
-            }
-            QJsonArray out;
-            for (const QString &t : tables) out.append(t);
-            return out;
         };
         // ACT: reveal the AI dock in Data Analyst mode.
         host.openDataAnalyst = [this]() -> bool {
@@ -3679,6 +3515,7 @@ Editor *MainWindow::newFile() {
         if (currentEditor() == editor)
             m_statusBar->updateChangeHistory(editor->modifiedLineCount(), editor->savedLineCount());
     });
+    attachJournal(editor);
 
     return editor;
 }
@@ -3710,6 +3547,24 @@ void MainWindow::openFile(const QString &path) {
         if (!loadErr.isEmpty()) queueStartupNotice(loadErr);
         return;
     }
+    addFileTab(editor, path);
+}
+
+Editor *MainWindow::openFileWithText(const QString &path, const QByteArray &utf8,
+                                     const QString &encoding, const QString &eolName) {
+    if (!QFileInfo(path).isFile()) return nullptr;
+    const QString abs = QFileInfo(path).absoluteFilePath();
+    for (int i = 0; i < m_tabs->count(); i++) {
+        auto *ed = m_tabs->editorAt(i);
+        if (ed && ed->filePath() == abs) return nullptr;  // already open
+    }
+    auto *editor = new Editor(this);
+    editor->adoptFile(abs, encoding, eolName, utf8.constData(), utf8.size());
+    addFileTab(editor, abs);
+    return editor;
+}
+
+void MainWindow::addFileTab(Editor *editor, const QString &path) {
     editor->applyTheme(Config::instance().theme);
 
     int idx = m_tabs->addTab(editor, QFileInfo(path).fileName());
@@ -3727,6 +3582,7 @@ void MainWindow::openFile(const QString &path) {
         if (currentEditor() == editor)
             m_statusBar->updateChangeHistory(editor->modifiedLineCount(), editor->savedLineCount());
     });
+    attachJournal(editor);
 
     updateTitle();
     updateStatusBar();
@@ -3742,6 +3598,7 @@ void MainWindow::openFile(const QString &path) {
     // setLastDir() only mutates the member; the save() below persists both.
     Config::instance().addRecent(absPath);
     Config::instance().setLastDir(absPath);
+    if (m_restoringSession) return;  // restoreSession() saves once at the end
     Config::instance().save();
     updateRecentMenu();
 }
@@ -4187,6 +4044,8 @@ void MainWindow::closeTab(int index) {
         m_fileWatcher->removePath(editor->filePath());
         m_fileTimestamps.remove(editor->filePath());
     }
+    // Saved or discarded: its unsaved edits are not to come back.
+    if (editor && m_journals) m_journals->discard(editor);
 
     m_tabs->removeTab(index);
     delete widget;
@@ -4593,7 +4452,7 @@ void MainWindow::buildMenus() {
         if (auto *e = E()) { e->selectAll(); e->replaceSelectedText(RustCore::reverseLines(e->text())); }
     });
 
-    // Comment / Uncomment — v0.1.44 added Toggle Block Comment + Notepad++
+    // Comment / Uncomment — v0.1.44 added Toggle Block Comment + the familiar
     // shortcuts (Ctrl+Q / Ctrl+Shift+Q). Both menu items are always present;
     // they no-op silently when the active language has no syntax for that
     // kind of comment (right-click context menu greys them out instead).
@@ -4607,7 +4466,7 @@ void MainWindow::buildMenus() {
     auto *blockCommentAct = commentMenu->addAction(tr("Toggle &Block Comment"), this,
         [E]() { if (auto *e = E()) e->toggleBlockComment(); });
     blockCommentAct->setShortcut(QKeySequence("Ctrl+Shift+Q"));
-    // v0.1.45 — explicit Comment / Uncomment per kind, NPP-style.
+    // v0.1.45 — explicit Comment / Uncomment per kind.
     // Comment Line = Ctrl+K. Uncomment Line = Ctrl+Alt+U — Ctrl+Shift+K is
     // reserved for Delete Current Line (Line Operations above); binding both
     // to Ctrl+Shift+K shadowed Delete Line (fixed v0.1.107).
@@ -4659,8 +4518,8 @@ void MainWindow::buildMenus() {
         });
     }
 
-    // ── Insert Date / Time (Notepad++ parity) ──
-    // Notepad++ has these under Edit → Insert. Users reach for them often
+    // ── Insert Date / Time ──
+    // Edit → Insert. Users reach for these often
     // in logs/changelogs/readmes. Three formats cover the common cases.
     edit->addSeparator();
     auto *insertMenu = edit->addMenu(tr("Insert"));
@@ -4899,18 +4758,13 @@ void MainWindow::buildMenus() {
     // its sticky-state config field, (4) propagates to all open tabs.
     // QActions are tagged with objectName so syncViewMenuToActiveEditor()
     // can refresh them on tab switch.
-    // v0.1.124 — Show Symbol, rebuilt to Notepad++'s structure and semantics.
-    //
-    // The old menu had three items that poked the editor directly, persisted
-    // nothing, and could not show a single invisible Unicode character. A file
-    // containing U+200B looked identical to one without it. The two new items
-    // are the ones that close that gap; the rest is the same set Notepad++
-    // ships, in the same order, so a user moving between the two editors finds
-    // what they expect where they expect it.
-    //
-    // All state now lives in Config and is applied through
+    // v0.1.124 — Show Symbol. The old menu had three items that poked the
+    // editor directly, persisted nothing, and could not show a single
+    // invisible Unicode character: a file containing U+200B looked identical
+    // to one without it. All state now lives in Config and is applied through
     // Editor::applySymbolSettings(), so it propagates to every tab and
-    // survives a restart.
+    // survives a restart. Which characters each item draws is
+    // EditorSymbols::setsFor(), from tables generated out of Unicode's data.
     auto *symMenu = view->addMenu(tr("Show Symbol"));
     // QMenu swallows QAction tooltips unless this is set, and the two new
     // entries are the ones a user is least likely to guess from the label.
@@ -4952,22 +4806,20 @@ void MainWindow::buildMenus() {
     addSymbolToggle(QT_TR_NOOP("Show Space and Tab"), "viewShowWhitespace",
                     &Config::showWhitespace);
     addSymbolToggle(QT_TR_NOOP("Show End of Line"), "viewShowEol", &Config::showEol);
-    addSymbolToggle(QT_TR_NOOP("Show Non-Printing Characters"), "viewShowNonPrinting",
-                    &Config::showNonPrintingChars)
-        ->setToolTip(tr("Reveal invisible Unicode characters such as ZWSP, NBSP "
-                     "and bidirectional controls"));
-    addSymbolToggle(QT_TR_NOOP("Show Control Characters && Unicode EOL"), "viewShowControlChars",
+    // The three character toggles keep their original object names and Config
+    // keys; their sets are documented in scripts/gen_invisible_chars.py.
+    addSymbolToggle(QT_TR_NOOP("Show Control Characters and Line Breaks"), "viewShowControlChars",
                     &Config::showControlChars)
-        ->setToolTip(tr("Reveal C0/C1 control characters and NEL, LS and PS"));
-
-    // Past Notepad++. Its tables are a fixed 113 codepoints, so anything it
-    // does not list stays invisible there too — variation selectors, the
-    // Hangul fillers, and the TAG block used to hide unreadable text in a file.
-    addSymbolToggle(QT_TR_NOOP("Show Every Other Invisible Character"), "viewShowOtherInvisible",
+        ->setToolTip(tr("Control characters such as ESC and BEL, and the line breaks that are not "
+                        "CR or LF: vertical tab, form feed, next line, line and paragraph separator"));
+    addSymbolToggle(QT_TR_NOOP("Show Format Characters and Special Spaces"), "viewShowNonPrinting",
+                    &Config::showNonPrintingChars)
+        ->setToolTip(tr("Zero-width and bidirectional formatting characters, the byte order mark, "
+                        "tag characters, and every space other than the plain one"));
+    addSymbolToggle(QT_TR_NOOP("Show Default-Ignorable Characters"), "viewShowOtherInvisible",
                     &Config::showOtherInvisible)
-        ->setToolTip(tr("Everything Notepad++'s tables miss: variation selectors, "
-                     "tag characters, Hangul fillers and the rest of Unicode's "
-                     "format category"));
+        ->setToolTip(tr("Characters Unicode lets a font draw as nothing: variation selectors, "
+                        "Hangul fillers, joiners and the format characters among them"));
 
     // "Show All Characters" is a fan-out, not another independent setting —
     // it drives the five above, so it means what it says. Its own checkmark is
@@ -4985,34 +4837,35 @@ void MainWindow::buildMenus() {
         applySymbolsEverywhere();
     });
 
-    // What the blobs above SAY. Notepad++ calls this the NPC display mode; its
-    // third option, "identity", is omitted because drawing an invisible
-    // character as itself is the same as turning the category off.
-    auto *npcModeMenu = symMenu->addMenu(tr("Non-Printing Character Display"));
-    auto *npcModeGroup = new QActionGroup(this);
-    npcModeGroup->setExclusive(true);
+    // What the blobs above say: a short name ("ZWSP") or the code point
+    // ("U+200B"), for pasting into a bug report or a regex.
+    auto *labelMenu = symMenu->addMenu(tr("Symbol Labels"));
+    auto *labelGroup = new QActionGroup(this);
+    labelGroup->setExclusive(true);
 
-    auto addNpcModeAction = [&](const char *label, const char *objName, int mode) {
-        auto *act = npcModeMenu->addAction(tr(label));
+    auto addLabelAction = [&](const char *label, const char *objName, const char *value) {
+        auto *act = labelMenu->addAction(tr(label));
         act->setObjectName(QString::fromLatin1(objName));
         act->setCheckable(true);
-        act->setActionGroup(npcModeGroup);
+        act->setActionGroup(labelGroup);
         // Checked BEFORE connecting: doing it after fires toggled() during
         // construction, which would write and save Config before the user has
         // touched anything.
-        act->setChecked(Config::instance().npcDisplayMode == mode);
+        act->setChecked(Config::instance().symbolLabel == QLatin1String(value));
         QObject::connect(act, &QAction::toggled, this,
-                         [applySymbolsEverywhere, mode](bool on) {
+                         [applySymbolsEverywhere, value](bool on) {
             if (!on) return;   // the group also un-checks the previous action
-            Config::instance().npcDisplayMode = mode;
+            Config::instance().symbolLabel = QString::fromLatin1(value);
             applySymbolsEverywhere();
         });
         return act;
     };
 
-    addNpcModeAction(QT_TR_NOOP("Abbreviation"), "viewNpcModeAbbreviation", 0)
+    addLabelAction(QT_TR_NOOP("Short Name"), "viewSymbolLabelShortName",
+                   Config::kSymbolLabelShortName)
         ->setToolTip(tr("Draw U+200B as \"ZWSP\""));
-    addNpcModeAction(QT_TR_NOOP("Codepoint"), "viewNpcModeCodepoint", 1)
+    addLabelAction(QT_TR_NOOP("Code Point"), "viewSymbolLabelCodePoint",
+                   Config::kSymbolLabelCodePoint)
         ->setToolTip(tr("Draw U+200B as \"U+200B\""));
 
     symMenu->addSeparator();
@@ -5061,10 +4914,21 @@ void MainWindow::buildMenus() {
         auto &cfg = Config::instance();
         cfg.wordWrap = on;
         cfg.save();
+        // Within each tab's size limits: wrapping a big file lays out every
+        // line and froze the window for seconds to minutes.
+        int heldOff = 0;
         for (int i = 0; i < m_tabs->count(); ++i) {
-            if (auto *e = m_tabs->editorAt(i))
-                e->setWrapMode(on ? QsciScintilla::WrapWord : QsciScintilla::WrapNone);
+            if (auto *e = m_tabs->editorAt(i)) {
+                e->applySizeLimits();
+                if (e->wrapHeldOff()) ++heldOff;
+            }
         }
+        if (heldOff > 0)
+            statusBar()->showMessage(
+                tr("Word wrap stays off for files over %1 MB: wrapping them would make the "
+                   "editor freeze.")
+                    .arg(NpLargeDoc::kWrapMaxBytes / NpLargeDoc::kMiB),
+                8000);
     });
     view->addSeparator();
 
@@ -5139,7 +5003,7 @@ void MainWindow::buildMenus() {
     sectionHeader(QT_TR_NOOP("AI"));
 
     // --- Dock AI on the right (Cursor-style 3-column layout) ---
-    auto *aiDockAct = feat->addAction(tr("Dock AI Assistant on Right    Ctrl+Alt+A"));
+    auto *aiDockAct = feat->addAction(tr("Dock AI Assistant on Right"));
     aiDockAct->setCheckable(true);
     aiDockAct->setShortcut(QKeySequence("Ctrl+Alt+A"));
     aiDockAct->setStatusTip(tr("Toggle the AI Assistant as a right-side panel — "
@@ -5181,7 +5045,7 @@ void MainWindow::buildMenus() {
     sectionHeader(QT_TR_NOOP("Search"));
 
     // --- Project Search — fast folder-wide file-name + content search ---
-    auto *projectSearchAct = feat->addAction(tr("Project Search      Ctrl+Shift+G"));
+    auto *projectSearchAct = feat->addAction(tr("Project Search"));
     projectSearchAct->setProperty(kFeatureActionProp, QStringLiteral("ProjectSearch"));
     projectSearchAct->setShortcut(QKeySequence("Ctrl+Shift+G"));
     projectSearchAct->setStatusTip(tr("Recursively search file names AND file contents across a folder tree, streamed to a clickable tree."));
@@ -5252,6 +5116,18 @@ void MainWindow::buildMenus() {
         int idx = m_tabs->addTab(term, tr("Terminal"));
         m_tabs->setCurrentIndex(idx);
     });
+
+    // --- Tahni, the git client (the toolbar's Tahni button triggers this
+    // through the "Git" key; keys and object names stay as they were) ---
+    auto *gitToolAct = feat->addAction(tr("Tahni"));
+    gitToolAct->setObjectName(QStringLiteral("actGitTool"));
+    gitToolAct->setProperty(kFeatureActionProp, QStringLiteral("Git"));
+    gitToolAct->setShortcut(Shortcuts::gitTool());
+    // "git" in the tips: whoever looks for git finds Tahni.
+    gitToolAct->setStatusTip(tr("Opens Tahni, the built-in git client: save versions, branches, "
+                                "history, push and pull, with Undo for every action."));
+    gitToolAct->setToolTip(gitToolAct->statusTip());
+    connect(gitToolAct, &QAction::triggered, this, &MainWindow::openGitToolTab);
 
     // --- Markdown Converter ---
     auto *mdMenu = feat->addMenu(tr("Markdown Converter"));
@@ -5358,7 +5234,7 @@ void MainWindow::buildMenus() {
     // v0.1.112 — "(toggle)" in the label because triggering it CLOSES the
     // tab when Noter is already focused (see the connect below). The
     // feature toolbar and Welcome cards find it by its kFeatureActionProp key.
-    m_noterAct = feat->addAction(tr("Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N"));
+    m_noterAct = feat->addAction(tr("Noter — Meeting Thinkpad (toggle)"));
     m_noterAct->setProperty(kFeatureActionProp, QStringLiteral("Noter"));
     m_noterAct->setCheckable(true);
     m_noterAct->setShortcut(QKeySequence("Ctrl+Alt+N"));
@@ -5850,7 +5726,7 @@ void MainWindow::buildMenus() {
 
     // ═══ PLUGINS ═══
     // The Plugins menu holds formatters (JSON / HTML / SQL / Bracket), the
-    // Compare widget, the Git panel, the REST client — everything that is
+    // Compare widget, Tahni, the REST client — everything that is
     // shipped inbuilt AND ANY user plugins loaded from
     // ~/.config/notepatra/plugins. Naming clarified via "(inbuilt)" suffix
     // on the built-in entries so users can tell them apart from third-party
@@ -5888,106 +5764,14 @@ void MainWindow::buildMenus() {
 
     pluginsMenu->actions().constLast()->setProperty(kFeatureActionProp, QStringLiteral("SQLFormatter"));
 
-    // Compare (inbuilt) — built-in side-by-side compare inspired by Pavel
-    // Nedev's ComparePlus for Notepad++. Credit remains in the tooltip and
-    // source comments, but the user-facing feature name is now simply Compare.
+    // Compare (inbuilt) — built-in side-by-side compare (credits in
+    // compare.h/.cpp).
     auto *compareAct = pluginsMenu->addAction(tr("Compare (inbuilt)"), this, [this]() {
         openComparePicker("Compare");
     });
     compareAct->setProperty(kFeatureActionProp, QStringLiteral("Compare"));
-    compareAct->setToolTip(tr("Side-by-side file/tab compare. UX inspired by Pavel Nedev's "
-                           "ComparePlus plugin for Notepad++ "
-                           "(https://github.com/pnedev/comparePlus)."));
-
-    // Git Integration (inbuilt) — opens Git panel in a new tab
-    QAction *gitAct = pluginsMenu->addAction(tr("Git Integration (inbuilt)"), this, [this, E]() {
-        auto *panel = new GitPanel;
-        // Theme propagation — SCM chrome + changes tree rows restyle on flip.
-        connect(this, &MainWindow::themeChanged, panel, &GitPanel::onThemeChanged);
-        connect(panel, &GitPanel::fileClicked, this, &MainWindow::openFile);
-        connect(panel, &GitPanel::repositoryOpened, this, [this](const QString &repoRoot) {
-            if (repoRoot.isEmpty()) return;
-            m_explorer->setRoot(repoRoot);
-            // v0.1.70 — don't auto-show explorer; seed root only. User
-            // shows it via View > Files Explorer if they want.
-        });
-        // New signals from the v2 GitPanel rewrite — `openFileInTab` opens a
-        // plain-file tab, `openDiffInTab` opens a CompareWidget tab showing
-        // HEAD-vs-working-copy (same pattern as the FormatterPanel diff path
-        // a few dozen lines below).
-        connect(panel, &GitPanel::openFileInTab, this, &MainWindow::openFile);
-        // v0.1.62 — git-aware diff opener. The CompareWidget receives the
-        // repo root + relative file path so it can render its per-hunk
-        // Stage / Revert strip. Legacy openDiffInTab signal stays defined
-        // for out-of-tree consumers but no longer fires from the panel.
-        connect(panel, &GitPanel::openDiffInTabWithGit, this,
-                [this](const QString &title, const QString &leftText,
-                       const QString &rightText, const QString &repoRoot,
-                       const QString &relPath) {
-            auto *cmp = new CompareWidget;
-            connect(this, &MainWindow::themeChanged, cmp, &CompareWidget::onThemeChanged);
-            exitAiFullscreenIfActive();
-            setWireTitle(cmp, QStringLiteral("Diff · %1").arg(QFileInfo(relPath).fileName()),
-                         title);
-            int idx = m_tabs->addTab(cmp, title);
-            m_tabs->setCurrentIndex(idx);
-            connect(cmp, &CompareWidget::closeRequested, this, [this, cmp]() {
-                int i = m_tabs->indexOf(cmp);
-                if (i >= 0) closeTab(i);
-            });
-            // setGitContext BEFORE compare(); compare() calls recompare()
-            // which rebuilds the per-hunk strip. If we set context after,
-            // the first paint would have an empty strip until the next
-            // recompare cycle.
-            cmp->setGitContext(repoRoot, relPath);
-            cmp->compare(leftText, "HEAD", rightText, tr("Working copy"));
-        });
-
-        // v0.1.62 — conflict resolver. The user clicked the inline
-        // "Resolve" button on a UU file row. Open the file in an editor
-        // tab and dock a MergeHelperWidget at the bottom so the per-
-        // region action buttons render alongside the buffer.
-        connect(panel, &GitPanel::openMergeHelperRequested, this,
-                [this](const QString &repoRoot, const QString &relPath) {
-            const QString abs = QDir(repoRoot).filePath(relPath);
-            openFile(abs);
-
-            // Locate the editor we just opened. openFile() ends with the
-            // new tab as current; the widget there is an Editor*.
-            Editor *editor = nullptr;
-            if (m_tabs && m_tabs->currentWidget()) {
-                editor = qobject_cast<Editor *>(m_tabs->currentWidget());
-            }
-            if (!editor) return;
-
-            // The merge helper is constructed as a top-level window so
-            // it doesn't fight the tab layout (which is owned by m_tabs
-            // and not easily augmented per-tab without invasive rewiring).
-            auto *helper = new MergeHelperWidget;
-            helper->setWindowFlags(Qt::Window);
-            helper->setWindowTitle(tr("Resolve conflicts — %1")
-                                       .arg(QFileInfo(relPath).fileName()));
-            helper->resize(720, 240);
-            // Auto-close on full resolution so the workflow ends cleanly.
-            // Connected BEFORE attach() — attach() rescans and can emit
-            // allConflictsResolved immediately when zero conflicts remain.
-            connect(helper, &MergeHelperWidget::allConflictsResolved,
-                    helper, [helper]() {
-                        helper->close();
-                        helper->deleteLater();
-                    });
-            helper->attach(editor, abs);
-            helper->show();
-        });
-        if (auto *e = E(); e && !e->filePath().isEmpty()) {
-            panel->refresh(e->filePath());
-            e->updateGitGutter();
-        }
-        exitAiFullscreenIfActive();
-        int idx = m_tabs->addTab(panel, "Git");
-        m_tabs->setCurrentIndex(idx);
-    });
-    gitAct->setObjectName(QStringLiteral("actGitIntegration"));
+    compareAct->setToolTip(tr("Compare two files or tabs side by side, with every difference "
+                              "marked."));
 
     // JSON Tools (inbuilt) — opens as tab
     pluginsMenu->addAction(tr("JSON Tools (inbuilt)"), this, [this, E]() {
@@ -6890,7 +6674,7 @@ void MainWindow::buildMenus() {
     });
 
     // ═══ HELP ═══
-    // Notepad++ uses "?" as the Help menu label for historical reasons,
+    // Some editors label this menu "?" for historical reasons,
     // but "Help" is what every modern app uses and what users actually
     // look for. Renamed for discoverability.
     auto *help = mb->addMenu(tr("&Help"));
@@ -7012,7 +6796,9 @@ void MainWindow::buildMenus() {
             + tr("\n\nINSERT\n"
                  "  %1Emoji & Symbols\n"
                  "  %2Hex code <-> character (as in Word)")
-                  .arg(col(Shortcuts::emojiPicker()), col(Shortcuts::unicodeToggle())));
+                  .arg(col(Shortcuts::emojiPicker()), col(Shortcuts::unicodeToggle()))
+            //: Appended to the Keyboard Shortcuts list; %1 = the key, padded.
+            + tr("\n\nGIT\n  %1Tahni (versions, branches, Undo)").arg(col(Shortcuts::gitTool())));
     });
 
     help->addSeparator();
@@ -7323,6 +7109,10 @@ void MainWindow::buildToolbar() {
     addFeatureShortcut(featureTb, findFeatureAction(this, QStringLiteral("Terminal")),
                        notepatraToolAccent("Terminal"), "terminal", tr("Terminal", "toolbar button"),
                        tr("Open the built-in terminal"));
+    addFeatureShortcut(featureTb, findFeatureAction(this, QStringLiteral("Git")),
+                       notepatraToolAccent("Git"), "git", QStringLiteral("Tahni"),
+                       tr("Open Tahni, the git client: branches, history, commit, push and "
+                          "pull"));
     addFeatureShortcut(featureTb, findFeatureAction(this, QStringLiteral("Compare")),
                        notepatraToolAccent("Compare"), "compare", tr("Compare", "toolbar button"),
                        tr("Open Compare"));
@@ -7354,14 +7144,6 @@ void MainWindow::buildToolbar() {
                        tr("Toggle Preview — Markdown / HTML / .ipynb / SQL cells (%1) — ON / OFF")
                            .arg(Shortcuts::nativeText(m_previewAct->shortcut())),
                        /*showCheckedState=*/true);
-    // v0.1.61 — dropped the standalone Git Integration toolbar shortcut.
-    // Full VS Code-parity Source Control integration inside Coding mode
-    // lands in v0.1.62 (agent-A roadmap: per-hunk gutter popup, stage/
-    // unstage, branch picker, sync). Until then, the Plugins menu entry
-    // (`Plugins → Git Integration (inbuilt)`) is still the way to open
-    // the existing tab-based Git panel. Removing the toolbar shortcut
-    // declutters the chrome and prevents the user from forming a habit
-    // around a button we're about to relocate.
 }
 
 void MainWindow::setupShortcuts() {
@@ -7463,12 +7245,95 @@ QString MainWindow::recoveryDir() {
     return Config::appConfigDir() + QStringLiteral("/recovery");
 }
 
-void MainWindow::saveSessionOnAboutToQuit() {
-    if (QCoreApplication *app = QCoreApplication::instance())
-        connect(app, &QCoreApplication::aboutToQuit, this, [this]() { saveSession(); });
+void MainWindow::ensureJournals() {
+    if (m_journals || m_standaloneNoSession || m_restoreSkippedLiveOwner) return;
+    m_journals = new EditJournals(recoveryDir(), this);
+    // What a journal restored without its session entry needs.
+    m_journals->setMetaProvider([this](Editor *e) {
+        QJsonObject meta;
+        meta[QStringLiteral("path")] = e->filePath();
+        const int i = m_tabs->indexOf(e);
+        meta[QStringLiteral("tab")] =
+            i >= 0 ? m_tabs->tabText(i).remove(QStringLiteral(" *")).remove(QStringLiteral(" [recovered]"))
+                   : QString();
+        meta[QStringLiteral("enc")] = e->encoding();
+        meta[QStringLiteral("eol")] = e->eolModeName();
+        return meta;
+    });
+    for (int i = 0; i < m_tabs->count(); ++i)
+        if (Editor *e = m_tabs->editorAt(i)) attachJournal(e);
 }
 
-void MainWindow::saveSession() {
+void MainWindow::attachJournal(Editor *e) {
+    const JournalIdentity next = m_nextJournal;
+    m_nextJournal = JournalIdentity();
+    if (m_journals && e) m_journals->attach(e, next.id, next.generation, next.seq);
+}
+
+void MainWindow::restoreOrphanJournals(const QSet<QString> &claimed, qint64 sessionWriteMs) {
+    if (!m_journals) return;
+    const QString dir = recoveryDir();
+    for (const QString &id : NpJournal::ids(dir)) {
+        if (claimed.contains(id)) continue;
+        // Not written since session.json was: a tab closed before that.
+        if (sessionWriteMs >= 0 && NpJournal::newestWriteMs(dir, id) <= sessionWriteMs) {
+            NpJournal::removeAll(dir, id);
+            continue;
+        }
+        NpJournal::Recovered rec;
+        if (!NpJournal::recover(dir, id, &rec)) {
+            if (!rec.note.isEmpty())
+                queueStartupNotice(
+                    tr("Unsaved edits from the last session were not replayed: %1.").arg(rec.note));
+            // Kept for a look by hand, never offered again.
+            NpJournal::markAside(dir, QDateTime::currentMSecsSinceEpoch(), id);
+            continue;
+        }
+        const QJsonObject meta = rec.header.meta;
+        const QString path = meta.value(QStringLiteral("path")).toString();
+        const QString tabName = meta.value(QStringLiteral("tab")).toString();
+        const QString encoding = meta.value(QStringLiteral("enc")).toString();
+        const QString eolName = meta.value(QStringLiteral("eol")).toString();
+        const int open = path.isEmpty() ? -1 : tabIndexForPath(path);
+        if (open >= 0) {
+            // Restored as the file itself: the session was written before
+            // its first edit. The edits go into that tab.
+            Editor *ed = m_tabs->editorAt(open);
+            if (ed && !ed->isModified()) {
+                m_journals->reattach(ed, id, rec.maxGeneration + 1, rec.maxSeq + 1);
+                Editor::ScopedBulkLoad bulk(ed);
+                ed->loadText(rec.doc.constData(), rec.doc.size(), QString(), true);
+            }
+            continue;
+        }
+        m_nextJournal = {id, rec.maxGeneration + 1, rec.maxSeq + 1};
+        Editor *e = nullptr;
+        if (!path.isEmpty() && QFileInfo(path).isFile() && !encoding.isEmpty() &&
+            !eolName.isEmpty())
+            e = openFileWithText(path, rec.doc, encoding, eolName);
+        if (!e) {
+            e = newFile();
+            if (e) {
+                if (!eolName.isEmpty()) e->setEolModeByName(eolName, false);
+                {
+                    Editor::ScopedBulkLoad bulk(e);
+                    e->loadText(rec.doc.constData(), rec.doc.size(), QString(), true);
+                }
+                if (!encoding.isEmpty()) e->setEncoding(encoding);
+                const int idx = m_tabs->indexOf(e);
+                if (idx >= 0 && !tabName.isEmpty()) m_tabs->setTabText(idx, tabName);
+            }
+        }
+        m_nextJournal = JournalIdentity();
+    }
+}
+
+void MainWindow::saveSessionOnAboutToQuit() {
+    if (QCoreApplication *app = QCoreApplication::instance())
+        connect(app, &QCoreApplication::aboutToQuit, this, [this]() { saveSession(true); });
+}
+
+void MainWindow::saveSession(bool closing) {
     if (m_standaloneNoSession) return;  // never clobber the primary's session.json
     // Never overwrite session.json before the deferred restore has run.
     if (!m_startupDone) return;
@@ -7476,10 +7341,26 @@ void MainWindow::saveSession() {
     // session.json — writing here (autosave fires within ~5 s) clobbers the
     // very session it is restoring. Stay session-passive for our lifetime.
     if (m_restoreSkippedLiveOwner) return;
+    if (m_journals) {
+        m_journals->flush();
+        // Quitting: every record on disk and synced before session.json
+        // names the journals.
+        if (closing) m_journals->waitForWriter(5000, false);
+    }
 
     QJsonArray tabs;
     bool anyTextDirty = false;
+    // A big buffer's first snapshot is still being written: session.json
+    // waits for it (SessionSnapshots::committed() calls back here).
+    bool snapshotPending = false;
     QVector<QPair<int, Editor*>> contentTabs;  // tabs[] index -> editor
+    if (!m_snapshots) {
+        m_snapshots = new SessionSnapshots(this);
+        // Queued: never re-entered from inside saveSession(true).
+        connect(m_snapshots, &SessionSnapshots::committed, this, [this]() { saveSession(); },
+                Qt::QueuedConnection);
+    }
+    m_snapshots->setDirectory(recoveryDir());
 
     for (int i = 0; i < m_tabs->count(); i++) {
         auto *e = m_tabs->editorAt(i);
@@ -7523,16 +7404,43 @@ void MainWindow::saveSession() {
         tab["col"] = col;
         tab["active"] = (i == m_tabs->currentIndex());
         tab["modified"] = modified;
-        // Notepad++-style: unsaved content persists so the buffer survives
+        // Unsaved content persists so the buffer survives
         // close → relaunch. Untitled tabs and modified file-backed tabs
         // store text; pristine file-backed tabs re-read from disk on restore.
         // Extraction is deferred until we know a write will happen.
         if (path.isEmpty() || modified) {
-            anyTextDirty = anyTextDirty || e->sessionTextDirty();
-            contentTabs.append(qMakePair(tabs.size(), e));
+            // How to write the text back on restore without reading the
+            // file first (it is replaced by the unsaved text anyway).
+            tab["encoding"] = e->encoding();
+            tab["eol"] = e->eolModeName();
+            // The edit journal holds the text as it was a moment ago
+            // (edit_journal.h); the copies below are the fallback.
+            const QString journal = m_journals ? m_journals->idFor(e) : QString();
+            if (!journal.isEmpty()) tab["journal"] = journal;
+            if (e->length() > NpLargeDoc::kSessionInlineMaxBytes && !journal.isEmpty()) {
+                // A big buffer: its journal alone (no copy of it here).
+            } else if (e->length() > NpLargeDoc::kSessionInlineMaxBytes) {
+                // Too big for JSON: a raw snapshot file, written off the GUI
+                // thread when the text changed. The entry names the newest
+                // one on disk.
+                bool failed = false;
+                const QJsonObject snap = m_snapshots->entryFor(e, closing, &failed);
+                for (auto it = snap.begin(); it != snap.end(); ++it) tab[it.key()] = it.value();
+                if (snap.isEmpty() && !failed) {
+                    snapshotPending = true;
+                } else if (snap.isEmpty()) {
+                    // The snapshot could not be written: inline, as before.
+                    anyTextDirty = anyTextDirty || e->sessionTextDirty();
+                    contentTabs.append(qMakePair(tabs.size(), e));
+                }
+            } else {
+                anyTextDirty = anyTextDirty || e->sessionTextDirty();
+                contentTabs.append(qMakePair(tabs.size(), e));
+            }
         }
         tabs.append(tab);
     }
+    if (snapshotPending && !closing) return;
 
     QJsonObject session;
     session["tabs"] = tabs;
@@ -7577,6 +7485,9 @@ void MainWindow::saveSession() {
     m_lastSessionMeta = metaBytes;
     for (int i = 0; i < m_tabs->count(); i++)
         if (auto *e = m_tabs->editorAt(i)) e->clearSessionTextDirty();
+    // Snapshots the session no longer names (tab closed or saved) go now
+    // that session.json no longer points at them.
+    m_snapshots->dropUnreferenced(SessionSnapshots::namesIn(session));
 }
 
 void MainWindow::restoreSession() {
@@ -7648,6 +7559,8 @@ void MainWindow::restoreSession() {
         const QString failedAside = sessionPath + QStringLiteral(".failed-%1")
                                         .arg(QDateTime::currentMSecsSinceEpoch());
         QFile::rename(sessionPath, failedAside);
+        // Its tabs' edit journals stay beside it, but are not replayed.
+        NpJournal::markAside(recoveryDir(), QDateTime::currentMSecsSinceEpoch());
         QFile::remove(marker);
         // D5 — joins the startup-notice queue: surfaces non-modally after
         // first show instead of racing show() with a deferred exec().
@@ -7660,12 +7573,22 @@ void MainWindow::restoreSession() {
     }
 
     QFile f(sessionPath);
-    if (!f.open(QIODevice::ReadOnly)) return;
-
-    QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
-    f.close();
-    if (doc.isNull()) return;
+    QJsonDocument doc;
+    if (f.open(QIODevice::ReadOnly)) {
+        doc = QJsonDocument::fromJson(f.readAll());
+        f.close();
+    }
+    if (doc.isNull()) {
+        // No session to restore, but edit journals of tabs made before the
+        // first one was written (a crash in the first seconds) come back.
+        ensureJournals();
+        m_restoringSession = true;
+        restoreOrphanJournals(QSet<QString>(), -1);
+        m_restoringSession = false;
+        return;
+    }
     QJsonObject session = doc.object();
+    const qint64 sessionWriteMs = QFileInfo(sessionPath).lastModified().toMSecsSinceEpoch();
 
     // Drop the marker — if the restore loop below hangs, this file
     // persists and the next launch will hit the bail-out path above.
@@ -7702,14 +7625,61 @@ void MainWindow::restoreSession() {
     // Restore tabs
     QJsonArray tabs = session["tabs"].toArray();
     int activeIdx = 0;
+    if (!m_snapshots) {
+        m_snapshots = new SessionSnapshots(this);
+        // Queued: never re-entered from inside saveSession(true).
+        connect(m_snapshots, &SessionSnapshots::committed, this, [this]() { saveSession(); },
+                Qt::QueuedConnection);
+    }
+    m_snapshots->setDirectory(recoveryDir());
+    ensureJournals();
+    m_restoringSession = true;
+    QSet<QString> claimedJournals;
 
     for (int i = 0; i < tabs.size(); i++) {
+        m_nextJournal = JournalIdentity();
         QJsonObject tab = tabs[i].toObject();
         QString path = tab["path"].toString();
-        const bool hasUnsaved = tab.contains("unsavedContent");
+        // Unsaved text: its edit journal (the newest), else in the entry
+        // itself, or (a big buffer) in a raw snapshot file it names
+        // (session_snapshot.h).
+        const QString journalId = tab["journal"].toString();
+        NpJournal::Recovered recovered;
+        const bool hasJournal = !journalId.isEmpty() && m_journals &&
+                                NpJournal::recover(recoveryDir(), journalId, &recovered);
+        if (!journalId.isEmpty()) claimedJournals.insert(journalId);
+        if (hasJournal)
+            m_nextJournal = {journalId, recovered.maxGeneration + 1, recovered.maxSeq + 1};
+        else if (!journalId.isEmpty() && m_journals) {
+            if (!recovered.note.isEmpty())
+                queueStartupNotice(tr("The latest edits of tab \"%1\" were not replayed: %2.")
+                                       .arg(tab["tabName"].toString(), recovered.note));
+            NpJournal::markAside(recoveryDir(), QDateTime::currentMSecsSinceEpoch(), journalId);
+        }
+        const QString snapName = hasJournal ? QString() : tab["unsavedFile"].toString();
+        QByteArray snapBytes;
+        const bool hasSnapshot =
+            !snapName.isEmpty() && SessionSnapshots::read(recoveryDir(), snapName, &snapBytes);
+        if (!snapName.isEmpty() && !hasSnapshot)
+            queueStartupNotice(tr("The unsaved text of tab \"%1\" could not be restored: its "
+                                  "recovery file is missing.")
+                                   .arg(tab["tabName"].toString()));
+        const bool hasUnsaved = hasJournal || tab.contains("unsavedContent") || hasSnapshot;
         const QString unsavedContent = tab["unsavedContent"].toString();
         const bool wasModified = tab["modified"].toBool();
         const QString tabName = tab["tabName"].toString();
+        const QString encoding = tab["encoding"].toString();
+        const QString eolName = tab["eol"].toString();
+        // The unsaved text as UTF-8 bytes, into a tab, counted as modified.
+        auto unsavedUtf8 = [&]() {
+            if (hasJournal) return recovered.doc;
+            return hasSnapshot ? snapBytes : unsavedContent.toUtf8();
+        };
+        auto fillUnsaved = [&](Editor *ed) {
+            const QByteArray bytes = unsavedUtf8();
+            Editor::ScopedBulkLoad bulk(ed);
+            ed->loadText(bytes.constData(), bytes.size(), QString(), true);
+        };
 
         if (tab["kind"].toString() == QLatin1String("diagram")) {
             // Same rules as an editor tab: unsaved text comes back as it was
@@ -7756,17 +7726,23 @@ void MainWindow::restoreSession() {
             if (m_tabs->count() > before)
                 e = m_tabs->editorAt(m_tabs->count() - 1);
         } else if (!path.isEmpty() && QFileInfo(path).exists() && wasModified && hasUnsaved) {
-            // Modified file-backed tab — open the file first (for path
-            // association + watcher + syntax), then overlay the unsaved
-            // buffer content and mark as modified.
+            // Modified file-backed tab. With the encoding and line endings
+            // saved alongside, the unsaved text goes straight into a tab
+            // bound to the file, which is never read (it used to be loaded
+            // and then replaced: twice the work). An older session.json
+            // without them still opens the file first for that.
             const int before = m_tabs->count();
-            openFile(path);
-            if (m_tabs->count() > before) {
-                e = m_tabs->editorAt(m_tabs->count() - 1);
-                if (e) {
-                    { Editor::ScopedBulkLoad bulk(e); e->setText(unsavedContent); }
-                    e->setModified(true);
+            if (!encoding.isEmpty() && !eolName.isEmpty()) {
+                e = openFileWithText(path, unsavedUtf8(), encoding, eolName);
+            } else {
+                openFile(path);
+                if (m_tabs->count() > before) {
+                    e = m_tabs->editorAt(m_tabs->count() - 1);
+                    if (e) fillUnsaved(e);
                 }
+            }
+            if (e) {
+                if (hasSnapshot) m_snapshots->adopt(e, snapName, snapBytes.size());
             } else {
                 // openFile() appended nothing (unreadable file, or already
                 // open). Do NOT touch any existing tab — preserve the unsaved
@@ -7774,8 +7750,8 @@ void MainWindow::restoreSession() {
                 // clobber the wrong file.
                 e = newFile();
                 if (e) {
-                    { Editor::ScopedBulkLoad bulk(e); e->setText(unsavedContent); }
-                    e->setModified(true);
+                    fillUnsaved(e);
+                    if (hasSnapshot) m_snapshots->adopt(e, snapName, snapBytes.size());
                     if (!tabName.isEmpty()) {
                         int idx = m_tabs->indexOf(e);
                         if (idx >= 0) m_tabs->setTabText(idx, tabName);
@@ -7786,13 +7762,21 @@ void MainWindow::restoreSession() {
             // Untitled tab or file-no-longer-exists — recreate as new buffer.
             e = newFile();
             if (e) {
-                { Editor::ScopedBulkLoad bulk(e); e->setText(unsavedContent); }
-                e->setModified(true);
+                if (!eolName.isEmpty()) e->setEolModeByName(eolName, false);
+                fillUnsaved(e);
+                if (!encoding.isEmpty()) e->setEncoding(encoding);
+                if (hasSnapshot) m_snapshots->adopt(e, snapName, snapBytes.size());
                 if (!tabName.isEmpty()) {
                     int idx = m_tabs->indexOf(e);
                     if (idx >= 0) m_tabs->setTabText(idx, tabName);
                 }
             }
+        } else if (!path.isEmpty() && QFileInfo(path).exists() && wasModified) {
+            // Its unsaved text is gone (notice queued above): the file as
+            // it is on disk, rather than nothing.
+            const int before = m_tabs->count();
+            openFile(path);
+            if (m_tabs->count() > before) e = m_tabs->editorAt(m_tabs->count() - 1);
         } else {
             // Pristine tab whose file vanished since the session was saved —
             // surface it instead of silently dropping the tab.
@@ -7815,11 +7799,30 @@ void MainWindow::restoreSession() {
         }
     }
 
+    m_nextJournal = JournalIdentity();
+    restoreOrphanJournals(claimedJournals, sessionWriteMs);
+    m_restoringSession = false;
+    // openFile() left the recent-files list unsaved during the restore.
+    Config::instance().save();
+    updateRecentMenu();
+
+    // Snapshot files no session refers to (a crash after their tab closed)
+    // go; those of a session moved aside as .failed-* stay with it.
+    QSet<QString> keep = SessionSnapshots::namesIn(session);
+    const QFileInfo sessionInfo(sessionPath);
+    for (const QFileInfo &aside : sessionInfo.dir().entryInfoList(
+             {sessionInfo.fileName() + QStringLiteral(".failed-*")}, QDir::Files)) {
+        QFile af(aside.absoluteFilePath());
+        if (af.open(QIODevice::ReadOnly))
+            keep += SessionSnapshots::namesIn(QJsonDocument::fromJson(af.readAll()).object());
+    }
+    SessionSnapshots::sweepOrphans(recoveryDir(), keep);
+
     if (m_tabs->count() > 1) {
         // Remove the initial empty "new 1" tab if we restored files
         auto *first = m_tabs->editorAt(0);
         if (first && first->filePath().isEmpty() && !first->isModified()
-            && first->text().isEmpty()) {
+            && first->length() == 0) {
             m_tabs->removeTab(0);
             if (activeIdx > 0) activeIdx--;
         }
@@ -7841,6 +7844,7 @@ void MainWindow::runStartupNow() {
         // session.json IS the recovery mechanism (full unsaved-buffer
         // content on every autosave tick); restoring it needs no prompt.
         restoreSession();
+        ensureJournals();  // also when there was no session to restore
         // Legacy recovery_*.txt residue from pre-v0.1.96 builds — nothing
         // writes these anymore (autoSaveRecovery is gone). .crash_flag is
         // owned by main(): surfaced on the statusbar post-show, THEN
@@ -8060,6 +8064,9 @@ void MainWindow::setupFileWatcher() {
 }
 
 void MainWindow::onWatchedFileChanged(const QString &path) {
+    // Before any deferral: an unsaved journal based on the file must stop
+    // relying on it now, whatever the prompt below decides later.
+    if (m_journals) m_journals->fileChanged(path);
     // Never-shown or minimized → defer until first show / un-minimize.
     if (!m_everShown || isMinimized()) {
         m_deferredFileChangePaths.insert(path);
@@ -8095,20 +8102,40 @@ void MainWindow::onWatchedFileChanged(const QString &path) {
         }
         return;
     }
+    // The Git tool may be writing this file right now: decide once it is done.
+    if (tabIndexForPath(path) < 0)
+        m_gitChangeSeen.remove(path);
+    else if (waitForGitAction(path))
+        return;
+    const bool ownGit = changedByOwnGitAction(path);
     for (int i = 0; i < m_tabs->count(); i++) {
         auto *e = m_tabs->editorAt(i);
         if (!e || e->filePath() != path) continue;
 
         QFileInfo fi(path);
+        if (!fi.exists() && !m_fileGoneRechecked.contains(path)) {
+            // git and many save tools replace a file by delete + create: look
+            // again shortly instead of calling it deleted mid-replace.
+            m_fileGoneRechecked.insert(path);
+            QTimer::singleShot(400, this, [this, path]() {
+                if (QFileInfo::exists(path)) m_fileWatcher->addPath(path);
+                onWatchedFileChanged(path);
+                m_fileGoneRechecked.remove(path);
+            });
+            return;
+        }
         if (!fi.exists()) {
-            // File was deleted
-            m_tabs->setCurrentIndex(i);
+            // File was deleted; by the Git tool's own action, the user stays
+            // in the Git tab while answering.
+            if (!ownGit) m_tabs->setCurrentIndex(i);
             m_fileChangePromptOpen.insert(path);
             m_anyFileChangePromptOpen = true;
+            const QString name = QFileInfo(path).fileName();
             auto result = QMessageBox::warning(this, tr("File Deleted"),
-                tr("The file \"%1\" has been deleted by another program.\n\n"
-                        "Keep this file in editor?")
-                .arg(QFileInfo(path).fileName()),
+                ownGit ? tr("The Git action took \"%1\" out of the folder.\n\n"
+                            "Keep this file in editor?").arg(name)
+                       : tr("The file \"%1\" has been deleted by another program.\n\n"
+                            "Keep this file in editor?").arg(name),
                 QMessageBox::Yes | QMessageBox::No);
             m_fileChangePromptOpen.remove(path);
             m_fileChangePromptClosedMs[path] = QDateTime::currentMSecsSinceEpoch();
@@ -8118,6 +8145,7 @@ void MainWindow::onWatchedFileChanged(const QString &path) {
                 const int idx = tabIndexForPath(path);
                 if (idx >= 0) {
                     auto *cur = m_tabs->editorAt(idx);
+                    if (cur && m_journals) m_journals->discard(cur);
                     m_tabs->removeTab(idx);
                     delete cur;
                     if (m_tabs->count() == 0) newFile();
@@ -8136,15 +8164,35 @@ void MainWindow::onWatchedFileChanged(const QString &path) {
         if (m_fileTimestamps.contains(path) && newTime == m_fileTimestamps[path])
             return;  // same timestamp, ignore
 
-        m_tabs->setCurrentIndex(i);
+        if (ownGit && !e->isModified()) {
+            // The Git tool changed a file the user has not edited: show the
+            // new text, no question, cursor and bookmarks where they were.
+            m_fileTimestamps[path] = newTime;
+            m_fileWatcher->addPath(path);
+            m_anyFileChangePromptOpen = true;  // loadFile can ask (large file)
+            if (reloadKeepingPlace(e, path)) {
+                const int idx = tabIndexForPath(path);
+                if (idx >= 0) updateTabTitle(idx);
+            }
+            m_fileTimestamps[path] = QFileInfo(path).lastModified();
+            m_anyFileChangePromptOpen = false;
+            drainDeferredFileChanges();
+            return;
+        }
+        if (!ownGit) m_tabs->setCurrentIndex(i);
         m_fileChangePromptOpen.insert(path);
         m_anyFileChangePromptOpen = true;
+        const QString name = QFileInfo(path).fileName();
         auto result = QMessageBox::question(this, tr("File Changed"),
-            tr("The file \"%1\" has been modified by another program.\n\n"
-                    "Do you want to reload it?\n\n"
-                    "  Yes = Reload from disk (lose your changes)\n"
-                    "  No = Keep your version")
-            .arg(QFileInfo(path).fileName()),
+            ownGit ? tr("The Git action changed \"%1\", and its tab has changes you have "
+                        "not saved.\n\n"
+                        "Do you want to reload it?\n\n"
+                        "  Yes = Reload from disk (lose your changes)\n"
+                        "  No = Keep your version").arg(name)
+                   : tr("The file \"%1\" has been modified by another program.\n\n"
+                        "Do you want to reload it?\n\n"
+                        "  Yes = Reload from disk (lose your changes)\n"
+                        "  No = Keep your version").arg(name),
             QMessageBox::Yes | QMessageBox::No);
         m_fileChangePromptOpen.remove(path);
         m_fileChangePromptClosedMs[path] = QDateTime::currentMSecsSinceEpoch();
@@ -8210,7 +8258,7 @@ void MainWindow::checkFileChanges() {
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
-    // Notepad++-style persistence: app close NEVER prompts. All open tabs —
+    // Session persistence: app close NEVER prompts. All open tabs —
     // including unsaved buffers and untitled tabs — are serialised to
     // session.json so they reappear verbatim on next launch (with their
     // modified flag intact). The Save / Discard / Cancel dialog is reserved
@@ -8239,8 +8287,9 @@ void MainWindow::closeEvent(QCloseEvent *event) {
         }
     }
 
-    // Save session including unsaved buffers and untitled tabs.
-    saveSession();   // no-ops in both session-less modes
+    // Save session including unsaved buffers and untitled tabs (big ones
+    // written now, not by the background writer).
+    saveSession(true);   // no-ops in both session-less modes
     if (m_vkb && m_vkb->isOpen()) m_vkb->saveState();
     if (!m_standaloneNoSession) {
         rememberPreviewPaneState();
@@ -8448,13 +8497,13 @@ void MainWindow::applyThemeToAll(const Theme &t) {
           t.scrollBg.name(), t.scrollHandle.name(), t.scrollHover.name()));
 
     // Notify every connected panel (AIPanel, ProjectSearch, TerminalWidget,
-    // RestClient, HexEditor, GitPanel, CompareWidget, …) that the palette
+    // RestClient, HexEditor, GitToolWidget, CompareWidget, …) that the palette
     // changed. Each panel's onThemeChanged() slot re-applies its palette-
     // dependent stylesheets so the user doesn't have to restart.
     emit themeChanged();
 }
 
-// ─── Compare picker — shared by "Compare (inbuilt)" and "ComparePlus" ──
+// ─── Compare picker — shared by every Compare menu entry ────────────────
 //
 // Pops a 2-step QInputDialog (LEFT, then RIGHT). Each step lets the user
 // pick any open editor tab (with ● unsaved markers) or browse for a file
@@ -8570,17 +8619,17 @@ void MainWindow::populateAiContext(AIPanel *panel) {
         info.filePath    = ed->filePath();
         info.displayName = m_tabs->tabText(i).remove('&');  // strip mnemonic
         info.language    = ed->language();
-        info.text        = ed->text();
+        info.text        = ed->fileText();
         info.isCurrent   = (ed == cur);
         openTabs.append(info);
     }
 
     QString selected, curPath, curLang, curText, workspace;
     if (cur) {
-        selected = cur->hasSelectedText() ? cur->selectedText() : QString();
+        selected = cur->hasSelectedText() ? cur->selectedFileText() : QString();
         curPath  = cur->filePath();
         curLang  = cur->language();
-        curText  = cur->text();
+        curText  = cur->fileText();
     }
 
     // Workspace root priority:
@@ -8899,7 +8948,7 @@ void MainWindow::macroEnsureObject() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════
-// Update check (notify-only, Notepad++ style)
+// Update check (notify-only)
 // ═══════════════════════════════════════════════════════════════════════
 //
 // Flow:
@@ -9064,7 +9113,7 @@ void MainWindow::checkForUpdates(bool silent) {
 
         // A newer release is available — build a rich dialog with
         // Download, Release Notes, and Later buttons. "Download" opens
-        // the release page (same as Notepad++) — we deliberately do NOT
+        // the release page — we deliberately do NOT
         // auto-install because that needs per-platform signature
         // verification and is easy to get wrong.
         QString msg = tr(
@@ -9130,6 +9179,10 @@ void MainWindow::applyConfigEverywhere() {
 
     // 5. Typing language and its digits.
     applyTypingSettings();
+
+    // 6. Screen-reader support: Automatic or Always on (switches every
+    // editor's accessible and change notifications when it changes).
+    NpA11y::setMode(NpA11y::modeFromSetting(cfg.screenReaderSupport));
 }
 
 bool MainWindow::typingEnabled() const { return m_typing && m_typing->isEnabledFor(typingTarget()); }
@@ -9273,8 +9326,9 @@ void MainWindow::syncViewMenuToActiveEditor() {
 
     // Both are set explicitly: sync() blocks signals, so QActionGroup never
     // sees the change and will not un-check the other one for us.
-    sync("viewNpcModeAbbreviation", cfg.npcDisplayMode != 1);
-    sync("viewNpcModeCodepoint",    cfg.npcDisplayMode == 1);
+    const bool codePointLabels = cfg.symbolLabel == QLatin1String(Config::kSymbolLabelCodePoint);
+    sync("viewSymbolLabelShortName", !codePointLabels);
+    sync("viewSymbolLabelCodePoint", codePointLabels);
 
     // Derived: checked only when all four it drives are on.
     sync("viewShowAllCharacters", cfg.showWhitespace && cfg.showEol

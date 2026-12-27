@@ -6,7 +6,7 @@
     <strong>C++ + Rust</strong> · <strong>~18 MB bare native executable</strong> · <strong>Zero Electron</strong> · <strong>238 file types</strong> · <strong>82 language lexers</strong> · <strong>Local AI</strong> · <strong>MCP server</strong> · <strong>10 interface languages</strong> · <strong>On-Screen Keyboard</strong>
   </p>
   <p align="center">
-    <strong>MCP:</strong> <a href="https://notepatra.org/mcp.html"><code>notepatra-mcp</code></a> connects Claude Desktop, Claude Code, OpenAI Codex and any MCP client to the running editor, with a prebuilt signed Windows sidecar and a one-click Claude Desktop bundle. 119 tools (editing, tabs, Git, SQL, Noter, REST); every write human-approved in-window; local by default: the server itself opens no network connections, and only tools that use a saved database connection, or REST and git network writes you approve, reach beyond your machine.
+    <strong>MCP:</strong> <a href="https://notepatra.org/mcp.html"><code>notepatra-mcp</code></a> connects Claude Desktop, Claude Code, OpenAI Codex and any MCP client to the running editor, with a prebuilt signed Windows sidecar and a one-click Claude Desktop bundle. 136 tools (editing, tabs, Git, SQL, Noter, REST); every write human-approved in-window; local by default: the server itself opens no network connections, and only tools that use a saved database connection, or REST and git network writes you approve, reach beyond your machine.
   </p>
   <p align="center">
     <a href="https://notepatra.org">Website</a> ·
@@ -44,17 +44,17 @@
 <!-- The "What's new" box always names the CURRENT release: scripts/stale-text-check.sh fails
      when its version differs from project(Notepatra VERSION ...) in CMakeLists.txt.
      Replace the bullets from release_notes/v<version>.md on every release. -->
-## What's new in v0.1.140
+## What's new in v0.1.141
 
-> **Switch the interface language without a restart, type Russian phonetically, and use the On-Screen Keyboard in every field and dialog.**
+> **Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that run your project's commands with your approval; 136 MCP tools; big files that stay fast.**
 >
-> - **Live language switch.** Pick one of 10 interface languages and menus, dialogs, the status bar and the Welcome tab change at once. Your tabs, undo history and AI chat stay put.
-> - **Russian phonetic typing.** `privet` becomes привет; `zh`, `ch`, `shh`, `ya` and friends map the way you expect. A Russian translit keyboard layout brings the total to 21.
-> - **On-Screen Keyboard everywhere.** It types into every text field, every dialog and the terminal's command line, and follows a dialog when it opens.
-> - **Hindi that types itself.** With the Hindi interface, phonetic typing turns on by itself in text, and Hindi words get suggestions from your documents and a 50,000-word list.
-> - **Preferences saves again** when a stored AI Base URL uses `http://`.
+> - **Tahni, a Git client you can't break.** Simple and Full modes, a 4-step guide for a new repository, and Undo for every action in the activity log, merges, pulls and history rewrites included. Commits already on the server are never taken back quietly.
+> - **Word and Excel compare.** A changed .docx or .xlsx in Tahni shows what changed in its content: paragraphs, headings and tables, or cell values and formulas sheet by sheet.
+> - **AI agents run project commands with your approval.** Each command shows a card with the exact command, the shell and the folder; nothing runs until you click Run.
+> - **136 MCP tools.** Every Tahni action is an MCP tool, each write behind the same Approve/Deny card.
+> - **Big files stay fast.** Find All on 100,000 lines takes 32 ms instead of 18.5 s, and typing at the end of a 200 MB file about 5 ms per key.
 >
-> [Release notes for v0.1.140](release_notes/v0.1.140.md) · [CHANGELOG](CHANGELOG.md) · [Download](https://github.com/singhpratech/notepatra/releases/latest)
+> [Release notes for v0.1.141](release_notes/v0.1.141.md) · [CHANGELOG](CHANGELOG.md) · [Download](https://github.com/singhpratech/notepatra/releases/latest)
 
 ---
 
@@ -70,7 +70,7 @@ Not a port. Not a wrapper. Something new — **for everyone**.
 
 I asked: **what would a small native code editor look like if it was built today, in 2026, when AI is part of every developer's workflow, and ran natively on Linux + macOS + Windows from one codebase?**
 
-The answer: a tiny native executable — ~18 MB bare (~18.8 MB on Linux x64) on every platform — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.140 downloads: 8.1 MB Linux x64 (tarball, Qt from the system), 31.4 MB on macOS (DMG with bundled Qt), 35.8–51.1 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
+The answer: a tiny native executable — ~18 MB bare (~18.8 MB on Linux x64) on every platform — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.141 downloads: 8.1 MB Linux x64 (tarball, Qt from the system), 31.4 MB on macOS (DMG with bundled Qt), 35.8–51.1 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
 
 Notepatra started on Linux — because that's where the gap was. But great tools shouldn't have borders. **Notepatra runs on Linux, Windows, and macOS.** Same codebase. Same features. No one gets left behind.
 
@@ -84,7 +84,7 @@ Notepatra started on Linux — because that's where the gap was. But great tools
 </p>
 
 <p align="center">
-  <strong>~18 MB</strong> bare binary &nbsp;·&nbsp; <strong>238</strong> file types &nbsp;·&nbsp; <strong>82</strong> lexers &nbsp;·&nbsp; <strong>119</strong> MCP tools &nbsp;·&nbsp; <strong>10</strong> interface languages &nbsp;·&nbsp; <strong>21</strong> keyboard layouts &nbsp;·&nbsp; <strong>~1.86 GB</strong> full-load limit &nbsp;·&nbsp; <strong>0</strong> Electron
+  <strong>~18 MB</strong> bare binary &nbsp;·&nbsp; <strong>238</strong> file types &nbsp;·&nbsp; <strong>82</strong> lexers &nbsp;·&nbsp; <strong>136</strong> MCP tools &nbsp;·&nbsp; <strong>10</strong> interface languages &nbsp;·&nbsp; <strong>21</strong> keyboard layouts &nbsp;·&nbsp; <strong>~1.86 GB</strong> full-load limit &nbsp;·&nbsp; <strong>0</strong> Electron
 </p>
 
 ---
@@ -100,12 +100,12 @@ No Electron, no bundled browser, no runtime to warm up. A Qt5 + QScintilla front
 
 ### AI built in, local-first
 
-An AI assistant in a side dock (`Ctrl+Shift+A`) that runs on **your** machine by default. The backend dropdown ships **6 entries**: Ollama and llama.cpp locally, plus OpenRouter, Ollama Cloud, OpenAI and Azure OpenAI when you want a frontier model. Three modes: **Chat**, **Coding** (Ask, Compose with a review pane, or Agent with an approval card per write) and **Data**. No telemetry, no subscription, no mandatory API key, and an **AI Interaction Log** that keeps a local record of every prompt and response for you to audit.
+An AI assistant in a side dock (`Ctrl+Shift+A`) that runs on **your** machine by default. The backend dropdown ships **6 entries**: Ollama and llama.cpp locally, plus OpenRouter, Ollama Cloud, OpenAI and Azure OpenAI when you want a frontier model. Three modes: **Chat**, **Coding** (Ask, Compose with a review pane, or Agent with an approval card per write and per project command it runs) and **Data**. No telemetry, no subscription, no mandatory API key, and an **AI Interaction Log** that keeps a local record of every prompt and response for you to audit.
 [Read more →](guide/AI.md)
 
 ### MCP: let your AI assistant drive the editor
 
-`notepatra-mcp` plugs Claude Desktop, Claude Code, OpenAI Codex and any MCP client into the running editor: **119 tools** across editing, tabs, search, Git, SQL, Noter, diagrams and REST. Reading is free; **every write shows an Approve / Deny card inside Notepatra** and does nothing until you click. One line to connect: `claude mcp add notepatra -- notepatra-mcp --socket`, or install the one-click `.mcpb` bundle in Claude Desktop.
+`notepatra-mcp` plugs Claude Desktop, Claude Code, OpenAI Codex and any MCP client into the running editor: **136 tools** across editing, tabs, search, Git, SQL, Noter, diagrams and REST. Reading is free; **every write shows an Approve / Deny card inside Notepatra** and does nothing until you click. One line to connect: `claude mcp add notepatra -- notepatra-mcp --socket`, or install the one-click `.mcpb` bundle in Claude Desktop.
 [Read more →](guide/MCP.md) · [notepatra.org/mcp](https://notepatra.org/mcp.html)
 
 ### The interface in 10 languages, switched live
@@ -174,7 +174,7 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 <tr><td><b>SQL formatter</b></td><td>UPPERCASE or lowercase keywords and your indent width, for T-SQL, PL/SQL, MySQL, PostgreSQL and SQLite. If formatting would change a word, you get your input back unchanged.</td></tr>
 <tr><td><b>Bracket fixer</b></td><td>Every unmatched <code>()</code> <code>[]</code> <code>{}</code> and shell <code>if</code>/<code>fi</code> pair, with line and column; Auto-Fix inserts the missing closer and never touches balanced code.</td></tr>
 <tr><td><b>Compare</b></td><td>Side-by-side diff of two tabs or a tab and a file, with word-level highlighting inside changed lines, an overview bar, ignore-whitespace/case options and per-hunk Stage / Revert. <a href="guide/FEATURES.md#compare--diff-inbuilt">More →</a></td></tr>
-<tr><td><b>Git panel</b></td><td>Staged and unstaged trees, branch with ahead/behind, commit with <code>Ctrl+Enter</code>, one-click Pull / Push / Fetch, history and stash, conflict resolution, and a change gutter in the editor. <a href="guide/FEATURES.md#git-integration-inbuilt">More →</a></td></tr>
+<tr><td><b>Tahni (git)</b></td><td>Tahni, the Git™ client built into Notepatra: a 4-step guide for a new repository, a Simple mode that saves versions and brings old ones back, and a Full mode with branches, history rewriting, stash and conflict resolution. <b>Undo for every action</b> in the activity log, commits made in another terminal show up by themselves, and a change gutter marks edited lines. A changed Word or Excel file shows what changed in its paragraphs, tables, cells and formulas. <a href="guide/FEATURES.md#tahni-the-git-client">More →</a></td></tr>
 <tr><td><b>Database connections</b></td><td>Saved connections with presets for SQL Server, Azure SQL, PostgreSQL, MySQL / MariaDB, SQLite and DuckDB (Full), a Test button and a schema browser. <a href="guide/DATA.md#database-connections">More →</a></td></tr>
 <tr><td><b>Noter</b> (<code>Ctrl+Alt+N</code>)</td><td>Meeting notes that turn into reminders: AI Extract pulls the summary, action items, decisions and risks, and due tasks pop up as desktop notifications while Notepatra runs. Plain local files, no account. <a href="guide/FEATURES.md#noter--meeting-notes-that-turn-into-reminders-ctrlaltn">More →</a></td></tr>
 <tr><td><b>REST client</b> (<code>Ctrl+Shift+R</code>)</td><td>Run <code>.http</code> / <code>.rest</code> files with <code>{{variables}}</code> and environments, import and copy cURL, pretty JSON responses, and a history that redacts secrets.</td></tr>
@@ -204,7 +204,7 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 | Sublime Text | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | $99 |
 | Kate | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓<sup>‡</sup> | Nightly | ✓ |
 
-> \* *Linux x64 download for v0.1.140 (Qt comes from the system). The macOS DMG (31.4 MB) and Windows MSI (51.1 MB) bundle Qt. The bare `notepatra` executable is ~18 MB on every platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
+> \* *Linux x64 download for v0.1.141 (Qt comes from the system). The macOS DMG (31.4 MB) and Windows MSI (51.1 MB) bundle Qt. The bare `notepatra` executable is ~18 MB on every platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
 
 ---
 
@@ -222,9 +222,9 @@ irm https://notepatra.org/install.ps1 | iex
 
 That's it. The script detects your OS, downloads the right build, **verifies its SHA-256 and refuses to install on a mismatch**, adds Notepatra to PATH and creates shortcuts.
 
-### Or download manually — [Latest release: v0.1.140](https://github.com/singhpratech/notepatra/releases/latest)
+### Or download manually — [Latest release: v0.1.141](https://github.com/singhpratech/notepatra/releases/latest)
 
-Latest v0.1.140 download sizes:
+Latest v0.1.141 download sizes:
 
 | Platform | Download | Size | What's inside |
 |---|---|---|---|
@@ -291,9 +291,9 @@ Notepatra follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
      guide/RELEASES.md, and keeps only the newest three rows in this table. -->
 | Version | Date | Highlights |
 |---|---|---|
+| [**v0.1.141**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.141) | 2026-12-27 | **Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that can run your project's commands with your approval; the MCP server grows to 136 tools; and big files that stay fast.** |
 | [**v0.1.140**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.140) | 2026-12-23 | **Switch the interface language without a restart, Russian phonetic typing, an on-screen keyboard that reaches every field and dialog, and Hindi typing that turns on by itself with Hindi word suggestions.** |
 | [**v0.1.139**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.139) | 2026-12-23 | **The interface in ten languages, phonetic typing, an on-screen keyboard, an Emoji & Symbols picker, and AI assistant turns that stay inside the model's context window.** |
-| [**v0.1.138**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.138) | 2026-12-20 | **Database names are always quoted, and the check on SQL from the AI assistant and MCP clients is stricter.** |
 
 Every release since v0.1.0 is in **[guide/RELEASES.md](guide/RELEASES.md)**; every change is in the [CHANGELOG](CHANGELOG.md) and on the [version history at notepatra.org](https://notepatra.org#versions).
 
@@ -304,7 +304,7 @@ Every release since v0.1.0 is in **[guide/RELEASES.md](guide/RELEASES.md)**; eve
 | Guide | What's in it |
 |---|---|
 | [Features in depth](guide/FEATURES.md) | The editor, search, formatters, Compare, Git, Password Generator, Noter, Diagrams |
-| [AI assistant](guide/AI.md) · [MCP](guide/MCP.md) · [Data](guide/DATA.md) | Backends and modes; all 119 tools by tier; Data analyst, charts and databases |
+| [AI assistant](guide/AI.md) · [MCP](guide/MCP.md) · [Data](guide/DATA.md) | Backends and modes; all 136 tools by tier; Data analyst, charts and databases |
 | [Languages and typing](guide/LANGUAGES.md) | 10 interface languages, phonetic typing, On-Screen Keyboard, Emoji & Symbols |
 | [Keyboard shortcuts](guide/KEYBOARD-SHORTCUTS.md) · [Install](guide/INSTALL.md) · [Build](guide/BUILD.md) · [Plugins](guide/PLUGINS.md) | The practical side |
 | [notepatra.org/docs](https://notepatra.org/docs.html) · [MCP reference](https://notepatra.org/mcp.html) | The full manual |

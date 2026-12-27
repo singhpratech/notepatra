@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "ai_tools.h"
+#include "agent_command.h"
 #include "ai_context_budget.h"
 
 #include "path_denylist.h"
@@ -2363,6 +2364,13 @@ ToolResult execute(const ToolCall &call, const QString &workspaceRoot,
     // hardening: empty tool name produced an "Unknown tool: ''" before — guard early.
     if (call.name.isEmpty()) {
         return makeError(call, "io_error", "Empty tool name.");
+    }
+    // A project command runs only through the AI panel, after the user
+    // approved it on its card (Agent mode); nothing else may start one.
+    if (AgentCommand::isCommandTool(call.name)) {
+        return makeError(call, "denied",
+                         "run_project_command runs only from the AI panel's Agent mode, after the "
+                         "user approves it there. Nothing was run.");
     }
     // A call carrying "_omitted" copies a shortened earlier call from the
     // trimmed history (its large arguments were removed to save context).

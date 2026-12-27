@@ -41,6 +41,7 @@
 #include <QHash>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 
@@ -140,9 +141,54 @@ public:
         return it == m_successes.constEnd() ? 0 : it->count;
     }
 
-    // Something changed state (a file write, an approved data change): an
-    // identical read may now return something new, so forget the results.
-    void stateChanged() { m_successes.clear(); }
+    // Something changed state (a file write, an approved data change, a
+    // project command that ran): an identical read or command may now return
+    // something new, so forget the results.
+    void stateChanged() {
+        m_successes.clear();
+        m_commandsSinceChange.clear();
+    }
+
+    // ── Project commands (run_project_command) ─────────────────────────
+    // A command's output is not byte-stable (timings, temp names), so the
+    // identical-result rule above cannot see a repeat. Instead each command
+    // line remembers how it ended since the last change of state: running it
+    // again before anything changed cannot tell the model anything new, so
+    // the loop answers from this memory and shows no card. Running a command
+    // counts as a change itself (it may have written files), so only an
+    // immediate repeat, with nothing but reads in between, is caught.
+    enum class CommandRepeat { None, Failed, Passed };
+    void recordCommandRun(const QString &sig, bool ok) {
+        stateChanged();
+        m_commandsSinceChange.insert(sig, ok);
+    }
+    CommandRepeat commandRepeat(const QString &sig) const {
+        const auto it = m_commandsSinceChange.constFind(sig);
+        if (it == m_commandsSinceChange.constEnd()) return CommandRepeat::None;
+        return *it ? CommandRepeat::Passed : CommandRepeat::Failed;
+    }
+    // The user chose Don't run: the same command is not asked for again in
+    // this turn, whatever changes (only the user can change that answer).
+    void recordCommandDeclined(const QString &sig) { m_declinedCommands.insert(sig); }
+    bool commandDeclined(const QString &sig) const { return m_declinedCommands.contains(sig); }
+
+    static QString repeatedCommandMessage(bool failed) {
+        return failed
+            ? QStringLiteral(
+                  "This exact command already failed in this turn and nothing has been changed "
+                  "since, so it was not run again: it would fail the same way. Read the output "
+                  "of the earlier run, change the code (or the command) first, or tell the user "
+                  "what is failing.")
+            : QStringLiteral(
+                  "This exact command already ran successfully in this turn and nothing has been "
+                  "changed since, so it was not run again. Its result is in the earlier tool "
+                  "result: use it.");
+    }
+    static QString declinedCommandMessage() {
+        return QStringLiteral(
+            "The user already declined this exact command in this turn, so it was not offered "
+            "again. Continue without it, or ask the user what they would like to run.");
+    }
 
     // A result the model was shown has since been elided from the context
     // to save room: calling the tool again is legitimate, so forget it.
@@ -152,6 +198,8 @@ public:
     void reset() {
         clearFailureStreak();
         m_successes.clear();
+        m_commandsSinceChange.clear();
+        m_declinedCommands.clear();
     }
 
     int consecutiveFailures() const { return m_consecutiveFailures; }
@@ -187,7 +235,12 @@ public:
     // write tools (Compose / Agent), Coding without (Ask), or Data mode.
     enum class Surface { CodingWrite, CodingReadOnly, Data };
 
-    static QString changeStrategyAdvice(Surface s) {
+    // `command`: the repeated call is a project command (run_project_command).
+    static QString changeStrategyAdvice(Surface s, bool command = false) {
+        if (command)
+            return QStringLiteral(
+                "read the output of the earlier run, change the code or the command before "
+                "running it again, or tell the user what fails and stop.");
         switch (s) {
         case Surface::CodingWrite:
             return QStringLiteral(
@@ -208,19 +261,19 @@ public:
     }
 
     // One-time system note after the 2nd identical failure.
-    static QString repeatedFailureNudge(Surface s) {
+    static QString repeatedFailureNudge(Surface s, bool command = false) {
         return QStringLiteral(
                    "The previous tool call was sent twice with identical arguments "
                    "and failed both times. Do not send it a third time — change "
-                   "strategy: ") + changeStrategyAdvice(s);
+                   "strategy: ") + changeStrategyAdvice(s, command);
     }
 
     // Message of the error result for a refused 3rd identical failing call.
-    static QString repeatedFailureMessage(Surface s) {
+    static QString repeatedFailureMessage(Surface s, bool command = false) {
         return QStringLiteral(
                    "This exact call already failed twice with identical arguments; "
                    "it was not executed again. Change strategy: ") +
-               changeStrategyAdvice(s) + QStringLiteral(" Do not resend the identical call.");
+               changeStrategyAdvice(s, command) + QStringLiteral(" Do not resend the identical call.");
     }
 
     // Message of the error result for a refused repeat of a successful call.
@@ -244,6 +297,8 @@ private:
         int count = 0;
     };
     QHash<QString, SuccessEntry> m_successes;
+    QHash<QString, bool> m_commandsSinceChange;  // command signature -> ended ok
+    QSet<QString> m_declinedCommands;
     QString m_lastFailSig;
     int     m_consecutiveFailures = 0;
     bool    m_nudgeSent = false;

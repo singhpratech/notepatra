@@ -55,8 +55,8 @@ public:
 
 signals:
     // Fired after `git apply --cached` returns success. The caller is
-    // expected to refresh the gutter on the active editor and ask the
-    // GitPanel (if mounted) to re-read porcelain status. Argument is the
+    // expected to refresh the gutter on the active editor (Tahni picks the
+    // change up when its tab shows). Argument is the
     // file path that was just modified — same as what was passed in.
     void hunkStaged(const QString &filePath);
     // Fired after a successful Revert. The file on disk has been

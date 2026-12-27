@@ -38,7 +38,7 @@ private:
     void buildMarkTab(QWidget *tab);
     void buildGotoTab(QWidget *tab);
 
-    // v0.1.92 — Notepad++-style dialog-level status line. Shows the result
+    // v0.1.92 — dialog-level status line. Shows the result
     // of the last action (find, replace, count, find-in-files) at the
     // bottom of the dialog, always visible regardless of active tab.
     void setDialogStatus(const QString &msg, bool isError = false);
@@ -88,7 +88,7 @@ private:
     // Results
     QTextEdit *m_resultsOutput;
 
-    // v0.1.92 — bottom-of-dialog status line (Notepad++ style).
+    // v0.1.92 — bottom-of-dialog status line.
     QLabel *m_dialogStatus = nullptr;
 
     // v0.1.92 — Find-cycle state. When the user iterates Find Next and

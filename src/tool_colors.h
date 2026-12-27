@@ -10,7 +10,7 @@
 // these resolve to the same Noter red:
 //   "Noter"
 //   "noter"
-//   "Noter — Meeting Thinkpad (toggle)        Ctrl+Alt+N"
+//   "Noter — Meeting Thinkpad (toggle)"
 //   "noter-card"
 
 #pragma once

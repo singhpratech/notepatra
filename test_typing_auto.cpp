@@ -458,11 +458,24 @@ static void testSuggestions(MainWindow &mw, const QString &dir) {
            doc->text() == u("नमकीनपुरवा किताबें\nनम\nकिताबें"));
 
     std::printf("-- another open document's words rank before the list\n");
+    // Counts left running by the steps above move on to any uncounted
+    // document; let them end first, so only this keystroke can start one.
+    {
+        QElapsedTimer t;
+        t.start();
+        while (!Editor::wordCountIdle() && t.elapsed() < 5000) {
+            QApplication::processEvents();
+            QTest::qWait(5);
+        }
+    }
+    EXPECT("no word count is still running from the steps above", Editor::wordCountIdle());
     Editor *other = freshTab(mw);
     other->setText(u("नमज़ोरियत\n"));
     Editor *third = freshTab(mw);
     third->applyConfig();
     const int otherCounts = other->completionStats().rebuilds;
+    EXPECT("nothing counted the other document before the keystroke",
+           other->completionWords().isEmpty());
     // The keystrokes alone, without the event loop running after them.
     for (QChar c : u("नम")) {
         QKeyEvent ev(QEvent::KeyPress, 0, Qt::NoModifier, QString(c));
@@ -492,6 +505,37 @@ static void testSuggestions(MainWindow &mw, const QString &dir) {
     EXPECT(shown("an open document's word is offered", l3.join(' ')), l3.contains(u("नमज़ोरियत")));
     EXPECT(shown("ahead of the list's words (नमस्कार)", l3.join(' ')),
            l3.indexOf(u("नमज़ोरियत")) >= 0 && l3.indexOf(u("नमस्कार")) > l3.indexOf(u("नमज़ोरियत")));
+    QTest::keyClick(third, Qt::Key_Escape);
+
+    std::printf("-- a closed document's words are no longer offered\n");
+    {
+        auto *gone = new Editor;
+        gone->setText(u("नमगायबशब्द\n"));
+        // The keystroke asks for its words; they are counted soon after.
+        QTest::keyClick(third, Qt::Key_Backspace);
+        typeDeva(third, u("म"));
+        QTest::keyClick(third, Qt::Key_Escape);
+        QElapsedTimer t;
+        t.start();
+        while (!gone->completionWords().contains(u("नमगायबशब्द")) && t.elapsed() < 5000) {
+            QApplication::processEvents();
+            QTest::qWait(5);
+        }
+        QTest::keyClick(third, Qt::Key_Backspace);
+        typeDeva(third, u("म"));
+        settle();
+        const QStringList open = third->lastCompletionList();
+        EXPECT(shown("while it is open, its words are offered", open.join(' ')),
+               open.contains(u("नमगायबशब्द")));
+        QTest::keyClick(third, Qt::Key_Escape);
+        delete gone;
+    }
+    QTest::keyClick(third, Qt::Key_Backspace);
+    typeDeva(third, u("म"));
+    settle();
+    const QStringList closed = third->lastCompletionList();
+    EXPECT(shown("once it is closed, they are not", closed.join(' ')),
+           closed.contains(u("नमस्कार")) && !closed.contains(u("नमगायबशब्द")));
     QTest::keyClick(third, Qt::Key_Escape);
 
     std::printf("-- the threshold and the switch are respected\n");

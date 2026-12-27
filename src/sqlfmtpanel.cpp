@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "sqlfmtpanel.h"
+#include "scintilla_keys.h"
 #include "editor_symbols.h"
 #include "rustbridge.h"
 #include "npp_palette.h"
@@ -108,6 +109,7 @@ SqlFmtPanel::SqlFmtPanel(QWidget *parent) : QWidget(parent) {
     QFont mono = notepatraCodeFont();
 
     m_output = new QsciScintilla;
+    NpScintillaKeys::install(m_output);
     m_output->setFont(mono);
     m_output->setMarginsFont(mono);
     m_output->setUtf8(true);
@@ -206,16 +208,17 @@ void SqlFmtPanel::applyPalette() {
         // don't clip against the row below.
         m_header->setStyleSheet(QString(
             "font-weight: bold; background: %1; color: %2; padding: 4px 6px;"
-        ).arg(pal.chromeBg, pal.accent));
+        ).arg(pal.chromeBg, pal.accentText));
     }
 
     // Re-paint the status label so its border + text track the current theme.
     if (m_statusLabel) {
         QString accent = m_isStatusError ? pal.errorFg : pal.accent;
+        QString ink = m_isStatusError ? pal.errorFg : pal.accentText;
         m_statusLabel->setStyleSheet(QString(
             "background: %1; color: %2; padding: 8px 12px; "
-            "font-size: 13px; font-weight: 600; border-left: 4px solid %2;"
-        ).arg(pal.chromeBg, accent));
+            "font-size: 13px; font-weight: 600; border-left: 4px solid %3;"
+        ).arg(pal.chromeBg, ink, accent));
     }
 
     // Scintilla editor — paper + text + caret + caret-line bg + ALL margins.
@@ -295,6 +298,11 @@ void SqlFmtPanel::doFormat() {
     }
     m_output->setText(formatted);
     m_inputText = formatted;
+    if (formatted == input) {
+        // Same text back (already formatted, or SQL the core won't risk changing): not "Formatted".
+        setStatus(QCoreApplication::translate("GitEngine", "Nothing was changed."), false);
+        return;
+    }
     setStatus(tr("✓ Formatted — %1 chars, %2 lines")
               .arg(formatted.length()).arg(formatted.count('\n') + 1), false);
 }
@@ -332,6 +340,10 @@ void SqlFmtPanel::doCompactFormat() {
     }
     m_output->setText(out);
     m_inputText = out;
+    if (out == input) {
+        setStatus(QCoreApplication::translate("GitEngine", "Nothing was changed."), false);
+        return;
+    }
     setStatus(tr("✓ Compact — %1 chars, %2 lines")
               .arg(out.length()).arg(out.count('\n') + 1), false);
 }
@@ -341,11 +353,12 @@ void SqlFmtPanel::setStatus(const QString &text, bool isError) {
     m_statusLabel->setText(text);
     const NpPalette pal = npPalette();
     QString accent = isError ? pal.errorFg : pal.accent;
+    QString ink    = isError ? pal.errorFg : pal.accentText;
     QString bg     = pal.chromeBg;
     m_statusLabel->setStyleSheet(
         QString("background: %1; color: %2; padding: 8px 12px; "
-                "font-size: 13px; font-weight: 600; border-left: 4px solid %2;")
-        .arg(bg, accent));
+                "font-size: 13px; font-weight: 600; border-left: 4px solid %3;")
+        .arg(bg, ink, accent));
 }
 
 // ─── Per-dialect SQL keyword sets ──────────────────────────────────────

@@ -90,7 +90,11 @@ inline Path commit(QsciScintilla *ed, const QString &text) {
     int inserted = 0;
     const QMetaObject::Connection watch = QObject::connect(
         ed, &QsciScintillaBase::SCN_MODIFIED, ed, [&inserted](int, int type) {
-            if (type & (QsciScintillaBase::SC_MOD_INSERTTEXT)) ++inserted;
+            // The before-insert notice too: a big document's editor masks
+            // the insert notification itself (Editor::settleChange()).
+            if (type & (QsciScintillaBase::SC_MOD_INSERTTEXT |
+                        QsciScintillaBase::SC_MOD_BEFOREINSERT))
+                ++inserted;
         });
     ++Detail::depth();
     ed->beginUndoAction();

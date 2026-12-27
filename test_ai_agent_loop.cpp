@@ -64,12 +64,27 @@
 #include <QVector>
 
 #include <atomic>
+#include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <memory>
+#include <thread>
 
 static int g_pass = 0, g_fail = 0;
+// What the test is doing now, for the stall watchdog (main()): a call that
+// never returns ends the run with this, not a silent ctest timeout.
+static QMutex g_stepLock;
+static QByteArray g_step;
+static std::atomic<qint64> g_progress{0};
+static void step(const QString &what) {
+    QMutexLocker lk(&g_stepLock);
+    g_step = what.toUtf8();
+    ++g_progress;
+}
+
 static void check(const QString &label, bool ok) {
+    step(QStringLiteral("after: ") + label);
     if (ok) { ++g_pass; std::printf("  [PASS] %s\n", qPrintable(label)); }
     else    { ++g_fail; std::printf("  [FAIL] %s\n", qPrintable(label)); }
 }
@@ -2621,6 +2636,7 @@ static void testActDuringToolWait(const QString &ws) {
             const QString tag = QStringLiteral("%1 %2, %3:").arg(sh.oa ? "OpenAI" : "Ollama", shape, m);
             // Threaded mock: the wait processes network events, and a drop
             // must reach the panel during it.
+            step(tag + QStringLiteral(" starting the mock server"));
             MockOllama mock;
             mock.start(/*ownThread=*/true);
             auto answer = [shape, sh](const QJsonObject &body) -> QByteArray {
@@ -2661,6 +2677,7 @@ static void testActDuringToolWait(const QString &ws) {
                     return lastUserOfBody(body).contains("first") && toolResultsOf(body) == 0;
                 };
             }
+            step(tag + QStringLiteral(" making the panel"));
             AIPanel *panel = makePanel(mock, ws, sh.oa);
             panel->show();
             AIPanelTestAccess::setData(panel);
@@ -2695,7 +2712,9 @@ static void testActDuringToolWait(const QString &ws) {
                 if (!w && acted && waitEndedAt < 0) waitEndedAt = clock.elapsed();
             });
             poll.start();
+            step(tag + QStringLiteral(" sending"));
             AIPanelTestAccess::send(panel, QStringLiteral("first question"));
+            step(tag + QStringLiteral(" waiting for the turn to end"));
             const bool ended = waitUntil([&]() {
                 return (m == "none" || m == "drop" || acted) && !AIPanelTestAccess::turnRunning(panel)
                        && !AIPanelTestAccess::inDbQueryWait(panel);
@@ -2755,7 +2774,9 @@ static void testActDuringToolWait(const QString &ws) {
                                 .arg(reqs.size()).arg(errorSeen.left(90)),
                       endArrived ? answered : (failedClearly || (answered && errorSeen.isEmpty())));
             }
+            step(tag + QStringLiteral(" deleting the panel"));
             delete panel;
+            step(tag + QStringLiteral(" stopping the mock server"));
         }
     }
 }
@@ -6719,16 +6740,39 @@ static void testHistoryKeptWhileItFits(const QString &ws) {
                                 QStringLiteral("And filter?"), QStringLiteral("And reduce?"),
                                 QStringLiteral("What about forEach?"), QStringLiteral("Which is fastest?"),
                                 QStringLiteral("Summarize all of that."), QStringLiteral("Thanks, one more: flatMap?")};
-    QString answer = QStringLiteral("Here is the answer.");
-    for (int i = 0; i < 14; ++i)
-        answer += QStringLiteral(" The map function calls a callback on every element and returns a new "
-                                 "array of the results; it does not change the original array.");
+    const QString sentence = QStringLiteral(" The map function calls a callback on every element and returns "
+                                            "a new array of the results; it does not change the original array.");
     for (int agent = 0; agent < 2; ++agent) {
         const QString tag = agent ? QStringLiteral("Agent:") : QStringLiteral("Ask:");
         MockOllama mock;
         mock.showReply = showWithWindow(32768);  // the app's default 8192 applies
         mock.start();
-        mock.chatHandler = [answer](const QJsonObject &) { return chatReply(answer, QJsonArray()); };
+        // The answer is sized at the first request, from what that request
+        // already costs (system prompt, tool catalogue, the question): a pair
+        // takes 2/11 of the room left, so five earlier pairs and the question
+        // fit and six do not, however large the prompt and the catalogue grow.
+        // It grows a word at a time, so it lands within a token or two.
+        QString answer;
+        int fixedCost = 0;
+        mock.chatHandler = [&answer, &fixedCost, sentence](const QJsonObject &body) {
+            if (answer.isEmpty()) {
+                const QJsonArray msgs = body.value("messages").toArray();
+                fixedCost = AiContextBudget::estimateMessagesTokens(msgs)
+                            + AiContextBudget::estimateJsonTokens(body.value("tools").toArray());
+                const int room = AiContextBudget::kOllamaChatDefault - 1024 - fixedCost;
+                const int question = msgs.isEmpty() ? 0 : AiContextBudget::messageTokens(msgs.last().toObject());
+                const int target = room * 2 / 11 - question;
+                const QStringList words = sentence.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+                answer = QStringLiteral("Here is the answer.");
+                for (int w = 0;; ++w) {
+                    const QString next = answer + QLatin1Char(' ') + words[w % words.size()];
+                    if (AiContextBudget::messageTokens(QJsonObject{{"role", "assistant"}, {"content", next}}) > target)
+                        break;
+                    answer = next;
+                }
+            }
+            return chatReply(answer, QJsonArray());
+        };
         AIPanel *panel = makePanel(mock, ws);
         if (agent) AIPanelTestAccess::setAgent(panel);
         else AIPanelTestAccess::setCodingAsk(panel);
@@ -6759,7 +6803,11 @@ static void testHistoryKeptWhileItFits(const QString &ws) {
                 if (sent + pair + 1024 <= AiContextBudget::kOllamaChatDefault) keptWhileFits = false;
             }
         }
-        std::printf("  %s messages per request: %s\n", qPrintable(tag), qPrintable(counts.join(QLatin1Char(' '))));
+        std::printf("  %s messages per request: %s (first request %d tokens, answer %d)\n", qPrintable(tag),
+                    qPrintable(counts.join(QLatin1Char(' '))), fixedCost,
+                    AiContextBudget::messageTokens(QJsonObject{{"role", "assistant"}, {"content", answer}}));
+        check(tag + QStringLiteral(" vacuity: the first request leaves room for the conversation (%1 tokens)").arg(fixedCost),
+              fixedCost > 0 && AiContextBudget::kOllamaChatDefault - 1024 - fixedCost > 1000);
         check(tag + QStringLiteral(" the first six requests carry the whole conversation (%1)")
                       .arg(counts.mid(0, 6).join(QLatin1Char(' '))),
               counts.mid(0, 6) == QStringList{"2", "4", "6", "8", "10", "12"});
@@ -6875,6 +6923,29 @@ int main(int argc, char *argv[]) {
     qputenv("APPDATA", (isoHome.path() + "/AppData").toUtf8());
     qputenv("USERPROFILE", isoHome.path().toUtf8());
     QApplication app(argc, argv);
+
+    // No step in 180 s (sections take seconds; ctest stops the run at 900):
+    // name the step that never returned, and end the run.
+    const int stallS = qEnvironmentVariableIsSet("NP_AGENT_LOOP_STALL_S")
+                           ? qMax(1, qEnvironmentVariableIntValue("NP_AGENT_LOOP_STALL_S"))
+                           : 180;
+    std::thread([stallS]() {
+        qint64 seen = -1;
+        int still = 0;
+        for (;;) {
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+            const qint64 now = g_progress.load();
+            still = now == seen ? still + 1 : 0;
+            seen = now;
+            if (still >= stallS) {
+                QMutexLocker lk(&g_stepLock);
+                std::printf("  [FAIL] STALL: no progress for %d s; the test was at: %s\n", stallS,
+                            g_step.constData());
+                std::fflush(stdout);
+                std::_Exit(3);
+            }
+        }
+    }).detach();
 
     // Never reach a real backend: the client is pointed at the mock before any
     // request, and the config default would only ever be localhost.

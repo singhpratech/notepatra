@@ -31,6 +31,7 @@
 #include <QSet>
 #include <QShortcut>
 #include <QStyledItemDelegate>
+#include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
 
@@ -256,7 +257,27 @@ EmojiPicker::EmojiPicker(QWidget *parent) : QFrame(parent, Qt::Popup) {
     m_hint->setWordWrap(true);
     root->addWidget(m_hint);
 
-    connect(m_search, &QLineEdit::textChanged, this, [this]() { refill(); });
+    // Typing in the search box refills the grid once the typing pauses: a
+    // refill lists up to some 2,000 glyphs (about 20 ms), and doing it for
+    // every letter made each key wait for the one before. Text set by code
+    // (Esc clearing the box, for one) shows at once. QLineEdit emits
+    // textEdited before textChanged, so the flag marks this very change.
+    m_searchTimer = new QTimer(this);
+    m_searchTimer->setSingleShot(true);
+    m_searchTimer->setInterval(kSearchDelayMs);
+    connect(m_searchTimer, &QTimer::timeout, this, [this]() { refill(); });
+    connect(m_search, &QLineEdit::textEdited, this, [this]() {
+        m_searchTyped = true;
+        m_searchTimer->start();
+    });
+    connect(m_search, &QLineEdit::textChanged, this, [this]() {
+        if (m_searchTyped) {
+            m_searchTyped = false;
+            return;
+        }
+        m_searchTimer->stop();
+        refill();
+    });
     connect(m_categories, &QListWidget::currentItemChanged, this,
             [this](QListWidgetItem *it) {
                 if (!it) return;
@@ -491,7 +512,14 @@ void EmojiPicker::fillTexts(const QStringList &texts) {
     updateInfo(m_grid->currentItem());
 }
 
+void EmojiPicker::flushSearch() {
+    if (!m_searchTimer || !m_searchTimer->isActive()) return;
+    m_searchTimer->stop();
+    refill();
+}
+
 void EmojiPicker::refill() {
+    if (m_searchTimer) m_searchTimer->stop();
     const auto &cat = EmojiCatalog::instance();
     const QString q = m_search->text().trimmed();
     const bool chars = m_category == QLatin1String("chars") && q.isEmpty();
@@ -688,6 +716,8 @@ bool EmojiPicker::eventFilter(QObject *obj, QEvent *event) {
     const bool shift = ke->modifiers() & Qt::ShiftModifier;
     const bool enter = ke->key() == Qt::Key_Return || ke->key() == Qt::Key_Enter;
     if (obj == m_search) {
+        // A key that uses the results first shows them for what was typed.
+        if (enter || ke->key() == Qt::Key_Down || ke->key() == Qt::Key_PageDown) flushSearch();
         if (enter) {
             activateRow(qMax(0, m_grid->currentRow()), shift);
             return true;

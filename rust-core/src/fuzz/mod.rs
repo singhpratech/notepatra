@@ -23,6 +23,7 @@ pub mod json_gen;
 pub mod json_props;
 pub mod json_ref;
 mod regressions;
+mod targets;
 
 use std::collections::BTreeMap;
 use std::time::Instant;

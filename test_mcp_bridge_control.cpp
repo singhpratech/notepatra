@@ -4,6 +4,9 @@
 // against a FAKE host: argument checks, deny-list refusals before any card,
 // card wording, Deny, async completion. The real-app behaviour is in
 // test_mcp_host_control.cpp. Offscreen, no POSIX headers, no QMessageBox.
+// v0.1.141: the git verbs run through the real GitEngine, so the workspace
+// is a real repository (isolated git config) with a bare "server";
+// git_hunk / resolve_conflict / list_* still use the fake host.
 
 #include "dbconnections.h"
 #include "mcp_bridge.h"
@@ -20,6 +23,7 @@
 #include <QLabel>
 #include <QLocalSocket>
 #include <QPlainTextEdit>
+#include <QProcess>
 #include <QPushButton>
 #include <QRegularExpression>
 #include <QStandardPaths>
@@ -138,6 +142,21 @@ QString errOf(const QJsonObject &r) { return r.value(QLatin1String("error")).toS
 QJsonObject res(const QJsonObject &r) { return r.value(QLatin1String("result")).toObject(); }
 bool ran(const QString &op) { return g_ops.contains(op); }
 
+QString g_ws; // what the host reports as the workspace folder
+
+QString gitIn(const QString &dir, const QStringList &args) {
+    QProcess p;
+    p.setWorkingDirectory(dir);
+    p.setProcessChannelMode(QProcess::MergedChannels);
+    p.start(QStringLiteral("git"), args);
+    if (!p.waitForFinished(30000)) {
+        p.kill();
+        p.waitForFinished(2000);
+        return QStringLiteral("<git timed out>");
+    }
+    return QString::fromUtf8(p.readAll()).trimmed();
+}
+
 bool writeFile(const QString &path, const QByteArray &bytes) {
     QDir().mkpath(QFileInfo(path).absolutePath());
     QFile f(path);
@@ -163,6 +182,40 @@ int main(int argc, char *argv[]) {
     const QString repo = QDir(work.path()).absoluteFilePath(QStringLiteral("repo"));
     const QString notes = QDir(work.path()).absoluteFilePath(QStringLiteral("Noter"));
     QDir().mkpath(repo);
+
+    // A real repository: git never reads the user's or the system's config.
+    const QString gitConfig = home.path() + "/gitconfig-test";
+    writeFile(gitConfig, "[user]\n\tname = Test User\n\temail = test@example.invalid\n"
+                         "[init]\n\tdefaultBranch = main\n[commit]\n\tgpgsign = false\n"
+                         "[core]\n\tautocrlf = false\n");
+    qputenv("GIT_CONFIG_GLOBAL", gitConfig.toUtf8());
+    qputenv("GIT_CONFIG_NOSYSTEM", "1");
+    qputenv("GIT_TERMINAL_PROMPT", "0");
+    const QString bare = work.path() + "/remote.git";
+    gitIn(work.path(), {"init", "-q", "--bare", bare});
+    gitIn(repo, {"init", "-q"});
+    gitIn(repo, {"symbolic-ref", "HEAD", "refs/heads/main"});
+    writeFile(repo + "/a.txt", "a\n");
+    writeFile(repo + "/b.txt", "b\n");
+    writeFile(repo + "/d.txt", "d\n");
+    gitIn(repo, {"add", "-A"});
+    gitIn(repo, {"commit", "-q", "-m", "init"});
+    gitIn(repo, {"remote", "add", "origin", bare});
+    gitIn(repo, {"push", "-q", "-u", "origin", "main"});
+    gitIn(repo, {"branch", "dev"});
+    writeFile(repo + "/b.txt", "stash me\n");
+    gitIn(repo, {"stash", "push", "-q", "-m", "s1"});
+    writeFile(repo + "/a.txt", "a2\n");
+    gitIn(repo, {"add", "a.txt"});
+    writeFile(repo + "/b.txt", "b2\n");
+    writeFile(repo + "/d.txt", "d2\n");
+    writeFile(repo + "/c.txt", "c\n");
+    writeFile(repo + "/.env", "SECRET=1\n");
+    auto staged = [repo]() { return gitIn(repo, {"diff", "--cached", "--name-only"}).split('\n'); };
+    const bool fixture = gitIn(repo, {"rev-parse", "--abbrev-ref", "@{u}"}) == "origin/main" &&
+                         gitIn(repo, {"stash", "list"}).contains("s1") &&
+                         staged() == QStringList{"a.txt"};
+    g_ws = repo;
     writeFile(notes + "/Inbox/n1.html", "<html><body><h1>One</h1></body></html>");
     writeFile(notes + "/Trash/.trashed-1-n2.html", "<html><body><h1>Two</h1></body></html>");
     QDir().mkpath(home.path() + "/.ssh");
@@ -187,7 +240,7 @@ int main(int argc, char *argv[]) {
     h.tabRevision = [](int) { return g_rev; };
     h.approvalParent = [] { return g_win; };
     h.notesRoot = [notes] { return notes; };
-    h.workspaceRoot = [repo] { return repo; };
+    h.workspaceRoot = [] { return g_ws; };
     h.recentFiles = [] { return QStringList{"/a", "/b"}; };
     auto record = [](const QString &area, const QString &op, const QJsonObject &a) {
         g_ops << area + QLatin1Char(':') + op;
@@ -206,10 +259,6 @@ int main(int argc, char *argv[]) {
         record("git", op, a);
         Q_UNUSED(err);
         return {{"done", op}};
-    };
-    h.gitAsync = [record](const QString &op, const QJsonObject &a, McpEditorHost::Done done) {
-        record("git", op, a);
-        QTimer::singleShot(20, [done]() { done({{"ok", true}}, QString()); });
     };
     h.noterOp = [record](const QString &op, const QJsonObject &a, QString *err) -> QJsonObject {
         if (op == QLatin1String("export_formats")) return {{"formats", QJsonArray{"markdown"}}};
@@ -302,9 +351,10 @@ int main(int argc, char *argv[]) {
     readObj(); // greeting
 
     // ── git: refusals before any card ──
+    EXPECT("git fixture: a repository with an upstream, a stash and a.txt staged", fixture);
     QJsonObject r = call("git_stage", {{"paths", QJsonArray{".env"}}});
     EXPECT("staging .env is refused (deny-list), no card",
-           !ok(r) && errOf(r).contains("credential deny-list") && !ran("git:git_stage"));
+           !ok(r) && errOf(r).contains("credential deny-list") && !staged().contains(".env"));
     r = call("git_stage", {{"paths", QJsonArray{"-A"}}});
     EXPECT("a path starting with '-' is refused", !ok(r) && errOf(r).contains("'-'"));
     r = call("git_stage", {{"paths", QJsonArray{"./-A"}}});
@@ -319,7 +369,9 @@ int main(int argc, char *argv[]) {
     EXPECT("discarding an untracked file is refused (no git clean)",
            !ok(r) && errOf(r).contains("never deletes untracked"));
     r = call("git_push", {{"force", true}});
-    EXPECT("git_push takes no arguments (no --force, no refspec)", !ok(r));
+    EXPECT("git_push has no force argument (and never forces)",
+           !ok(r) && r.value("error_kind").toString() == "invalid_arguments" &&
+               errOf(r).contains("unknown argument 'force'"));
     r = call("git_checkout", {{"name", "nope"}});
     EXPECT("checkout of an unknown branch is refused", !ok(r) && errOf(r).contains("no local branch"));
     r = call("git_branch_create", {{"name", "-D"}});
@@ -458,26 +510,47 @@ int main(int argc, char *argv[]) {
     EXPECT("git_stage card names the repo and the count",
            cardFills(g_cardDesc, "git add in %1: stage %n file(s)", 2) &&
                g_cardPreview.contains("- b.txt") && g_cardPreview.contains("- d.txt"));
+    EXPECT("git_stage Deny: nothing staged", staged() == QStringList{"a.txt"});
     r = callCard("git_stage", {{"paths", QJsonArray{"b.txt"}}}, true);
-    EXPECT("git_stage Approve runs the host with repo-relative paths",
-           ok(r) && ran("git:git_stage") && g_lastArgs.value("paths").toArray() == QJsonArray{"b.txt"});
-    EXPECT("R6: a git write carries the repository the card named",
-           g_lastArgs.value("expect_root").toString() == repo);
+    EXPECT("git_stage Approve stages the repo-relative path through the engine",
+           ok(r) && staged() == QStringList({"a.txt", "b.txt"}) &&
+               res(r).value("staged").toArray() == QJsonArray{"b.txt"} &&
+               !res(r).value("activity_id").toString().isEmpty() &&
+               res(r).value("can_undo").toBool());
+    {
+        const QJsonObject act = call("git_activity", {{"limit", 1}});
+        const QJsonObject e = res(act).value("entries").toArray().first().toObject();
+        EXPECT("the stage is in the activity log with source mcp",
+               ok(act) && e.value("activity_id") == res(r).value("activity_id") &&
+                   e.value("source").toString() == "mcp" && e.value("can_undo").toBool());
+    }
+    const QString other = work.path() + "/elsewhere";
+    QDir().mkpath(other);
+    r = callCard("git_stage", {{"paths", QJsonArray{"d.txt"}}}, true, [other]() { g_ws = other; });
+    g_ws = repo;
+    EXPECT("R6: a workspace switch while the card waits refuses the write",
+           !ok(r) && errOf(r).contains("workspace changed while the card was waiting") &&
+               r.value("error_kind").toString() == "refused" && !staged().contains("d.txt"));
     r = callCard("git_commit", {{"message", "fix: one\n\nbody"}}, false);
     EXPECT("git_commit card lists the staged files and the message",
            cardSays(g_cardDesc, "git commit on branch 'main'") && g_cardPreview.contains("fix: one") &&
                g_cardPreview.contains("body") && g_cardPreview.contains("- a.txt"));
-    g_gitCtx["staged"] = QJsonArray{"a.txt", "secrets/.env"};
+    writeFile(repo + "/secrets/.env", "K=1\n");
+    gitIn(repo, {"add", "-f", "--", "secrets/.env"});
     r = callCard("git_commit", {{"message", "x"}}, false);
     EXPECT("a staged secret is called out on the commit card", g_cardWarn.contains("secrets/.env"));
-    g_gitCtx["staged"] = QJsonArray();
+    gitIn(repo, {"rm", "-q", "--cached", "--", "secrets/.env"});
+    const QString headBefore = gitIn(repo, {"rev-parse", "HEAD"});
+    gitIn(repo, {"reset", "-q"});
     r = call("git_commit", {{"message", "x"}});
     EXPECT("git_commit with nothing staged is refused (no commit -a)",
-           !ok(r) && errOf(r).contains("nothing is staged") && !ran("git:git_commit"));
-    g_gitCtx["staged"] = QJsonArray{"a.txt"};
+           !ok(r) && errOf(r).contains("nothing is staged") &&
+               gitIn(repo, {"rev-parse", "HEAD"}) == headBefore);
+    gitIn(repo, {"add", "a.txt"});
     r = callCard("git_discard", {{"paths", QJsonArray{"b.txt"}}}, false);
-    EXPECT("git_discard card carries a data-loss warning",
-           cardSays(g_cardWarn, "Data loss") && cardSays(g_cardWarn, "cannot be recovered"));
+    EXPECT("git_discard card carries a data-loss warning and names the safety copy",
+           cardSays(g_cardWarn, "Data loss") && cardSays(g_cardWarn, "safety copy") &&
+               gitIn(repo, {"status", "--porcelain", "--", "b.txt"}).startsWith("M"));
     r = callCard("git_hunk", {{"path", "b.txt"}, {"hunk_index", 0}, {"action", "revert"}}, false);
     EXPECT("git_hunk revert shows the hunk and warns", cardSays(g_cardWarn, "Data loss") &&
                                                            g_cardPreview.contains("+new"));
@@ -492,16 +565,23 @@ int main(int argc, char *argv[]) {
            ok(r) && g_lastArgs.value("expect_hunk").toString() == "fp-hunk" &&
                g_lastArgs.value("expect_header").toString() == "@@ -1 +1 @@" &&
                g_lastArgs.value("expect_root").toString() == repo);
+    r = callCard("git_commit", {{"message", "c1"}}, true);
+    const QString c1 = res(r).value("oid").toString();
+    EXPECT("git_commit Approve commits the staged file through the engine",
+           ok(r) && c1.size() >= 40 && c1 == gitIn(repo, {"rev-parse", "HEAD"}) &&
+               res(r).value("files").toArray() == QJsonArray{"a.txt"} && res(r).value("can_undo").toBool());
     r = callCard("git_push", {}, true);
-    EXPECT("git_push card says never forced; async completion answers",
-           ok(r) && cardSays(g_cardDesc, "never forced") && ran("git:git_push") &&
-               g_lastArgs.value("expect_root").toString() == repo);
-    g_gitCtx["upstream"] = QString();
+    EXPECT("git_push card says never forced; the bare remote has the commit",
+           ok(r) && cardSays(g_cardDesc, "never forced") && res(r).value("remote").toString() == "origin" &&
+               gitIn(work.path(), {"--git-dir", bare, "rev-parse", "main"}) == c1);
+    gitIn(repo, {"branch", "--unset-upstream"});
     r = call("git_pull");
-    EXPECT("git_pull without an upstream is refused", !ok(r) && errOf(r).contains("no upstream"));
-    g_gitCtx["upstream"] = QStringLiteral("origin/main");
+    EXPECT("git_pull without an upstream is refused", !ok(r) && errOf(r).contains("no upstream") &&
+                                                          !r.value("next_step").toString().isEmpty());
+    gitIn(repo, {"branch", "-q", "-u", "origin/main"});
     r = callCard("git_stash", {{"action", "pop"}}, false);
     EXPECT("git_stash pop card", cardSays(g_cardDesc, "stash@{0}"));
+    gitIn(repo, {"add", "d.txt"}); // something staged for the R2 commit card below
 
     // ── Noter ──
     r = call("trash_note", {{"file", notes + "/Trash/.trashed-1-n2.html"}});

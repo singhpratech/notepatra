@@ -22,6 +22,8 @@
 #include <QStringList>
 #include <QVector>
 
+#include <functional>
+
 namespace CsvAnalyst {
 
 enum class ColumnType {
@@ -87,11 +89,15 @@ QString buildPreviewText(const QString &filePath,
 // Returns false + writes error to *outError on schema-detection or I/O
 // failure. SQLite parser is permissive — bad rows are logged into
 // *outError as a counter, not aborted.
+//
+// `cancelled` (optional, called on the loading thread every few hundred rows)
+// stops the load: false, nothing left open, *outError "cancelled".
 bool loadIntoSqlite(const QString &filePath,
                     int maxRows,
                     QString *outConnectionName,
                     bool   *outTruncated,
-                    QString *outError);
+                    QString *outError,
+                    const std::function<bool()> &cancelled = std::function<bool()>());
 
 // Heuristic: given a path or chip mime-kind, returns true if it's
 // CSV-shaped. Used by AIPanel to decide whether to swap the raw-text

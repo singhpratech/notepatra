@@ -69,6 +69,11 @@ inline QKeySequence onScreenKeyboard() {
     return QKeySequence(QStringLiteral("Ctrl+Alt+K"));
 }
 
+// Tools > Git, the Git tool tab (Cmd+Option+G on macOS).
+inline QKeySequence gitTool() {
+    return QKeySequence(QStringLiteral("Ctrl+Alt+G"));
+}
+
 // Phonetic typing on/off (Cmd+Shift+Space on macOS).
 inline QKeySequence phoneticTyping() {
     return QKeySequence(QStringLiteral("Ctrl+Shift+Space"));

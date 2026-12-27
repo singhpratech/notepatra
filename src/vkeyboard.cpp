@@ -8,6 +8,7 @@
 #include "rustbridge.h"
 #include "terminal.h"
 #include "text_commit.h"
+#include "theme_detect.h"
 #include "themes.h"
 #include "typing_composer.h"
 
@@ -61,7 +62,7 @@ namespace {
 
 struct VkColors {
     QColor panel, bar, border, key, keyBorder, special, text, shiftText, latin, litBg, litBorder,
-        accent, accentText, dead;
+        accent, accentText, dead, deadOnLit;
 };
 
 VkColors &colors() {
@@ -72,23 +73,28 @@ VkColors &colors() {
 void resolveColors() {
     const QString name = resolveTheme(Config::instance().theme).name;
     VkColors &c = colors();
-    c.accent = QColor("#CC785C");
+    c.accent = QColor(npBrandOrange());
     c.accentText = QColor("#FFFFFF");
     if (name == QLatin1String("Dark")) {
         c.panel = QColor("#252526"); c.bar = QColor("#2D2D30"); c.border = QColor("#45454A");
         c.key = QColor("#333337"); c.keyBorder = QColor("#4A4A50"); c.special = QColor("#2B2B2F");
         c.text = QColor("#ECEAE6"); c.shiftText = QColor("#BDBAB5"); c.latin = QColor("#9E9B96");
-        c.litBg = QColor("#5A3A2E"); c.litBorder = QColor("#E0906F"); c.dead = QColor("#E0906F");
+        c.litBg = QColor("#5A3A2E"); c.litBorder = QColor("#E0906F");
+        c.dead = QColor(npBrandOrangeText(name));
+        c.deadOnLit = c.text;  // the orange is 3.7:1 on the lit key's brown
     } else if (name == QLatin1String("Monokai")) {
         c.panel = QColor("#1E1F1C"); c.bar = QColor("#272822"); c.border = QColor("#49483E");
         c.key = QColor("#2D2E27"); c.keyBorder = QColor("#55544A"); c.special = QColor("#272822");
         c.text = QColor("#F8F8F2"); c.shiftText = QColor("#CFCFC2"); c.latin = QColor("#A6A69C");
         c.litBg = QColor("#4F4A33"); c.litBorder = QColor("#E6DB74"); c.dead = QColor("#E6DB74");
+        c.deadOnLit = c.dead;
     } else {
         c.panel = QColor("#F4F3F0"); c.bar = QColor("#E9E6DF"); c.border = QColor("#BDB8AE");
         c.key = QColor("#FFFFFF"); c.keyBorder = QColor("#CFCAC0"); c.special = QColor("#F9F8F6");
         c.text = QColor("#1F1F1F"); c.shiftText = QColor("#5E5E5E"); c.latin = QColor("#6B6B6B");
-        c.litBg = QColor("#F6E9E3"); c.litBorder = QColor("#CC785C"); c.dead = QColor("#9A4F33");
+        c.litBg = QColor("#F6E9E3"); c.litBorder = QColor(npBrandOrange());
+        c.dead = QColor(npBrandOrangeText(name));
+        c.deadOnLit = c.dead;
     }
 }
 
@@ -393,7 +399,7 @@ public:
             QString corner = m_kb->m_engine.label(cornerO);
             if (corner == main) corner.clear();
             const QColor mainColor = mainO.kind == Vk::KeyOut::Dead || mainO.kind == Vk::KeyOut::Voice
-                                         ? col.dead : col.text;
+                                         ? (lit ? col.deadOnLit : col.dead) : col.text;
             const qreal pad = h * 0.07;
             // Small keys (docked, high scaling): the main legend alone, kept readable.
             const bool compact = h * 0.44 < kMinMainPx;

@@ -112,7 +112,7 @@ fn every_new_tool_is_listed_tiered_and_well_formed() {
             "{name}: approval wording vs tier"
         );
     }
-    assert_eq!(tools.len(), 119);
+    assert_eq!(tools.len(), 136);
 }
 
 #[test]

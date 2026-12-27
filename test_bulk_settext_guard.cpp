@@ -89,6 +89,9 @@ int main(int argc, char *argv[]) {
         // Tracking resumes after the guard.
         e.setCursorPosition(5, 0);
         e.insert("X");
+        // Over 2 MiB the insert notification is masked: the editor finishes
+        // the change (its change history too) by the next event-loop pass.
+        QCoreApplication::processEvents();
         EXPECT("post-guard edit paints orange on line 5",
                (markersAt(e, 5) & kOrange) != 0);
         EXPECT("post-guard modifiedLineCount == 1",
@@ -115,6 +118,7 @@ int main(int argc, char *argv[]) {
 
         e2.setCursorPosition(7, 0);
         e2.insert("Y");
+        QCoreApplication::processEvents();  // as in section 1
         EXPECT("small edit after threshold reset tracks normally",
                (markersAt(e2, 7) & kOrange) != 0 &&
                e2.modifiedLineCount() == 1);

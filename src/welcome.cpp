@@ -65,10 +65,11 @@ struct WelcomePalette {
     QString textPrimary;
     QString textSecondary;
     QString textMuted;
-    QString accent;
-    QString accentText;
+    QString accent;      // fills and borders
+    QString onAccent;    // text on an accent fill
     QString shortcutBg;
     QString shortcutText;
+    QString accentText;  // the accent as text: AA on bg, cardBg and cardHover
 };
 
 static WelcomePalette welcomePalette() {
@@ -76,15 +77,15 @@ static WelcomePalette welcomePalette() {
         return {
             "#1E1E1E", "#252526", "#2D2D2F", "#3E3E42",
             "#E8E6E3", "#B8B5B1", "#6C6C6C",
-            "#CC785C", "#FFFFFF",
-            "#3A3A3A", "#E8E6E3"
+            npBrandOrange(), "#FFFFFF",
+            "#3A3A3A", "#E8E6E3", npBrandOrangeText()
         };
     }
     return {
         "#FAF9F5", "#FFFFFF", "#F5F4EE", "#E5E4DF",
         "#141413", "#54524E", "#8E8C88",
-        "#CC785C", "#FFFFFF",
-        "#E8E6E3", "#3A3A3A"
+        npBrandOrange(), "#FFFFFF",
+        "#E8E6E3", "#3A3A3A", npBrandOrangeText()
     };
 }
 
@@ -117,7 +118,7 @@ static QString primaryActionStyle() {
         "  font-weight: 600; "
         "} "
         "QPushButton:hover { background: %3; }"
-    ).arg(p.accent, p.accentText, "#B86A4E");
+    ).arg(p.accent, p.onAccent, "#B86A4E");
 }
 
 static QString secondaryActionStyle() {
@@ -340,7 +341,7 @@ void WelcomeWidget::buildRecentFiles(QVBoxLayout *parent) {
             "QPushButton { background: transparent; color: %1; border: none; "
             "padding: 6px 8px; text-align: left; font-size: 13px; border-radius: 4px; }"
             "QPushButton:hover { background: %2; color: %3; }"
-        ).arg(p.textSecondary, p.cardHover, p.accent));
+        ).arg(p.textSecondary, p.cardHover, p.accentText));
         btn->setCursor(Qt::PointingHandCursor);
         connect(btn, &QPushButton::clicked, this,
                 [this, path]() { emit actionOpenRecent(path); });

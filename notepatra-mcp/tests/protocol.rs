@@ -191,16 +191,6 @@ fn tools_list_shape() {
             "generate_password",
             "list_hunks",
             "list_conflicts",
-            "git_stage",
-            "git_unstage",
-            "git_commit",
-            "git_branch_create",
-            "git_checkout",
-            "git_stash",
-            "git_discard",
-            "git_fetch",
-            "git_pull",
-            "git_push",
             "git_hunk",
             "resolve_conflict",
             "search_notes",
@@ -228,10 +218,38 @@ fn tools_list_shape() {
             "request_to_curl",
             "rest_request",
             "hex_dump",
-            "clear_recent_files"
+            "clear_recent_files",
+            // v0.1.141 — the Git engine tools (the v0.1.133 writes moved here)
+            "git_stage",
+            "git_unstage",
+            "git_discard",
+            "git_commit",
+            "git_branch_create",
+            "git_checkout",
+            "git_stash",
+            "git_fetch",
+            "git_pull",
+            "git_push",
+            "git_activity",
+            "git_history",
+            "git_repo_info",
+            "git_undo",
+            "git_rewrite_history",
+            "git_merge",
+            "git_conflict",
+            "git_revert",
+            "git_cherry_pick",
+            "git_tag",
+            "git_remote",
+            "git_remote_branch",
+            "git_branch_manage",
+            "git_reset",
+            "git_set_identity",
+            "git_clone",
+            "git_init"
         ]
     );
-    assert_eq!(names.len(), 119);
+    assert_eq!(names.len(), 136);
     for tool in tools {
         assert!(tool["description"].as_str().is_some_and(|d| !d.is_empty()));
         let schema = &tool["inputSchema"];
@@ -770,7 +788,7 @@ fn write_tool_descriptions_state_the_approval_gate() {
     let responses =
         run_lines(&[json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/list" }).to_string()]);
     let tools = responses[0]["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 119);
+    assert_eq!(tools.len(), 136);
     // Derived from the tier table, so a new write tool is covered by default.
     let write_tools = notepatra_mcp::tools::WRITE_TOOLS;
     for tool in tools {
@@ -1377,14 +1395,24 @@ fn v0119_write_tools_malformed_arguments_are_invalid_params() {
             "export_diagram",
             json!({ "path": "/tmp/o.png", "format": "png" }),
         ), // missing tab_index
-        call_line(6, "git_show", json!({})),                  // missing ref
-        call_line(7, "git_log", json!({ "limit": 0 })),       // < 1
         call_line(8, "run_sql", json!({})),                   // missing sql
         call_line(9, "open_note", json!({ "file": 3 })),      // mistyped
         call_line(10, "list_reminders", json!({ "bogus": 1 })), // extra key
     ]);
     for r in &responses {
         assert_eq!(r["error"]["code"], -32602, "expected -32602 in {r}");
+    }
+    // v0.1.141: git tools answer bad arguments with a structured tool error
+    // (error_kind invalid_arguments + next_step) instead of -32602.
+    let responses = run_lines(&[
+        call_line(6, "git_show", json!({})),            // missing ref
+        call_line(7, "git_log", json!({ "limit": 0 })), // < 1
+    ]);
+    for r in &responses {
+        assert_eq!(r["result"]["isError"], true, "expected a tool error: {r}");
+        let e: Value = serde_json::from_str(text_of(r)).unwrap();
+        assert_eq!(e["error_kind"], "invalid_arguments", "{r}");
+        assert!(e["next_step"].as_str().is_some_and(|s| !s.is_empty()));
     }
 }
 
@@ -1474,10 +1502,10 @@ fn p0a_list_languages_and_get_capabilities() {
         .unwrap()
         .len();
     assert_eq!(caps["tool_count"], expected as u64);
-    assert_eq!(caps["tool_count"], 119);
-    assert_eq!(caps["tiers"]["read"], 46); // v0.1.133 phase 3: +9
+    assert_eq!(caps["tool_count"], 136);
+    assert_eq!(caps["tiers"]["read"], 49); // v0.1.141: +3 git reads
     assert_eq!(caps["tiers"]["act"], 22); // +2 non-modal windows, test_connection
-    assert_eq!(caps["tiers"]["write"], 51); // +28
+    assert_eq!(caps["tiers"]["write"], 65); // v0.1.141: +14 git writes
                                             // v0.1.133: export_diagram's accepted formats come from the editor.
     assert!(caps["diagram_export_formats"]
         .as_array()

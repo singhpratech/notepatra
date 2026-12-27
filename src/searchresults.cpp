@@ -36,9 +36,10 @@ static SRPalette srPalette() {
                 "#1E1E1E", "#D4D4D4", "#094771", "#FFFFFF",
                 "#4EC9B0", "#B8B5B1", "#DCB67A"};
     }
+    // fileTone is text: the brand orange's text shade, not the fill.
     return {"#F5F4EE", "#141413", "#E5E4DF",
-            "#FFFFFF", "#141413", "#CC785C", "#FFFFFF",
-            "#CC785C", "#54524E", "#A65D43"};
+            "#FFFFFF", "#141413", npBrandOrange(), "#FFFFFF",
+            npBrandOrangeText(), "#54524E", "#A65D43"};
 }
 
 // Row text with the app's digits shown native (see NpDigitTwin): the ASCII
@@ -202,7 +203,7 @@ SearchResultsPanel::SearchResultsPanel(QWidget *parent) : QWidget(parent) {
         if (line > 0) emit resultDoubleClicked(file, line);
     });
 
-    // v0.1.46 — Notepad++-style right-click context menu on the
+    // v0.1.46 — right-click context menu on the
     // results tree. Available actions depend on what the user
     // clicked (a session, a file row, or a match line); shared
     // actions (Copy, Select All, Clear all sessions) always show.
@@ -491,6 +492,16 @@ void SearchResultsPanel::addFileSection(const QString &filePath, int hitCount,
     m_currentFileItem->setForeground(0, QColor(srPalette().fileTone));
 }
 
+// lineContent.trimmed().left(200), without copying the whole line: hits on
+// one long line share its text, and trimming a copy of it for every hit
+// cost hits x line length.
+static QString shownLineText(const QString &line, int maxChars) {
+    int b = 0, e = line.size();
+    while (b < e && line.at(b).isSpace()) ++b;
+    while (e > b && line.at(e - 1).isSpace()) --e;
+    return line.mid(b, qMin(maxChars, e - b));
+}
+
 void SearchResultsPanel::addResultLine(int lineNumber, const QString &lineContent, const QString &matchText) {
     Q_UNUSED(matchText);
     QTreeWidgetItem *parent = m_currentFileItem ? m_currentFileItem
@@ -498,7 +509,7 @@ void SearchResultsPanel::addResultLine(int lineNumber, const QString &lineConten
     auto *item = parent ? new QTreeWidgetItem(parent) : new QTreeWidgetItem(m_tree);
 
     const QString number = QStringLiteral("%1").arg(lineNumber, 5);
-    const QString content = lineContent.trimmed().left(200);
+    const QString content = shownLineText(lineContent, 200);
     setTwinText(item, twinOf([&](bool native) {
         //: Search results match row: %1 = line number, %2 = the line's text.
         return tmplFor(tr("  Line %1:\t%2"), native).arg(digitsFor(number, native), content);

@@ -40,7 +40,7 @@ QVector<GitLineStatus> GitGutter::getChangedLines(const QString &filePath, const
     proc.waitForFinished(5000);
 
     if (proc.exitCode() != 0) {
-        // File isn't in HEAD yet (untracked or staged-only). Notepad++ does
+        // File isn't in HEAD yet (untracked or staged-only). We do
         // NOT paint a strip on every line of an unstaged file — the gutter
         // is meant to flag what you've changed since the last commit. With
         // no baseline to diff against, there's nothing to flag. Return

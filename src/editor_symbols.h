@@ -1,31 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// Non-printing character display — the Notepad++ "Show Symbol" gap.
+// View > Show Symbol: invisible characters drawn as small labelled blobs, so
+// a file holding U+200B shows "ZWSP" instead of nothing.
 //
-// Notepad++ renders invisible Unicode characters as small labelled blobs, so a
-// file containing U+200B shows a visible "ZWSP". Notepatra drew nothing at all:
-// the only symbol support was Scintilla's whitespace dots and EOL markers, so
-// every zero-width, bidi, and exotic-space codepoint was literally invisible.
-// That is the difference between "this file looks fine" and "this file has an
-// invisible character breaking my build".
+// Which characters, and what each blob says, come from the Unicode Character
+// Database: scripts/gen_invisible_chars.py reads it and writes
+// invisible_chars_table.inc. The rules (the sets, the label derivation) are
+// written once, in that script's docstring; this module only maps the menu
+// toggles onto the sets and pushes the result into Scintilla.
 //
-// The two tables below mirror Notepad++'s g_nonPrintingChars (49 entries) and
-// g_ccUniEolChars (64 entries) exactly, including its abbreviations — parity
-// means a user reading a Notepad++ screenshot sees the same four letters here.
-//
-// This is a free-function + table module rather than Editor methods, for the
-// same reason applyNotepadPlusPalette() is public static: the table is the part
-// worth testing, and testing it must not require constructing an Editor (which
-// pulls in the Rust core).
+// It is a free-function + table module rather than Editor methods so the
+// table can be tested without constructing an Editor (which pulls in the Rust
+// core), and so the plain QsciScintilla views (Compare, the formatter output)
+// can use it too.
 //
 // API CONSTRAINTS of the bundled Scintilla, established by runtime probe. Read
-// these before touching the .cpp — every one of them is counter-intuitive:
+// these before touching the .cpp; every one of them is counter-intuitive:
 //
 //   * SCI_SETREPRESENTATION exists and renders. SCI_SETREPRESENTATIONAPPEARANCE,
 //     SCI_SETREPRESENTATIONCOLOUR and SCI_CLEARALLREPRESENTATIONS DO NOT exist
-//     in QScintilla 2.14.1 — they are absent from the header enum, and an
+//     in QScintilla 2.14.1: they are absent from the header enum, and an
 //     unsupported Scintilla message silently returns 0 instead of failing. So
-//     there is no per-symbol colour and no Plain/Blob switch: representations
+//     there is no per-symbol colour and no plain/blob switch: representations
 //     always draw as a blob and inherit the surrounding style.
 //   * SCI_SETREPRESENTATION does NOT invalidate the line-layout cache. Setting
 //     a representation while a file is already open has no visible effect at
@@ -46,85 +42,79 @@ class QsciScintilla;
 
 namespace EditorSymbols {
 
-// The first two mirror Notepad++'s View > Show Symbol exactly. The third goes
-// past it.
-//
-// Notepad++'s tables are a fixed 113 codepoints, so every invisible character
-// it does not list is invisible in Notepad++ too — including variation
-// selectors (U+FE0F), the Hangul fillers, and the Unicode TAG block
-// (U+E0020-E007F) that is used to smuggle unreadable text into a file. Matching
-// its tables byte-for-byte therefore inherits its blind spots, and "Show All
-// Characters" would be a promise the feature could not keep.
-enum Category {
-    NoSymbols            = 0x00,
-    NonPrinting          = 0x01,  // "Show Non-Printing Characters"      (49)
-    ControlAndUnicodeEol = 0x02,  // "Show Control Characters & Unicode EOL" (64)
-    OtherInvisible       = 0x04,  // everything else that draws nothing
+// The sets a code point belongs to, one bit per rule of the generator. The
+// values are fixed by scripts/gen_invisible_chars.py (SETS); a code point can
+// be in several (U+2028 is both a separator and a mandatory line break).
+enum Set : unsigned char {
+    SetControl   = 0x01,  // Cc, except TAB, LF, CR
+    SetFormat    = 0x02,  // Cf
+    SetSpace     = 0x04,  // Zs, except SPACE
+    SetSeparator = 0x08,  // Zl, Zp
+    SetLineBreak = 0x10,  // Line_Break BK/NL (CR and LF are Show End of Line's)
+    SetIgnorable = 0x20,  // Default_Ignorable_Code_Point, assigned only
 };
-Q_DECLARE_FLAGS(Categories, Category)
 
-// Finer classification, used for tooltips and to let tests assert the tables
-// were transcribed correctly rather than just counted.
-enum Group {
-    GroupSpace,       // NBSP and the typographic space zoo
-    GroupFormat,      // ZWSP/ZWNJ/ZWJ/WJ/SHY/ZWNBSP and friends
-    GroupBidi,        // LRM/RLM, embeddings, overrides, isolates
-    GroupAnnotation,  // interlinear annotation
-    GroupC0,          // U+0000-U+001F and U+007F
-    GroupC1,          // U+0080-U+009F
-    GroupUnicodeEol,  // NEL, LS, PS
-    GroupVariation,   // variation selectors, incl. the 240 in plane 14
-    GroupTag,         // U+E0001, U+E0020-U+E007F — invisible smuggled text
-    GroupFiller,      // Hangul fillers, CGJ, Braille blank and friends
-    GroupOtherFormat, // the rest of Unicode's Cf category
+// The primary set: General_Category based, what the two default-visible
+// toggles draw between them.
+constexpr unsigned char kPrimarySets = SetControl | SetFormat | SetSpace | SetSeparator;
+
+// Which rule produced Entry::shortName.
+enum LabelRule : unsigned char {
+    RuleAlias,      // NameAliases.txt abbreviation
+    RuleTag,        // tag character: "T" + the ASCII it mirrors
+    RuleInitials,   // initials of the character name
+    RuleCodePoint,  // none of the above gave a unique short form
 };
 
 struct Entry {
-    char32_t    codepoint;
-    // What gets drawn, e.g. "ZWSP". NULL for the OtherInvisible ranges, where
-    // there are hundreds of codepoints and no Notepad++ spelling to match:
-    // labelFor() derives those (VS1..VS256, FVS1..3, TAG, else U+XXXX). Storing
-    // 400-odd literals would be data that can drift from the codepoint beside it.
-    const char *abbreviation;
-    Category    category;
-    Group       group;
+    char32_t      codepoint;
+    const char   *shortName;  // what Short name mode draws, ASCII
+    unsigned char sets;       // Set bits
+    unsigned char rule;       // LabelRule
+    char          generalCategory[3];  // "Cc", "Cf", "Zs", "Mn", ...
 };
 
-// What the blob says. Notepad++ keys the same choice off its _npcMode enum.
-//
-// Notepad++ has a third mode, identity=0, which draws the character itself.
-// It is deliberately not offered here: for these codepoints "the character
-// itself" is by definition invisible, which is the exact problem this feature
-// exists to solve, so identity is indistinguishable from switching the
-// category off — a menu entry that silently undoes the menu.
-enum DisplayMode {
-    Abbreviation = 0,  // "ZWSP"   — Notepad++ _npcMode 1
-    Codepoint    = 1,  // "U+200B" — Notepad++ _npcMode 2
+// The menu toggles. Each draws the union of its sets (setsFor()); a code point
+// in several sets is drawn while any of their toggles is on.
+enum Category {
+    NoSymbols        = 0x00,
+    ControlAndBreaks = 0x01,  // Show Control Characters and Line Breaks
+    FormatAndSpaces  = 0x02,  // Show Format Characters and Special Spaces
+    Ignorable        = 0x04,  // Show Default-Ignorable Characters
+};
+Q_DECLARE_FLAGS(Categories, Category)
+
+// The Set bits a toggle combination draws.
+unsigned char setsFor(Categories cats);
+
+// What a blob says.
+enum class Label {
+    ShortName,  // "ZWSP": Entry::shortName
+    CodePoint,  // "U+200B"
 };
 
-// The text drawn for `e` in `mode`. Codepoint form is uppercase hex, zero
-// padded to at least four digits, derived from Entry::codepoint rather than
-// stored — a third table column would be redundant data free to drift out of
-// step with the first.
-QString labelFor(const Entry &e, DisplayMode mode);
+// The text drawn for `e`. Code point form is upper-case hex, at least four
+// digits, derived from Entry::codepoint rather than stored.
+QString labelFor(const Entry &e, Label label);
 
-// Both tables concatenated, in codepoint order within each category.
-//
-// TAB, LF and CR are deliberately absent even though they are C0: they belong
-// to the "Show Space and Tab" and "Show End of Line" toggles, and giving them a
-// representation here would break both. Notepad++ omits them for the same reason.
+// Every code point the feature knows, ascending. TAB, LF, CR and SPACE are
+// never in it: they belong to Show Space and Tab and Show End of Line, and a
+// representation here would break both.
 const QVector<Entry> &table();
 
-// Every category we manage.
+// The entry for `cp`, or nullptr.
+const Entry *find(char32_t cp);
+
+// Every toggle.
 Categories allCategories();
 
-// UTF-8 encoding of a single codepoint — the form every SCI_*REPRESENTATION
+// UTF-8 encoding of a single codepoint: the form every SCI_*REPRESENTATION
 // message expects.
 QByteArray utf8Of(char32_t cp);
 
 // True where Scintilla ships its own visible representation, which is exactly
 // the C0 range. It matters because for these, "off" is not the absence of a
-// representation — see apply().
+// representation; see apply().
 bool hasScintillaBuiltIn(char32_t cp);
 
 // Install representations for `cats` and remove them for everything else.
@@ -134,14 +124,13 @@ bool hasScintillaBuiltIn(char32_t cp);
 // codepoints "off" means clearing the representation, but Scintilla draws C0
 // controls as mnemonic blobs by DEFAULT. Simply declining to set a
 // representation there leaves them visible, so turning the category off has to
-// actively overwrite each one with an empty representation. Notepad++ hits the
-// same wall and solves it the same way.
-void apply(QsciScintilla *sci, Categories cats, DisplayMode mode = Abbreviation);
+// actively overwrite each one with an empty representation.
+void apply(QsciScintilla *sci, Categories cats, Label label = Label::ShortName);
 
-// apply() with the categories and mode the user has actually chosen.
+// apply() with the categories and label the user has chosen (Config).
 //
-// Lives here rather than on Editor because the views that need it most — the
-// Compare panes and the two formatter output panels — are plain QsciScintilla,
+// Lives here rather than on Editor because the views that need it most (the
+// Compare panes and the two formatter output panels) are plain QsciScintilla,
 // and routing them through Editor forced every test target that builds those
 // files to link the whole editor and its Rust core.
 void applyFromConfig(QsciScintilla *sci);
@@ -152,7 +141,7 @@ void applyFromConfig(QsciScintilla *sci);
 // does not invalidate its line-layout cache when a representation changes, so
 // toggling the menu on an already-open file would otherwise appear to do
 // nothing until the user reloaded. Bouncing the layout cache to a different
-// value and back is the cheapest invalidation that actually works —
+// value and back is the cheapest invalidation that actually works:
 // SCI_COLOURISE, recolor() and a viewport update were all measured to have no
 // effect whatsoever.
 void forceRelayout(QsciScintilla *sci);

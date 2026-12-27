@@ -45,6 +45,7 @@
 
 #include "config.h"
 #include "ollama.h"
+#include "test_sanitizer.h"
 
 static int g_pass = 0, g_fail = 0;
 
@@ -400,8 +401,10 @@ static void runErrorBodySections() {
                     (long long)after, (long long)r.ms);
         EXPECT("a huge error body: one error(), with the status",
                r.errors == 1 && r.lastError.startsWith(QCoreApplication::translate("OllamaClient", "Provider server error (HTTP %1) — the AI service failed; try again shortly.").arg(500)));
+#ifndef NP_UNDER_ASAN // freed chunks sit in its quarantine
         EXPECT("a huge error body: the client kept at most about the cap (< 200 MB more at peak)",
                before > 0 && after - before < 200);
+#endif
     }
 #endif
 }

@@ -23,6 +23,8 @@ class EmojiPicker : public QFrame {
 public:
     enum Role { InsertRole = Qt::UserRole + 1, EntryRole, CodesRole };
     static constexpr int kMaxRecent = 36;
+    // How long typing in the search box pauses before the grid is refilled.
+    static constexpr int kSearchDelayMs = 120;
 
     explicit EmojiPicker(QWidget *parent = nullptr);
 
@@ -70,6 +72,7 @@ private:
     void retranslate();
     void applyTheme();
     void refill();
+    void flushSearch();  // a refill the typing put off, now
     void fillTexts(const QStringList &texts);
     void fillEntries(const QVector<int> &entries, const QString &extraText = QString());
     void addItem(const QString &text, int entry);
@@ -90,6 +93,8 @@ private:
     QList<QToolButton *> m_toneButtons;
     QString m_category;
     int m_tone = 0;
+    class QTimer *m_searchTimer = nullptr;
+    bool m_searchTyped = false;
 };
 
 #endif

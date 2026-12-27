@@ -2,6 +2,7 @@
 
 //! Search engine — literal and regex search, parallel for large texts.
 
+use crate::literal_search::{self, LONG_NEEDLE};
 use crate::SearchResult;
 use aho_corasick::AhoCorasick;
 use regex::RegexBuilder;
@@ -36,6 +37,8 @@ pub fn find_all(
                 .collect(),
             Err(_) => Vec::new(),
         }
+    } else if whole_word && needle.len() >= LONG_NEEDLE {
+        literal_search::spans(haystack.as_bytes(), needle, !case_sensitive, true)
     } else if whole_word {
         let pattern = format!(r"\b{}\b", regex::escape(needle));
         match RegexBuilder::new(&pattern)
@@ -50,10 +53,16 @@ pub fn find_all(
         }
     } else if case_sensitive {
         // Aho-Corasick for fast literal search
-        let ac = AhoCorasick::new([needle]).unwrap();
-        ac.find_iter(haystack)
-            .map(|m| (m.start(), m.end()))
-            .collect()
+        match AhoCorasick::new([needle]) {
+            Ok(ac) => ac
+                .find_iter(haystack)
+                .map(|m| (m.start(), m.end()))
+                .collect(),
+            Err(_) => Vec::new(),
+        }
+    } else if needle.len() >= LONG_NEEDLE {
+        // Long needles: the regex below is quadratic on repetitive text.
+        literal_search::spans(haystack.as_bytes(), needle, true, false)
     } else {
         // Searches the ORIGINAL haystack with a case-insensitive regex over the
         // escaped needle. The previous implementation lowercased the whole
@@ -132,6 +141,16 @@ pub fn find_from(
                 _ => break,
             }
         }
+        return out;
+    }
+    if !is_regex && needle.len() >= LONG_NEEDLE {
+        literal_search::for_each_match(haystack, needle, true, false, from, |s, e| {
+            if !in_range(s) {
+                return false;
+            }
+            out.push((s, e));
+            out.len() < limit
+        });
         return out;
     }
     let pattern = if is_regex {
@@ -312,8 +331,12 @@ pub fn count_matches(haystack: &str, needle: &str, is_regex: bool, case_sensitiv
             Err(_) => 0,
         }
     } else if case_sensitive {
-        let ac = AhoCorasick::new([needle]).unwrap();
+        let Ok(ac) = AhoCorasick::new([needle]) else {
+            return 0;
+        };
         ac.find_iter(haystack).count()
+    } else if needle.len() >= LONG_NEEDLE {
+        literal_search::spans(haystack.as_bytes(), needle, true, false).len()
     } else {
         // Same engine as find_all's case-insensitive branch. Counting a
         // lowercased copy usually agreed, but "usually" means the count and the
@@ -349,6 +372,16 @@ pub fn replace_all(
         }
     } else if case_sensitive {
         haystack.replace(needle, replacement)
+    } else if needle.len() >= LONG_NEEDLE {
+        let mut out = String::with_capacity(haystack.len());
+        let mut at = 0;
+        for (s, e) in literal_search::spans(haystack.as_bytes(), needle, true, false) {
+            out.push_str(&haystack[at..s]);
+            out.push_str(replacement);
+            at = e;
+        }
+        out.push_str(&haystack[at..]);
+        out
     } else {
         // NoExpand is load-bearing, not decoration.
         //
@@ -363,10 +396,13 @@ pub fn replace_all(
         // NoExpand disables template parsing entirely. Escaping `$` to `$$`
         // would also work but is one more rule to get right at every call site;
         // this makes expansion impossible rather than merely unlikely.
-        let re = RegexBuilder::new(&regex::escape(needle))
+        // Past the regex size limit: nothing found, as in find_all (this panicked).
+        let Ok(re) = RegexBuilder::new(&regex::escape(needle))
             .case_insensitive(true)
             .build()
-            .unwrap();
+        else {
+            return haystack.to_string();
+        };
         re.replace_all(haystack, regex::NoExpand(replacement))
             .into_owned()
     }
@@ -715,5 +751,102 @@ mod tests {
     fn whole_word_matches_report_their_length() {
         let r = find_all("cat cathode cat", "cat", false, true, true);
         assert_eq!(spans_of(r), vec![(0, 3), (12, 3)]);
+    }
+}
+
+#[cfg(test)]
+mod fuzz_found {
+    use super::*;
+
+    // Found by fuzzing: a 200 KB case-insensitive literal aborted the app across
+    // the FFI, then found nothing (past the regex size limit). It is found now.
+    #[test]
+    fn huge_case_insensitive_literal_is_found() {
+        let needle = "ab".repeat(100_000);
+        let hay = format!("xx{}yy", needle.to_uppercase());
+        assert_eq!(count_matches(&hay, &needle, false, false), 1);
+        assert_eq!(replace_all(&hay, &needle, "Z", false, false), "xxZyy");
+        assert_eq!(replace_all("xAbx", "ab", "Z", false, false), "xZx");
+    }
+
+    // Found by fuzzing: a 4 KB needle in 1 MB of repeated text took 13 s.
+    #[test]
+    fn long_needles_on_repetitive_text_are_linear() {
+        let hay = "a".repeat(1 << 20);
+        let needle = "A".repeat(4096);
+        let t = std::time::Instant::now();
+        assert_eq!(count_matches(&hay, &needle, false, false), 256);
+        assert_eq!(
+            positions_count(find_all(&hay, &needle, false, false, false)),
+            256
+        );
+        assert_eq!(
+            find_from(
+                hay.as_bytes(),
+                &needle,
+                false,
+                false,
+                0,
+                hay.len(),
+                usize::MAX
+            )
+            .len(),
+            256
+        );
+        assert_eq!(replace_all(&hay, &needle, "", false, false), "");
+        let word = format!(" {} ", "ab".repeat(2048));
+        assert_eq!(
+            positions_count(find_all(&word.repeat(64), word.trim(), false, true, true)),
+            64
+        );
+        assert!(t.elapsed().as_secs() < 2, "{:?}", t.elapsed());
+    }
+
+    // find_from on the long-needle path: start, end and limit as on the regex path.
+    #[test]
+    fn long_needle_find_from_keeps_its_range_and_limit() {
+        let unit = format!("{}Ab", "ab".repeat(150));
+        let hay = format!("x{}", unit.repeat(9));
+        let needle = unit.to_lowercase();
+        let re = regex::bytes::RegexBuilder::new(&regex::escape(&needle))
+            .case_insensitive(true)
+            .build()
+            .unwrap();
+        let expect = |from: usize, to: usize, limit: usize| {
+            let mut out = Vec::new();
+            let mut pos = from;
+            while out.len() < limit {
+                let Some(m) = re.find_at(hay.as_bytes(), pos) else {
+                    break;
+                };
+                if m.start() >= to {
+                    break;
+                }
+                out.push((m.start(), m.end()));
+                pos = m.end();
+            }
+            out
+        };
+        for (from, to, limit) in [
+            (0, hay.len(), 100),
+            (1, hay.len(), 3),
+            (5, 900, 100),
+            (303, 304, 1),
+        ] {
+            assert_eq!(
+                find_from(hay.as_bytes(), &needle, false, false, from, to, limit),
+                expect(from, to, limit),
+                "{from}..{to} limit {limit}"
+            );
+        }
+    }
+
+    fn positions_count(r: SearchResult) -> usize {
+        let n = r.count;
+        if n > 0 {
+            drop(unsafe { Vec::from_raw_parts(r.positions, n, n) });
+            drop(unsafe { Vec::from_raw_parts(r.lengths, n, n) });
+        }
+        n
     }
 }

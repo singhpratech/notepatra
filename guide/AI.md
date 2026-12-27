@@ -11,6 +11,8 @@ The AI chat lives in a **persistent right-side dock**, not an editor tab. One co
 
 **What the model sees.** Text you have selected is added to every message you type. In Coding mode, **Auto-attach open file** (off by default) tells the model which file is open; the model then reads and searches workspace files itself with its tools, inside the workspace and the secrets deny-list. Files you attach or name with `@file` are sent too. Other open tabs and the workspace listing are not attached automatically.
 
+**Project commands.** In Coding mode's Agent, the model can ask to run a build or test command in your project (`run_project_command`). A card shows the exact command, the shell and the folder; nothing runs until you click **Run**, and **Don't run** declines it.
+
 **One-click actions** (hidden by default, click "▸ Quick actions" to reveal):
 Explain · Find Bugs · Refactor · Write Tests · Add Comments · Generate Docs · Optimize · Translate. They work on your selection; with nothing selected they use the whole file only in Coding mode with Auto-attach on, and otherwise ask you to select code first. Or type a custom prompt. Responses stream in, each has a **Copy** link, and the last response can be inserted at the cursor or replace the selection with one click.
 

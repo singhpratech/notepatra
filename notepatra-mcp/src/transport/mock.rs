@@ -2,6 +2,7 @@
 use serde_json::{json, Value};
 
 mod control;
+mod git;
 mod verbs;
 
 use super::{
@@ -123,6 +124,8 @@ pub struct MockEditor {
     v133: verbs::State,
     /// v0.1.133 phase 3: git, Noter trash, preferences, workspace (mock/control.rs).
     control: control::State,
+    /// v0.1.141: the Git engine stand-in (activity log, history, remotes).
+    git: git::State,
     approval: ApprovalMode,
     /// Test hook: list_notes fails with this text (blocked Noter folder).
     notes_error: Option<String>,
@@ -264,6 +267,7 @@ impl Default for MockEditor {
             // offline (in-memory SQLite; no real database needed).
             v133: verbs::State::default(),
             control: control::State::default(),
+            git: git::State::default(),
             connections: vec![MockConnection {
                 name: "demo".into(),
                 driver: "QSQLITE".into(),

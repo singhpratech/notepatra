@@ -80,6 +80,12 @@ struct Record {
     // !writeVetted.
     bool unvettedBatch = false;
 
+    // Runtime-only (never serialized): a QSQLITE statement run with a token
+    // stops mid-flight when the token is interrupted (sqlite3_interrupt), not
+    // only before it starts. Set by the MCP SQL reads (v0.1.141); every other
+    // caller keeps letting a started SQLite statement finish.
+    bool interruptSqlite = false;
+
     QJsonObject toJson() const;
     static Record fromJson(const QJsonObject &o);
 };
@@ -284,6 +290,13 @@ private:
     QString m_waitingFor;
     QString m_waitingForShown;
 };
+
+// v0.1.141: binds token to sqlite3_interrupt on the open QSQLITE connection
+// `connectionName` (made on the calling thread) and returns true; the caller
+// unbinds before the connection closes. False when there is no token or the
+// Qt SQLite driver gives no way to reach sqlite3_interrupt: the token then
+// only flags intent, as for the other Qt SQL drivers.
+bool bindSqliteInterrupt(const QString &connectionName, QueryInterruptToken *token);
 
 // `token` (optional) makes a DuckDB query interruptible from another thread —
 // pass a QueryInterruptToken and call token->requestInterrupt() to abort a slow

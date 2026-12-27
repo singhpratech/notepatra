@@ -360,6 +360,42 @@ QList<Case> cases() {
                     }
                     return r;
                 }};
+    // v0.1.141 Git tool. The rewrite dialog shows this engine message when
+    // the commits are on a server: one commit read "1 of these commits are".
+    out << Case{"git rewrite pushed", "src/git_engine_undo.cpp",
+                {"%n of these commits are already on the server."}, {},
+                overCounts([](int n) {
+                    return pick(n, "%1 of these commits is already on the server.",
+                                "%1 of these commits are already on the server.")
+                        .arg(n);
+                }),
+                overCounts([](int n) {
+                    return t("GitEngine",
+                             "%n of these commits are already on the server. Rewriting them "
+                             "changes history that others may have. Use Revert instead, or "
+                             "confirm to rewrite (you'll need to push with force-with-lease "
+                             "afterwards).",
+                             n)
+                        .section(QLatin1Char('.'), 0, 0) + QLatin1Char('.');
+                })};
+    // The Office compare counted through a trn() helper lupdate never saw, so
+    // these could not be translated and English read "1 cell(s) changed".
+    out << Case{"git office cells", "src/git_office_diff.cpp",
+                {"tr(\"%n cell(s) changed\", nullptr, n)"}, {"trn("},
+                overCounts([](int n) {
+                    return pick(n, "%1 cell changed", "%1 cells changed").arg(n);
+                }),
+                overCounts([](int n) { return t("GitOfficeDiff", "%n cell(s) changed", n); })};
+    out << Case{"git tool files changed", "src/gittool.cpp",
+                {"%n file(s) changed since the last version."}, {},
+                overCounts([](int n) {
+                    return pick(n, "%1 file changed since the last version.",
+                                "%1 files changed since the last version.")
+                        .arg(n);
+                }),
+                overCounts([](int n) {
+                    return t("GitToolWidget", "%n file(s) changed since the last version.", n);
+                })};
     return out;
 }
 

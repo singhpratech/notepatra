@@ -10,7 +10,7 @@
 // in-memory unified-diff patch and pipes it to `git apply --cached
 // --whitespace=nowarn` via QProcess stdin. On success the index is
 // updated for the hunk only — the working copy is untouched. The caller
-// is expected to refresh the gutter + the Git panel afterwards.
+// is expected to refresh the gutter afterwards (Tahni follows the index).
 //
 // SECURITY MODEL — same as src/git_tools.cpp:
 //   1. Workspace anchor: the file path is resolved through

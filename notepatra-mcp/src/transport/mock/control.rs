@@ -48,19 +48,18 @@ const PREF_KEYS: &[(&str, &str)] = &[
     ("show_welcome_on_startup", "bool"),
 ];
 
-const MOCK_REPO: &str = "/home/user/project";
+pub(super) const MOCK_REPO: &str = "/home/user/project";
 const CONFLICT_FILE: &str = "src/merge.rs";
 
 pub(super) struct State {
-    branch: String,
-    branches: Vec<String>,
-    staged: Vec<String>,
-    modified: Vec<String>,
-    untracked: Vec<String>,
-    conflicts: Vec<String>,
+    // Shared with mock/git.rs (the engine-backed git verbs).
+    pub(super) branch: String,
+    pub(super) branches: Vec<String>,
+    pub(super) staged: Vec<String>,
+    pub(super) modified: Vec<String>,
+    pub(super) untracked: Vec<String>,
+    pub(super) conflicts: Vec<String>,
     conflict_text: String,
-    stashes: usize,
-    commits: usize,
     prefs: Map<String, Value>,
     workspace: String,
     trash: Vec<MockNote>,
@@ -101,8 +100,6 @@ impl Default for State {
             conflict_text:
                 "fn a() {}\n<<<<<<< HEAD\nlet x = 1;\n=======\nlet x = 2;\n>>>>>>> feature/lexer\n"
                     .into(),
-            stashes: 0,
-            commits: 0,
             prefs,
             workspace: MOCK_REPO.into(),
             trash: Vec::new(),
@@ -120,7 +117,7 @@ impl State {
 }
 
 /// Stand-in for the credential deny-list (keys, .env, keystores).
-fn secret(path: &str) -> bool {
+pub(super) fn secret(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);
     name == ".env"
         || name.starts_with(".env.")
@@ -132,7 +129,7 @@ fn secret(path: &str) -> bool {
         || path.contains(".aws/")
 }
 
-fn rel_path(p: &str) -> Result<String, TransportError> {
+pub(super) fn rel_path(p: &str) -> Result<String, TransportError> {
     if p.starts_with('-') {
         return Err(err(format!(
             "refusing path '{p}': a path may not start with '-'"
@@ -155,15 +152,6 @@ fn rel_path(p: &str) -> Result<String, TransportError> {
         )));
     }
     Ok(rel)
-}
-
-fn paths(a: &Value) -> Result<Vec<String>, TransportError> {
-    a.get("paths")
-        .and_then(Value::as_array)
-        .ok_or_else(|| err("paths must be a non-empty array of file paths"))?
-        .iter()
-        .map(|p| rel_path(p.as_str().unwrap_or("")))
-        .collect()
 }
 
 fn conflict_regions(text: &str) -> Vec<Value> {
@@ -215,6 +203,9 @@ impl MockEditor {
     }
 
     pub(super) fn mock_control(&mut self, verb: &str, a: &Value) -> Result<Value, TransportError> {
+        if super::git::handles(verb) {
+            return self.mock_git(verb, a);
+        }
         match verb {
             // ── git ──
             "list_hunks" => {
@@ -245,136 +236,6 @@ impl MockEditor {
                     Vec::new()
                 };
                 Ok(json!({ "path": rel, "regions": regions }))
-            }
-            "git_stage" => {
-                let ps = paths(a)?;
-                for p in &ps {
-                    let c = &self.control;
-                    if !c.modified.contains(p)
-                        && !c.untracked.contains(p)
-                        && !c.conflicts.contains(p)
-                    {
-                        return Err(err(format!(
-                            "nothing to stage for {p} (no changes in the working tree)"
-                        )));
-                    }
-                }
-                self.check_approval()?;
-                for p in &ps {
-                    let c = &mut self.control;
-                    c.modified.retain(|x| x != p);
-                    c.untracked.retain(|x| x != p);
-                    c.conflicts.retain(|x| x != p);
-                    if !c.staged.contains(p) {
-                        c.staged.push(p.clone());
-                    }
-                }
-                Ok(json!({ "staged": ps }))
-            }
-            "git_unstage" => {
-                let ps = paths(a)?;
-                if let Some(p) = ps.iter().find(|p| !self.control.staged.contains(p)) {
-                    return Err(err(format!("{p} is not staged")));
-                }
-                self.check_approval()?;
-                for p in &ps {
-                    self.control.staged.retain(|x| x != p);
-                    self.control.modified.push(p.clone());
-                }
-                Ok(json!({ "unstaged": ps }))
-            }
-            "git_discard" => {
-                let ps = paths(a)?;
-                for p in &ps {
-                    if self.control.untracked.contains(p) {
-                        return Err(err(format!(
-                            "{p} is untracked: git_discard never deletes untracked files"
-                        )));
-                    }
-                    if !self.control.modified.contains(p) {
-                        return Err(err(format!(
-                            "{p} has no uncommitted working-tree changes to discard"
-                        )));
-                    }
-                }
-                self.check_approval()?;
-                self.control.modified.retain(|x| !ps.contains(x));
-                Ok(json!({ "discarded": ps }))
-            }
-            "git_commit" => {
-                if self.control.staged.is_empty() {
-                    return Err(err("nothing is staged: stage files with git_stage first (git_commit never commits unstaged changes)"));
-                }
-                self.check_approval()?;
-                self.control.commits += 1;
-                let files = std::mem::take(&mut self.control.staged);
-                Ok(
-                    json!({ "commit": format!("c0ffee{}", self.control.commits), "branch": self.control.branch, "files": files }),
-                )
-            }
-            "git_branch_create" => {
-                let name = s(a, "name").to_string();
-                if name.starts_with('-') || name.contains("..") || name.contains(' ') {
-                    return Err(err(format!("invalid branch name: {name}")));
-                }
-                if self.control.branches.contains(&name) {
-                    return Err(err(format!("branch '{name}' already exists")));
-                }
-                self.check_approval()?;
-                self.control.branches.push(name.clone());
-                let sw = a.get("switch").and_then(Value::as_bool).unwrap_or(false);
-                if sw {
-                    self.control.branch = name.clone();
-                }
-                Ok(json!({ "branch": name, "switched": sw }))
-            }
-            "git_checkout" => {
-                let name = s(a, "name").to_string();
-                if !self.control.branches.contains(&name) {
-                    return Err(err(format!("no local branch named '{name}'")));
-                }
-                if name == self.control.branch {
-                    return Err(err(format!("already on branch '{name}'")));
-                }
-                self.check_approval()?;
-                self.control.branch = name.clone();
-                Ok(json!({ "branch": name }))
-            }
-            "git_stash" => {
-                let action = s(a, "action").to_string();
-                let c = &self.control;
-                if action == "push"
-                    && c.staged.is_empty()
-                    && c.modified.is_empty()
-                    && c.untracked.is_empty()
-                {
-                    return Err(err("nothing to stash: the working tree is clean"));
-                }
-                if action != "push" && c.stashes == 0 {
-                    return Err(err(format!("there is no stash to {action}")));
-                }
-                self.check_approval()?;
-                let c = &mut self.control;
-                match action.as_str() {
-                    "push" => {
-                        c.stashes += 1;
-                        c.staged.clear();
-                        c.modified.clear();
-                        c.untracked.clear();
-                    }
-                    "pop" => c.stashes -= 1,
-                    _ => {}
-                }
-                Ok(json!({ "action": action, "output": "" }))
-            }
-            "git_fetch" | "git_pull" | "git_push" => {
-                if a.as_object().is_some_and(|m| !m.is_empty()) {
-                    return Err(err(format!("{verb} takes no arguments")));
-                }
-                self.check_approval()?;
-                Ok(
-                    json!({ "ok": true, "branch": self.control.branch, "output": "Everything up-to-date" }),
-                )
             }
             "git_hunk" => {
                 let rel = rel_path(s(a, "path"))?;

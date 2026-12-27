@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-//! Notepad++ Linux — Rust core library
+//! Notepatra — Rust core library
 //!
 //! Memory-safe backend for file I/O, text processing, encoding, search, hashing.
 //! Exposed to C++ via `extern "C"` FFI.
@@ -12,11 +12,15 @@ mod encoding;
 mod file_io;
 #[cfg(test)]
 mod fuzz;
+#[cfg(any(test, fuzzing))]
+pub mod fuzz_api;
 mod hash;
 mod html_fmt;
 mod json_fmt;
 mod json_repair;
 mod keygen;
+mod literal_search;
+mod office;
 mod search;
 mod sql_fmt;
 mod text_ops;
@@ -53,6 +57,10 @@ pub struct FileLoadResult {
     pub error_msg: *mut c_char,
     /// 1 if file was truncated due to size
     pub truncated: c_int,
+    /// Length in bytes of the longest line of `text` (`\n`, `\r\n` and a lone
+    /// `\r` end a line; the break itself is not counted). The editor opens a
+    /// file with a very long line read-only, since drawing one is slow.
+    pub max_line_len: u64,
 }
 
 /// Result of a search operation.
@@ -210,7 +218,8 @@ pub unsafe extern "C" fn npc_convert_whitespace(
     mode: c_int,
 ) -> TextResult {
     let input = unsafe { str_from_raw(text, text_len) };
-    let result = text_ops::convert_whitespace(input, tab_width as usize, mode);
+    let width = usize::try_from(tab_width).unwrap_or(1);
+    let result = text_ops::convert_whitespace(input, width, mode);
     text_to_result(result)
 }
 
@@ -440,6 +449,25 @@ pub unsafe extern "C" fn npc_diff(
     diff::compute_diff(l, r)
 }
 
+/// Like `npc_diff`; with `limit_ms > 0` it settles for a coarser diff after about that long
+/// and sets `cut_short`.
+///
+/// # Safety
+/// As for `npc_diff`.
+#[no_mangle]
+pub unsafe extern "C" fn npc_diff_limited(
+    left: *const c_char,
+    left_len: size_t,
+    right: *const c_char,
+    right_len: size_t,
+    limit_ms: c_int,
+) -> DiffResult {
+    let l = unsafe { str_from_raw(left, left_len) };
+    let r = unsafe { str_from_raw(right, right_len) };
+    let limit = u64::try_from(limit_ms).ok().filter(|&ms| ms > 0);
+    diff::compute_diff_limited(l, r, limit.map(std::time::Duration::from_millis))
+}
+
 /// Free a DiffResult.
 #[no_mangle]
 pub unsafe extern "C" fn npc_free_diff(result: DiffResult) {
@@ -520,6 +548,43 @@ pub unsafe extern "C" fn npc_format_json(
 ) -> TextResult {
     let input = unsafe { str_from_raw(text, text_len) };
     text_to_result(json_fmt::format_json(input, indent.clamp(0, 16) as usize))
+}
+
+/// Format JSON for the editor's long-line view: no 50 MB input limit, the
+/// output capped at `max_out` bytes. On success `*ok` is 1 and the result is
+/// the formatted text; otherwise `*ok` is 0 and the result is why (parse
+/// error with line/column, or the size cap). Free with npc_free_text_result.
+#[no_mangle]
+pub unsafe extern "C" fn npc_format_json_capped(
+    text: *const c_char,
+    text_len: size_t,
+    indent: c_int,
+    max_out: u64,
+    ok: *mut c_int,
+) -> TextResult {
+    let bytes = if text.is_null() || text_len == 0 {
+        &[][..]
+    } else {
+        unsafe { slice::from_raw_parts(text as *const u8, text_len) }
+    };
+    let cap = usize::try_from(max_out).unwrap_or(usize::MAX);
+    // The editor's bytes are checked here, not assumed: a document can hold
+    // bytes that are not UTF-8.
+    let (done, out) = match std::str::from_utf8(bytes) {
+        Err(e) => (
+            0,
+            format!("not valid JSON: byte {} is not UTF-8", e.valid_up_to()),
+        ),
+        Ok(input) => match json_fmt::pretty_capped(input, indent.clamp(0, 16) as usize, cap) {
+            Ok(s) => (1, s),
+            Err(e) if e.msg.starts_with("left unchanged") => (0, e.msg),
+            Err(e) => (0, format!("not valid JSON: {}", e.describe(input))),
+        },
+    };
+    if !ok.is_null() {
+        unsafe { *ok = done };
+    }
+    text_to_result(out)
 }
 
 /// Strict JSON validation. Returns an empty string when the input is valid
@@ -706,6 +771,59 @@ pub unsafe extern "C" fn npc_translit_load_pack(
 }
 
 // ═══════════════════════════════════════════════════════════
+// Word / Excel / OpenDocument compare (office.rs)
+// ═══════════════════════════════════════════════════════════
+
+/// Bytes from a (ptr, len) pair; NULL or 0 is the empty slice.
+unsafe fn bytes_or_empty<'a>(ptr: *const c_char, len: size_t) -> &'a [u8] {
+    if ptr.is_null() || len == 0 {
+        &[]
+    } else {
+        unsafe { slice::from_raw_parts(ptr as *const u8, len) }
+    }
+}
+
+/// Run an office job, turning a panic into an error object so it never
+/// crosses the C boundary.
+fn office_guard(f: impl FnOnce() -> String) -> TextResult {
+    let json = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)).unwrap_or_else(|_| {
+        office::error_json("internal", "internal error while reading the file")
+    });
+    text_to_result(json)
+}
+
+/// Compare two versions of a .xlsx/.ods or .docx/.odt file (JSON, see
+/// notepad_core.h). Either side may be empty (file added / deleted).
+/// kind: 0 = detect, 1 = spreadsheet expected, 2 = document expected.
+/// Free with npc_free_text_result.
+#[no_mangle]
+pub unsafe extern "C" fn npc_office_diff(
+    old_data: *const c_char,
+    old_len: size_t,
+    new_data: *const c_char,
+    new_len: size_t,
+    kind: c_int,
+) -> TextResult {
+    let old = unsafe { bytes_or_empty(old_data, old_len) };
+    let new = unsafe { bytes_or_empty(new_data, new_len) };
+    office_guard(|| office::diff_json(old, new, kind, &office::Limits::default()))
+}
+
+/// Read one version: every sheet with its cells, or every paragraph (JSON,
+/// see notepad_core.h). max_items caps the cells/items listed (0 = 200000).
+/// Free with npc_free_text_result.
+#[no_mangle]
+pub unsafe extern "C" fn npc_office_read(
+    data: *const c_char,
+    len: size_t,
+    kind: c_int,
+    max_items: size_t,
+) -> TextResult {
+    let bytes = unsafe { bytes_or_empty(data, len) };
+    office_guard(|| office::read_json(bytes, kind, max_items, &office::Limits::default()))
+}
+
+// ═══════════════════════════════════════════════════════════
 // Memory management — C++ must call these to free Rust allocations
 // ═══════════════════════════════════════════════════════════
 
@@ -798,12 +916,35 @@ fn error_result(msg: &str) -> FileLoadResult {
         status: 3,
         error_msg: CString::new(msg).unwrap_or_default().into_raw(),
         truncated: 0,
+        max_line_len: 0,
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // An rlib next to the staticlib made cargo drop `lto` (the .a went 20 -> 95 MB); CI's fuzz sed matches this line.
+    #[test]
+    fn shipped_manifest_keeps_lto() {
+        // A Windows checkout has CRLF line ends.
+        let toml = include_str!("../Cargo.toml").replace("\r\n", "\n");
+        let types: Vec<&str> = toml.lines().filter(|l| l.contains("crate-type")).collect();
+        assert_eq!(
+            types,
+            [r#"crate-type = ["staticlib"]"#],
+            "rust-core/Cargo.toml"
+        );
+        let release = toml
+            .split("\n[profile.release]\n")
+            .nth(1)
+            .expect("[profile.release]");
+        let release = release.split("\n[").next().unwrap_or_default();
+        assert!(
+            release.lines().any(|l| l.trim() == "lto = true"),
+            "{release}"
+        );
+    }
 
     /// Reconstruct the exact bytes a C++ caller would read via
     /// `QString::fromUtf8(r.text, r.text_len)`, then free the result the same
@@ -848,5 +989,58 @@ mod tests {
         let r = text_to_result(String::new());
         assert_eq!(r.text_len, 0);
         unsafe { npc_free_text_result(r) };
+    }
+
+    #[test]
+    fn format_json_capped_reports_success_and_refusals() {
+        let mut ok: c_int = -1;
+        let input = b"{\"a\":[1,2]}";
+        let r = unsafe {
+            npc_format_json_capped(
+                input.as_ptr() as *const c_char,
+                input.len(),
+                2,
+                u64::MAX,
+                &mut ok,
+            )
+        };
+        let out = unsafe { std::slice::from_raw_parts(r.text as *const u8, r.text_len) }.to_vec();
+        unsafe { npc_free_text_result(r) };
+        assert_eq!(ok, 1);
+        assert_eq!(
+            String::from_utf8(out).unwrap(),
+            "{\n  \"a\": [\n    1,\n    2\n  ]\n}"
+        );
+
+        let bad = b"{\"a\":}";
+        let r = unsafe {
+            npc_format_json_capped(
+                bad.as_ptr() as *const c_char,
+                bad.len(),
+                2,
+                u64::MAX,
+                &mut ok,
+            )
+        };
+        let msg = String::from_utf8(
+            unsafe { std::slice::from_raw_parts(r.text as *const u8, r.text_len) }.to_vec(),
+        )
+        .unwrap();
+        unsafe { npc_free_text_result(r) };
+        assert_eq!(ok, 0);
+        assert!(msg.starts_with("not valid JSON: line 1"), "{msg}");
+
+        let not_utf8 = b"[\"\xff\"]";
+        let r = unsafe {
+            npc_format_json_capped(
+                not_utf8.as_ptr() as *const c_char,
+                not_utf8.len(),
+                2,
+                u64::MAX,
+                &mut ok,
+            )
+        };
+        unsafe { npc_free_text_result(r) };
+        assert_eq!(ok, 0);
     }
 }

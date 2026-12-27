@@ -26,6 +26,7 @@
 #include <QRadioButton>
 #include <QSignalBlocker>
 #include <QSpinBox>
+#include <QStackedWidget>
 #include <QStyleOptionGroupBox>
 #include <QTabWidget>
 #include <QUrl>
@@ -221,6 +222,33 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     cbWelcomeOnStart->setChecked(cfg.showWelcomeOnStartup);
     welcomeLay->addWidget(cbWelcomeOnStart);
     gLayout->addWidget(welcomeGroup);
+
+    auto *a11yGroup = new QGroupBox(tr("Accessibility"));
+    auto *a11yLay = new QVBoxLayout(a11yGroup);
+    auto *a11yRow = new QHBoxLayout;
+    auto *a11yLabel = new QLabel(tr("Screen-reader support:"));
+    auto *a11yCombo = new QComboBox;
+    a11yCombo->setObjectName(QStringLiteral("screenReaderSupportCombo"));
+    a11yCombo->addItem(tr("Automatic"), QStringLiteral("automatic"));
+    a11yCombo->addItem(tr("Always on"), QStringLiteral("always"));
+    a11yCombo->setCurrentIndex(cfg.screenReaderSupport == QLatin1String("always") ? 1 : 0);
+    a11yLabel->setBuddy(a11yCombo);
+    a11yRow->addWidget(a11yLabel);
+    a11yRow->addWidget(a11yCombo);
+    a11yRow->addStretch();
+    a11yLay->addLayout(a11yRow);
+    // The explanation goes in the tooltip and the accessible description (what
+    // a screen reader announces with the box), not on the page: as a visible
+    // note it made General the tallest page and the whole dialog taller.
+    const QString a11yWhy =
+        tr("Automatic gives a screen reader the full text of each editor while the system "
+           "reports one running, and keeps very large files fast otherwise. Choose Always on "
+           "if your assistive technology is not detected; typing in very large files is then "
+           "slower.");
+    a11yLabel->setToolTip(a11yWhy);
+    a11yCombo->setToolTip(a11yWhy);
+    a11yCombo->setAccessibleDescription(a11yWhy);
+    gLayout->addWidget(a11yGroup);
 
     gLayout->addStretch();
     tabs->addTab(general, tr("General"));
@@ -602,6 +630,7 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
         cfg2.doubleClickToCloseTab = cbDoubleClickClose->isChecked();
         cfg2.tabsClosable          = cbTabsClosable->isChecked();
         cfg2.showWelcomeOnStartup  = cbWelcomeOnStart->isChecked();
+        cfg2.screenReaderSupport   = a11yCombo->currentData().toString();
 
         // Editing
         cfg2.fontFamily            = fontFamilyCombo->currentFont().family();
@@ -681,4 +710,37 @@ PreferencesDialog::PreferencesDialog(QWidget *parent) : QDialog(parent) {
     for (QGroupBox *box : findChildren<QGroupBox *>()) box->setStyle(titleStyle);
     ensurePolished();
     setMinimumSize(minimumSize().expandedTo(layout->totalMinimumSize()));
+}
+
+// A wrapped note counts only through height-for-width, which the minimum set
+// in the constructor leaves out (and Qt asks a tab page for it only when the
+// page in front has a note of its own). The explicit minimum also stops the
+// layout from raising it when the window gains a strip later (the on-screen
+// keyboard toggle adds one under the content when the dialog is shown). A
+// page then got less height than it needs and the layout crushed the controls
+// above its note (combos at half height). The minimum height covers every page
+// at the minimum width; any wider, the notes wrap into fewer lines. Runs only
+// while shown: then the layout has placed the page in front, whose width every
+// page shares (before that its width is a placeholder).
+void PreferencesDialog::keepPagesWhole() {
+    if (!isVisible()) return;
+    auto *tabs = findChild<QTabWidget *>(QString(), Qt::FindDirectChildrenOnly);
+    QWidget *front = tabs ? tabs->currentWidget() : nullptr;
+    auto *stack = front ? qobject_cast<QStackedWidget *>(front->parentWidget()) : nullptr;
+    if (!layout() || !stack || front->width() <= 0) return;
+    const int pageWidth = front->width() - (width() - minimumWidth());
+    int tallest = stack->minimumSizeHint().height();  // what the minimum counts now
+    const int counted = tallest;
+    for (int i = 0; i < tabs->count(); ++i)
+        tallest = qMax(tallest, tabs->widget(i)->heightForWidth(pageWidth));
+    const int need = layout()->totalMinimumSize().height() + (tallest - counted);
+    if (need > minimumHeight()) setMinimumHeight(need);
+}
+
+bool PreferencesDialog::event(QEvent *e) {
+    const bool done = QDialog::event(e);
+    // Show: after the keyboard toggle took its strip. LayoutRequest: margins
+    // or text (a live language switch) changed.
+    if (e->type() == QEvent::Show || e->type() == QEvent::LayoutRequest) keepPagesWhole();
+    return done;
 }

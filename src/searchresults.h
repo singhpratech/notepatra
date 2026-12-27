@@ -10,12 +10,12 @@
 #include <QHash>
 
 /**
- * Search Results panel — shows at bottom of editor like Notepad++.
+ * Search Results panel — docked at the bottom of the editor.
  * Double-click any result line to jump to that exact match.
  *
  * v0.1.45 — header now has a red ✕ close button on the right that
  * hides the panel (closeRequested signal). Each search becomes a new
- * top-level "session" item in the tree (Notepad++-style stacked
+ * top-level "session" item in the tree (stacked
  * history); previous sessions auto-collapse, capped at 10.
  */
 class SearchResultsPanel : public QWidget {
