@@ -1529,6 +1529,9 @@ static void testAgentFixLoop(MockOllama &mock, const QString &ws) {
 static void takeScreenshots(MockOllama &mock, const QString &ws, const QString &dir) {
     std::printf("\n-- screenshots into %s\n", qPrintable(dir));
     QDir().mkpath(dir);
+    // NOTEPATRA_TEST_THEME=Light|Dark|Monokai; the cards read the app theme.
+    if (qEnvironmentVariableIsSet("NOTEPATRA_TEST_THEME"))
+        Config::instance().theme = qEnvironmentVariable("NOTEPATRA_TEST_THEME");
     QWidget top;
     auto *lay = new QVBoxLayout(&top);
     AIPanel *p = makePanel(mock, ws);
