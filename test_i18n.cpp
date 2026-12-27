@@ -423,9 +423,12 @@ private slots:
         // Text widths are meaningless without a font: every glyph is a box.
         if (noRealFonts())
             QSKIP("no fonts in this platform plugin: group title widths not checked");
+        // initStyleOption is protected: reached through a member pointer, so a
+        // plain QGroupBox is never cast to a type it is not.
         struct Box : QGroupBox {
             using QGroupBox::initStyleOption;
         };
+        const auto initOption = &Box::initStyleOption;
         QStringList codes{UiLanguage::englishCode()};
         for (const UiLanguage::Language &l : UiLanguage::availableLanguages()) codes << l.code;
         QVERIFY(codes.contains(QStringLiteral("es")) && codes.contains(QStringLiteral("pt_BR")));
@@ -448,7 +451,7 @@ private slots:
                     if (g->title().isEmpty()) continue;
                     ++titled;
                     QStyleOptionGroupBox opt;
-                    static_cast<Box *>(g)->initStyleOption(&opt);
+                    (g->*initOption)(&opt);
                     const QRect label = g->style()->subControlRect(QStyle::CC_GroupBox, &opt,
                                                                    QStyle::SC_GroupBoxLabel, g);
                     QString shown = g->title();

@@ -16,6 +16,7 @@
 #include "config.h"
 #include "large_doc.h"
 #include "rustbridge.h"
+#include "test_sanitizer.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -576,6 +577,10 @@ static long statusKb(const char *key) {
 // in a quiet process.
 static void testPeakMemory() {
     std::printf("-- opening a large file needs about 3x its size at the peak\n");
+#ifdef NP_UNDER_ASAN
+    std::printf("     not measured: AddressSanitizer's own memory is in every figure\n");
+    return;
+#endif
     setCfg(true);
     const QString big = writeCsv("mem.csv", 64 * MiB);
     const double size = QFileInfo(big).size() / 1024.0;

@@ -25,6 +25,7 @@ class Editor : public QsciScintilla {
     Q_OBJECT
 public:
     explicit Editor(QWidget *parent = nullptr);
+    ~Editor() override;
 
     bool loadFile(const QString &path, QString *errorOut = nullptr);
     bool saveFile(const QString &path = QString());

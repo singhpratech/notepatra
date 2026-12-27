@@ -1870,16 +1870,22 @@ int main(int argc, char **argv) {
                     waitFor([&reset, model]() { return reset && !model->isLoading(); }, 30000);
                     settle();
                     pump(300);
+                    waitFor([model]() { return !model->isLoading() && model->rowCount() > 0; },
+                            30000);
+                    pump(100);
                     const QModelIndex shown = view->indexAt(QPoint(1, 1));
                     check("at the top, a new commit shows up at the top",
                           shown.row() == 0 &&
                               shown.sibling(0, GitHistoryModel::ColSubject).data().toString() ==
                                   "made in a terminal",
-                          QString("top row %1: %2")
+                          QString("top row %1: %2 (%3 rows, loading %4, reloaded %5)")
                               .arg(shown.row())
                               .arg(shown.sibling(shown.row(), GitHistoryModel::ColSubject)
                                        .data()
-                                       .toString()));
+                                       .toString())
+                              .arg(model->rowCount())
+                              .arg(model->isLoading())
+                              .arg(reset));
                 }
             } else {
                 check("the long history scrolled past 1,300 rows", false,

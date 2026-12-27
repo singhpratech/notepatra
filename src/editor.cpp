@@ -429,6 +429,12 @@ static void installTextViewAccessible() {
                      &fullSupportChanged);
 }
 
+// QScintilla's destructor still sends notices (it closes an open list), and
+// Qt drops this editor's own connections only after it: drop them first.
+Editor::~Editor() {
+    disconnect(this, nullptr, this, nullptr);
+}
+
 Editor::Editor(QWidget *parent) : QsciScintilla(parent) {
     m_fullModMask = long(SendScintilla(SCI_GETMODEVENTMASK));
     m_settleTimer = new QTimer(this);

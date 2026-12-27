@@ -45,13 +45,7 @@
 #include <thread>
 #include <unistd.h>
 
-#if defined(__SANITIZE_ADDRESS__)
-#define NP_UNDER_ASAN 1
-#elif defined(__has_feature)
-#if __has_feature(address_sanitizer)
-#define NP_UNDER_ASAN 1
-#endif
-#endif
+#include "test_sanitizer.h"
 
 namespace {
 
