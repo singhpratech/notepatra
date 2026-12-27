@@ -355,6 +355,43 @@ pub fn search(data: &[u8]) {
     }
     let bogus = [(from, to), (to, from), (0, len), (len, usize::MAX)];
     let _ = search::replace_spans(&hay, &pattern, cs, repl, &bogus);
+
+    // The linear literal search against the regex it stands in for, at the
+    // pattern's length and repeated past LONG_NEEDLE. Kept to sizes where the
+    // regex's own quadratic case stays fast.
+    if !is_regex && !pattern.is_empty() {
+        let long = pattern.repeat(crate::literal_search::LONG_NEEDLE / pattern.len() + 1);
+        for needle in [pattern.as_str(), long.as_str()] {
+            let lit = regex::escape(needle);
+            if hay.len().saturating_mul(needle.len()) <= 2_000_000 {
+                let pat = if ww {
+                    format!(r"\b(?:{lit})\b")
+                } else {
+                    lit.clone()
+                };
+                if let Ok(re) = regex::RegexBuilder::new(&pat)
+                    .case_insensitive(!cs)
+                    .size_limit(1 << 26)
+                    .build()
+                {
+                    let want: Vec<_> = re.find_iter(&hay).map(|m| (m.start(), m.end())).collect();
+                    let got = crate::literal_search::spans(hay.as_bytes(), needle, !cs, ww);
+                    assert_eq!(got, want, "linear literal vs regex");
+                }
+            }
+            if raw.len().saturating_mul(needle.len()) <= 2_000_000 {
+                if let Ok(re) = regex::bytes::RegexBuilder::new(&lit)
+                    .case_insensitive(true)
+                    .size_limit(1 << 26)
+                    .build()
+                {
+                    let want: Vec<_> = re.find_iter(raw).map(|m| (m.start(), m.end())).collect();
+                    let got = crate::literal_search::spans(raw, needle, true, false);
+                    assert_eq!(got, want, "linear literal vs regex on raw bytes");
+                }
+            }
+        }
+    }
 }
 
 // ── Line diff ─────────────────────────────────────────────

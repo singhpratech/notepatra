@@ -19,6 +19,7 @@ mod html_fmt;
 mod json_fmt;
 mod json_repair;
 mod keygen;
+mod literal_search;
 mod office;
 mod search;
 mod sql_fmt;
