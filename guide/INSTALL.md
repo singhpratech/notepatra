@@ -72,6 +72,18 @@ Local Ollama, local llama.cpp, self-hosted Ollama on the LAN, and any other Open
 
 On Linux the two flavors share the same `notepatra` binary name on disk; `apt` Conflicts ensures only one of `notepatra` / `notepatra-local-ai` is installed at a time, swap transactionally with `sudo apt install ./notepatra-local-ai_0.1.141_amd64.deb`. On Windows the two MSIs are independent products (different UpgradeCode + ProductName + install dir) so they can coexist if needed; admins typically push one or the other based on policy. `notepatra --version` self-identifies the build by name — only the bare lite build carries an edition suffix: `Notepatra Lite v0.1.141` for the lite build and `Notepatra v0.1.141` for the full build (DuckDB bundled), plus `Notepatra Local AI Lite v0.1.141` / `Notepatra Local AI v0.1.141` for the cloud-free (local-ai) builds; the same name shows in the window title bar and the About dialog.
 
+## On a Mac: where Preferences is
+
+macOS puts every app's preferences in the menu named after the app, next to the Apple menu. So on a Mac, Preferences is **not** in Notepatra's Settings menu:
+
+| What you want | Windows and Linux | macOS |
+|---|---|---|
+| Preferences | Settings > Preferences… | **Notepatra > Preferences…** or ⌘, |
+| About Notepatra | Help > About Notepatra | Notepatra > About Notepatra |
+| Quit | File > Exit or Alt+F4 | Notepatra > Quit Notepatra or ⌘Q |
+
+Manage Fonts…, Theme and Tab Settings stay in the Settings menu, and the tabs inside Preferences are the same everywhere. Wherever the docs say *Settings > Preferences > …*, on a Mac open *Notepatra > Preferences…* and carry on from the same tab.
+
 ## Verify your download
 
 Every release ships with **SHA-256 checksums**, **Sigstore (cosign) signatures**, and **SLSA build provenance**. The `install.sh` and `install.ps1` scripts above already verify SHA-256 automatically and refuse to install on mismatch — but if you downloaded manually you should verify yourself.

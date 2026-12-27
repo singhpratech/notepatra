@@ -210,6 +210,14 @@
         },
         {
           "@type": "Question",
+          "name": "Where is Preferences in Notepatra on a Mac?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On macOS, Preferences is in the Notepatra menu next to the Apple menu (Notepatra > Preferences...), or press Cmd+comma. macOS puts every app's preferences there, so it is not in the Settings menu on a Mac. About Notepatra and Quit Notepatra (Cmd+Q) are in the same menu. On Windows and Linux it is Settings > Preferences."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "Who built Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
@@ -311,7 +319,7 @@
             <div>
                 <div class="section-label">10 languages</div>
                 <h2 id="speaks-title">Notepatra speaks your language</h2>
-                <p>Menus, dialogs, the AI panel and Preferences, in English and nine more languages. Pick yours in <strong>Settings › Preferences › General › Language</strong>; it takes effect at once, without a restart.</p>
+                <p>Menus, dialogs, the AI panel and Preferences, in English and nine more languages. Pick yours in <strong>Settings › Preferences › General › Language</strong>; it takes effect at once, without a restart. On a Mac: <strong>Notepatra › Preferences…</strong> (or ⌘,), then General › Language.</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
                     <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
@@ -623,7 +631,7 @@
                         <div>• <a href="https://azure.microsoft.com/en-us/products/ai-foundry/models/openai/" style="color: var(--c-accent); text-decoration: none;"><strong>Azure OpenAI</strong></a></div><div style="color: var(--text-dim);">enterprise Azure resource + deployment</div>
                     </div>
                     <div style="margin-top: 14px; font-size: 12px; color: var(--text-dim); border-top: 1px solid rgba(204,120,92,0.18); padding-top: 12px;">
-                        <strong>Plus any OpenAI-compatible server</strong> — point the <code>llama.cpp</code> entry at any URL/port via Settings → Preferences → AI. Notepatra speaks the standard OpenAI <code>/v1/chat/completions</code> protocol.
+                        <strong>Plus any OpenAI-compatible server</strong> — point the <code>llama.cpp</code> entry at any URL/port via Settings → Preferences → AI (on a Mac: Notepatra → Preferences… → AI). Notepatra speaks the standard OpenAI <code>/v1/chat/completions</code> protocol.
                     </div>
                 </div>
             </div>
@@ -1055,6 +1063,10 @@
             <div class="feature-card">
                 <h3>Does my code go to the cloud?</h3>
                 <p>By default no — Notepatra is local-first. Pick a local AI backend (Ollama on <code>localhost:11434</code> or llama.cpp's llama-server on <code>localhost:8080</code>) and nothing leaves your machine. The llama.cpp entry also accepts a user-configured URL, so you can route it to any OpenAI-compatible server you've installed (those are separate programs you install and license). Cloud backends (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) are <strong>opt-in</strong> from the AI dock dropdown. Even when you opt in, the v0.1.55 credential scrubber strips API keys / tokens / private-key blocks from any code or chat content before it leaves the machine, and the "Auto-attach open file" toggle (default OFF, Coding mode only) controls whether the active editor file is even visible to the model. Verifiable with <code style="color:var(--green);font-size:12px;">strace</code>.</p>
+            </div>
+            <div class="feature-card" id="mac-preferences">
+                <h3>Where is Preferences on a Mac?</h3>
+                <p>In the <strong>Notepatra</strong> menu, right next to the Apple menu: <strong>Notepatra › Preferences…</strong>, or press <strong>⌘,</strong> anywhere in the app. macOS puts every app's preferences there, so on a Mac it is not in the Settings menu. About Notepatra and Quit Notepatra (⌘Q) are in the same menu. Where the docs say Settings › Preferences › AI, a Mac user opens Notepatra › Preferences… › AI.</p>
             </div>
             <div class="feature-card">
                 <h3>What languages does Notepatra highlight?</h3>

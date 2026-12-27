@@ -215,6 +215,14 @@
             "@type": "Answer",
             "text": "Notepatraは、Prateek Singhが構想し、現在もメンテナンスしています。メンテナー1人によるオープンソースプロジェクトで、GPL-3.0のもとでずっと無料です。"
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Mac では環境設定はどこにありますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "macOS では、環境設定は Apple メニューの隣にある Notepatra メニュー（Notepatra > 設定...）にあり、Cmd+カンマでも開けます。macOS ではアプリの設定はこのメニューに置かれるため、Mac では「設定」メニューには表示されません。「Notepatra について」と「Notepatra を終了」（Cmd+Q）も同じメニューにあります。"
+          }
         }
       ]
     }
@@ -311,7 +319,7 @@
             <div>
                 <div class="section-label">10言語に対応</div>
                 <h2 id="speaks-title">Notepatraは日本語でも使えます</h2>
-                <p>メニュー、ダイアログ、AIパネル、環境設定を、英語とほか9つの言語で表示できます。言語は<strong>設定 › 環境設定 › 全般 › 言語</strong>で選べます。設定はすぐに反映され、再起動は不要です。</p>
+                <p>メニュー、ダイアログ、AIパネル、環境設定を、英語とほか9つの言語で表示できます。言語は<strong>設定 › 環境設定 › 全般 › 言語</strong>で選べます。設定はすぐに反映され、再起動は不要です。Mac では <strong>Notepatra › 設定…</strong>（または ⌘,）を開き、全般 › 言語 を選びます。</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
                     <a href="/ja/" hreflang="ja" lang="ja" aria-current="true">日本語</a>
@@ -1025,6 +1033,10 @@
             <div class="feature-card">
                 <h3>Notepatraとは何ですか？</h3>
                 <p>Notepatraは、Qt5 + QScintillaベースのネイティブコードエディターです。処理の要となる部分（メモリマップによる入出力、Aho-Corasickによる検索、Myers差分、フォーマッター）は独自のC++17/Rustコアで動きます。単一のコードベースから、Linux x64 / ARM64、macOS（Apple Silicon）、Windows x64で動作します。実行ファイル本体は約18 MB で、Electronランタイムなし、テレメトリーなし、アカウント登録も不要です。ローカル優先のAIを内蔵しており、Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI、Ollama Cloudから選べます。v0.1.141の時点で、238種類のファイル形式・82言語のレキサー、CSVファイルとインメモリのSQLiteエンジンですぐに使えるデータ分析モード（FullのダウンロードにはすべてのプラットフォームでDuckDB v1.1.3エンジンを同梱）、read / list / search / write / apply_diffのツールを備えたエージェント型のコーディングモード、「質問」「コンポーズ」「エージェント」の3つのセグメント（コンポーズの編集は適用前に確認）+ Ctrl+Iによるインライン編集、マルチカーソル、AIが使うGitツール（読み取り専用：status / diff / log / branch / show）を備えています。</p>
+            </div>
+            <div class="feature-card" id="mac-preferences">
+                <h3>Mac では環境設定はどこにありますか？</h3>
+                <p>Apple メニューのすぐ隣にある <strong>Notepatra</strong> メニューの <strong>Notepatra › 設定…</strong> です。アプリのどこからでも <strong>⌘,</strong> で開けます。macOS ではアプリの設定はこのメニューに置かれるため、Mac では「設定」メニューには表示されません。「Notepatra について」と「Notepatra を終了」（⌘Q）も同じメニューにあります。</p>
             </div>
             <div class="feature-card">
                 <h3>本当に無料ですか？何か裏があるのでは？</h3>

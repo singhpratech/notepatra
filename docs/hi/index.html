@@ -215,6 +215,14 @@
             "@type": "Answer",
             "text": "Notepatra की परिकल्पना Prateek Singh ने की और वही इसका रखरखाव करते हैं। यह एक ही मेंटेनर वाला ओपन-सोर्स प्रोजेक्ट है, GPL-3.0 के तहत हमेशा के लिए मुफ़्त।"
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Mac पर प्रेफ़रेंसेज़ कहाँ हैं?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "macOS पर प्रेफ़रेंसेज़ Apple मेन्यू के बगल वाले Notepatra मेन्यू में हैं (Notepatra > Preferences...), या Cmd+कॉमा दबाएँ। macOS हर ऐप की प्रेफ़रेंसेज़ वहीं रखता है, इसलिए Mac पर ये सेटिंग्स मेन्यू में नहीं मिलतीं। About Notepatra और Quit Notepatra (Cmd+Q) भी इसी मेन्यू में हैं।"
+          }
         }
       ]
     }
@@ -311,7 +319,7 @@
             <div>
                 <div class="section-label">10 भाषाएँ</div>
                 <h2 id="speaks-title">Notepatra अब आपकी भाषा बोलता है</h2>
-                <p>मेन्यू, डायलॉग, AI पैनल और प्रेफ़रेंसेज़ — अब अंग्रेज़ी के अलावा हिन्दी समेत नौ और भाषाओं में। अपनी भाषा <strong>सेटिंग्स › प्रेफ़रेंसेज़ › सामान्य › भाषा</strong> में चुनें; यह तुरंत लागू हो जाती है, दोबारा शुरू करने की ज़रूरत नहीं।</p>
+                <p>मेन्यू, डायलॉग, AI पैनल और प्रेफ़रेंसेज़ — अब अंग्रेज़ी के अलावा हिन्दी समेत नौ और भाषाओं में। अपनी भाषा <strong>सेटिंग्स › प्रेफ़रेंसेज़ › सामान्य › भाषा</strong> में चुनें; यह तुरंत लागू हो जाती है, दोबारा शुरू करने की ज़रूरत नहीं। Mac पर: <strong>Notepatra › Preferences…</strong> (या ⌘,), फिर सामान्य › भाषा।</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a>
                     <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
@@ -1036,6 +1044,10 @@
             <div class="feature-card">
                 <h3>Notepatra क्या है?</h3>
                 <p>Notepatra, Qt5 + QScintilla पर बना एक नेटिव कोड एडिटर है, जिसके सबसे ज़्यादा चलने वाले हिस्सों (मेमोरी-मैप्ड I/O, Aho-Corasick खोज, Myers diff, फ़ॉर्मेटर) के लिए अपना मौलिक C++17/Rust कोर है। एक ही कोडबेस से Linux x64 / ARM64, macOS Apple Silicon और Windows x64 पर चलता है। सिर्फ़ एक्ज़िक्यूटेबल ~18 MB की, न Electron रनटाइम, न टेलीमेट्री, न कोई ज़रूरी अकाउंट। लोकल-फ़र्स्ट AI पहले से मौजूद है: Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI या Ollama Cloud में से चुनें। v0.1.141 के अनुसार: 238 फ़ाइल प्रकार · 82 भाषा लेक्सर, डेटा विश्लेषक मोड जो CSV फ़ाइलों और इन-मेमोरी SQLite इंजन पर तुरंत काम करता है (Full डाउनलोड में हर प्लेटफ़ॉर्म पर DuckDB v1.1.3 इंजन साथ आता है), read / list / search / write / apply_diff टूल वाला एजेंटिक कोडिंग मोड, पूछें / कंपोज़ / एजेंट हिस्से (कंपोज़ के बदलाव लागू होने से पहले आप देखते हैं) + Ctrl+I से इनलाइन एडिट, मल्टी-कर्सर, और AI से चलने वाले git टूल (केवल-पठन: status / diff / log / branch / show)।</p>
+            </div>
+            <div class="feature-card" id="mac-preferences">
+                <h3>Mac पर प्रेफ़रेंसेज़ कहाँ हैं?</h3>
+                <p>Apple मेन्यू के ठीक बगल वाले <strong>Notepatra</strong> मेन्यू में: <strong>Notepatra › Preferences…</strong>, या ऐप में कहीं से भी <strong>⌘,</strong> दबाएँ। macOS हर ऐप की प्रेफ़रेंसेज़ वहीं रखता है, इसलिए Mac पर ये सेटिंग्स मेन्यू में नहीं मिलतीं। About Notepatra और Quit Notepatra (⌘Q) भी इसी मेन्यू में हैं।</p>
             </div>
             <div class="feature-card">
                 <h3>क्या यह सच में मुफ़्त है? इसमें पेंच क्या है?</h3>

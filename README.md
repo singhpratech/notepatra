@@ -110,7 +110,7 @@ An AI assistant in a side dock (`Ctrl+Shift+A`) that runs on **your** machine by
 
 ### The interface in 10 languages, switched live
 
-English, हिन्दी, 日本語, 한국어, Français, Español, Deutsch, Português (Brasil), 简体中文 and Русский. Change it in Preferences and the whole app follows at once: **no restart**, nothing lost. Hindi goes further, with Devanagari digits in the status bar and search counts.
+English, हिन्दी, 日本語, 한국어, Français, Español, Deutsch, Português (Brasil), 简体中文 and Русский. Change it in Preferences (on a Mac: **Notepatra › Preferences…** or ⌘,) and the whole app follows at once: **no restart**, nothing lost. Hindi goes further, with Devanagari digits in the status bar and search counts.
 [Read more →](guide/LANGUAGES.md#the-interface-in-10-languages)
 
 <p align="center">

@@ -474,6 +474,7 @@
       <li><a href="#first-launch">First launch</a></li>
       <li><a href="#lite-vs-full">Lite vs Full + packs (v0.1.64+)</a></li>
       <li><a href="#ui-overview">UI overview</a></li>
+      <li><a href="#mac-menus">Preferences on a Mac</a></li>
     </ul>
 
     <div class="section-label">Editor</div>
@@ -571,7 +572,7 @@
   <h2 id="introduction" class="anchor-target">Introduction</h2>
   <p>Notepatra is a <strong>native</strong> code editor written in C++17 with a Rust core for the heavy-lifting (memory-mapped file I/O, Aho-Corasick search, Myers diff, formatters). It targets <strong>Linux x64 / ARM64, macOS Apple Silicon, and Windows x64</strong>. The bare executable is ~18 MB (18.8 MB on Linux x64) on each platform; downloads range 7.7 MB (Linux ARM64) to ~51.1 MB (Windows MSI with Qt DLLs bundled).</p>
   <p>Unlike Electron-based editors, Notepatra does not ship a browser runtime. It uses Qt5 + QScintilla — a battle-tested Scintilla-based editor engine — so 238 file types, 82 language lexers, brace matching, folding, and code completion are built in.</p>
-  <p>Unlike cloud-first editors, Notepatra's AI is <strong>local-first</strong>. The AI dock dropdown ships <strong>six backends</strong>: <a href="https://ollama.com">Ollama</a> (default · <code>localhost:11434</code>), <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>'s llama-server (loads any GGUF directly · <code>localhost:8080</code>), <a href="https://openrouter.ai">OpenRouter</a> (cloud · 100+ models — Claude, GPT, Gemini, Grok, Kimi, …), <a href="https://ollama.com/cloud">Ollama Cloud</a> (cloud · gpt-oss:120b, qwen3-coder:480b, deepseek-v3.1:671b), <a href="https://openai.com">OpenAI</a> direct, and <a href="https://azure.microsoft.com/en-us/products/ai-foundry/models/openai/">Azure OpenAI</a> (enterprise). The <code>llama.cpp</code> entry also accepts a user-configured base URL via Settings → Preferences → AI, so it can reach any OpenAI-compatible HTTP server you've installed. Nothing leaves your computer unless you pick a cloud backend. No mandatory API keys, no subscription, no telemetry.</p>
+  <p>Unlike cloud-first editors, Notepatra's AI is <strong>local-first</strong>. The AI dock dropdown ships <strong>six backends</strong>: <a href="https://ollama.com">Ollama</a> (default · <code>localhost:11434</code>), <a href="https://github.com/ggml-org/llama.cpp">llama.cpp</a>'s llama-server (loads any GGUF directly · <code>localhost:8080</code>), <a href="https://openrouter.ai">OpenRouter</a> (cloud · 100+ models — Claude, GPT, Gemini, Grok, Kimi, …), <a href="https://ollama.com/cloud">Ollama Cloud</a> (cloud · gpt-oss:120b, qwen3-coder:480b, deepseek-v3.1:671b), <a href="https://openai.com">OpenAI</a> direct, and <a href="https://azure.microsoft.com/en-us/products/ai-foundry/models/openai/">Azure OpenAI</a> (enterprise). The <code>llama.cpp</code> entry also accepts a user-configured base URL via Settings → Preferences → AI (on a Mac: <a href="#mac-menus">Notepatra → Preferences…</a> → AI), so it can reach any OpenAI-compatible HTTP server you've installed. Nothing leaves your computer unless you pick a cloud backend. No mandatory API keys, no subscription, no telemetry.</p>
   <p><strong>The AI runs as an agent.</strong> Click <strong>Coding</strong> in the AI dock header (with a workspace open and a tool-capable model) and the model gets up to 13 native tools — file tools <code>read_file</code>, <code>list_dir</code>, <code>write_file</code>, <code>search</code>, <code>apply_diff</code>; data tools <code>query_sql</code>, <code>csv_query</code>, <code>generate_chart</code>; and read-only git tools <code>git_status</code>, <code>git_diff</code>, <code>git_log</code>, <code>git_branch_list</code>, <code>git_show</code> — plus three-layer path safety, a 25-call hard cap per turn, and persistent per-workspace chat history. See <a href="#ai-coding-mode">Coding Mode (agentic)</a> below for the full surface.</p>
 
   <div class="callout info">
@@ -874,13 +875,28 @@ make -j$(nproc)
 
   <h2 id="ui-overview" class="anchor-target">UI overview</h2>
   <ul>
-    <li><strong>Menu bar</strong> — File, Edit, Search, View, Tools, Encoding, Language, Settings, Utilities, Plugins, Macro, Run, Window, Help. Most actions have keyboard shortcuts (<a href="#shortcuts">full list</a>).</li>
+    <li><strong>Menu bar</strong> — File, Edit, Search, View, Tools, Encoding, Language, Settings, Utilities, Plugins, Macro, Run, Window, Help. Most actions have keyboard shortcuts (<a href="#shortcuts">full list</a>). On a Mac, Preferences, About and Quit are in the <strong>Notepatra</strong> menu instead (<a href="#mac-menus">where to find them</a>).</li>
     <li><strong>Toolbar</strong> — the <strong>Built-in Tools</strong> bar with tool-launch buttons: Project Search, AI, Password, Terminal, Compare, JSON, HTML, SQL, Brackets, REST, Noter, Diagram, Preview.</li>
     <li><strong>Tab bar</strong> — one tab per open file. Modified tabs show a dot. Close with the <code>×</code> or middle-click.</li>
     <li><strong>Editor area</strong> — Scintilla-based editor with line numbers, code folding, brace matching, syntax highlighting, caret-line highlight, word-wrap toggle, EOL visibility toggle, rulers, optional crosshair.</li>
     <li><strong>Status bar</strong> — language, file length, line count, word count, cursor line/col, EOL type (CRLF/LF), encoding, INS/OVR.</li>
     <li><strong>Side panels</strong> — File Explorer, Function List, Search Results, AI Assistant. Fixed panels in a splitter layout — resize by dragging the splitter handle, show/hide from the View menu; they don't detach into floating windows.</li>
   </ul>
+
+  <h2 id="mac-menus" class="anchor-target">Preferences on a Mac</h2>
+  <p>On a Mac, <strong>Preferences is not in the Settings menu</strong>. macOS gives every app a menu named after the app, at the left of the menu bar right next to the Apple menu, and puts the app's preferences there. Notepatra follows that rule, so on a Mac you open Preferences from <strong>Notepatra → Preferences…</strong>, or from anywhere in the app with <span class="kbd">⌘,</span> (Cmd and the comma key).</p>
+  <p>About and Quit move to the same menu:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>What you want</th><th>Windows and Linux</th><th>macOS</th></tr></thead>
+    <tbody>
+      <tr><td>Preferences</td><td>Settings → Preferences…</td><td>Notepatra → Preferences… or <span class="kbd">⌘,</span></td></tr>
+      <tr><td>About Notepatra</td><td>Help → About Notepatra</td><td>Notepatra → About Notepatra</td></tr>
+      <tr><td>Quit</td><td>File → Exit or <span class="kbd">Alt+F4</span></td><td>Notepatra → Quit Notepatra or <span class="kbd">⌘Q</span></td></tr>
+    </tbody>
+  </table></div>
+  <p>Everything else in the Settings menu stays there on a Mac: Manage Fonts…, Theme and Tab Settings. Inside Preferences, the tabs (General, AI and the rest) are the same on every platform.</p>
+  <p>Wherever this guide says <strong>Settings → Preferences → …</strong>, on a Mac open <strong>Notepatra → Preferences…</strong> (or press <span class="kbd">⌘,</span>) and carry on from the tab it names. For example, <em>Settings → Preferences → General → Language</em> is <em>Notepatra → Preferences… → General → Language</em> on a Mac.</p>
+  <p>With the interface in another language, the item in the Notepatra menu uses that language's word, for example <em>Einstellungen…</em> in German, <em>Préférences…</em> in French or <em>設定...</em> in Japanese. <span class="kbd">⌘,</span> opens it in every language.</p>
 
   <!-- ══════════════ Editor ══════════════ -->
 
@@ -1366,7 +1382,7 @@ ssh-keygen -lf ~/.ssh/id_ed25519.pub   <span class="cm"># same fingerprint the p
     <li><strong>Install llama.cpp</strong> — <code>brew install llama.cpp</code> (macOS) or build from <a href="https://github.com/ggml-org/llama.cpp">the repo</a> (Linux / Windows).</li>
     <li><strong>Download a GGUF model</strong> from <a href="https://huggingface.co">huggingface.co</a>. Try <code>Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf</code> (~2 GB, excellent for code).</li>
     <li><strong>Run the server</strong> — <code>llama-server -m path/to/model.gguf --port 8080</code>. Exposes OpenAI-compatible endpoints at <code>http://localhost:8080/v1/</code>.</li>
-    <li><strong>In Notepatra</strong> → Settings → Preferences → AI → pick "llama.cpp" → OK. Done.</li>
+    <li><strong>In Notepatra</strong> → Settings → Preferences → AI (on a Mac: <a href="#mac-menus">Notepatra → Preferences…</a> → AI) → pick "llama.cpp" → OK. Done.</li>
   </ol>
 
   <h2 id="ai-setup-full" class="anchor-target">AI backend setup — full guide</h2>
@@ -1393,7 +1409,7 @@ journalctl -u ollama -f         # follow logs</code></pre>
       <pre><code>ollama list                     # should show the model
 curl http://localhost:11434/api/tags    # JSON list of installed models</code></pre>
     </li>
-    <li><strong>Notepatra config</strong> — open the AI dock, pick "Ollama" in the backend dropdown. The model dropdown auto-populates. No URL needed; it defaults to <code>http://localhost:11434</code> (a different host/port can be set as Base URL in Settings → Preferences → AI; picking a backend in the dock dropdown resets it).</li>
+    <li><strong>Notepatra config</strong> — open the AI dock, pick "Ollama" in the backend dropdown. The model dropdown auto-populates. No URL needed; it defaults to <code>http://localhost:11434</code> (a different host/port can be set as Base URL in Settings → Preferences → AI (on a Mac: <a href="#mac-menus">Notepatra → Preferences…</a> → AI); picking a backend in the dock dropdown resets it).</li>
   </ol>
 
   <h4>🪟 Windows</h4>
@@ -1432,7 +1448,7 @@ curl http://localhost:11434/api/tags</code></pre>
   <p>Notepatra polls <code>http://localhost:11434</code> and the banner stays red while the probe fails. Causes:</p>
   <ul>
     <li><strong>Daemon not started</strong> — <code>systemctl start ollama</code> (Linux) / launch the app (Win/macOS) / <code>ollama serve</code> (manual).</li>
-    <li><strong>Wrong port</strong> — Ollama only binds <code>11434</code>. If you set <code>OLLAMA_HOST=0.0.0.0:11500</code> or similar, Notepatra won't find it unless you set that address as Base URL in Settings → Preferences → AI. Either unset that env var or restart Ollama on the default port.</li>
+    <li><strong>Wrong port</strong> — Ollama only binds <code>11434</code>. If you set <code>OLLAMA_HOST=0.0.0.0:11500</code> or similar, Notepatra won't find it unless you set that address as Base URL in Settings → Preferences → AI (on a Mac: <a href="#mac-menus">Notepatra → Preferences…</a> → AI). Either unset that env var or restart Ollama on the default port.</li>
     <li><strong>Firewall</strong> — uncommon on localhost, but Windows Defender has been known to block first-time loopback connections. Allow <code>ollama.exe</code> when prompted.</li>
     <li><strong>Refresh</strong> — click the refresh button in the AI panel status bar to re-probe immediately instead of waiting for the next poll cycle.</li>
   </ul>
@@ -1533,7 +1549,7 @@ cmake --build build --config Release -j</code></pre>
     <li><strong>Wrong port</strong> — Notepatra expects <code>8080</code>. If you started <code>--port 8000</code>, restart with <code>--port 8080</code>.</li>
     <li><strong>Bound to a non-localhost interface</strong> — if you used <code>--host 192.168.x.x</code>, Notepatra won't probe that. Use <code>--host 127.0.0.1</code> (default) or <code>0.0.0.0</code>.</li>
     <li><strong>Server still loading the model</strong> — large GGUFs take 30-60 s to mmap on first start. Watch the terminal until you see <code>HTTP server listening</code>, then click refresh in Notepatra.</li>
-    <li><strong>API key set on the server but not in Notepatra</strong> — if you started with <code>--api-key</code>, paste the same key in Settings → Preferences → AI → API Key. Most users skip <code>--api-key</code> entirely.</li>
+    <li><strong>API key set on the server but not in Notepatra</strong> — if you started with <code>--api-key</code>, paste the same key in Settings → Preferences → AI (on a Mac: <a href="#mac-menus">Notepatra → Preferences…</a> → AI) → API Key. Most users skip <code>--api-key</code> entirely.</li>
   </ul>
 
   <h5>Curated catalog showing instead of my loaded model</h5>
@@ -1669,7 +1685,7 @@ cmake --build build --config Release -j</code></pre>
   </ul>
 
   <h2 id="ai-openai-compat" class="anchor-target">OpenAI-compatible servers (user-configured)</h2>
-  <p>The <code>llama.cpp (GGUF)</code> dropdown entry accepts a user-configured base URL. If you have installed any OpenAI-compatible HTTP server on your machine — anything that speaks the standard <code>/v1/chat/completions</code> protocol — paste its URL in Settings → Preferences → AI and Notepatra will use it through the <code>llama.cpp</code> dropdown entry. If the server requires an API key, paste it in the API Key field; it's sent as an <code>Authorization: Bearer</code> header. Such third-party servers are separate programs that you install, license, and operate independently of Notepatra — they are not bundled with Notepatra and Notepatra makes no representation about them.</p>
+  <p>The <code>llama.cpp (GGUF)</code> dropdown entry accepts a user-configured base URL. If you have installed any OpenAI-compatible HTTP server on your machine — anything that speaks the standard <code>/v1/chat/completions</code> protocol — paste its URL in Settings → Preferences → AI (on a Mac: <a href="#mac-menus">Notepatra → Preferences…</a> → AI) and Notepatra will use it through the <code>llama.cpp</code> dropdown entry. If the server requires an API key, paste it in the API Key field; it's sent as an <code>Authorization: Bearer</code> header. Such third-party servers are separate programs that you install, license, and operate independently of Notepatra — they are not bundled with Notepatra and Notepatra makes no representation about them.</p>
 
   <h2 id="ai-fix" class="anchor-target">AI Fix pipeline</h2>
   <p>The AI Fix button in JSON Tools / HTML Tools / Bracket Tools sends the broken content to Ollama with a strict prompt. Here's exactly what happens:</p>
@@ -1705,7 +1721,7 @@ Content-Type: application/json
   <h2 id="ai-assistant" class="anchor-target">AI Assistant dock</h2>
   <p>Open: <code>Ctrl+Shift+A</code> or <code>Ctrl+Q</code> (<code>⇧⌘A</code> on macOS), <code>Tools → AI Assistant</code>, or the AI button on the built-in tools bar. The panel is a persistent right-side dock (not an editor tab) — one conversation, preserved across tab switches. Layout:</p>
   <ul>
-    <li><strong>Backend dropdown</strong> — six entries in the standard build: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI. The <code>notepatra-local-ai</code> cloud-free build ships only Ollama + llama.cpp. The llama.cpp entry accepts a user-configured base URL (Settings → Preferences → AI) so it can reach any OpenAI-compatible server you've installed (separate programs the user installs). API key edits inline.</li>
+    <li><strong>Backend dropdown</strong> — six entries in the standard build: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI. The <code>notepatra-local-ai</code> cloud-free build ships only Ollama + llama.cpp. The llama.cpp entry accepts a user-configured base URL (Settings → Preferences → AI (on a Mac: <a href="#mac-menus">Notepatra → Preferences…</a> → AI)) so it can reach any OpenAI-compatible server you've installed (separate programs the user installs). API key edits inline.</li>
     <li><strong>Model dropdown</strong> — populated live from the backend's tags / models endpoint with a ↻ refresh button.</li>
     <li><strong>Coding Mode</strong> toggle — flips the panel into 3-pane layout (file tree · editor · AI chat) and turns on agentic tools (see below).</li>
     <li><strong>Think</strong> checkbox — toggle reasoning for Qwen3 / DeepSeek-R1 / GPT-OSS / Hermes-3.</li>
@@ -2215,7 +2231,7 @@ args = ["--socket"]</code></pre>
   <!-- ══════════════ Reference ══════════════ -->
 
   <h2 id="shortcuts" class="anchor-target">Keyboard shortcuts</h2>
-  <p>On macOS, Ctrl in this list is ⌘ (Cmd). Exceptions on macOS: Replace is ⌥⌘F, Full screen is ⌃⌘F, the Terminal is ⌃` and ⌘Q quits; the AI Assistant is ⇧⌘A only.</p>
+  <p>On macOS, Ctrl in this list is ⌘ (Cmd). Exceptions on macOS: Replace is ⌥⌘F, Full screen is ⌃⌘F, the Terminal is ⌃` and ⌘Q quits; the AI Assistant is ⇧⌘A only. <span class="kbd">⌘,</span> opens Preferences, which on a Mac is in the Notepatra menu (<a href="#mac-menus">where to find it</a>).</p>
 
   <h3>File</h3>
   <div class="table-wrap"><table>

@@ -215,6 +215,14 @@
             "@type": "Answer",
             "text": "Notepatra a été imaginé et est maintenu par Prateek Singh. Un projet open source porté par un seul mainteneur, gratuit pour toujours sous GPL-3.0."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Où sont les Préférences sur Mac ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sur macOS, les Préférences sont dans le menu Notepatra, à côté du menu Apple (Notepatra > Préférences...), ou appuyez sur Cmd+virgule. macOS range là les préférences de chaque app : sur Mac, elles ne sont donc pas dans le menu Paramètres. À propos de Notepatra et Quitter Notepatra (Cmd+Q) sont dans le même menu."
+          }
         }
       ]
     }
@@ -311,7 +319,7 @@
             <div>
                 <div class="section-label">10 langues</div>
                 <h2 id="speaks-title">Notepatra parle votre langue</h2>
-                <p>Les menus, les boîtes de dialogue, le panneau IA et les Préférences, en anglais et dans neuf autres langues. Choisissez la vôtre dans <strong>Paramètres › Préférences › Général › Langue</strong> ; elle prend effet immédiatement, sans redémarrage.</p>
+                <p>Les menus, les boîtes de dialogue, le panneau IA et les Préférences, en anglais et dans neuf autres langues. Choisissez la vôtre dans <strong>Paramètres › Préférences › Général › Langue</strong> ; elle prend effet immédiatement, sans redémarrage. Sur Mac : <strong>Notepatra › Préférences…</strong> (ou ⌘,), puis Général › Langue.</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
                     <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
@@ -1036,6 +1044,10 @@
             <div class="feature-card">
                 <h3>Qu’est-ce que Notepatra ?</h3>
                 <p>Notepatra est un éditeur de code natif Qt5 + QScintilla doté d’un cœur original en C++17/Rust pour les chemins critiques (entrées-sorties par projection en mémoire, recherche Aho-Corasick, diff de Myers, formateurs). Il fonctionne sous Linux x64 / ARM64, macOS Apple Silicon et Windows x64 à partir d’une seule base de code. L’exécutable seul pèse ~18 MB ; sans runtime Electron, sans télémétrie, sans compte obligatoire. Une IA intégrée, locale d’abord : choisissez Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI ou Ollama Cloud. Avec la v0.1.141 : 238 types de fichiers · 82 analyseurs lexicaux, un mode Analyste de données qui fonctionne d’emblée sur les fichiers CSV et un moteur SQLite en mémoire (le téléchargement Full intègre le moteur DuckDB v1.1.3 sur toutes les plateformes), un mode Code agentique avec les outils read / list / search / write / apply_diff, les segments Demander / Proposer / Agent (les modifications de Proposer se relisent avant d’être appliquées) + l’édition en ligne avec Ctrl+I, le multicurseur et des outils Git pilotés par l’IA (en lecture seule : status / diff / log / branch / show).</p>
+            </div>
+            <div class="feature-card" id="mac-preferences">
+                <h3>Où sont les Préférences sur Mac ?</h3>
+                <p>Dans le menu <strong>Notepatra</strong>, juste à côté du menu Apple : <strong>Notepatra › Préférences…</strong>, ou appuyez sur <strong>⌘,</strong> n'importe où dans l'app. macOS range là les préférences de chaque app : sur Mac, elles ne sont donc pas dans le menu Paramètres. « À propos de Notepatra » et « Quitter Notepatra » (⌘Q) sont dans le même menu.</p>
             </div>
             <div class="feature-card">
                 <h3>Est-ce vraiment gratuit ? Où est le piège ?</h3>

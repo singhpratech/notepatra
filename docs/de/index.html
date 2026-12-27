@@ -215,6 +215,14 @@
             "@type": "Answer",
             "text": "Notepatra wurde von Prateek Singh erdacht und wird von ihm gepflegt. Ein Open-Source-Projekt mit einem einzigen Maintainer, für immer kostenlos unter der GPL-3.0."
           }
+        },
+        {
+          "@type": "Question",
+          "name": "Wo finde ich die Optionen auf dem Mac?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Unter macOS stehen die Optionen im Menü Notepatra neben dem Apple-Menü (Notepatra > Einstellungen...), oder drücken Sie Cmd+Komma. macOS legt die Einstellungen jeder App dort ab, deshalb stehen sie auf dem Mac nicht im Menü Einstellungen. Über Notepatra und Notepatra beenden (Cmd+Q) sind im selben Menü."
+          }
         }
       ]
     }
@@ -311,7 +319,7 @@
             <div>
                 <div class="section-label">10 Sprachen</div>
                 <h2 id="speaks-title">Notepatra spricht Ihre Sprache</h2>
-                <p>Menüs, Dialoge, der KI-Bereich und die Einstellungen, auf Englisch und in neun weiteren Sprachen. Wählen Sie Ihre unter <strong>Einstellungen › Optionen › Allgemein › Sprache</strong>; die Änderung wird sofort wirksam, ohne Neustart.</p>
+                <p>Menüs, Dialoge, der KI-Bereich und die Einstellungen, auf Englisch und in neun weiteren Sprachen. Wählen Sie Ihre unter <strong>Einstellungen › Optionen › Allgemein › Sprache</strong>; die Änderung wird sofort wirksam, ohne Neustart. Auf dem Mac: <strong>Notepatra › Einstellungen…</strong> (oder ⌘,), dann Allgemein › Sprache.</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi">हिन्दी</a>
                     <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
@@ -1036,6 +1044,10 @@
             <div class="feature-card">
                 <h3>Was ist Notepatra?</h3>
                 <p>Notepatra ist ein nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust für die leistungskritischen Pfade (E/A per Memory-Mapping, Suche mit Aho-Corasick, Myers-Diff, Formatierer). Läuft unter Linux x64 / ARM64, macOS auf Apple Silicon und Windows x64, alles aus einer einzigen Codebasis. Reine Programmdatei ~18 MB, keine Electron-Laufzeit, keine Telemetrie, kein Konto erforderlich. Lokale KI ist eingebaut: Wählen Sie Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI oder Ollama Cloud. Stand v0.1.141: 238 Dateitypen · 82 Sprach-Lexer, ein Datenanalyse-Modus, der sofort mit CSV-Dateien und einer SQLite-Engine im Arbeitsspeicher funktioniert (der Full-Download bringt auf jeder Plattform die DuckDB-Engine v1.1.3 mit), ein agentischer Programmiermodus mit den Tools read / list / search / write / apply_diff, die Segmente „Fragen“ / „Entwerfen“ / „Agent“ (Änderungen aus „Entwerfen“ prüfen Sie vor dem Übernehmen) + Inline-Bearbeitung mit Strg+I, mehrere Cursor, KI-gesteuerte Git-Tools (nur lesend: status / diff / log / branch / show).</p>
+            </div>
+            <div class="feature-card" id="mac-preferences">
+                <h3>Wo finde ich die Optionen auf dem Mac?</h3>
+                <p>Im Menü <strong>Notepatra</strong> direkt neben dem Apple-Menü: <strong>Notepatra › Einstellungen…</strong>, oder drücken Sie überall in der App <strong>⌘,</strong>. macOS legt die Einstellungen jeder App dort ab, deshalb stehen sie auf dem Mac nicht im Menü Einstellungen. „Über Notepatra“ und „Notepatra beenden“ (⌘Q) finden Sie im selben Menü.</p>
             </div>
             <div class="feature-card">
                 <h3>Ist das wirklich kostenlos? Wo ist der Haken?</h3>
