@@ -869,12 +869,15 @@ QWidget *GitToolWidget::buildFullPage() {
 QWidget *GitToolWidget::buildSidebar() {
     auto *w = new QWidget;
     w->setObjectName(QStringLiteral("gitPage"));
-    w->setMinimumWidth(190);
     auto *v = new QVBoxLayout(w);
     v->setContentsMargins(8, 8, 4, 8);
     v->setSpacing(6);
     m_sidebar = new QTreeWidget;
     m_sidebar->setObjectName(QStringLiteral("gitSidebar"));
+    // 190 px for the page at least, and more when a row below needs it (a
+    // long "New branch name" hint): a minimum set on the page itself would
+    // win over its layout's, and the splitter would cut those rows.
+    m_sidebar->setMinimumWidth(190 - 8 - 4);
     m_sidebar->setHeaderHidden(true);
     m_sidebar->setAccessibleName(tr("Branches, remotes, tags and stashes"));
     m_sidebar->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -2041,12 +2044,18 @@ void GitToolWidget::fitPanes() {
     if (!m_vsplitMoved) {
         // Too short for 3 commits and 3 files above the log: fold the log
         // and terminal to their headings (the button beside Undo opens them).
-        setBottomRolledUp(vh - bottomMin < stackMust);
+        // With the guide shown, its room above counted on the log folding
+        // first (roomFolded): fold as soon as History would show fewer than
+        // 5 commits with the log open. (It kept the log open with 3 commits
+        // at 1280x800, where 1024x768 folded it and showed 5.)
+        setBottomRolledUp(vh - bottomMin < (guide ? stackWant : stackMust));
         const int bottomFloor =
             m_bottomRolled ? m_bottomSplit->minimumSizeHint().height() : bottomMin;
-        // Otherwise the log gets a quarter, more than its minimum only when
+        // Folded, the headings get only their own height (no gap below them);
+        // otherwise the log gets a quarter, more than its minimum only when
         // History and Changes have what they need.
-        const int bottom = qMax(bottomFloor, qMin(vh - stackWant, vh / 4));
+        const int bottom =
+            m_bottomRolled ? bottomFloor : qMax(bottomFloor, qMin(vh - stackWant, vh / 4));
         m_vsplit->setSizes({vh - bottom, bottom});
     }
     if (!m_centerMoved) {

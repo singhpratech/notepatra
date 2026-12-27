@@ -526,7 +526,13 @@ static void runFlows(const QString &theme, const QString &dir) {
     if (ed) {
         ed->setFocus();
         pump(30);
+#ifdef Q_OS_MACOS
+        // The end of the document is Cmd+Down on macOS (QScintilla's Mac
+        // keys; Cmd+End does nothing there).
+        key(Qt::Key_Down, Qt::ControlModifier);
+#else
         key(Qt::Key_End, Qt::ControlModifier);
+#endif
         type("three");
         key(Qt::Key_Return);
         key(Qt::Key_S, Qt::ControlModifier);
@@ -537,6 +543,18 @@ static void runFlows(const QString &theme, const QString &dir) {
     key(Qt::Key_G, Qt::ControlModifier | Qt::AltModifier);
     pump(100);
     check("Ctrl+Alt+G brings back the clone's Tahni tab", tabs->currentWidget() == g_tool);
+    // The editor's part is done. The flows below change a.txt from outside,
+    // as another program would, and a change from another program to a file
+    // open in a tab asks whether to reload it (only one seen within about
+    // 2 s of a Tahni action counts as Tahni's own). With the tab left open
+    // the run depended on the runner's speed: on macOS the File Changed box
+    // put the a.txt tab in front of Tahni, and on Windows any QMessageBox
+    // under offscreen crashes the test.
+    if (ed && !ed->isModified()) {
+        emit tabs->tabCloseRequested(tabs->indexOf(ed));
+        ed = nullptr;
+        pump(50);
+    }
     auto *changes = child<QTreeWidget>("changesList");
     check("the saved file shows in Changes",
           waitFor([changes]() {
@@ -820,14 +838,33 @@ static void runFlows(const QString &theme, const QString &dir) {
                 dlg->reject();
         });
         timer->start();
+#ifdef Q_OS_MACOS
+        // macOS has no menu mnemonics (Qt turns them off there), so Alt+G
+        // opens nothing. Preferences goes to the application menu by its
+        // role, where Qt gives it Cmd+, ; the offscreen plugin has no
+        // application menu, so the role is checked and the action run. The
+        // dialog is still driven by keyboard.
+        QAction *prefsAct = nullptr;
+        for (QAction *a : mw.findChildren<QAction *>())
+            if (a->menuRole() == QAction::PreferencesRole)
+                prefsAct = a;
+        check("Preferences is in the application menu (Cmd+,)", prefsAct != nullptr);
+        if (prefsAct)
+            prefsAct->trigger();
+#else
         key(Qt::Key_G, Qt::AltModifier);
         pump(100);
         if (qobject_cast<QMenu *>(QApplication::activePopupWidget()))
             key(Qt::Key_P);
+#endif
         waitFor([&prefsSeen, alive]() { return prefsSeen || !alive; }, 12000);
         pump(300);
     }
+#ifdef Q_OS_MACOS
+    check("Preferences opens from the application menu's entry", prefsSeen);
+#else
     check("Settings > Preferences opens by keyboard", prefsSeen);
+#endif
     if (chosen == "de") {
         pump(300);
         const QString tools = QCoreApplication::translate("MainWindow", "&Tools");
@@ -1017,11 +1054,23 @@ static void parityFlows(const QString &theme, const QString &dir) {
             QTest::keyClick(menu, Qt::Key_Escape);
         });
         timer->start();
+#ifdef Q_OS_MACOS
+        // No Alt+T on macOS (no menu mnemonics; the system's Ctrl+F2 reaches
+        // the native menu bar, which the offscreen plugin has not): the Tools
+        // menu opens from the menu bar, then Down and Enter as elsewhere.
+        if (toolsMenu)
+            mw.menuBar()->setActiveAction(toolsMenu->menuAction());
+#else
         key(Qt::Key_T, Qt::AltModifier);
+#endif
         waitFor([alive]() { return !alive; }, 8000);
         pump(200);
     }
+#ifdef Q_OS_MACOS
+    check("Tools from the menu bar, Down to Tahni, Enter", picked);
+#else
     check("Alt+T, Down to Tahni, Enter", picked);
+#endif
     g_tool = nullptr;
     waitFor([tabs]() {
         g_tool = qobject_cast<GitToolWidget *>(tabs->currentWidget());
@@ -1296,6 +1345,19 @@ int main(int argc, char **argv) {
         qunsetenv(v);
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM"))
         qputenv("QT_QPA_PLATFORM", "offscreen");
+#ifdef Q_OS_WIN
+    // Qt's offscreen plugin on Windows reads fonts only from QT_QPA_FONTDIR
+    // (or Qt's lib/fonts, which Qt no longer ships). With none, every glyph
+    // is a box one em wide, the header's texts need almost twice their room
+    // at 1280 px, and Merge... and Fetch fold into More. The system's fonts,
+    // as a user has them.
+    if (!qEnvironmentVariableIsSet("QT_QPA_FONTDIR")) {
+        const QDir fonts(qEnvironmentVariable("WINDIR", QStringLiteral("C:\\Windows")) +
+                         QStringLiteral("\\Fonts"));
+        if (fonts.exists())
+            qputenv("QT_QPA_FONTDIR", fonts.absolutePath().toUtf8());
+    }
+#endif
     QApplication app(argc, argv);
     app.setFont(notepatraUiFont());
     UiLanguage::install(app, UiLanguage::startupCode(QString()));

@@ -2978,14 +2978,16 @@ void GitEngine::unstage(const QStringList &paths, GitSource src, Done done) {
             GitRunOptions lit;
             lit.literal = true;
             const bool hasHead = !ctx.revParse(QStringLiteral("HEAD")).isEmpty();
+            // No commit yet: rm --cached. -f: git refuses a file staged and
+            // then changed again ("staged content different from both the
+            // file and the HEAD"); --cached keeps the file on disk and what
+            // was staged is kept above, so Undo stages it again.
             const QStringList args =
                 hasHead ? QStringList{QStringLiteral("reset"), QStringLiteral("-q"),
                                       QStringLiteral("HEAD"), QStringLiteral("--")}
-                        : QStringList{QStringLiteral("rm"),
-                                      QStringLiteral("--cached"),
-                                      QStringLiteral("-r"),
-                                      QStringLiteral("-q"),
-                                      QStringLiteral("--ignore-unmatch"),
+                        : QStringList{QStringLiteral("rm"), QStringLiteral("--cached"),
+                                      QStringLiteral("-f"), QStringLiteral("-r"),
+                                      QStringLiteral("-q"), QStringLiteral("--ignore-unmatch"),
                                       QStringLiteral("--")};
             const GitRunResult r = ctx.act(args + paths, lit);
             if (!r.ok) {
@@ -3017,11 +3019,13 @@ void GitEngine::unstageAll(GitSource src, Done done) {
             // What is staged now stays recoverable (its blobs may be nowhere else).
             ctx.keepEntries(o.entry.id, QStringLiteral("index"), before);
             const bool hasHead = !ctx.revParse(QStringLiteral("HEAD")).isEmpty();
+            // -f as in unstage(): a file changed again since it was staged.
             const GitRunResult r = hasHead
                                        ? ctx.act({QStringLiteral("reset"), QStringLiteral("-q")})
                                        : ctx.act({
                                              QStringLiteral("rm"),
                                              QStringLiteral("--cached"),
+                                             QStringLiteral("-f"),
                                              QStringLiteral("-r"),
                                              QStringLiteral("-q"),
                                              QStringLiteral("."),

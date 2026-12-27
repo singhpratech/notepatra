@@ -36,9 +36,11 @@
 #include <QCryptographicHash>
 #include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QHash>
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QSet>
@@ -320,9 +322,9 @@ static QString head(const QString &repo, const QString &rev = "HEAD") {
     return git(repo, {"rev-parse", rev}).out;
 }
 
-static Scene makeScene(const QString &base, const QString &name, bool dirty) {
+static Scene buildScene(const QString &dir, bool dirty) {
     Scene s;
-    s.dir = base + "/" + name;
+    s.dir = dir;
     QDir(s.dir).removeRecursively();
     QDir().mkpath(s.dir);
     s.repo = s.dir + "/repo";
@@ -373,6 +375,51 @@ static Scene makeScene(const QString &base, const QString &name, bool dirty) {
         git(r, {"add", "n.txt"});
         put(r + "/d/e.txt", "e work\n");
     }
+    return s;
+}
+
+// Every file (with its permissions) and folder under from, copied to to.
+static bool copyTree(const QString &from, const QString &to) {
+    bool ok = QDir().mkpath(to);
+    QDirIterator it(from, QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot,
+                    QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString p = it.next();
+        const QString q = to + p.mid(from.size());
+        if (it.fileInfo().isDir()) {
+            ok = QDir().mkpath(q) && ok;
+            continue;
+        }
+        if (QFileInfo::exists(q)) { // a read-only object a removal left behind
+            QFile::setPermissions(q, QFile::permissions(q) | QFile::WriteOwner);
+            QFile::remove(q);
+        }
+        ok = QDir().mkpath(QFileInfo(q).absolutePath()) && QFile::copy(p, q) && ok;
+    }
+    return ok;
+}
+
+// Each scene is built once with git and then copied: the ~40 git runs of a
+// build were most of a case's time where a process starts slowly (macOS,
+// Git for Windows). With the fixed dates a copy has the commits, refs,
+// staging and stash a build in its folder makes (the index's file times
+// differ, as after makeStatDirty); only the server's path in the config
+// differs, and is set. "elsewhere" (it pushed the server's newer commit)
+// isn't needed after the build.
+static Scene makeScene(const QString &base, const QString &name, bool dirty) {
+    static QHash<QString, Scene> built;
+    const QString from = base + (dirty ? "/scene dirty" : "/scene clean");
+    if (!built.contains(from)) {
+        built.insert(from, buildScene(from, dirty));
+        QDir(from + "/elsewhere").removeRecursively();
+    }
+    Scene s = built.value(from);
+    s.dir = base + "/" + name;
+    s.repo = s.dir + "/repo";
+    s.server = s.dir + "/server.git";
+    QDir(s.dir).removeRecursively();
+    check("[" + name + "] the scene is copied (test premise)", copyTree(from, s.dir));
+    git(s.repo, {"remote", "set-url", "origin", s.server});
     return s;
 }
 
@@ -1240,8 +1287,16 @@ int main(int argc, char **argv) {
     const QString only = qEnvironmentVariable("NOTEPATRA_CC_ONLY");
     auto part = [&](const char *n) { return only.isEmpty() || only.contains(QLatin1String(n)); };
 
-    if (part("1"))
+    // What each part took: the TIMEOUT in CMakeLists.txt is set from these.
+    QElapsedTimer clock;
+    clock.start();
+    auto took = [&](const char *n) {
+        std::printf("  (part %s took %lld s)\n", n, static_cast<long long>(clock.restart() / 1000));
+    };
+    if (part("1")) {
         partHeldLock(base);
+        took("1");
+    }
 #ifdef Q_OS_WIN
     if (part("2"))
         std::printf("SKIP part 2 (lock between the engine's commands): needs a POSIX sh "
@@ -1253,16 +1308,18 @@ int main(int argc, char **argv) {
         } else {
             // A `git` first on PATH: counts the engine's commands and, at
             // the chosen one, creates the lock just before running it, as
-            // a terminal git starting at that moment would.
+            // a terminal git starting at that moment would. Shell builtins
+            // only: a $(cat) per value was two more processes per command.
             g_wrap.dir = base + "/wrap";
             g_wrap.count = base + "/wrap-count";
             g_wrap.at = base + "/wrap-at";
             g_wrap.lock = base + "/wrap-lock";
             const QString w = g_wrap.dir + "/git";
             put(w, QString("#!/bin/sh\n"
-                           "n=$(cat '%1' 2>/dev/null || echo 0); n=$((n+1)); echo $n > '%1'\n"
-                           "at=$(cat '%2' 2>/dev/null || echo 0)\n"
-                           "if [ \"$n\" -eq \"$at\" ]; then : > \"$(cat '%3')\"; fi\n"
+                           "n=0 at=0\n"
+                           "{ read n < '%1'; read at < '%2'; } 2>/dev/null\n"
+                           "n=$((n+1)); echo $n > '%1'\n"
+                           "if [ \"$n\" -eq \"$at\" ]; then read -r l < '%3'; : > \"$l\"; fi\n"
                            "exec '%4' \"$@\"\n")
                        .arg(g_wrap.count, g_wrap.at, g_wrap.lock, g_git)
                        .toUtf8());
@@ -1271,15 +1328,22 @@ int main(int argc, char **argv) {
             qputenv("PATH", g_wrap.dir.toUtf8() + ":" + path);
             partLockBetween(base);
             qputenv("PATH", path);
+            took("2");
         }
     }
 #endif
-    if (part("3"))
+    if (part("3")) {
         partOperation(base);
-    if (part("4"))
+        took("3");
+    }
+    if (part("4")) {
         partCleanup(base);
-    if (part("5"))
+        took("4");
+    }
+    if (part("5")) {
         partRefresh(base);
+        took("5");
+    }
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;
 }

@@ -617,6 +617,13 @@ static void runOne(const QString &base, const Scenario &sc, const Action &a) {
     const QStringList watch0 = watched.isEmpty() ? QStringList() : fileLines(watched);
     const State s0 = capture(repo);
     const QString head0 = rev(repo, "HEAD");
+    if (head0.isEmpty()) {
+        // Every scenario has commits. Without them (git had no identity, say)
+        // each action only refuses, and the tallies pass on nothing.
+        check(tag + " the scenario has its commits (test premise)", false,
+              git(repo, {"log", "-1"}).err);
+        return;
+    }
     const QStringList tags0 = git(repo, {"tag"}).out.split('\n', Qt::SkipEmptyParts);
 
     GitEngine e(repo);
@@ -964,6 +971,8 @@ static QList<Scenario> scenarios(const QString &base) {
                       QString::fromUtf8("über/ä ö ü.txt"), "#hash and ;semi.txt"};
         if (posix())
             n << "star*.txt" << "q?.txt" << "tab\there.txt" << "new\nline.txt" << "back\\slash.txt";
+        else // '"' can't be in a Windows file name
+            n.replaceInStrings("quote\"d", "quote'd");
         for (const QString &f : n)
             put(repo + "/" + f, "named " + f.toUtf8() + "\n");
         git(repo, {"add", "-A"});

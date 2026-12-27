@@ -4558,7 +4558,18 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_undo_fu
     target_include_directories(test_git_engine_undo_fuzz PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
     target_link_libraries(test_git_engine_undo_fuzz PRIVATE Qt5::Core Qt5::Network)
     notepatra_add_qt_test(test_git_engine_undo_fuzz)
-    set_tests_properties(test_git_engine_undo_fuzz PROPERTIES LABELS "unit;git;engine;fuzz" TIMEOUT 600)
+    # v0.1.141's first CI run: 122 s on Linux, 353 s on macOS; Windows (Git
+    # for Windows starts a process ~25x slower) was cut off at 600 s three
+    # seeds in. At least twice the slowest healthy run.
+    if(WIN32)
+        set(NP_GIT_FUZZ_TIMEOUT 3000)
+    elseif(APPLE)
+        set(NP_GIT_FUZZ_TIMEOUT 900)
+    else()
+        set(NP_GIT_FUZZ_TIMEOUT 600)
+    endif()
+    set_tests_properties(test_git_engine_undo_fuzz PROPERTIES LABELS "unit;git;engine;fuzz"
+        TIMEOUT ${NP_GIT_FUZZ_TIMEOUT})
     message(STATUS "Regression test enabled — target: test_git_engine_undo_fuzz")
 endif()
 
@@ -4600,7 +4611,20 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_concurr
     target_include_directories(test_git_engine_concurrency PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
     target_link_libraries(test_git_engine_concurrency PRIVATE Qt5::Core Qt5::Network)
     notepatra_add_qt_test(test_git_engine_concurrency)
-    set_tests_properties(test_git_engine_concurrency PROPERTIES LABELS "unit;git;engine" TIMEOUT 1200)
+    # Every case runs dozens of git processes, and a process starts ~4x
+    # slower on macOS and ~25x slower with Git for Windows than on Linux:
+    # v0.1.141's first CI run took 585 s on Linux and was cut off at 1200 s
+    # on macOS (in part 2) and Windows (in part 3). The test prints what
+    # each part took; part 2 (POSIX only) is most of it.
+    if(WIN32)
+        set(NP_GIT_CC_TIMEOUT 3600)
+    elseif(APPLE)
+        set(NP_GIT_CC_TIMEOUT 3000)
+    else()
+        set(NP_GIT_CC_TIMEOUT 1200)
+    endif()
+    set_tests_properties(test_git_engine_concurrency PROPERTIES LABELS "unit;git;engine"
+        TIMEOUT ${NP_GIT_CC_TIMEOUT})
     message(STATUS "Regression test enabled — target: test_git_engine_concurrency")
 endif()
 
@@ -4623,7 +4647,16 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_matrix.
     target_include_directories(test_git_engine_matrix PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
     target_link_libraries(test_git_engine_matrix PRIVATE Qt5::Core Qt5::Network)
     notepatra_add_qt_test(test_git_engine_matrix)
-    set_tests_properties(test_git_engine_matrix PROPERTIES LABELS "unit;git;engine" TIMEOUT 1500)
+    # Windows took 1214 s of 1500 in v0.1.141's first CI run with git unable
+    # to commit (most actions refused at once). With commits working expect
+    # what the smaller git tests show there: 10-22x Linux's 109 s. macOS: 377 s.
+    if(WIN32)
+        set(NP_GIT_MATRIX_TIMEOUT 3600)
+    else()
+        set(NP_GIT_MATRIX_TIMEOUT 1500)
+    endif()
+    set_tests_properties(test_git_engine_matrix PROPERTIES LABELS "unit;git;engine"
+        TIMEOUT ${NP_GIT_MATRIX_TIMEOUT})
     message(STATUS "Regression test enabled — target: test_git_engine_matrix")
 endif()
 

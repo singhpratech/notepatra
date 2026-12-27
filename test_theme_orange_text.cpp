@@ -356,6 +356,19 @@ int main(int argc, char **argv) {
     qputenv("GIT_CONFIG_GLOBAL", (base + "/gitconfig").toUtf8());
     qputenv("GIT_CONFIG_NOSYSTEM", "1");
     qputenv("QT_QPA_PLATFORM", "offscreen");
+#ifdef Q_OS_WIN
+    // Qt's offscreen plugin on Windows reads fonts only from QT_QPA_FONTDIR
+    // (or Qt's lib/fonts, which Qt no longer ships). With none, every glyph
+    // is an empty box, and no orange text run shows the pixels this test
+    // measures (all of them counted "not visible"). The system's fonts, as
+    // a user has them.
+    if (!qEnvironmentVariableIsSet("QT_QPA_FONTDIR")) {
+        const QDir fonts(qEnvironmentVariable("WINDIR", QStringLiteral("C:\\Windows")) +
+                         QStringLiteral("\\Fonts"));
+        if (fonts.exists())
+            qputenv("QT_QPA_FONTDIR", fonts.absolutePath().toUtf8());
+    }
+#endif
     qunsetenv("NOTEPATRA_UI_LANGUAGE");
     std::setvbuf(stdout, nullptr, _IONBF, 0);
     QApplication app(argc, argv);

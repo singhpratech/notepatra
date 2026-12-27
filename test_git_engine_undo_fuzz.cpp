@@ -1863,10 +1863,12 @@ void Fuzzer::externalCleanup() {
 // the bug's real shape: it fails on the code before the fix.
 
 struct Lab {
-    QString dir, repo, server;
+    QString name, dir, repo, server;
     std::unique_ptr<GitEngine> eng;
-    Lab(const QString &base, const QString &name) {
-        dir = base + "/" + name;
+    Lab(const QString &base, const QString &title) : name(title) {
+        // The folder is named after the case, less what Windows forbids in a
+        // name: with the ':' of "R12 sparse checkout: ..." nothing was built.
+        dir = base + "/" + QString(title).replace(QRegularExpression("[<>:\"|?*]"), "-");
         QDir(dir).removeRecursively();
         QDir().mkpath(dir);
         repo = dir + "/repo " + QString::fromUtf8("ü");
@@ -2236,7 +2238,7 @@ static void runRegressions(const QString &base) {
         GitEngine &e = L.open();
         const GitOutcome da = run([&](GitEngine::Done d) { e.discardAll(true, GitSource::Button, d); });
         const GitOutcome u = L.undo(da);
-        check(L.dir.section('/', -1) + ": every file has its exact bytes back",
+        check(L.name + ": every file has its exact bytes back",
               da.ok && u.ok && L.read("crlf.txt") == "a\r\nb\r\nc\r\n" &&
                   L.read("new lf.txt") == "x\ny\n" && L.read("mixed.txt") == "p\r\nq\n",
               describe(u) + "\n" + QString::fromLatin1(L.read("crlf.txt").toPercentEncoding()) +
@@ -2563,7 +2565,14 @@ static void runRegressions(const QString &base) {
             put(L.gitDir(), "notepatra", "not a folder\n");
         } else {
             QDir().mkpath(elsewhere);
+#ifdef Q_OS_WIN
+            // QFile::link makes a .lnk shortcut, a plain file: a junction is
+            // the folder link any Windows user can make.
+            QProcess::execute("cmd", {"/c", "mklink", "/J", QDir::toNativeSeparators(act),
+                                      QDir::toNativeSeparators(elsewhere)});
+#else
             QFile::link(elsewhere, act);
+#endif
         }
         put(L.repo, "f.txt", "2\n");
         GitEngine &e = L.open();

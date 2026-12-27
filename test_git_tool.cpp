@@ -762,6 +762,18 @@ int main(int argc, char **argv) {
                           "GIT_COMMITTER_EMAIL"})
         qunsetenv(v);
     qputenv("QT_QPA_PLATFORM", "offscreen");
+#ifdef Q_OS_WIN
+    // Qt's offscreen plugin on Windows reads fonts only from QT_QPA_FONTDIR
+    // (or Qt's lib/fonts, which Qt no longer ships). With none, every glyph
+    // is an empty box one em wide, and the size and clipping gates below
+    // measure boxes, not text. The system's fonts, as a user has them.
+    if (!qEnvironmentVariableIsSet("QT_QPA_FONTDIR")) {
+        const QDir fonts(qEnvironmentVariable("WINDIR", QStringLiteral("C:\\Windows")) +
+                         QStringLiteral("\\Fonts"));
+        if (fonts.exists())
+            qputenv("QT_QPA_FONTDIR", fonts.absolutePath().toUtf8());
+    }
+#endif
     QApplication app(argc, argv);
     app.setFont(notepatraUiFont()); // as main.cpp does: sizes below are the app's
     // The live translator, as main.cpp installs it (a language switch below

@@ -228,6 +228,27 @@ int main(int argc, char **argv) {
           describe(u));
     check("undo first commit: file still staged",
           git(repo, {"diff", "--cached", "--name-only"}).out == "readme.md", porcelain(repo));
+    // Staged, then changed again, still no commit: Unstage keeps the file
+    // and Undo stages the earlier version again (git rm --cached alone
+    // refuses: "staged content different from both the file and the HEAD").
+    put(repo, "readme.md", "hello, edited\n");
+    const QString unbornIdx = indexState(repo);
+    o = wait([&](GitEngine::Done d) { eng.unstage({"readme.md"}, GitSource::Button, d); });
+    check("unstage with no commit yet, the file changed since staging",
+          o.ok && rev(repo, "HEAD").isEmpty() && indexState(repo).isEmpty() &&
+              get(repo, "readme.md") == "hello, edited\n",
+          describe(o));
+    u = undo(eng, o);
+    check("undo of that unstage stages the earlier version again",
+          u.ok && indexState(repo) == unbornIdx, describe(u));
+    o = wait([&](GitEngine::Done d) { eng.unstageAll(GitSource::Button, d); });
+    check("unstage all with no commit yet, the file changed since staging",
+          o.ok && indexState(repo).isEmpty() && get(repo, "readme.md") == "hello, edited\n",
+          describe(o));
+    u = undo(eng, o);
+    check("undo of that unstage all stages the earlier version again",
+          u.ok && indexState(repo) == unbornIdx, describe(u));
+    put(repo, "readme.md", "hello\n");
     o = wait([&](GitEngine::Done d) { eng.commit("initial", false, GitSource::Button, d); });
     check("commit again", o.ok, describe(o));
     const QString c0 = rev(repo, "HEAD");

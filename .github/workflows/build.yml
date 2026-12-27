@@ -1382,7 +1382,10 @@ jobs:
     # ceiling = 304, under 340 with room for the uncapped uploads. They cannot
     # also fit behind a test step at its own 300-minute ceiling; that ceiling
     # is the wedge net (2x the healthy maximum), not an expected duration.
-    timeout-minutes: 340
+    # v0.1.141: 360, GitHub's per-job maximum. The test step alone was 257
+    # min (180 of them compiling 59 whole-app tests); the steps after it
+    # take about 10 min in practice.
+    timeout-minutes: 360
     permissions:
       contents: read
       issues: write
@@ -2350,7 +2353,9 @@ jobs:
         # ceilings exist to turn an hours-long wedge into minutes, so set
         # them at >=2x the observed healthy maximum, never near the average.
         # Runner performance varies run to run, and the suite only grows.
-        timeout-minutes: 300
+        # v0.1.141's first run: 180 min compiling, 77 testing with the big
+        # git tests cut short; run in full they add about 40.
+        timeout-minutes: 330
         shell: pwsh
         run: |
           # Reconfigure the existing build tree with -DBUILD_TESTING=ON so the
