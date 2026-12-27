@@ -1123,12 +1123,16 @@ GitOutcome Fuzzer::act(QString &name, Promise &promise, QString &option) {
         const bool force = chance(40);
         const bool isBranch = branches.contains(t);
         m_cli = [t, force, isBranch](Twin &tw) {
-            QStringList a{"switch", "-q"};
+            // "Switch anyway" is git checkout -f: it takes a new file in the
+            // way too (kept for Undo), where switch --discard-changes stops.
+            QStringList a =
+                force ? QStringList{"checkout", "-q", "-f"} : QStringList{"switch", "-q"};
             if (!isBranch)
                 a << "--detach";
+            a << t;
             if (force)
-                a << "--discard-changes";
-            tw.git(a << t);
+                a << "--";
+            tw.git(a);
         };
         return go([&](GitEngine::Done d) { e.checkout(t, force, src, d); });
     }
@@ -3390,6 +3394,36 @@ static void runRegressions(const QString &base) {
               dc.ok && gone && u.ok && d.isEmpty(),
               describe(dc) + " gone=" + QString::number(gone) + "\n         " + describe(u) +
                   "\n         " + d.join("\n         "));
+    }
+    {
+        // Found by the differential fuzz on Windows (seed 77): Switch anyway
+        // over a new file the target also has takes the target's version, as
+        // its confirmation says; Undo brings the user's file back, still new.
+        Lab L(base, "R51 Switch anyway over a new file the target has, then Undo");
+        L.commitFile("a.txt", "a\n", "a");
+        git(L.repo, {"checkout", "-q", "-b", "side"});
+        const QString side = L.commitFile("-dash.txt", "theirs\n", "adds -dash.txt");
+        git(L.repo, {"checkout", "-q", "main"});
+        put(L.repo, "-dash.txt", "mine, never added\n");
+        put(L.repo, "a.txt", "a, edited\n");
+        const State s0 = L.state();
+        GitEngine &e = L.open();
+        const GitOutcome plain =
+            run([&](GitEngine::Done d) { e.checkout(side, false, GitSource::Button, d); });
+        check("R51 the plain switch stops, names the new file and leaves it",
+              !plain.ok && plain.message.contains("-dash.txt") &&
+                  L.read("-dash.txt") == "mine, never added\n",
+              describe(plain));
+        const GitOutcome c =
+            run([&](GitEngine::Done d) { e.checkout(side, true, GitSource::Button, d); });
+        check("R51 Switch anyway takes the target's version",
+              c.ok && L.read("-dash.txt") == "theirs\n" && L.read("a.txt") == "a\n", describe(c));
+        const GitOutcome u = L.undo(c);
+        const QStringList d = diffState(s0, L.state(), Promise());
+        check("R51 Undo brings the new file and the edit back, the new file still new",
+              u.ok && d.isEmpty() && L.read("-dash.txt") == "mine, never added\n" &&
+                  git(L.repo, {"ls-files", "--", "-dash.txt"}).out.trimmed().isEmpty(),
+              describe(u) + "\n         " + d.join("\n         "));
     }
     if (qEnvironmentVariableIntValue("NOTEPATRA_FUZZ_SLOW") > 0) {
         // Slow (a minute of sleep), so off by default. A branch switch in a

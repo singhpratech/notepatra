@@ -1453,7 +1453,8 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
             QFile::remove(abs);
     }
     // git restore removes the index's spelling of a file the snapshot has
-    // under another: write those again.
+    // under another: write those again. Only those: a file away on purpose
+    // (outside a sparse checkout) has no other spelling, and stays away.
     if (!inSnap.isEmpty() && caseInsensitive()) {
         const QDir top(root());
         QStringList missing;
@@ -1461,6 +1462,20 @@ bool GitJobContext::restoreSnapshot(const GitWorkSnapshot &s, const QStringList 
             const QFileInfo fi(top.filePath(f));
             if (!fi.exists() && !fi.isSymLink())
                 missing << f;
+        }
+        if (!missing.isEmpty()) {
+            QHash<QString, QStringList> spelled; // folded -> the index's and the disk's names
+            for (const QString &p :
+                 nulSplit(git({QStringLiteral("ls-files"), QStringLiteral("-z")}, lit).out) + extra)
+                spelled[p.toCaseFolded()] << p;
+            QStringList respelled;
+            for (const QString &f : qAsConst(missing))
+                for (const QString &p : spelled.value(f.toCaseFolded()))
+                    if (p != f) {
+                        respelled << f;
+                        break;
+                    }
+            missing = respelled;
         }
         if (!missing.isEmpty()) {
             const GitRunResult r =
