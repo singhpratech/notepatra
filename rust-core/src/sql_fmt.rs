@@ -750,6 +750,9 @@ fn format_one_batch(
             } else {
                 (masked, Vec::new())
             };
+            if sqlformat_depth(&fmt_input) > MAX_SQLFORMAT_DEPTH {
+                return input.to_string();
+            }
             let legacy = sqlformat_in_pieces(&fmt_input, &options, SQLFORMAT_PIECE);
             let body = if compact {
                 compress_whitespace(&legacy, rules)
@@ -1462,6 +1465,53 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
         out = masked;
     }
     (out, keys, originals)
+}
+
+/// sqlformat indents every line once per open block, so past this many its output grows with
+/// the square of the input (1,500 nested `UPDATE(… WHERE E(` made 98 MB of 37 KB).
+const MAX_SQLFORMAT_DEPTH: usize = 64;
+
+/// The most blocks (`(`, `CASE`) sqlformat holds open at once in `masked`, counted high where
+/// its lexing is unclear; it closes them at `)` and `END` and drops them all at `;`.
+fn sqlformat_depth(masked: &str) -> usize {
+    let b = masked.as_bytes();
+    let word = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+    let (mut depth, mut max) = (0usize, 0usize);
+    for (i, &c) in b.iter().enumerate() {
+        match c {
+            b'(' => depth += 1,
+            b')' => depth = depth.saturating_sub(1),
+            b';' => depth = 0,
+            b'c' | b'C' | b'e' | b'E' => {
+                let kw: &[u8] = if c | 0x20 == b'c' { b"case" } else { b"end" };
+                if !b
+                    .get(i..i + kw.len())
+                    .is_some_and(|w| w.eq_ignore_ascii_case(kw))
+                {
+                    continue;
+                }
+                let prev = i.checked_sub(1).map(|p| b[p]);
+                let next = b.get(i + kw.len()).copied();
+                if kw == b"case" {
+                    // Opens unless surely inside a word.
+                    if !prev.is_some_and(|p| p.is_ascii_alphabetic() || p == b'_')
+                        && !next.is_some_and(word)
+                    {
+                        depth += 1;
+                    }
+                } else if prev.is_none_or(|p| {
+                    p.is_ascii_whitespace() || matches!(p, b'(' | b')' | b',' | b';')
+                }) && next.is_none_or(|n| n.is_ascii() && !word(n))
+                {
+                    // Closes only where it surely starts a token of its own.
+                    depth = depth.saturating_sub(1);
+                }
+            }
+            _ => continue,
+        }
+        max = max.max(depth);
+    }
+    max
 }
 
 /// sqlformat's time grows with the square of its input (2 MB: 4 s, 5 MB:
@@ -4719,6 +4769,90 @@ mod sig_tokens_tests {
                     check_sig_tokens(&out, a, rules);
                     check_sig_tokens(out.trim_end(), a.trim_end(), rules);
                 }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod deep_nesting {
+    use super::*;
+    use crate::office::tests::fuzz::peak_of;
+
+    const DIALECTS: [&str; 6] = ["ansi", "postgres", "mysql", "mssql", "sqlite", "plsql"];
+
+    // Fuzz-found: 37 KB nested 3,000 blocks deep came back as 98 MB of indentation (684 MB held).
+    #[test]
+    fn deep_nesting_does_not_square_the_output() {
+        let deep = format!(
+            "{}WHERE b LIKE '%x%' ESCAPE '\\'; DELETE FROM t WHERE a IS NULL;",
+            "UPDATE(t SET a = a + 1 WHERE E(".repeat(1500)
+        );
+        for d in DIALECTS {
+            for compact in [false, true] {
+                let (out, peak) = peak_of(|| {
+                    if compact {
+                        format_sql_compact(&deep, 15, false, d)
+                    } else {
+                        format_sql_dialect(&deep, 15, false, d)
+                    }
+                });
+                assert!(
+                    out.len() <= 2 * deep.len(),
+                    "{d} compact={compact}: {} bytes",
+                    out.len()
+                );
+                assert!(peak <= 32 << 20, "{d} compact={compact}: {peak} bytes held");
+            }
+        }
+    }
+
+    #[test]
+    fn nesting_up_to_the_limit_is_still_formatted() {
+        let nest = |n: usize| format!("SELECT {}1{} FROM t", "(".repeat(n), ")".repeat(n));
+        let at = nest(MAX_SQLFORMAT_DEPTH);
+        assert_ne!(format_sql_dialect(&at, 4, true, "ansi"), at);
+        assert_ne!(format_sql_compact(&at, 4, true, "ansi"), at);
+        let over = nest(MAX_SQLFORMAT_DEPTH + 1);
+        assert_eq!(format_sql_dialect(&over, 4, true, "ansi"), over);
+        assert_eq!(format_sql_compact(&over, 4, true, "ansi"), over);
+        // A `;` ends every block sqlformat holds open.
+        let many = format!("{};", nest(MAX_SQLFORMAT_DEPTH)).repeat(3);
+        assert_eq!(sqlformat_depth(&many), MAX_SQLFORMAT_DEPTH);
+    }
+
+    // The count must never fall below what sqlformat indents: `case`/`end` inside words,
+    // placeholders and numbers, `END CASE`, and blocks left open.
+    #[test]
+    fn depth_is_never_below_sqlformat_indentation() {
+        let cases = [
+            "SELECT CASE WHEN a THEN 1 ELSE CASE WHEN b THEN 2 END END FROM t",
+            "SELECT x.end, @end, :end, $end, 1end, use_case, showcase(a), lower_case FROM (t)",
+            "SELECT 1case, a.case, (case when 1 then (2) end) FROM t WHERE (((a)))",
+            "BEGIN CASE x WHEN 1 THEN SELECT 1; END CASE; IF a THEN (b; END IF; END",
+            "SELECT ((((((((a)))))))) , ( ( ( b ) ) ) , CASE CASE CASE WHEN 1 THEN 2 END",
+            "SELECT [a)], `b)`, \"c)\", 'd)', e -- f)\nFROM t # g)\nWHERE (h /* i) */ ) END",
+            "SELECT a FROM t WHERE x IN (SELECT y FROM u WHERE z IN (SELECT 1 FROM v WHERE (w)))",
+            "UPDATE(t SET a = a + 1 WHERE E(UPDATE(t SET a = a + 1 WHERE E(t)END)END",
+        ];
+        let options = FormatOptions {
+            indent: Indent::Tabs,
+            ..FormatOptions::default()
+        };
+        for sql in cases {
+            for d in DIALECTS {
+                let (masked, _, _) = mask_for_sqlformat(sql, lex_rules(d));
+                let out = sqlformat_in_pieces(&masked, &options, SQLFORMAT_PIECE);
+                let level = out
+                    .lines()
+                    .map(|l| l.len() - l.trim_start_matches('\t').len())
+                    .max()
+                    .unwrap_or(0);
+                let depth = sqlformat_depth(&masked);
+                assert!(
+                    level <= 2 * depth + 1,
+                    "{d}: {sql:?}: level {level}, depth {depth}"
+                );
             }
         }
     }
