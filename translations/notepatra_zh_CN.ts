@@ -2988,7 +2988,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareDialog</name>
     <message>
-        <location filename="../src/compare.cpp" line="+1520"/>
+        <location filename="../src/compare.cpp" line="+1546"/>
         <source>Compare — %1 ↔ %2</source>
         <translation>比较——%1 ↔ %2</translation>
     </message>
@@ -2996,7 +2996,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareWidget</name>
     <message>
-        <location line="-845"/>
+        <location line="-864"/>
         <source>Lock Editing</source>
         <translation>锁定编辑</translation>
     </message>
@@ -3067,7 +3067,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>开（默认）：仅显示新增 / 删除 / 更改的行。取消勾选可查看包含相同行的完整文件。无论哪种方式，装订线中都会保留原始行号。</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+86"/>
         <source>Left file</source>
         <translation>左侧文件</translation>
     </message>
@@ -3077,7 +3077,12 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>右侧文件</translation>
     </message>
     <message>
-        <location line="+430"/>
+        <location line="+182"/>
+        <source>These files differ too much to compare line by line quickly; the changes shown may not be the smallest set.</source>
+        <translation>这两个文件差异太大，无法快速逐行比较；显示的更改可能不是最小的更改集。</translation>
+    </message>
+    <message>
+        <location line="+258"/>
         <source>✓ Files are identical — %1 lines</source>
         <translation>✓ 文件完全相同——%1 行</translation>
     </message>
@@ -3117,7 +3122,7 @@ No differences found.</source>
         <translation>差异 %1/%2</translation>
     </message>
     <message>
-        <location line="+145"/>
+        <location line="+146"/>
         <source>Hunk %1/%2  ·  rows %3–%4</source>
         <translation>差异块 %1/%2  ·  第 %3–%4 行</translation>
     </message>
@@ -4391,13 +4396,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+335"/>
+        <location filename="../src/editor.cpp" line="+337"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 像素，%2 像素</translation>
     </message>
     <message numerus="yes">
-        <location line="+512"/>
+        <location line="+522"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4405,7 +4410,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+859"/>
+        <location line="+888"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>请选择一个十六进制代码（如 1F525）或一个字符。</translation>
     </message>
@@ -4450,7 +4455,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>文档为只读。</translation>
     </message>
     <message>
-        <location line="+550"/>
+        <location line="+533"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>未打开“%1”：%2 GB 超出了 %3 GB 的内存上限。请在“首选项 → 编辑 → 大文件”中提高上限，然后重新打开该文件。</translation>
     </message>
@@ -5473,7 +5478,7 @@ Open it anyway?</source>
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+147"/>
+        <location filename="../src/fmtpanel.cpp" line="+148"/>
         <source>Show Diff</source>
         <translation>显示差异</translation>
     </message>
@@ -5513,7 +5518,7 @@ Open it anyway?</source>
         <translation>将内容粘贴到下方面板，然后点击上方的按钮</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+52"/>
         <source>Session log</source>
         <translation>会话日志</translation>
     </message>
@@ -5783,7 +5788,7 @@ Open it anyway?</source>
         <translation>使用此计算机上的密钥；将密钥添加到你的账户后无需输入密码。</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>optional</source>
         <translation>可选</translation>
     </message>
@@ -5803,7 +5808,7 @@ Open it anyway?</source>
         <translation>开启系统的 git 凭据管理器，它会在首次使用后保存密码或令牌。Notepatra 从不存储它。</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
         <translation>大多数托管平台要求使用访问令牌而非密码。Git 会在你第一次获取或推送时询问；Notepatra 从不查看或存储它。</translation>
     </message>
@@ -6151,7 +6156,7 @@ Open it anyway?</source>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2047"/>
+        <location line="+2060"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>此文件夹不是 git 仓库。</translation>
@@ -6161,7 +6166,7 @@ Open it anyway?</source>
         <translation type="vanished">它启动的 %1 仍在进行中：请继续或中止它。</translation>
     </message>
     <message>
-        <location line="-2733"/>
+        <location line="-2746"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git 的锁文件 %1 仍然存在。如果没有 git 程序在运行，请删除它，然后继续。</translation>
     </message>
@@ -6233,7 +6238,7 @@ Open it anyway?</source>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
-        <location filename="../src/git_engine_undo.cpp" line="+1088"/>
+        <location filename="../src/git_engine_undo.cpp" line="+1096"/>
         <source>Unknown commit %1.</source>
         <translation>未知的提交 %1。</translation>
     </message>
@@ -6376,7 +6381,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../src/git_engine_undo.cpp" line="-831"/>
+        <location filename="../src/git_engine_undo.cpp" line="-839"/>
         <source>Deleting branch %1</source>
         <translation>正在删除分支 %1</translation>
     </message>
@@ -6752,7 +6757,9 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="+506"/>
+        <location filename="../src/git_engine_undo.cpp" line="+514"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+303"/>
+        <location line="+41"/>
         <source>Nothing was changed.</source>
         <translation>未做任何更改。</translation>
     </message>
@@ -6768,9 +6775,9 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+11"/>
-        <location filename="../src/git_engine_undo.cpp" line="-443"/>
+        <location filename="../src/git_engine_undo.cpp" line="-451"/>
         <location line="+81"/>
-        <location line="+839"/>
+        <location line="+847"/>
         <source>Couldn&apos;t save a safety copy first, so nothing changed: %1</source>
         <translation>无法先保存安全副本，因此未做任何更改：%1</translation>
     </message>
@@ -7072,7 +7079,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+6"/>
-        <location filename="../src/git_engine_undo.cpp" line="-177"/>
+        <location filename="../src/git_engine_undo.cpp" line="-185"/>
         <source>Deleting tag %1</source>
         <translation>正在删除标签 %1</translation>
     </message>
@@ -7167,7 +7174,7 @@ Open it anyway?</source>
         <translation>没有名为 %1 的服务器。</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+51"/>
         <location filename="../src/git_engine_undo.cpp" line="+29"/>
         <source>Removing server %1</source>
         <translation>正在移除服务器 %1</translation>
@@ -7305,7 +7312,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+39"/>
-        <location filename="../src/git_engine_undo.cpp" line="+170"/>
+        <location filename="../src/git_engine_undo.cpp" line="+178"/>
         <source>Push</source>
         <translation>推送</translation>
     </message>
@@ -7580,7 +7587,7 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location filename="../src/git_engine_undo.cpp" line="-1439"/>
+        <location filename="../src/git_engine_undo.cpp" line="-1447"/>
         <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
         <translation>之前的分支还没有任何提交，因此 Notepatra 无法切换回去。</translation>
     </message>
@@ -7715,13 +7722,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+913"/>
+        <location line="+921"/>
         <location line="+17"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-907"/>
+        <location line="-915"/>
         <source>Going back before the saved version</source>
         <translation>正在回到所保存版本之前</translation>
     </message>
@@ -7955,7 +7962,7 @@ Open it anyway?</source>
         <translation>正在重新添加服务器 %1</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+34"/>
         <source>Server %1 is back with its settings.</source>
         <translation>服务器 %1 已连同其设置一起恢复。</translation>
     </message>
@@ -8831,7 +8838,7 @@ Open it anyway?</source>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-917"/>
+        <location line="-921"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -8950,7 +8957,7 @@ Open it anyway?</source>
         <translation>隐藏消息</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+57"/>
         <source>Open another folder or repository</source>
         <translation>打开其他文件夹或仓库</translation>
     </message>
@@ -8974,12 +8981,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3279"/>
+        <location line="+3282"/>
         <source>Fetch</source>
         <translation>获取</translation>
     </message>
     <message>
-        <location line="-3278"/>
+        <location line="-3281"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>检查服务器上是否有新提交，不更改你的文件（git fetch）。</translation>
     </message>
@@ -8990,25 +8997,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1814"/>
+        <location line="+1817"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>下载服务器上的新提交并合并到此分支（git pull）。</translation>
     </message>
     <message>
-        <location line="-1811"/>
+        <location line="-1814"/>
         <location line="+204"/>
-        <location line="+1598"/>
+        <location line="+1601"/>
         <source>Push (Upload)</source>
         <translation>推送（上传）</translation>
     </message>
     <message>
-        <location line="-1801"/>
-        <location line="+1804"/>
+        <location line="-1804"/>
+        <location line="+1807"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>将你保存的版本（提交）上传到服务器（git push）。</translation>
     </message>
     <message>
-        <location line="-1802"/>
+        <location line="-1805"/>
         <source>Merge...</source>
         <translation>合并...</translation>
     </message>
@@ -9189,13 +9196,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+2298"/>
+        <location line="+2301"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
         <translation>请先为此文件夹开启版本管理。</translation>
     </message>
     <message>
-        <location line="-2346"/>
+        <location line="-2349"/>
         <source>Upload it (push)</source>
         <translation>上传（推送）</translation>
     </message>
@@ -9218,26 +9225,26 @@ Open it anyway?</source>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+1"/>
-        <location line="+1754"/>
+        <location line="+1757"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-1787"/>
+        <location line="-1790"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>停止并将一切恢复为之前的样子。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1776"/>
+        <location line="+1779"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location line="-1784"/>
+        <location line="-1787"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>所有冲突解决后完成操作。</translation>
     </message>
@@ -9308,34 +9315,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3029"/>
+        <location line="+3032"/>
         <source>Reword...</source>
         <translation>改写说明...</translation>
     </message>
     <message>
-        <location line="-3029"/>
+        <location line="-3032"/>
         <source>Change the message of the selected commits.</source>
         <translation>更改所选提交的说明。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3028"/>
+        <location line="+3031"/>
         <source>Squash...</source>
         <translation>压缩...</translation>
     </message>
     <message>
-        <location line="-3028"/>
+        <location line="-3031"/>
         <source>Join the selected commits into one.</source>
         <translation>将所选提交合并为一个。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3027"/>
+        <location line="+3030"/>
         <source>Drop...</source>
         <translation>丢弃...</translation>
     </message>
     <message>
-        <location line="-3027"/>
+        <location line="-3030"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>从此分支中移除所选提交。</translation>
     </message>
@@ -9396,12 +9403,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2909"/>
+        <location line="+2912"/>
         <source>Discard</source>
         <translation>放弃</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2901"/>
         <source>Changed files</source>
         <translation>已更改的文件</translation>
     </message>
@@ -9484,23 +9491,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2697"/>
+        <location line="+2700"/>
         <source>Revert</source>
         <translation>还原</translation>
     </message>
     <message>
-        <location line="-2696"/>
+        <location line="-2699"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>添加一个撤销此提交的新提交。对已在服务器上的提交也是安全的。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2699"/>
+        <location line="+2702"/>
         <source>Cherry-pick</source>
         <translation>拣选</translation>
     </message>
     <message>
-        <location line="-2699"/>
+        <location line="-2702"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>将此提交的更改复制到你的分支。</translation>
     </message>
@@ -9536,13 +9543,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2469"/>
+        <location line="+2472"/>
         <location line="+136"/>
         <source>Check out</source>
         <translation>检出</translation>
     </message>
     <message>
-        <location line="-2565"/>
+        <location line="-2568"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -9589,12 +9596,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1951"/>
+        <location line="+1954"/>
         <source>Restore this version</source>
         <translation>恢复此版本</translation>
     </message>
     <message>
-        <location line="-1950"/>
+        <location line="-1953"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>将所有文件恢复到此版本。你的当前状态会先保存为一个版本，因此不会丢失任何内容。</translation>
     </message>
@@ -9674,14 +9681,14 @@ Open it anyway?</source>
     <message>
         <location line="+8"/>
         <location line="+30"/>
-        <location line="+1963"/>
+        <location line="+1966"/>
         <location line="+136"/>
         <location line="+9"/>
         <source>Undo</source>
         <translation>撤销</translation>
     </message>
     <message>
-        <location line="-2138"/>
+        <location line="-2141"/>
         <source>Put things back as they were before the selected action.</source>
         <translation>恢复到所选操作之前的状态。</translation>
     </message>
@@ -9787,7 +9794,7 @@ Open it anyway?</source>
         <translation>请将窗口调高，以查看此步骤的按钮。</translation>
     </message>
     <message>
-        <location line="+322"/>
+        <location line="+325"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
         <translation>Git 无法读取此仓库。该文件夹是否已被移动或删除？</translation>
     </message>
@@ -10543,7 +10550,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+941"/>
         <source>Undo: %1</source>
         <translation>撤销：%1</translation>
     </message>
@@ -18136,7 +18143,7 @@ Sending…</source>
 <context>
     <name>RustCore</name>
     <message>
-        <location filename="../src/rustbridge.cpp" line="+342"/>
+        <location filename="../src/rustbridge.cpp" line="+346"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
         <translation>行号和列号指的是修复前的文本；“显示差异”会显示修改前后两侧。</translation>
     </message>
@@ -18276,7 +18283,7 @@ Sending…</source>
 <context>
     <name>SqlFmtPanel</name>
     <message>
-        <location filename="../src/sqlfmtpanel.cpp" line="+29"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="-314"/>
         <source>SQL Formatter</source>
         <translation>SQL 格式化工具</translation>
     </message>
@@ -18317,13 +18324,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+435"/>
+        <location line="+445"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>AI 修复 (Ollama)</translation>
     </message>
     <message>
-        <location line="-469"/>
+        <location line="-479"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>请本地 LLM 修复 SQL 语法错误（保留原意）。</translation>
     </message>
@@ -18342,7 +18349,7 @@ Sending…</source>
         <translation>将 SQL 粘贴到下方面板，选择方言，然后点击“格式化”</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+36"/>
         <source>Dialect: %1 — keyword set updated</source>
         <translation>方言：%1——关键字集已更新</translation>
     </message>
@@ -18358,13 +18365,13 @@ Sending…</source>
     </message>
     <message>
         <location line="+124"/>
-        <location line="+37"/>
-        <location line="+138"/>
+        <location line="+42"/>
+        <location line="+142"/>
         <source>Empty input — paste SQL into the panel below first</source>
         <translation>输入为空——请先将 SQL 粘贴到下方面板</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-179"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
         <translation>正在格式化 %1 个字符（%2）...</translation>
@@ -18385,7 +18392,7 @@ Sending…</source>
         <translation>✗ 格式化工具返回了空输出</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+10"/>
         <source>✓ Formatted — %1 chars, %2 lines</source>
         <translation>✓ 已格式化——%1 个字符，%2 行</translation>
     </message>
@@ -18411,7 +18418,7 @@ Sending…</source>
         <translation>✗ 紧凑格式化工具返回了空输出</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+9"/>
         <source>✓ Compact — %1 chars, %2 lines</source>
         <translation>✓ 已紧凑化——%1 个字符，%2 行</translation>
     </message>

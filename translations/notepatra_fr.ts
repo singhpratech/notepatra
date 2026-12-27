@@ -3007,7 +3007,7 @@ Contexte&#xa0;: %3 jetons · Tarif&#xa0;: %4</translation>
 <context>
     <name>CompareDialog</name>
     <message>
-        <location filename="../src/compare.cpp" line="+1520"/>
+        <location filename="../src/compare.cpp" line="+1546"/>
         <source>Compare — %1 ↔ %2</source>
         <translation>Comparer — %1 ↔ %2</translation>
     </message>
@@ -3015,7 +3015,7 @@ Contexte&#xa0;: %3 jetons · Tarif&#xa0;: %4</translation>
 <context>
     <name>CompareWidget</name>
     <message>
-        <location line="-845"/>
+        <location line="-864"/>
         <source>Lock Editing</source>
         <translation>Verrouiller la modification</translation>
     </message>
@@ -3086,7 +3086,7 @@ Contexte&#xa0;: %3 jetons · Tarif&#xa0;: %4</translation>
         <translation>ACTIVÉ (par défaut)&#xa0;: n&apos;afficher que les lignes ajoutées / supprimées / modifiées. Décochez pour voir les fichiers complets, lignes identiques comprises. Les numéros de ligne d&apos;origine sont conservés dans la marge dans les deux cas.</translation>
     </message>
     <message>
-        <location line="+78"/>
+        <location line="+86"/>
         <source>Left file</source>
         <translation>Fichier de gauche</translation>
     </message>
@@ -3096,7 +3096,12 @@ Contexte&#xa0;: %3 jetons · Tarif&#xa0;: %4</translation>
         <translation>Fichier de droite</translation>
     </message>
     <message>
-        <location line="+430"/>
+        <location line="+182"/>
+        <source>These files differ too much to compare line by line quickly; the changes shown may not be the smallest set.</source>
+        <translation>Ces fichiers diffèrent trop pour être comparés rapidement ligne par ligne&#xa0;; les modifications affichées ne sont peut-être pas l’ensemble le plus petit.</translation>
+    </message>
+    <message>
+        <location line="+258"/>
         <source>✓ Files are identical — %1 lines</source>
         <translation>✓ Les fichiers sont identiques — %1 lignes</translation>
     </message>
@@ -3136,7 +3141,7 @@ Aucune différence trouvée.</translation>
         <translation>Différence %1/%2</translation>
     </message>
     <message>
-        <location line="+145"/>
+        <location line="+146"/>
         <source>Hunk %1/%2  ·  rows %3–%4</source>
         <translation>Bloc %1/%2  ·  lignes %3–%4</translation>
     </message>
@@ -4426,13 +4431,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+335"/>
+        <location filename="../src/editor.cpp" line="+337"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1&#xa0;px, %2&#xa0;px</translation>
     </message>
     <message numerus="yes">
-        <location line="+512"/>
+        <location line="+522"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -4441,7 +4446,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         </translation>
     </message>
     <message>
-        <location line="+859"/>
+        <location line="+888"/>
         <source>Select a hex code such as 1F525, or one character.</source>
         <translation>Sélectionnez un code hexadécimal comme 1F525, ou un seul caractère.</translation>
     </message>
@@ -4486,7 +4491,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>Le document est en lecture seule.</translation>
     </message>
     <message>
-        <location line="+550"/>
+        <location line="+533"/>
         <source>&quot;%1&quot; was not opened: %2 GB exceeds your %3 GB memory limit. Raise it in Preferences → Editing → Large files, then open the file again.</source>
         <translation>«&#xa0;%1&#xa0;» n&apos;a pas été ouvert&#xa0;: %2 Go dépasse votre limite de mémoire de %3 Go. Augmentez-la dans Préférences → Édition → Gros fichiers, puis rouvrez le fichier.</translation>
     </message>
@@ -5524,7 +5529,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+147"/>
+        <location filename="../src/fmtpanel.cpp" line="+148"/>
         <source>Show Diff</source>
         <translation>Afficher les différences</translation>
     </message>
@@ -5564,7 +5569,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Collez le contenu dans le panneau ci-dessous, puis cliquez sur un bouton ci-dessus</translation>
     </message>
     <message>
-        <location line="+51"/>
+        <location line="+52"/>
         <source>Session log</source>
         <translation>Journal de session</translation>
     </message>
@@ -5841,7 +5846,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Utilise une clé de cet ordinateur&#x202f;; plus de mot de passe à saisir une fois la clé ajoutée à votre compte.</translation>
     </message>
     <message>
-        <location line="+13"/>
+        <location line="+15"/>
         <source>optional</source>
         <translation>facultatif</translation>
     </message>
@@ -5861,7 +5866,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Active le gestionnaire d&apos;identifiants git de votre système, qui conserve le mot de passe ou le jeton après la première utilisation. Notepatra ne le stocke jamais.</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+6"/>
         <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
         <translation>La plupart des hébergeurs demandent un jeton d&apos;accès au lieu de votre mot de passe. Git le demande au premier fetch ou push&#x202f;; Notepatra ne le voit ni ne le stocke jamais.</translation>
     </message>
@@ -6209,7 +6214,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="+13"/>
         <location line="+261"/>
         <location line="+90"/>
-        <location line="+2047"/>
+        <location line="+2060"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>Ce dossier n&apos;est pas un dépôt git.</translation>
@@ -6219,7 +6224,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation type="vanished">L&apos;opération lancée (%1) est toujours en cours&#xa0;: continuez-la ou interrompez-la.</translation>
     </message>
     <message>
-        <location line="-2733"/>
+        <location line="-2746"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>Le fichier de verrou de git %1 est toujours là. Si aucun programme git ne tourne, supprimez-le, puis continuez.</translation>
     </message>
@@ -6293,7 +6298,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="+22"/>
         <location line="+121"/>
         <location filename="../src/git_engine_extra.cpp" line="+16"/>
-        <location filename="../src/git_engine_undo.cpp" line="+1088"/>
+        <location filename="../src/git_engine_undo.cpp" line="+1096"/>
         <source>Unknown commit %1.</source>
         <translation>Commit inconnu&#xa0;: %1.</translation>
     </message>
@@ -6436,7 +6441,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+5"/>
-        <location filename="../src/git_engine_undo.cpp" line="-831"/>
+        <location filename="../src/git_engine_undo.cpp" line="-839"/>
         <source>Deleting branch %1</source>
         <translation>Suppression de la branche %1</translation>
     </message>
@@ -6820,7 +6825,9 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+41"/>
-        <location filename="../src/git_engine_undo.cpp" line="+506"/>
+        <location filename="../src/git_engine_undo.cpp" line="+514"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+303"/>
+        <location line="+41"/>
         <source>Nothing was changed.</source>
         <translation>Rien n&apos;a été modifié.</translation>
     </message>
@@ -6836,9 +6843,9 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location filename="../src/git_engine_undo.cpp" line="-443"/>
+        <location filename="../src/git_engine_undo.cpp" line="-451"/>
         <location line="+81"/>
-        <location line="+839"/>
+        <location line="+847"/>
         <source>Couldn&apos;t save a safety copy first, so nothing changed: %1</source>
         <translation>Impossible d&apos;enregistrer d&apos;abord une copie de sécurité, donc rien n&apos;a changé&#xa0;: %1</translation>
     </message>
@@ -7144,7 +7151,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+6"/>
-        <location filename="../src/git_engine_undo.cpp" line="-177"/>
+        <location filename="../src/git_engine_undo.cpp" line="-185"/>
         <source>Deleting tag %1</source>
         <translation>Suppression de l&apos;étiquette %1</translation>
     </message>
@@ -7239,7 +7246,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Il n&apos;existe aucun serveur nommé %1.</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+51"/>
         <location filename="../src/git_engine_undo.cpp" line="+29"/>
         <source>Removing server %1</source>
         <translation>Retrait du serveur %1</translation>
@@ -7379,7 +7386,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+39"/>
-        <location filename="../src/git_engine_undo.cpp" line="+170"/>
+        <location filename="../src/git_engine_undo.cpp" line="+178"/>
         <source>Push</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Push</translation>
@@ -7656,7 +7663,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         </translation>
     </message>
     <message>
-        <location filename="../src/git_engine_undo.cpp" line="-1439"/>
+        <location filename="../src/git_engine_undo.cpp" line="-1447"/>
         <source>The previous branch had no commits yet, so Notepatra can&apos;t switch back to it.</source>
         <translation>La branche précédente n&apos;avait encore aucun commit&#xa0;: Notepatra ne peut donc pas y revenir.</translation>
     </message>
@@ -7792,13 +7799,13 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+913"/>
+        <location line="+921"/>
         <location line="+17"/>
         <source>Abort</source>
         <translation>Interrompre</translation>
     </message>
     <message>
-        <location line="-907"/>
+        <location line="-915"/>
         <source>Going back before the saved version</source>
         <translation>Retour avant la version enregistrée</translation>
     </message>
@@ -8032,7 +8039,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Rajout du serveur %1</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+34"/>
         <source>Server %1 is back with its settings.</source>
         <translation>Le serveur %1 est de retour avec ses réglages.</translation>
     </message>
@@ -8925,7 +8932,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-917"/>
+        <location line="-921"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
@@ -9048,7 +9055,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Masquer le message</translation>
     </message>
     <message>
-        <location line="+56"/>
+        <location line="+57"/>
         <source>Open another folder or repository</source>
         <translation>Ouvrir un autre dossier ou dépôt</translation>
     </message>
@@ -9072,13 +9079,13 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3279"/>
+        <location line="+3282"/>
         <source>Fetch</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Fetch</translation>
     </message>
     <message>
-        <location line="-3278"/>
+        <location line="-3281"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>Vérifier si le serveur a de nouveaux commits sans modifier vos fichiers (git fetch).</translation>
     </message>
@@ -9089,25 +9096,25 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1814"/>
+        <location line="+1817"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>Télécharger les nouveaux commits du serveur et les fusionner dans cette branche (git pull).</translation>
     </message>
     <message>
-        <location line="-1811"/>
+        <location line="-1814"/>
         <location line="+204"/>
-        <location line="+1598"/>
+        <location line="+1601"/>
         <source>Push (Upload)</source>
         <translation>Push (envoyer)</translation>
     </message>
     <message>
-        <location line="-1801"/>
-        <location line="+1804"/>
+        <location line="-1804"/>
+        <location line="+1807"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>Envoyer vos versions enregistrées (commits) au serveur (git push).</translation>
     </message>
     <message>
-        <location line="-1802"/>
+        <location line="-1805"/>
         <source>Merge...</source>
         <translation>Fusionner...</translation>
     </message>
@@ -9290,13 +9297,13 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+2298"/>
+        <location line="+2301"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
         <translation>Activez d&apos;abord les versions pour ce dossier.</translation>
     </message>
     <message>
-        <location line="-2346"/>
+        <location line="-2349"/>
         <source>Upload it (push)</source>
         <translation>L&apos;envoyer (push)</translation>
     </message>
@@ -9319,26 +9326,26 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+1"/>
-        <location line="+1754"/>
+        <location line="+1757"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>Interrompre</translation>
     </message>
     <message>
-        <location line="-1787"/>
+        <location line="-1790"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>Arrêter et tout remettre comme avant.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1776"/>
+        <location line="+1779"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location line="-1784"/>
+        <location line="-1787"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>Terminer une fois tous les conflits résolus.</translation>
     </message>
@@ -9410,34 +9417,34 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3029"/>
+        <location line="+3032"/>
         <source>Reword...</source>
         <translation>Reformuler...</translation>
     </message>
     <message>
-        <location line="-3029"/>
+        <location line="-3032"/>
         <source>Change the message of the selected commits.</source>
         <translation>Modifier le message des commits sélectionnés.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3028"/>
+        <location line="+3031"/>
         <source>Squash...</source>
         <translation>Combiner...</translation>
     </message>
     <message>
-        <location line="-3028"/>
+        <location line="-3031"/>
         <source>Join the selected commits into one.</source>
         <translation>Joindre les commits sélectionnés en un seul.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3027"/>
+        <location line="+3030"/>
         <source>Drop...</source>
         <translation>Supprimer...</translation>
     </message>
     <message>
-        <location line="-3027"/>
+        <location line="-3030"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>Retirer les commits sélectionnés de cette branche.</translation>
     </message>
@@ -9498,12 +9505,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2909"/>
+        <location line="+2912"/>
         <source>Discard</source>
         <translation>Abandonner</translation>
     </message>
     <message>
-        <location line="-2898"/>
+        <location line="-2901"/>
         <source>Changed files</source>
         <translation>Fichiers modifiés</translation>
     </message>
@@ -9587,24 +9594,24 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2697"/>
+        <location line="+2700"/>
         <source>Revert</source>
         <translation>Inverser</translation>
     </message>
     <message>
-        <location line="-2696"/>
+        <location line="-2699"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>Ajouter un nouveau commit qui annule celui-ci. Sans risque pour les commits déjà sur un serveur.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2699"/>
+        <location line="+2702"/>
         <source>Cherry-pick</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Cherry-pick</translation>
     </message>
     <message>
-        <location line="-2699"/>
+        <location line="-2702"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>Copier les modifications de ce commit sur votre branche.</translation>
     </message>
@@ -9640,13 +9647,13 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2469"/>
+        <location line="+2472"/>
         <location line="+136"/>
         <source>Check out</source>
         <translation>Checkout</translation>
     </message>
     <message>
-        <location line="-2565"/>
+        <location line="-2568"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -9693,12 +9700,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1951"/>
+        <location line="+1954"/>
         <source>Restore this version</source>
         <translation>Restaurer cette version</translation>
     </message>
     <message>
-        <location line="-1950"/>
+        <location line="-1953"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>Ramener chaque fichier à cette version. Votre état actuel est d&apos;abord enregistré comme version&#xa0;: rien n&apos;est perdu.</translation>
     </message>
@@ -9778,14 +9785,14 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="+8"/>
         <location line="+30"/>
-        <location line="+1963"/>
+        <location line="+1966"/>
         <location line="+136"/>
         <location line="+9"/>
         <source>Undo</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location line="-2138"/>
+        <location line="-2141"/>
         <source>Put things back as they were before the selected action.</source>
         <translation>Tout remettre comme avant l&apos;action sélectionnée.</translation>
     </message>
@@ -9893,7 +9900,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Agrandissez la fenêtre en hauteur pour voir les boutons de cette étape.</translation>
     </message>
     <message>
-        <location line="+322"/>
+        <location line="+325"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
         <translation>Git n&apos;a pas pu lire ce dépôt. Le dossier a-t-il été déplacé ou supprimé&#x202f;?</translation>
     </message>
@@ -10651,7 +10658,7 @@ Basculer quand même&#x202f;? Notepatra garde d&apos;abord une copie de vos modi
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+941"/>
         <source>Undo: %1</source>
         <translation>Annuler&#xa0;: %1</translation>
     </message>
@@ -18304,7 +18311,7 @@ Envoi…</translation>
 <context>
     <name>RustCore</name>
     <message>
-        <location filename="../src/rustbridge.cpp" line="+342"/>
+        <location filename="../src/rustbridge.cpp" line="+346"/>
         <source>Line and column numbers refer to the text before the fix; Show Diff shows both sides.</source>
         <translation>Les numéros de ligne et de colonne se rapportent au texte d&apos;avant la correction&#x202f;; Afficher les différences montre les deux versions.</translation>
     </message>
@@ -18447,7 +18454,7 @@ Envoi…</translation>
 <context>
     <name>SqlFmtPanel</name>
     <message>
-        <location filename="../src/sqlfmtpanel.cpp" line="+29"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="-314"/>
         <source>SQL Formatter</source>
         <translation>Mise en forme SQL</translation>
     </message>
@@ -18488,13 +18495,13 @@ Envoi…</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+435"/>
+        <location line="+445"/>
         <location line="+37"/>
         <source>AI Fix (Ollama)</source>
         <translation>Correction IA (Ollama)</translation>
     </message>
     <message>
-        <location line="-469"/>
+        <location line="-479"/>
         <source>Ask a local LLM to fix SQL syntax errors (preserves intent).</source>
         <translation>Demander à un LLM local de corriger les erreurs de syntaxe SQL (en préservant l&apos;intention).</translation>
     </message>
@@ -18513,7 +18520,7 @@ Envoi…</translation>
         <translation>Collez du SQL dans le panneau ci-dessous, choisissez le dialecte, cliquez sur Mettre en forme</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+36"/>
         <source>Dialect: %1 — keyword set updated</source>
         <translation>Dialecte&#xa0;: %1 — jeu de mots-clés mis à jour</translation>
     </message>
@@ -18529,13 +18536,13 @@ Envoi…</translation>
     </message>
     <message>
         <location line="+124"/>
-        <location line="+37"/>
-        <location line="+138"/>
+        <location line="+42"/>
+        <location line="+142"/>
         <source>Empty input — paste SQL into the panel below first</source>
         <translation>Entrée vide — collez d&apos;abord du SQL dans le panneau ci-dessous</translation>
     </message>
     <message>
-        <location line="-170"/>
+        <location line="-179"/>
         <source>Formatting %1 chars (%2)...</source>
         <extracomment>%1 is a character count, %2 the SQL dialect name.</extracomment>
         <translation>Mise en forme de %1 caractères (%2)...</translation>
@@ -18556,7 +18563,7 @@ Envoi…</translation>
         <translation>✗ L&apos;outil de mise en forme a renvoyé une sortie vide</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+10"/>
         <source>✓ Formatted — %1 chars, %2 lines</source>
         <translation>✓ Mis en forme — %1 caractères, %2 lignes</translation>
     </message>
@@ -18582,7 +18589,7 @@ Envoi…</translation>
         <translation>✗ Le compactage a renvoyé une sortie vide</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+9"/>
         <source>✓ Compact — %1 chars, %2 lines</source>
         <translation>✓ Compacté — %1 caractères, %2 lignes</translation>
     </message>

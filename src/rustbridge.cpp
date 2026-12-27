@@ -267,15 +267,19 @@ QString urlDecode(const QString &text) {
 
 // ── Diff ──
 
-DiffInfo computeDiff(const QString &left, const QString &right) {
+DiffInfo computeDiff(const QString &left, const QString &right, int timeLimitMs) {
     QByteArray l = left.toUtf8();
     QByteArray r = right.toUtf8();
-    ::DiffResult dr = npc_diff(l.constData(), l.size(), r.constData(), r.size());
+    ::DiffResult dr =
+        timeLimitMs > 0
+            ? npc_diff_limited(l.constData(), l.size(), r.constData(), r.size(), timeLimitMs)
+            : npc_diff(l.constData(), l.size(), r.constData(), r.size());
 
     DiffInfo info;
     info.added = dr.added;
     info.removed = dr.removed;
     info.changed = dr.changed;
+    info.cutShort = dr.cut_short != 0;
 
     if (dr.lines && dr.count > 0) {
         info.entries.reserve(dr.count);

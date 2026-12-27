@@ -299,10 +299,12 @@ fn substitute_placeholders(
     out
 }
 
-/// Batches split at `GO [count]` lines in code (token_signature's lexing), each with its GO's count.
-fn split_tsql_go_batches(input: &str) -> Vec<(String, Option<String>)> {
+/// Batches split at `GO [count] [comments]` lines in code (token_signature's lexing), each with
+/// what its GO line holds after `GO` (`go_line_tail`).
+fn split_tsql_go_batches(input: &str) -> Vec<(&str, Option<String>)> {
     let bytes = input.as_bytes();
-    let segs = sql_segments(input, lex_rules("mssql"));
+    // Lexed only once a line reads as GO: most text has none.
+    let mut segs: Option<Vec<(Seg, std::ops::Range<usize>)>> = None;
     let mut seg = 0;
     let mut batches = Vec::new();
     let mut start = 0;
@@ -312,43 +314,85 @@ fn split_tsql_go_batches(input: &str) -> Vec<(String, Option<String>)> {
             .iter()
             .position(|&b| b == b'\n')
             .map_or(bytes.len(), |p| line + p);
-        while seg < segs.len() && segs[seg].1.end <= line {
-            seg += 1;
-        }
-        let in_code = segs
-            .get(seg)
-            .is_some_and(|(kind, r)| *kind == Seg::Code && r.start <= line);
-        if let Some(count) = in_code.then(|| go_line_count(&bytes[line..eol])).flatten() {
+        let tail = go_line_tail(&input[line..eol]).filter(|_| {
+            let segs = segs.get_or_insert_with(|| sql_segments(input, lex_rules("mssql")));
+            while seg < segs.len() && segs[seg].1.end <= line {
+                seg += 1;
+            }
+            segs.get(seg)
+                .is_some_and(|(kind, r)| *kind == Seg::Code && r.start <= line)
+        });
+        if let Some(tail) = tail {
             let batch = input[start..line].trim_end_matches(['\n', '\r']);
-            batches.push((batch.to_string(), Some(count)));
+            batches.push((batch, Some(tail)));
             start = (eol + 1).min(bytes.len());
         }
         line = eol + 1;
     }
     let rest = input[start..].trim_end_matches(['\n', '\r']);
     if !rest.trim().is_empty() || batches.is_empty() {
-        batches.push((rest.to_string(), None));
+        batches.push((rest, None));
     }
     batches
 }
 
-/// `GO` or `GO <count>`, any case, whitespace around: the count ("" if none).
-fn go_line_count(line: &[u8]) -> Option<String> {
-    let t = std::str::from_utf8(line)
-        .ok()?
-        .trim_matches([' ', '\t', '\r']);
-    if !t.get(..2)?.eq_ignore_ascii_case("go") {
+/// `GO`, then optionally a count and comments that end on the line (Microsoft allows them), any
+/// case: the rest as written back after `GO` ("", " 2", " -- c", " 2 /* c */").
+fn go_line_tail(line: &str) -> Option<String> {
+    let t = line.trim_matches([' ', '\t', '\r']);
+    if !t.get(..2)?.eq_ignore_ascii_case("go") || t.contains('\r') {
         return None;
     }
-    let rest = &t[2..];
-    if rest.is_empty() {
-        return Some(String::new());
+    let mut tail = String::new();
+    let mut rest = &t[2..];
+    for part in 0..2 {
+        if rest.is_empty() {
+            return Some(tail);
+        }
+        let word = rest.trim_start_matches([' ', '\t']);
+        if word.len() == rest.len() {
+            return None;
+        }
+        let digits = word.bytes().take_while(u8::is_ascii_digit).count();
+        if part == 0 && (1..=9).contains(&digits) {
+            tail.push(' ');
+            tail.push_str(&word[..digits]);
+            rest = &word[digits..];
+            continue;
+        }
+        if !only_comments(word) {
+            return None;
+        }
+        tail.push(' ');
+        tail.push_str(word);
+        break;
     }
-    let count = rest
-        .strip_prefix([' ', '\t'])?
-        .trim_start_matches([' ', '\t']);
-    (!count.is_empty() && count.len() <= 9 && count.bytes().all(|b| b.is_ascii_digit()))
-        .then(|| count.to_string())
+    Some(tail)
+}
+
+/// `s` (one line, starting at a comment) is T-SQL comments and blanks only: `-- …` to the end,
+/// and `/* … */` closed on it (they nest).
+fn only_comments(mut s: &str) -> bool {
+    loop {
+        s = s.trim_start_matches([' ', '\t']);
+        if s.starts_with("--") {
+            return true;
+        }
+        let Some(body) = s.strip_prefix("/*") else {
+            return s.is_empty();
+        };
+        let b = body.as_bytes();
+        let (mut depth, mut i) = (1, 0);
+        while depth > 0 {
+            match (b.get(i), b.get(i + 1)) {
+                (Some(b'*'), Some(b'/')) => (depth, i) = (depth - 1, i + 2),
+                (Some(b'/'), Some(b'*')) => (depth, i) = (depth + 1, i + 2),
+                (Some(_), _) => i += 1,
+                (None, _) => return false,
+            }
+        }
+        s = &body[i..];
+    }
 }
 
 /// v0.1.92 — Protect T-SQL `PRINT '...'` statements. sqlparser 0.55 doesn't
@@ -554,7 +598,7 @@ fn format_sql_inner(
     let batches = if is_tsql {
         split_tsql_go_batches(input)
     } else {
-        vec![(input.to_string(), None)]
+        vec![(input, None)]
     };
 
     let format_batch = |batch: &str| {
@@ -583,14 +627,12 @@ fn format_sql_inner(
     // Each GO line comes back whole: `GO 2` runs twice, `GO\n2` is a syntax error.
     let go = if uppercase { "GO" } else { "go" };
     let mut pieces: Vec<String> = Vec::new();
-    for (batch, count) in &batches {
+    for (batch, tail) in &batches {
         if !batch.trim().is_empty() {
             pieces.push(format_batch(batch));
         }
-        match count.as_deref() {
-            Some("") => pieces.push(go.to_string()),
-            Some(n) => pieces.push(format!("{go} {n}")),
-            None => {}
+        if let Some(tail) = tail {
+            pieces.push(format!("{go}{tail}"));
         }
     }
     pieces.join("\n")
@@ -676,15 +718,12 @@ fn format_one_batch(
     };
     // The AST printer may add `AS` and reorder clauses; anything else it
     // changes (a dropped keyword or literal) goes to sqlformat instead.
-    let ast_kept_tokens = |out: &str| {
-        let sig = |s: &str| {
-            let mut v = token_signature(s, rules);
-            v.retain(|t| t != "as");
-            v
-        };
-        sig(out) == sig(parse_target)
-    };
-    let ast_changed_tokens = printed.as_deref().is_some_and(|o| !ast_kept_tokens(o));
+    let mut ast_trim_safe = false;
+    let ast_changed_tokens = printed.as_deref().is_some_and(|o| {
+        let (same, trim_safe) = same_tokens_trim(o, parse_target, rules, true);
+        ast_trim_safe = trim_safe;
+        !same
+    });
     let raw = match printed {
         Some(out) if !ast_changed_tokens => out,
         _ => {
@@ -711,6 +750,9 @@ fn format_one_batch(
             } else {
                 (masked, Vec::new())
             };
+            if sqlformat_depth(&fmt_input) > MAX_SQLFORMAT_DEPTH {
+                return input.to_string();
+            }
             let legacy = sqlformat_in_pieces(&fmt_input, &options, SQLFORMAT_PIECE);
             let body = if compact {
                 compress_whitespace(&legacy, rules)
@@ -735,11 +777,14 @@ fn format_one_batch(
     // splits or joins a word, moves code into or out of a comment, or
     // changes a quoted text, by the dialect's own lexing, the input is
     // given back untouched.
+    let mut sqlformat_trim_safe = false;
     if used_sqlformat {
         let body = out.strip_prefix(FALLBACK_NOTE).unwrap_or(&out);
-        if token_signature(body, rules) != token_signature(input, rules) {
+        let (same, trim_safe) = same_tokens_trim(body, input, rules, false);
+        if !same {
             return input.to_string();
         }
+        sqlformat_trim_safe = trim_safe;
     }
     // A placeholder the formatter split or respaced cannot be restored, and
     // left in place it would drop a comment or a literal: give the input
@@ -748,12 +793,16 @@ fn format_one_batch(
         return input.to_string();
     }
     // Words, quotes and comments must survive every path (`PRINT 'x` came back as `'x;`).
-    let sig = |s: &str| {
-        let mut v = token_signature(s.trim_end(), rules);
-        v.retain(|t| t != "as");
-        v
+    let body = out.strip_prefix(FALLBACK_NOTE).unwrap_or(&out);
+    // A check above already compared these texts (the parser's: when nothing was masked).
+    let checked = if used_sqlformat {
+        sqlformat_trim_safe
+    } else {
+        ast_trim_safe && parse_target == input && out == raw && body.len() == out.len()
     };
-    if sig(out.strip_prefix(FALLBACK_NOTE).unwrap_or(&out)) != sig(input) {
+    #[cfg(any(test, fuzzing))]
+    assert!(!checked || same_tokens(body.trim_end(), input.trim_end(), rules, true));
+    if !checked && !same_tokens(body.trim_end(), input.trim_end(), rules, true) {
         return input.to_string();
     }
     out
@@ -765,7 +814,154 @@ pub(crate) const FALLBACK_NOTE: &str = "-- (parser fallback: syntax unsupported 
 /// aside) and operators (`;` aside), every quoted text with any prefix
 /// touching it (`N'x'` is not `N 'x'`), and every comment (trailing
 /// whitespace aside), in order. Whitespace elsewhere is not part of it.
+#[cfg(any(test, fuzzing))]
 pub(crate) fn token_signature(sql: &str, rules: LexRules) -> Vec<String> {
+    sig_tokens(sql, rules).iter().map(SigTok::text).collect()
+}
+
+/// `token_signature(a) == token_signature(b)`, `AS` aside when `drop_as`, without its strings.
+fn same_tokens(a: &str, b: &str, rules: LexRules, drop_as: bool) -> bool {
+    let keep = |t: &&SigTok| !(drop_as && t.is_as());
+    let (a, b) = (sig_tokens(a, rules), sig_tokens(b, rules));
+    a.iter().filter(keep).eq(b.iter().filter(keep))
+}
+
+/// `same_tokens`, and whether the same would hold for both texts `trim_end`ed.
+fn same_tokens_trim(a: &str, b: &str, rules: LexRules, drop_as: bool) -> (bool, bool) {
+    let keep = |t: &&SigTok| !(drop_as && t.is_as());
+    let (ta, tb) = (sig_tokens(a, rules), sig_tokens(b, rules));
+    let same = ta.iter().filter(keep).eq(tb.iter().filter(keep));
+    (same, trim_keeps_tokens(a, &ta) && trim_keeps_tokens(b, &tb))
+}
+
+/// `toks` are `s.trim_end()`'s tokens too: only ASCII blanks go, not from a quote run to the end.
+fn trim_keeps_tokens(s: &str, toks: &[SigTok]) -> bool {
+    let cut = &s[s.trim_end().len()..];
+    let end = |t: &str| t.as_ptr() as usize + t.len();
+    cut.is_empty()
+        || (cut.is_ascii()
+            && !matches!(toks.last(), Some(SigTok::Quoted(_, q)) if end(q) == end(s)))
+}
+
+/// A `token_signature` token, borrowed from the text: a word keeps its case, compares case-blind.
+#[derive(Clone, Copy, Debug)]
+enum SigTok<'a> {
+    Word(&'a str),
+    Op(&'a str),
+    /// The word touching the quote (or "") and the quoted text.
+    Quoted(&'a str, &'a str),
+    /// Without its trailing whitespace.
+    Comment(&'a str),
+}
+
+impl SigTok<'_> {
+    #[cfg(any(test, fuzzing))]
+    fn text(&self) -> String {
+        let lower = |w: &str| w.chars().flat_map(char::to_lowercase).collect::<String>();
+        match self {
+            SigTok::Word(w) => lower(w),
+            SigTok::Op(o) => o.to_string(),
+            SigTok::Quoted(p, q) => format!("{}'{q}", lower(p)),
+            SigTok::Comment(c) => format!("/{c}"),
+        }
+    }
+
+    fn is_as(&self) -> bool {
+        matches!(self, SigTok::Word(w) if w.eq_ignore_ascii_case("as"))
+    }
+}
+
+/// Words never hold `'` or `/`, operators never hold a letter: no two kinds share a text.
+impl PartialEq for SigTok<'_> {
+    fn eq(&self, other: &Self) -> bool {
+        let same_word = |a: &str, b: &str| {
+            if a.is_ascii() && b.is_ascii() {
+                return a.eq_ignore_ascii_case(b);
+            }
+            (a.chars().flat_map(char::to_lowercase)).eq(b.chars().flat_map(char::to_lowercase))
+        };
+        match (self, other) {
+            (SigTok::Word(a), SigTok::Word(b)) => same_word(a, b),
+            (SigTok::Op(a), SigTok::Op(b)) | (SigTok::Comment(a), SigTok::Comment(b)) => a == b,
+            (SigTok::Quoted(pa, a), SigTok::Quoted(pb, b)) => a == b && same_word(pa, pb),
+            _ => false,
+        }
+    }
+}
+
+fn sig_tokens(sql: &str, rules: LexRules) -> Vec<SigTok<'_>> {
+    // Longest first: `->>` before `->`.
+    const OPERATORS: [&str; 30] = [
+        "!~~*", "->>", "#>>", "<=>", "<->", "!~*", "!~~", "||/", "<=", ">=", "<>", "!=", "||",
+        "::", "->", "<<", ">>", "**", "!<", "!>", ":=", "=>", "@>", "<@", "&&", "#>", "~~", "!~",
+        "~*", "|/",
+    ];
+    let mut sig: Vec<SigTok> = Vec::new();
+    // The last token is a word that ends where the next segment starts.
+    let mut word_touches = false;
+    for (kind, r) in sql_segments(sql, rules) {
+        let text = &sql[r];
+        match kind {
+            Seg::Code => {
+                let mut word: Option<usize> = None;
+                let mut chars = text.char_indices().peekable();
+                while let Some((i, ch)) = chars.next() {
+                    let next_is_word = chars
+                        .peek()
+                        .is_some_and(|&(_, n)| n.is_alphanumeric() || matches!(n, '_' | '@' | '#'));
+                    let in_word = ch.is_alphanumeric()
+                        || matches!(ch, '_' | '$')
+                        || !ch.is_ascii()
+                        || (matches!(ch, '@' | '#') && (next_is_word || word.is_some()));
+                    if in_word {
+                        word.get_or_insert(i);
+                        continue;
+                    }
+                    if let Some(start) = word.take() {
+                        sig.push(SigTok::Word(&text[start..i]));
+                    }
+                    if ch.is_whitespace() || ch == ';' {
+                        continue;
+                    }
+                    // ASCII here: a non-ASCII character is part of a word.
+                    let rest = &text[i..];
+                    let op = OPERATORS
+                        .iter()
+                        .find(|op| rest.starts_with(*op))
+                        .map_or(&rest[..1], |op| &rest[..op.len()]);
+                    for _ in 1..op.len() {
+                        chars.next();
+                    }
+                    sig.push(SigTok::Op(op));
+                }
+                word_touches = word.is_some();
+                if let Some(start) = word {
+                    sig.push(SigTok::Word(&text[start..]));
+                }
+            }
+            Seg::Quoted => {
+                let prefix = match sig.last() {
+                    Some(&SigTok::Word(w)) if word_touches => {
+                        sig.pop();
+                        w
+                    }
+                    _ => "",
+                };
+                sig.push(SigTok::Quoted(prefix, text));
+                word_touches = false;
+            }
+            Seg::LineComment | Seg::BlockComment => {
+                sig.push(SigTok::Comment(text.trim_end()));
+                word_touches = false;
+            }
+        }
+    }
+    sig
+}
+
+/// The string signature as first written: the oracle for `sig_tokens` and `same_tokens`.
+#[cfg(any(test, fuzzing))]
+fn token_signature_reference(sql: &str, rules: LexRules) -> Vec<String> {
     // Longest first: `->>` before `->`.
     const OPERATORS: [&str; 30] = [
         "!~~*", "->>", "#>>", "<=>", "<->", "!~*", "!~~", "||/", "<=", ">=", "<>", "!=", "||",
@@ -828,6 +1024,31 @@ pub(crate) fn token_signature(sql: &str, rules: LexRules) -> Vec<String> {
         }
     }
     sig
+}
+
+/// Panics unless `sig_tokens` and `same_tokens` agree with the reference signature on `a` and `b`.
+#[cfg(any(test, fuzzing))]
+pub(crate) fn check_sig_tokens(a: &str, b: &str, rules: LexRules) {
+    let reference = |s: &str, drop_as: bool| {
+        let mut v = token_signature_reference(s, rules);
+        v.retain(|t| !(drop_as && t == "as"));
+        v
+    };
+    assert_eq!(token_signature(a, rules), reference(a, false), "{a:?}");
+    for s in [a, b] {
+        if trim_keeps_tokens(s, &sig_tokens(s, rules)) {
+            assert_eq!(reference(s.trim_end(), false), reference(s, false), "{s:?}");
+        }
+    }
+    for drop_as in [false, true] {
+        let same = reference(a, drop_as) == reference(b, drop_as);
+        assert_eq!(same_tokens(a, b, rules, drop_as), same, "{a:?} vs {b:?}");
+        assert_eq!(
+            same_tokens_trim(a, b, rules, drop_as).0,
+            same,
+            "{a:?} vs {b:?}"
+        );
+    }
 }
 
 /// How one dialect splits text into code, quoted text and comments. Used to
@@ -1244,6 +1465,53 @@ fn mask_for_sqlformat(sql: &str, rules: LexRules) -> (String, Vec<String>, Vec<S
         out = masked;
     }
     (out, keys, originals)
+}
+
+/// sqlformat indents every line once per open block, so past this many its output grows with
+/// the square of the input (1,500 nested `UPDATE(… WHERE E(` made 98 MB of 37 KB).
+const MAX_SQLFORMAT_DEPTH: usize = 64;
+
+/// The most blocks (`(`, `CASE`) sqlformat holds open at once in `masked`, counted high where
+/// its lexing is unclear; it closes them at `)` and `END` and drops them all at `;`.
+fn sqlformat_depth(masked: &str) -> usize {
+    let b = masked.as_bytes();
+    let word = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+    let (mut depth, mut max) = (0usize, 0usize);
+    for (i, &c) in b.iter().enumerate() {
+        match c {
+            b'(' => depth += 1,
+            b')' => depth = depth.saturating_sub(1),
+            b';' => depth = 0,
+            b'c' | b'C' | b'e' | b'E' => {
+                let kw: &[u8] = if c | 0x20 == b'c' { b"case" } else { b"end" };
+                if !b
+                    .get(i..i + kw.len())
+                    .is_some_and(|w| w.eq_ignore_ascii_case(kw))
+                {
+                    continue;
+                }
+                let prev = i.checked_sub(1).map(|p| b[p]);
+                let next = b.get(i + kw.len()).copied();
+                if kw == b"case" {
+                    // Opens unless surely inside a word.
+                    if !prev.is_some_and(|p| p.is_ascii_alphabetic() || p == b'_')
+                        && !next.is_some_and(word)
+                    {
+                        depth += 1;
+                    }
+                } else if prev.is_none_or(|p| {
+                    p.is_ascii_whitespace() || matches!(p, b'(' | b')' | b',' | b';')
+                }) && next.is_none_or(|n| n.is_ascii() && !word(n))
+                {
+                    // Closes only where it surely starts a token of its own.
+                    depth = depth.saturating_sub(1);
+                }
+            }
+            _ => continue,
+        }
+        max = max.max(depth);
+    }
+    max
 }
 
 /// sqlformat's time grows with the square of its input (2 MB: 4 s, 5 MB:
@@ -4415,6 +4683,193 @@ mod fuzz_found {
             };
             for out in [f(sql), format_sql_compact(sql, 4, false, "mssql")] {
                 assert_eq!(gos(&out), gos(sql), "{sql:?} -> {out:?}");
+            }
+        }
+    }
+
+    // Microsoft allows comments on the GO line: still a batch separator, and they stay.
+    #[test]
+    fn go_line_with_a_comment_separates_batches() {
+        let pretty: fn(&str) -> String = |s| format_sql_dialect(s, 4, true, "mssql");
+        let compact: fn(&str) -> String = |s| format_sql_compact(s, 4, true, "mssql");
+        for f in [pretty, compact] {
+            let (one, two) = (f("SELECT 1"), f("SELECT 2"));
+            for (sql, go) in [
+                (
+                    "SELECT 1\nGO -- end of batch\nSELECT 2",
+                    "GO -- end of batch",
+                ),
+                ("SELECT 1\nGO /* x */\nSELECT 2", "GO /* x */"),
+                ("SELECT 1\nGO 2 -- c\nSELECT 2", "GO 2 -- c"),
+                (
+                    "SELECT 1\n  go\t3  /* a /* b */ */ -- c \r\nSELECT 2",
+                    "GO 3 /* a /* b */ */ -- c",
+                ),
+            ] {
+                assert_eq!(f(sql), format!("{one}\n{go}\n{two}"), "{sql:?}");
+            }
+            assert_eq!(f("SELECT 1\nGO -- done"), format!("{one}\nGO -- done"));
+            // Code after the comment, or a comment that goes on: not a GO line.
+            for sql in [
+                "SELECT 1\nGO /* x\n*/ SELECT 2",
+                "SELECT 1\nGO /* x */ SELECT 2",
+                "SELECT 1\nGO -- c\rSELECT 2",
+                "SELECT 1\nGO 2x -- c",
+            ] {
+                let gos = |s: &str| {
+                    split_tsql_go_batches(s)
+                        .iter()
+                        .filter(|(_, g)| g.is_some())
+                        .count()
+                };
+                assert_eq!(gos(sql), 0, "{sql:?}");
+                assert_eq!(gos(&f(sql)), 0, "{sql:?} -> {:?}", f(sql));
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod sig_tokens_tests {
+    use super::*;
+
+    // The formatter's checks compare borrowed tokens; they must agree with the string signature.
+    #[test]
+    fn borrowed_tokens_match_the_string_signature() {
+        let pieces = [
+            "SELECT a AS b, \"Q\" as c FROM t WHERE x->>'k' <> 1 AND y::int >= 2;",
+            "select N'é' , E'a\\'b', U&'d\\0061t', $tag$ x $tag$, $$y$$, $1 FROM [my t]",
+            "-- note  \n/* a /* b */ c */ # mysql\r\nSELECT `x`, @v, @@rowcount, #tmp, ##g",
+            "SELECT ÄÖ, ǅx, İstanbul, straße, ΣΑΣ, नाम'x', x'y', AS'z' FROM café\u{a0}t",
+            "a--1 a - -1 !~~* !~* ||/ |/ <=> <-> #>> -> => := @> <@ && ** !< !> ~~ ~*",
+            "UPDATE t SET a = a + 1 WHERE b LIKE '%x%' ESCAPE '\\'; PRINT 'it''s'",
+            "SELECT 'unterminated   ",
+            "SELECT [a\nGO\nselect 2 /* open",
+            "@ # @$ #1 a@b a#b $a a$ _x 1e3 1.5 0x1F",
+            "SELECT 'open quote  \n ",
+            "SELECT x\u{a0}",
+            "SELECT x\u{a0};",
+            "SELECT 1 -- c \u{3000}\n\t ",
+        ];
+        let dialects = ["ansi", "postgres", "mysql", "mssql", "sqlite", "plsql"];
+        for d in dialects {
+            let rules = lex_rules(d);
+            for a in pieces {
+                for b in pieces {
+                    check_sig_tokens(a, b, rules);
+                }
+                for out in [
+                    format_sql_dialect(a, 4, true, d),
+                    format_sql_compact(a, 2, false, d),
+                    a.to_uppercase(),
+                    a.to_lowercase(),
+                    a.replace(' ', "\n  "),
+                    a.replace("AS ", ""),
+                ] {
+                    check_sig_tokens(&out, a, rules);
+                    check_sig_tokens(out.trim_end(), a.trim_end(), rules);
+                }
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod deep_nesting {
+    use super::*;
+    use crate::office::tests::fuzz::peak_of;
+
+    const DIALECTS: [&str; 6] = ["ansi", "postgres", "mysql", "mssql", "sqlite", "plsql"];
+
+    /// `open` nested 1,500 deep, then `tail`, formats in linear room in every dialect and mode.
+    fn assert_bounded(open: &str, tail: &str) {
+        let deep = format!("{}{tail}", open.repeat(1500));
+        for d in DIALECTS.iter().chain(&["tsql"]) {
+            let modes = [
+                (false, 15, false),
+                (true, 15, false),
+                (false, 14, true),
+                (true, 14, true),
+            ];
+            for (compact, indent, upper) in modes {
+                let (out, peak) = peak_of(|| {
+                    if compact {
+                        format_sql_compact(&deep, indent, upper, d)
+                    } else {
+                        format_sql_dialect(&deep, indent, upper, d)
+                    }
+                });
+                let case = format!("{d} compact={compact} indent={indent} upper={upper}");
+                assert!(out.len() <= 2 * deep.len(), "{case}: {} bytes", out.len());
+                assert!(peak <= 32 << 20, "{case}: {peak} bytes held");
+            }
+        }
+    }
+
+    // Fuzz-found: 37 KB came back as 98 MB of indentation (684 MB held at once).
+    #[test]
+    fn deep_update_nesting_does_not_square_the_output() {
+        assert_bounded(
+            "UPDATE(t SET a = a + 1 WHERE E(",
+            "WHERE b LIKE '%x%' ESCAPE '\\'; DELETE FROM t WHERE a IS NULL;",
+        );
+    }
+
+    // Fuzz-found: 68 KB of T-SQL held 1.1 GB at once.
+    #[test]
+    fn deep_in_list_nesting_does_not_square_the_output() {
+        assert_bounded(
+            "SELECT a, b AS c FROM t WHERE x = 1 AND y IN (1,",
+            " 2) ORDER BY a DESC LIMIT 5;",
+        );
+    }
+
+    #[test]
+    fn nesting_up_to_the_limit_is_still_formatted() {
+        let nest = |n: usize| format!("SELECT {}1{} FROM t", "(".repeat(n), ")".repeat(n));
+        let at = nest(MAX_SQLFORMAT_DEPTH);
+        assert_ne!(format_sql_dialect(&at, 4, true, "ansi"), at);
+        assert_ne!(format_sql_compact(&at, 4, true, "ansi"), at);
+        let over = nest(MAX_SQLFORMAT_DEPTH + 1);
+        assert_eq!(format_sql_dialect(&over, 4, true, "ansi"), over);
+        assert_eq!(format_sql_compact(&over, 4, true, "ansi"), over);
+        // A `;` ends every block sqlformat holds open.
+        let many = format!("{};", nest(MAX_SQLFORMAT_DEPTH)).repeat(3);
+        assert_eq!(sqlformat_depth(&many), MAX_SQLFORMAT_DEPTH);
+    }
+
+    // The count must never fall below what sqlformat indents: `case`/`end` inside words,
+    // placeholders and numbers, `END CASE`, and blocks left open.
+    #[test]
+    fn depth_is_never_below_sqlformat_indentation() {
+        let cases = [
+            "SELECT CASE WHEN a THEN 1 ELSE CASE WHEN b THEN 2 END END FROM t",
+            "SELECT x.end, @end, :end, $end, 1end, use_case, showcase(a), lower_case FROM (t)",
+            "SELECT 1case, a.case, (case when 1 then (2) end) FROM t WHERE (((a)))",
+            "BEGIN CASE x WHEN 1 THEN SELECT 1; END CASE; IF a THEN (b; END IF; END",
+            "SELECT ((((((((a)))))))) , ( ( ( b ) ) ) , CASE CASE CASE WHEN 1 THEN 2 END",
+            "SELECT [a)], `b)`, \"c)\", 'd)', e -- f)\nFROM t # g)\nWHERE (h /* i) */ ) END",
+            "SELECT a FROM t WHERE x IN (SELECT y FROM u WHERE z IN (SELECT 1 FROM v WHERE (w)))",
+            "UPDATE(t SET a = a + 1 WHERE E(UPDATE(t SET a = a + 1 WHERE E(t)END)END",
+        ];
+        let options = FormatOptions {
+            indent: Indent::Tabs,
+            ..FormatOptions::default()
+        };
+        for sql in cases {
+            for d in DIALECTS {
+                let (masked, _, _) = mask_for_sqlformat(sql, lex_rules(d));
+                let out = sqlformat_in_pieces(&masked, &options, SQLFORMAT_PIECE);
+                let level = out
+                    .lines()
+                    .map(|l| l.len() - l.trim_start_matches('\t').len())
+                    .max()
+                    .unwrap_or(0);
+                let depth = sqlformat_depth(&masked);
+                assert!(
+                    level <= 2 * depth + 1,
+                    "{d}: {sql:?}: level {level}, depth {depth}"
+                );
             }
         }
     }

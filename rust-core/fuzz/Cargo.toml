@@ -1,3 +1,4 @@
+# Local runs: apply the crate-type sed from .github/workflows/crash-hunt.yml to ../Cargo.toml first, and undo it after.
 [package]
 name = "notepad-core-fuzz"
 version = "0.0.0"

@@ -68,6 +68,9 @@ public:
     int diffCount() const;
     int rowCount() const;
 
+    // How long the line diff may search for the smallest set of changes (0: no limit). Default 5 s.
+    void setDiffTimeLimitMs(int ms);
+
     // v0.1.62 — when this compare view represents "HEAD vs working copy"
     // for a tracked file, the host sets the workspace-relative path so
     // the per-hunk Stage / Revert button row can route operations to the
@@ -119,6 +122,8 @@ private:
     QPushButton *m_editToggle = nullptr;
     QSplitter *m_splitter = nullptr;
     QLabel *m_leftHeader, *m_rightHeader, *m_statsLabel;
+    QLabel *m_cutShortNotice = nullptr;
+    int m_diffTimeLimitMs = 5000;
     QCheckBox *m_ignoreWhitespace, *m_ignoreCase, *m_ignoreEmptyLines;
     // v0.1.41 — toolbar checkbox that hides matching lines so only
     // Added / Deleted / Changed rows render. Default OFF (full-files view).

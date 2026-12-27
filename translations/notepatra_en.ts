@@ -175,7 +175,7 @@
 <context>
     <name>Editor</name>
     <message numerus="yes">
-        <location filename="../src/editor.cpp" line="+847"/>
+        <location filename="../src/editor.cpp" line="+859"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -284,7 +284,7 @@
 <context>
     <name>FormatterPanel</name>
     <message numerus="yes">
-        <location filename="../src/fmtpanel.cpp" line="+488"/>
+        <location filename="../src/fmtpanel.cpp" line="+490"/>
         <source>%n comma(s)</source>
         <extracomment>Change summary; a + or − sign is put directly before it.</extracomment>
         <translation>
@@ -452,7 +452,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+938"/>
+        <location line="+946"/>
         <source>%n file(s) you had deleted are back and were kept, as they have changed since or couldn&apos;t be removed: %1</source>
         <translation>
             <numerusform>%n file you had deleted is back and was kept, as it has changed since or couldn&apos;t be removed: %1</numerusform>
@@ -584,7 +584,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+567"/>
+        <location line="+568"/>
         <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
         <translation>
             <numerusform>%n file still has conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</numerusform>
@@ -608,7 +608,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+521"/>
+        <location line="+524"/>
         <source>%n file(s) changed since the last version.</source>
         <translation>
             <numerusform>%n file changed since the last version.</numerusform>
@@ -1054,7 +1054,7 @@
 <context>
     <name>SqlFmtPanel</name>
     <message numerus="yes">
-        <location filename="../src/sqlfmtpanel.cpp" line="+546"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+557"/>
         <source>Fixed in %1 s with %2 char(s) changed</source>
         <extracomment>%1 is seconds, %2 a signed character delta such as +12 or -3.</extracomment>
         <translation>

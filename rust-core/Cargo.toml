@@ -9,9 +9,10 @@ repository = "https://github.com/singhpratech/notepatra"
 
 [lib]
 name = "notepad_core"
-crate-type = ["staticlib", "rlib"]
+# Only staticlib: next to an rlib, cargo silently drops `lto` (the .a grows 20 -> 95 MB).
+crate-type = ["staticlib"]
 
-# cargo-fuzz builds with --cfg fuzzing (rust-core/fuzz); rlib lets it link.
+# cargo-fuzz builds with --cfg fuzzing (rust-core/fuzz), adding "rlib" in CI only.
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }
 
