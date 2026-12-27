@@ -1044,6 +1044,10 @@
                 <h3>What is Notepatra?</h3>
                 <p>Notepatra is a native Qt5 + QScintilla code editor with an original C++17/Rust core for hot paths (memory-mapped I/O, Aho-Corasick search, Myers diff, formatters). Runs on Linux x64 / ARM64, macOS Apple Silicon, and Windows x64 from a single codebase. ~18 MB bare executable, no Electron runtime, no telemetry, no mandatory account. Local-first AI is built in: pick from Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI, or Ollama Cloud. As of v0.1.141: 238 file types · 82 language lexers, a Data Analyst mode that works out of the box on CSV files and an in-memory SQLite engine (the Full download bundles the DuckDB v1.1.3 engine on every platform), agentic Coding Mode with read / list / search / write / apply_diff tools, Ask / Compose / Agent segments (Compose edits are reviewed in an Edit Plan) + Ctrl+I inline edit, multi-cursor, AI-driven git tools (read-only: status / diff / log / branch / show).</p>
             </div>
+            <div class="feature-card" id="mac-preferences">
+                <h3>Where is Preferences on a Mac?</h3>
+                <p>In the <strong>Notepatra</strong> menu, right next to the Apple menu: <strong>Notepatra › Preferences…</strong>, or press <strong>⌘,</strong> anywhere in the app. macOS puts every app's preferences there, so on a Mac it is not in the Settings menu. About Notepatra and Quit Notepatra (⌘Q) are in the same menu. Where the docs say Settings › Preferences › AI, a Mac user opens Notepatra › Preferences… › AI.</p>
+            </div>
             <div class="feature-card">
                 <h3>Is it really free? What's the catch?</h3>
                 <p>No catch. GPL-3.0, no telemetry or analytics in the app, no API key, no enterprise tier, no subscription. Source on GitHub. The "catch" is that it's a one-person open-source project — no SLA, no warranty, no support contract. See the disclaimer in the footer.</p>
@@ -1063,10 +1067,6 @@
             <div class="feature-card">
                 <h3>Does my code go to the cloud?</h3>
                 <p>By default no — Notepatra is local-first. Pick a local AI backend (Ollama on <code>localhost:11434</code> or llama.cpp's llama-server on <code>localhost:8080</code>) and nothing leaves your machine. The llama.cpp entry also accepts a user-configured URL, so you can route it to any OpenAI-compatible server you've installed (those are separate programs you install and license). Cloud backends (OpenRouter, OpenAI, Azure OpenAI, Ollama Cloud) are <strong>opt-in</strong> from the AI dock dropdown. Even when you opt in, the v0.1.55 credential scrubber strips API keys / tokens / private-key blocks from any code or chat content before it leaves the machine, and the "Auto-attach open file" toggle (default OFF, Coding mode only) controls whether the active editor file is even visible to the model. Verifiable with <code style="color:var(--green);font-size:12px;">strace</code>.</p>
-            </div>
-            <div class="feature-card" id="mac-preferences">
-                <h3>Where is Preferences on a Mac?</h3>
-                <p>In the <strong>Notepatra</strong> menu, right next to the Apple menu: <strong>Notepatra › Preferences…</strong>, or press <strong>⌘,</strong> anywhere in the app. macOS puts every app's preferences there, so on a Mac it is not in the Settings menu. About Notepatra and Quit Notepatra (⌘Q) are in the same menu. Where the docs say Settings › Preferences › AI, a Mac user opens Notepatra › Preferences… › AI.</p>
             </div>
             <div class="feature-card">
                 <h3>What languages does Notepatra highlight?</h3>
