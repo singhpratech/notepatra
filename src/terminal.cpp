@@ -24,6 +24,8 @@
 #include <QAbstractTextDocumentLayout>
 #include <cmath>
 #include <QResizeEvent>
+#include <QShowEvent>
+#include <QHideEvent>
 #include <QTextLayout>
 #include <QTextBlock>
 #include <QStyleOptionFrame>
@@ -811,6 +813,16 @@ void TerminalWidget::resizeEvent(QResizeEvent *e) {
     relayoutInput();
 }
 
+void TerminalWidget::showEvent(QShowEvent *e) {
+    QWidget::showEvent(e);
+    relayoutInput();
+}
+
+void TerminalWidget::hideEvent(QHideEvent *e) {
+    QWidget::hideEvent(e);
+    relayoutInput();
+}
+
 void TerminalWidget::changeEvent(QEvent *e) {
     QWidget::changeEvent(e);
     if (e->type() == QEvent::LanguageChange || e->type() == QEvent::FontChange ||
@@ -826,6 +838,15 @@ void TerminalWidget::relayoutInput() {
     if (!m_input || !m_inputRow || !m_stopBtn || !m_copyBtn)
         return;
     const QString hint = inputHint();
+    // Hidden, its width is whatever it last showed at: fit it when it shows.
+    if (!isVisible()) {
+        if (m_promptLabel->text() != m_promptFull)
+            m_promptLabel->setText(m_promptFull);
+        m_promptLabel->setToolTip(QString());
+        m_input->setPlaceholderText(hint);
+        m_input->setToolTip(QString());
+        return;
+    }
     const int room = width() - 16;
     QStyleOptionFrame opt;
     opt.initFrom(m_input);

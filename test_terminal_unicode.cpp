@@ -6,6 +6,8 @@
 //    dropped or printed. TerminalStreamDecoder (src/terminal_stream.h) keeps
 //    both across reads; the widget section drives a real shell that sleeps
 //    between the two halves so the split happens in the running app.
+// 2. The command line's hint shows whole or moves to the tooltip, decided at
+//    the width the terminal is shown at, never one it had while hidden.
 
 #include "terminal.h"
 #include <QTextDocument>
@@ -203,6 +205,50 @@ static void testWidgetCdIntoQuotedFolder() {
 #endif
 }
 
+static void settle() {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < 150)
+        QApplication::processEvents(QEventLoop::AllEvents, 10);
+}
+
+static void testHintFitsTheShownWidth() {
+    TerminalWidget term;
+    term.setWorkingDirectory(QDir::rootPath());
+    auto *in = term.findChild<QLineEdit *>();
+    CHECK(in, "the terminal has a command line");
+    if (!in) return;
+    if (in->fontMetrics().horizontalAdvance(QLatin1Char('x')) <= 0) {
+        std::printf("  (no font metrics here: hint placement not checked)\n");
+        return;
+    }
+    auto inBox = [&]() { return !in->placeholderText().isEmpty() && in->toolTip().isEmpty(); };
+    auto inTip = [&]() { return in->placeholderText().isEmpty() && !in->toolTip().isEmpty(); };
+    term.resize(1200, 300);
+    term.show();
+    settle();
+    CHECK(inBox(), "wide: the hint is in the command line");
+    term.resize(240, 300);
+    settle();
+    CHECK(inTip(), "narrow: the hint moves to the tooltip");
+    term.hide();
+    settle();
+    CHECK(inBox(), "hidden: the hint waits in the command line, whatever width it last had");
+    term.show();
+    settle();
+    CHECK(inTip(), "shown again at the same narrow width: back in the tooltip");
+    term.hide();
+    term.resize(1200, 300);
+    term.show();
+    settle();
+    CHECK(inBox(), "widened while hidden: in the command line once shown");
+    term.hide();
+    term.resize(240, 300);
+    term.show();
+    settle();
+    CHECK(inTip(), "narrowed while hidden: in the tooltip once shown");
+}
+
 int main(int argc, char **argv) {
     // The terminal runs $SHELL; pin it so the test does not depend on the
     // developer's login shell.
@@ -213,6 +259,7 @@ int main(int argc, char **argv) {
     testDecoderHoldsOnlyWhatItMust();
     testCdTargetUnquoting();
     testWidgetCdIntoQuotedFolder();
+    testHintFitsTheShownWidth();
 #ifndef Q_OS_WIN
     testWidgetSplitReads();
     testWidgetNonLetterCsiFinal();
