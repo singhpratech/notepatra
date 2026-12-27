@@ -253,6 +253,47 @@ static void settle() {
     pump(40);
 }
 
+// Until `w` stops changing shape (at most `ms`): Qt lays out in posted steps,
+// and a slow machine can still be between them after a fixed pause. A user
+// sees the window once it stops moving.
+static void settleLayout(QWidget *w, int ms = 3000) {
+    auto shape = [w]() {
+        QVector<QRect> r;
+        for (QWidget *c : w->findChildren<QWidget *>())
+            if (c->isVisible())
+                r << QRect(c->mapTo(w, QPoint(0, 0)), c->size());
+        return r;
+    };
+    QElapsedTimer t;
+    t.start();
+    QVector<QRect> last = shape();
+    int same = 0;
+    while (t.elapsed() < ms && same < 3) {
+        pump(60);
+        const QVector<QRect> now = shape();
+        same = now == last ? same + 1 : 0;
+        last = now;
+    }
+}
+
+// History loaded, and still so a moment later: the folder watcher looks again
+// 300 ms after git touched the repository.
+static bool historyQuiet(GitHistoryModel *model, int ms = 30000) {
+    GitEngine *e = g_tool->engine();
+    QElapsedTimer t;
+    t.start();
+    int quiet = 0;
+    while (t.elapsed() < ms) {
+        pump(200);
+        const bool loaded =
+            !model->isLoading() && model->rowCount() > 0 && (!e || e->pendingJobs() == 0);
+        quiet = loaded ? quiet + 1 : 0;
+        if (quiet >= 4)
+            return true;
+    }
+    return false;
+}
+
 // Runs `fn`, waits for the tool's own actionCompleted, then for the refresh.
 static GitOutcome act(const std::function<void()> &fn, int expected = 1) {
     auto seen = std::make_shared<int>(0);
@@ -1879,13 +1920,13 @@ int main(int argc, char **argv) {
                     settle();
                     git(big, {"commit", "-q", "--allow-empty", "-m", "made in a terminal"});
                     reset = false;
-                    emit g_tool->engine()->refsChanged();
+                    // The engine looks at the refs, as on the folder watcher's
+                    // signal. (A bare refsChanged left its baseline behind: the
+                    // watcher's own look then reloaded History a second time,
+                    // and a slow machine checked it empty in between.)
+                    g_tool->engine()->refresh();
                     waitFor([&reset, model]() { return reset && !model->isLoading(); }, 30000);
-                    settle();
-                    pump(300);
-                    waitFor([model]() { return !model->isLoading() && model->rowCount() > 0; },
-                            30000);
-                    pump(100);
+                    historyQuiet(model);
                     const QModelIndex shown = view->indexAt(QPoint(1, 1));
                     check("at the top, a new commit shows up at the top",
                           shown.row() == 0 &&
@@ -2295,7 +2336,9 @@ int main(int argc, char **argv) {
             e2->discard({"open.txt"}, GitSource::Button,
                         [&done](const GitOutcome &) { done = true; });
             waitFor([&done]() { return done; }, 30000);
-            waitFor([ed, &v1]() { return ed->text().toUtf8() == v1; }, 5000);
+            // The window reloads once the tool's own refresh is done: a slow
+            // machine takes its time.
+            waitFor([ed, &v1]() { return ed->text().toUtf8() == v1; }, 20000);
             pump(600);
             int line = -1, col = -1;
             ed->getCursorPosition(&line, &col);
@@ -2326,7 +2369,7 @@ int main(int argc, char **argv) {
             e2->checkout(QStringLiteral("other"), false, GitSource::Button,
                          [&done](const GitOutcome &) { done = true; });
             waitFor([&done]() { return done; }, 30000);
-            waitFor([&boxes]() { return !boxes.isEmpty(); }, 5000);
+            waitFor([&boxes]() { return !boxes.isEmpty(); }, 20000);
             pump(400);
             check("a checkout under an edited tab asks, once, without leaving the Git tab",
                   boxes.size() == 1 && boxes.first().gitTabShown &&
@@ -2535,16 +2578,26 @@ int main(int argc, char **argv) {
                         if (guide->isChecked() != on)
                             guide->click();
                         pump(60);
-                        // Where a terminal stands after new output: at the end.
-                        for (QTextEdit *te : t->findChildren<QTextEdit *>())
-                            if (te->isVisible() && te->isReadOnly())
-                                te->verticalScrollBar()->setValue(
-                                    te->verticalScrollBar()->maximum());
-                        pump(60);
-                        QStringList bad = clippedTexts(t) + pathsLosingNames(t);
                         auto *gs = t->findChild<QScrollArea *>("guideScroll");
-                        if (on && gs && gs->verticalScrollBar()->isVisible())
-                            bad << "the guide scrolls: part of it is cut off";
+                        auto look = [&]() {
+                            // Where a terminal stands after new output: at the end.
+                            for (QTextEdit *te : t->findChildren<QTextEdit *>())
+                                if (te->isVisible() && te->isReadOnly())
+                                    te->verticalScrollBar()->setValue(
+                                        te->verticalScrollBar()->maximum());
+                            pump(60);
+                            QStringList b = clippedTexts(t) + pathsLosingNames(t);
+                            if (on && gs && gs->verticalScrollBar()->isVisible())
+                                b << "the guide scrolls: part of it is cut off";
+                            return b;
+                        };
+                        QStringList bad = look();
+                        if (!bad.isEmpty()) {
+                            // Still laying out (a slow machine): what counts is
+                            // the window once it stops moving.
+                            settleLayout(t);
+                            bad = look();
+                        }
                         record(QString("%1 %2x%3 %4 guide %5%6")
                                    .arg(lang)
                                    .arg(sz.width())

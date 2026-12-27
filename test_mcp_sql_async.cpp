@@ -216,7 +216,9 @@ qint64 rowsFor(int targetMs) {
 // DbConnections::bindSqliteInterrupt reaches sqlite3_interrupt only where the
 // driver's SQLite exports it (a system libsqlite3, as on Linux). The plugins
 // of Qt's own Windows build and of Homebrew's qt@5 carry their own copy of
-// SQLite, which does not export it: there a started statement runs to its end.
+// SQLite, which does not export it (on macOS the lookup then reaches the
+// system's copy, which is not the driver's, and refuses it): there a started
+// statement runs to its end.
 bool sqliteInterruptible() {
     bool bound = false;
     {

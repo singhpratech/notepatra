@@ -159,6 +159,11 @@ static QWindow *keyWindow() {
         return p->windowHandle();
     if (QWidget *m = QApplication::activeModalWidget())
         return m->window()->windowHandle();
+    // The focus widget's window: a menu just closed can stay the focus
+    // window (macOS offscreen) where the system hands the keys back.
+    if (QWidget *f = QApplication::focusWidget())
+        if (QWindow *w = f->window()->windowHandle())
+            return w;
     if (QWindow *w = QGuiApplication::focusWindow())
         return w;
     QWidget *a = QApplication::activeWindow();
@@ -167,10 +172,11 @@ static QWindow *keyWindow() {
 
 static void key(Qt::Key k, Qt::KeyboardModifiers m = Qt::NoModifier) {
     ++g_keys;
-    // A closed dialog hands the focus back to the window, as a window
-    // manager does.
+    // A closed dialog (or menu) hands the focus back to the window, as a
+    // window manager does.
+    QWindow *fw = QGuiApplication::focusWindow();
     if (g_main && !QApplication::activePopupWidget() && !QApplication::activeModalWidget() &&
-        !QApplication::activeWindow())
+        (!QApplication::activeWindow() || (fw && !fw->isVisible())))
         activate(g_main);
     // Press and release apart: a press that closes a dialog takes its
     // window with it, and the release goes where the focus went.
@@ -779,6 +785,14 @@ static void runFlows(const QString &theme, const QString &dir) {
               waitFor([model, oid]() { return model->rowOf(oid) >= 0; }, 15000));
         check("Changes has nothing left",
               waitFor([changes]() { return changes->topLevelItemCount() == 0; }, 15000));
+        // Its entry is logged by its own job, which can land after History.
+        const QString fromTerminal = QCoreApplication::translate("GitToolWidget", "terminal");
+        waitFor(
+            [activity, fromTerminal]() {
+                return activity->topLevelItemCount() &&
+                       activity->topLevelItem(0)->text(2) == fromTerminal;
+            },
+            15000);
         QTreeWidgetItem *top = activity->topLevelItemCount() ? activity->topLevelItem(0) : nullptr;
         check("the activity log lists it, from the terminal",
               top && top->text(2) == QCoreApplication::translate("GitToolWidget", "terminal"),

@@ -3297,28 +3297,66 @@ DbConnections::Record DbConnectionsDialog::formToRecord() const {
 namespace {
 
 using SqliteInterruptFn = void (*)(void *);
+using SqliteSourceIdFn = const char *(*)();
+using SqliteSoftLimitFn = long long (*)(long long);
 
-// sqlite3_interrupt as the driver plugin itself resolves it: the SQLite copy
-// that owns the driver's handle (bundled in the plugin or a library it loaded).
-SqliteInterruptFn findSqliteInterrupt(const QSqlDriver *drv) {
+struct SqliteSyms {
+    SqliteInterruptFn interrupt = nullptr;
+    SqliteSourceIdFn sourceId = nullptr;
+    SqliteSoftLimitFn softHeapLimit = nullptr;
+};
+
+// sqlite3_interrupt as the driver plugin itself resolves it, and two more
+// functions of the same library to tell whether it is the driver's SQLite.
+SqliteSyms findSqliteSyms(const QSqlDriver *drv) {
+    SqliteSyms s;
     const void *inPlugin = drv->metaObject();
 #ifdef Q_OS_WIN
     HMODULE mod = nullptr;
     if (!GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS |
                                 GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
                             static_cast<LPCWSTR>(inPlugin), &mod))
-        return nullptr;
-    return reinterpret_cast<SqliteInterruptFn>(
+        return s;
+    s.interrupt = reinterpret_cast<SqliteInterruptFn>(
         reinterpret_cast<void *>(GetProcAddress(mod, "sqlite3_interrupt")));
+    s.sourceId = reinterpret_cast<SqliteSourceIdFn>(
+        reinterpret_cast<void *>(GetProcAddress(mod, "sqlite3_sourceid")));
+    s.softHeapLimit = reinterpret_cast<SqliteSoftLimitFn>(
+        reinterpret_cast<void *>(GetProcAddress(mod, "sqlite3_soft_heap_limit64")));
 #else
     Dl_info info{};
-    if (!dladdr(inPlugin, &info) || !info.dli_fname) return nullptr;
+    if (!dladdr(inPlugin, &info) || !info.dli_fname) return s;
     void *lib = dlopen(info.dli_fname, RTLD_LAZY | RTLD_NOLOAD);
-    if (!lib) return nullptr;
-    void *sym = dlsym(lib, "sqlite3_interrupt"); // searches the plugin and its dependencies
-    dlclose(lib);                                // only drops the reference NOLOAD took
-    return reinterpret_cast<SqliteInterruptFn>(sym);
+    if (!lib) return s;
+    // Searches the plugin and its dependencies (on macOS all of them, so a
+    // plugin with its own hidden SQLite finds the system's, via Foundation).
+    s.interrupt = reinterpret_cast<SqliteInterruptFn>(dlsym(lib, "sqlite3_interrupt"));
+    s.sourceId = reinterpret_cast<SqliteSourceIdFn>(dlsym(lib, "sqlite3_sourceid"));
+    s.softHeapLimit = reinterpret_cast<SqliteSoftLimitFn>(dlsym(lib, "sqlite3_soft_heap_limit64"));
+    dlclose(lib); // only drops the reference NOLOAD took
 #endif
+    return s;
+}
+
+// Whether those are the SQLite the driver runs, the same copy and not only the
+// same build: another copy's interrupt on this handle does nothing at best,
+// and its struct can be laid out differently. A setting made through the
+// driver (the soft heap limit, advisory) shows in the same copy only.
+bool driversOwnSqlite(const QSqlDatabase &db, const SqliteSyms &s) {
+    if (!s.interrupt || !s.sourceId || !s.softHeapLimit)
+        return false;
+    QSqlQuery q(db);
+    if (!q.exec(QStringLiteral("SELECT sqlite_source_id()")) || !q.next() ||
+        q.value(0).toString() != QString::fromLatin1(s.sourceId()))
+        return false;
+    if (!q.exec(QStringLiteral("PRAGMA soft_heap_limit")) || !q.next())
+        return false;
+    const qint64 was = q.value(0).toLongLong();
+    const qint64 mark = (was > 0 ? was : (qint64(1) << 50)) + 7919; // far above any use
+    const bool same = q.exec(QStringLiteral("PRAGMA soft_heap_limit = %1").arg(mark)) &&
+                      s.softHeapLimit(-1) == mark;
+    q.exec(QStringLiteral("PRAGMA soft_heap_limit = %1").arg(was));
+    return same;
 }
 
 } // namespace
@@ -3339,7 +3377,8 @@ bool DbConnections::bindSqliteInterrupt(const QString &connectionName, QueryInte
     {
         QMutexLocker lk(&lookup);
         if (!looked) {
-            found = findSqliteInterrupt(drv);
+            const SqliteSyms syms = findSqliteSyms(drv);
+            found = driversOwnSqlite(db, syms) ? syms.interrupt : nullptr;
             looked = true;
         }
         fn = found;
