@@ -286,7 +286,8 @@
     <div class="hero">
         <div class="hero-badge">v0.1.141 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>AI युग का कोड एडिटर</h1>
-        <p>C++ और Rust में बना नेटिव ऐप, ~23 MB, Electron नहीं। <strong>AI डिफ़ॉल्ट रूप से लोकल</strong>; क्लाउड LLM सिर्फ़ तब, जब आप चुनें। मुफ़्त, और कोई टेलीमेट्री नहीं।</p>
+        <p>C++ और Rust में बना नेटिव ऐप, ~23 MB, Electron नहीं। 238 फ़ाइल प्रकार, 82 भाषा लेक्सर। <strong>AI डिफ़ॉल्ट रूप से लोकल</strong>; क्लाउड LLM सिर्फ़ तब, जब आप चुनें। मुफ़्त, और कोई टेलीमेट्री नहीं।</p>
+        <p class="hero-new"><span>v0.1.141 में नया:</span> <a href="#versions">Tahni, एक Git™ क्लाइंट जिसे आप बिगाड़ नहीं सकते</a> · Word और Excel की तुलना</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="ऑपरेटिंग सिस्टम के हिसाब से इंस्टॉल कमांड">
@@ -666,6 +667,12 @@
         <div class="section-desc">QScintilla पर बना — Scintilla पर आधारित, बरसों से परखा हुआ एडिटर इंजन। सबसे ज़्यादा चलने वाले फ़ाइल I/O और खोज के हिस्से Rust में हैं, ताकि अविश्वसनीय इनपुट पर भी मेमोरी सुरक्षित रहे।</div>
 
         <div class="features-grid">
+            <!-- Tahni — the v0.1.141 headline, in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
+                <h3>Tahni — एक Git क्लाइंट जिसे आप बिगाड़ नहीं सकते <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">नया · v0.1.141</span></h3>
+                <p>टूलबार › Tahni किसी रिपॉज़िटरी को एक टैब में खोलता है। सरल मोड दिखाता है कि क्या बदला है और कमिट (संस्करण संचित करें) बटन देता है; पूर्ण मोड में ब्रांच, रिमोट, स्टैश, टैग, इतिहास और इतिहास को दोबारा लिखना भी है। 4 चरणों की गाइड नई रिपॉज़िटरी तैयार करती है। हर काम पूर्ववत हो सकता है, जिनमें मर्ज, पुल, स्टैश, इतिहास के बदलाव और ब्रांच बदलना भी शामिल हैं। जो कमिट सर्वर पर पहुँच चुके हैं, वे चुपचाप कभी वापस नहीं लिए जाते: पूर्ववत उनकी जगह रिवर्ट का सुझाव देता है। जो सामग्री आपकी फ़ाइलों में थी या स्टेज की गई थी, वह किसी भी काम के बाद वापस पाई जा सकती है। Tahni पुराने Git पैनल की जगह लेता है और इसके लिए git इंस्टॉल होना चाहिए।</p>
+            </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
@@ -754,7 +761,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🔀</div>
                 <h3>शब्द-स्तर के diff के साथ तुलना</h3>
-                <p>साथ-साथ दिखने वाला Scintilla diff। जोड़ा गया हरा, हटाया गया लाल, बदला गया पीला-नारंगी — और LCS पर आधारित शब्द-स्तर की हाइलाइटिंग पंक्ति के अंदर तक, ताकि ठीक-ठीक दिखे कि कौन-से टोकन बदले। डार्क मोड के साथ भी सही। पिछला/अगला नेविगेशन। खाली जगह, बड़े/छोटे अक्षर और खाली पंक्तियों को अनदेखा करने के विकल्प।</p>
+                <p>साथ-साथ दिखने वाला Scintilla diff। जोड़ा गया हरा, हटाया गया लाल, बदला गया पीला-नारंगी — और LCS पर आधारित शब्द-स्तर की हाइलाइटिंग पंक्ति के अंदर तक, ताकि ठीक-ठीक दिखे कि कौन-से टोकन बदले। डार्क मोड के साथ भी सही। पिछला/अगला नेविगेशन। खाली जगह, बड़े/छोटे अक्षर और खाली पंक्तियों को अनदेखा करने के विकल्प। Tahni में बदली हुई .docx या .xlsx फ़ाइल दिखाती है कि उसकी सामग्री में क्या बदला: Word में पैराग्राफ़, शीर्षक, सूचियाँ, तालिकाएँ और टेक्स्ट बॉक्स; Excel में हर शीट के सेल के मान और फ़ॉर्मूले।</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-orange">📁</div>

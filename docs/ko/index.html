@@ -286,7 +286,8 @@
     <div class="hero">
         <div class="hero-badge">v0.1.141 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>AI 시대를 위해 만든 코드 편집기</h1>
-        <p>C++와 Rust로 만든 네이티브 앱, 약 23 MB, Electron 없음. <strong>기본은 로컬 AI</strong>이며 클라우드 LLM은 원할 때만 씁니다. 무료이고 원격 측정도 없습니다.</p>
+        <p>C++와 Rust로 만든 네이티브 앱, 약 23 MB, Electron 없음. 238가지 파일 형식, 82개 언어 렉서. <strong>기본은 로컬 AI</strong>이며 클라우드 LLM은 원할 때만 씁니다. 무료이고 원격 측정도 없습니다.</p>
+        <p class="hero-new"><span>v0.1.141 새 기능:</span> <a href="#versions">망가뜨릴 수 없는 Git™ 클라이언트, Tahni</a> · Word와 Excel 비교</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="운영 체제별 설치 명령">
@@ -666,6 +667,12 @@
         <div class="section-desc">충분히 검증된 Scintilla 기반 편집기 엔진인 QScintilla 위에 만들었습니다. 자주 쓰이는 파일 입출력과 검색은 신뢰할 수 없는 입력에서도 메모리 안전성을 지키도록 Rust로 처리합니다.</div>
 
         <div class="features-grid">
+            <!-- Tahni — the v0.1.141 headline, in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
+                <h3>Tahni — 망가뜨릴 수 없는 Git 클라이언트 <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">새 기능 · v0.1.141</span></h3>
+                <p>도구 모음 › Tahni로 저장소를 탭에서 엽니다. 간단 모드는 바뀐 내용과 커밋(버전 저장) 버튼을 보여 주고, 전체 모드는 브랜치, 원격, 스태시, 태그, 기록, 기록 다시 쓰기를 더합니다. 4단계 안내로 새 저장소를 준비합니다. 병합, 풀, 스태시, 다시 쓰기, 브랜치 전환을 포함해 모든 작업을 되돌릴 수 있습니다. 이미 서버에 있는 커밋은 조용히 취소되지 않으며, 대신 되돌리기 커밋을 제안합니다. 파일에 있었거나 스테이징한 내용은 어떤 작업 뒤에도 복구할 수 있습니다. Tahni는 예전 Git 패널을 대신하며 git이 설치되어 있어야 합니다.</p>
+            </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
@@ -754,7 +761,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🔀</div>
                 <h3>단어 단위 diff를 지원하는 비교</h3>
-                <p>Scintilla로 나란히 보여 주는 diff. 추가는 초록색, 삭제는 빨간색, 변경은 호박색으로 표시하며, LCS 기반의 단어 단위 줄 내 강조로 정확히 어떤 토큰이 바뀌었는지 보여 줍니다. 어두운 테마 지원. 이전/다음 이동. 공백, 대/소문자, 빈 줄 무시.</p>
+                <p>Scintilla로 나란히 보여 주는 diff. 추가는 초록색, 삭제는 빨간색, 변경은 호박색으로 표시하며, LCS 기반의 단어 단위 줄 내 강조로 정확히 어떤 토큰이 바뀌었는지 보여 줍니다. 어두운 테마 지원. 이전/다음 이동. 공백, 대/소문자, 빈 줄 무시. Tahni에서 바뀐 .docx 또는 .xlsx 파일은 내용에서 무엇이 바뀌었는지 보여 줍니다. Word는 문단, 제목, 목록, 표, 텍스트 상자를, Excel은 시트별로 셀 값과 수식을 비교합니다.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-orange">📁</div>

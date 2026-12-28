@@ -286,7 +286,8 @@
     <div class="hero">
         <div class="hero-badge">v0.1.141 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>Редактор кода, созданный для эпохи ИИ</h1>
-        <p>C++ и Rust, ~23 MB, без Electron. <strong>ИИ по умолчанию локальный</strong>, облачные LLM — по вашему выбору. Бесплатно, без телеметрии.</p>
+        <p>C++ и Rust, ~23 MB, без Electron. 238 типов файлов, 82 лексера языков. <strong>ИИ по умолчанию локальный</strong>, облачные LLM — по вашему выбору. Бесплатно, без телеметрии.</p>
+        <p class="hero-new"><span>Новое в v0.1.141:</span> <a href="#versions">Tahni, клиент Git™, который нельзя сломать</a> · сравнение Word и Excel</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Команда установки для вашей операционной системы">
@@ -666,6 +667,12 @@
         <div class="section-desc">В основе — QScintilla, проверенный временем движок редактора на базе Scintilla. Критичные по скорости файловый ввод-вывод и поиск написаны на Rust ради безопасной работы с памятью при обработке недоверенных данных.</div>
 
         <div class="features-grid">
+            <!-- Tahni — the v0.1.141 headline, in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
+                <h3>Tahni — клиент Git, который нельзя сломать <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">НОВОЕ · v0.1.141</span></h3>
+                <p>Панель инструментов › Tahni открывает репозиторий во вкладке. Простой режим показывает, что изменилось, и кнопку «Коммит (сохранить версию)»; полный режим добавляет ветки, удалённые репозитории, stash, теги, историю и её переписывание. Руководство из 4 шагов подготовит новый репозиторий. Любое действие можно отменить, включая слияния, pull, stash, переписывание истории и переключение веток. Коммиты, которые уже на сервере, никогда не отзываются тихо: вместо отмены предлагается revert. То, что было в ваших файлах или в индексе, остаётся восстановимым после любого действия. Tahni заменяет старую панель Git; нужен установленный git.</p>
+            </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
@@ -754,7 +761,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🔀</div>
                 <h3>Сравнение с точностью до слова</h3>
-                <p>Сравнение на Scintilla бок о бок. Зелёным — добавленное, красным — удалённое, янтарным — изменённое; подсветка внутри строки на уровне слов по алгоритму LCS показывает, какие именно фрагменты изменились. Учитывает тёмную тему. Переход к предыдущему и следующему различию. Можно игнорировать пробелы, регистр и пустые строки.</p>
+                <p>Сравнение на Scintilla бок о бок. Зелёным — добавленное, красным — удалённое, янтарным — изменённое; подсветка внутри строки на уровне слов по алгоритму LCS показывает, какие именно фрагменты изменились. Учитывает тёмную тему. Переход к предыдущему и следующему различию. Можно игнорировать пробелы, регистр и пустые строки. В Tahni изменённый .docx или .xlsx показывает, что изменилось в его содержимом: абзацы, заголовки, списки, таблицы и надписи в Word; значения и формулы ячеек, лист за листом, в Excel.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-orange">📁</div>

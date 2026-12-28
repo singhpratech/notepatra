@@ -286,7 +286,8 @@
     <div class="hero">
         <div class="hero-badge">v0.1.141 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>为 AI 时代打造的代码编辑器</h1>
-        <p>C++ 与 Rust 编写的原生程序，约 23 MB，不用 Electron。<strong>默认使用本地 AI</strong>，云端大模型只在你开启后使用。免费，无遥测。</p>
+        <p>C++ 与 Rust 编写的原生程序，约 23 MB，不用 Electron。支持 238 种文件类型、82 种语言词法分析器。<strong>默认使用本地 AI</strong>，云端大模型只在你开启后使用。免费，无遥测。</p>
+        <p class="hero-new"><span>v0.1.141 新功能：</span> <a href="#versions">Tahni，一个你弄不坏的 Git™ 客户端</a> · Word 和 Excel 比较</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="按操作系统选择安装命令">
@@ -658,6 +659,12 @@
         <div class="section-desc">基于 QScintilla 构建——一款久经考验、以 Scintilla 为基础的编辑器引擎。文件读写和搜索等关键路径使用 Rust 编写，处理不可信输入时保证内存安全。</div>
 
         <div class="features-grid">
+            <!-- Tahni — the v0.1.141 headline, in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
+                <h3>Tahni — 一个你弄不坏的 Git 客户端 <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">新功能 · v0.1.141</span></h3>
+                <p>工具栏 › Tahni 在标签页中打开仓库。简单模式显示改动和“提交（保存版本）”按钮；完整模式增加分支、远程仓库、贮藏、标签、历史记录和历史改写。4 步向导帮你设置新仓库。每个操作都能撤销，包括合并、拉取、贮藏、改写和切换分支。已经在服务器上的提交绝不会被悄悄撤回：撤销会改为建议还原。文件中或已暂存的内容在任何操作之后都能找回。Tahni 取代了旧的 Git 面板，需要已安装 git。</p>
+            </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
@@ -746,7 +753,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🔀</div>
                 <h3>比较，精确到单词</h3>
-                <p>基于 Scintilla 的并排 diff。绿色表示新增，红色表示删除，琥珀色表示修改——并基于 LCS 在行内做单词级高亮，让你看清到底是哪些词变了。适配深色模式。支持上一处/下一处导航。可忽略空白、大小写和空行。</p>
+                <p>基于 Scintilla 的并排 diff。绿色表示新增，红色表示删除，琥珀色表示修改——并基于 LCS 在行内做单词级高亮，让你看清到底是哪些词变了。适配深色模式。支持上一处/下一处导航。可忽略空白、大小写和空行。在 Tahni 中，改动过的 .docx 或 .xlsx 会显示内容的变化：Word 的段落、标题、列表、表格和文本框；Excel 逐个工作表显示单元格的值和公式。</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-orange">📁</div>

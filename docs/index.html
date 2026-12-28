@@ -286,7 +286,8 @@
     <div class="hero">
         <div class="hero-badge">v0.1.141 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>The code editor built for the AI era</h1>
-        <p>Native C++ and Rust, ~23 MB, no Electron. <strong>Local AI by default</strong>; cloud LLMs only when you opt in. Free, with no telemetry.</p>
+        <p>Native C++ and Rust, ~23 MB, no Electron. 238 file types, 82 language lexers. <strong>Local AI by default</strong>; cloud LLMs only when you opt in. Free, with no telemetry.</p>
+        <p class="hero-new"><span>New in v0.1.141:</span> <a href="#versions">Tahni, a Git™ client you can't break</a> · Word and Excel compare</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Install command by operating system">
@@ -664,6 +665,12 @@
         <div class="section-desc">Built on QScintilla — a battle-tested Scintilla-based editor engine. Hot-path file I/O and search use Rust for memory safety on untrusted input.</div>
 
         <div class="features-grid">
+            <!-- Tahni — the v0.1.141 headline, in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
+                <h3>Tahni — a Git client you can't break <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">NEW · v0.1.141</span></h3>
+                <p>Toolbar › Tahni opens a repository in a tab. Simple mode shows what changed and a Commit (Save version) button; Full mode adds branches, remotes, stashes, tags, history and history rewriting. A 4-step guide sets up a new repository. Every action has Undo, including merges, pulls, stashes, rewrites and branch switches. Commits already on the server are never taken back quietly: Undo suggests Revert instead. Content that was in your files or staged stays recoverable after any action. Tahni replaces the old Git panel and needs git installed.</p>
+            </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
@@ -752,7 +759,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🔀</div>
                 <h3>Compare with word-level diff</h3>
-                <p>Side-by-side Scintilla diff. Green for added, red for deleted, amber for changed — with LCS-based word-level intra-line highlighting so you see the exact tokens that changed. Dark mode aware. Prev/Next navigation. Ignore whitespace, case, empty lines.</p>
+                <p>Side-by-side Scintilla diff. Green for added, red for deleted, amber for changed — with LCS-based word-level intra-line highlighting so you see the exact tokens that changed. Dark mode aware. Prev/Next navigation. Ignore whitespace, case, empty lines. In Tahni, a changed .docx or .xlsx shows what changed in its content: paragraphs, headings, lists, tables and text boxes for Word; cell values and formulas, sheet by sheet, for Excel.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-orange">📁</div>

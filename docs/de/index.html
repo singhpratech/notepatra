@@ -286,7 +286,8 @@
     <div class="hero">
         <div class="hero-badge">v0.1.141 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>Der Code-Editor für das KI-Zeitalter</h1>
-        <p>Nativ in C++ und Rust, ~23 MB, ohne Electron. <strong>Standardmäßig lokale KI</strong>; Cloud-LLMs nur, wenn Sie sie einschalten. Kostenlos und ohne Telemetrie.</p>
+        <p>Nativ in C++ und Rust, ~23 MB, ohne Electron. 238 Dateitypen, 82 Sprach-Lexer. <strong>Standardmäßig lokale KI</strong>; Cloud-LLMs nur, wenn Sie sie einschalten. Kostenlos und ohne Telemetrie.</p>
+        <p class="hero-new"><span>Neu in v0.1.141:</span> <a href="#versions">Tahni, ein Git™-Client, den Sie nicht kaputt machen können</a> · Word- und Excel-Vergleich</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Installationsbefehl nach Betriebssystem">
@@ -666,6 +667,12 @@
         <div class="section-desc">Gebaut auf QScintilla — einer bewährten Editor-Engine auf Basis von Scintilla. Die leistungskritischen Pfade für Datei-E/A und Suche nutzen Rust, damit auch nicht vertrauenswürdige Eingaben speichersicher verarbeitet werden.</div>
 
         <div class="features-grid">
+            <!-- Tahni — the v0.1.141 headline, in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
+                <h3>Tahni — ein Git-Client, den Sie nicht kaputt machen können <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">NEU · v0.1.141</span></h3>
+                <p>Symbolleiste › Tahni öffnet ein Repository in einem Tab. Der Modus Einfach zeigt, was sich geändert hat, und eine Schaltfläche Committen (Version speichern); der Modus Erweitert ergänzt Branches, Remotes, Stashes, Tags, den Verlauf und das Umschreiben des Verlaufs. Eine Anleitung in 4 Schritten richtet ein neues Repository ein. Jede Aktion lässt sich rückgängig machen, auch Merges, Pulls, Stashes, Umschreibungen und Branch-Wechsel. Commits, die schon auf dem Server liegen, werden nie stillschweigend zurückgenommen: Rückgängig schlägt stattdessen einen Revert vor. Inhalt, der in Ihren Dateien stand oder vorgemerkt war, bleibt nach jeder Aktion wiederherstellbar. Tahni ersetzt das alte Git-Panel und braucht ein installiertes git.</p>
+            </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
@@ -754,7 +761,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🔀</div>
                 <h3>Vergleichen mit Unterschieden auf Wortebene</h3>
-                <p>Scintilla-Diff nebeneinander. Grün für Hinzugefügtes, Rot für Gelöschtes, Bernstein für Geändertes — mit LCS-basierter Hervorhebung auf Wortebene innerhalb der Zeile, sodass Sie genau die geänderten Tokens sehen. Passt sich dem dunklen Design an. Navigation mit Zurück/Weiter. Leerraum, Groß-/Kleinschreibung und leere Zeilen lassen sich ignorieren.</p>
+                <p>Scintilla-Diff nebeneinander. Grün für Hinzugefügtes, Rot für Gelöschtes, Bernstein für Geändertes — mit LCS-basierter Hervorhebung auf Wortebene innerhalb der Zeile, sodass Sie genau die geänderten Tokens sehen. Passt sich dem dunklen Design an. Navigation mit Zurück/Weiter. Leerraum, Groß-/Kleinschreibung und leere Zeilen lassen sich ignorieren. In Tahni zeigt eine geänderte .docx- oder .xlsx-Datei, was sich an ihrem Inhalt geändert hat: Absätze, Überschriften, Listen, Tabellen und Textfelder bei Word; Zellwerte und Formeln, Blatt für Blatt, bei Excel.</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-orange">📁</div>
