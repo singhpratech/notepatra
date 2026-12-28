@@ -245,7 +245,10 @@ class GitEngine : public QObject {
     // `git ls-remote --heads` against a URL or remote name: reachable,
     // needs sign-in, or not found. sshKey: sign in with this private key
     // file instead of the repository's setting.
-    void testRemote(const QString &urlOrRemote, Done done, const QString &sshKey = QString());
+    // forClone: for a new repository, so the global ssh settings apply (as
+    // clone() uses them), not those of the repository this engine has open.
+    void testRemote(const QString &urlOrRemote, Done done, const QString &sshKey = QString(),
+                    bool forClone = false);
     // The SSH key core.sshCommand names (its -i file, "" when ssh picks),
     // and the command itself.
     void sshKey(std::function<void(const QString &keyPath, const QString &command)> done);

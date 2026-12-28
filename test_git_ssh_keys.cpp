@@ -360,6 +360,20 @@ static void testCommands(const QString &root) {
           GitSsh::commandWithKey("GIT_TRACE=0 ssh -v", "/k") ==
               "GIT_TRACE=0 ssh -i '/k' -o IdentitiesOnly=yes -v",
           GitSsh::commandWithKey("GIT_TRACE=0 ssh -v", "/k"));
+    // A wrapper takes its own options before ssh: the key goes after ssh.
+    check("torsocks ssh: the key after ssh, not as torsocks' -i",
+          GitSsh::commandWithKey("torsocks ssh -v", "/k") ==
+              "torsocks ssh -i '/k' -o IdentitiesOnly=yes -v",
+          GitSsh::commandWithKey("torsocks ssh -v", "/k"));
+    check("env FOO=1 ssh", GitSsh::commandWithKey("env FOO=1 ssh", "/k") ==
+                               "env FOO=1 ssh -i '/k' -o IdentitiesOnly=yes",
+          GitSsh::commandWithKey("env FOO=1 ssh", "/k"));
+    check("a wrapper script of the user's passes them on at the end",
+          GitSsh::commandWithKey("my-wrapper --flag", "/k") ==
+              "my-wrapper --flag -i '/k' -o IdentitiesOnly=yes",
+          GitSsh::commandWithKey("my-wrapper --flag", "/k"));
+    check("torsocks' own -i is not the key", GitSsh::keyFromCommand("torsocks -i ssh -i /k") == "/k",
+          GitSsh::keyFromCommand("torsocks -i ssh -i /k"));
     check("an empty setting gets the plain command",
           GitSsh::commandWithKey("", "/k") == GitSsh::commandForKey("/k"));
     check("Let ssh choose: our own command goes away entirely",
@@ -382,7 +396,10 @@ static void testCommands(const QString &root) {
 
 // ── GitAskpass: the client and the local server ────────────────────────
 
-static Sh askAs(const QString &token, const QString &prompt, int killAfterMs = 0) {
+// viaShell: the client runs under a sh of its own, as a second ssh
+// process of the same job would run it (another parent process).
+static Sh askAs(const QString &token, const QString &prompt, int killAfterMs = 0,
+                bool viaShell = false) {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     for (const auto &kv : GitAskpass::env(token))
         env.insert(kv.first, kv.second);
@@ -399,7 +416,11 @@ static Sh askAs(const QString &token, const QString &prompt, int killAfterMs = 0
     }
     QProcess p;
     p.setProcessEnvironment(env);
-    p.start(QCoreApplication::applicationFilePath(), {prompt});
+    if (viaShell)
+        p.start("sh", {"-c", "\"$0\" \"$1\"; exit $?", QCoreApplication::applicationFilePath(),
+                       prompt});
+    else
+        p.start(QCoreApplication::applicationFilePath(), {prompt});
     Sh s;
     if (!p.waitForStarted(10000))
         return s;
@@ -449,20 +470,40 @@ static void testAskpass() {
     askAs(token, prompt);
     check("remembered when asked", GitAskpass::hasRemembered("/keys/work gitlab key"));
     const QString next = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(next, "/keys/work gitlab key");
     s = askAs(next, prompt);
-    check("then the next job is answered without asking",
+    check("then the next job with that key is answered without asking",
           g_user.asked == 1 && s.out == "pass phrase 2\n", QString("asked=%1").arg(g_user.asked));
-    // Once per key and job: a second ask in the same job is a stale
-    // passphrase, another connection, or a hook of the repository asking.
+#ifndef Q_OS_WIN
+    // Fetch with two remotes, or git-lfs: another ssh process, same job.
+    s = askAs(next, prompt, 0, true);
+    check("another ssh of the same job gets it too",
+          g_user.asked == 1 && s.out == "pass phrase 2\n", QString("asked=%1").arg(g_user.asked));
+#endif
+    // The same ssh asking again: the remembered passphrase didn't work.
     s = askAs(next, prompt);
-    check("a second ask in the same job opens the dialog instead",
+    check("ssh asking again opens the dialog instead",
           g_user.asked == 2 && s.out == "pass phrase 2\n", QString("asked=%1").arg(g_user.asked));
     const QString other = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(other, "/keys/work gitlab key");
     s = askAs(other, prompt);
-    check("and every new job until Notepatra quits gets it once",
+    check("and every new job with that key until Notepatra quits gets it",
           s.out == "pass phrase 2\n" && g_user.asked == 2);
     GitAskpass::closeTicket(other);
     GitAskpass::closeTicket(next);
+    // A job that uses another key (or a hook of its repository) asking for
+    // this one: never answered from memory.
+    const QString stranger = GitAskpass::openTicket("Push");
+    GitAskpass::setTicketKey(stranger, "/keys/personal key");
+    s = askAs(stranger, prompt);
+    check("a job for another key doesn't get this key's passphrase from memory",
+          g_user.asked == 3, QString("asked=%1").arg(g_user.asked));
+    GitAskpass::closeTicket(stranger);
+    const QString choose = GitAskpass::openTicket("Fetch");
+    s = askAs(choose, prompt);
+    check("nor a job where ssh chooses, for a key that isn't one of ssh's usual files",
+          g_user.asked == 4, QString("asked=%1").arg(g_user.asked));
+    GitAskpass::closeTicket(choose);
     GitAskpass::forgetAll();
     check("forgetAll forgets", !GitAskpass::hasRemembered("/keys/work gitlab key"));
 

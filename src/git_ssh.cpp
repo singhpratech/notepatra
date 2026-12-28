@@ -24,6 +24,9 @@
 #include <cstdio>
 #ifdef Q_OS_WIN
 #include <windows.h>
+#include <tlhelp32.h>
+#else
+#include <unistd.h>
 #endif
 
 namespace GitSsh {
@@ -280,6 +283,27 @@ int programIndex(const QList<Word> &w) {
     return -1;
 }
 
+// The word that runs ssh itself ("ssh", "/usr/bin/ssh", ".../ssh.exe"),
+// -1 if none: a wrapper (torsocks ssh, env FOO=1 ssh, sshpass ... ssh)
+// takes its own options before it.
+int sshIndex(const QList<Word> &w) {
+    for (int i = qMax(0, programIndex(w)); i < w.size(); ++i) {
+        QString base = QFileInfo(w.at(i).text).fileName();
+        if (base.endsWith(QLatin1String(".exe"), Qt::CaseInsensitive))
+            base.chop(4);
+        if (base.compare(QLatin1String("ssh"), Qt::CaseInsensitive) == 0)
+            return i;
+    }
+    return -1;
+}
+
+// Where ssh's own options start: after the ssh word, else (a wrapper
+// script of the user's) after the program.
+int optionsFrom(const QList<Word> &w) {
+    const int s = sshIndex(w);
+    return s >= 0 ? s + 1 : programIndex(w) + 1;
+}
+
 QString shellQuote(const QString &s) {
     QString q = s;
     q.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
@@ -370,9 +394,9 @@ QString keyArgs(const QString &keyPath) {
 }
 
 // cmd without its key options (the rest kept as written).
-QString withoutKeyOptions(const QString &cmd, const QList<Word> &w, int program) {
+QString withoutKeyOptions(const QString &cmd, const QList<Word> &w) {
     QString out = cmd;
-    const QList<KeyOption> opts = keyOptions(w, program + 1);
+    const QList<KeyOption> opts = keyOptions(w, optionsFrom(w));
     for (int k = opts.size() - 1; k >= 0; --k) {
         const int s = w.at(opts.at(k).first).start;
         int e = w.at(opts.at(k).last).end;
@@ -391,21 +415,22 @@ QString commandForKey(const QString &keyPath) {
 
 QString commandWithKey(const QString &current, const QString &keyPath) {
     const QList<Word> w = splitCommand(current);
-    const int program = programIndex(w);
-    if (program < 0)
+    if (programIndex(w) < 0)
         return commandForKey(keyPath);
-    QString out = withoutKeyOptions(current, w, program);
-    // The removed options all come after the program, so its end holds.
-    out.insert(w.at(program).end, QLatin1Char(' ') + keyArgs(keyPath));
+    QString out = withoutKeyOptions(current, w);
+    const int ssh = sshIndex(w);
+    if (ssh < 0) // a wrapper script of the user's: it passes them on
+        return out + QLatin1Char(' ') + keyArgs(keyPath);
+    // The removed options all come after the ssh word, so its end holds.
+    out.insert(w.at(ssh).end, QLatin1Char(' ') + keyArgs(keyPath));
     return out.trimmed();
 }
 
 QString commandWithoutKey(const QString &current) {
     const QList<Word> w = splitCommand(current);
-    const int program = programIndex(w);
-    if (program < 0)
+    if (programIndex(w) < 0)
         return QString();
-    const QString rest = withoutKeyOptions(current, w, program);
+    const QString rest = withoutKeyOptions(current, w);
     const QList<Word> left = splitCommand(rest);
     if (left.size() == 1 && left.first().text == QLatin1String("ssh"))
         return QString(); // nothing of the user's own: unset it
@@ -415,7 +440,7 @@ QString commandWithoutKey(const QString &current) {
 QString keyFromCommand(const QString &cmd) {
     const QList<Word> w = splitCommand(cmd);
     QString path;
-    for (const KeyOption &o : keyOptions(w, programIndex(w) + 1))
+    for (const KeyOption &o : keyOptions(w, optionsFrom(w)))
         if (o.identityFile && !o.file.isEmpty()) {
             path = o.file;
             break;
@@ -434,22 +459,48 @@ bool honoursAskpassRequire(const QString &versionText) {
     return major > 8 || (major == 8 && minor >= 4);
 }
 
+#ifdef Q_OS_WIN
+// Git for Windows' own ssh, which a bare "ssh" in its shell runs:
+// <root>/usr/bin/ssh.exe, <root> from `git --exec-path`
+// (<root>/mingw64/libexec/git-core; scoop and choco shims included).
+static QString gitForWindowsSsh() {
+    static QMutex mu;
+    static QString found;
+    static bool looked = false;
+    QMutexLocker lock(&mu);
+    if (looked)
+        return found;
+    QProcess p;
+    p.start(QStringLiteral("git"), {QStringLiteral("--exec-path")});
+    p.closeWriteChannel();
+    if (p.waitForStarted(5000) && p.waitForFinished(5000) &&
+        p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0) {
+        looked = true;
+        const QString exec = QString::fromLocal8Bit(p.readAllStandardOutput()).trimmed();
+        const QString ssh = QDir::cleanPath(exec + QStringLiteral("/../../../usr/bin/ssh.exe"));
+        if (!exec.isEmpty() && QFileInfo(ssh).isExecutable())
+            found = ssh;
+    } else if (p.state() != QProcess::NotRunning) {
+        p.kill();
+        p.waitForFinished(1000);
+    }
+    return found;
+}
+#endif
+
 bool askpassCapable(const QString &sshCommand) {
     const QList<Word> w = splitCommand(sshCommand);
-    const int program = programIndex(w);
+    const int ssh = sshIndex(w), program = programIndex(w);
     if (program < 0)
         return false;
-    QString exe = w.at(program).text;
+    QString exe = w.at(ssh >= 0 ? ssh : program).text;
     if (exe.startsWith(QLatin1String("~/")))
         exe = QDir::homePath() + exe.mid(1);
 #ifdef Q_OS_WIN
     if (exe.compare(QLatin1String("ssh"), Qt::CaseInsensitive) == 0 ||
         exe.compare(QLatin1String("ssh.exe"), Qt::CaseInsensitive) == 0) {
-        // Git for Windows runs its own ssh (usr/bin beside cmd/git.exe).
-        const QString git = QStandardPaths::findExecutable(QStringLiteral("git"));
-        const QString own = QDir(QFileInfo(git).path() + QStringLiteral("/../usr/bin"))
-                                .absoluteFilePath(QStringLiteral("ssh.exe"));
-        if (!git.isEmpty() && QFileInfo(own).isExecutable())
+        const QString own = gitForWindowsSsh();
+        if (!own.isEmpty())
             exe = own;
     }
 #endif
@@ -465,13 +516,17 @@ bool askpassCapable(const QString &sshCommand) {
     p.setProcessChannelMode(QProcess::MergedChannels);
     p.start(exe, {QStringLiteral("-V")});
     p.closeWriteChannel();
-    bool ok = false;
-    if (p.waitForStarted(3000) && p.waitForFinished(3000))
-        ok = honoursAskpassRequire(QString::fromLocal8Bit(p.readAll()));
-    if (p.state() != QProcess::NotRunning) {
-        p.kill();
-        p.waitForFinished(1000);
+    if (!p.waitForStarted(5000) || !p.waitForFinished(5000) ||
+        p.exitStatus() != QProcess::NormalExit) {
+        // Slow (a cold start, a virus scan) or missing: batch mode this
+        // time, and ask again next time.
+        if (p.state() != QProcess::NotRunning) {
+            p.kill();
+            p.waitForFinished(1000);
+        }
+        return false;
     }
+    const bool ok = honoursAskpassRequire(QString::fromLocal8Bit(p.readAll()));
     QMutexLocker lock(&mu);
     known.insert(exe, ok);
     return ok;
@@ -495,9 +550,9 @@ struct Ticket {
     int waiting = 0;
     bool declined = false;
     QString keyHint;
-    // Keys ssh asked for in this job: a remembered passphrase answers
-    // once per key and job. A second ask (a stale passphrase, another
-    // connection, or a hook of the repository asking) gets the dialog.
+    // (ssh process, key) pairs asked in this job: a remembered passphrase
+    // answers once per ssh and key. ssh asking again (the passphrase is
+    // stale) gets the dialog.
     QSet<QString> asked;
     QList<std::weak_ptr<GitAskpassPrompt>> prompts; // dialogs open for it
 };
@@ -560,7 +615,21 @@ void changeWaiting(const QString &token, int delta, bool declined = false) {
         it->declined = true;
 }
 
-void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt) {
+// The key this job is expected to unlock: the one its ssh command names,
+// or with none ("Let ssh choose") one of ssh's usual files in ~/.ssh. A
+// remembered passphrase answers for nothing else, so a hook of the
+// repository can't ask for another key's.
+bool expectedKey(const QString &key, const QString &hint) {
+    if (!hint.isEmpty())
+        return samePath(key, hint);
+    const QFileInfo fi(key);
+    return samePath(QDir::cleanPath(fi.absolutePath()),
+                    QDir::cleanPath(QDir(GitSsh::defaultKeyDir()).absolutePath())) &&
+           GitSsh::defaultKeyNames().contains(fi.fileName());
+}
+
+void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt,
+                   const QString &asker) {
     QString key = GitSsh::promptKey(prompt);
 #ifdef Q_OS_WIN
     // Git for Windows' ssh names a key /c/Users/...
@@ -594,10 +663,11 @@ void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt)
                                        hint.startsWith(cut))))
                 key = it->keyHint;
         }
-        const bool again = it->asked.contains(key);
-        it->asked.insert(key);
+        const QString pair = asker + QLatin1Char('\n') + key;
+        const bool again = it->asked.contains(pair);
+        it->asked.insert(pair);
         const auto mem = ask().remembered.constFind(key);
-        if (!again && mem != ask().remembered.constEnd()) {
+        if (!again && expectedKey(key, it->keyHint) && mem != ask().remembered.constEnd()) {
             sendReply(s, true, *mem);
             return;
         }
@@ -696,7 +766,8 @@ bool GitAskpass::enable(const QString &program) {
                     const QJsonObject o = QJsonDocument::fromJson(buf->left(qMax(0, nl))).object();
                     wipe(*buf);
                     handleRequest(s, o.value(QLatin1String("t")).toString(),
-                                  o.value(QLatin1String("p")).toString());
+                                  o.value(QLatin1String("p")).toString(),
+                                  o.value(QLatin1String("pp")).toVariant().toString());
                 });
             }
         });
@@ -836,8 +907,29 @@ int GitAskpass::runClient(int argc, char **argv) {
     s.connectToServer(qEnvironmentVariable("NOTEPATRA_ASKPASS_SERVER"));
     if (!s.waitForConnected(5000))
         return 1;
+    // pp: the ssh process asking (this one's parent), so the app can tell
+    // ssh asking again from another connection of the same job. Not a
+    // security check: anyone can write any number here.
+    qint64 parent = 0;
+#ifdef Q_OS_WIN
+    const HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap != INVALID_HANDLE_VALUE) {
+        PROCESSENTRY32W pe;
+        pe.dwSize = sizeof(pe);
+        const DWORD self = GetCurrentProcessId();
+        for (BOOL more = Process32FirstW(snap, &pe); more; more = Process32NextW(snap, &pe))
+            if (pe.th32ProcessID == self) {
+                parent = qint64(pe.th32ParentProcessID);
+                break;
+            }
+        CloseHandle(snap);
+    }
+#else
+    parent = qint64(getppid());
+#endif
     const QJsonObject o{{QStringLiteral("t"), qEnvironmentVariable("NOTEPATRA_ASKPASS_TOKEN")},
-                        {QStringLiteral("p"), prompt}};
+                        {QStringLiteral("p"), prompt},
+                        {QStringLiteral("pp"), QString::number(parent)}};
     s.write(QJsonDocument(o).toJson(QJsonDocument::Compact) + '\n');
     if (!s.waitForBytesWritten(5000))
         return 1;

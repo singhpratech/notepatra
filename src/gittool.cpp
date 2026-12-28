@@ -3259,7 +3259,7 @@ void GitToolWidget::showCloneDialog() {
             dp->showResult(o.ok ? tr("Connected. The repository is there and you can read it.")
                                 : o.message,
                            o.ok ? QStringLiteral("ok") : QStringLiteral("error"));
-        }, dp->isHttps() ? QString() : dp->sshKey());
+        }, dp->isHttps() ? QString() : dp->sshKey(), true);
     });
     connect(dlg, &GitConnectDialog::submitted, this, [self, helper, dp]() {
         if (!dp || !self)

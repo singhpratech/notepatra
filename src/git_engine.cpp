@@ -2458,9 +2458,10 @@ void GitEngine::snapshotRefs(std::function<void(const GitRefSnapshot &)> done) {
     runQuery<GitRefSnapshot>([](GitJobContext &ctx) { return ctx.refs(); }, done);
 }
 
-void GitEngine::testRemote(const QString &urlOrRemote, Done done, const QString &sshKey) {
+void GitEngine::testRemote(const QString &urlOrRemote, Done done, const QString &sshKey,
+                           bool forClone) {
     runQuery<GitOutcome>(
-        [urlOrRemote, sshKey](GitJobContext &ctx) {
+        [urlOrRemote, sshKey, forClone](GitJobContext &ctx) {
             GitOutcome o;
             ctx.setTitle(tr("Test the connection"));
             if (!safeArg(urlOrRemote)) {
@@ -2474,7 +2475,7 @@ void GitEngine::testRemote(const QString &urlOrRemote, Done done, const QString 
             opt.timeoutMs = kProbeMs;
             if (!sshKey.isEmpty())
                 opt.sshCommand = GitSsh::commandWithKey(
-                    ctx.configGet(QStringLiteral("core.sshCommand")), sshKey);
+                    ctx.configGet(QStringLiteral("core.sshCommand"), forClone), sshKey);
             const GitRunResult r =
                 ctx.git({QStringLiteral("ls-remote"), QStringLiteral("--heads"), urlOrRemote}, opt);
             if (r.timedOut) {
