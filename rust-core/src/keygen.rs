@@ -644,16 +644,24 @@ mod tests {
     #[test]
     fn unlocks_tells_right_from_wrong_passphrase() {
         let pem = gen(0, 0, "", "correct horse").private;
-        let check = |p: &str| unsafe {
-            npc_ssh_key_unlocks(pem.as_ptr(), pem.len(), p.as_ptr(), p.len())
-        };
+        let check =
+            |p: &str| unsafe { npc_ssh_key_unlocks(pem.as_ptr(), pem.len(), p.as_ptr(), p.len()) };
         assert_eq!(check("correct horse"), 1);
         assert_eq!(check("correct hors"), 0);
         assert_eq!(check(""), 0);
         let open = gen(0, 0, "", "").private;
-        assert_eq!(unsafe { npc_ssh_key_unlocks(open.as_ptr(), open.len(), ptr::null(), 0) }, 1);
+        assert_eq!(
+            unsafe { npc_ssh_key_unlocks(open.as_ptr(), open.len(), ptr::null(), 0) },
+            1
+        );
         let junk = b"-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\n";
-        assert_eq!(unsafe { npc_ssh_key_unlocks(junk.as_ptr(), junk.len(), ptr::null(), 0) }, -1);
-        assert_eq!(unsafe { npc_ssh_key_unlocks(ptr::null(), 0, ptr::null(), 0) }, -1);
+        assert_eq!(
+            unsafe { npc_ssh_key_unlocks(junk.as_ptr(), junk.len(), ptr::null(), 0) },
+            -1
+        );
+        assert_eq!(
+            unsafe { npc_ssh_key_unlocks(ptr::null(), 0, ptr::null(), 0) },
+            -1
+        );
     }
 }

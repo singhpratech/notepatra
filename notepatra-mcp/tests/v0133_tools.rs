@@ -163,7 +163,10 @@ fn generate_password_states_where_the_secret_goes() {
         .unwrap()
         .contains("model provider"));
     // v0.1.142: the quantum-safe preset and the bits it reports.
-    assert_eq!(t["inputSchema"]["properties"]["quantum_safe"]["type"], "boolean");
+    assert_eq!(
+        t["inputSchema"]["properties"]["quantum_safe"]["type"],
+        "boolean"
+    );
     assert!(t["description"].as_str().unwrap().contains("quantum_bits"));
 }
 
