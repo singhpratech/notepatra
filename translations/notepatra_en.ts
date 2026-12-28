@@ -175,7 +175,7 @@
 <context>
     <name>Editor</name>
     <message numerus="yes">
-        <location filename="../src/editor.cpp" line="+859"/>
+        <location filename="../src/editor.cpp" line="+866"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -340,7 +340,7 @@
 <context>
     <name>GitEngine</name>
     <message numerus="yes">
-        <location filename="../src/git_engine.cpp" line="+2359"/>
+        <location filename="../src/git_engine.cpp" line="+2469"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>The server didn&apos;t answer within %n second. Check the address and your network, then try again.</numerusform>
@@ -388,7 +388,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+27"/>
+        <location line="+29"/>
         <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
         <translation>
             <numerusform>Took %n file out of the next commit. The file keeps your changes.</numerusform>
@@ -396,7 +396,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+52"/>
+        <location line="+54"/>
         <source>Discard changes to %n file(s)</source>
         <translation>
             <numerusform>Discard changes to %n file</numerusform>
@@ -592,7 +592,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1013"/>
+        <location line="+1016"/>
         <source>%n commit(s) loaded, more as you scroll</source>
         <translation>
             <numerusform>%n commit loaded, more as you scroll</numerusform>
@@ -608,7 +608,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+524"/>
+        <location line="+530"/>
         <source>%n file(s) changed since the last version.</source>
         <translation>
             <numerusform>%n file changed since the last version.</numerusform>
@@ -647,7 +647,7 @@
 <context>
     <name>MainWindow</name>
     <message numerus="yes">
-        <location filename="../src/mainwindow.cpp" line="+6569"/>
+        <location filename="../src/mainwindow.cpp" line="+6583"/>
         <source>Macro played %n time(s).</source>
         <translation>
             <numerusform>Macro played %n time.</numerusform>
@@ -732,7 +732,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../src/mcp_bridge_git.cpp" line="+744"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+745"/>
         <source>git add in %1: stage %n file(s)</source>
         <translation>
             <numerusform>git add in %1: stage %n file</numerusform>

@@ -205,6 +205,48 @@ pub unsafe extern "C" fn npc_free_ssh_key(r: SshKeyResult) {
     }
 }
 
+/// Does `passphrase` unlock this OpenSSH private key file? 1 = yes (or the
+/// key isn't locked), 0 = no, -1 = can't tell here (not an OpenSSH-format
+/// key, or a key type this crate doesn't decode): ssh itself decides.
+///
+/// # Safety
+/// `data` must be readable for `len` bytes and `pass` for `pass_len` bytes.
+#[no_mangle]
+pub unsafe extern "C" fn npc_ssh_key_unlocks(
+    data: *const u8,
+    len: size_t,
+    pass: *const u8,
+    pass_len: size_t,
+) -> c_int {
+    if data.is_null() || (pass.is_null() && pass_len > 0) {
+        return -1;
+    }
+    let data = unsafe { std::slice::from_raw_parts(data, len) };
+    let pass: &[u8] = if pass_len == 0 {
+        &[]
+    } else {
+        unsafe { std::slice::from_raw_parts(pass, pass_len) }
+    };
+    catch_unwind(AssertUnwindSafe(|| key_unlocks(data, pass))).unwrap_or(-1)
+}
+
+fn key_unlocks(data: &[u8], pass: &[u8]) -> c_int {
+    let Ok(text) = std::str::from_utf8(data) else {
+        return -1;
+    };
+    let Ok(key) = PrivateKey::from_openssh(text.trim()) else {
+        return -1;
+    };
+    if !key.is_encrypted() {
+        return 1;
+    }
+    match key.decrypt(pass) {
+        Ok(_) => 1,
+        Err(ssh_key::Error::Crypto) => 0,
+        Err(_) => -1,
+    }
+}
+
 /// Fill `buf[0..len)` from the OS CSPRNG. Returns 1 on success, 0 on failure.
 ///
 /// # Safety
@@ -230,6 +272,7 @@ pub unsafe extern "C" fn npc_random_bytes(buf: *mut u8, len: size_t) -> c_int {
 
 #[cfg(test)]
 mod tests {
+
     use super::*;
     use ssh_key::PublicKey;
 
@@ -596,5 +639,29 @@ mod tests {
         assert!(g.ok, "{}", g.error);
         eprintln!("RSA-4096 generation (release): {:.2?}", elapsed);
         assert!(g.public.starts_with("ssh-rsa "));
+    }
+
+    #[test]
+    fn unlocks_tells_right_from_wrong_passphrase() {
+        let pem = gen(0, 0, "", "correct horse").private;
+        let check =
+            |p: &str| unsafe { npc_ssh_key_unlocks(pem.as_ptr(), pem.len(), p.as_ptr(), p.len()) };
+        assert_eq!(check("correct horse"), 1);
+        assert_eq!(check("correct hors"), 0);
+        assert_eq!(check(""), 0);
+        let open = gen(0, 0, "", "").private;
+        assert_eq!(
+            unsafe { npc_ssh_key_unlocks(open.as_ptr(), open.len(), ptr::null(), 0) },
+            1
+        );
+        let junk = b"-----BEGIN RSA PRIVATE KEY-----\nProc-Type: 4,ENCRYPTED\n";
+        assert_eq!(
+            unsafe { npc_ssh_key_unlocks(junk.as_ptr(), junk.len(), ptr::null(), 0) },
+            -1
+        );
+        assert_eq!(
+            unsafe { npc_ssh_key_unlocks(ptr::null(), 0, ptr::null(), 0) },
+            -1
+        );
     }
 }

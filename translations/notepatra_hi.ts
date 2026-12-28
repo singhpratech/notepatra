@@ -4422,7 +4422,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1 पिक्सेल, %2 पिक्सेल</translation>
     </message>
     <message numerus="yes">
-        <location line="+522"/>
+        <location line="+529"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -5753,7 +5753,7 @@ Open it anyway?</source>
 <context>
     <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+672"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+674"/>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
     </message>
@@ -5761,7 +5761,7 @@ Open it anyway?</source>
 <context>
     <name>GitConnectDialog</name>
     <message>
-        <location line="+58"/>
+        <location line="+425"/>
         <source>Clone a repository</source>
         <translation>रिपॉज़िटरी क्लोन करें</translation>
     </message>
@@ -5851,7 +5851,7 @@ Open it anyway?</source>
         <translation>ज़्यादातर होस्ट आपके पासवर्ड की जगह एक्सेस टोकन माँगते हैं। पहली बार फ़ेच या पुश करने पर Git उसे माँगता है; Notepatra उसे न कभी देखता है, न संचित करता है।</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+12"/>
         <source>Create a key with Key Gen</source>
         <translation>पासवर्ड जनरेटर से कुंजी बनाएँ</translation>
     </message>
@@ -5871,12 +5871,12 @@ Open it anyway?</source>
         <translation>कुंजी का सार्वजनिक हिस्सा कॉपी करता है, ताकि आप उसे अपने होस्ट की सेटिंग्स में पेस्ट कर सकें।</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Public key copied. Paste it into your host&apos;s SSH key settings.</source>
         <translation>सार्वजनिक कुंजी कॉपी हो गई। इसे अपने होस्ट की SSH कुंजी सेटिंग्स में पेस्ट करें।</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Save in:</source>
         <translation>यहाँ संचित करें:</translation>
     </message>
@@ -5907,18 +5907,18 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+154"/>
+        <location line="+145"/>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
     </message>
     <message>
-        <location line="-152"/>
-        <location line="+154"/>
+        <location line="-143"/>
+        <location line="+145"/>
         <source>Close without changing anything.</source>
         <translation>बिना कुछ बदले बंद करें।</translation>
     </message>
     <message>
-        <location line="-153"/>
+        <location line="-144"/>
         <source>Clone</source>
         <translation>क्लोन करें</translation>
     </message>
@@ -5948,7 +5948,7 @@ Open it anyway?</source>
         <translation>रिमोट को कोई नाम दें, जैसे origin।</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+83"/>
         <source>Paste an https:// or git@ address.</source>
         <translation>https:// या git@ वाला पता पेस्ट करें।</translation>
     </message>
@@ -5963,17 +5963,15 @@ Open it anyway?</source>
         <translation>होस्ट: %1 · प्रोटोकॉल: %2</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>No SSH key found in %1. Create one with Key Gen, then add its public half to your account.</source>
-        <translation>%1 में कोई SSH कुंजी नहीं मिली। पासवर्ड जनरेटर से एक बनाएँ, फिर उसका सार्वजनिक हिस्सा अपने खाते में जोड़ें।</translation>
+        <translation type="vanished">%1 में कोई SSH कुंजी नहीं मिली। पासवर्ड जनरेटर से एक बनाएँ, फिर उसका सार्वजनिक हिस्सा अपने खाते में जोड़ें।</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Key in use: %1</source>
-        <translation>इस्तेमाल हो रही कुंजी: %1</translation>
+        <translation type="vanished">इस्तेमाल हो रही कुंजी: %1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+16"/>
         <source>Open %1&apos;s Add SSH key page</source>
         <translation>%1 का &quot;SSH कुंजी जोड़ें&quot; पेज खोलें</translation>
     </message>
@@ -5991,7 +5989,7 @@ Open it anyway?</source>
 <context>
     <name>GitEngine</name>
     <message>
-        <location filename="../src/git_engine.cpp" line="+153"/>
+        <location filename="../src/git_engine.cpp" line="+154"/>
         <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
         <translation>पते में पासवर्ड है, और Notepatra पासवर्ड की कोई कॉपी नहीं रखता, इसलिए इसे यहाँ पूर्ववत नहीं किया जा सकता। ज़रूरत हो तो सर्वर सेटिंग्स में पता बदलें।</translation>
     </message>
@@ -6006,12 +6004,27 @@ Open it anyway?</source>
         <translation>वह .lock फ़ाइल जिसका नाम git बताता है</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>ssh won&apos;t use the key %1: other people on this computer can read the file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
+        <translation>ssh कुंजी %1 का इस्तेमाल नहीं करेगा: इस कंप्यूटर पर दूसरे लोग यह फ़ाइल पढ़ सकते हैं। &quot;SSH कुंजी&quot; में कुंजी चुनें और &quot;निजी बनाएँ&quot; दबाएँ (या उस पर chmod 600 चलाएँ), फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>The passphrase for your SSH key wasn&apos;t given, so the server couldn&apos;t sign you in. Try again and type the key&apos;s passphrase.</source>
+        <translation>आपकी SSH कुंजी का पासफ़्रेज़ नहीं दिया गया, इसलिए सर्वर पर साइन इन नहीं हो सका। फिर से प्रयास करें और कुंजी का पासफ़्रेज़ टाइप करें।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
         <translation>इस कंप्यूटर पर सर्वर की SSH कुंजी पर अभी भरोसा नहीं किया गया है। उसे स्वीकार करने के लिए एक बार टर्मिनल से (ssh -T) कनेक्ट करें, फिर से प्रयास करें।</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>The server didn&apos;t accept your SSH key. Add the key&apos;s public half to your account on the server (Copy public key), or choose the key that is there, then try again.</source>
+        <translation>सर्वर ने आपकी SSH कुंजी स्वीकार नहीं की। कुंजी का सार्वजनिक हिस्सा सर्वर पर अपने खाते में जोड़ें (&quot;सार्वजनिक कुंजी कॉपी करें&quot;), या वह कुंजी चुनें जो वहाँ पहले से है, फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>The server needs you to sign in. Set up an SSH key, or turn on &quot;Remember me&quot; so git&apos;s credential manager can ask you once, then try again.</source>
         <translation>सर्वर चाहता है कि आप साइन इन करें। SSH कुंजी सेट करें, या &quot;मुझे याद रखें&quot; चालू करें ताकि git का क्रेडेंशियल मैनेजर आपसे एक बार पूछ ले, फिर से प्रयास करें।</translation>
     </message>
@@ -6077,7 +6090,7 @@ Open it anyway?</source>
         <translation>Git का संदेश: %1</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+104"/>
         <source>git could not be started</source>
         <translation>git शुरू नहीं हो सका</translation>
     </message>
@@ -6092,7 +6105,7 @@ Open it anyway?</source>
         <translation>(रद्द किया गया)</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+158"/>
         <source>it stopped with status %1</source>
         <translation>यह स्थिति कोड %1 के साथ रुका</translation>
     </message>
@@ -6142,7 +6155,7 @@ Open it anyway?</source>
         <translation>%1 अब एक फ़ाइल है (पहले यह फ़ोल्डर था)। पहले इसे कहीं और ले जाएँ; कुछ नहीं बदला गया।</translation>
     </message>
     <message>
-        <location line="+186"/>
+        <location line="+246"/>
         <source>both deleted</source>
         <translation>दोनों ने हटाया</translation>
     </message>
@@ -6183,7 +6196,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../src/mcp_bridge_git.cpp" line="+552"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+553"/>
         <source>Git isn&apos;t installed or isn&apos;t on the PATH.</source>
         <translation>Git इंस्टॉल नहीं है या PATH में नहीं है।</translation>
     </message>
@@ -6192,9 +6205,9 @@ Open it anyway?</source>
         <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
-        <location line="+261"/>
+        <location line="+264"/>
         <location line="+90"/>
-        <location line="+2060"/>
+        <location line="+2072"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>यह फ़ोल्डर git रिपॉज़िटरी नहीं है।</translation>
@@ -6204,7 +6217,7 @@ Open it anyway?</source>
         <translation type="vanished">इसका शुरू किया गया %1 अब भी चल रहा है: &quot;जारी रखें&quot; या &quot;निरस्त करें&quot; चुनें।</translation>
     </message>
     <message>
-        <location line="-2746"/>
+        <location line="-2761"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git की लॉक फ़ाइल %1 अब भी मौजूद है। अगर कोई git प्रोग्राम नहीं चल रहा, तो इसे हटाएँ, फिर आगे बढ़ें।</translation>
     </message>
@@ -6246,12 +6259,17 @@ Open it anyway?</source>
         <translation>इसे पहले ही पूर्ववत किया जा चुका है।</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+250"/>
+        <source>Test the connection</source>
+        <translation>कनेक्शन जाँचें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Enter a server address.</source>
         <translation>सर्वर का पता दर्ज करें।</translation>
     </message>
     <message numerus="yes">
-        <location line="+12"/>
+        <location line="+14"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>सर्वर ने %n सेकंड में जवाब नहीं दिया। पता और अपना नेटवर्क जाँचें, फिर से प्रयास करें।</numerusform>
@@ -6273,7 +6291,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+841"/>
+        <location line="+845"/>
         <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
@@ -6283,7 +6301,7 @@ Open it anyway?</source>
         <translation>अज्ञात कमिट %1।</translation>
     </message>
     <message>
-        <location line="-1429"/>
+        <location line="-1433"/>
         <source>Choose a file inside the repository.</source>
         <translation>रिपॉज़िटरी के अंदर की कोई फ़ाइल चुनें।</translation>
     </message>
@@ -6506,13 +6524,13 @@ Open it anyway?</source>
     <message>
         <location line="+4"/>
         <location line="+63"/>
-        <location line="+79"/>
+        <location line="+83"/>
         <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>कोई फ़ाइल नहीं चुनी गई।</translation>
     </message>
     <message>
-        <location line="-986"/>
+        <location line="-990"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>स्टेज करना</translation>
@@ -6563,13 +6581,13 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+24"/>
-        <location line="+38"/>
+        <location line="+26"/>
+        <location line="+40"/>
         <source>Unstaging</source>
         <translation>अनस्टेज करना</translation>
     </message>
     <message numerus="yes">
-        <location line="-35"/>
+        <location line="-37"/>
         <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
         <translation>
             <numerusform>%n फ़ाइल अगले कमिट से बाहर की। फ़ाइल में आपके बदलाव बने रहते हैं।</numerusform>
@@ -6578,12 +6596,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+36"/>
+        <location line="+38"/>
         <source>Stage them again.</source>
         <translation>इन्हें फिर से स्टेज करें।</translation>
     </message>
     <message>
-        <location line="-29"/>
+        <location line="-31"/>
         <source>Unstage everything</source>
         <translation>सब कुछ अनस्टेज करें</translation>
     </message>
@@ -6593,7 +6611,7 @@ Open it anyway?</source>
         <translation>कुछ भी स्टेज नहीं है।</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Nothing is staged now. The files keep your changes.</source>
         <translation>अब कुछ भी स्टेज नहीं है। फ़ाइलों में आपके बदलाव बने रहते हैं।</translation>
     </message>
@@ -6847,7 +6865,12 @@ Open it anyway?</source>
         <translation type="vanished">संस्करण %1 वापस लाया गया</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="-3379"/>
+        <source>ssh won&apos;t use your SSH key: other people on this computer can read the key file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
+        <translation>ssh आपकी SSH कुंजी का इस्तेमाल नहीं करेगा: इस कंप्यूटर पर दूसरे लोग कुंजी फ़ाइल पढ़ सकते हैं। &quot;SSH कुंजी&quot; में कुंजी चुनें और &quot;निजी बनाएँ&quot; दबाएँ (या उस पर chmod 600 चलाएँ), फिर से प्रयास करें।</translation>
+    </message>
+    <message>
+        <location line="+3397"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>आपकी फ़ाइलें वैसी हो गई हैं जैसी %1 में थीं, और नए संस्करण के रूप में संचित हैं। बीच के संस्करण बने रहते हैं।</translation>
     </message>
@@ -7442,7 +7465,7 @@ Open it anyway?</source>
         <translation>ब्रांच %1 को %3 पर फिर से %2 पर अपलोड करें।</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Clone %1</source>
         <translation>%1 क्लोन करें</translation>
     </message>
@@ -7452,7 +7475,7 @@ Open it anyway?</source>
         <translation>रिपॉज़िटरी का पता और एक खाली या नया फ़ोल्डर चुनें।</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+22"/>
         <source>Clone</source>
         <translation>क्लोन</translation>
     </message>
@@ -7545,6 +7568,41 @@ Open it anyway?</source>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
         <translation>साइन इन की पिछली सेटिंग वापस लगाएँ।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Let ssh choose the SSH key</source>
+        <translation>ssh को SSH कुंजी चुनने दें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use the SSH key %1</source>
+        <translation>SSH कुंजी %1 इस्तेमाल करें</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 isn&apos;t an SSH private key.</source>
+        <translation>%1 SSH निजी कुंजी नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Choosing the SSH key</source>
+        <translation>SSH कुंजी चुनना</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>ssh chooses the key again for this repository: ssh-agent, ~/.ssh/config, then the usual key files.</source>
+        <translation>ssh इस रिपॉज़िटरी के लिए फिर से खुद कुंजी चुनता है: ssh-agent, ~/.ssh/config, फिर सामान्य कुंजी फ़ाइलें।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This repository signs in to servers with the SSH key %1, in Notepatra and in your terminal. If the key has a passphrase, Notepatra asks for it when it connects.</source>
+        <translation>यह रिपॉज़िटरी सर्वरों पर SSH कुंजी %1 से साइन इन करती है, Notepatra में भी और आपके टर्मिनल में भी। अगर कुंजी पर पासफ़्रेज़ है, तो कनेक्ट करते समय Notepatra उसे माँगता है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Put back the previous SSH key setting.</source>
+        <translation>SSH कुंजी की पिछली सेटिंग वापस लगाएँ।</translation>
     </message>
     <message>
         <location filename="../src/git_engine_extra.cpp" line="-94"/>
@@ -8631,9 +8689,92 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
+    <name>GitPassphraseDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="-526"/>
+        <source>Unlock SSH key</source>
+        <translation>SSH कुंजी अनलॉक करें</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Your SSH key is locked with a passphrase. Type it so git can sign in to the server.</source>
+        <translation>आपकी SSH कुंजी पासफ़्रेज़ से लॉक है। उसे टाइप करें ताकि git सर्वर पर साइन इन कर सके।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your SSH key is locked with a passphrase. Type it so git can sign in to the server (%1).</source>
+        <translation>आपकी SSH कुंजी पासफ़्रेज़ से लॉक है। उसे टाइप करें ताकि git सर्वर (%1) पर साइन इन कर सके।</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Passphrase:</source>
+        <translation>पासफ़्रेज़:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Passphrase</source>
+        <translation>पासफ़्रेज़</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <translation>दिखाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the passphrase as you type it.</source>
+        <translation>टाइप करते समय पासफ़्रेज़ दिखाएँ।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Remember it until I quit Notepatra (kept in memory only, never saved)</source>
+        <translation>Notepatra से बाहर निकलने तक याद रखें (सिर्फ़ मेमोरी में रखा जाता है, कभी संचित नहीं होता)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Fetch, Pull and Push won&apos;t ask again until you quit. Quitting forgets it.</source>
+        <translation>जब तक आप बाहर नहीं निकलते, फ़ेच, पुल और पुश फिर से नहीं पूछेंगे। बाहर निकलने पर यह भुला दिया जाता है।</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>This key&apos;s older file format can&apos;t be checked here: if the passphrase is wrong, ssh asks again.</source>
+        <translation>इस कुंजी का पुराना फ़ाइल फ़ॉर्मेट यहाँ जाँचा नहीं जा सकता: अगर पासफ़्रेज़ गलत है, तो ssh फिर से पूछेगा।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t unlock the key: this connection fails.</source>
+        <translation>कुंजी अनलॉक न करें: यह कनेक्शन विफल हो जाएगा।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Unlock</source>
+        <translation>अनलॉक करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Check the passphrase and hand it to ssh for this connection.</source>
+        <translation>पासफ़्रेज़ जाँचें और इस कनेक्शन के लिए उसे ssh को सौंपें।</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Type the key&apos;s passphrase.</source>
+        <translation>कुंजी का पासफ़्रेज़ टाइप करें।</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>That passphrase doesn&apos;t unlock this key. Check it (Caps Lock?) and try again.</source>
+        <translation>यह पासफ़्रेज़ इस कुंजी को अनलॉक नहीं करता। इसे जाँचें (Caps Lock?) और फिर से प्रयास करें।</translation>
+    </message>
+</context>
+<context>
     <name>GitResetDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+452"/>
+        <location line="+867"/>
         <source>Reset to %1</source>
         <translation>%1 पर रीसेट करें</translation>
     </message>
@@ -8861,9 +9002,136 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
+    <name>GitSshKeyDialog</name>
+    <message>
+        <location line="-829"/>
+        <source>SSH key for this repository</source>
+        <translation>इस रिपॉज़िटरी की SSH कुंजी</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fetch, Pull and Push over SSH sign in with this key, here and in your terminal (git&apos;s core.sshCommand). You can undo the change in History.</source>
+        <translation>SSH पर फ़ेच, पुल और पुश इसी कुंजी से साइन इन करते हैं, यहाँ भी और आपके टर्मिनल में भी (git का core.sshCommand)। आप यह बदलाव &quot;इतिहास&quot; में पूर्ववत कर सकते हैं।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Cancel</source>
+        <translation>रद्द करें</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close without changing anything.</source>
+        <translation>बिना कुछ बदले बंद करें।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use this key</source>
+        <translation>यह कुंजी इस्तेमाल करें</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Save the choice in this repository&apos;s git settings.</source>
+        <translation>यह चुनाव इस रिपॉज़िटरी की git सेटिंग्स में संचित करें।</translation>
+    </message>
+</context>
+<context>
+    <name>GitSshKeyPicker</name>
+    <message>
+        <location line="-336"/>
+        <source>SSH key:</source>
+        <translation>SSH कुंजी:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>SSH key</source>
+        <translation>SSH कुंजी</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The private key git signs in with. The list shows every key in %1; Browse picks one from anywhere else.</source>
+        <translation>वह निजी कुंजी जिससे git साइन इन करता है। सूची में %1 की हर कुंजी दिखती है; &quot;ब्राउज़ करें&quot; से कहीं और की कुंजी चुनी जा सकती है।</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Browse...</source>
+        <translation>ब्राउज़ करें...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a private key file from anywhere on this computer.</source>
+        <translation>इस कंप्यूटर पर कहीं से भी निजी कुंजी फ़ाइल चुनें।</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Make it private</source>
+        <translation>निजी बनाएँ</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lets only you read the key file (chmod 600). ssh refuses a key that other people on this computer can read.</source>
+        <translation>कुंजी फ़ाइल को ऐसा बनाता है कि सिर्फ़ आप उसे पढ़ सकें (chmod 600)। ssh ऐसी कुंजी स्वीकार नहीं करता जिसे इस कंप्यूटर पर दूसरे लोग पढ़ सकें।</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>This folder doesn&apos;t keep file permissions (a USB stick or a shared drive?). Copy the key into %1 or another folder of yours, then choose it there.</source>
+        <translation>यह फ़ोल्डर फ़ाइल अनुमतियाँ नहीं रखता (USB स्टिक या साझा ड्राइव?)। कुंजी को %1 या अपने किसी दूसरे फ़ोल्डर में कॉपी करें, फिर उसे वहीं से चुनें।</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Let ssh choose (ssh-agent, ~/.ssh/config, the usual key files)</source>
+        <translation>ssh को चुनने दें (ssh-agent, ~/.ssh/config, सामान्य कुंजी फ़ाइलें)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+12"/>
+        <source>passphrase</source>
+        <translation>पासफ़्रेज़</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Choose your SSH private key</source>
+        <translation>अपनी SSH निजी कुंजी चुनें</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 is the public half. Choose the private key file next to it (the same name without .pub).</source>
+        <translation>%1 सार्वजनिक हिस्सा है। उसके पास वाली निजी कुंजी फ़ाइल चुनें (वही नाम, .pub के बिना)।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>%1 isn&apos;t an SSH private key.</source>
+        <translation>%1 SSH निजी कुंजी नहीं है।</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>No usual key file (id_ed25519, id_rsa...) in %1. Choose your key above, or create one with Key Gen.</source>
+        <translation>%1 में कोई सामान्य कुंजी फ़ाइल (id_ed25519, id_rsa...) नहीं है। ऊपर अपनी कुंजी चुनें, या पासवर्ड जनरेटर से एक बनाएँ।</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>ssh tries the keys in ssh-agent, then %1.</source>
+        <translation>ssh पहले ssh-agent की कुंजियाँ आज़माता है, फिर %1।</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Locked with a passphrase: Notepatra asks for it when it connects.</source>
+        <translation>पासफ़्रेज़ से लॉक: कनेक्ट करते समय Notepatra उसे माँगता है।</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No passphrase.</source>
+        <translation>कोई पासफ़्रेज़ नहीं।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Other people on this computer can read this key file, so ssh won&apos;t use it. Make it private first.</source>
+        <translation>इस कंप्यूटर पर दूसरे लोग यह कुंजी फ़ाइल पढ़ सकते हैं, इसलिए ssh इसका इस्तेमाल नहीं करेगा। पहले &quot;निजी बनाएँ&quot; दबाएँ।</translation>
+    </message>
+</context>
+<context>
     <name>GitTagDialog</name>
     <message>
-        <location line="+74"/>
+        <location line="+1056"/>
         <source>Tag %1</source>
         <translation>%1 पर टैग लगाएँ</translation>
     </message>
@@ -8901,7 +9169,7 @@ Open it anyway?</source>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-921"/>
+        <location line="-1279"/>
         <source>Cancel</source>
         <translation>रद्द करें</translation>
     </message>
@@ -9034,25 +9302,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1194"/>
+        <location line="+1197"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1189"/>
+        <location line="-1192"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>आप जिस ब्रांच पर हैं। ↑ अभी तक अपलोड न हुए कमिट, ↓ सर्वर के वे कमिट जो अभी आपके पास नहीं हैं।</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3282"/>
+        <location line="+3308"/>
         <source>Fetch</source>
         <translation>फ़ेच करें</translation>
     </message>
     <message>
-        <location line="-3281"/>
+        <location line="-3307"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>अपनी फ़ाइलें बदले बिना सर्वर पर नए कमिट देखें (git fetch)।</translation>
     </message>
@@ -9063,25 +9331,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1817"/>
+        <location line="+1826"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>सर्वर के नए कमिट डाउनलोड करें और उन्हें इस ब्रांच में मर्ज करें (git pull)।</translation>
     </message>
     <message>
-        <location line="-1814"/>
+        <location line="-1823"/>
         <location line="+204"/>
-        <location line="+1601"/>
+        <location line="+1610"/>
         <source>Push (Upload)</source>
         <translation>पुश (अपलोड करें)</translation>
     </message>
     <message>
-        <location line="-1804"/>
-        <location line="+1807"/>
+        <location line="-1813"/>
+        <location line="+1816"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>अपने संचित संस्करण (कमिट) सर्वर पर अपलोड करें (git push)।</translation>
     </message>
     <message>
-        <location line="-1805"/>
+        <location line="-1814"/>
         <source>Merge...</source>
         <translation>मर्ज करें...</translation>
     </message>
@@ -9097,12 +9365,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+934"/>
+        <location line="+937"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>किसी सर्वर से रिपॉज़िटरी इस कंप्यूटर पर कॉपी करें (git clone)।</translation>
     </message>
     <message>
-        <location line="-929"/>
+        <location line="-932"/>
         <source>Simple</source>
         <translation>सरल</translation>
     </message>
@@ -9143,18 +9411,18 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+394"/>
+        <location line="+397"/>
         <source>More</source>
         <translation>और</translation>
     </message>
     <message>
-        <location line="-393"/>
-        <location line="+394"/>
+        <location line="-396"/>
+        <location line="+397"/>
         <source>The buttons that do not fit in this window</source>
         <translation>वे बटन जो इस विंडो में नहीं समाते</translation>
     </message>
     <message>
-        <location line="-388"/>
+        <location line="-391"/>
         <source>Read the repository again</source>
         <translation>रिपॉज़िटरी फिर से पढ़ें</translation>
     </message>
@@ -9262,13 +9530,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+2301"/>
+        <location line="+2310"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
         <translation>पहले इस फ़ोल्डर के लिए संस्करण चालू करें।</translation>
     </message>
     <message>
-        <location line="-2349"/>
+        <location line="-2358"/>
         <source>Upload it (push)</source>
         <translation>इसे अपलोड करें (push)</translation>
     </message>
@@ -9291,26 +9559,26 @@ Open it anyway?</source>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+1"/>
-        <location line="+1757"/>
+        <location line="+1766"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>निरस्त करें</translation>
     </message>
     <message>
-        <location line="-1790"/>
+        <location line="-1799"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>रोकें और सब कुछ पहले जैसा कर दें।</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1779"/>
+        <location line="+1788"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>जारी रखें</translation>
     </message>
     <message>
-        <location line="-1787"/>
+        <location line="-1796"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>हर कॉन्फ़्लिक्ट हल होने के बाद पूरा करें।</translation>
     </message>
@@ -9328,7 +9596,7 @@ Open it anyway?</source>
         <translation>रोकें और फ़ाइलें वैसी कर दें जैसी इसके शुरू होने से पहले थीं?</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+41"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>ब्रांच, रिमोट, टैग और स्टैश</translation>
     </message>
@@ -9382,34 +9650,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3032"/>
+        <location line="+3076"/>
         <source>Reword...</source>
         <translation>संदेश बदलें...</translation>
     </message>
     <message>
-        <location line="-3032"/>
+        <location line="-3076"/>
         <source>Change the message of the selected commits.</source>
         <translation>चुने गए कमिट का संदेश बदलें।</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3031"/>
+        <location line="+3075"/>
         <source>Squash...</source>
         <translation>मिलाएँ...</translation>
     </message>
     <message>
-        <location line="-3031"/>
+        <location line="-3075"/>
         <source>Join the selected commits into one.</source>
         <translation>चुने गए कमिट को एक में मिलाएँ।</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3030"/>
+        <location line="+3074"/>
         <source>Drop...</source>
         <translation>हटाएँ...</translation>
     </message>
     <message>
-        <location line="-3030"/>
+        <location line="-3074"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>चुने गए कमिट इस ब्रांच से हटाएँ।</translation>
     </message>
@@ -9470,12 +9738,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2912"/>
+        <location line="+2956"/>
         <source>Discard</source>
         <translation>मिटाएँ</translation>
     </message>
     <message>
-        <location line="-2901"/>
+        <location line="-2945"/>
         <source>Changed files</source>
         <translation>बदली हुई फ़ाइलें</translation>
     </message>
@@ -9558,23 +9826,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2700"/>
+        <location line="+2744"/>
         <source>Revert</source>
         <translation>रिवर्ट करें</translation>
     </message>
     <message>
-        <location line="-2699"/>
+        <location line="-2743"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>एक नया कमिट जोड़ें जो इसे पलट दे। सर्वर पर पहले से मौजूद कमिट के लिए सुरक्षित।</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2702"/>
+        <location line="+2746"/>
         <source>Cherry-pick</source>
         <translation>चेरी-पिक करें</translation>
     </message>
     <message>
-        <location line="-2702"/>
+        <location line="-2746"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>इस कमिट के बदलाव अपनी ब्रांच पर कॉपी करें।</translation>
     </message>
@@ -9610,13 +9878,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2472"/>
-        <location line="+136"/>
+        <location line="+2495"/>
+        <location line="+157"/>
         <source>Check out</source>
         <translation>चेकआउट करें</translation>
     </message>
     <message>
-        <location line="-2568"/>
+        <location line="-2612"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -9663,12 +9931,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1954"/>
+        <location line="+1977"/>
         <source>Restore this version</source>
         <translation>यह संस्करण वापस लाएँ</translation>
     </message>
     <message>
-        <location line="-1953"/>
+        <location line="-1976"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>हर फ़ाइल को इस संस्करण जैसा कर दें। आपकी मौजूदा स्थिति पहले एक संस्करण के रूप में संचित होती है, इसलिए कुछ नहीं खोता।</translation>
     </message>
@@ -9748,14 +10016,14 @@ Open it anyway?</source>
     <message>
         <location line="+8"/>
         <location line="+30"/>
-        <location line="+1966"/>
+        <location line="+1989"/>
         <location line="+136"/>
         <location line="+9"/>
         <source>Undo</source>
         <translation>पूर्ववत करें</translation>
     </message>
     <message>
-        <location line="-2141"/>
+        <location line="-2164"/>
         <source>Put things back as they were before the selected action.</source>
         <translation>चुनी गई क्रिया से पहले जैसा सब कुछ कर दें।</translation>
     </message>
@@ -9863,7 +10131,7 @@ Open it anyway?</source>
         <translation>इस चरण के बटन देखने के लिए विंडो को ऊँचा करें।</translation>
     </message>
     <message>
-        <location line="+325"/>
+        <location line="+331"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
         <translation>Git यह रिपॉज़िटरी नहीं पढ़ सका। क्या फ़ोल्डर हटाया गया या कहीं और ले जाया गया?</translation>
     </message>
@@ -10205,19 +10473,19 @@ Open it anyway?</source>
         <translation>मर्ज करने के लिए अभी कोई दूसरी ब्रांच नहीं है।</translation>
     </message>
     <message>
-        <location line="+50"/>
-        <location line="+79"/>
+        <location line="+58"/>
+        <location line="+87"/>
         <source>Checking %1...</source>
         <translation>%1 जाँचा जा रहा है...</translation>
     </message>
     <message>
-        <location line="-72"/>
-        <location line="+77"/>
+        <location line="-79"/>
+        <location line="+84"/>
         <source>Connected. The repository is there and you can read it.</source>
         <translation>कनेक्ट हो गया। रिपॉज़िटरी मौजूद है और आप उसे पढ़ सकते हैं।</translation>
     </message>
     <message>
-        <location line="-75"/>
+        <location line="-82"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
         <translation>सर्वर चाहता है कि आप साइन इन करें। HTTPS के लिए git पहली बार आपका टोकन माँगता है; SSH के लिए अपनी सार्वजनिक कुंजी अपने खाते में जोड़ें।</translation>
     </message>
@@ -10232,12 +10500,12 @@ Open it anyway?</source>
         <translation>सर्वर तक नहीं पहुँच सके। अपना इंटरनेट कनेक्शन और पता जाँचें।</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Adding %1...</source>
         <translation>%1 जोड़ा जा रहा है...</translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+74"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
         <translation>ऐसा फ़ोल्डर चुनें जो अभी मौजूद नहीं है; कॉपी वहीं जाएगी।</translation>
     </message>
@@ -10252,7 +10520,7 @@ Open it anyway?</source>
         <translation>क्लोन करें</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+32"/>
         <source>Turning on versions</source>
         <translation>संस्करण चालू हो रहे हैं</translation>
     </message>
@@ -10408,29 +10676,29 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+8"/>
-        <location line="+101"/>
+        <location line="+122"/>
         <source>Merge into %1</source>
         <translation>%1 में मर्ज करें</translation>
     </message>
     <message>
-        <location line="-99"/>
-        <location line="+66"/>
+        <location line="-120"/>
+        <location line="+87"/>
         <source>Rename...</source>
         <translation>नाम बदलें...</translation>
     </message>
     <message>
-        <location line="-65"/>
+        <location line="-86"/>
         <source>Rename branch</source>
         <translation>ब्रांच का नाम बदलें</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+66"/>
+        <location line="+87"/>
         <source>New name for %1:</source>
         <translation>%1 का नया नाम:</translation>
     </message>
     <message>
-        <location line="-55"/>
+        <location line="-76"/>
         <source>Delete...</source>
         <translation>हटाएँ...</translation>
     </message>
@@ -10457,12 +10725,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+10"/>
-        <location line="+70"/>
+        <location line="+91"/>
         <source>Push %1 here</source>
         <translation>%1 को यहाँ पुश करें</translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-83"/>
         <source>Copy address</source>
         <translation>पता कॉपी करें</translation>
     </message>
@@ -10473,6 +10741,11 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+9"/>
+        <source>SSH key...</source>
+        <translation>SSH कुंजी...</translation>
+    </message>
+    <message>
+        <location line="+21"/>
         <source>Change address...</source>
         <translation>पता बदलें...</translation>
     </message>
@@ -10621,7 +10894,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+941"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+1299"/>
         <source>Undo: %1</source>
         <translation>पूर्ववत करें: %1</translation>
     </message>
@@ -10865,7 +11138,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+1013"/>
+        <location filename="../src/mainwindow.cpp" line="+1014"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -11242,7 +11515,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>फ़ाइलें खोलें</translation>
     </message>
     <message>
-        <location line="+2230"/>
+        <location line="+2243"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>संचित करना विफल</translation>
@@ -11257,12 +11530,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1942"/>
+        <location filename="../src/mainwindow.cpp" line="-1955"/>
         <source>Restoring session...</source>
         <translation>सत्र पुनर्स्थापित हो रहा है...</translation>
     </message>
     <message>
-        <location line="+1626"/>
+        <location line="+1639"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <translation>नहीं खुल सका: %1 (नहीं मिला या फ़ाइल नहीं है)</translation>
     </message>
@@ -12265,7 +12538,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 सारी प्रोसेसिंग लोकल है। कुछ भी आपकी मशीन से बाहर नहीं जाता।</translation>
     </message>
     <message>
-        <location line="-4327"/>
+        <location line="-4340"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -12498,7 +12771,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2684"/>
+        <location line="+2697"/>
         <source>Save as UTF-8</source>
         <translation>UTF-8 के रूप में संचित करें</translation>
     </message>
@@ -13036,12 +13309,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2805"/>
+        <location line="+2782"/>
         <source>Compare</source>
         <translation>तुलना करें</translation>
     </message>
     <message>
-        <location line="-2805"/>
+        <location line="-2782"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>तुलना के लिए कम से कम 2 खुले टैब चाहिए।</translation>
     </message>
@@ -13456,7 +13729,7 @@ GIT
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;AI युग के लिए बना पहला एडिटर।&lt;/p&gt;&lt;p&gt;Linux, macOS और Windows के लिए बेहद तेज़ नेटिव कोड एडिटर।&lt;br&gt;नेटिव C++ + Rust। कोई Electron नहीं।&lt;br&gt;%3 फ़ाइल एक्सटेंशन · %4 भाषा लेक्सर। प्लगइन सिस्टम। 2 GB फ़ाइलें।&lt;br&gt;6 AI बैकएंड — Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI। शून्य टेलीमेट्री।&lt;/p&gt;&lt;p&gt;वेबसाइट: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;सोर्स: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;परिकल्पना: &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;। Claude के साथ बनाया गया।&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2457"/>
+        <location line="+2434"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>टाइपिंग: %1</translation>
@@ -13466,7 +13739,7 @@ GIT
         <translation type="vanished">मैक्रो %1 बार चलाया गया।</translation>
     </message>
     <message>
-        <location line="-2721"/>
+        <location line="-2698"/>
         <source>&amp;Save Current Macro...</source>
         <translation>वर्तमान मैक्रो संचित करें (&amp;S)...</translation>
     </message>
@@ -13834,17 +14107,15 @@ INSERT
         <translation>डायग्राम</translation>
     </message>
     <message>
-        <location line="+35"/>
         <source>No editor tab to insert into — open a file first.</source>
-        <translation>डालने के लिए कोई एडिटर टैब नहीं है — पहले कोई फ़ाइल खोलें।</translation>
+        <translation type="vanished">डालने के लिए कोई एडिटर टैब नहीं है — पहले कोई फ़ाइल खोलें।</translation>
     </message>
     <message>
-        <location line="+8"/>
         <source>Inserted into &quot;%1&quot;. It is an editor buffer now — it will be written to the session file if you leave it open.</source>
-        <translation>&quot;%1&quot; में डाला गया। अब यह एक एडिटर बफ़र है — अगर आप इसे खुला छोड़ते हैं, तो यह सत्र फ़ाइल में लिखा जाएगा।</translation>
+        <translation type="vanished">&quot;%1&quot; में डाला गया। अब यह एक एडिटर बफ़र है — अगर आप इसे खुला छोड़ते हैं, तो यह सत्र फ़ाइल में लिखा जाएगा।</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+29"/>
         <source>Opened as an editor tab. This is no longer covered by the generator&apos;s guarantees — an unsaved buffer is written to the session file and its contents reach the AI context.</source>
         <translation>एडिटर टैब के रूप में खोला गया। अब इस पर जनरेटर की गारंटियाँ लागू नहीं होतीं — असंचित बफ़र सत्र फ़ाइल में लिखा जाता है और उसकी सामग्री AI संदर्भ तक पहुँचती है।</translation>
     </message>
@@ -14262,12 +14533,12 @@ Notepatra v%1</translation>
         <translation>बाद में</translation>
     </message>
     <message>
-        <location line="-4205"/>
+        <location line="-4182"/>
         <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
         <translation>%1 MB से बड़ी फ़ाइलों के लिए शब्द रैप बंद रहता है: उन्हें रैप करने से एडिटर रुक जाएगा।</translation>
     </message>
     <message>
-        <location line="+2736"/>
+        <location line="+2713"/>
         <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
         <translation>टैब &quot;%1&quot; का बिना सहेजा टेक्स्ट वापस नहीं लाया जा सका: उसकी रिकवरी फ़ाइल नहीं मिली।</translation>
     </message>
@@ -15610,7 +15881,7 @@ Staged files:
         <translation>लंबाई : %1   पंक्तियाँ : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-3152"/>
+        <location filename="../src/mainwindow.cpp" line="-3129"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translatorcomment>same-as-source</translatorcomment>
@@ -15957,7 +16228,12 @@ Staged files:
 <context>
     <name>PasswordGen</name>
     <message>
-        <location filename="../src/passwordgen_core.cpp" line="+198"/>
+        <location filename="../src/passwordgen_core.cpp" line="+199"/>
+        <source>Quantum-safe</source>
+        <translation>क्वांटम-सुरक्षित</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Very weak</source>
         <translation>बहुत कमज़ोर</translation>
     </message>
@@ -15982,7 +16258,7 @@ Staged files:
         <translation>उत्कृष्ट</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+29"/>
         <source>Use at least %1 words.</source>
         <translation>कम से कम %1 शब्द इस्तेमाल करें।</translation>
     </message>
@@ -16054,20 +16330,19 @@ Read-only. Values never wrap: a wrapped password is ambiguous about whether the 
         <translation>क्लिपबोर्ड पर कॉपी करें। 30 सेकंड बाद इसे फिर साफ़ कर दिया जाता है, जब तक आप उससे पहले कुछ और कॉपी न करें।</translation>
     </message>
     <message>
-        <location line="+27"/>
         <source>How many bits of entropy these settings produce — the base-2 logarithm of the number of distinct values they can generate.
 
 This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
 
 Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112+ excellent.</source>
-        <translation>ये सेटिंग्स कितने बिट की एन्ट्रॉपी देती हैं — यानी ये जितने अलग-अलग मान बना सकती हैं, उस संख्या का आधार-2 लघुगणक।
+        <translation type="vanished">ये सेटिंग्स कितने बिट की एन्ट्रॉपी देती हैं — यानी ये जितने अलग-अलग मान बना सकती हैं, उस संख्या का आधार-2 लघुगणक।
 
 यह गिनती है, स्कोर नहीं। यह स्क्रीन पर दिख रहे पासवर्ड को देखकर अंदाज़ा नहीं लगाती कि वह कितना जटिल लगता है; यह उस दायरे का आकार मापती है जिससे पासवर्ड चुना गया।
 
 श्रेणियाँ: 40 से कम बहुत कमज़ोर · 40-59 कमज़ोर · 60-79 ठीक-ठाक · 80-111 मज़बूत · 112+ उत्कृष्ट।</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+52"/>
         <source>Generate this many independent passwords at once.</source>
         <translation>एक साथ इतने स्वतंत्र पासवर्ड जनरेट करें।</translation>
     </message>
@@ -16091,37 +16366,68 @@ Changing any setting also regenerates automatically, so what is on screen always
 कोई भी सेटिंग बदलने पर भी अपने-आप नया मान बनता है, ताकि स्क्रीन पर दिख रहा मान हमेशा ऊपर के बिट वाले आँकड़े से मेल खाए।</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <location line="+793"/>
         <source>Insert into editor</source>
-        <translation>एडिटर में डालें</translation>
+        <translation type="vanished">एडिटर में डालें</translation>
     </message>
     <message>
-        <location line="-792"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation>जिस एडिटर टैब में आप आखिरी बार थे, उसके कर्सर पर डालें।
+        <translation type="vanished">जिस एडिटर टैब में आप आखिरी बार थे, उसके कर्सर पर डालें।
 
 एडिटर बफ़र में पहुँचने के बाद इस पर इस पैनल की गारंटियाँ लागू नहीं होतीं — असंचित बफ़र सत्र फ़ाइल में लिखा जाता है, और उसकी सामग्री AI संदर्भ तक पहुँचती है।</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <location line="+792"/>
         <source>Open in new tab</source>
-        <translation>नए टैब में खोलें</translation>
+        <translation type="vanished">नए टैब में खोलें</translation>
     </message>
     <message>
-        <location line="-791"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation>पूरे बैच को एक नए, बिना शीर्षक वाले एडिटर टैब में खोलें।
+        <translation type="vanished">पूरे बैच को एक नए, बिना शीर्षक वाले एडिटर टैब में खोलें।
 
 एडिटर बफ़र में पहुँचने के बाद इस पर इस पैनल की गारंटियाँ लागू नहीं होतीं — असंचित बफ़र सत्र फ़ाइल में लिखा जाता है, और उसकी सामग्री AI संदर्भ तक पहुँचती है।</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="-83"/>
+        <source>How many bits of entropy these settings produce — the base-2 logarithm of the number of distinct values they can generate.
+
+This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
+
+Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112-255 excellent · 256+ quantum-safe.</source>
+        <translation>ये सेटिंग्स कितने बिट की एन्ट्रॉपी देती हैं — यानी ये जितने अलग-अलग मान बना सकती हैं, उस संख्या का आधार-2 लघुगणक।
+
+यह गिनती है, स्कोर नहीं। यह स्क्रीन पर दिख रहे पासवर्ड को देखकर अंदाज़ा नहीं लगाती कि वह कितना जटिल लगता है; यह उस दायरे का आकार मापती है जिससे पासवर्ड चुना गया।
+
+श्रेणियाँ: 40 से कम बहुत कमज़ोर · 40-59 कमज़ोर · 60-79 ठीक-ठाक · 80-111 मज़बूत · 112-255 उत्कृष्ट · 256+ क्वांटम-सुरक्षित।</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>A quantum computer doesn&apos;t make a random password easy to guess. The best known attack (Grover&apos;s search) halves its strength in bits: 256 bits keeps 128, as much as a 128-bit key has today.
+
+It matters most for a password whose hash could be stolen and attacked offline. 256 bits or more is marked Quantum-safe.</source>
+        <translation>क्वांटम कंप्यूटर किसी रैंडम पासवर्ड का अंदाज़ा लगाना आसान नहीं बनाता। सबसे अच्छा ज्ञात हमला (Grover सर्च) उसकी ताकत के बिट आधे कर देता है: 256 बिट में से 128 बचते हैं, उतने ही जितने आज 128-बिट कुंजी में होते हैं।
+
+यह सबसे ज़्यादा उस पासवर्ड के लिए मायने रखता है जिसका हैश चुराकर ऑफ़लाइन हमला किया जा सके। 256 बिट या उससे ज़्यादा को क्वांटम-सुरक्षित चिह्नित किया जाता है।</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <location line="+817"/>
+        <source>Insert into a new tab</source>
+        <translation>नए टैब में डालें</translation>
+    </message>
+    <message>
+        <location line="-816"/>
+        <source>Opens the value (the whole batch) as a new untitled editor tab. It never goes into a file you have open.
+
+Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
+        <translation>मान (पूरा बैच) एक नए, बिना शीर्षक वाले एडिटर टैब में खोलता है। यह कभी आपकी खुली हुई किसी फ़ाइल में नहीं जाता।
+
+एडिटर बफ़र में पहुँचने के बाद इस पर इस पैनल की गारंटियाँ लागू नहीं होतीं — असंचित बफ़र सत्र फ़ाइल में लिखा जाता है, और उसकी सामग्री AI संदर्भ तक पहुँचती है।</translation>
+    </message>
+    <message>
+        <location line="+71"/>
         <source>Password</source>
         <translation>पासवर्ड</translation>
     </message>
@@ -16138,13 +16444,13 @@ Alt+1</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+179"/>
-        <location line="+463"/>
+        <location line="+186"/>
+        <location line="+489"/>
         <source>Passphrase</source>
         <translation>पासफ़्रेज़</translation>
     </message>
     <message>
-        <location line="-641"/>
+        <location line="-674"/>
         <source>Join whole words from a built-in word list.
 Lower entropy per character but far easier to type, read aloud and remember.
 
@@ -16156,12 +16462,12 @@ Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+600"/>
+        <location line="+633"/>
         <source>SSH key</source>
         <translation>SSH कुंजी</translation>
     </message>
     <message>
-        <location line="-599"/>
+        <location line="-632"/>
         <source>Generate an OpenSSH key pair to put in authorized_keys.
 Nothing reaches the disk until you choose Save.
 
@@ -16196,7 +16502,18 @@ Length buys entropy faster than adding character sets does: one extra character 
 वर्ण-सेट जोड़ने की तुलना में लंबाई बढ़ाने से एन्ट्रॉपी तेज़ी से बढ़ती है: डिफ़ॉल्ट वर्णमाला में एक अतिरिक्त वर्ण लगभग 6.5 बिट का होता है।</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+21"/>
+        <location line="+91"/>
+        <source>Quantum-safe</source>
+        <translation>क्वांटम-सुरक्षित</translation>
+    </message>
+    <message>
+        <location line="-89"/>
+        <source>Sets the shortest length that reaches 256 bits with the character sets chosen: 128 bits are left even against a quantum computer.</source>
+        <translation>चुने गए वर्ण-सेटों के साथ 256 बिट तक पहुँचने वाली सबसे छोटी लंबाई सेट करता है: क्वांटम कंप्यूटर के सामने भी 128 बिट बचते हैं।</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>a-z</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>a-z</translation>
@@ -16306,6 +16623,11 @@ Each word is worth exactly %3 bits, so the total is simply words × %3.</source>
     </message>
     <message>
         <location line="+14"/>
+        <source>Sets the fewest words that reach 256 bits: 128 bits are left even against a quantum computer.</source>
+        <translation>256 बिट तक पहुँचने के लिए सबसे कम शब्द सेट करता है: क्वांटम कंप्यूटर के सामने भी 128 बिट बचते हैं।</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Separator</source>
         <translation>विभाजक</translation>
     </message>
@@ -16377,12 +16699,27 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
         <translation>बिल्ट-इन सूची में %1 शब्द — हर शब्द %2 बिट। सूची Notepatra के साथ आती है; चलते समय कोई शब्दकोश फ़ाइल नहीं पढ़ी जाती।</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+35"/>
+        <source>Even %1 words can&apos;t reach 256 bits with these settings.</source>
+        <translation>इन सेटिंग्स के साथ %1 शब्द भी 256 बिट तक नहीं पहुँच सकते।</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These character sets can&apos;t reach 256 bits within %1 characters. Add another set.</source>
+        <translation>ये वर्ण-सेट %1 वर्णों के भीतर 256 बिट तक नहीं पहुँच सकते। एक और सेट जोड़ें।</translation>
+    </message>
+    <message>
+        <location line="+50"/>
         <source>%1 bits · %2</source>
         <translation>%1 बिट · %2</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+1"/>
+        <source>%1 bits against a quantum computer</source>
+        <translation>क्वांटम कंप्यूटर के सामने %1 बिट</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Drawing from %1 characters. This panel writes nothing to disk; a copied password is taken back off the clipboard after %2 seconds, though a clipboard-history tool may still keep its own copy.</source>
         <translation>%1 वर्णों में से चुना जा रहा है। यह पैनल डिस्क पर कुछ नहीं लिखता; कॉपी किया गया पासवर्ड %2 सेकंड बाद क्लिपबोर्ड से वापस हटा लिया जाता है, हालाँकि कोई क्लिपबोर्ड-इतिहास टूल अपनी प्रति रख सकता है।</translation>
     </message>
@@ -16392,7 +16729,7 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
         <translation>यह पैनल डिस्क पर कुछ नहीं लिखता; कॉपी किया गया पासफ़्रेज़ %1 सेकंड बाद क्लिपबोर्ड से वापस हटा लिया जाता है, हालाँकि कोई क्लिपबोर्ड-इतिहास टूल अपनी प्रति रख सकता है।</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>Could not generate with these settings.</source>
         <translation>इन सेटिंग्स से जनरेट नहीं किया जा सका।</translation>
     </message>
@@ -16490,11 +16827,16 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
         <translation>RSA का सबसे छोटा आकार जो अब भी जारी करने लायक है, और वह भी केवल ऐसे हार्डवेयर के लिए जो इससे बड़ा कुछ स्वीकार नहीं करता। लगभग 112-बिट मज़बूती के साथ यह बाकी विकल्पों के 128 बिट से कमज़ोर है; जिस कुंजी को आप लंबे समय तक रखेंगे, उसके लिए इसे न चुनें।</translation>
     </message>
     <message>
+        <location line="+140"/>
+        <source>Opens the PUBLIC key as a new untitled editor tab, never into a file you have open. The private key is never handed to an editor buffer.</source>
+        <translation>सार्वजनिक कुंजी को एक नए, बिना शीर्षक वाले एडिटर टैब में खोलता है, आपकी खुली हुई किसी फ़ाइल में कभी नहीं। निजी कुंजी कभी एडिटर बफ़र को नहीं दी जाती।</translation>
+    </message>
+    <message>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
         <translation type="vanished">RSA का सबसे छोटा आकार जो अब भी जारी करने लायक है, और वह भी केवल ऐसे हार्डवेयर के लिए जो इससे बड़ा कुछ स्वीकार नहीं करता। 112-बिट से कम मज़बूती; जिस कुंजी को आप लंबे समय तक रखेंगे, उसके लिए इसे न चुनें।</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="-104"/>
         <source>Settings for a new OpenSSH key pair: which algorithm, what comment to label it with, and whether the private key is encrypted with a passphrase.</source>
         <translation>नई OpenSSH कुंजी जोड़ी की सेटिंग्स: कौन-सा एल्गोरिदम, उस पर कौन-सी टिप्पणी लगानी है, और क्या निजी कुंजी पासफ़्रेज़ से एन्क्रिप्ट हो।</translation>
     </message>
@@ -16567,12 +16909,12 @@ Without one, anyone who can read the file can log in as you.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+209"/>
+        <location line="+201"/>
         <source>Generate key</source>
         <translation>कुंजी जनरेट करें</translation>
     </message>
     <message>
-        <location line="-206"/>
+        <location line="-198"/>
         <source>Generate a fresh key pair with the settings above.
 
 Unlike the password pages this never runs on its own: changing a setting clears the result instead, so a key you are still using cannot be replaced under you.</source>
@@ -16601,17 +16943,15 @@ Unlike the password pages this never runs on its own: changing a setting clears 
         <translation>authorized_keys वाली पंक्ति कॉपी करें। यह क्लिपबोर्ड से वापस नहीं हटाई जाती — सार्वजनिक कुंजी पेस्ट करने के लिए ही होती है।</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Insert the PUBLIC key at the caret of the editor tab you were last in. The private key is never handed to an editor buffer.</source>
-        <translation>जिस एडिटर टैब में आप आखिरी बार थे, उसके कर्सर पर सार्वजनिक कुंजी डालें। निजी कुंजी कभी एडिटर बफ़र को नहीं दी जाती।</translation>
+        <translation type="vanished">जिस एडिटर टैब में आप आखिरी बार थे, उसके कर्सर पर सार्वजनिक कुंजी डालें। निजी कुंजी कभी एडिटर बफ़र को नहीं दी जाती।</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Open the PUBLIC key as a new untitled editor tab. The private key is never handed to an editor buffer.</source>
-        <translation>सार्वजनिक कुंजी को नए, बिना शीर्षक वाले एडिटर टैब में खोलें। निजी कुंजी कभी एडिटर बफ़र को नहीं दी जाती।</translation>
+        <translation type="vanished">सार्वजनिक कुंजी को नए, बिना शीर्षक वाले एडिटर टैब में खोलें। निजी कुंजी कभी एडिटर बफ़र को नहीं दी जाती।</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+21"/>
         <source>Fingerprint</source>
         <translation>फ़िंगरप्रिंट</translation>
     </message>
@@ -16670,7 +17010,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>सार्वजनिक कुंजी कॉपी की गई।</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+13"/>
         <source>Private key copied — clipboard clears in %1 seconds.</source>
         <translation>निजी कुंजी कॉपी की गई — क्लिपबोर्ड %1 सेकंड में साफ़ होगा।</translation>
     </message>
@@ -18946,7 +19286,7 @@ Sending…</source>
 <context>
     <name>TerminalWidget</name>
     <message>
-        <location filename="../src/terminal.cpp" line="+342"/>
+        <location filename="../src/terminal.cpp" line="+344"/>
         <source>Terminal</source>
         <translation>टर्मिनल</translation>
     </message>
@@ -19778,7 +20118,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+582"/>
+        <location filename="../src/main.cpp" line="+591"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>एक और Notepatra चल रहा है पर जवाब नहीं दे रहा — एक अस्थायी विंडो खोली गई; आपका संचित सत्र अपरिवर्तित है।</translation>
     </message>

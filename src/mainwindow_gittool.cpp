@@ -218,7 +218,7 @@ bool MainWindow::changedByOwnGitAction(const QString &path) {
         QStringLiteral("branch_delete"), QStringLiteral("branch_rename"),
         QStringLiteral("stash_drop"),    QStringLiteral("identity"),
         QStringLiteral("credential_helper"), QStringLiteral("clone"),
-        QStringLiteral("init")};
+        QStringLiteral("init"),          QStringLiteral("ssh_key")};
     const QVector<GitActivityEntry> &entries = engine->activity().entries();
     for (int k = entries.size() - 1; k >= 0 && k >= entries.size() - 50; --k) {
         const GitActivityEntry &e = entries.at(k);

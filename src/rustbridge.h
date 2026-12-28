@@ -206,6 +206,10 @@ QJsonObject officeRead(const QByteArray &bytes, OfficeKind kind = OfficeKind::Au
 // True for .xlsx/.xlsm/.ods (Spreadsheet) and .docx/.docm/.odt (Document).
 bool officeKindForPath(const QString &path, OfficeKind *kind = nullptr);
 
+// Does `passphrase` unlock this OpenSSH private key file? 1 yes (or not
+// locked), 0 wrong, -1 can't tell here (other format): ssh decides.
+int sshKeyUnlocks(const QByteArray &keyFile, const QByteArray &passphrase);
+
 } // namespace RustCore
 
 #endif // RUSTBRIDGE_H

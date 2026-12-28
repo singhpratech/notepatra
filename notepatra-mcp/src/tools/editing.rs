@@ -617,7 +617,7 @@ pub(super) fn definitions() -> Vec<Value> {
         ),
         tool(
             "generate_password",
-            "Generate random passwords or passphrases with the Password Generator's engine (OS random source). The result is returned to this MCP client and therefore to the model provider behind it: do not use it for a secret the user must keep from that provider. Returns {passwords:[...]}.".into(),
+            "Generate random passwords or passphrases with the Password Generator's engine (OS random source). The result is returned to this MCP client and therefore to the model provider behind it: do not use it for a secret the user must keep from that provider. Returns {passwords:[...], entropy_bits, quantum_bits (entropy_bits / 2: what is left against Grover's search on a quantum computer), quantum_safe (entropy_bits >= 256)}.".into(),
             {
                 let mut m = Map::new();
                 m.insert("mode".into(), e(PW_MODES, "password (default) or passphrase"));
@@ -630,6 +630,7 @@ pub(super) fn definitions() -> Vec<Value> {
                 m.insert("capitalise".into(), b("passphrase: capitalise each word (default false)"));
                 m.insert("append_digits".into(), b("passphrase: append two digits (default false)"));
                 m.insert("count".into(), json!({ "type": "integer", "minimum": 1, "maximum": 100, "description": "How many to generate (default 1)" }));
+                m.insert("quantum_safe".into(), b("Use the shortest length (password) or fewest words (passphrase) that reaches 256 bits with the other settings, instead of length / words (default false)"));
                 m
             },
             &[],
@@ -897,6 +898,7 @@ pub(super) fn generate_password(
         opt("capitalise", Kind::Bool),
         opt("append_digits", Kind::Bool),
         opt("count", Kind::Int(1, 100)),
+        opt("quantum_safe", Kind::Bool),
     ];
     if let Some(sep) = a.get("separator").and_then(Value::as_str) {
         if sep.chars().count() != 1 {

@@ -101,10 +101,20 @@ double entropyBits(const Options &o);
 double acceptanceProbability(const Options &o);
 
 struct Strength {
-    QString label;  // "Very weak" … "Excellent"
+    QString label;  // "Very weak" … "Excellent", "Quantum-safe"
     int     score;  // 0..4, for the meter
 };
 Strength strength(double bits);
+
+// v0.1.142 — quantum computers. Grover's search halves the bits of any
+// random secret (no known attack does better against one), so 256 bits
+// keeps 128: the "Quantum-safe" tier. No claim beyond that maths.
+constexpr double kQuantumSafeBits = 256.0;
+inline double quantumBits(double bits) { return bits / 2.0; }
+// The smallest length (Characters) or word count (Passphrase) that
+// reaches kQuantumSafeBits with o's other settings, 0 when none can
+// within kMaxLength / kMaxWords.
+int quantumSafeSize(const Options &o);
 
 // Human-readable reason these Options cannot produce a password, or an
 // empty string when they can. Callers must check this before generate().

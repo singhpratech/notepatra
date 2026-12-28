@@ -243,8 +243,15 @@ class GitEngine : public QObject {
     void identity(std::function<void(const GitIdentity &, const QString &err)> done);
     void snapshotRefs(std::function<void(const GitRefSnapshot &)> done);
     // `git ls-remote --heads` against a URL or remote name: reachable,
-    // needs sign-in, or not found.
-    void testRemote(const QString &urlOrRemote, Done done);
+    // needs sign-in, or not found. sshKey: sign in with this private key
+    // file instead of the repository's setting.
+    // forClone: for a new repository, so the global ssh settings apply (as
+    // clone() uses them), not those of the repository this engine has open.
+    void testRemote(const QString &urlOrRemote, Done done, const QString &sshKey = QString(),
+                    bool forClone = false);
+    // The SSH key core.sshCommand names (its -i file, "" when ssh picks),
+    // and the command itself.
+    void sshKey(std::function<void(const QString &keyPath, const QString &command)> done);
     // The full message and the files a commit changed, with +/- counts.
     void commitDetails(const QString &oid, std::function<void(const GitCommitDetails &)> done);
     // A file's bytes at a revision ("HEAD", an oid, ":" = the index); an
@@ -317,8 +324,10 @@ class GitEngine : public QObject {
               Done done);
     void deleteRemoteBranch(const QString &remote, const QString &branch, GitSource src, Done done);
     // Clones into targetDir (must not exist or be empty); progress() reports.
-    // The outcome's data.root names the new repository.
-    void clone(const QString &url, const QString &targetDir, GitSource src, Done done);
+    // The outcome's data.root names the new repository. sshKey: sign in
+    // with this private key file, and keep using it in the new repository.
+    void clone(const QString &url, const QString &targetDir, GitSource src, Done done,
+               const QString &sshKey = QString());
     // `git init` in dir (no repository needed). data.root/git_dir name the
     // new repository; the entry goes into its activity log.
     void init(const QString &dir, GitSource src, Done done);
@@ -328,6 +337,9 @@ class GitEngine : public QObject {
                      Done done);
     // "Remember me": credential.helper = the platform's keychain helper.
     void setupCredentialHelper(GitSource src, Done done);
+    // This repository signs in over SSH with keyPath (core.sshCommand
+    // "ssh -i <key> -o IdentitiesOnly=yes"); "" = let ssh pick again.
+    void setSshKey(const QString &keyPath, GitSource src, Done done);
     // The helper setupCredentialHelper would pick on this machine.
     static QString platformCredentialHelper();
     // GitErrorKind for git's failure text, plus a plain-words hint.

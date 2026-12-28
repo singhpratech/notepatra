@@ -4402,7 +4402,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1 像素，%2 像素</translation>
     </message>
     <message numerus="yes">
-        <location line="+522"/>
+        <location line="+529"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -5715,7 +5715,7 @@ Open it anyway?</source>
 <context>
     <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+672"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+674"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -5723,7 +5723,7 @@ Open it anyway?</source>
 <context>
     <name>GitConnectDialog</name>
     <message>
-        <location line="+58"/>
+        <location line="+425"/>
         <source>Clone a repository</source>
         <translation>克隆仓库</translation>
     </message>
@@ -5813,7 +5813,7 @@ Open it anyway?</source>
         <translation>大多数托管平台要求使用访问令牌而非密码。Git 会在你第一次获取或推送时询问；Notepatra 从不查看或存储它。</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+12"/>
         <source>Create a key with Key Gen</source>
         <translation>用密码生成器创建密钥</translation>
     </message>
@@ -5833,12 +5833,12 @@ Open it anyway?</source>
         <translation>复制密钥的公钥部分，以便粘贴到托管平台的设置中。</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Public key copied. Paste it into your host&apos;s SSH key settings.</source>
         <translation>公钥已复制。请将其粘贴到托管平台的 SSH 密钥设置中。</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Save in:</source>
         <translation>保存位置：</translation>
     </message>
@@ -5869,18 +5869,18 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+154"/>
+        <location line="+145"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
     <message>
-        <location line="-152"/>
-        <location line="+154"/>
+        <location line="-143"/>
+        <location line="+145"/>
         <source>Close without changing anything.</source>
         <translation>关闭，不做任何更改。</translation>
     </message>
     <message>
-        <location line="-153"/>
+        <location line="-144"/>
         <source>Clone</source>
         <translation>克隆</translation>
     </message>
@@ -5910,7 +5910,7 @@ Open it anyway?</source>
         <translation>请为远程仓库命名，例如 origin。</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+83"/>
         <source>Paste an https:// or git@ address.</source>
         <translation>请粘贴 https:// 或 git@ 地址。</translation>
     </message>
@@ -5925,17 +5925,15 @@ Open it anyway?</source>
         <translation>主机：%1 · 协议：%2</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>No SSH key found in %1. Create one with Key Gen, then add its public half to your account.</source>
-        <translation>在 %1 中未找到 SSH 密钥。请用密码生成器创建一个，然后将其公钥部分添加到你的账户。</translation>
+        <translation type="vanished">在 %1 中未找到 SSH 密钥。请用密码生成器创建一个，然后将其公钥部分添加到你的账户。</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Key in use: %1</source>
-        <translation>正在使用的密钥：%1</translation>
+        <translation type="vanished">正在使用的密钥：%1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+16"/>
         <source>Open %1&apos;s Add SSH key page</source>
         <translation>打开 %1 的“添加 SSH 密钥”页面</translation>
     </message>
@@ -5953,7 +5951,7 @@ Open it anyway?</source>
 <context>
     <name>GitEngine</name>
     <message>
-        <location filename="../src/git_engine.cpp" line="+153"/>
+        <location filename="../src/git_engine.cpp" line="+154"/>
         <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
         <translation>该地址中包含密码，而 Notepatra 不保留任何密码副本，因此无法在此撤销。如有需要，请在服务器设置中更改地址。</translation>
     </message>
@@ -5968,12 +5966,27 @@ Open it anyway?</source>
         <translation>git 所指出的 .lock 文件</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>ssh won&apos;t use the key %1: other people on this computer can read the file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
+        <translation>ssh 不会使用密钥 %1：此计算机上的其他人可以读取该文件。请在“SSH 密钥”中选择该密钥并点击“设为私有”（或对其运行 chmod 600），然后重试。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>The passphrase for your SSH key wasn&apos;t given, so the server couldn&apos;t sign you in. Try again and type the key&apos;s passphrase.</source>
+        <translation>未提供 SSH 密钥的口令，因此服务器无法让你登录。请重试并输入该密钥的口令。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
         <translation>此计算机尚未信任服务器的 SSH 密钥。请先从终端连接一次（ssh -T）以接受它，然后重试。</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>The server didn&apos;t accept your SSH key. Add the key&apos;s public half to your account on the server (Copy public key), or choose the key that is there, then try again.</source>
+        <translation>服务器不接受你的 SSH 密钥。请将该密钥的公钥部分添加到你在服务器上的账户（“复制公钥”），或选择服务器上已有的那个密钥，然后重试。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>The server needs you to sign in. Set up an SSH key, or turn on &quot;Remember me&quot; so git&apos;s credential manager can ask you once, then try again.</source>
         <translation>服务器要求你登录。请设置 SSH 密钥，或开启“在此计算机上记住我”，让 git 凭据管理器询问你一次，然后重试。</translation>
     </message>
@@ -6039,7 +6052,7 @@ Open it anyway?</source>
         <translation>Git 提示：%1</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+104"/>
         <source>git could not be started</source>
         <translation>无法启动 git</translation>
     </message>
@@ -6054,7 +6067,7 @@ Open it anyway?</source>
         <translation>（已取消）</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+158"/>
         <source>it stopped with status %1</source>
         <translation>它以状态 %1 结束</translation>
     </message>
@@ -6104,7 +6117,7 @@ Open it anyway?</source>
         <translation>%1 现在是文件（原来是文件夹）。请先将其移走；未做任何更改。</translation>
     </message>
     <message>
-        <location line="+186"/>
+        <location line="+246"/>
         <source>both deleted</source>
         <translation>双方删除</translation>
     </message>
@@ -6145,7 +6158,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../src/mcp_bridge_git.cpp" line="+552"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+553"/>
         <source>Git isn&apos;t installed or isn&apos;t on the PATH.</source>
         <translation>Git 未安装或不在 PATH 中。</translation>
     </message>
@@ -6154,9 +6167,9 @@ Open it anyway?</source>
         <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
-        <location line="+261"/>
+        <location line="+264"/>
         <location line="+90"/>
-        <location line="+2060"/>
+        <location line="+2072"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>此文件夹不是 git 仓库。</translation>
@@ -6166,7 +6179,7 @@ Open it anyway?</source>
         <translation type="vanished">它启动的 %1 仍在进行中：请继续或中止它。</translation>
     </message>
     <message>
-        <location line="-2746"/>
+        <location line="-2761"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git 的锁文件 %1 仍然存在。如果没有 git 程序在运行，请删除它，然后继续。</translation>
     </message>
@@ -6208,12 +6221,17 @@ Open it anyway?</source>
         <translation>此操作已被撤销。</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+250"/>
+        <source>Test the connection</source>
+        <translation>测试连接</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Enter a server address.</source>
         <translation>请输入服务器地址。</translation>
     </message>
     <message numerus="yes">
-        <location line="+12"/>
+        <location line="+14"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>服务器在 %n 秒内没有响应。请检查地址和网络，然后重试。</numerusform>
@@ -6233,7 +6251,7 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+841"/>
+        <location line="+845"/>
         <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
@@ -6243,7 +6261,7 @@ Open it anyway?</source>
         <translation>未知的提交 %1。</translation>
     </message>
     <message>
-        <location line="-1429"/>
+        <location line="-1433"/>
         <source>Choose a file inside the repository.</source>
         <translation>请选择仓库内的文件。</translation>
     </message>
@@ -6465,13 +6483,13 @@ Open it anyway?</source>
     <message>
         <location line="+4"/>
         <location line="+63"/>
-        <location line="+79"/>
+        <location line="+83"/>
         <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>未选择任何文件。</translation>
     </message>
     <message>
-        <location line="-986"/>
+        <location line="-990"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>正在暂存</translation>
@@ -6519,13 +6537,13 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+24"/>
-        <location line="+38"/>
+        <location line="+26"/>
+        <location line="+40"/>
         <source>Unstaging</source>
         <translation>正在取消暂存</translation>
     </message>
     <message numerus="yes">
-        <location line="-35"/>
+        <location line="-37"/>
         <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
         <translation>
             <numerusform>已将 %n 个文件移出下一次提交。文件中的更改保持不变。</numerusform>
@@ -6533,12 +6551,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+36"/>
+        <location line="+38"/>
         <source>Stage them again.</source>
         <translation>重新暂存。</translation>
     </message>
     <message>
-        <location line="-29"/>
+        <location line="-31"/>
         <source>Unstage everything</source>
         <translation>全部取消暂存</translation>
     </message>
@@ -6548,7 +6566,7 @@ Open it anyway?</source>
         <translation>没有已暂存的内容。</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Nothing is staged now. The files keep your changes.</source>
         <translation>现在没有已暂存的内容。文件中的更改保持不变。</translation>
     </message>
@@ -6800,7 +6818,12 @@ Open it anyway?</source>
         <translation type="vanished">已恢复版本 %1</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="-3379"/>
+        <source>ssh won&apos;t use your SSH key: other people on this computer can read the key file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
+        <translation>ssh 不会使用你的 SSH 密钥：此计算机上的其他人可以读取该密钥文件。请在“SSH 密钥”中选择该密钥并点击“设为私有”（或对其运行 chmod 600），然后重试。</translation>
+    </message>
+    <message>
+        <location line="+3397"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>你的文件已恢复为 %1 中的样子，并已保存为新版本。中间的各个版本仍会保留。</translation>
     </message>
@@ -7392,7 +7415,7 @@ Open it anyway?</source>
         <translation>在 %3 处将分支 %1 重新上传到 %2。</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Clone %1</source>
         <translation>克隆 %1</translation>
     </message>
@@ -7402,7 +7425,7 @@ Open it anyway?</source>
         <translation>请选择仓库地址以及一个空文件夹或新文件夹。</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+22"/>
         <source>Clone</source>
         <translation>克隆</translation>
     </message>
@@ -7495,6 +7518,41 @@ Open it anyway?</source>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
         <translation>恢复之前的登录设置。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Let ssh choose the SSH key</source>
+        <translation>让 ssh 选择 SSH 密钥</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use the SSH key %1</source>
+        <translation>使用 SSH 密钥 %1</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 isn&apos;t an SSH private key.</source>
+        <translation>%1 不是 SSH 私钥。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Choosing the SSH key</source>
+        <translation>正在选择 SSH 密钥</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>ssh chooses the key again for this repository: ssh-agent, ~/.ssh/config, then the usual key files.</source>
+        <translation>此仓库重新由 ssh 选择密钥：先是 ssh-agent、~/.ssh/config，然后是常用的密钥文件。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This repository signs in to servers with the SSH key %1, in Notepatra and in your terminal. If the key has a passphrase, Notepatra asks for it when it connects.</source>
+        <translation>此仓库使用 SSH 密钥 %1 登录服务器，在 Notepatra 和你的终端中均是如此。如果该密钥设有口令，Notepatra 会在连接时向你询问。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Put back the previous SSH key setting.</source>
+        <translation>恢复之前的 SSH 密钥设置。</translation>
     </message>
     <message>
         <location filename="../src/git_engine_extra.cpp" line="-94"/>
@@ -8568,9 +8626,92 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
+    <name>GitPassphraseDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="-526"/>
+        <source>Unlock SSH key</source>
+        <translation>解锁 SSH 密钥</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Your SSH key is locked with a passphrase. Type it so git can sign in to the server.</source>
+        <translation>你的 SSH 密钥已用口令锁定。请输入口令，以便 git 登录服务器。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your SSH key is locked with a passphrase. Type it so git can sign in to the server (%1).</source>
+        <translation>你的 SSH 密钥已用口令锁定。请输入口令，以便 git 登录服务器（%1）。</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Passphrase:</source>
+        <translation>口令：</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Passphrase</source>
+        <translation>口令</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the passphrase as you type it.</source>
+        <translation>输入时显示口令。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Remember it until I quit Notepatra (kept in memory only, never saved)</source>
+        <translation>在我退出 Notepatra 之前记住它（仅保留在内存中，绝不保存）</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Fetch, Pull and Push won&apos;t ask again until you quit. Quitting forgets it.</source>
+        <translation>在你退出之前，获取、拉取和推送不会再次询问。退出即会忘记它。</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>This key&apos;s older file format can&apos;t be checked here: if the passphrase is wrong, ssh asks again.</source>
+        <translation>此密钥使用较旧的文件格式，无法在此处检查：如果口令错误，ssh 会再次询问。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t unlock the key: this connection fails.</source>
+        <translation>不解锁密钥：本次连接将失败。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Unlock</source>
+        <translation>解锁</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Check the passphrase and hand it to ssh for this connection.</source>
+        <translation>检查口令，并将其交给 ssh 用于本次连接。</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Type the key&apos;s passphrase.</source>
+        <translation>请输入该密钥的口令。</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>That passphrase doesn&apos;t unlock this key. Check it (Caps Lock?) and try again.</source>
+        <translation>该口令无法解锁此密钥。请检查（是否开启了 Caps Lock？）后重试。</translation>
+    </message>
+</context>
+<context>
     <name>GitResetDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+452"/>
+        <location line="+867"/>
         <source>Reset to %1</source>
         <translation>重置到 %1</translation>
     </message>
@@ -8798,9 +8939,136 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
+    <name>GitSshKeyDialog</name>
+    <message>
+        <location line="-829"/>
+        <source>SSH key for this repository</source>
+        <translation>此仓库的 SSH 密钥</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fetch, Pull and Push over SSH sign in with this key, here and in your terminal (git&apos;s core.sshCommand). You can undo the change in History.</source>
+        <translation>通过 SSH 进行的获取、拉取和推送将使用此密钥登录，在这里和你的终端中均是如此（git 的 core.sshCommand）。你可以在“历史记录”中撤销此更改。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close without changing anything.</source>
+        <translation>关闭，不做任何更改。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use this key</source>
+        <translation>使用此密钥</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Save the choice in this repository&apos;s git settings.</source>
+        <translation>将此选择保存到此仓库的 git 设置中。</translation>
+    </message>
+</context>
+<context>
+    <name>GitSshKeyPicker</name>
+    <message>
+        <location line="-336"/>
+        <source>SSH key:</source>
+        <translation>SSH 密钥：</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>SSH key</source>
+        <translation>SSH 密钥</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The private key git signs in with. The list shows every key in %1; Browse picks one from anywhere else.</source>
+        <translation>git 用于登录的私钥。列表显示 %1 中的所有密钥；“浏览”可从其他任意位置选择一个。</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Browse...</source>
+        <translation>浏览...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a private key file from anywhere on this computer.</source>
+        <translation>从此计算机上的任意位置选择私钥文件。</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Make it private</source>
+        <translation>设为私有</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lets only you read the key file (chmod 600). ssh refuses a key that other people on this computer can read.</source>
+        <translation>让密钥文件仅你自己可读（chmod 600）。ssh 会拒绝此计算机上其他人可以读取的密钥。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>This folder doesn&apos;t keep file permissions (a USB stick or a shared drive?). Copy the key into %1 or another folder of yours, then choose it there.</source>
+        <translation>此文件夹不保留文件权限（可能是 U 盘或共享驱动器？）。请将密钥复制到 %1 或你自己的其他文件夹中，然后在那里选择它。</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Let ssh choose (ssh-agent, ~/.ssh/config, the usual key files)</source>
+        <translation>让 ssh 选择（ssh-agent、~/.ssh/config、常用的密钥文件）</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+12"/>
+        <source>passphrase</source>
+        <translation>口令</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Choose your SSH private key</source>
+        <translation>选择你的 SSH 私钥</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 is the public half. Choose the private key file next to it (the same name without .pub).</source>
+        <translation>%1 是公钥部分。请选择它旁边的私钥文件（同名但不带 .pub）。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>%1 isn&apos;t an SSH private key.</source>
+        <translation>%1 不是 SSH 私钥。</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>No usual key file (id_ed25519, id_rsa...) in %1. Choose your key above, or create one with Key Gen.</source>
+        <translation>%1 中没有常用的密钥文件（id_ed25519、id_rsa...）。请在上方选择你的密钥，或用密码生成器创建一个。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>ssh tries the keys in ssh-agent, then %1.</source>
+        <translation>ssh 会先尝试 ssh-agent 中的密钥，然后尝试 %1。</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Locked with a passphrase: Notepatra asks for it when it connects.</source>
+        <translation>已用口令锁定：Notepatra 会在连接时向你询问。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No passphrase.</source>
+        <translation>无口令。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Other people on this computer can read this key file, so ssh won&apos;t use it. Make it private first.</source>
+        <translation>此计算机上的其他人可以读取此密钥文件，因此 ssh 不会使用它。请先点击“设为私有”。</translation>
+    </message>
+</context>
+<context>
     <name>GitTagDialog</name>
     <message>
-        <location line="+74"/>
+        <location line="+1056"/>
         <source>Tag %1</source>
         <translation>为 %1 添加标签</translation>
     </message>
@@ -8838,7 +9106,7 @@ Open it anyway?</source>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-921"/>
+        <location line="-1279"/>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
@@ -8968,25 +9236,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1194"/>
+        <location line="+1197"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1189"/>
+        <location line="-1192"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>你所在的分支。↑ 表示尚未上传的提交，↓ 表示服务器上你还没有的提交。</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3282"/>
+        <location line="+3308"/>
         <source>Fetch</source>
         <translation>获取</translation>
     </message>
     <message>
-        <location line="-3281"/>
+        <location line="-3307"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>检查服务器上是否有新提交，不更改你的文件（git fetch）。</translation>
     </message>
@@ -8997,25 +9265,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1817"/>
+        <location line="+1826"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>下载服务器上的新提交并合并到此分支（git pull）。</translation>
     </message>
     <message>
-        <location line="-1814"/>
+        <location line="-1823"/>
         <location line="+204"/>
-        <location line="+1601"/>
+        <location line="+1610"/>
         <source>Push (Upload)</source>
         <translation>推送（上传）</translation>
     </message>
     <message>
-        <location line="-1804"/>
-        <location line="+1807"/>
+        <location line="-1813"/>
+        <location line="+1816"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>将你保存的版本（提交）上传到服务器（git push）。</translation>
     </message>
     <message>
-        <location line="-1805"/>
+        <location line="-1814"/>
         <source>Merge...</source>
         <translation>合并...</translation>
     </message>
@@ -9031,12 +9299,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+934"/>
+        <location line="+937"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>将仓库从服务器复制到此计算机（git clone）。</translation>
     </message>
     <message>
-        <location line="-929"/>
+        <location line="-932"/>
         <source>Simple</source>
         <translation>简单</translation>
     </message>
@@ -9077,18 +9345,18 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+394"/>
+        <location line="+397"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
     <message>
-        <location line="-393"/>
-        <location line="+394"/>
+        <location line="-396"/>
+        <location line="+397"/>
         <source>The buttons that do not fit in this window</source>
         <translation>此窗口中放不下的按钮</translation>
     </message>
     <message>
-        <location line="-388"/>
+        <location line="-391"/>
         <source>Read the repository again</source>
         <translation>重新读取仓库</translation>
     </message>
@@ -9196,13 +9464,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+2301"/>
+        <location line="+2310"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
         <translation>请先为此文件夹开启版本管理。</translation>
     </message>
     <message>
-        <location line="-2349"/>
+        <location line="-2358"/>
         <source>Upload it (push)</source>
         <translation>上传（推送）</translation>
     </message>
@@ -9225,26 +9493,26 @@ Open it anyway?</source>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+1"/>
-        <location line="+1757"/>
+        <location line="+1766"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-1790"/>
+        <location line="-1799"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>停止并将一切恢复为之前的样子。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1779"/>
+        <location line="+1788"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location line="-1787"/>
+        <location line="-1796"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>所有冲突解决后完成操作。</translation>
     </message>
@@ -9261,7 +9529,7 @@ Open it anyway?</source>
         <translation>停止并将文件恢复为开始前的样子吗？</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+41"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>分支、远程仓库、标签和贮藏</translation>
     </message>
@@ -9315,34 +9583,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3032"/>
+        <location line="+3076"/>
         <source>Reword...</source>
         <translation>改写说明...</translation>
     </message>
     <message>
-        <location line="-3032"/>
+        <location line="-3076"/>
         <source>Change the message of the selected commits.</source>
         <translation>更改所选提交的说明。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3031"/>
+        <location line="+3075"/>
         <source>Squash...</source>
         <translation>压缩...</translation>
     </message>
     <message>
-        <location line="-3031"/>
+        <location line="-3075"/>
         <source>Join the selected commits into one.</source>
         <translation>将所选提交合并为一个。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3030"/>
+        <location line="+3074"/>
         <source>Drop...</source>
         <translation>丢弃...</translation>
     </message>
     <message>
-        <location line="-3030"/>
+        <location line="-3074"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>从此分支中移除所选提交。</translation>
     </message>
@@ -9403,12 +9671,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2912"/>
+        <location line="+2956"/>
         <source>Discard</source>
         <translation>放弃</translation>
     </message>
     <message>
-        <location line="-2901"/>
+        <location line="-2945"/>
         <source>Changed files</source>
         <translation>已更改的文件</translation>
     </message>
@@ -9491,23 +9759,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2700"/>
+        <location line="+2744"/>
         <source>Revert</source>
         <translation>还原</translation>
     </message>
     <message>
-        <location line="-2699"/>
+        <location line="-2743"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>添加一个撤销此提交的新提交。对已在服务器上的提交也是安全的。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2702"/>
+        <location line="+2746"/>
         <source>Cherry-pick</source>
         <translation>拣选</translation>
     </message>
     <message>
-        <location line="-2702"/>
+        <location line="-2746"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>将此提交的更改复制到你的分支。</translation>
     </message>
@@ -9543,13 +9811,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2472"/>
-        <location line="+136"/>
+        <location line="+2495"/>
+        <location line="+157"/>
         <source>Check out</source>
         <translation>检出</translation>
     </message>
     <message>
-        <location line="-2568"/>
+        <location line="-2612"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -9596,12 +9864,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1954"/>
+        <location line="+1977"/>
         <source>Restore this version</source>
         <translation>恢复此版本</translation>
     </message>
     <message>
-        <location line="-1953"/>
+        <location line="-1976"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>将所有文件恢复到此版本。你的当前状态会先保存为一个版本，因此不会丢失任何内容。</translation>
     </message>
@@ -9681,14 +9949,14 @@ Open it anyway?</source>
     <message>
         <location line="+8"/>
         <location line="+30"/>
-        <location line="+1966"/>
+        <location line="+1989"/>
         <location line="+136"/>
         <location line="+9"/>
         <source>Undo</source>
         <translation>撤销</translation>
     </message>
     <message>
-        <location line="-2141"/>
+        <location line="-2164"/>
         <source>Put things back as they were before the selected action.</source>
         <translation>恢复到所选操作之前的状态。</translation>
     </message>
@@ -9794,7 +10062,7 @@ Open it anyway?</source>
         <translation>请将窗口调高，以查看此步骤的按钮。</translation>
     </message>
     <message>
-        <location line="+325"/>
+        <location line="+331"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
         <translation>Git 无法读取此仓库。该文件夹是否已被移动或删除？</translation>
     </message>
@@ -10134,19 +10402,19 @@ Open it anyway?</source>
         <translation>尚无可合并的其他分支。</translation>
     </message>
     <message>
-        <location line="+50"/>
-        <location line="+79"/>
+        <location line="+58"/>
+        <location line="+87"/>
         <source>Checking %1...</source>
         <translation>正在检查 %1...</translation>
     </message>
     <message>
-        <location line="-72"/>
-        <location line="+77"/>
+        <location line="-79"/>
+        <location line="+84"/>
         <source>Connected. The repository is there and you can read it.</source>
         <translation>已连接。仓库存在，且你可以读取它。</translation>
     </message>
     <message>
-        <location line="-75"/>
+        <location line="-82"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
         <translation>服务器要求你登录。若使用 HTTPS，git 会在第一次时询问你的令牌；若使用 SSH，请将你的公钥添加到账户。</translation>
     </message>
@@ -10161,12 +10429,12 @@ Open it anyway?</source>
         <translation>无法连接到服务器。请检查你的网络连接和地址。</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Adding %1...</source>
         <translation>正在添加 %1...</translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+74"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
         <translation>请选择一个尚不存在的文件夹；副本将放在那里。</translation>
     </message>
@@ -10181,7 +10449,7 @@ Open it anyway?</source>
         <translation>克隆</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+32"/>
         <source>Turning on versions</source>
         <translation>正在开启版本管理</translation>
     </message>
@@ -10337,29 +10605,29 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+8"/>
-        <location line="+101"/>
+        <location line="+122"/>
         <source>Merge into %1</source>
         <translation>合并到 %1</translation>
     </message>
     <message>
-        <location line="-99"/>
-        <location line="+66"/>
+        <location line="-120"/>
+        <location line="+87"/>
         <source>Rename...</source>
         <translation>重命名...</translation>
     </message>
     <message>
-        <location line="-65"/>
+        <location line="-86"/>
         <source>Rename branch</source>
         <translation>重命名分支</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+66"/>
+        <location line="+87"/>
         <source>New name for %1:</source>
         <translation>%1 的新名称：</translation>
     </message>
     <message>
-        <location line="-55"/>
+        <location line="-76"/>
         <source>Delete...</source>
         <translation>删除...</translation>
     </message>
@@ -10386,12 +10654,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+10"/>
-        <location line="+70"/>
+        <location line="+91"/>
         <source>Push %1 here</source>
         <translation>将 %1 推送到此处</translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-83"/>
         <source>Copy address</source>
         <translation>复制地址</translation>
     </message>
@@ -10402,6 +10670,11 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+9"/>
+        <source>SSH key...</source>
+        <translation>SSH 密钥...</translation>
+    </message>
+    <message>
+        <location line="+21"/>
         <source>Change address...</source>
         <translation>更改地址...</translation>
     </message>
@@ -10550,7 +10823,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+941"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+1299"/>
         <source>Undo: %1</source>
         <translation>撤销：%1</translation>
     </message>
@@ -10793,7 +11066,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+1013"/>
+        <location filename="../src/mainwindow.cpp" line="+1014"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -11170,7 +11443,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>打开文件</translation>
     </message>
     <message>
-        <location line="+2230"/>
+        <location line="+2243"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>保存失败</translation>
@@ -11185,12 +11458,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1942"/>
+        <location filename="../src/mainwindow.cpp" line="-1955"/>
         <source>Restoring session...</source>
         <translation>正在恢复会话...</translation>
     </message>
     <message>
-        <location line="+1626"/>
+        <location line="+1639"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <translation>无法打开：%1（未找到或不是文件）</translation>
     </message>
@@ -12192,7 +12465,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 所有处理均在本地进行。任何数据都不会离开你的计算机。</translation>
     </message>
     <message>
-        <location line="-4327"/>
+        <location line="-4340"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -12425,7 +12698,7 @@ All processing is LOCAL. Nothing leaves your machine.</source>
 </translation>
     </message>
     <message>
-        <location line="+2684"/>
+        <location line="+2697"/>
         <source>Save as UTF-8</source>
         <translation>以 UTF-8 保存</translation>
     </message>
@@ -12963,12 +13236,12 @@ Continue?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2805"/>
+        <location line="+2782"/>
         <source>Compare</source>
         <translation>比较</translation>
     </message>
     <message>
-        <location line="-2805"/>
+        <location line="-2782"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>至少需要打开 2 个标签页才能比较。</translation>
     </message>
@@ -13382,7 +13655,7 @@ GIT
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;首款为 AI 时代打造的编辑器。&lt;/p&gt;&lt;p&gt;适用于 Linux、macOS 和 Windows 的极速原生代码编辑器。&lt;br&gt;原生 C++ + Rust。不使用 Electron。&lt;br&gt;%3 种文件扩展名 · %4 种语言词法分析器。插件系统。支持 2 GB 文件。&lt;br&gt;6 种 AI 后端——Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI。零遥测。&lt;/p&gt;&lt;p&gt;网站：&lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;源代码：&lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;由 &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt; 构想。使用 Claude 构建。&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2457"/>
+        <location line="+2434"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>输入：%1</translation>
@@ -13392,7 +13665,7 @@ GIT
         <translation type="vanished">宏已回放 %1 次。</translation>
     </message>
     <message>
-        <location line="-2721"/>
+        <location line="-2698"/>
         <source>&amp;Save Current Macro...</source>
         <translation>保存当前宏(&amp;S)...</translation>
     </message>
@@ -13759,17 +14032,15 @@ INSERT
         <translation>图示</translation>
     </message>
     <message>
-        <location line="+35"/>
         <source>No editor tab to insert into — open a file first.</source>
-        <translation>没有可插入的编辑器标签页——请先打开一个文件。</translation>
+        <translation type="vanished">没有可插入的编辑器标签页——请先打开一个文件。</translation>
     </message>
     <message>
-        <location line="+8"/>
         <source>Inserted into &quot;%1&quot;. It is an editor buffer now — it will be written to the session file if you leave it open.</source>
-        <translation>已插入到“%1”。它现在是编辑器缓冲区——如果保持打开，它会被写入会话文件。</translation>
+        <translation type="vanished">已插入到“%1”。它现在是编辑器缓冲区——如果保持打开，它会被写入会话文件。</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+29"/>
         <source>Opened as an editor tab. This is no longer covered by the generator&apos;s guarantees — an unsaved buffer is written to the session file and its contents reach the AI context.</source>
         <translation>已作为编辑器标签页打开。它不再受生成器的保证约束——未保存的缓冲区会写入会话文件，其内容也会进入 AI 上下文。</translation>
     </message>
@@ -14187,12 +14458,12 @@ Notepatra v%1</translation>
         <translation>稍后</translation>
     </message>
     <message>
-        <location line="-4205"/>
+        <location line="-4182"/>
         <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
         <translation>超过 %1 MB 的文件不会自动换行：换行会让编辑器卡死。</translation>
     </message>
     <message>
-        <location line="+2736"/>
+        <location line="+2713"/>
         <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
         <translation>无法恢复标签页“%1”中未保存的文本：其恢复文件丢失。</translation>
     </message>
@@ -15509,7 +15780,7 @@ Staged files:
         <translation>长度：%1   行数：%2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-3152"/>
+        <location filename="../src/mainwindow.cpp" line="-3129"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows（CR LF）</translation>
@@ -15850,7 +16121,12 @@ Staged files:
 <context>
     <name>PasswordGen</name>
     <message>
-        <location filename="../src/passwordgen_core.cpp" line="+198"/>
+        <location filename="../src/passwordgen_core.cpp" line="+199"/>
+        <source>Quantum-safe</source>
+        <translation>抗量子</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Very weak</source>
         <translation>非常弱</translation>
     </message>
@@ -15875,7 +16151,7 @@ Staged files:
         <translation>极强</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+29"/>
         <source>Use at least %1 words.</source>
         <translation>请至少使用 %1 个词。</translation>
     </message>
@@ -15947,20 +16223,19 @@ Read-only. Values never wrap: a wrapped password is ambiguous about whether the 
         <translation>复制到剪贴板。30 秒后会再次清除，除非你在此之前复制了其他内容。</translation>
     </message>
     <message>
-        <location line="+27"/>
         <source>How many bits of entropy these settings produce — the base-2 logarithm of the number of distinct values they can generate.
 
 This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
 
 Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112+ excellent.</source>
-        <translation>这些设置可产生多少位熵——即可生成的不同取值数量的以 2 为底的对数。
+        <translation type="vanished">这些设置可产生多少位熵——即可生成的不同取值数量的以 2 为底的对数。
 
 这是一个计数，而不是评分。它不会观察屏幕上的密码并猜测其看起来有多复杂；它衡量的是抽取所用空间的大小。
 
 等级：低于 40 非常弱 · 40-59 弱 · 60-79 一般 · 80-111 强 · 112+ 极强。</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+52"/>
         <source>Generate this many independent passwords at once.</source>
         <translation>一次生成这么多个相互独立的密码。</translation>
     </message>
@@ -15984,37 +16259,68 @@ Changing any setting also regenerates automatically, so what is on screen always
 更改任何设置也会自动重新生成，因此屏幕上显示的内容始终与上方的位数一致。</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <location line="+793"/>
         <source>Insert into editor</source>
-        <translation>插入到编辑器</translation>
+        <translation type="vanished">插入到编辑器</translation>
     </message>
     <message>
-        <location line="-792"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation>插入到你最后所在的编辑器标签页的光标处。
+        <translation type="vanished">插入到你最后所在的编辑器标签页的光标处。
 
 一旦进入编辑器缓冲区，它就不再受此面板的保证约束——未保存的缓冲区会写入会话文件，其内容也会进入 AI 上下文。</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <location line="+792"/>
         <source>Open in new tab</source>
-        <translation>在新标签页中打开</translation>
+        <translation type="vanished">在新标签页中打开</translation>
     </message>
     <message>
-        <location line="-791"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation>将整批结果作为新的未命名编辑器标签页打开。
+        <translation type="vanished">将整批结果作为新的未命名编辑器标签页打开。
 
 一旦进入编辑器缓冲区，它就不再受此面板的保证约束——未保存的缓冲区会写入会话文件，其内容也会进入 AI 上下文。</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="-83"/>
+        <source>How many bits of entropy these settings produce — the base-2 logarithm of the number of distinct values they can generate.
+
+This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
+
+Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112-255 excellent · 256+ quantum-safe.</source>
+        <translation>这些设置可产生多少位熵——即可生成的不同取值数量的以 2 为底的对数。
+
+这是一个计数，而不是评分。它不会观察屏幕上的密码并猜测其看起来有多复杂；它衡量的是抽取所用空间的大小。
+
+等级：低于 40 非常弱 · 40-59 弱 · 60-79 一般 · 80-111 强 · 112-255 极强 · 256+ 抗量子。</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>A quantum computer doesn&apos;t make a random password easy to guess. The best known attack (Grover&apos;s search) halves its strength in bits: 256 bits keeps 128, as much as a 128-bit key has today.
+
+It matters most for a password whose hash could be stolen and attacked offline. 256 bits or more is marked Quantum-safe.</source>
+        <translation>量子计算机并不会让随机密码变得容易猜中。已知最好的攻击（Grover 搜索算法）会将其强度的位数减半：256 位还剩 128 位，与如今 128 位密钥的强度相当。
+
+这对哈希值可能被窃取并遭离线攻击的密码最为重要。256 位及以上会标记为“抗量子”。</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <location line="+817"/>
+        <source>Insert into a new tab</source>
+        <translation>插入到新标签页</translation>
+    </message>
+    <message>
+        <location line="-816"/>
+        <source>Opens the value (the whole batch) as a new untitled editor tab. It never goes into a file you have open.
+
+Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
+        <translation>将该值（整批结果）作为新的未命名编辑器标签页打开。它绝不会进入你已打开的文件。
+
+一旦进入编辑器缓冲区，它就不再受此面板的保证约束——未保存的缓冲区会写入会话文件，其内容也会进入 AI 上下文。</translation>
+    </message>
+    <message>
+        <location line="+71"/>
         <source>Password</source>
         <translation>密码</translation>
     </message>
@@ -16031,13 +16337,13 @@ Alt+1</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+179"/>
-        <location line="+463"/>
+        <location line="+186"/>
+        <location line="+489"/>
         <source>Passphrase</source>
         <translation>口令</translation>
     </message>
     <message>
-        <location line="-641"/>
+        <location line="-674"/>
         <source>Join whole words from a built-in word list.
 Lower entropy per character but far easier to type, read aloud and remember.
 
@@ -16049,12 +16355,12 @@ Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+600"/>
+        <location line="+633"/>
         <source>SSH key</source>
         <translation>SSH 密钥</translation>
     </message>
     <message>
-        <location line="-599"/>
+        <location line="-632"/>
         <source>Generate an OpenSSH key pair to put in authorized_keys.
 Nothing reaches the disk until you choose Save.
 
@@ -16089,7 +16395,18 @@ Length buys entropy faster than adding character sets does: one extra character 
 增加长度比增加字符集更快地提升熵：在默认字母表下，每多一个字符约增加 6.5 位。</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+21"/>
+        <location line="+91"/>
+        <source>Quantum-safe</source>
+        <translation>抗量子</translation>
+    </message>
+    <message>
+        <location line="-89"/>
+        <source>Sets the shortest length that reaches 256 bits with the character sets chosen: 128 bits are left even against a quantum computer.</source>
+        <translation>设置在所选字符集下达到 256 位的最短长度：即使面对量子计算机也仍有 128 位。</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>a-z</source>
         <translation>a-z</translation>
     </message>
@@ -16197,6 +16514,11 @@ Each word is worth exactly %3 bits, so the total is simply words × %3.</source>
     </message>
     <message>
         <location line="+14"/>
+        <source>Sets the fewest words that reach 256 bits: 128 bits are left even against a quantum computer.</source>
+        <translation>设置达到 256 位所需的最少词数：即使面对量子计算机也仍有 128 位。</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Separator</source>
         <translation>分隔符</translation>
     </message>
@@ -16268,12 +16590,27 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
         <translation>内置列表中有 %1 个词——每个词 %2 位。该列表随 Notepatra 一起提供；运行时不读取任何词典文件。</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+35"/>
+        <source>Even %1 words can&apos;t reach 256 bits with these settings.</source>
+        <translation>在这些设置下，即使 %1 个词也无法达到 256 位。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These character sets can&apos;t reach 256 bits within %1 characters. Add another set.</source>
+        <translation>这些字符集在 %1 个字符以内无法达到 256 位。请再添加一个字符集。</translation>
+    </message>
+    <message>
+        <location line="+50"/>
         <source>%1 bits · %2</source>
         <translation>%1 位 · %2</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+1"/>
+        <source>%1 bits against a quantum computer</source>
+        <translation>面对量子计算机时为 %1 位</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Drawing from %1 characters. This panel writes nothing to disk; a copied password is taken back off the clipboard after %2 seconds, though a clipboard-history tool may still keep its own copy.</source>
         <translation>从 %1 个字符中抽取。此面板不向磁盘写入任何内容；复制的密码会在 %2 秒后从剪贴板中收回，但剪贴板历史工具可能仍会保留其自己的副本。</translation>
     </message>
@@ -16283,7 +16620,7 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
         <translation>此面板不向磁盘写入任何内容；复制的口令会在 %1 秒后从剪贴板中收回，但剪贴板历史工具可能仍会保留其自己的副本。</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>Could not generate with these settings.</source>
         <translation>无法使用这些设置生成。</translation>
     </message>
@@ -16379,11 +16716,16 @@ Worth log2(100) ≈ 6.6 bits, and satisfies the sites that insist on a digit.</s
         <translation>仍值得签发的最小 RSA 大小，且仅适用于拒绝更大密钥的硬件。其强度约为 112 位，弱于其他选项的 128 位；不要将其用于需要长期保留的密钥。</translation>
     </message>
     <message>
+        <location line="+140"/>
+        <source>Opens the PUBLIC key as a new untitled editor tab, never into a file you have open. The private key is never handed to an editor buffer.</source>
+        <translation>将公钥作为新的未命名编辑器标签页打开，绝不会放入你已打开的文件。私钥永远不会交给编辑器缓冲区。</translation>
+    </message>
+    <message>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
         <translation type="vanished">仍值得签发的最小 RSA 大小，且仅适用于拒绝更大密钥的硬件。强度低于 112 位；不要将其用于需要长期保留的密钥。</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="-104"/>
         <source>Settings for a new OpenSSH key pair: which algorithm, what comment to label it with, and whether the private key is encrypted with a passphrase.</source>
         <translation>新 OpenSSH 密钥对的设置：使用哪种算法、用什么注释标记它，以及是否用口令加密私钥。</translation>
     </message>
@@ -16456,12 +16798,12 @@ Without one, anyone who can read the file can log in as you.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+209"/>
+        <location line="+201"/>
         <source>Generate key</source>
         <translation>生成密钥</translation>
     </message>
     <message>
-        <location line="-206"/>
+        <location line="-198"/>
         <source>Generate a fresh key pair with the settings above.
 
 Unlike the password pages this never runs on its own: changing a setting clears the result instead, so a key you are still using cannot be replaced under you.</source>
@@ -16490,17 +16832,15 @@ Unlike the password pages this never runs on its own: changing a setting clears 
         <translation>复制 authorized_keys 行。此内容不会从剪贴板中收回——公钥本来就是用来粘贴的。</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Insert the PUBLIC key at the caret of the editor tab you were last in. The private key is never handed to an editor buffer.</source>
-        <translation>将公钥插入到你最后所在的编辑器标签页的光标处。私钥永远不会交给编辑器缓冲区。</translation>
+        <translation type="vanished">将公钥插入到你最后所在的编辑器标签页的光标处。私钥永远不会交给编辑器缓冲区。</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Open the PUBLIC key as a new untitled editor tab. The private key is never handed to an editor buffer.</source>
-        <translation>将公钥作为新的未命名编辑器标签页打开。私钥永远不会交给编辑器缓冲区。</translation>
+        <translation type="vanished">将公钥作为新的未命名编辑器标签页打开。私钥永远不会交给编辑器缓冲区。</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+21"/>
         <source>Fingerprint</source>
         <translation>指纹</translation>
     </message>
@@ -16559,7 +16899,7 @@ An existing file is never overwritten — pick another name instead.</source>
         <translation>公钥已复制。</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+13"/>
         <source>Private key copied — clipboard clears in %1 seconds.</source>
         <translation>私钥已复制——剪贴板将在 %1 秒后清除。</translation>
     </message>
@@ -18805,7 +19145,7 @@ Sending…</source>
 <context>
     <name>TerminalWidget</name>
     <message>
-        <location filename="../src/terminal.cpp" line="+342"/>
+        <location filename="../src/terminal.cpp" line="+344"/>
         <source>Terminal</source>
         <translation>终端</translation>
     </message>
@@ -19632,7 +19972,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+582"/>
+        <location filename="../src/main.cpp" line="+591"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>另一个 Notepatra 正在运行但没有响应——已打开一个临时窗口；你保存的会话未受影响。</translation>
     </message>

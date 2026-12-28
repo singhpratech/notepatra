@@ -44,17 +44,16 @@
 <!-- The "What's new" box always names the CURRENT release: scripts/stale-text-check.sh fails
      when its version differs from project(Notepatra VERSION ...) in CMakeLists.txt.
      Replace the bullets from release_notes/v<version>.md on every release. -->
-## What's new in v0.1.141
+## What's new in v0.1.142
 
-> **Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that run your project's commands with your approval; 136 MCP tools; big files that stay fast.**
+> **Tahni signs in with the SSH key you choose, from any folder, and asks for its passphrase; quantum-safe passwords and passphrases; Insert always opens a new tab.**
 >
-> - **Tahni, a Git client you can't break.** Simple and Full modes, a 4-step guide for a new repository, and Undo for every action in the activity log, merges, pulls and history rewrites included. Commits already on the server are never taken back quietly.
-> - **Word and Excel compare.** A changed .docx or .xlsx in Tahni shows what changed in its content: paragraphs, headings and tables, or cell values and formulas sheet by sheet.
-> - **AI agents run project commands with your approval.** Each command shows a card with the exact command, the shell and the folder; nothing runs until you click Run.
-> - **136 MCP tools.** Every Tahni action is an MCP tool, each write behind the same Approve/Deny card.
-> - **Big files stay fast.** Find All on 100,000 lines takes 32 ms instead of 18.5 s, and typing at the end of a 200 MB file about 5 ms per key.
+> - **Your SSH key, any name, any folder.** Connect and Clone list every key in `~/.ssh`, and Browse picks one from anywhere else. The choice is saved for the repository, with Undo.
+> - **Passphrase-locked keys work.** Unlock SSH key asks when ssh needs it and checks it against the key first. It is kept in memory until you quit, and only if you ask.
+> - **Quantum-safe passwords.** A second line shows the bits left against a quantum computer. One button sets 256 bits: 40 characters or 24 words.
+> - **Insert into a new tab.** A generated password never lands inside a file you have open.
 >
-> [Release notes for v0.1.141](release_notes/v0.1.141.md) · [CHANGELOG](CHANGELOG.md) · [Download](https://github.com/singhpratech/notepatra/releases/latest)
+> [Release notes for v0.1.142](release_notes/v0.1.142.md) · [CHANGELOG](CHANGELOG.md) · [Download](https://github.com/singhpratech/notepatra/releases/latest)
 
 ---
 
@@ -70,7 +69,7 @@ Not a port. Not a wrapper. Something new — **for everyone**.
 
 I asked: **what would a small native code editor look like if it was built today, in 2026, when AI is part of every developer's workflow, and ran natively on Linux + macOS + Windows from one codebase?**
 
-The answer: a small native executable — up to ~23 MB bare (23.2 MB on Linux x64, 16.6 MB on macOS, 16.0 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.141 downloads: 9.8 MB Linux x64 (tarball, Qt from the system), 33.0 MB on macOS (DMG with bundled Qt), 37.0–55.1 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
+The answer: a small native executable — up to ~23 MB bare (23.2 MB on Linux x64, 16.6 MB on macOS, 16.0 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.142 downloads: 9.8 MB Linux x64 (tarball, Qt from the system), 33.0 MB on macOS (DMG with bundled Qt), 37.0–55.1 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
 
 Notepatra started on Linux — because that's where the gap was. But great tools shouldn't have borders. **Notepatra runs on Linux, Windows, and macOS.** Same codebase. Same features. No one gets left behind.
 
@@ -204,7 +203,7 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 | Sublime Text | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | $99 |
 | Kate | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓<sup>‡</sup> | Nightly | ✓ |
 
-> \* *Linux x64 download for v0.1.141 (Qt comes from the system). The macOS DMG (33.0 MB) and Windows MSI (55.1 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
+> \* *Linux x64 download for v0.1.142 (Qt comes from the system). The macOS DMG (33.0 MB) and Windows MSI (55.1 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
 
 ---
 
@@ -222,9 +221,9 @@ irm https://notepatra.org/install.ps1 | iex
 
 That's it. The script detects your OS, downloads the right build, **verifies its SHA-256 and refuses to install on a mismatch**, adds Notepatra to PATH and creates shortcuts.
 
-### Or download manually — [Latest release: v0.1.141](https://github.com/singhpratech/notepatra/releases/latest)
+### Or download manually — [Latest release: v0.1.142](https://github.com/singhpratech/notepatra/releases/latest)
 
-Latest v0.1.141 download sizes:
+Latest v0.1.142 download sizes:
 
 | Platform | Download | Size | What's inside |
 |---|---|---|---|
@@ -264,7 +263,7 @@ git clone https://github.com/singhpratech/notepatra.git && cd notepatra
 
 Needs Qt 5, QScintilla, CMake and stable Rust. Per-platform steps (including Windows with MSVC), the architecture and the test suite: **[guide/BUILD.md](guide/BUILD.md)**.
 
-**Tests.** **176 test suites** run in CI on the Lite build (Full adds the DuckDB and Noter-export suites), from lexers and formatters to the updater, the MCP bridge and a real `MainWindow` driven offscreen; the AI-backend tests pass with no model running.
+**Tests.** **177 test suites** run in CI on the Lite build (Full adds the DuckDB and Noter-export suites), from lexers and formatters to the updater, the MCP bridge and a real `MainWindow` driven offscreen; the AI-backend tests pass with no model running.
 
 ---
 
@@ -291,9 +290,9 @@ Notepatra follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
      guide/RELEASES.md, and keeps only the newest three rows in this table. -->
 | Version | Date | Highlights |
 |---|---|---|
+| [**v0.1.142**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.142) | 2026-12-28 | **Tahni signs in with the SSH key you choose, from any folder, and asks for its passphrase; quantum-safe passwords and passphrases; and Insert in the Password Generator always opens a new tab.** |
 | [**v0.1.141**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.141) | 2026-12-27 | **Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that can run your project's commands with your approval; the MCP server grows to 136 tools; and big files that stay fast.** |
 | [**v0.1.140**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.140) | 2026-12-23 | **Switch the interface language without a restart, Russian phonetic typing, an on-screen keyboard that reaches every field and dialog, and Hindi typing that turns on by itself with Hindi word suggestions.** |
-| [**v0.1.139**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.139) | 2026-12-23 | **The interface in ten languages, phonetic typing, an on-screen keyboard, an Emoji & Symbols picker, and AI assistant turns that stay inside the model's context window.** |
 
 Every release since v0.1.0 is in **[guide/RELEASES.md](guide/RELEASES.md)**; every change is in the [CHANGELOG](CHANGELOG.md) and on the [version history at notepatra.org](https://notepatra.org#versions).
 

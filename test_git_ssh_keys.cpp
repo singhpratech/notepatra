@@ -1,0 +1,930 @@
+// Tahni over SSH with a key the user picks (v0.1.142): reading key files
+// (any name, locked or not, OpenSSH or the older PEM format, with or
+// without the .pub), the core.sshCommand that names a key, GitAskpass (ssh
+// asks Notepatra for a passphrase through a local socket: right token and a
+// passphrase prompt only), and a real sshd on 127.0.0.1 with a locked key
+// named "work gitlab key" kept outside ~/.ssh: test, clone, push and fetch
+// with it; a passphrase remembered or not; Cancel; a key the server
+// refuses; the time limit pausing while the user types; and the passphrase
+// never in the activity log, the outcome, git's config or the home folder.
+//
+// Needs ssh-keygen for the key part and sshd + ssh for the server part
+// (NOTEPATRA_TEST_SSHD=/path/to/sshd to point at one); without them those
+// parts print SKIP. The server part runs on Linux only.
+
+#include "src/git_engine.h"
+#include "src/git_ssh.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QDirIterator>
+#include <QElapsedTimer>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QProcess>
+#include <QStandardPaths>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QTemporaryDir>
+#include <QTimer>
+
+#include <cstdio>
+#include <functional>
+#include <memory>
+#include "test_env.h"
+
+static int g_pass = 0, g_fail = 0;
+
+static void check(const QString &what, bool ok, const QString &detail = QString()) {
+    if (ok) {
+        ++g_pass;
+        std::printf("  [PASS] %s\n", qPrintable(what));
+    } else {
+        ++g_fail;
+        std::printf("  [FAIL] %s\n", qPrintable(what));
+        if (!detail.isEmpty())
+            std::printf("         %s\n", qPrintable(detail.left(3000)));
+    }
+    std::fflush(stdout);
+}
+
+static void skip(const QString &what, const QString &why) {
+    std::printf("  SKIP [%s]: %s\n", qPrintable(what), qPrintable(why));
+    std::fflush(stdout);
+}
+
+// CI sets NOTEPATRA_TEST_REQUIRE_SSHD=1 on Linux, where it installs
+// openssh-server: there a server part that can't run is a failure, not a
+// quiet skip.
+static void serverSkip(const QString &why) {
+    if (qEnvironmentVariableIsSet("NOTEPATRA_TEST_REQUIRE_SSHD"))
+        check("the ssh server part ran (NOTEPATRA_TEST_REQUIRE_SSHD is set)", false, why);
+    else
+        skip("ssh server", why);
+}
+
+static bool waitFor(const std::function<bool()> &cond, int ms) {
+    QElapsedTimer t;
+    t.start();
+    while (t.elapsed() < ms) {
+        if (cond())
+            return true;
+        QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+    }
+    return cond();
+}
+
+struct Sh {
+    bool ok = false;
+    int code = -1;
+    QString out, err;
+};
+
+// Qt on macOS hands a program its arguments decomposed ("ü" as u + U+0308),
+// so a path sh prints back is in that form there. Elsewhere: the bytes.
+static QString shForm(const QString &s) {
+#ifdef Q_OS_DARWIN
+    return s.normalized(QString::NormalizationForm_C);
+#else
+    return s;
+#endif
+}
+
+static Sh run(const QString &program, const QStringList &args, const QString &dir = QString(),
+              const QProcessEnvironment &env = QProcessEnvironment::systemEnvironment()) {
+    QProcess p;
+    if (!dir.isEmpty())
+        p.setWorkingDirectory(dir);
+    p.setProcessEnvironment(env);
+    p.start(program, args);
+    Sh s;
+    if (!p.waitForStarted(10000))
+        return s;
+    p.closeWriteChannel();
+    // Events keep flowing: the askpass server lives on this thread.
+    waitFor([&p] { return p.state() == QProcess::NotRunning; }, 120000);
+    s.out = QString::fromUtf8(p.readAllStandardOutput());
+    s.err = QString::fromUtf8(p.readAllStandardError()).trimmed();
+    s.code = p.exitCode();
+    s.ok = p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+    return s;
+}
+
+static Sh git(const QString &dir, const QStringList &args) {
+    return run("git", args, dir);
+}
+
+static QByteArray slurp(const QString &path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+
+static void put(const QString &path, const QByteArray &bytes, bool exec = false) {
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile f(path);
+    f.open(QIODevice::WriteOnly | QIODevice::Truncate);
+    f.write(bytes);
+    f.close();
+    if (exec)
+        QFile::setPermissions(path, QFile::permissions(path) | QFileDevice::ExeOwner |
+                                        QFileDevice::ExeUser);
+}
+
+static GitOutcome runAndWait(const std::function<void(GitEngine::Done)> &start, int ms = 120000) {
+    auto done = std::make_shared<bool>(false);
+    auto out = std::make_shared<GitOutcome>();
+    start([done, out](const GitOutcome &o) {
+        *out = o;
+        *done = true;
+    });
+    if (!waitFor([done] { return *done; }, ms)) {
+        GitOutcome t;
+        t.errorKind = "test_timeout";
+        t.message = "TEST TIMEOUT (engine never answered)";
+        return t;
+    }
+    return *out;
+}
+
+static QString describe(const GitOutcome &o) {
+    return QString("ok=%1 kind=%2 msg=%3").arg(o.ok).arg(o.errorKind, o.message.left(600));
+}
+
+static void openEngine(GitEngine &e) {
+    bool done = false;
+    e.whenOpen([&](bool, const QString &) { done = true; });
+    waitFor([&] { return done; }, 120000);
+}
+
+// Files under dir whose bytes hold `secret`.
+static QStringList filesHolding(const QString &dir, const QByteArray &secret) {
+    QStringList found;
+    QDirIterator it(dir, QDir::Files | QDir::Hidden | QDir::System, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString f = it.next();
+        if (QFileInfo(f).size() < 64 * 1024 * 1024 && slurp(f).contains(secret))
+            found << f;
+    }
+    return found;
+}
+
+// ── The fake passphrase dialog ─────────────────────────────────────────
+
+struct FakeUser {
+    int asked = 0;
+    QList<GitAskpassRequest> requests;
+    QByteArray answer;    // empty = Cancel
+    bool remember = false;
+    int delayMs = 0;
+    std::shared_ptr<GitAskpassPrompt> held; // kept open, never answered
+    bool hold = false;
+    bool closedSeen = false;
+};
+
+static FakeUser g_user;
+
+static void installFakeUser() {
+    GitAskpass::setProvider([](std::shared_ptr<GitAskpassPrompt> p) {
+        ++g_user.asked;
+        g_user.requests << p->request;
+        p->onClosed = [] { g_user.closedSeen = true; };
+        if (g_user.hold) {
+            g_user.held = p;
+            return;
+        }
+        auto reply = [p]() {
+            if (g_user.answer.isEmpty())
+                p->refuse();
+            else
+                p->answer(g_user.answer, g_user.remember);
+        };
+        if (g_user.delayMs > 0)
+            QTimer::singleShot(g_user.delayMs, reply);
+        else
+            reply();
+    });
+}
+
+// ── Key files ──────────────────────────────────────────────────────────
+
+static QString keygen(const QString &path, const QStringList &extra) {
+    QFile::remove(path);
+    QFile::remove(path + ".pub");
+    const Sh s = run("ssh-keygen", QStringList{"-q", "-f", path, "-C", "test@example.invalid"} +
+                                       extra);
+    return s.ok ? QString() : s.err;
+}
+
+static QString fingerprintByKeygen(const QString &pubPath) {
+    const Sh s = run("ssh-keygen", {"-l", "-E", "sha256", "-f", pubPath});
+    return s.ok ? s.out.section(' ', 1, 1) : QString();
+}
+
+static void testKeyFiles(const QString &root) {
+    std::printf("== key files ==\n");
+    if (QStandardPaths::findExecutable("ssh-keygen").isEmpty()) {
+        skip("key files", "ssh-keygen is not installed");
+        return;
+    }
+    const QString dir = root + "/keys";
+    QDir().mkpath(dir);
+    QString err;
+    err += keygen(dir + "/id_ed25519", {"-t", "ed25519", "-N", ""});
+    err += keygen(dir + "/work gitlab key", {"-t", "ed25519", "-N", "correct horse"});
+    err += keygen(dir + "/legacy_rsa", {"-t", "rsa", "-b", "2048", "-m", "PEM", "-N", "old pw"});
+    err += keygen(dir + "/ecdsa_nopub", {"-t", "ecdsa", "-N", ""});
+    check("ssh-keygen made the test keys", err.isEmpty(), err);
+    // What the public half says, before it goes.
+    const Sh ecdsaPub = run("ssh-keygen", {"-y", "-f", dir + "/ecdsa_nopub"});
+    QFile::remove(dir + "/ecdsa_nopub.pub");
+    put(dir + "/known_hosts", "[127.0.0.1]:22 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA\n");
+    put(dir + "/config", "Host *\n  ServerAliveInterval 30\n");
+    put(dir + "/notes.txt", QByteArray(200, 'x'));
+    put(dir + "/orphan.pub", slurp(dir + "/id_ed25519.pub"));
+
+    const QList<GitSsh::KeyInfo> keys = GitSsh::keysIn(dir);
+    QStringList names;
+    for (const GitSsh::KeyInfo &k : keys)
+        names << QFileInfo(k.path).fileName();
+    check("every private key is listed, whatever its name, and nothing else",
+          names == QStringList({"ecdsa_nopub", "id_ed25519", "legacy_rsa", "work gitlab key"}),
+          names.join(" | "));
+    auto find = [&](const QString &name) {
+        for (const GitSsh::KeyInfo &k : keys)
+            if (QFileInfo(k.path).fileName() == name)
+                return k;
+        return GitSsh::KeyInfo();
+    };
+    const GitSsh::KeyInfo plain = find("id_ed25519"), work = find("work gitlab key"),
+                          legacy = find("legacy_rsa"), nopub = find("ecdsa_nopub");
+    check("a key without a passphrase reads as not locked", !plain.encrypted);
+    check("a key with a passphrase reads as locked", work.encrypted && work.opensshFormat);
+    check("an old PEM key with a passphrase reads as locked", legacy.encrypted &&
+                                                                   !legacy.opensshFormat &&
+                                                                   legacy.type == "RSA");
+    check("types are named", plain.type == "ED25519" && work.type == "ED25519" &&
+                                 nopub.type == "ECDSA",
+          plain.type + " " + work.type + " " + nopub.type);
+    check("the fingerprint is ssh-keygen's",
+          !plain.fingerprint.isEmpty() &&
+              plain.fingerprint == fingerprintByKeygen(dir + "/id_ed25519.pub") &&
+              work.fingerprint == fingerprintByKeygen(dir + "/work gitlab key.pub"),
+          plain.fingerprint + " / " + work.fingerprint);
+    check("the public line comes from the .pub, with its comment",
+          work.publicLine == QString::fromUtf8(slurp(dir + "/work gitlab key.pub")).trimmed(),
+          work.publicLine);
+    check("without a .pub the public half is read from the key file itself",
+          ecdsaPub.ok && ecdsaPub.out.section(' ', 0, 1) == nopub.publicLine.section(' ', 0, 1),
+          nopub.publicLine + " vs " + ecdsaPub.out);
+    put(root + "/derived.pub", nopub.publicLine.toUtf8() + "\n");
+    check("and its fingerprint is right too",
+          nopub.fingerprint == fingerprintByKeygen(root + "/derived.pub"), nopub.fingerprint);
+    check("a .pub file is not a private key", !GitSsh::inspect(dir + "/orphan.pub").isPrivateKey);
+    check("known_hosts is not a key", !GitSsh::inspect(dir + "/known_hosts").isPrivateKey);
+    check("a missing file is not a key", !GitSsh::inspect(dir + "/nope").isPrivateKey);
+    put(dir + "/broken", "-----BEGIN OPENSSH PRIVATE KEY-----\nbm90IGEga2V5\n"
+                         "-----END OPENSSH PRIVATE KEY-----\n");
+    check("a damaged key file is not listed", !GitSsh::inspect(dir + "/broken").isPrivateKey);
+#ifndef Q_OS_WIN
+    // A key copied from Downloads or another computer: readable by others.
+    QFile::setPermissions(dir + "/id_ed25519", QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                                                   QFileDevice::ReadGroup |
+                                                   QFileDevice::ReadOther);
+    check("a key other people can read is flagged", GitSsh::inspect(dir + "/id_ed25519").tooOpen);
+    check("Make it private fixes it", GitSsh::makePrivate(dir + "/id_ed25519") &&
+                                          !GitSsh::inspect(dir + "/id_ed25519").tooOpen);
+#endif
+}
+
+static void testCommands(const QString &root) {
+    std::printf("== the ssh command that names a key ==\n");
+    const QString odd = root + "/a b/it's \"the\" key";
+    const QString cmd = GitSsh::commandForKey(odd);
+    check("the command uses only that key", cmd.startsWith("ssh -i ") &&
+                                                 cmd.endsWith(" -o IdentitiesOnly=yes"),
+          cmd);
+    check("a path with spaces and quotes reads back", GitSsh::keyFromCommand(cmd) == odd,
+          GitSsh::keyFromCommand(cmd));
+#ifndef Q_OS_WIN
+    // The shell git runs core.sshCommand with splits it the same way.
+    const Sh sh = run("sh", {"-c", "set -- " + cmd + "; printf '%s' \"$3\""});
+    check("sh sees the same path", sh.ok && shForm(sh.out) == odd, sh.out + " " + sh.err);
+#endif
+    check("~ is the home folder", GitSsh::keyFromCommand("ssh -i ~/.ssh/k -o X=y") ==
+                                      QDir::homePath() + "/.ssh/k");
+    check("-i joined to its path", GitSsh::keyFromCommand("ssh -i/keys/k") == "/keys/k");
+    check("double quotes", GitSsh::keyFromCommand("ssh -i \"/my keys/k\"") == "/my keys/k");
+    check("no -i, no key", GitSsh::keyFromCommand("ssh -o BatchMode=yes").isEmpty());
+    check("a passphrase prompt names its key",
+          GitSsh::promptKey("Enter passphrase for key '/home/u/.ssh/work key': ") ==
+              "/home/u/.ssh/work key");
+    check("a host key question is not a passphrase prompt",
+          GitSsh::promptKey("The authenticity of host 'x' can't be established.\nAre you sure "
+                            "you want to continue connecting (yes/no/[fingerprint])? ")
+              .isEmpty());
+    check("a password prompt is not one", GitSsh::promptKey("git@host's password: ").isEmpty());
+    check("a PIN prompt is not one",
+          GitSsh::promptKey("Enter PIN for ED25519-SK key /k: ").isEmpty());
+
+    // ssh expands %-tokens in key paths (-i ones too): IdentityFile + %%.
+    const QString pct = root + "/keys/100%done key";
+    const QString pctCmd = GitSsh::commandForKey(pct);
+    check("a % in the name uses IdentityFile with %%",
+          pctCmd.contains("IdentityFile=") && pctCmd.contains("100%%done") &&
+              !pctCmd.contains(" -i "),
+          pctCmd);
+    check("and reads back as the real name", GitSsh::keyFromCommand(pctCmd) == pct,
+          GitSsh::keyFromCommand(pctCmd));
+#ifndef Q_OS_WIN
+    const Sh shp = run("sh", {"-c", "set -- " + pctCmd + "; printf '%s' \"$3\""});
+    check("sh hands ssh IdentityFile=...%%...", shp.ok && shForm(shp.out) == "IdentityFile=" +
+                                                    QString(pct).replace("%", "%%"),
+          shp.out);
+#endif
+    check("-o IdentityFile=~/... names a key",
+          GitSsh::keyFromCommand("ssh -o IdentityFile=~/.ssh/w") == QDir::homePath() + "/.ssh/w");
+    check("-oIdentityFile with %d", GitSsh::keyFromCommand("ssh -oIdentityFile=%d/k%%1") ==
+                                        QDir::homePath() + "/k%1");
+
+    // Choosing a key keeps the user's own program and options.
+    const QString own = "C:/Windows/System32/OpenSSH/ssh.exe -F ~/.ssh/work_config";
+    const QString withKey = GitSsh::commandWithKey(own, "/k/new key");
+    check("the program and -F stay, the key is added after the program",
+          withKey.startsWith("C:/Windows/System32/OpenSSH/ssh.exe -i '/k/new key' "
+                             "-o IdentitiesOnly=yes") &&
+              withKey.endsWith("-F ~/.ssh/work_config") &&
+              GitSsh::keyFromCommand(withKey) == "/k/new key",
+          withKey);
+    const QString again = GitSsh::commandWithKey(withKey, "/k/other");
+    check("choosing another key replaces it, once",
+          GitSsh::keyFromCommand(again) == "/k/other" && !again.contains("new key") &&
+              again.count("IdentitiesOnly") == 1 && again.contains("-F ~/.ssh/work_config"),
+          again);
+    check("VAR=value before the program stays first",
+          GitSsh::commandWithKey("GIT_TRACE=0 ssh -v", "/k") ==
+              "GIT_TRACE=0 ssh -i '/k' -o IdentitiesOnly=yes -v",
+          GitSsh::commandWithKey("GIT_TRACE=0 ssh -v", "/k"));
+    // A wrapper takes its own options before ssh: the key goes after ssh.
+    check("torsocks ssh: the key after ssh, not as torsocks' -i",
+          GitSsh::commandWithKey("torsocks ssh -v", "/k") ==
+              "torsocks ssh -i '/k' -o IdentitiesOnly=yes -v",
+          GitSsh::commandWithKey("torsocks ssh -v", "/k"));
+    check("env FOO=1 ssh", GitSsh::commandWithKey("env FOO=1 ssh", "/k") ==
+                               "env FOO=1 ssh -i '/k' -o IdentitiesOnly=yes",
+          GitSsh::commandWithKey("env FOO=1 ssh", "/k"));
+    check("a wrapper script of the user's passes them on at the end",
+          GitSsh::commandWithKey("my-wrapper --flag", "/k") ==
+              "my-wrapper --flag -i '/k' -o IdentitiesOnly=yes",
+          GitSsh::commandWithKey("my-wrapper --flag", "/k"));
+    check("torsocks' own -i is not the key", GitSsh::keyFromCommand("torsocks -i ssh -i /k") == "/k",
+          GitSsh::keyFromCommand("torsocks -i ssh -i /k"));
+    check("an empty setting gets the plain command",
+          GitSsh::commandWithKey("", "/k") == GitSsh::commandForKey("/k"));
+    check("Let ssh choose: our own command goes away entirely",
+          GitSsh::commandWithoutKey(GitSsh::commandForKey("/k")).isEmpty());
+    check("Let ssh choose: the user's program and options stay",
+          GitSsh::commandWithoutKey(withKey) == own, GitSsh::commandWithoutKey(withKey));
+
+    // ssh before 8.4 ignores SSH_ASKPASS_REQUIRE and asks on a terminal.
+    check("OpenSSH 9.6 and 8.4 honour SSH_ASKPASS_REQUIRE",
+          GitSsh::honoursAskpassRequire("OpenSSH_9.6p1 Ubuntu-3ubuntu13.5, OpenSSL 3.0.13") &&
+              GitSsh::honoursAskpassRequire("OpenSSH_8.4p1 Debian-5, OpenSSL 1.1.1") &&
+              GitSsh::honoursAskpassRequire("OpenSSH_for_Windows_9.5p1, LibreSSL 3.8.2") &&
+              GitSsh::honoursAskpassRequire("OpenSSH_10.0p2, OpenSSL 3.5.0"));
+    check("8.2, Windows 8.1 and other programs don't",
+          !GitSsh::honoursAskpassRequire("OpenSSH_8.2p1 Ubuntu-4ubuntu0.11, OpenSSL 1.1.1f") &&
+              !GitSsh::honoursAskpassRequire("OpenSSH_for_Windows_8.1p1, LibreSSL 3.0.2") &&
+              !GitSsh::honoursAskpassRequire("plink: Release 0.81") &&
+              !GitSsh::honoursAskpassRequire(""));
+}
+
+// ── GitAskpass: the client and the local server ────────────────────────
+
+// viaShell: the client runs under a sh of its own, as a second ssh
+// process of the same job would run it (another parent process).
+static Sh askAs(const QString &token, const QString &prompt, int killAfterMs = 0,
+                bool viaShell = false) {
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    for (const auto &kv : GitAskpass::env(token))
+        env.insert(kv.first, kv.second);
+    if (!env.contains("NOTEPATRA_ASKPASS_TOKEN")) {
+        // A ticket that doesn't exist (closed, or never opened).
+        QString server;
+        const QString probe = GitAskpass::openTicket("probe");
+        for (const auto &kv : GitAskpass::env(probe))
+            if (kv.first == "NOTEPATRA_ASKPASS_SERVER")
+                server = kv.second;
+        GitAskpass::closeTicket(probe);
+        env.insert("NOTEPATRA_ASKPASS_SERVER", server);
+        env.insert("NOTEPATRA_ASKPASS_TOKEN", token.isEmpty() ? QString("0") : token);
+    }
+    QProcess p;
+    p.setProcessEnvironment(env);
+    if (viaShell)
+        p.start("sh", {"-c", "\"$0\" \"$1\"; exit $?", QCoreApplication::applicationFilePath(),
+                       prompt});
+    else
+        p.start(QCoreApplication::applicationFilePath(), {prompt});
+    Sh s;
+    if (!p.waitForStarted(10000))
+        return s;
+    if (killAfterMs > 0) {
+        waitFor([] { return false; }, killAfterMs);
+        p.kill();
+    }
+    waitFor([&p] { return p.state() == QProcess::NotRunning; }, 60000);
+    s.out = QString::fromUtf8(p.readAllStandardOutput());
+    s.code = p.exitCode();
+    s.ok = p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+    return s;
+}
+
+static void testAskpass() {
+    std::printf("== askpass: ssh asks Notepatra ==\n");
+    check("without enable() there is no askpass env",
+          GitAskpass::env(GitAskpass::openTicket("x")).isEmpty() && !GitAskpass::enabled());
+    check("the local server starts", GitAskpass::enable(QCoreApplication::applicationFilePath()));
+    installFakeUser();
+    const QString token = GitAskpass::openTicket("Push to origin");
+    const auto env = GitAskpass::env(token);
+    QStringList names;
+    for (const auto &kv : env)
+        names << kv.first;
+    check("the job's env names the program, force mode, the server and the ticket",
+          names == QStringList({"SSH_ASKPASS", "SSH_ASKPASS_REQUIRE", "NOTEPATRA_ASKPASS_SERVER",
+                                "NOTEPATRA_ASKPASS_TOKEN"}),
+          names.join(","));
+    const QString prompt = "Enter passphrase for key '/keys/work gitlab key': ";
+
+    g_user = FakeUser();
+    g_user.answer = "pass phrase 1";
+    Sh s = askAs(token, prompt);
+    check("the answer reaches ssh on stdout", s.ok && s.out == "pass phrase 1\n",
+          QString("code=%1 out=%2").arg(s.code).arg(s.out));
+    check("the dialog is told which key and what for",
+          g_user.asked == 1 && g_user.requests.value(0).keyPath == "/keys/work gitlab key" &&
+              g_user.requests.value(0).purpose == "Push to origin");
+    check("not remembered unless asked", !GitAskpass::hasRemembered("/keys/work gitlab key"));
+    s = askAs(token, prompt);
+    check("so the next connection asks again", g_user.asked == 2 && s.ok);
+
+    g_user = FakeUser();
+    g_user.answer = "pass phrase 2";
+    g_user.remember = true;
+    askAs(token, prompt);
+    check("remembered when asked", GitAskpass::hasRemembered("/keys/work gitlab key"));
+    const QString next = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(next, "/keys/work gitlab key");
+    s = askAs(next, prompt);
+    check("then the next job with that key is answered without asking",
+          g_user.asked == 1 && s.out == "pass phrase 2\n", QString("asked=%1").arg(g_user.asked));
+#ifndef Q_OS_WIN
+    // Fetch with two remotes, or git-lfs: another ssh process, same job.
+    s = askAs(next, prompt, 0, true);
+    check("another ssh of the same job gets it too",
+          g_user.asked == 1 && s.out == "pass phrase 2\n", QString("asked=%1").arg(g_user.asked));
+#endif
+    // The same ssh asking again: the remembered passphrase didn't work.
+    s = askAs(next, prompt);
+    check("ssh asking again opens the dialog instead",
+          g_user.asked == 2 && s.out == "pass phrase 2\n", QString("asked=%1").arg(g_user.asked));
+    const QString other = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(other, "/keys/work gitlab key");
+    s = askAs(other, prompt);
+    check("and every new job with that key until Notepatra quits gets it",
+          s.out == "pass phrase 2\n" && g_user.asked == 2);
+    GitAskpass::closeTicket(other);
+    GitAskpass::closeTicket(next);
+    // A job that uses another key (or a hook of its repository) asking for
+    // this one: never answered from memory.
+    const QString stranger = GitAskpass::openTicket("Push");
+    GitAskpass::setTicketKey(stranger, "/keys/personal key");
+    s = askAs(stranger, prompt);
+    check("a job for another key doesn't get this key's passphrase from memory",
+          g_user.asked == 3, QString("asked=%1").arg(g_user.asked));
+    GitAskpass::closeTicket(stranger);
+    const QString choose = GitAskpass::openTicket("Fetch");
+    s = askAs(choose, prompt);
+    check("nor a job where ssh chooses, for a key that isn't one of ssh's usual files",
+          g_user.asked == 4, QString("asked=%1").arg(g_user.asked));
+    GitAskpass::closeTicket(choose);
+
+    // macOS hands ssh the key's path decomposed ("ü" as u + U+0308), so its
+    // prompt can name the key in another form than the one Notepatra holds:
+    // the same key there. Elsewhere the two forms are two different files.
+    const QString composed = QString::fromUtf8("/keys/schl\xC3\xBCssel f\xC3\xBCr gitlab");
+    const QString decomposed = composed.normalized(QString::NormalizationForm_D);
+    check("vacuity: the composed and decomposed names differ", composed != decomposed);
+    g_user = FakeUser();
+    g_user.answer = "umlaut";
+    g_user.remember = true;
+    const QString u1 = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(u1, composed);
+    s = askAs(u1, "Enter passphrase for key '" + composed + "': ");
+    check("a key with an umlaut: asked, and remembered under its name",
+          s.ok && g_user.asked == 1 && GitAskpass::hasRemembered(composed),
+          QString("asked=%1").arg(g_user.asked));
+    const QString u2 = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(u2, composed);
+    s = askAs(u2, "Enter passphrase for key '" + decomposed + "': ");
+#ifdef Q_OS_DARWIN
+    check("macOS: ssh naming it decomposed gets the remembered passphrase",
+          g_user.asked == 1 && s.out == "umlaut\n", QString("asked=%1").arg(g_user.asked));
+    check("and the dialog named it as Notepatra holds it",
+          g_user.requests.value(0).keyPath == composed, g_user.requests.value(0).keyPath);
+#else
+    check("a decomposed name is another file here: the dialog opens",
+          g_user.asked == 2 && g_user.requests.value(1).keyPath == decomposed,
+          QString("asked=%1").arg(g_user.asked));
+#endif
+    GitAskpass::closeTicket(u2);
+    GitAskpass::closeTicket(u1);
+    GitAskpass::forgetAll();
+    check("forgetAll forgets", !GitAskpass::hasRemembered("/keys/work gitlab key") &&
+                                   !GitAskpass::hasRemembered(composed));
+
+    // ssh prints at most 100 bytes of the path ("%.100s"): here the cut
+    // falls inside "ü", whose first byte is byte 100.
+    const QString deep = "/home/someone/keys/" + QString(80, 'k') +
+                         QString::fromUtf8("ü/schlüssel für gitlab");
+    const QByteArray cut = deep.toUtf8().left(100);
+    check("the test path is cut mid-character", cut.endsWith("\xC3"));
+    const QString t3 = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(t3, deep);
+    g_user = FakeUser();
+    g_user.answer = "deep";
+    s = askAs(t3, "Enter passphrase for key '" + QString::fromUtf8(cut) + "': ");
+    check("a prompt with the path cut short still names the whole key",
+          s.ok && g_user.requests.value(0).keyPath == deep, g_user.requests.value(0).keyPath);
+    GitAskpass::closeTicket(t3);
+    // A shorter key whose path happens to start the chosen one's is not a cut.
+    const QString prod = "/home/someone/keys/" + QString(60, 'd') + "/id_ed25519_prod";
+    const QString plain = "/home/someone/keys/" + QString(60, 'd') + "/id_ed25519";
+    const QString t5 = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(t5, prod);
+    g_user = FakeUser();
+    g_user.answer = "other";
+    s = askAs(t5, "Enter passphrase for key '" + plain + "': ");
+    check("a different key with a common start keeps its own name",
+          s.ok && g_user.requests.value(0).keyPath == plain, g_user.requests.value(0).keyPath);
+    GitAskpass::closeTicket(t5);
+
+    // The job ends (Cancel, time limit) while the dialog is open.
+    const QString t4 = GitAskpass::openTicket("Push");
+    g_user = FakeUser();
+    g_user.hold = true;
+    QTimer::singleShot(800, [t4] { GitAskpass::closeTicket(t4); });
+    s = askAs(t4, prompt);
+    check("the job's end closes its dialog and ssh gets nothing",
+          !s.ok && s.out.isEmpty() && g_user.closedSeen && g_user.asked == 1,
+          QString("code=%1 closed=%2").arg(s.code).arg(g_user.closedSeen));
+    if (g_user.held)
+        g_user.held->answer("too late", true);
+    check("a late answer in that dialog is neither sent nor remembered",
+          !GitAskpass::hasRemembered("/keys/work gitlab key"));
+    g_user.held.reset();
+
+    g_user = FakeUser();
+    g_user.answer = "x";
+    s = askAs(token, "The authenticity of host '[127.0.0.1]:22' can't be established.\nAre "
+                     "you sure you want to continue connecting (yes/no/[fingerprint])? ");
+    check("a host key question is refused, the dialog never opens", !s.ok && g_user.asked == 0);
+    s = askAs(token, "git@127.0.0.1's password: ");
+    check("a password prompt is refused", !s.ok && g_user.asked == 0);
+    s = askAs("not-a-ticket", prompt);
+    check("an unknown ticket is refused", !s.ok && g_user.asked == 0 && s.out.isEmpty());
+
+    g_user = FakeUser();
+    s = askAs(token, prompt);
+    check("Cancel: ssh gets nothing", !s.ok && s.out.isEmpty() && g_user.asked == 1);
+    check("and the job knows the user said no", GitAskpass::declined(token));
+
+    const QString t2 = GitAskpass::openTicket("Pull");
+    g_user = FakeUser();
+    g_user.answer = "slow";
+    g_user.delayMs = 1500;
+    bool sawWaiting = false;
+    QTimer probe;
+    QObject::connect(&probe, &QTimer::timeout, [&] { sawWaiting |= GitAskpass::waiting(t2); });
+    probe.start(50);
+    s = askAs(t2, prompt);
+    probe.stop();
+    check("while the dialog is open the job is told to wait", sawWaiting);
+    check("and not after", !GitAskpass::waiting(t2) && s.out == "slow\n");
+
+    g_user = FakeUser();
+    g_user.hold = true;
+    askAs(t2, prompt, 1500);
+    check("ssh giving up closes the dialog", waitFor([] { return g_user.closedSeen; }, 5000));
+    check("and the job stops waiting", waitFor([&] { return !GitAskpass::waiting(t2); }, 5000));
+    g_user.held.reset();
+    GitAskpass::closeTicket(t2);
+    GitAskpass::closeTicket(token);
+    check("a closed ticket has no env", GitAskpass::env(token).isEmpty());
+}
+
+// ── A real sshd ────────────────────────────────────────────────────────
+
+static QString findSshd() {
+    const QString env = qEnvironmentVariable("NOTEPATRA_TEST_SSHD");
+    if (!env.isEmpty())
+        return QFileInfo(env).isExecutable() ? env : QString();
+    for (const char *p : {"/usr/sbin/sshd", "/usr/local/sbin/sshd", "/usr/bin/sshd"})
+        if (QFileInfo(QString::fromLatin1(p)).isExecutable())
+            return QString::fromLatin1(p);
+    return QStandardPaths::findExecutable("sshd");
+}
+
+static void testServer(const QString &root) {
+    std::printf("== a real ssh server ==\n");
+#ifndef Q_OS_LINUX
+    Q_UNUSED(root);
+    skip("ssh server", "the ssh server part runs on Linux");
+    return;
+#else
+    const QString sshd = findSshd();
+    const QString ssh = QStandardPaths::findExecutable("ssh");
+    if (sshd.isEmpty() || ssh.isEmpty() || QStandardPaths::findExecutable("ssh-keygen").isEmpty()) {
+        serverSkip("sshd, ssh or ssh-keygen is not installed (NOTEPATRA_TEST_SSHD names "
+                           "an sshd)");
+        return;
+    }
+    // sshd_config and ssh:// paths without spaces; the key's folder and
+    // name have them, as a user's might.
+    const QString srv = QFileInfo(root).path() + "/srv", bin = QFileInfo(root).path() + "/bin",
+                  keys = root + "/my keys";
+    QDir().mkpath(srv);
+    QDir().mkpath(bin);
+    QDir().mkpath(keys);
+    const QByteArray secret = "Np-ssh-passphrase-7f3a";
+    const QString key = keys + "/work gitlab key", stranger = keys + "/other_key";
+    QString err = keygen(srv + "/hostkey", {"-t", "ed25519", "-N", ""});
+    err += keygen(key, {"-t", "ed25519", "-N", QString::fromLatin1(secret)});
+    err += keygen(stranger, {"-t", "ed25519", "-N", ""});
+    check("keys made", err.isEmpty(), err);
+    put(srv + "/authorized_keys", slurp(key + ".pub"));
+    QFile::setPermissions(srv + "/authorized_keys", QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+
+    int port = 0;
+    {
+        QTcpServer probe;
+        probe.listen(QHostAddress::LocalHost, 0);
+        port = probe.serverPort();
+    }
+    put(srv + "/sshd_config", QString("Port %1\nListenAddress 127.0.0.1\nHostKey %2/hostkey\n"
+                                      "AuthorizedKeysFile %2/authorized_keys\nPidFile %2/sshd.pid\n"
+                                      "UsePAM no\nStrictModes no\nPasswordAuthentication no\n"
+                                      "KbdInteractiveAuthentication no\nPubkeyAuthentication yes\n"
+                                      "LogLevel ERROR\n")
+                                  .arg(port)
+                                  .arg(srv)
+                                  .toUtf8());
+    QProcess server;
+    server.setProcessChannelMode(QProcess::MergedChannels);
+    server.start(sshd, {"-D", "-e", "-f", srv + "/sshd_config"});
+    const bool up = waitFor(
+        [port] {
+            QTcpSocket s;
+            s.connectToHost(QHostAddress::LocalHost, quint16(port));
+            return s.waitForConnected(200);
+        },
+        10000);
+    if (!up) {
+        serverSkip("sshd didn't start here: " +
+                               QString::fromUtf8(server.readAll()).left(400));
+        server.kill();
+        server.waitForFinished(3000);
+        return;
+    }
+    // ssh reads the passwd home, not $HOME: keep the real ~/.ssh out of it.
+    put(srv + "/known_hosts", QString("[127.0.0.1]:%1 ").arg(port).toUtf8() +
+                                  slurp(srv + "/hostkey.pub").split(' ').mid(0, 2).join(' ') +
+                                  "\n");
+    // Each call's arguments go to ssh_args.log (the options git was given).
+    const QString argsLog = srv + "/ssh_args.log";
+    put(bin + "/ssh", ("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '" + argsLog + "'\nexec '" + ssh +
+                       "' -F /dev/null -o IdentityAgent=none "
+                       "-o UserKnownHostsFile='" + srv + "/known_hosts' "
+                       "-o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes "
+                       "\"$@\"\n").toUtf8(),
+        true);
+    npSetEnv("PATH", bin + ":" + qEnvironmentVariable("PATH"));
+    qunsetenv("SSH_AUTH_SOCK");
+
+    // The repository on the server.
+    const QString bare = srv + "/project.git", seed = root + "/seed";
+    git(root, {"init", "-q", "--bare", bare});
+    git(root, {"init", "-q", seed});
+    put(seed + "/README.md", "hello over ssh\n");
+    git(seed, {"add", "README.md"});
+    git(seed, {"commit", "-q", "-m", "first"});
+    git(seed, {"push", "-q", bare, "HEAD:main"});
+    git(bare, {"symbolic-ref", "HEAD", "refs/heads/main"});
+    const QString user = run("id", {"-un"}).out.trimmed();
+    const QString url = QString("ssh://%1@127.0.0.1:%2%3").arg(user).arg(port).arg(bare);
+
+    // Before: batch mode, as v0.1.141 ran it. The locked key can't be used.
+    GitAskpass::disable();
+    GitEngine probe(root);
+    GitOutcome o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
+    check("without the passphrase dialog a locked key is refused at once (the old bug)",
+          !o.ok && o.errorKind == GitErrorKind::NeedsSignIn, describe(o));
+    const auto lastArgs = [&argsLog]() {
+        const QStringList lines =
+            QString::fromUtf8(slurp(argsLog)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        return lines.isEmpty() ? QString() : lines.last();
+    };
+    check("and ssh ran in batch mode", lastArgs().contains("BatchMode=yes"), lastArgs());
+
+    check("askpass back on", GitAskpass::enable(QCoreApplication::applicationFilePath()));
+    installFakeUser();
+    g_user = FakeUser();
+    g_user.answer = secret;
+    o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
+    check("Test connection with the chosen key unlocks it and connects", o.ok, describe(o));
+    // An empty askpass answer would go out as a password, and an old
+    // server's keyboard-interactive prompt is raw text that could ask for
+    // a passphrase: both stay off, as batch mode had them.
+    check("ssh signs in by key only: no password, no keyboard-interactive",
+          lastArgs().contains("PasswordAuthentication=no") &&
+              lastArgs().contains("KbdInteractiveAuthentication=no") &&
+              !lastArgs().contains("BatchMode=yes"),
+          lastArgs());
+    check("the dialog was asked once, for that key and for the test",
+          g_user.asked == 1 && g_user.requests.value(0).keyPath == key &&
+              g_user.requests.value(0).purpose == "Test the connection",
+          QString("asked=%1 key=%2 purpose=%3")
+              .arg(g_user.asked)
+              .arg(g_user.requests.value(0).keyPath, g_user.requests.value(0).purpose));
+
+    // ssh before 8.4 ignores SSH_ASKPASS_REQUIRE and would ask on a
+    // terminal: batch mode for it, as before. Set as the user's own ssh
+    // program, which choosing a key keeps.
+    const QString oldSsh = bin + "/old-ssh";
+    put(oldSsh,
+        ("#!/bin/sh\ncase \"$1\" in -V) echo 'OpenSSH_8.2p1 Ubuntu-4ubuntu0.11, OpenSSL "
+         "1.1.1f' >&2; exit 0;; esac\nexec '" + bin + "/ssh' \"$@\"\n")
+            .toUtf8(),
+        true);
+    git(root, {"config", "--global", "core.sshCommand", oldSsh});
+    g_user = FakeUser();
+    g_user.answer = secret;
+    o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
+    check("an ssh older than 8.4 runs in batch mode: no dialog, refused at once",
+          !o.ok && g_user.asked == 0 && lastArgs().contains("BatchMode=yes") &&
+              lastArgs().contains("IdentitiesOnly=yes"),
+          describe(o) + " / " + lastArgs());
+    git(root, {"config", "--global", "--unset", "core.sshCommand"});
+
+    const QString clone = root + "/work/project";
+    g_user = FakeUser();
+    g_user.answer = secret;
+    QDir().mkpath(root + "/work");
+    GitEngine cloner(root + "/work");
+    o = runAndWait([&](GitEngine::Done d) {
+        cloner.clone(url, clone, GitSource::Button, d, key);
+    });
+    check("Clone with the chosen key", o.ok && QFileInfo::exists(clone + "/README.md"),
+          describe(o));
+    check("the clone keeps using that key",
+          git(clone, {"config", "--get", "core.sshCommand"}).out.trimmed() ==
+              GitSsh::commandForKey(key));
+
+    GitEngine e(clone);
+    openEngine(e);
+    QString seen;
+    e.sshKey([&](const QString &k, const QString &) { seen = k; });
+    waitFor([&] { return !seen.isEmpty(); }, 30000);
+    check("the engine reads the key back", seen == key, seen);
+
+    put(clone + "/b.txt", "pushed over ssh\n");
+    git(clone, {"add", "b.txt"});
+    git(clone, {"-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "-m",
+                "second"});
+    g_user = FakeUser();
+    g_user.answer = secret;
+    o = runAndWait([&](GitEngine::Done d) { e.push("origin", "main", true, GitSource::Button, d); });
+    check("Push over ssh with the locked key", o.ok, describe(o));
+    check("the server has the commit",
+          git(bare, {"log", "-1", "--format=%s", "main"}).out.trimmed() == "second");
+    check("not remembered: Push asked again", g_user.asked == 1);
+
+    g_user = FakeUser();
+    g_user.answer = secret;
+    g_user.remember = true;
+    o = runAndWait([&](GitEngine::Done d) { e.fetchAll(GitSource::Button, d); });
+    check("Fetch, remembering the passphrase", o.ok && g_user.asked == 1, describe(o));
+    o = runAndWait([&](GitEngine::Done d) { e.fetchAll(GitSource::Button, d); });
+    check("the next Fetch doesn't ask", o.ok && g_user.asked == 1, describe(o));
+    GitAskpass::forgetAll();
+
+    g_user = FakeUser(); // Cancel
+    o = runAndWait([&](GitEngine::Done d) { e.fetchAll(GitSource::Button, d); });
+    check("Cancel in the dialog: Fetch fails at once, saying the passphrase wasn't given",
+          !o.ok && o.errorKind == GitErrorKind::NeedsSignIn && o.message.contains("passphrase"),
+          describe(o));
+
+    g_user = FakeUser();
+    g_user.answer = "wrong passphrase";
+    o = runAndWait([&](GitEngine::Done d) { e.fetchAll(GitSource::Button, d); }, 60000);
+    check("a wrong passphrase (unchecked) fails, it never hangs", !o.ok, describe(o));
+    check("ssh asked again after the wrong one", g_user.asked >= 2,
+          QString("asked=%1").arg(g_user.asked));
+
+    g_user = FakeUser();
+    g_user.answer = secret;
+    g_user.delayMs = 17000;
+    o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); }, 60000);
+    check("the 15 s test limit waits while the passphrase is being typed (17 s)", o.ok,
+          describe(o));
+
+    // ssh refuses a key file others can read, before any passphrase.
+    QFile::setPermissions(key, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                                   QFileDevice::ReadGroup | QFileDevice::ReadOther);
+    g_user = FakeUser();
+    g_user.answer = secret;
+    o = runAndWait([&](GitEngine::Done d) { e.fetchAll(GitSource::Button, d); });
+    check("a key file other people can read: refused, saying why and naming the file",
+          !o.ok && o.errorKind == GitErrorKind::NeedsSignIn &&
+              o.message.contains("other people") && o.message.contains("work gitlab key"),
+          describe(o));
+    check("Make it private, and Fetch works again",
+          GitSsh::makePrivate(key) &&
+              runAndWait([&](GitEngine::Done d) { e.fetchAll(GitSource::Button, d); }).ok);
+
+    o = runAndWait([&](GitEngine::Done d) { e.setSshKey(stranger, GitSource::Button, d); });
+    check("Choose another key for the repository", o.ok &&
+                                                       git(clone, {"config", "--get",
+                                                                   "core.sshCommand"})
+                                                               .out.trimmed() ==
+                                                           GitSsh::commandForKey(stranger),
+          describe(o));
+    const QString keyEntry = o.entry.id;
+    g_user = FakeUser();
+    o = runAndWait([&](GitEngine::Done d) { e.fetchAll(GitSource::Button, d); });
+    check("a key the server doesn't know: refused in words that say so",
+          !o.ok && o.errorKind == GitErrorKind::NeedsSignIn &&
+              o.message.contains("didn't accept your SSH key") && g_user.asked == 0,
+          describe(o));
+    o = runAndWait([&](GitEngine::Done d) {
+        e.undo(keyEntry, QString(), true, GitSource::Button, d);
+    });
+    check("Undo puts the previous key back",
+          o.ok && git(clone, {"config", "--get", "core.sshCommand"}).out.trimmed() ==
+                      GitSsh::commandForKey(key),
+          describe(o));
+    o = runAndWait([&](GitEngine::Done d) { e.setSshKey(QString(), GitSource::Button, d); });
+    check("Let ssh choose removes the setting",
+          o.ok && !git(clone, {"config", "--get", "core.sshCommand"}).ok, describe(o));
+    o = runAndWait([&](GitEngine::Done d) { e.setSshKey(root + "/seed/README.md",
+                                                        GitSource::Button, d); });
+    check("a file that isn't a key is refused", !o.ok && o.errorKind == GitErrorKind::Refused,
+          describe(o));
+
+    const QStringList leaks = filesHolding(clone, secret) + filesHolding(root + "/home", secret) +
+                              filesHolding(root + "/work", secret);
+    check("the passphrase is in no file: activity log, git config, home", leaks.isEmpty(),
+          leaks.join("\n"));
+    QString log;
+    for (const GitActivityEntry &en : e.activity().entries())
+        log += QString::fromUtf8(QJsonDocument(en.toJson()).toJson());
+    check("nor in the activity entries handed to the UI and MCP",
+          !log.isEmpty() && !log.contains(QString::fromLatin1(secret)));
+
+    server.kill();
+    server.waitForFinished(3000);
+#endif
+}
+
+int main(int argc, char **argv) {
+    // ssh runs this binary as its askpass program, like Notepatra's own.
+    if (GitAskpass::isClientInvocation(argc, argv))
+        return GitAskpass::runClient(argc, argv);
+    QCoreApplication app(argc, argv);
+    QTemporaryDir tmp;
+    if (!tmp.isValid())
+        return 2;
+    const QString root = tmp.path() + QString::fromUtf8("/ssh ü");
+    const QString home = root + "/home";
+    QDir().mkpath(home + "/.config");
+    put(home + "/gitconfig", "[user]\n\tname = Ssh Test\n\temail = ssh@example.invalid\n"
+                             "[init]\n\tdefaultBranch = main\n[gc]\n\tauto = 0\n");
+    npSetEnv("HOME", home);
+    npSetEnv("XDG_CONFIG_HOME", home + "/.config");
+    npSetEnv("GIT_CONFIG_GLOBAL", home + "/gitconfig");
+    qputenv("GIT_CONFIG_NOSYSTEM", "1");
+    for (const char *v : {"GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_SSH",
+                          "GIT_SSH_COMMAND", "GIT_ASKPASS", "SSH_ASKPASS", "SSH_ASKPASS_REQUIRE"})
+        qunsetenv(v);
+    if (!git(root, {"--version"}).ok) {
+        std::printf("SKIP: git is not installed\n\n0 passed, 0 failed\n");
+        return 0;
+    }
+    testKeyFiles(root);
+    testCommands(root);
+    testAskpass();
+    testServer(root);
+    std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
+    return g_fail == 0 ? 0 : 1;
+}

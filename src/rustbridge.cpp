@@ -532,4 +532,11 @@ bool officeKindForPath(const QString &path, OfficeKind *kind) {
     return true;
 }
 
+int sshKeyUnlocks(const QByteArray &keyFile, const QByteArray &passphrase) {
+    return npc_ssh_key_unlocks(reinterpret_cast<const unsigned char *>(keyFile.constData()),
+                               size_t(keyFile.size()),
+                               reinterpret_cast<const unsigned char *>(passphrase.constData()),
+                               size_t(passphrase.size()));
+}
+
 } // namespace RustCore

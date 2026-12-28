@@ -3153,18 +3153,27 @@ void GitToolWidget::showConnectDialog(const QString &url) {
         if (e)
             e->cancelRunning();
     });
+    // The repository's own key, preselected: Connect keeps it unless changed.
+    auto keyBefore = std::make_shared<QString>();
+    if (e)
+        e->sshKey([dp, keyBefore](const QString &key, const QString &) {
+            *keyBefore = key;
+            if (dp && !key.isEmpty())
+                dp->setSshKey(key);
+        });
     connect(dlg, &GitConnectDialog::testRequested, this, [e, dp](const QString &u) {
         if (!e || !dp)
             return;
         dp->setBusy(true, tr("Checking %1...").arg(u));
-        e->testRemote(u, [dp](const GitOutcome &o) {
+        const bool https = dp->isHttps();
+        e->testRemote(u, [dp, https](const GitOutcome &o) {
             if (!dp)
                 return;
             dp->setBusy(false);
             QString text = o.message;
             if (o.ok && text.isEmpty())
                 text = tr("Connected. The repository is there and you can read it.");
-            else if (o.errorKind == QLatin1String(GitErrorKind::NeedsSignIn))
+            else if (o.errorKind == QLatin1String(GitErrorKind::NeedsSignIn) && https)
                 text = tr("The server wants you to sign in. For HTTPS, git asks for your token "
                           "the first time; for SSH, add your public key to your account.");
             else if (o.errorKind == QLatin1String(GitErrorKind::NotFound))
@@ -3174,19 +3183,21 @@ void GitToolWidget::showConnectDialog(const QString &url) {
                 text = tr("Couldn't reach the server. Check your internet connection and the "
                           "address.");
             dp->showResult(text, o.ok ? QStringLiteral("ok") : QStringLiteral("error"));
-        });
+        }, https ? QString() : dp->sshKey());
     });
-    connect(dlg, &GitConnectDialog::submitted, this, [this, e, dp]() {
+    connect(dlg, &GitConnectDialog::submitted, this, [this, e, dp, keyBefore]() {
         if (!e || !dp)
             return;
         const QString name = dp->remoteName(), u = dp->effectiveUrl();
         const bool remember = dp->rememberMe();
+        const bool newKey = !dp->isHttps() && dp->sshKey() != *keyBefore;
+        const QString key = dp->sshKey();
         dp->setBusy(true, tr("Adding %1...").arg(name));
         run([e, name, u](bool, GitEngine::Done d) {
             if (e)
                 e->remoteAdd(name, u, GitSource::Button, d);
         },
-            [this, e, dp, remember](const GitOutcome &o) {
+            [this, e, dp, remember, newKey, key](const GitOutcome &o) {
                 if (!dp)
                     return;
                 dp->setBusy(false);
@@ -3198,6 +3209,11 @@ void GitToolWidget::showConnectDialog(const QString &url) {
                     run([e](bool, GitEngine::Done d) {
                         if (e)
                             e->setupCredentialHelper(GitSource::Button, d);
+                    });
+                if (newKey && e)
+                    run([e, key](bool, GitEngine::Done d) {
+                        if (e)
+                            e->setSshKey(key, GitSource::Button, d);
                     });
                 dp->accept();
             });
@@ -3243,7 +3259,7 @@ void GitToolWidget::showCloneDialog() {
             dp->showResult(o.ok ? tr("Connected. The repository is there and you can read it.")
                                 : o.message,
                            o.ok ? QStringLiteral("ok") : QStringLiteral("error"));
-        });
+        }, dp->isHttps() ? QString() : dp->sshKey(), true);
     });
     connect(dlg, &GitConnectDialog::submitted, this, [self, helper, dp]() {
         if (!dp || !self)
@@ -3259,6 +3275,7 @@ void GitToolWidget::showCloneDialog() {
             return;
         dp->setBusy(true, tr("Cloning..."));
         self->setBusyUi(true, tr("Clone"));
+        const QString key = dp->isHttps() ? QString() : dp->sshKey();
         e->clone(dp->effectiveUrl(), target, GitSource::Button, [self, dp, target](const GitOutcome &o) {
             if (!self)
                 return;
@@ -3276,7 +3293,7 @@ void GitToolWidget::showCloneDialog() {
             self->handleOutcome(o);
             self->openFolder(target);
             emit self->actionCompleted(o);
-        });
+        }, key);
     });
     dlg->open();
 }
@@ -3875,6 +3892,27 @@ void GitToolWidget::onSidebarContextMenu(const QPoint &pos) {
                                    openUrl(QUrl(u));
                                });
         }
+        if (hi.protocol == GitHost::Protocol::Ssh)
+            menu.addAction(tr("SSH key..."), this, [this, e]() {
+                if (!e)
+                    return;
+                QPointer<GitToolWidget> self(this);
+                e->sshKey([self, e](const QString &current, const QString &) {
+                    if (!self)
+                        return;
+                    auto *dlg = new GitSshKeyDialog(self, current);
+                    connect(dlg, &QDialog::accepted, self, [self, e, dlg, current]() {
+                        const QString key = dlg->keyPath();
+                        if (key == current)
+                            return;
+                        self->run([e, key](bool, GitEngine::Done d) {
+                            if (e)
+                                e->setSshKey(key, GitSource::Button, d);
+                        });
+                    });
+                    dlg->open();
+                });
+            });
         menu.addSeparator();
         menu.addAction(tr("Change address..."), this, [this, e, info]() {
             auto *dlg = new GitTextDialog(this, tr("Change address"),

@@ -337,6 +337,19 @@ int main(int argc, char *argv[]) {
     r = call("generate_password", {{"length", 16}, {"count", 2}});
     const QJsonArray pw = res(r).value("passwords").toArray();
     EXPECT("generate_password", pw.size() == 2 && pw.at(0).toString().size() == 16);
+    EXPECT("generate_password reports its bits and what a quantum computer leaves",
+           res(r).value("entropy_bits").toDouble() > 90 &&
+               qAbs(res(r).value("quantum_bits").toDouble() * 2 -
+                    res(r).value("entropy_bits").toDouble()) < 0.11 &&
+               !res(r).value("quantum_safe").toBool());
+    r = call("generate_password", {{"quantum_safe", true}});
+    EXPECT("generate_password quantum_safe: the shortest password reaching 256 bits",
+           res(r).value("quantum_safe").toBool() && res(r).value("entropy_bits").toDouble() >= 256 &&
+               res(r).value("passwords").toArray().at(0).toString().size() == 40);
+    r = call("generate_password", {{"mode", "passphrase"}, {"quantum_safe", true}});
+    EXPECT("generate_password quantum_safe passphrase: 24 words",
+           res(r).value("quantum_safe").toBool() &&
+               res(r).value("passwords").toArray().at(0).toString().split('-').size() == 24);
     r = call("format_text", {{"kind", "json"}, {"text", "{\"a\":1}"}, {"indent", 2}});
     EXPECT("format_json indent 2", res(r).value("text").toString().contains("\n  \"a\""));
     r = call("format_text", {{"kind", "json"}, {"text", "[1,2"}, {"minify", true}});

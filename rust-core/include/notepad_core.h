@@ -327,6 +327,12 @@ void npc_free_ssh_key(SshKeyResult r);
  * (buf untouched). For the password generator's draws. */
 int npc_random_bytes(unsigned char *buf, size_t len);
 
+/* v0.1.142: does `pass` unlock this OpenSSH private key file's bytes?
+ * 1 = yes (or the key isn't locked), 0 = wrong passphrase, -1 = can't tell
+ * (not the OpenSSH format, or an unsupported key type): let ssh decide. */
+int npc_ssh_key_unlocks(const unsigned char *data, size_t len,
+                        const unsigned char *pass, size_t pass_len);
+
 #ifdef __cplusplus
 }
 #endif
