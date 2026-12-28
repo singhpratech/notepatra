@@ -121,11 +121,6 @@ static void put(const QString &path, const QByteArray &bytes, bool exec = false)
                                         QFileDevice::ExeUser);
 }
 
-static QByteArray slurp(const QString &path) {
-    QFile f(path);
-    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
-}
-
 static GitOutcome runAndWait(const std::function<void(GitEngine::Done)> &start, int ms = 120000) {
     auto done = std::make_shared<bool>(false);
     auto out = std::make_shared<GitOutcome>();
