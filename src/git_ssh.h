@@ -1,0 +1,109 @@
+#pragma once
+// SSH keys for Tahni: reading key files (which key, is it locked, its public
+// half), the core.sshCommand that picks one, and GitAskpass, which lets ssh
+// ask Notepatra for a key's passphrase instead of failing.
+//
+// GitAskpass: git's ssh runs with SSH_ASKPASS set to Notepatra's own binary
+// (SSH_ASKPASS_REQUIRE=force). That copy starts in client mode, sends ssh's
+// prompt and a per-job token over a local socket to the running app, and
+// prints the answer for ssh. The passphrase never touches disk, argv or the
+// activity log; only "Enter passphrase for key '…'" prompts are answered.
+
+#include <QByteArray>
+#include <QList>
+#include <QPair>
+#include <QString>
+
+#include <functional>
+#include <memory>
+
+namespace GitSsh {
+
+struct KeyInfo {
+    QString path;              // the private key file
+    bool isPrivateKey = false; // an SSH private key this can read
+    bool encrypted = false;    // locked with a passphrase
+    bool opensshFormat = false;
+    QString type;        // "ED25519", "RSA", "ECDSA", ... ("" if unknown)
+    QString publicLine;  // "ssh-ed25519 AAAA… comment", "" if unknown
+    QString fingerprint; // "SHA256:…", "" if unknown
+    // Other users can read or write it: ssh refuses such a key file
+    // ("UNPROTECTED PRIVATE KEY FILE"). Never set on Windows.
+    bool tooOpen = false;
+};
+
+// Reads at most 64 KiB; never the passphrase-protected part.
+KeyInfo inspect(const QString &path);
+// chmod 600: true when the file is private afterwards (a FAT USB stick or
+// a shared drive may not keep permissions).
+bool makePrivate(const QString &path);
+// The private keys in a folder (any file name), sorted by name.
+QList<KeyInfo> keysIn(const QString &dir);
+QString defaultKeyDir(); // ~/.ssh
+// The key files ssh tries when none is chosen, in its order.
+QStringList defaultKeyNames();
+// "ssh -i '<key>' -o IdentitiesOnly=yes", quoted for the shell git uses.
+QString commandForKey(const QString &keyPath);
+// The -i file in an ssh command ("" if none), ~ expanded.
+QString keyFromCommand(const QString &sshCommand);
+// The key named in ssh's "Enter passphrase for key '…': " prompt, "" for
+// any other prompt (host keys, passwords, PINs).
+QString promptKey(const QString &prompt);
+
+} // namespace GitSsh
+
+struct GitAskpassRequest {
+    QString keyPath;
+    QString prompt;
+    QString purpose; // the action that needs it ("Push to origin")
+};
+
+// One question from ssh, answered once.
+class GitAskpassPrompt {
+  public:
+    GitAskpassRequest request;
+    // remember: keep it in memory until Notepatra quits (never on disk).
+    void answer(const QByteArray &secret, bool remember);
+    void refuse(); // the user cancelled
+    bool isOpen() const;
+    // ssh stopped waiting (Cancel, the time limit): close the dialog.
+    std::function<void()> onClosed;
+
+    // GitAskpass's side: sends the answer to ssh.
+    std::function<void(bool, const QByteArray &, bool)> m_reply;
+    bool m_open = true;
+};
+
+class GitAskpass {
+  public:
+    using Provider = std::function<void(std::shared_ptr<GitAskpassPrompt>)>;
+    // GUI thread. program: a binary whose main() calls runClient() when
+    // isClientInvocation() (Notepatra's main.cpp, or a test's). Until this
+    // is called, or when the local server can't start, ssh runs in batch
+    // mode as before.
+    static bool enable(const QString &program);
+    // Who asks the user (Tahni's passphrase dialog). Without one, every
+    // prompt is refused.
+    static void setProvider(Provider provider);
+    static void disable();
+    static bool enabled();
+
+    // Job side, any thread. A ticket per job: the env its ssh runs with,
+    // whether a prompt is on screen (time limits pause), and whether the
+    // user cancelled one.
+    static QString openTicket(const QString &purpose);
+    static void closeTicket(const QString &token);
+    // The key the job's ssh command names (-i): ssh cuts the path in its
+    // prompt at 100 bytes, so a cut-off prompt is matched back to this.
+    static void setTicketKey(const QString &token, const QString &keyPath);
+    static QList<QPair<QString, QString>> env(const QString &token);
+    static bool waiting(const QString &token);
+    static bool declined(const QString &token);
+
+    static bool hasRemembered(const QString &keyPath);
+    static void forgetAll();
+
+    // Client mode: main() runs this before anything else.
+    static bool isClientInvocation(int argc, char **argv);
+    static int runClient(int argc, char **argv);
+};

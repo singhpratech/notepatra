@@ -83,9 +83,7 @@ public:
     bool writeSshKeyTo(const QString &path);
 
 signals:
-    // Insert at the caret of the active editor tab.
-    void insertRequested(const QString &text);
-    // Open the current batch as a new untitled editor tab.
+    // Insert into a new untitled editor tab (never an open file).
     void newTabRequested(const QString &text);
     // Transient message for the main-window status bar.
     void statusMessage(const QString &text);
@@ -119,6 +117,7 @@ private:
     QWidget *buildPassphraseGroup();
     QWidget *buildRail();
     QWidget *buildSshPage();
+    void applyQuantumSafe();
     void applyRailState();
     void clearSshResult();
     void saveSshPrivateKey();
@@ -130,7 +129,10 @@ private:
     QPlainTextEdit *m_out = nullptr;
     StrengthBar    *m_bar = nullptr;
     QLabel         *m_entropy = nullptr;
+    QLabel         *m_quantum = nullptr;   // "131 bits against a quantum computer"
     QLabel         *m_status = nullptr;
+    QPushButton    *m_quantumChars = nullptr;
+    QPushButton    *m_quantumWords = nullptr;
 
     QWidget        *m_charsGroup = nullptr;
     QWidget        *m_phraseGroup = nullptr;
@@ -152,7 +154,6 @@ private:
     QCheckBox      *m_appendDigits = nullptr;
 
     QPushButton    *m_copyBtn = nullptr;
-    QPushButton    *m_insertBtn = nullptr;
     QPushButton    *m_newTabBtn = nullptr;
 
     // ── Rail + stack ───────────────────────────────────────────────
@@ -174,7 +175,6 @@ private:
     QPlainTextEdit *m_sshPublic = nullptr;
     QLabel         *m_sshFingerprint = nullptr;
     QPushButton    *m_sshCopyPubBtn = nullptr;
-    QPushButton    *m_sshInsertBtn = nullptr;
     QPushButton    *m_sshNewTabBtn = nullptr;
     QPushButton    *m_sshSaveBtn = nullptr;
     QCheckBox      *m_sshShowPrivate = nullptr;

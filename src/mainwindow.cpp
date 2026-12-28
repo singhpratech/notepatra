@@ -32,6 +32,7 @@
 #include <QSaveFile>
 #include <QCryptographicHash>
 #include <QTemporaryFile>
+#include <cmath>
 #include <QPointer>
 #include <QScopeGuard>
 #include <QFutureWatcher>
@@ -3355,6 +3356,14 @@ MainWindow::MainWindow(bool standaloneNoSession)
                     o.separator = a.value(QLatin1String("separator")).toString().at(0);
                 o.capitalise = a.value(QLatin1String("capitalise")).toBool();
                 o.appendDigits = a.value(QLatin1String("append_digits")).toBool();
+                if (a.value(QLatin1String("quantum_safe")).toBool()) {
+                    const int n = PasswordGen::quantumSafeSize(o);
+                    if (n == 0) {
+                        *err = QStringLiteral("these settings can't reach 256 bits");
+                        return r;
+                    }
+                    (o.mode == PasswordGen::Mode::Passphrase ? o.words : o.length) = n;
+                }
                 if (const QString v = PasswordGen::validate(o); !v.isEmpty()) {
                     *err = v;
                     return r;
@@ -3364,6 +3373,11 @@ MainWindow::MainWindow(bool standaloneNoSession)
                      PasswordGen::generateMany(o, a.value(QLatin1String("count")).toInt(1)))
                     out.append(p);
                 r[QStringLiteral("passwords")] = out;
+                const double bits = PasswordGen::entropyBits(o);
+                r[QStringLiteral("entropy_bits")] = std::round(bits * 10.0) / 10.0;
+                r[QStringLiteral("quantum_bits")] =
+                    std::round(PasswordGen::quantumBits(bits) * 10.0) / 10.0;
+                r[QStringLiteral("quantum_safe")] = bits >= PasswordGen::kQuantumSafeBits;
             } else if (op == QLatin1String("diagram_template")) {
                 r[QStringLiteral("source")] = DiagramEditor::templateSource(
                     a.value(QLatin1String("template")).toString());
@@ -7027,29 +7041,6 @@ int MainWindow::newPasswordTab() {
     if (m_passwordAct)
         connect(gen, &QObject::destroyed, m_passwordAct,
                 [act = m_passwordAct]() { act->setChecked(false); });
-    connect(gen, &PasswordGenPanel::insertRequested, this,
-            [this](const QString &text) {
-        // NOT currentEditor(): the Password panel is the current tab
-        // whenever its own button is clickable, so that is always null.
-        Editor *target = m_lastEditor;
-        if (!target) {
-            for (int i = 0; i < m_tabs->count(); ++i) {
-                if (Editor *ed = m_tabs->editorAt(i)) { target = ed; break; }
-            }
-        }
-        if (!target) {
-            statusBar()->showMessage(tr("No editor tab to insert into — "
-                                        "open a file first."), 4000);
-            return;
-        }
-        target->insert(text);
-        const int idx = m_tabs->indexOf(target);
-        if (idx >= 0) m_tabs->setCurrentIndex(idx);
-        statusBar()->showMessage(
-            tr("Inserted into \"%1\". It is an editor buffer now — it will be "
-               "written to the session file if you leave it open.")
-                .arg(idx >= 0 ? m_tabs->tabText(idx) : QString()), 6000);
-    });
     connect(gen, &PasswordGenPanel::newTabRequested, this,
             [this](const QString &text) {
         newFile();

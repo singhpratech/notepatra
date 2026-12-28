@@ -2,6 +2,7 @@
 #include "gittool_dialogs.h"
 
 #include "git_host.h"
+#include "rustbridge.h"
 #include "theme_detect.h"
 
 #include <QApplication>
@@ -12,6 +13,7 @@
 #include <QButtonGroup>
 #include <QCheckBox>
 #include <QClipboard>
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
@@ -720,6 +722,373 @@ QString GitTextDialog::value() const {
     return m_edit->text().trimmed();
 }
 
+// ── SSH keys ───────────────────────────────────────────────────────────
+
+namespace {
+QString keySummary(const GitSsh::KeyInfo &k) {
+    QStringList bits;
+    if (!k.type.isEmpty())
+        bits << k.type;
+    if (!k.fingerprint.isEmpty())
+        bits << k.fingerprint;
+    return bits.join(QStringLiteral(" \u00B7 "));
+}
+} // namespace
+
+GitSshKeyPicker::GitSshKeyPicker(QWidget *parent) : QWidget(parent) {
+    setObjectName(QStringLiteral("sshKeyPicker"));
+    auto *col = new QVBoxLayout(this);
+    col->setContentsMargins(0, 0, 0, 0);
+    auto *row = new QHBoxLayout;
+    auto *label = new QLabel(tr("SSH key:"));
+    row->addWidget(label);
+    m_combo = new QComboBox;
+    m_combo->setObjectName(QStringLiteral("sshKeyChoice"));
+    m_combo->setAccessibleName(tr("SSH key"));
+    m_combo->setToolTip(tr("The private key git signs in with. The list shows every key in "
+                           "%1; Browse picks one from anywhere else.")
+                            .arg(QDir::toNativeSeparators(GitSsh::defaultKeyDir())));
+    m_combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_combo->setMinimumContentsLength(28);
+    label->setBuddy(m_combo);
+    row->addWidget(m_combo, 1);
+    auto *browse = makeButton(tr("Browse..."));
+    browse->setObjectName(QStringLiteral("sshKeyBrowse"));
+    browse->setToolTip(tr("Choose a private key file from anywhere on this computer."));
+    row->addWidget(browse);
+    col->addLayout(row);
+    m_details = new QLabel;
+    m_details->setObjectName(QStringLiteral("sshKeyInUse"));
+    m_details->setWordWrap(true);
+    m_details->setProperty("muted", true);
+    m_details->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    col->addWidget(m_details);
+    auto *fixRow = new QHBoxLayout;
+    m_fixBtn = makeButton(tr("Make it private"));
+    m_fixBtn->setObjectName(QStringLiteral("sshKeyMakePrivate"));
+    m_fixBtn->setToolTip(tr("Lets only you read the key file (chmod 600). ssh refuses a key "
+                            "that other people on this computer can read."));
+    m_fixBtn->hide();
+    fixRow->addWidget(m_fixBtn);
+    fixRow->addStretch();
+    col->addLayout(fixRow);
+    connect(m_fixBtn, &QPushButton::clicked, this, [this]() {
+        const QString path = keyPath();
+        if (path.isEmpty())
+            return;
+        if (!GitSsh::makePrivate(path))
+            m_error = tr("This folder doesn't keep file permissions (a USB stick or a shared "
+                         "drive?). Copy the key into %1 or another folder of yours, then "
+                         "choose it there.")
+                          .arg(QDir::toNativeSeparators(GitSsh::defaultKeyDir()));
+        updateDetails();
+        emit changed();
+    });
+    connect(browse, &QPushButton::clicked, this, &GitSshKeyPicker::browse);
+    connect(m_combo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this]() {
+        m_error.clear();
+        updateDetails();
+        emit changed();
+    });
+    refill(QString());
+}
+
+QString GitSshKeyPicker::keyPath() const {
+    return m_combo->currentData().toString();
+}
+
+void GitSshKeyPicker::setKeyPath(const QString &path) {
+    refill(path);
+}
+
+void GitSshKeyPicker::refill(const QString &select) {
+    const QSignalBlocker block(m_combo);
+    m_combo->clear();
+    m_combo->addItem(tr("Let ssh choose (ssh-agent, ~/.ssh/config, the usual key files)"),
+                     QString());
+    QStringList paths;
+    for (const GitSsh::KeyInfo &k : GitSsh::keysIn(GitSsh::defaultKeyDir())) {
+        QString text = QFileInfo(k.path).fileName();
+        if (!k.type.isEmpty())
+            text += QStringLiteral(" \u2014 ") + k.type;
+        if (k.encrypted)
+            text += QStringLiteral(" \u00B7 ") + tr("passphrase");
+        m_combo->addItem(text, k.path);
+        paths << QFileInfo(k.path).absoluteFilePath();
+    }
+    int index = 0;
+    if (!select.isEmpty()) {
+        const QString abs = QFileInfo(select).absoluteFilePath();
+        index = paths.indexOf(abs) + 1;
+        if (index == 0) {
+            const GitSsh::KeyInfo k = GitSsh::inspect(select);
+            QString text = QDir::toNativeSeparators(select);
+            if (k.encrypted)
+                text += QStringLiteral(" \u00B7 ") + tr("passphrase");
+            m_combo->addItem(text, select);
+            index = m_combo->count() - 1;
+        }
+    }
+    m_combo->setCurrentIndex(index);
+    updateDetails();
+}
+
+void GitSshKeyPicker::browse() {
+    QString file = QFileDialog::getOpenFileName(this, tr("Choose your SSH private key"),
+                                                GitSsh::defaultKeyDir());
+    if (file.isEmpty())
+        return;
+    if (file.endsWith(QLatin1String(".pub"))) {
+        const QString priv = file.left(file.size() - 4);
+        if (!QFileInfo(priv).isFile()) {
+            m_error = tr("%1 is the public half. Choose the private key file next to it (the "
+                         "same name without .pub).")
+                          .arg(QDir::toNativeSeparators(file));
+            updateDetails();
+            return;
+        }
+        file = priv;
+    }
+    if (!GitSsh::inspect(file).isPrivateKey) {
+        m_error = tr("%1 isn't an SSH private key.").arg(QDir::toNativeSeparators(file));
+        updateDetails();
+        return;
+    }
+    m_error.clear();
+    refill(file);
+    emit changed();
+}
+
+QString GitSshKeyPicker::publicLine() const {
+    const QString path = keyPath();
+    if (!path.isEmpty())
+        return GitSsh::inspect(path).publicLine;
+    const QDir dir(GitSsh::defaultKeyDir());
+    for (const char *name : {"id_ed25519", "id_ecdsa", "id_rsa"}) {
+        const GitSsh::KeyInfo k = GitSsh::inspect(dir.filePath(QLatin1String(name)));
+        if (!k.publicLine.isEmpty())
+            return k.publicLine;
+        QFile pub(dir.filePath(QLatin1String(name) + QStringLiteral(".pub")));
+        if (pub.open(QIODevice::ReadOnly))
+            return QString::fromUtf8(pub.readAll()).trimmed();
+    }
+    return QString();
+}
+
+void GitSshKeyPicker::updateDetails() {
+    const GitUiPalette p = gitUiPalette();
+    m_fixBtn->hide();
+    if (!m_error.isEmpty()) {
+        m_details->setStyleSheet(QStringLiteral("color: %1;").arg(p.error));
+        m_details->setText(m_error);
+        return;
+    }
+    m_details->setStyleSheet(QString());
+    const QString path = keyPath();
+    if (path.isEmpty()) {
+        QStringList found;
+        const QDir dir(GitSsh::defaultKeyDir());
+        for (const QString &name : GitSsh::defaultKeyNames())
+            if (QFileInfo(dir.filePath(name)).isFile())
+                found << name;
+        m_details->setText(
+            found.isEmpty()
+                ? tr("No usual key file (id_ed25519, id_rsa...) in %1. Choose your key above, "
+                     "or create one with Key Gen.")
+                      .arg(QDir::toNativeSeparators(GitSsh::defaultKeyDir()))
+                : tr("ssh tries the keys in ssh-agent, then %1.").arg(found.join(QStringLiteral(", "))));
+        return;
+    }
+    const GitSsh::KeyInfo k = GitSsh::inspect(path);
+    QString text = QDir::toNativeSeparators(path);
+    const QString summary = keySummary(k);
+    if (!summary.isEmpty())
+        text += QStringLiteral("\n") + summary;
+    text += QStringLiteral("\n") +
+            (k.encrypted ? tr("Locked with a passphrase: Notepatra asks for it when it connects.")
+                         : tr("No passphrase."));
+    if (k.tooOpen) {
+        text += QStringLiteral("\n") + tr("Other people on this computer can read this key "
+                                          "file, so ssh won't use it. Make it private first.");
+        m_details->setStyleSheet(QStringLiteral("color: %1;").arg(p.warning));
+        m_fixBtn->show();
+    }
+    m_details->setText(text);
+}
+
+GitPassphraseDialog::GitPassphraseDialog(QWidget *parent,
+                                         std::shared_ptr<GitAskpassPrompt> prompt)
+    : QDialog(parent), m_prompt(std::move(prompt)) {
+    setObjectName(QStringLiteral("gitPassphraseDialog"));
+    prepare(this, tr("Unlock SSH key"));
+    const GitAskpassRequest &req = m_prompt->request;
+    const GitSsh::KeyInfo key = GitSsh::inspect(req.keyPath);
+    m_checkable = key.opensshFormat;
+    auto *lay = new QVBoxLayout(this);
+    auto *intro = new QLabel(
+        req.purpose.isEmpty()
+            ? tr("Your SSH key is locked with a passphrase. Type it so git can sign in to the "
+                 "server.")
+            : tr("Your SSH key is locked with a passphrase. Type it so git can sign in to the "
+                 "server (%1).")
+                  .arg(req.purpose));
+    intro->setTextFormat(Qt::PlainText);
+    intro->setWordWrap(true);
+    intro->setMinimumWidth(380);
+    lay->addWidget(intro);
+    QString keyText = QDir::toNativeSeparators(req.keyPath);
+    const QString summary = keySummary(key);
+    if (!summary.isEmpty())
+        keyText += QStringLiteral("\n") + summary;
+    auto *keyLabel = mutedLabel(keyText);
+    keyLabel->setObjectName(QStringLiteral("passphraseKey"));
+    keyLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    lay->addWidget(keyLabel);
+    auto *row = new QHBoxLayout;
+    auto *passLabel = new QLabel(tr("Passphrase:"));
+    row->addWidget(passLabel);
+    m_pass = new QLineEdit;
+    m_pass->setObjectName(QStringLiteral("passphraseValue"));
+    m_pass->setEchoMode(QLineEdit::Password);
+    m_pass->setAccessibleName(tr("Passphrase"));
+    passLabel->setBuddy(m_pass);
+    row->addWidget(m_pass, 1);
+    auto *show = new QCheckBox(tr("Show"));
+    show->setObjectName(QStringLiteral("passphraseShow"));
+    show->setToolTip(tr("Show the passphrase as you type it."));
+    row->addWidget(show);
+    lay->addLayout(row);
+    m_remember = new QCheckBox(tr("Remember it until I quit Notepatra (kept in memory only, "
+                                  "never saved)"));
+    m_remember->setObjectName(QStringLiteral("passphraseRemember"));
+    m_remember->setChecked(m_checkable);
+    m_remember->setVisible(m_checkable);
+    m_remember->setToolTip(tr("Fetch, Pull and Push won't ask again until you quit. Quitting "
+                              "forgets it."));
+    lay->addWidget(m_remember);
+    if (!m_checkable)
+        lay->addWidget(mutedLabel(tr("This key's older file format can't be checked here: if "
+                                     "the passphrase is wrong, ssh asks again.")));
+    m_error = new QLabel;
+    m_error->setObjectName(QStringLiteral("passphraseError"));
+    m_error->setWordWrap(true);
+    m_error->setStyleSheet(QStringLiteral("color: %1;").arg(gitUiPalette().error));
+    m_error->hide();
+    lay->addWidget(m_error);
+    auto *buttons = new QHBoxLayout;
+    buttons->addStretch();
+    auto *cancel = makeButton(tr("Cancel"));
+    cancel->setObjectName(QStringLiteral("passphraseCancel"));
+    cancel->setToolTip(tr("Don't unlock the key: this connection fails."));
+    auto *ok = makeButton(tr("Unlock"), QStringLiteral("primary"));
+    ok->setObjectName(QStringLiteral("passphraseOk"));
+    ok->setToolTip(tr("Check the passphrase and hand it to ssh for this connection."));
+    buttons->addWidget(cancel);
+    buttons->addWidget(ok);
+    lay->addLayout(buttons);
+    connect(show, &QCheckBox::toggled, this, [this](bool on) {
+        m_pass->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password);
+    });
+    connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
+    connect(ok, &QPushButton::clicked, this, &GitPassphraseDialog::unlock);
+    connect(this, &QDialog::rejected, this, [this]() { m_prompt->refuse(); });
+    QPointer<GitPassphraseDialog> self(this);
+    m_prompt->onClosed = [self]() {
+        if (self)
+            self->reject();
+    };
+    m_pass->setFocus();
+    enterPresses(this, ok);
+}
+
+GitPassphraseDialog::~GitPassphraseDialog() {
+    m_prompt->onClosed = nullptr;
+    m_prompt->refuse();
+    if (m_pass)
+        m_pass->clear();
+}
+
+void GitPassphraseDialog::unlock() {
+    QByteArray pass = m_pass->text().toUtf8();
+    auto showError = [this](const QString &text) {
+        m_error->setText(text);
+        m_error->show();
+        m_pass->selectAll();
+        m_pass->setFocus();
+    };
+    if (pass.isEmpty()) {
+        showError(tr("Type the key's passphrase."));
+        return;
+    }
+    int verdict = -1;
+    QFile f(m_prompt->request.keyPath);
+    if (m_checkable && f.size() <= 64 * 1024 && f.open(QIODevice::ReadOnly)) {
+        QByteArray bytes = f.readAll();
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        verdict = RustCore::sshKeyUnlocks(bytes, pass);
+        QApplication::restoreOverrideCursor();
+        bytes.fill('\0');
+    }
+    if (verdict == 0) {
+        pass.fill('\0');
+        showError(tr("That passphrase doesn't unlock this key. Check it (Caps Lock?) and try "
+                     "again."));
+        return;
+    }
+    m_prompt->answer(pass, verdict == 1 && m_remember->isChecked());
+    pass.fill('\0');
+    m_pass->clear();
+    accept();
+}
+
+void GitPassphraseDialog::install() {
+    GitAskpass::setProvider([](std::shared_ptr<GitAskpassPrompt> prompt) {
+        QWidget *parent = QApplication::activeModalWidget();
+        if (!parent)
+            parent = QApplication::activeWindow();
+        if (!parent)
+            for (QWidget *w : QApplication::topLevelWidgets())
+                if (w->isVisible() && w->inherits("QMainWindow")) {
+                    parent = w;
+                    break;
+                }
+        auto *d = new GitPassphraseDialog(parent, std::move(prompt));
+        d->open();
+        d->raise();
+        d->activateWindow();
+    });
+}
+
+GitSshKeyDialog::GitSshKeyDialog(QWidget *parent, const QString &current) : QDialog(parent) {
+    setObjectName(QStringLiteral("gitSshKeyDialog"));
+    prepare(this, tr("SSH key for this repository"));
+    auto *lay = new QVBoxLayout(this);
+    lay->addWidget(mutedLabel(tr("Fetch, Pull and Push over SSH sign in with this key, here and "
+                                 "in your terminal (git's core.sshCommand). You can undo the "
+                                 "change in History.")));
+    m_picker = new GitSshKeyPicker;
+    m_picker->setKeyPath(current);
+    m_picker->setMinimumWidth(460);
+    lay->addWidget(m_picker);
+    auto *buttons = new QHBoxLayout;
+    buttons->addStretch();
+    auto *cancel = makeButton(tr("Cancel"));
+    cancel->setToolTip(tr("Close without changing anything."));
+    auto *ok = makeButton(tr("Use this key"), QStringLiteral("primary"));
+    ok->setObjectName(QStringLiteral("sshKeyOk"));
+    ok->setToolTip(tr("Save the choice in this repository's git settings."));
+    buttons->addWidget(cancel);
+    buttons->addWidget(ok);
+    lay->addLayout(buttons);
+    connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
+    connect(ok, &QPushButton::clicked, this, &QDialog::accept);
+    enterPresses(this, ok);
+}
+
+QString GitSshKeyDialog::keyPath() const {
+    return m_picker->keyPath();
+}
+
 // ── Connect a remote / Clone ───────────────────────────────────────────
 
 GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &suggestedName,
@@ -806,10 +1175,8 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
     m_sshBox = new QFrame;
     m_sshBox->setObjectName(QStringLiteral("gitCard"));
     auto *sl = new QVBoxLayout(m_sshBox);
-    m_keyLabel = new QLabel;
-    m_keyLabel->setObjectName(QStringLiteral("sshKeyInUse"));
-    m_keyLabel->setWordWrap(true);
-    sl->addWidget(m_keyLabel);
+    m_keyPicker = new GitSshKeyPicker;
+    sl->addWidget(m_keyPicker);
     auto *keyRow = new QHBoxLayout;
     auto *keyGen = makeButton(tr("Create a key with Key Gen"));
     keyGen->setObjectName(QStringLiteral("openKeyGen"));
@@ -832,13 +1199,15 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
     lay->addWidget(m_sshBox);
     connect(keyGen, &QPushButton::clicked, this, &GitConnectDialog::keyGenRequested);
     connect(m_copyKeyBtn, &QPushButton::clicked, this, [this]() {
-        QFile f(sshKeyPath());
-        if (f.open(QIODevice::ReadOnly)) {
-            QApplication::clipboard()->setText(QString::fromUtf8(f.readAll()).trimmed());
-            showResult(tr("Public key copied. Paste it into your host's SSH key settings."),
-                       QStringLiteral("ok"));
-        }
+        const QString line = m_keyPicker->publicLine();
+        if (line.isEmpty())
+            return;
+        QApplication::clipboard()->setText(line);
+        showResult(tr("Public key copied. Paste it into your host's SSH key settings."),
+                   QStringLiteral("ok"));
     });
+    connect(m_keyPicker, &GitSshKeyPicker::changed, this,
+            [this]() { m_copyKeyBtn->setEnabled(!m_keyPicker->publicLine().isEmpty()); });
     connect(m_keyPageBtn, &QPushButton::clicked, this, [this]() {
         const QUrl page = GitHost::sshKeyPage(GitHost::detect(m_url->text()));
         if (page.isValid())
@@ -964,14 +1333,13 @@ QString GitConnectDialog::cloneTarget() const {
     return m_target ? m_target->text().trimmed() : QString();
 }
 
-QString GitConnectDialog::sshKeyPath() const {
-    const QDir ssh(QDir::home().filePath(QStringLiteral(".ssh")));
-    for (const char *name : {"id_ed25519.pub", "id_ecdsa.pub", "id_rsa.pub"}) {
-        const QString p = ssh.filePath(QLatin1String(name));
-        if (QFileInfo::exists(p))
-            return p;
-    }
-    return QString();
+QString GitConnectDialog::sshKey() const {
+    return m_keyPicker->keyPath();
+}
+
+void GitConnectDialog::setSshKey(const QString &path) {
+    m_keyPicker->setKeyPath(path);
+    m_copyKeyBtn->setEnabled(!m_keyPicker->publicLine().isEmpty());
 }
 
 void GitConnectDialog::setHttps(bool https) {
@@ -1012,15 +1380,7 @@ void GitConnectDialog::updateDetection() {
     m_sshBtn->setEnabled(!local);
     m_httpsBox->setVisible(!local && m_https);
     m_sshBox->setVisible(!local && !m_https);
-    const QString key = sshKeyPath();
-    if (key.isEmpty())
-        m_keyLabel->setText(tr("No SSH key found in %1. Create one with Key Gen, then add its "
-                               "public half to your account.")
-                                .arg(QDir::toNativeSeparators(
-                                    QDir::home().filePath(QStringLiteral(".ssh")))));
-    else
-        m_keyLabel->setText(tr("Key in use: %1").arg(QDir::toNativeSeparators(key)));
-    m_copyKeyBtn->setEnabled(!key.isEmpty());
+    m_copyKeyBtn->setEnabled(!m_keyPicker->publicLine().isEmpty());
     const QUrl page = GitHost::sshKeyPage(i);
     m_keyPageBtn->setVisible(page.isValid());
     m_keyPageBtn->setText(tr("Open %1's Add SSH key page").arg(GitHost::kindName(i.kind)));

@@ -32,6 +32,7 @@ struct GitRunOptions {
     QList<QPair<QString, QString>> env;
     QString cwd;         // default: the repository root
     QStringList preArgs; // before the subcommand ("-c", "x=y"), not in the record
+    QString sshCommand;  // network: this ssh command, not core.sshCommand
 };
 
 struct GitRunResult {
@@ -74,6 +75,9 @@ struct GitWorkSnapshot {
 class GitJobContext {
   public:
     GitJobContext(GitEngine *engine, std::shared_ptr<GitEngineCore> core);
+    ~GitJobContext();
+    GitJobContext(const GitJobContext &) = delete;
+    GitJobContext &operator=(const GitJobContext &) = delete;
 
     GitRunResult git(const QStringList &args, const GitRunOptions &o = GitRunOptions());
     // Same, recorded in the activity entry.
@@ -159,6 +163,10 @@ class GitJobContext {
 
     void progress(const QString &text, int percent);
     void started(const QString &title);
+    // What the passphrase dialog says the key is for (set by started()).
+    void setTitle(const QString &title) {
+        m_title = title;
+    }
 
     QVector<GitCommandRecord> commands;
     // What a post-checkout hook said when it failed after its command had
@@ -170,6 +178,8 @@ class GitJobContext {
     QProcessEnvironment baseEnv(const GitRunOptions &o);
     GitEngine *m_engine;
     std::shared_ptr<GitEngineCore> m_core;
+    QString m_title;    // the action, for the passphrase dialog
+    QString m_askToken; // GitAskpass ticket, opened by the first ssh call
 };
 
 namespace GitEngineDetail {

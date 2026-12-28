@@ -67,8 +67,8 @@ static T *byText(QWidget *root, const char *source) {
     return nullptr;
 }
 
-// Two pages carry a button reading "Insert into editor" — the password one
-// and the SSH one — so a label alone is ambiguous. Take the showing one.
+// Two pages carry a button reading "Insert into a new tab" — the password
+// one and the SSH one — so a label alone is ambiguous. Take the showing one.
 template <typename T>
 static T *byShownText(QWidget *root, const char *source) {
     const QString text = ui(source);
@@ -421,17 +421,16 @@ int main(int argc, char **argv) {
 
     std::printf("\n— signals ────────────────────────────────────────\n");
     {
-        QSignalSpy insertSpy(&panel, &PasswordGenPanel::insertRequested);
         QSignalSpy tabSpy(&panel, &PasswordGenPanel::newTabRequested);
-        auto *insert = byShownText<QPushButton>(&panel, "Insert into editor");
-        auto *newTab = byShownText<QPushButton>(&panel, "Open in new tab");
-        check("both hand-off buttons exist", insert && newTab);
-        if (insert) insert->click();
+        auto *newTab = byShownText<QPushButton>(&panel, "Insert into a new tab");
+        check("the hand-off button exists", newTab);
+        // v0.1.142: Insert never goes into an open file, so the
+        // insert-at-caret button and its twin are gone.
+        check("no insert-at-caret button, no second new-tab button",
+              !byText<QPushButton>(&panel, "Insert into editor") &&
+                  !byText<QPushButton>(&panel, "Open in new tab"));
         if (newTab) newTab->click();
-        check("Insert emits the current value with it",
-              insertSpy.size() == 1 &&
-                  insertSpy.at(0).at(0).toString() == panel.currentText());
-        check("Open in new tab emits the current value with it",
+        check("Insert into a new tab emits the current value with it",
               tabSpy.size() == 1 &&
                   tabSpy.at(0).at(0).toString() == panel.currentText());
     }

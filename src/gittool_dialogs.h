@@ -8,6 +8,7 @@
 
 #include "git_activity.h"
 #include "git_engine.h"
+#include "git_ssh.h"
 
 #include <QDialog>
 #include <QStyledItemDelegate>
@@ -146,6 +147,61 @@ class GitTextDialog : public QDialog {
     QLineEdit *m_edit = nullptr;
 };
 
+// Which SSH private key to sign in with: "let ssh choose", the keys in
+// ~/.ssh (any file name), or any key file picked with Browse.
+class GitSshKeyPicker : public QWidget {
+    Q_OBJECT
+  public:
+    explicit GitSshKeyPicker(QWidget *parent = nullptr);
+    QString keyPath() const; // "" = ssh chooses
+    void setKeyPath(const QString &path);
+    // The public half to paste into the host: the chosen key's, or the one
+    // ssh tries first. "" when there is none.
+    QString publicLine() const;
+
+  signals:
+    void changed();
+
+  private:
+    void refill(const QString &select);
+    void updateDetails();
+    void browse();
+    QComboBox *m_combo = nullptr;
+    QLabel *m_details = nullptr;
+    QPushButton *m_fixBtn = nullptr;
+    QString m_error;
+};
+
+// ssh asks for a key's passphrase (GitAskpass). Checked against the key
+// file before ssh gets it, so a typo is caught here.
+class GitPassphraseDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitPassphraseDialog(QWidget *parent, std::shared_ptr<GitAskpassPrompt> prompt);
+    ~GitPassphraseDialog() override;
+    // Makes this dialog GitAskpass's provider, over the active window.
+    static void install();
+
+  private:
+    void unlock();
+    std::shared_ptr<GitAskpassPrompt> m_prompt;
+    QLineEdit *m_pass = nullptr;
+    QCheckBox *m_remember = nullptr;
+    QLabel *m_error = nullptr;
+    bool m_checkable = false; // OpenSSH format: the passphrase can be checked here
+};
+
+// The SSH key this repository signs in with (a remote's menu).
+class GitSshKeyDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitSshKeyDialog(QWidget *parent, const QString &current);
+    QString keyPath() const;
+
+  private:
+    GitSshKeyPicker *m_picker = nullptr;
+};
+
 // Connect a remote, or Clone a repository.
 class GitConnectDialog : public QDialog {
     Q_OBJECT
@@ -162,6 +218,9 @@ class GitConnectDialog : public QDialog {
     bool isHttps() const;
     bool rememberMe() const;
     QString cloneTarget() const;
+    // The SSH key chosen ("" = ssh chooses); for SSH addresses only.
+    QString sshKey() const;
+    void setSshKey(const QString &path);
     // Shows the result of a connection test or an action.
     void showResult(const QString &text, const QString &kind);
     void setBusy(bool busy, const QString &text = QString());
@@ -177,7 +236,6 @@ class GitConnectDialog : public QDialog {
   private:
     void updateDetection();
     void setHttps(bool https);
-    QString sshKeyPath() const;
     Mode m_mode;
     QLineEdit *m_name = nullptr;
     QLineEdit *m_url = nullptr;
@@ -186,7 +244,7 @@ class GitConnectDialog : public QDialog {
     QPushButton *m_httpsBtn = nullptr;
     QWidget *m_sshBox = nullptr;
     QWidget *m_httpsBox = nullptr;
-    QLabel *m_keyLabel = nullptr;
+    GitSshKeyPicker *m_keyPicker = nullptr;
     QPushButton *m_keyPageBtn = nullptr;
     QPushButton *m_copyKeyBtn = nullptr;
     QLineEdit *m_user = nullptr;

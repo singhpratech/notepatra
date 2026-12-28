@@ -4215,7 +4215,7 @@ void McpBridge::verbCompute(QLocalSocket *client, int id,
             a[QStringLiteral("words")] = words;
             a[QStringLiteral("count")] = count;
             for (const char *k : {"exclude_lookalikes", "require_each",
-                                  "capitalise", "append_digits"}) {
+                                  "capitalise", "append_digits", "quantum_safe"}) {
                 const bool def = QLatin1String(k) == QLatin1String("require_each");
                 if (!(e = optBool(args, k, def, &b)).isEmpty()) break;
                 a[QLatin1String(k)] = b;

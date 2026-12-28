@@ -195,11 +195,25 @@ Strength strength(double bits) {
     auto label = [](const char *text) {
         return QCoreApplication::translate("PasswordGen", text);
     };
+    if (bits >= kQuantumSafeBits)
+        return { label(QT_TRANSLATE_NOOP("PasswordGen", "Quantum-safe")), 4 };
     if (bits < 40)  return { label(QT_TRANSLATE_NOOP("PasswordGen", "Very weak")), 0 };
     if (bits < 60)  return { label(QT_TRANSLATE_NOOP("PasswordGen", "Weak")),      1 };
     if (bits < 80)  return { label(QT_TRANSLATE_NOOP("PasswordGen", "Fair")),      2 };
     if (bits < 112) return { label(QT_TRANSLATE_NOOP("PasswordGen", "Strong")),    3 };
     return { label(QT_TRANSLATE_NOOP("PasswordGen", "Excellent")), 4 };
+}
+
+int quantumSafeSize(const Options &o) {
+    Options t = o;
+    const bool words = o.mode == Mode::Passphrase;
+    const int lo = words ? kMinWords : kMinLength, hi = words ? kMaxWords : kMaxLength;
+    for (int n = lo; n <= hi; ++n) {
+        (words ? t.words : t.length) = n;
+        if (validate(t).isEmpty() && entropyBits(t) >= kQuantumSafeBits)
+            return n;
+    }
+    return 0;
 }
 
 // Below this, rejection sampling would need more than ~1000 tries on

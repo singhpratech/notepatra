@@ -1586,6 +1586,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_refresh_locks.
     add_executable(test_git_refresh_locks
         test_git_refresh_locks.cpp
         src/git_engine.cpp
+        src/git_ssh.cpp
         src/git_engine_extra.cpp
         src/git_engine_undo.cpp
         src/git_engine_registry.cpp
@@ -3361,6 +3362,7 @@ endif()
 set(NOTEPATRA_MCP_GIT_SOURCES
     src/mcp_bridge_git.cpp
     src/git_engine.cpp
+    src/git_ssh.cpp
     src/git_engine_extra.cpp
     src/git_engine_undo.cpp
     src/git_engine_registry.cpp
@@ -4528,6 +4530,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine.cpp")
     add_executable(test_git_engine
         test_git_engine.cpp
         src/git_engine.cpp
+        src/git_ssh.cpp
         src/git_engine_extra.cpp
         src/git_engine_undo.cpp
         src/git_engine_registry.cpp
@@ -4549,6 +4552,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_undo_fu
     add_executable(test_git_engine_undo_fuzz
         test_git_engine_undo_fuzz.cpp
         src/git_engine.cpp
+        src/git_ssh.cpp
         src/git_engine_extra.cpp
         src/git_engine_undo.cpp
         src/git_engine_registry.cpp
@@ -4581,6 +4585,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_crash.c
     add_executable(test_git_engine_crash
         test_git_engine_crash.cpp
         src/git_engine.cpp
+        src/git_ssh.cpp
         src/git_engine_extra.cpp
         src/git_engine_undo.cpp
         src/git_engine_registry.cpp
@@ -4602,6 +4607,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_concurr
     add_executable(test_git_engine_concurrency
         test_git_engine_concurrency.cpp
         src/git_engine.cpp
+        src/git_ssh.cpp
         src/git_engine_extra.cpp
         src/git_engine_undo.cpp
         src/git_engine_registry.cpp
@@ -4638,6 +4644,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_matrix.
     add_executable(test_git_engine_matrix
         test_git_engine_matrix.cpp
         src/git_engine.cpp
+        src/git_ssh.cpp
         src/git_engine_extra.cpp
         src/git_engine_undo.cpp
         src/git_engine_registry.cpp
@@ -4670,6 +4677,7 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_remote_
     add_executable(test_git_engine_remote_auth
         test_git_engine_remote_auth.cpp
         src/git_engine.cpp
+        src/git_ssh.cpp
         src/git_engine_extra.cpp
         src/git_engine_undo.cpp
         src/git_engine_registry.cpp
@@ -4681,6 +4689,30 @@ if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_engine_remote_
     notepatra_add_qt_test(test_git_engine_remote_auth)
     set_tests_properties(test_git_engine_remote_auth PROPERTIES LABELS "unit;git;engine" TIMEOUT 600)
     message(STATUS "Regression test enabled — target: test_git_engine_remote_auth")
+endif()
+
+# Tahni over SSH with a key the user picks (v0.1.142): key files of any name
+# (locked or not, OpenSSH or PEM, with or without the .pub), core.sshCommand,
+# GitAskpass (ssh asks Notepatra for a passphrase over a local socket), and
+# a real sshd on 127.0.0.1 (Linux): test, clone, push and fetch with a
+# locked key outside ~/.ssh, remember or not, Cancel, a refused key, the
+# time limit pausing, Undo, and the passphrase in no file. Skips the parts
+# whose tools (ssh-keygen, sshd) are missing, saying so.
+if(NOTEPATRA_BUILD_TESTS AND EXISTS "${CMAKE_SOURCE_DIR}/test_git_ssh_keys.cpp")
+    add_executable(test_git_ssh_keys
+        test_git_ssh_keys.cpp
+        src/git_engine.cpp
+        src/git_ssh.cpp
+        src/git_engine_extra.cpp
+        src/git_engine_undo.cpp
+        src/git_engine_registry.cpp
+        src/git_activity.cpp
+        src/atomic_write.cpp
+    )
+    target_include_directories(test_git_ssh_keys PRIVATE ${CMAKE_SOURCE_DIR} ${CMAKE_SOURCE_DIR}/src)
+    target_link_libraries(test_git_ssh_keys PRIVATE Qt5::Core Qt5::Network)
+    notepatra_add_qt_test(test_git_ssh_keys)
+    set_tests_properties(test_git_ssh_keys PROPERTIES LABELS "unit;git;engine" TIMEOUT 300)
 endif()
 
 # Git tool tab (v0.1.141): Tools > Git in a real MainWindow on a temp repo and a

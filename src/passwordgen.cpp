@@ -234,13 +234,23 @@ PasswordGenPanel::PasswordGenPanel(QWidget *parent) : QWidget(parent) {
            "screen and guess how complicated it seems; it measures the size of "
            "the space it was drawn from.\n\n"
            "Bands: under 40 very weak · 40-59 weak · 60-79 fair · "
-           "80-111 strong · 112+ excellent.");
+           "80-111 strong · 112-255 excellent · 256+ quantum-safe.");
     m_entropy->setToolTip(bitsTip);
     m_bar->setToolTip(bitsTip);
     meterRow->addWidget(m_bar, 0);
     meterRow->addWidget(m_entropy, 0);
     meterRow->addStretch(1);
     valueLay->addLayout(meterRow);
+    m_quantum = new QLabel;
+    m_quantum->setObjectName(QStringLiteral("quantumBits"));
+    m_quantum->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_quantum->setToolTip(
+        tr("A quantum computer doesn't make a random password easy to guess. The best "
+           "known attack (Grover's search) halves its strength in bits: 256 bits keeps "
+           "128, as much as a 128-bit key has today.\n\n"
+           "It matters most for a password whose hash could be stolen and attacked "
+           "offline. 256 bits or more is marked Quantum-safe."));
+    valueLay->addWidget(m_quantum);
 
     // ── Pages ──────────────────────────────────────────────────────
     const QString countTip = tr("Generate this many independent passwords at once.");
@@ -304,19 +314,16 @@ PasswordGenPanel::PasswordGenPanel(QWidget *parent) : QWidget(parent) {
     genBtn->setToolTip(tr("Generate a fresh value with the current settings.\n\n"
                           "Changing any setting also regenerates automatically, so "
                           "what is on screen always matches the bits figure above."));
-    m_insertBtn = new QPushButton(tr("Insert into editor"));
-    m_insertBtn->setToolTip(tr("Insert at the caret of the editor tab you were last in.\n\n"
-                               "Once it is in an editor buffer it is no longer covered by "
-                               "this panel's guarantees — an unsaved buffer is written to "
-                               "the session file, and its contents reach the AI context."));
-    m_newTabBtn = new QPushButton(tr("Open in new tab"));
-    m_newTabBtn->setToolTip(tr("Open the whole batch as a new untitled editor tab.\n\n"
+    // Always a new tab, never into a file that is open: a password pasted
+    // into the wrong file is easy to save and hard to notice.
+    m_newTabBtn = new QPushButton(tr("Insert into a new tab"));
+    m_newTabBtn->setToolTip(tr("Opens the value (the whole batch) as a new untitled editor "
+                               "tab. It never goes into a file you have open.\n\n"
                                "Once it is in an editor buffer it is no longer covered by "
                                "this panel's guarantees — an unsaved buffer is written to "
                                "the session file, and its contents reach the AI context."));
     m_newTabBtn->setIcon(style()->standardIcon(QStyle::SP_FileIcon));
     btnRow->addWidget(genBtn);
-    btnRow->addWidget(m_insertBtn);
     btnRow->addWidget(m_newTabBtn);
     btnRow->addStretch(1);
     root->addWidget(m_actionRow);
@@ -347,10 +354,6 @@ PasswordGenPanel::PasswordGenPanel(QWidget *parent) : QWidget(parent) {
 
     connect(genBtn,      &QPushButton::clicked, this, &PasswordGenPanel::regenerate);
     connect(m_copyBtn,   &QPushButton::clicked, this, &PasswordGenPanel::copyToClipboard);
-    connect(m_insertBtn, &QPushButton::clicked, this, [this]() {
-        const QString t = currentText();
-        if (!t.isEmpty()) emit insertRequested(t);
-    });
     connect(m_newTabBtn, &QPushButton::clicked, this, [this]() {
         const QString t = currentText();
         if (!t.isEmpty()) emit newTabRequested(t);
@@ -506,6 +509,13 @@ QWidget *PasswordGenPanel::buildCharactersGroup() {
             m_length,    &QSlider::setValue);
     lenRow->addWidget(m_length, 1);
     lenRow->addWidget(m_lengthBox);
+    m_quantumChars = new QPushButton(tr("Quantum-safe"));
+    m_quantumChars->setObjectName(QStringLiteral("quantumSafeChars"));
+    m_quantumChars->setToolTip(tr("Sets the shortest length that reaches 256 bits with the "
+                                  "character sets chosen: 128 bits are left even against a "
+                                  "quantum computer."));
+    connect(m_quantumChars, &QPushButton::clicked, this, &PasswordGenPanel::applyQuantumSafe);
+    lenRow->addWidget(m_quantumChars);
     v->addLayout(lenRow);
 
     auto *classRow = new QHBoxLayout;
@@ -590,6 +600,12 @@ QWidget *PasswordGenPanel::buildPassphraseGroup() {
     m_words->setValue(6);
     m_words->setToolTip(wordsTip);
     row->addWidget(m_words);
+    m_quantumWords = new QPushButton(tr("Quantum-safe"));
+    m_quantumWords->setObjectName(QStringLiteral("quantumSafeWords"));
+    m_quantumWords->setToolTip(tr("Sets the fewest words that reach 256 bits: 128 bits are "
+                                  "left even against a quantum computer."));
+    connect(m_quantumWords, &QPushButton::clicked, this, &PasswordGenPanel::applyQuantumSafe);
+    row->addWidget(m_quantumWords);
 
     row->addSpacing(12);
     auto *sepLabel = new QLabel(tr("Separator"));
@@ -656,6 +672,24 @@ void PasswordGenPanel::syncEnabledState() {
     else       syncSshEnabledState();
 }
 
+void PasswordGenPanel::applyQuantumSafe() {
+    const Options o = collectOptions();
+    const int n = quantumSafeSize(o);
+    if (n == 0) {
+        m_status->setText(o.mode == Mode::Passphrase
+                              ? tr("Even %1 words can't reach 256 bits with these settings.")
+                                    .arg(kMaxWords)
+                              : tr("These character sets can't reach 256 bits within %1 "
+                                   "characters. Add another set.")
+                                    .arg(kMaxLength));
+        return;
+    }
+    if (o.mode == Mode::Passphrase)
+        m_words->setValue(n);
+    else
+        m_lengthBox->setValue(n);
+}
+
 Options PasswordGenPanel::collectOptions() const {
     Options o;
     o.mode = currentPage() == PagePassphrase ? Mode::Passphrase : Mode::Characters;
@@ -686,6 +720,7 @@ void PasswordGenPanel::refreshReadout() {
         updateActions();
         m_bar->setScore(-1);
         m_entropy->setText(QString());
+        m_quantum->setText(QString());
         m_status->setText(problem);
         return;
     }
@@ -695,6 +730,8 @@ void PasswordGenPanel::refreshReadout() {
     const Strength s = strength(bits);
     m_bar->setScore(s.score);
     m_entropy->setText(tr("%1 bits · %2").arg(qRound(bits)).arg(s.label));
+    m_quantum->setText(tr("%1 bits against a quantum computer")
+                           .arg(qRound(quantumBits(bits))));
 
     if (o.mode == Mode::Characters) {
         m_status->setText(tr("Drawing from %1 characters. This panel writes nothing "
@@ -717,7 +754,6 @@ void PasswordGenPanel::updateActions() {
     if (currentPage() == PageSsh) return;   // that page owns its own buttons
     const bool ready = validate(collectOptions()).isEmpty() && !currentText().isEmpty();
     m_copyBtn->setEnabled(ready);
-    m_insertBtn->setEnabled(ready);
     m_newTabBtn->setEnabled(ready);
 }
 
@@ -1097,15 +1133,11 @@ QWidget *PasswordGenPanel::buildSshPage() {
     m_sshCopyPubBtn->setToolTip(tr("Copy the authorized_keys line. This one is not "
                                    "taken back off the clipboard — a public key is "
                                    "meant to be pasted."));
-    m_sshInsertBtn = new QPushButton(tr("Insert into editor"));
-    m_sshInsertBtn->setToolTip(tr("Insert the PUBLIC key at the caret of the editor "
-                                  "tab you were last in. The private key is never "
-                                  "handed to an editor buffer."));
-    m_sshNewTabBtn = new QPushButton(tr("Open in new tab"));
+    m_sshNewTabBtn = new QPushButton(tr("Insert into a new tab"));
     m_sshNewTabBtn->setIcon(style()->standardIcon(QStyle::SP_FileIcon));
-    m_sshNewTabBtn->setToolTip(tr("Open the PUBLIC key as a new untitled editor tab. "
-                                  "The private key is never handed to an editor "
-                                  "buffer."));
+    m_sshNewTabBtn->setToolTip(tr("Opens the PUBLIC key as a new untitled editor tab, never "
+                                  "into a file you have open. The private key is never "
+                                  "handed to an editor buffer."));
 
     auto *pubRow = new QHBoxLayout;
     pubRow->setSpacing(8);
@@ -1113,7 +1145,6 @@ QWidget *PasswordGenPanel::buildSshPage() {
     auto *pubBtns = new QVBoxLayout;
     pubBtns->setSpacing(6);
     pubBtns->addWidget(m_sshCopyPubBtn);
-    pubBtns->addWidget(m_sshInsertBtn);
     pubBtns->addWidget(m_sshNewTabBtn);
     pubBtns->addStretch(1);
     pubRow->addLayout(pubBtns);
@@ -1220,9 +1251,6 @@ QWidget *PasswordGenPanel::buildSshPage() {
         if (m_sshPublicLine.isEmpty()) return;
         if (QClipboard *cb = QApplication::clipboard()) cb->setText(m_sshPublicLine);
         emit statusMessage(tr("Public key copied."));
-    });
-    connect(m_sshInsertBtn, &QPushButton::clicked, this, [this]() {
-        if (!m_sshPublicLine.isEmpty()) emit insertRequested(m_sshPublicLine);
     });
     connect(m_sshNewTabBtn, &QPushButton::clicked, this, [this]() {
         if (!m_sshPublicLine.isEmpty()) emit newTabRequested(m_sshPublicLine);

@@ -54,6 +54,8 @@
 #include "ui_language.h"
 #include "np_a11y.h"
 #include "a11y_watch/a11y_watch.h"
+#include "git_ssh.h"
+#include "gittool_dialogs.h"
 
 // NOTEPATRA_VERSION is injected at compile time from CMakeLists.txt's
 // project(Notepatra VERSION X.Y.Z ...) so a single bump in CMake propagates
@@ -187,6 +189,10 @@ static void sendStartupNotifyComplete(const char *startupId) {
 #endif // Q_OS_LINUX
 
 int main(int argc, char *argv[]) {
+    // ssh asking Tahni for a key's passphrase (GitAskpass): this copy only
+    // carries the question to the running app and prints the answer.
+    if (GitAskpass::isClientInvocation(argc, argv))
+        return GitAskpass::runClient(argc, argv);
     // Handle --version and --help before creating QApplication
     for (int i = 1; i < argc; i++) {
         QString arg = QString::fromUtf8(argv[i]);
@@ -326,6 +332,9 @@ int main(int argc, char *argv[]) {
     // answer may come with the event loop; it never waits here.
     NpA11y::setMode(NpA11y::modeFromSetting(Config::instance().screenReaderSupport));
     NpA11yWatch::start();
+    // Tahni: ssh asks this app for SSH key passphrases.
+    GitAskpass::enable(QCoreApplication::applicationFilePath());
+    GitPassphraseDialog::install();
 #ifdef Q_OS_UNIX
     installQuitSignalHandlers(&app);
 #endif
