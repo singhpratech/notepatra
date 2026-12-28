@@ -263,7 +263,7 @@ int main(int argc, char **argv) {
               QString::number(qn) + " / " + QString::number(entropyBits(qAt)));
         Options qDigits = q;
         qDigits.classes = Digits;
-        qDigits.requireEach = false;
+        qDigits.requireEachClass = false;
         check("digits only need 78 characters (log2 10 bits each)",
               quantumSafeSize(qDigits) == 78, QString::number(quantumSafeSize(qDigits)));
         Options qWords;
