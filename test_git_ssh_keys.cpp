@@ -81,6 +81,16 @@ struct Sh {
     QString out, err;
 };
 
+// Qt on macOS hands a program its arguments decomposed ("ü" as u + U+0308),
+// so a path sh prints back is in that form there. Elsewhere: the bytes.
+static QString shForm(const QString &s) {
+#ifdef Q_OS_DARWIN
+    return s.normalized(QString::NormalizationForm_C);
+#else
+    return s;
+#endif
+}
+
 static Sh run(const QString &program, const QStringList &args, const QString &dir = QString(),
               const QProcessEnvironment &env = QProcessEnvironment::systemEnvironment()) {
     QProcess p;
@@ -299,7 +309,7 @@ static void testCommands(const QString &root) {
 #ifndef Q_OS_WIN
     // The shell git runs core.sshCommand with splits it the same way.
     const Sh sh = run("sh", {"-c", "set -- " + cmd + "; printf '%s' \"$3\""});
-    check("sh sees the same path", sh.ok && sh.out == odd, sh.out + " " + sh.err);
+    check("sh sees the same path", sh.ok && shForm(sh.out) == odd, sh.out + " " + sh.err);
 #endif
     check("~ is the home folder", GitSsh::keyFromCommand("ssh -i ~/.ssh/k -o X=y") ==
                                       QDir::homePath() + "/.ssh/k");
@@ -328,7 +338,7 @@ static void testCommands(const QString &root) {
           GitSsh::keyFromCommand(pctCmd));
 #ifndef Q_OS_WIN
     const Sh shp = run("sh", {"-c", "set -- " + pctCmd + "; printf '%s' \"$3\""});
-    check("sh hands ssh IdentityFile=...%%...", shp.ok && shp.out == "IdentityFile=" +
+    check("sh hands ssh IdentityFile=...%%...", shp.ok && shForm(shp.out) == "IdentityFile=" +
                                                     QString(pct).replace("%", "%%"),
           shp.out);
 #endif
@@ -499,8 +509,40 @@ static void testAskpass() {
     check("nor a job where ssh chooses, for a key that isn't one of ssh's usual files",
           g_user.asked == 4, QString("asked=%1").arg(g_user.asked));
     GitAskpass::closeTicket(choose);
+
+    // macOS hands ssh the key's path decomposed ("ü" as u + U+0308), so its
+    // prompt can name the key in another form than the one Notepatra holds:
+    // the same key there. Elsewhere the two forms are two different files.
+    const QString composed = QString::fromUtf8("/keys/schl\xC3\xBCssel f\xC3\xBCr gitlab");
+    const QString decomposed = composed.normalized(QString::NormalizationForm_D);
+    check("vacuity: the composed and decomposed names differ", composed != decomposed);
+    g_user = FakeUser();
+    g_user.answer = "umlaut";
+    g_user.remember = true;
+    const QString u1 = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(u1, composed);
+    s = askAs(u1, "Enter passphrase for key '" + composed + "': ");
+    check("a key with an umlaut: asked, and remembered under its name",
+          s.ok && g_user.asked == 1 && GitAskpass::hasRemembered(composed),
+          QString("asked=%1").arg(g_user.asked));
+    const QString u2 = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(u2, composed);
+    s = askAs(u2, "Enter passphrase for key '" + decomposed + "': ");
+#ifdef Q_OS_DARWIN
+    check("macOS: ssh naming it decomposed gets the remembered passphrase",
+          g_user.asked == 1 && s.out == "umlaut\n", QString("asked=%1").arg(g_user.asked));
+    check("and the dialog named it as Notepatra holds it",
+          g_user.requests.value(0).keyPath == composed, g_user.requests.value(0).keyPath);
+#else
+    check("a decomposed name is another file here: the dialog opens",
+          g_user.asked == 2 && g_user.requests.value(1).keyPath == decomposed,
+          QString("asked=%1").arg(g_user.asked));
+#endif
+    GitAskpass::closeTicket(u2);
+    GitAskpass::closeTicket(u1);
     GitAskpass::forgetAll();
-    check("forgetAll forgets", !GitAskpass::hasRemembered("/keys/work gitlab key"));
+    check("forgetAll forgets", !GitAskpass::hasRemembered("/keys/work gitlab key") &&
+                                   !GitAskpass::hasRemembered(composed));
 
     // ssh prints at most 100 bytes of the path ("%.100s"): here the cut
     // falls inside "ü", whose first byte is byte 100.

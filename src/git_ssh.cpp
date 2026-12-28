@@ -557,12 +557,24 @@ struct Ticket {
     QList<std::weak_ptr<GitAskpassPrompt>> prompts; // dialogs open for it
 };
 
+// macOS hands a path to another program decomposed (Qt's QFile::encodeName
+// on QProcess arguments: "ü" goes out as "u" + U+0308), so ssh can name
+// a key in another form than the one Notepatra holds. There both are kept
+// and compared composed; elsewhere a name is its bytes.
+QString pathForm(const QString &p) {
+#ifdef Q_OS_DARWIN
+    return p.normalized(QString::NormalizationForm_C);
+#else
+    return p;
+#endif
+}
+
 bool samePath(const QString &a, const QString &b) {
 #ifdef Q_OS_WIN
     return QDir::fromNativeSeparators(a).compare(QDir::fromNativeSeparators(b),
                                                 Qt::CaseInsensitive) == 0;
 #else
-    return a == b;
+    return pathForm(a) == pathForm(b);
 #endif
 }
 
@@ -639,6 +651,8 @@ void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt,
         key = dm.captured(1).toUpper() + QStringLiteral(":/") + key.mid(3);
     key = QDir::fromNativeSeparators(key);
 #endif
+    const QString raw = key; // the form ssh had, for the 100-byte cut
+    key = pathForm(key);
     GitAskpass::Provider provider;
     QString purpose;
     auto prompt_ = std::make_shared<GitAskpassPrompt>();
@@ -653,15 +667,24 @@ void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt,
             key = it->keyHint;
         } else if (!it->keyHint.isEmpty()) {
             // ssh's "%.100s": a longer path arrives cut at exactly 100
-            // bytes, maybe mid-character (decoded as U+FFFD).
-            const QByteArray hint = it->keyHint.toUtf8();
-            QByteArray cut = key.toUtf8();
+            // bytes, maybe mid-character (decoded as U+FFFD). The bytes
+            // are those of the form ssh had (on macOS maybe decomposed).
+            QByteArray cut = raw.toUtf8();
             while (cut.endsWith("\xEF\xBF\xBD"))
                 cut.chop(3);
-            if (hint.size() > 100 && (key == QString::fromUtf8(hint.left(100)) ||
-                                      (cut.size() >= 97 && cut.size() <= 100 &&
-                                       hint.startsWith(cut))))
-                key = it->keyHint;
+            QStringList forms{it->keyHint};
+#ifdef Q_OS_DARWIN
+            forms << it->keyHint.normalized(QString::NormalizationForm_D);
+#endif
+            for (const QString &form : forms) {
+                const QByteArray hint = form.toUtf8();
+                if (hint.size() > 100 && (raw == QString::fromUtf8(hint.left(100)) ||
+                                          (cut.size() >= 97 && cut.size() <= 100 &&
+                                           hint.startsWith(cut)))) {
+                    key = it->keyHint;
+                    break;
+                }
+            }
         }
         const QString pair = asker + QLatin1Char('\n') + key;
         const bool again = it->asked.contains(pair);
@@ -819,7 +842,7 @@ void GitAskpass::setTicketKey(const QString &token, const QString &keyPath) {
     QMutexLocker lock(&ask().mu);
     auto it = ask().tickets.find(token);
     if (it != ask().tickets.end())
-        it->keyHint = keyPath;
+        it->keyHint = pathForm(keyPath);
 }
 
 void GitAskpass::closeTicket(const QString &token) {
@@ -877,7 +900,7 @@ bool GitAskpass::declined(const QString &token) {
 
 bool GitAskpass::hasRemembered(const QString &keyPath) {
     QMutexLocker lock(&ask().mu);
-    return ask().remembered.contains(keyPath);
+    return ask().remembered.contains(pathForm(keyPath));
 }
 
 void GitAskpass::forgetAll() {
