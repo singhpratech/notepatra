@@ -1035,7 +1035,9 @@ void GitPassphraseDialog::unlock() {
                      "again."));
         return;
     }
-    m_prompt->answer(pass, verdict == 1 && m_remember->isChecked());
+    // Remembered even when the check couldn't tell (-1: a key type it can't
+    // read): a wrong one only brings this dialog back on ssh's next ask.
+    m_prompt->answer(pass, m_checkable && m_remember->isChecked());
     pass.fill('\0');
     m_pass->clear();
     accept();

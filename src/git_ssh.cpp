@@ -14,8 +14,11 @@
 #include <QMutex>
 #include <QMutexLocker>
 #include <QPointer>
+#include <QProcess>
 #include <QRandomGenerator>
 #include <QRegularExpression>
+#include <QSet>
+#include <QStandardPaths>
 #include <QtEndian>
 
 #include <cstdio>
@@ -209,17 +212,21 @@ QStringList defaultKeyNames() {
             QStringLiteral("id_ed25519_sk"), QStringLiteral("id_dsa")};
 }
 
-QString commandForKey(const QString &keyPath) {
-    QString p = QDir::fromNativeSeparators(keyPath);
-    p.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
-    return QStringLiteral("ssh -i '%1' -o IdentitiesOnly=yes").arg(p);
-}
+namespace {
 
-QString keyFromCommand(const QString &cmd) {
-    // Split as the shell git runs it with does.
-    QStringList toks;
+// A word of an ssh command, split as the shell git runs it with does, and
+// where it sits in the command ([start, end)).
+struct Word {
+    QString text;
+    int start = 0;
+    int end = 0;
+};
+
+QList<Word> splitCommand(const QString &cmd) {
+    QList<Word> words;
     QString cur;
-    bool inTok = false;
+    bool inWord = false;
+    int start = 0;
     QChar quote;
     const int n = cmd.size();
     for (int i = 0; i < n; ++i) {
@@ -242,13 +249,16 @@ QString keyFromCommand(const QString &cmd) {
             continue;
         }
         if (c.isSpace()) {
-            if (inTok)
-                toks << cur;
+            if (inWord)
+                words << Word{cur, start, i};
             cur.clear();
-            inTok = false;
+            inWord = false;
             continue;
         }
-        inTok = true;
+        if (!inWord) {
+            inWord = true;
+            start = i;
+        }
         if (c == QLatin1Char('\'') || c == QLatin1Char('"'))
             quote = c;
         else if (c == QLatin1Char('\\') && i + 1 < n)
@@ -256,18 +266,215 @@ QString keyFromCommand(const QString &cmd) {
         else
             cur += c;
     }
-    if (inTok)
-        toks << cur;
-    QString path;
-    for (int i = 0; i < toks.size() && path.isEmpty(); ++i) {
-        if (toks.at(i) == QLatin1String("-i") && i + 1 < toks.size())
-            path = toks.at(i + 1);
-        else if (toks.at(i).startsWith(QLatin1String("-i")) && toks.at(i).size() > 2)
-            path = toks.at(i).mid(2);
+    if (inWord)
+        words << Word{cur, start, n};
+    return words;
+}
+
+// The program's word, after any VAR=value prefixes; -1 if none.
+int programIndex(const QList<Word> &w) {
+    static const QRegularExpression assignment(QStringLiteral("^[A-Za-z_][A-Za-z0-9_]*="));
+    for (int i = 0; i < w.size(); ++i)
+        if (!assignment.match(w.at(i).text).hasMatch())
+            return i;
+    return -1;
+}
+
+QString shellQuote(const QString &s) {
+    QString q = s;
+    q.replace(QLatin1Char('\''), QStringLiteral("'\\''"));
+    return QLatin1Char('\'') + q + QLatin1Char('\'');
+}
+
+// An option that names a key: -i FILE, -iFILE, -o IdentityFile=FILE, or
+// -o IdentitiesOnly=... (file stays "").
+struct KeyOption {
+    int first = 0; // word indexes, inclusive
+    int last = 0;
+    bool identityFile = false;
+    QString file;
+};
+
+// ssh's %-tokens in an IdentityFile: %% is a %, %d the home folder; the
+// others (%u, %h...) are left as they are.
+QString expandPercent(const QString &f) {
+    QString out;
+    for (int i = 0; i < f.size(); ++i) {
+        if (f.at(i) == QLatin1Char('%') && i + 1 < f.size()) {
+            const QChar n = f.at(i + 1);
+            if (n == QLatin1Char('%')) {
+                out += QLatin1Char('%');
+                ++i;
+                continue;
+            }
+            if (n == QLatin1Char('d')) {
+                out += QDir::homePath();
+                ++i;
+                continue;
+            }
+        }
+        out += f.at(i);
     }
+    return out;
+}
+
+QList<KeyOption> keyOptions(const QList<Word> &w, int from) {
+    static const QRegularExpression opt(
+        QStringLiteral("^\\s*(IdentityFile|IdentitiesOnly)\\s*(?:=|\\s)\\s*(.*)$"),
+        QRegularExpression::CaseInsensitiveOption);
+    QList<KeyOption> out;
+    for (int i = qMax(0, from); i < w.size(); ++i) {
+        const QString &s = w.at(i).text;
+        if (s == QLatin1String("-i") && i + 1 < w.size()) {
+            out << KeyOption{i, i + 1, true, w.at(i + 1).text};
+            ++i;
+            continue;
+        }
+        if (s.startsWith(QLatin1String("-i")) && s.size() > 2) {
+            out << KeyOption{i, i, true, s.mid(2)};
+            continue;
+        }
+        QString value;
+        int last = i;
+        if (s == QLatin1String("-o") && i + 1 < w.size()) {
+            value = w.at(i + 1).text;
+            last = i + 1;
+        } else if (s.startsWith(QLatin1String("-o")) && s.size() > 2) {
+            value = s.mid(2);
+        }
+        const QRegularExpressionMatch m = opt.match(value);
+        if (!value.isEmpty() && m.hasMatch()) {
+            const bool file = m.captured(1).compare(QLatin1String("IdentityFile"),
+                                                    Qt::CaseInsensitive) == 0;
+            QString f = m.captured(2).trimmed();
+            if (f.size() >= 2 && f.startsWith(QLatin1Char('"')) && f.endsWith(QLatin1Char('"')))
+                f = f.mid(1, f.size() - 2);
+            out << KeyOption{i, last, file, file ? expandPercent(f) : QString()};
+            i = last;
+        }
+    }
+    return out;
+}
+
+// The ssh options that choose keyPath, quoted for the shell.
+QString keyArgs(const QString &keyPath) {
+    QString p = QDir::fromNativeSeparators(keyPath);
+    // ssh expands %-tokens in key paths, -i ones too, and -i checks the
+    // unexpanded name exists: a % in the name needs IdentityFile and %%.
+    if (p.contains(QLatin1Char('%'))) {
+        p.replace(QLatin1String("%"), QLatin1String("%%"));
+        return QStringLiteral("-o ") + shellQuote(QStringLiteral("IdentityFile=") + p) +
+               QStringLiteral(" -o IdentitiesOnly=yes");
+    }
+    return QStringLiteral("-i ") + shellQuote(p) + QStringLiteral(" -o IdentitiesOnly=yes");
+}
+
+// cmd without its key options (the rest kept as written).
+QString withoutKeyOptions(const QString &cmd, const QList<Word> &w, int program) {
+    QString out = cmd;
+    const QList<KeyOption> opts = keyOptions(w, program + 1);
+    for (int k = opts.size() - 1; k >= 0; --k) {
+        const int s = w.at(opts.at(k).first).start;
+        int e = w.at(opts.at(k).last).end;
+        while (e < out.size() && out.at(e).isSpace())
+            ++e;
+        out.remove(s, e - s);
+    }
+    return out.trimmed();
+}
+
+} // namespace
+
+QString commandForKey(const QString &keyPath) {
+    return QStringLiteral("ssh ") + keyArgs(keyPath);
+}
+
+QString commandWithKey(const QString &current, const QString &keyPath) {
+    const QList<Word> w = splitCommand(current);
+    const int program = programIndex(w);
+    if (program < 0)
+        return commandForKey(keyPath);
+    QString out = withoutKeyOptions(current, w, program);
+    // The removed options all come after the program, so its end holds.
+    out.insert(w.at(program).end, QLatin1Char(' ') + keyArgs(keyPath));
+    return out.trimmed();
+}
+
+QString commandWithoutKey(const QString &current) {
+    const QList<Word> w = splitCommand(current);
+    const int program = programIndex(w);
+    if (program < 0)
+        return QString();
+    const QString rest = withoutKeyOptions(current, w, program);
+    const QList<Word> left = splitCommand(rest);
+    if (left.size() == 1 && left.first().text == QLatin1String("ssh"))
+        return QString(); // nothing of the user's own: unset it
+    return rest;
+}
+
+QString keyFromCommand(const QString &cmd) {
+    const QList<Word> w = splitCommand(cmd);
+    QString path;
+    for (const KeyOption &o : keyOptions(w, programIndex(w) + 1))
+        if (o.identityFile && !o.file.isEmpty()) {
+            path = o.file;
+            break;
+        }
     if (path.startsWith(QLatin1String("~/")))
         path = QDir::homePath() + path.mid(1);
     return path;
+}
+
+bool honoursAskpassRequire(const QString &versionText) {
+    static const QRegularExpression re(QStringLiteral("OpenSSH_(?:for_Windows_)?(\\d+)\\.(\\d+)"));
+    const QRegularExpressionMatch m = re.match(versionText);
+    if (!m.hasMatch())
+        return false;
+    const int major = m.captured(1).toInt(), minor = m.captured(2).toInt();
+    return major > 8 || (major == 8 && minor >= 4);
+}
+
+bool askpassCapable(const QString &sshCommand) {
+    const QList<Word> w = splitCommand(sshCommand);
+    const int program = programIndex(w);
+    if (program < 0)
+        return false;
+    QString exe = w.at(program).text;
+    if (exe.startsWith(QLatin1String("~/")))
+        exe = QDir::homePath() + exe.mid(1);
+#ifdef Q_OS_WIN
+    if (exe.compare(QLatin1String("ssh"), Qt::CaseInsensitive) == 0 ||
+        exe.compare(QLatin1String("ssh.exe"), Qt::CaseInsensitive) == 0) {
+        // Git for Windows runs its own ssh (usr/bin beside cmd/git.exe).
+        const QString git = QStandardPaths::findExecutable(QStringLiteral("git"));
+        const QString own = QDir(QFileInfo(git).path() + QStringLiteral("/../usr/bin"))
+                                .absoluteFilePath(QStringLiteral("ssh.exe"));
+        if (!git.isEmpty() && QFileInfo(own).isExecutable())
+            exe = own;
+    }
+#endif
+    static QMutex mu;
+    static QHash<QString, bool> known;
+    {
+        QMutexLocker lock(&mu);
+        const auto it = known.constFind(exe);
+        if (it != known.constEnd())
+            return *it;
+    }
+    QProcess p;
+    p.setProcessChannelMode(QProcess::MergedChannels);
+    p.start(exe, {QStringLiteral("-V")});
+    p.closeWriteChannel();
+    bool ok = false;
+    if (p.waitForStarted(3000) && p.waitForFinished(3000))
+        ok = honoursAskpassRequire(QString::fromLocal8Bit(p.readAll()));
+    if (p.state() != QProcess::NotRunning) {
+        p.kill();
+        p.waitForFinished(1000);
+    }
+    QMutexLocker lock(&mu);
+    known.insert(exe, ok);
+    return ok;
 }
 
 QString promptKey(const QString &prompt) {
@@ -288,7 +495,21 @@ struct Ticket {
     int waiting = 0;
     bool declined = false;
     QString keyHint;
+    // Keys ssh asked for in this job: a remembered passphrase answers
+    // once per key and job. A second ask (a stale passphrase, another
+    // connection, or a hook of the repository asking) gets the dialog.
+    QSet<QString> asked;
+    QList<std::weak_ptr<GitAskpassPrompt>> prompts; // dialogs open for it
 };
+
+bool samePath(const QString &a, const QString &b) {
+#ifdef Q_OS_WIN
+    return QDir::fromNativeSeparators(a).compare(QDir::fromNativeSeparators(b),
+                                                Qt::CaseInsensitive) == 0;
+#else
+    return a == b;
+#endif
+}
 
 struct AskState {
     QMutex mu;
@@ -341,8 +562,17 @@ void changeWaiting(const QString &token, int delta, bool declined = false) {
 
 void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt) {
     QString key = GitSsh::promptKey(prompt);
+#ifdef Q_OS_WIN
+    // Git for Windows' ssh names a key /c/Users/...
+    static const QRegularExpression drive(QStringLiteral("^/([A-Za-z])/"));
+    const QRegularExpressionMatch dm = drive.match(key);
+    if (dm.hasMatch())
+        key = dm.captured(1).toUpper() + QStringLiteral(":/") + key.mid(3);
+    key = QDir::fromNativeSeparators(key);
+#endif
     GitAskpass::Provider provider;
     QString purpose;
+    auto prompt_ = std::make_shared<GitAskpassPrompt>();
     {
         QMutexLocker lock(&ask().mu);
         auto it = ask().tickets.find(token);
@@ -350,16 +580,24 @@ void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt)
             sendReply(s, false, QByteArray());
             return;
         }
-        if (!it->keyHint.isEmpty() && key != it->keyHint) {
-            // ssh's "%.100s": the path cut at 100 bytes, maybe mid-character.
+        if (!it->keyHint.isEmpty() && samePath(key, it->keyHint)) {
+            key = it->keyHint;
+        } else if (!it->keyHint.isEmpty()) {
+            // ssh's "%.100s": a longer path arrives cut at exactly 100
+            // bytes, maybe mid-character (decoded as U+FFFD).
+            const QByteArray hint = it->keyHint.toUtf8();
             QByteArray cut = key.toUtf8();
             while (cut.endsWith("\xEF\xBF\xBD"))
                 cut.chop(3);
-            if (cut.size() >= 64 && it->keyHint.toUtf8().startsWith(cut))
+            if (hint.size() > 100 && (key == QString::fromUtf8(hint.left(100)) ||
+                                      (cut.size() >= 97 && cut.size() <= 100 &&
+                                       hint.startsWith(cut))))
                 key = it->keyHint;
         }
+        const bool again = it->asked.contains(key);
+        it->asked.insert(key);
         const auto mem = ask().remembered.constFind(key);
-        if (mem != ask().remembered.constEnd()) {
+        if (!again && mem != ask().remembered.constEnd()) {
             sendReply(s, true, *mem);
             return;
         }
@@ -370,20 +608,25 @@ void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt)
         provider = ask().provider;
         purpose = it->purpose;
         it->waiting++;
+        it->prompts << prompt_;
     }
-    auto prompt_ = std::make_shared<GitAskpassPrompt>();
     prompt_->request = {key, prompt, purpose};
     QPointer<QLocalSocket> sp(s);
     prompt_->m_reply = [sp, token, key](bool ok, const QByteArray &secret, bool remember) {
-        if (ok && remember) {
+        bool live = false;
+        {
             QMutexLocker lock(&ask().mu);
-            QByteArray &slot = ask().remembered[key];
-            wipe(slot);
-            slot = secret;
+            // The job may have ended while the dialog was open.
+            live = ask().tickets.contains(token);
+            if (ok && remember && live) {
+                QByteArray &slot = ask().remembered[key];
+                wipe(slot);
+                slot = secret;
+            }
         }
         changeWaiting(token, -1, !ok);
         if (sp)
-            sendReply(sp, ok, secret);
+            sendReply(sp, ok && live, live ? secret : QByteArray());
     };
     QObject::connect(s, &QLocalSocket::disconnected, s, [prompt_, token]() {
         if (!prompt_->m_open)
@@ -509,8 +752,33 @@ void GitAskpass::setTicketKey(const QString &token, const QString &keyPath) {
 }
 
 void GitAskpass::closeTicket(const QString &token) {
-    QMutexLocker lock(&ask().mu);
-    ask().tickets.remove(token);
+    QList<std::shared_ptr<GitAskpassPrompt>> open;
+    {
+        QMutexLocker lock(&ask().mu);
+        const auto it = ask().tickets.constFind(token);
+        if (it == ask().tickets.constEnd())
+            return;
+        for (const std::weak_ptr<GitAskpassPrompt> &w : it->prompts)
+            if (auto p = w.lock())
+                open << p;
+        ask().tickets.remove(token);
+    }
+    if (open.isEmpty() || !g_server)
+        return;
+    // The job is over (done, cancelled, timed out): ssh gets no answer and
+    // its dialog closes. On the GUI thread, where the dialogs live.
+    QMetaObject::invokeMethod(
+        g_server,
+        [open]() {
+            for (const auto &p : open) {
+                if (!p->isOpen())
+                    continue;
+                p->refuse();
+                if (p->onClosed)
+                    p->onClosed();
+            }
+        },
+        Qt::QueuedConnection);
 }
 
 QList<QPair<QString, QString>> GitAskpass::env(const QString &token) {

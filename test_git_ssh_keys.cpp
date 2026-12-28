@@ -105,6 +105,11 @@ static Sh git(const QString &dir, const QStringList &args) {
     return run("git", args, dir);
 }
 
+static QByteArray slurp(const QString &path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? f.readAll() : QByteArray();
+}
+
 static void put(const QString &path, const QByteArray &bytes, bool exec = false) {
     QDir().mkpath(QFileInfo(path).absolutePath());
     QFile f(path);
@@ -316,6 +321,63 @@ static void testCommands(const QString &root) {
     check("a password prompt is not one", GitSsh::promptKey("git@host's password: ").isEmpty());
     check("a PIN prompt is not one",
           GitSsh::promptKey("Enter PIN for ED25519-SK key /k: ").isEmpty());
+
+    // ssh expands %-tokens in key paths (-i ones too): IdentityFile + %%.
+    const QString pct = root + "/keys/100%done key";
+    const QString pctCmd = GitSsh::commandForKey(pct);
+    check("a % in the name uses IdentityFile with %%",
+          pctCmd.contains("IdentityFile=") && pctCmd.contains("100%%done") &&
+              !pctCmd.contains(" -i "),
+          pctCmd);
+    check("and reads back as the real name", GitSsh::keyFromCommand(pctCmd) == pct,
+          GitSsh::keyFromCommand(pctCmd));
+#ifndef Q_OS_WIN
+    const Sh shp = run("sh", {"-c", "set -- " + pctCmd + "; printf '%s' \"$3\""});
+    check("sh hands ssh IdentityFile=...%%...", shp.ok && shp.out == "IdentityFile=" +
+                                                    QString(pct).replace("%", "%%"),
+          shp.out);
+#endif
+    check("-o IdentityFile=~/... names a key",
+          GitSsh::keyFromCommand("ssh -o IdentityFile=~/.ssh/w") == QDir::homePath() + "/.ssh/w");
+    check("-oIdentityFile with %d", GitSsh::keyFromCommand("ssh -oIdentityFile=%d/k%%1") ==
+                                        QDir::homePath() + "/k%1");
+
+    // Choosing a key keeps the user's own program and options.
+    const QString own = "C:/Windows/System32/OpenSSH/ssh.exe -F ~/.ssh/work_config";
+    const QString withKey = GitSsh::commandWithKey(own, "/k/new key");
+    check("the program and -F stay, the key is added after the program",
+          withKey.startsWith("C:/Windows/System32/OpenSSH/ssh.exe -i '/k/new key' "
+                             "-o IdentitiesOnly=yes") &&
+              withKey.endsWith("-F ~/.ssh/work_config") &&
+              GitSsh::keyFromCommand(withKey) == "/k/new key",
+          withKey);
+    const QString again = GitSsh::commandWithKey(withKey, "/k/other");
+    check("choosing another key replaces it, once",
+          GitSsh::keyFromCommand(again) == "/k/other" && !again.contains("new key") &&
+              again.count("IdentitiesOnly") == 1 && again.contains("-F ~/.ssh/work_config"),
+          again);
+    check("VAR=value before the program stays first",
+          GitSsh::commandWithKey("GIT_TRACE=0 ssh -v", "/k") ==
+              "GIT_TRACE=0 ssh -i '/k' -o IdentitiesOnly=yes -v",
+          GitSsh::commandWithKey("GIT_TRACE=0 ssh -v", "/k"));
+    check("an empty setting gets the plain command",
+          GitSsh::commandWithKey("", "/k") == GitSsh::commandForKey("/k"));
+    check("Let ssh choose: our own command goes away entirely",
+          GitSsh::commandWithoutKey(GitSsh::commandForKey("/k")).isEmpty());
+    check("Let ssh choose: the user's program and options stay",
+          GitSsh::commandWithoutKey(withKey) == own, GitSsh::commandWithoutKey(withKey));
+
+    // ssh before 8.4 ignores SSH_ASKPASS_REQUIRE and asks on a terminal.
+    check("OpenSSH 9.6 and 8.4 honour SSH_ASKPASS_REQUIRE",
+          GitSsh::honoursAskpassRequire("OpenSSH_9.6p1 Ubuntu-3ubuntu13.5, OpenSSL 3.0.13") &&
+              GitSsh::honoursAskpassRequire("OpenSSH_8.4p1 Debian-5, OpenSSL 1.1.1") &&
+              GitSsh::honoursAskpassRequire("OpenSSH_for_Windows_9.5p1, LibreSSL 3.8.2") &&
+              GitSsh::honoursAskpassRequire("OpenSSH_10.0p2, OpenSSL 3.5.0"));
+    check("8.2, Windows 8.1 and other programs don't",
+          !GitSsh::honoursAskpassRequire("OpenSSH_8.2p1 Ubuntu-4ubuntu0.11, OpenSSL 1.1.1f") &&
+              !GitSsh::honoursAskpassRequire("OpenSSH_for_Windows_8.1p1, LibreSSL 3.0.2") &&
+              !GitSsh::honoursAskpassRequire("plink: Release 0.81") &&
+              !GitSsh::honoursAskpassRequire(""));
 }
 
 // ── GitAskpass: the client and the local server ────────────────────────
@@ -386,20 +448,30 @@ static void testAskpass() {
     g_user.remember = true;
     askAs(token, prompt);
     check("remembered when asked", GitAskpass::hasRemembered("/keys/work gitlab key"));
-    s = askAs(token, prompt);
-    check("then answered without asking", g_user.asked == 1 && s.out == "pass phrase 2\n",
-          QString("asked=%1").arg(g_user.asked));
+    const QString next = GitAskpass::openTicket("Fetch");
+    s = askAs(next, prompt);
+    check("then the next job is answered without asking",
+          g_user.asked == 1 && s.out == "pass phrase 2\n", QString("asked=%1").arg(g_user.asked));
+    // Once per key and job: a second ask in the same job is a stale
+    // passphrase, another connection, or a hook of the repository asking.
+    s = askAs(next, prompt);
+    check("a second ask in the same job opens the dialog instead",
+          g_user.asked == 2 && s.out == "pass phrase 2\n", QString("asked=%1").arg(g_user.asked));
     const QString other = GitAskpass::openTicket("Fetch");
     s = askAs(other, prompt);
-    check("for every job until Notepatra quits", s.out == "pass phrase 2\n" && g_user.asked == 1);
+    check("and every new job until Notepatra quits gets it once",
+          s.out == "pass phrase 2\n" && g_user.asked == 2);
     GitAskpass::closeTicket(other);
+    GitAskpass::closeTicket(next);
     GitAskpass::forgetAll();
     check("forgetAll forgets", !GitAskpass::hasRemembered("/keys/work gitlab key"));
 
-    // ssh prints at most 100 bytes of the path, cutting "ü" in half here.
-    const QString deep = "/home/someone/Documents/keys for work/" + QString(40, 'k') +
-                         QString::fromUtf8("/schlüssel für gitlab");
-    const QByteArray cut = deep.toUtf8().left(deep.toUtf8().indexOf("\xC3\xBC") + 1);
+    // ssh prints at most 100 bytes of the path ("%.100s"): here the cut
+    // falls inside "ü", whose first byte is byte 100.
+    const QString deep = "/home/someone/keys/" + QString(80, 'k') +
+                         QString::fromUtf8("ü/schlüssel für gitlab");
+    const QByteArray cut = deep.toUtf8().left(100);
+    check("the test path is cut mid-character", cut.endsWith("\xC3"));
     const QString t3 = GitAskpass::openTicket("Fetch");
     GitAskpass::setTicketKey(t3, deep);
     g_user = FakeUser();
@@ -408,6 +480,32 @@ static void testAskpass() {
     check("a prompt with the path cut short still names the whole key",
           s.ok && g_user.requests.value(0).keyPath == deep, g_user.requests.value(0).keyPath);
     GitAskpass::closeTicket(t3);
+    // A shorter key whose path happens to start the chosen one's is not a cut.
+    const QString prod = "/home/someone/keys/" + QString(60, 'd') + "/id_ed25519_prod";
+    const QString plain = "/home/someone/keys/" + QString(60, 'd') + "/id_ed25519";
+    const QString t5 = GitAskpass::openTicket("Fetch");
+    GitAskpass::setTicketKey(t5, prod);
+    g_user = FakeUser();
+    g_user.answer = "other";
+    s = askAs(t5, "Enter passphrase for key '" + plain + "': ");
+    check("a different key with a common start keeps its own name",
+          s.ok && g_user.requests.value(0).keyPath == plain, g_user.requests.value(0).keyPath);
+    GitAskpass::closeTicket(t5);
+
+    // The job ends (Cancel, time limit) while the dialog is open.
+    const QString t4 = GitAskpass::openTicket("Push");
+    g_user = FakeUser();
+    g_user.hold = true;
+    QTimer::singleShot(800, [t4] { GitAskpass::closeTicket(t4); });
+    s = askAs(t4, prompt);
+    check("the job's end closes its dialog and ssh gets nothing",
+          !s.ok && s.out.isEmpty() && g_user.closedSeen && g_user.asked == 1,
+          QString("code=%1 closed=%2").arg(s.code).arg(g_user.closedSeen));
+    if (g_user.held)
+        g_user.held->answer("too late", true);
+    check("a late answer in that dialog is neither sent nor remembered",
+          !GitAskpass::hasRemembered("/keys/work gitlab key"));
+    g_user.held.reset();
 
     g_user = FakeUser();
     g_user.answer = "x";
@@ -525,7 +623,10 @@ static void testServer(const QString &root) {
     put(srv + "/known_hosts", QString("[127.0.0.1]:%1 ").arg(port).toUtf8() +
                                   slurp(srv + "/hostkey.pub").split(' ').mid(0, 2).join(' ') +
                                   "\n");
-    put(bin + "/ssh", ("#!/bin/sh\nexec '" + ssh + "' -F /dev/null -o IdentityAgent=none "
+    // Each call's arguments go to ssh_args.log (the options git was given).
+    const QString argsLog = srv + "/ssh_args.log";
+    put(bin + "/ssh", ("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '" + argsLog + "'\nexec '" + ssh +
+                       "' -F /dev/null -o IdentityAgent=none "
                        "-o UserKnownHostsFile='" + srv + "/known_hosts' "
                        "-o GlobalKnownHostsFile=/dev/null -o StrictHostKeyChecking=yes "
                        "\"$@\"\n").toUtf8(),
@@ -551,6 +652,12 @@ static void testServer(const QString &root) {
     GitOutcome o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
     check("without the passphrase dialog a locked key is refused at once (the old bug)",
           !o.ok && o.errorKind == GitErrorKind::NeedsSignIn, describe(o));
+    const auto lastArgs = [&argsLog]() {
+        const QStringList lines =
+            QString::fromUtf8(slurp(argsLog)).split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+        return lines.isEmpty() ? QString() : lines.last();
+    };
+    check("and ssh ran in batch mode", lastArgs().contains("BatchMode=yes"), lastArgs());
 
     check("askpass back on", GitAskpass::enable(QCoreApplication::applicationFilePath()));
     installFakeUser();
@@ -558,12 +665,39 @@ static void testServer(const QString &root) {
     g_user.answer = secret;
     o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
     check("Test connection with the chosen key unlocks it and connects", o.ok, describe(o));
+    // An empty askpass answer would go out as a password, and an old
+    // server's keyboard-interactive prompt is raw text that could ask for
+    // a passphrase: both stay off, as batch mode had them.
+    check("ssh signs in by key only: no password, no keyboard-interactive",
+          lastArgs().contains("PasswordAuthentication=no") &&
+              lastArgs().contains("KbdInteractiveAuthentication=no") &&
+              !lastArgs().contains("BatchMode=yes"),
+          lastArgs());
     check("the dialog was asked once, for that key and for the test",
           g_user.asked == 1 && g_user.requests.value(0).keyPath == key &&
               g_user.requests.value(0).purpose == "Test the connection",
           QString("asked=%1 key=%2 purpose=%3")
               .arg(g_user.asked)
               .arg(g_user.requests.value(0).keyPath, g_user.requests.value(0).purpose));
+
+    // ssh before 8.4 ignores SSH_ASKPASS_REQUIRE and would ask on a
+    // terminal: batch mode for it, as before. Set as the user's own ssh
+    // program, which choosing a key keeps.
+    const QString oldSsh = bin + "/old-ssh";
+    put(oldSsh,
+        ("#!/bin/sh\ncase \"$1\" in -V) echo 'OpenSSH_8.2p1 Ubuntu-4ubuntu0.11, OpenSSL "
+         "1.1.1f' >&2; exit 0;; esac\nexec '" + bin + "/ssh' \"$@\"\n")
+            .toUtf8(),
+        true);
+    git(root, {"config", "--global", "core.sshCommand", oldSsh});
+    g_user = FakeUser();
+    g_user.answer = secret;
+    o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
+    check("an ssh older than 8.4 runs in batch mode: no dialog, refused at once",
+          !o.ok && g_user.asked == 0 && lastArgs().contains("BatchMode=yes") &&
+              lastArgs().contains("IdentitiesOnly=yes"),
+          describe(o) + " / " + lastArgs());
+    git(root, {"config", "--global", "--unset", "core.sshCommand"});
 
     const QString clone = root + "/work/project";
     g_user = FakeUser();

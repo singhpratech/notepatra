@@ -42,10 +42,22 @@ QList<KeyInfo> keysIn(const QString &dir);
 QString defaultKeyDir(); // ~/.ssh
 // The key files ssh tries when none is chosen, in its order.
 QStringList defaultKeyNames();
-// "ssh -i '<key>' -o IdentitiesOnly=yes", quoted for the shell git uses.
+// "ssh -i '<key>' -o IdentitiesOnly=yes", quoted for the shell git uses
+// (-o IdentityFile= with %% when the name has a %).
 QString commandForKey(const QString &keyPath);
-// The -i file in an ssh command ("" if none), ~ expanded.
+// current with its key options replaced by keyPath's; the program and the
+// other options stay as written. commandForKey() when current is empty.
+QString commandWithKey(const QString &current, const QString &keyPath);
+// current without its key options; "" when only "ssh" is left.
+QString commandWithoutKey(const QString &current);
+// The key an ssh command names (-i, -o IdentityFile=; "" if none), ~ expanded.
 QString keyFromCommand(const QString &sshCommand);
+// ssh -V output: OpenSSH 8.4 or later, which honours
+// SSH_ASKPASS_REQUIRE=force (older ones ask on a terminal instead).
+bool honoursAskpassRequire(const QString &versionText);
+// Runs the command's ssh with -V once (cached). Git for Windows' own ssh
+// for a bare "ssh" on Windows.
+bool askpassCapable(const QString &sshCommand);
 // The key named in ssh's "Enter passphrase for key '…': " prompt, "" for
 // any other prompt (host keys, passwords, PINs).
 QString promptKey(const QString &prompt);

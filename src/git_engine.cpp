@@ -393,10 +393,13 @@ QProcessEnvironment GitJobContext::baseEnv(const GitRunOptions &o) {
         env.insert(QStringLiteral("GIT_LITERAL_PATHSPECS"), QStringLiteral("1"));
     if (o.network && !env.contains(QStringLiteral("GIT_SSH_COMMAND")) &&
         !env.contains(QStringLiteral("GIT_SSH"))) {
-        // ssh never asks on a tty. A key's passphrase comes from Notepatra's
-        // own dialog (GitAskpass), which answers nothing else: a host key
-        // or password prompt fails as in batch mode. Without that, batch
-        // mode: a locked key that isn't in ssh-agent fails.
+        // A key's passphrase comes from Notepatra's own dialog (GitAskpass),
+        // which answers nothing else: a host key prompt fails as in batch
+        // mode, and password / keyboard-interactive sign-in stays off (an
+        // empty answer would be sent as a password, and old servers' prompts
+        // are raw text). ssh before 8.4 ignores SSH_ASKPASS_REQUIRE and
+        // would ask on a terminal: batch mode there, as when the dialog
+        // isn't available (a locked key that isn't in ssh-agent fails).
         QString ssh = o.sshCommand.isEmpty() ? configGet(QStringLiteral("core.sshCommand"))
                                              : o.sshCommand;
         if (ssh.isEmpty())
@@ -405,9 +408,14 @@ QProcessEnvironment GitJobContext::baseEnv(const GitRunOptions &o) {
             m_askToken = GitAskpass::openTicket(m_title);
         if (!m_askToken.isEmpty())
             GitAskpass::setTicketKey(m_askToken, GitSsh::keyFromCommand(ssh));
-        const QList<QPair<QString, QString>> ask = GitAskpass::env(m_askToken);
+        QList<QPair<QString, QString>> ask = GitAskpass::env(m_askToken);
+        if (!ask.isEmpty() && !GitSsh::askpassCapable(ssh))
+            ask.clear();
         if (ask.isEmpty())
             ssh += QStringLiteral(" -o BatchMode=yes");
+        else
+            ssh += QStringLiteral(" -o PasswordAuthentication=no"
+                                  " -o KbdInteractiveAuthentication=no");
         for (const auto &kv : ask)
             env.insert(kv.first, kv.second);
         env.insert(QStringLiteral("GIT_SSH_COMMAND"), ssh);
@@ -525,7 +533,11 @@ GitRunResult GitJobContext::git(const QStringList &args, const GitRunOptions &o)
     }
     r.exitCode = p.exitCode();
     r.ok = !r.timedOut && !r.cancelled && p.exitStatus() == QProcess::NormalExit && r.exitCode == 0;
-    if (!r.ok && o.network && !m_askToken.isEmpty() && GitAskpass::declined(m_askToken))
+    // Only when the server then refused the key: a cancelled prompt for one
+    // key says nothing about a later failure after another key worked.
+    if (!r.ok && o.network && !m_askToken.isEmpty() && GitAskpass::declined(m_askToken) &&
+        QString::fromUtf8(r.err).contains(QLatin1String("permission denied (publickey"),
+                                          Qt::CaseInsensitive))
         r.err += "\nnotepatra: the ssh key was not unlocked\n";
     if (!r.ok && !m_core->gitDir.isEmpty())
         r.heldLock = heldLock();
@@ -2461,7 +2473,8 @@ void GitEngine::testRemote(const QString &urlOrRemote, Done done, const QString 
             opt.network = true;
             opt.timeoutMs = kProbeMs;
             if (!sshKey.isEmpty())
-                opt.sshCommand = GitSsh::commandForKey(sshKey);
+                opt.sshCommand = GitSsh::commandWithKey(
+                    ctx.configGet(QStringLiteral("core.sshCommand")), sshKey);
             const GitRunResult r =
                 ctx.git({QStringLiteral("ls-remote"), QStringLiteral("--heads"), urlOrRemote}, opt);
             if (r.timedOut) {
@@ -4551,7 +4564,10 @@ void GitEngine::clone(const QString &url, const QString &targetDir, GitSource sr
             QStringList args{QStringLiteral("clone")};
             if (!sshKey.isEmpty()) {
                 // For this clone, and kept in the new repository's config.
-                net.sshCommand = GitSsh::commandForKey(sshKey);
+                // The user's own ssh program from the global settings, not
+                // from whichever repository this engine has open.
+                net.sshCommand = GitSsh::commandWithKey(
+                    ctx.configGet(QStringLiteral("core.sshCommand"), true), sshKey);
                 args << QStringLiteral("-c")
                      << QStringLiteral("core.sshCommand=") + net.sshCommand;
             }
@@ -4742,15 +4758,29 @@ void GitEngine::setSshKey(const QString &keyPath, GitSource src, Done done) {
             }
             const QString key = QStringLiteral("core.sshCommand");
             QJsonObject undo = configRestore(ctx, {key}, false);
-            const GitRunResult r =
-                keyPath.isEmpty()
-                    ? ctx.act({QStringLiteral("config"), QStringLiteral("--local"),
-                               QStringLiteral("--unset-all"), key})
-                    : ctx.act({QStringLiteral("config"), QStringLiteral("--local"),
-                               QStringLiteral("--replace-all"), key,
-                               GitSsh::commandForKey(keyPath)});
-            // --unset-all exits 5 when there was nothing to remove.
-            if (!r.ok && !(keyPath.isEmpty() && r.exitCode == 5)) {
+            // Only the key changes: an ssh program or options of the user's
+            // own (Windows' OpenSSH for its agent, -F, a proxy) stay.
+            const QString current = ctx.configGet(key);
+            const QString wanted = keyPath.isEmpty() ? GitSsh::commandWithoutKey(current)
+                                                     : GitSsh::commandWithKey(current, keyPath);
+            const auto setLocal = [&ctx, &key](const QString &value) {
+                return ctx.act({QStringLiteral("config"), QStringLiteral("--local"),
+                                QStringLiteral("--replace-all"), key, value});
+            };
+            GitRunResult r;
+            if (!wanted.isEmpty()) {
+                r = setLocal(wanted);
+            } else {
+                r = ctx.act({QStringLiteral("config"), QStringLiteral("--local"),
+                             QStringLiteral("--unset-all"), key});
+                // --unset-all exits 5 when there was nothing to remove.
+                if (r.exitCode == 5)
+                    r.ok = true;
+                // A key named in the global settings would still be used.
+                if (r.ok && !GitSsh::keyFromCommand(ctx.configGet(key)).isEmpty())
+                    r = setLocal(QStringLiteral("ssh"));
+            }
+            if (!r.ok) {
                 classify(r, tr("Choosing the SSH key"), o);
                 return;
             }
