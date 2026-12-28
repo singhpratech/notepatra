@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "Nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust, gebaut für das KI-Zeitalter. Die reine Programmdatei ist ~23 MB groß (23.2 MB unter Linux x64, 16.6 MB unter macOS, 16.0 MB unter Windows); die Lite-Downloads sind 9.8 MB (Linux x64 tar.gz), 33.0 MB (macOS-DMG mit mitgeliefertem Qt) und 55.1 MB (Windows-MSI mit mitgelieferten Qt-DLLs) groß. 238 Dateitypen. 82 Sprach-Lexer. Reparatur für JSON / HTML / SQL. Die Auswahlliste der KI-Seitenleiste bietet sechs Backends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; der Eintrag llama.cpp akzeptiert außerdem eine selbst festgelegte URL und erreicht so jeden OpenAI-kompatiblen Server. Für immer kostenlos. Linux, Windows, macOS.",
-      "softwareVersion": "0.1.141",
+      "softwareVersion": "0.1.142",
       "fileSize": "23.2 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "Wie groß ist das Notepatra-Programm?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Das reine Notepatra-Programm ist ~23 MB groß (23.2 MB unter Linux x64, 16.6 MB unter macOS, 16.0 MB unter Windows). Download-Größen der aktuellen v0.1.141: 9.8 MB Linux x64 tar.gz, 9.4 MB Linux ARM64 tar.gz, 33.0 MB macOS-DMG (mit mitgeliefertem Qt), 55.1 MB Windows-MSI / 37.0 MB NSIS / 42.2 MB portables ZIP (mit mitgelieferten Qt- und QScintilla-DLLs). Nach der Installation unter Windows belegt Notepatra ~75-85 MB auf dem Datenträger, weil das MSI die mitgelieferten Qt5-DLLs und die QScintilla-DLL aus dem komprimierten Paket entpackt — das ist bei jedem Installer einer Qt-App normal. Unter Linux bleibt die Installation winzig (~23.2 MB auf dem Datenträger, nur das Programm), weil Qt5 aus den Paketquellen Ihrer Distribution kommt. Je nach Plattform belegt Notepatra ~23.2–85 MB."
+            "text": "Das reine Notepatra-Programm ist ~23 MB groß (23.2 MB unter Linux x64, 16.6 MB unter macOS, 16.0 MB unter Windows). Download-Größen der aktuellen v0.1.142: 9.8 MB Linux x64 tar.gz, 9.4 MB Linux ARM64 tar.gz, 33.0 MB macOS-DMG (mit mitgeliefertem Qt), 55.1 MB Windows-MSI / 37.0 MB NSIS / 42.2 MB portables ZIP (mit mitgelieferten Qt- und QScintilla-DLLs). Nach der Installation unter Windows belegt Notepatra ~75-85 MB auf dem Datenträger, weil das MSI die mitgelieferten Qt5-DLLs und die QScintilla-DLL aus dem komprimierten Paket entpackt — das ist bei jedem Installer einer Qt-App normal. Unter Linux bleibt die Installation winzig (~23.2 MB auf dem Datenträger, nur das Programm), weil Qt5 aus den Paketquellen Ihrer Distribution kommt. Je nach Plattform belegt Notepatra ~23.2–85 MB."
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Welche Sprachen und Dateitypen unterstützt Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Stand v0.1.141 unterstützt Notepatra 238 Dateitypen mit 82 Sprach-Lexern: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore und viele mehr."
+            "text": "Stand v0.1.142 unterstützt Notepatra 238 Dateitypen mit 82 Sprach-Lexern: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore und viele mehr."
           }
         },
         {
@@ -238,8 +238,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Notepatra v0.1.141 herunterladen">
-        v0.1.141 herunterladen ↓
+    <a id="sticky-cta" href="#download" aria-label="Notepatra v0.1.142 herunterladen">
+        v0.1.142 herunterladen ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -284,10 +284,10 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.141 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.142 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>Der Code-Editor für das KI-Zeitalter</h1>
         <p>Nativ in C++ und Rust, ~23 MB, ohne Electron. 238 Dateitypen, 82 Sprach-Lexer. <strong>Standardmäßig lokale KI</strong>; Cloud-LLMs nur, wenn Sie sie einschalten. Kostenlos und ohne Telemetrie.</p>
-        <p class="hero-new"><span>Neu in v0.1.141:</span> <a href="#versions">Tahni, ein Git™-Client, den Sie nicht kaputt machen können</a> · Word- und Excel-Vergleich</p>
+        <p class="hero-new"><span>Neu in v0.1.142:</span> <a href="#versions">Ihr SSH-Schlüssel aus jedem Ordner, mit seiner Passphrase</a> · quantensichere Passwörter</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Installationsbefehl nach Betriebssystem">
@@ -397,13 +397,13 @@
         <div class="stat"><div class="stat-number"><span>238</span></div><div class="stat-label">Dateitypen</div></div>
         <div class="stat"><div class="stat-number"><span>82</span></div><div class="stat-label">Sprach-Lexer</div></div>
         <div class="stat"><div class="stat-number">~<span>1.86</span> GB</div><div class="stat-label">Grenze für vollständiges Laden</div></div>
-        <div class="stat"><div class="stat-number"><span>176</span></div><div class="stat-label">Regressionstest-Suiten</div></div>
+        <div class="stat"><div class="stat-number"><span>177</span></div><div class="stat-label">Regressionstest-Suiten</div></div>
         <div class="stat"><div class="stat-number"><span>0</span></div><div class="stat-label">Electron</div></div>
     </div>
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">Download v0.1.141</div>
+        <div class="section-label">Download v0.1.142</div>
         <div class="section-title">Mit einem Befehl installieren oder direkt herunterladen</div>
         <div class="section-desc">Installationsskripte, die Ihr System selbst erkennen, oder Sie wählen Ihre Plattform unter GitHub Releases. Die App hat keine Telemetrie und kein Tracking. Einfach ein Programm.</div>
 
@@ -471,7 +471,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Notepatra v0.1.141 holen →
+                Notepatra v0.1.142 holen →
               </a>
             </div>
 
@@ -515,7 +515,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #7a4f99; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Notepatra Local AI v0.1.141 holen →
+                Notepatra Local AI v0.1.142 holen →
               </a>
             </div>
           </div>
@@ -667,11 +667,11 @@
         <div class="section-desc">Gebaut auf QScintilla — einer bewährten Editor-Engine auf Basis von Scintilla. Die leistungskritischen Pfade für Datei-E/A und Suche nutzen Rust, damit auch nicht vertrauenswürdige Eingaben speichersicher verarbeitet werden.</div>
 
         <div class="features-grid">
-            <!-- Tahni — the v0.1.141 headline, in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
-                <h3>Tahni — ein Git-Client, den Sie nicht kaputt machen können <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">NEU · v0.1.141</span></h3>
-                <p>Symbolleiste › Tahni öffnet ein Repository in einem Tab. Der Modus Einfach zeigt, was sich geändert hat, und eine Schaltfläche Committen (Version speichern); der Modus Erweitert ergänzt Branches, Remotes, Stashes, Tags, den Verlauf und das Umschreiben des Verlaufs. Eine Anleitung in 4 Schritten richtet ein neues Repository ein. Jede Aktion lässt sich rückgängig machen, auch Merges, Pulls, Stashes, Umschreibungen und Branch-Wechsel. Commits, die schon auf dem Server liegen, werden nie stillschweigend zurückgenommen: Rückgängig schlägt stattdessen einen Revert vor. Inhalt, der in Ihren Dateien stand oder vorgemerkt war, bleibt nach jeder Aktion wiederherstellbar. Tahni ersetzt das alte Git-Panel und braucht ein installiertes git.</p>
+                <h3>Tahni — ein Git™-Client, den Sie nicht kaputt machen können <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">NEU · v0.1.142</span></h3>
+                <p>Symbolleiste › Tahni öffnet ein Repository in einem Tab. Der Modus Einfach zeigt, was sich geändert hat, und eine Schaltfläche Committen (Version speichern); der Modus Erweitert ergänzt Branches, Remotes, Stashes, Tags, den Verlauf und das Umschreiben des Verlaufs. Eine Anleitung in 4 Schritten richtet ein neues Repository ein. Jede Aktion lässt sich rückgängig machen, auch Merges, Pulls, Stashes, Umschreibungen und Branch-Wechsel. Commits, die schon auf dem Server liegen, werden nie stillschweigend zurückgenommen: Rückgängig schlägt stattdessen einen Revert vor. Inhalt, der in Ihren Dateien stand oder vorgemerkt war, bleibt nach jeder Aktion wiederherstellbar. Tahni ersetzt das alte Git-Panel und braucht ein installiertes git. Seit v0.1.142 melden sich Verbinden und Klonen mit dem SSH-Schlüssel an, den Sie wählen, aus jedem Ordner, und fragen nach seiner Passphrase.</p>
             </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
@@ -691,7 +691,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — Ihr Editor, lesbar für Ihre KI <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 TOOLS · v0.1.141</span></h3>
+                <h3>MCP — Ihr Editor, lesbar für Ihre KI <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 TOOLS · v0.1.142</span></h3>
                 <p>Ein eingebauter <strong>Model-Context-Protocol-Server</strong> (<code>notepatra-mcp</code>) verbindet die Assistenten, die Sie ohnehin nutzen — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong> und jeden MCP-Client — mit dem laufenden Editor. <strong>136 Tools in drei Stufen</strong>: Lesen (Tabs, Suche, Noter, Git, SQL, gespeicherte Verbindungen, reine Text-Tools), Handeln (Öffnen, Navigieren, Steuerung von Tabs und Ansicht, Diagramme, Charts) und Schreiben (Bearbeiten, Speichern, Noter, git commit und push, SQL-Änderungen, REST-Anfragen). <em>Jeder</em> Schreibzugriff zeigt eine <strong>Karte „Genehmigen / Ablehnen“ im Editor</strong> und tut nichts, bis Sie auf „Genehmigen“ klicken. Standardmäßig lokal: Der Server baut selbst keine Netzwerkverbindungen auf; Tools, die eine gespeicherte Datenbankverbindung nutzen, sprechen mit dieser Datenbank. <a href="/mcp.html" style="color: var(--c-accent);">Zur MCP-Dokumentation (Englisch) →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -940,77 +940,65 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.141 <span class="latest-pill">AKTUELL</span></div>
+                    <div class="version-tag">v0.1.142 <span class="latest-pill">AKTUELL</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-28</span>
+                        <span>· <strong>Tahni meldet sich mit dem SSH-Schlüssel an, den Sie wählen, aus jedem Ordner, und fragt nach seiner Passphrase; quantensichere Passwörter und Passphrasen; und Einfügen im Passwortgenerator öffnet immer einen neuen Tab.</strong></span>
+                        <span>· Lite (Standard, reine Programmdatei) + Full · Linux · macOS (inkl. Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h4>Neu — Tahni: Ihr SSH-Schlüssel, Ihre Passphrase</h4>
+                        <ul>
+                            <li>Verbinden und Klonen listen jeden privaten Schlüssel in <code>~/.ssh</code> auf, egal wie er heißt, mit seinem Typ und der Angabe, ob er eine Passphrase hat. <strong>Durchsuchen…</strong> wählt eine Schlüsseldatei aus einem beliebigen anderen Ordner; <strong>ssh wählen lassen</strong> behält das bisherige Verhalten bei.</li>
+                            <li>Der Schlüssel wird in den git-Einstellungen des Repositorys gespeichert, sodass Testen, Klonen, Fetch, Pull und Push ihn verwenden, in Notepatra und in Ihrem eigenen Terminal. Das Speichern ist ein Eintrag im Verlauf mit Rückgängig, und das Kontextmenü eines Remotes bietet <strong>SSH-Schlüssel…</strong>, um ihn später zu ändern.</li>
+                            <li>Braucht ssh die Passphrase eines Schlüssels, fragt <strong>SSH-Schlüssel entsperren</strong> danach und prüft sie zuerst an der Schlüsseldatei, sodass ein Tippfehler sofort auffällt. Sie erreicht ssh über einen privaten Einmal-Kanal, nie über eine Datei, eine Befehlszeile oder das Aktivitätsprotokoll. <strong>Merken, bis ich Notepatra beende</strong> hält sie nur im Arbeitsspeicher.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Neu — quantensichere Passwörter und Passphrasen</h4>
+                        <ul>
+                            <li>Unter der Bit-Anzeige sagt eine zweite Zeile, wie viele Bit gegen einen Quantencomputer übrig bleiben. Der beste bekannte Angriff auf ein zufälliges Geheimnis, die Grover-Suche, halbiert seine Bit: Von 256 Bit bleiben 128.</li>
+                            <li>Ab 256 Bit lautet die Stärke <strong>Quantensicher</strong>. Die Schaltfläche <strong>Quantensicher</strong> auf den Seiten Passwort und Passphrase stellt die kürzeste Länge (40 Zeichen mit allen vier Zeichensätzen) oder die kleinste Wortzahl (24) ein, die dorthin reicht.</li>
+                            <li>MCP: <code>generate_password</code> nimmt <code>quantum_safe: true</code> an und meldet die Bit, die gegen einen Quantencomputer übrig bleiben. Weiterhin 136 Tools.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Behoben</h4>
+                        <ul>
+                            <li>Tahni meldete sich nur mit den Standard-Schlüsseldateien von ssh an, und ein Schlüssel mit Passphrase scheiterte, wenn er nicht schon in ssh-agent geladen war.</li>
+                            <li>Eine Schlüsseldatei, die andere lesen können und die ssh deshalb ablehnt, wird in der Auswahl mit <strong>Privat machen</strong> markiert; passiert es trotzdem, nennt die Fehlermeldung die Datei. Ein Schlüssel, den der Server nicht kennt, bekommt eine eigene Meldung.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Was Ihnen auffallen kann</h4>
+                        <ul>
+                            <li>Im Passwortgenerator ersetzt <strong>In einen neuen Tab einfügen</strong> die Schaltflächen In den Editor einfügen und In neuem Tab öffnen, auf jeder Seite, auch auf der Seite SSH-Schlüssel: Ein Passwort landet nie in einer Datei, die Sie geöffnet haben.</li>
+                            <li>Bei Host-Schlüsseln ändert sich nichts: Ein Server, dem dieser Computer noch nicht vertraut, wird weiterhin einmal im Terminal angenommen (<code>ssh -T</code>).</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.142">Release-Seite</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Vollständiges Changelog</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.142">Commits</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.141</div>
                     <div class="version-meta">
                         <span>2026-12-27</span>
                         <span>· <strong>Tahni, der in Notepatra eingebaute Git™-Client, mit Rückgängig für jede Aktion; Vergleich von Word- und Excel-Dateien; KI-Agenten, die mit Ihrer Zustimmung die Befehle Ihres Projekts ausführen können; der MCP-Server wächst auf 136 Tools; und große Dateien, die schnell bleiben.</strong></span>
                         <span>· Lite (Standard, reine Programmdatei) + Full · Linux · macOS (inkl. Apple Silicon) · Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h4>Neu — Tahni, ein Git-Client, den Sie nicht kaputt machen können</h4>
-                        <ul>
-                            <li>Symbolleiste › Tahni öffnet ein Repository in einem Tab. Der Modus Einfach zeigt, was sich geändert hat, und eine Schaltfläche Committen (Version speichern); der Modus Erweitert ergänzt Branches, Remotes, Stashes, Tags, den Verlauf und das Umschreiben des Verlaufs. Eine Anleitung in 4 Schritten richtet ein neues Repository ein.</li>
-                            <li>Jede Aktion lässt sich rückgängig machen, auch Merges, Pulls, Stashes, Umschreibungen und Branch-Wechsel. Commits, die schon auf dem Server liegen, werden nie stillschweigend zurückgenommen: Rückgängig schlägt stattdessen einen Revert vor. Inhalt, der in Ihren Dateien stand oder vorgemerkt war, bleibt nach jeder Aktion wiederherstellbar.</li>
-                            <li>Wird Notepatra oder git mittendrin beendet, bietet der nächste Start an, das Unterbrochene abzuschließen, abzubrechen oder rückgängig zu machen. Änderungen aus Ihrem eigenen Terminal erscheinen innerhalb von 2 Sekunden.</li>
-                            <li>Tahni ersetzt das alte Git-Panel und braucht ein installiertes git.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Neu — Word- und Excel-Vergleich</h4>
-                        <ul>
-                            <li>In Tahni zeigt eine geänderte .docx- oder .xlsx-Datei, was sich an ihrem Inhalt geändert hat: Absätze, Überschriften, Listen, Tabellen und Textfelder bei Word; Zellwerte und Formeln, Blatt für Blatt, bei Excel.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Neu — KI und MCP</h4>
-                        <ul>
-                            <li>Der Coding-Agent kann darum bitten, einen Build- oder Testbefehl in Ihrem Projekt auszuführen. Jeder Befehl erscheint auf einer Karte mit dem genauen Befehl, der Shell und dem Ordner; nichts läuft, bevor Sie auf Ausführen klicken.</li>
-                            <li>Jede Tahni-Aktion ist ein MCP-Tool, jede Änderung hinter derselben Karte Genehmigen/Ablehnen: insgesamt 136 Tools. Die SQL-Tools von MCP frieren das Fenster nicht mehr ein.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Schneller</h4>
-                        <ul>
-                            <li>Alle suchen auf 100.000 Zeilen: 18.5 s → 32 ms. Alle ersetzen auf 20 MB: 1.4 s → 0.23 s. Tippen am Ende einer Datei mit 200 MB: 0.76 s → etwa 5 ms pro Taste.</li>
-                            <li>Ungespeicherte Änderungen liegen nach einem Bruchteil einer Sekunde auf der Festplatte, egal wie groß die Datei ist, und kommen nach einem Absturz zurück.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Behoben</h4>
-                        <ul>
-                            <li>Text, der als ein Tastenereignis mit mehreren Zeichen ankam, konnte die App in einem schreibgeschützten Tab, in Vergleichen oder in den Formatierer-Fenstern schließen; die Wortvervollständigung schloss sie, wenn der Cursor auf keinem Bildschirm lag.</li>
-                            <li>Vergleichen hält das Fenster bei zwei sehr unterschiedlichen großen Dateien nicht mehr minutenlang auf, und der SQL-Formatierer lässt T-SQL-Batches mit <code>GO</code> intakt.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Was Ihnen auffallen kann</h4>
-                        <ul>
-                            <li>Das Git-Werkzeug heißt jetzt Tahni (टहनी, „Zweig“). Kleiner orangefarbener Text ist in jedem Theme ein dunklerer Ton des Marken-Orange, für besseren Kontrast.</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.141">Release-Seite</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Vollständiges Changelog</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.141">Commits</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.140</div>
-                    <div class="version-meta">
-                        <span>2026-12-23</span>
-                        <span>· <strong>Die Oberflächensprache ohne Neustart wechseln, phonetische Eingabe für Russisch, eine Bildschirmtastatur, die jedes Feld und jeden Dialog erreicht, und Hindi-Eingabe, die sich selbst einschaltet, mit Wortvorschlägen auf Hindi.</strong></span>
-                        <span>· Lite (Standard, reine Programmdatei) + Full · Linux · macOS (inkl. Apple Silicon) · Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.140">Release-Seite</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Vollständiges Changelog</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.140">Commits</a>
                 </div>
             </div>
             </div>
@@ -1050,7 +1038,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Was ist Notepatra?</h3>
-                <p>Notepatra ist ein nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust für die leistungskritischen Pfade (E/A per Memory-Mapping, Suche mit Aho-Corasick, Myers-Diff, Formatierer). Läuft unter Linux x64 / ARM64, macOS auf Apple Silicon und Windows x64, alles aus einer einzigen Codebasis. Reine Programmdatei ~23 MB, keine Electron-Laufzeit, keine Telemetrie, kein Konto erforderlich. Lokale KI ist eingebaut: Wählen Sie Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI oder Ollama Cloud. Stand v0.1.141: 238 Dateitypen · 82 Sprach-Lexer, ein Datenanalyse-Modus, der sofort mit CSV-Dateien und einer SQLite-Engine im Arbeitsspeicher funktioniert (der Full-Download bringt auf jeder Plattform die DuckDB-Engine v1.1.3 mit), ein agentischer Programmiermodus mit den Tools read / list / search / write / apply_diff, die Segmente „Fragen“ / „Entwerfen“ / „Agent“ (Änderungen aus „Entwerfen“ prüfen Sie vor dem Übernehmen) + Inline-Bearbeitung mit Strg+I, mehrere Cursor, KI-gesteuerte Git-Tools (nur lesend: status / diff / log / branch / show).</p>
+                <p>Notepatra ist ein nativer Code-Editor auf Basis von Qt5 + QScintilla mit einem eigenen Kern in C++17/Rust für die leistungskritischen Pfade (E/A per Memory-Mapping, Suche mit Aho-Corasick, Myers-Diff, Formatierer). Läuft unter Linux x64 / ARM64, macOS auf Apple Silicon und Windows x64, alles aus einer einzigen Codebasis. Reine Programmdatei ~23 MB, keine Electron-Laufzeit, keine Telemetrie, kein Konto erforderlich. Lokale KI ist eingebaut: Wählen Sie Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI oder Ollama Cloud. Stand v0.1.142: 238 Dateitypen · 82 Sprach-Lexer, ein Datenanalyse-Modus, der sofort mit CSV-Dateien und einer SQLite-Engine im Arbeitsspeicher funktioniert (der Full-Download bringt auf jeder Plattform die DuckDB-Engine v1.1.3 mit), ein agentischer Programmiermodus mit den Tools read / list / search / write / apply_diff, die Segmente „Fragen“ / „Entwerfen“ / „Agent“ (Änderungen aus „Entwerfen“ prüfen Sie vor dem Übernehmen) + Inline-Bearbeitung mit Strg+I, mehrere Cursor, KI-gesteuerte Git-Tools (nur lesend: status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card" id="mac-preferences">
                 <h3>Wo finde ich die Optionen auf dem Mac?</h3>
@@ -1070,7 +1058,7 @@
             </div>
             <div class="feature-card">
                 <h3>Wie groß ist das Programm?</h3>
-                <p>Die reine Programmdatei ist <strong>~23 MB</strong> groß (23.2 MB unter Linux x64, 16.6 MB unter macOS, 16.0 MB unter Windows). Download-Größen von v0.1.141: <strong>9.8 MB</strong> Linux x64 tar.gz · <strong>9.4 MB</strong> Linux ARM64 tar.gz · <strong>33.0 MB</strong> macOS-DMG · <strong>55.1 MB</strong> Windows-MSI / <strong>37.0 MB</strong> NSIS / <strong>42.2 MB</strong> portables ZIP. <strong>Nach der Installation unter Windows</strong> wächst der Platzbedarf auf ~75-85 MB, weil das MSI die mitgelieferten Qt5- und QScintilla-DLLs aus dem komprimierten Paket entpackt — normal für jeden Installer auf Qt-Basis. Unter Linux bleibt es winzig (~23 MB auf dem Datenträger), weil Qt ein Systempaket ist; macOS und Windows bringen Qt- und QScintilla-DLLs mit, damit das Programm überall läuft.</p>
+                <p>Die reine Programmdatei ist <strong>~23 MB</strong> groß (23.2 MB unter Linux x64, 16.6 MB unter macOS, 16.0 MB unter Windows). Download-Größen von v0.1.142: <strong>9.8 MB</strong> Linux x64 tar.gz · <strong>9.4 MB</strong> Linux ARM64 tar.gz · <strong>33.0 MB</strong> macOS-DMG · <strong>55.1 MB</strong> Windows-MSI / <strong>37.0 MB</strong> NSIS / <strong>42.2 MB</strong> portables ZIP. <strong>Nach der Installation unter Windows</strong> wächst der Platzbedarf auf ~75-85 MB, weil das MSI die mitgelieferten Qt5- und QScintilla-DLLs aus dem komprimierten Paket entpackt — normal für jeden Installer auf Qt-Basis. Unter Linux bleibt es winzig (~23 MB auf dem Datenträger), weil Qt ein Systempaket ist; macOS und Windows bringen Qt- und QScintilla-DLLs mit, damit das Programm überall läuft.</p>
             </div>
             <div class="feature-card">
                 <h3>Landet mein Code in der Cloud?</h3>
@@ -1078,7 +1066,7 @@
             </div>
             <div class="feature-card">
                 <h3>Für welche Sprachen bietet Notepatra Syntaxhervorhebung?</h3>
-                <p>238 Dateitypen über <strong>82 Sprach-Lexer</strong>, Stand v0.1.141 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile und mehr. Jeder Lexer kennt die Syntax zum Kommentieren / Auskommentieren / Blockkommentieren (Strg+/ für Zeilen, Strg+Umschalt+Q für Blöcke) und wird über die Dateiendung korrekt zugeordnet.</p>
+                <p>238 Dateitypen über <strong>82 Sprach-Lexer</strong>, Stand v0.1.142 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile und mehr. Jeder Lexer kennt die Syntax zum Kommentieren / Auskommentieren / Blockkommentieren (Strg+/ für Zeilen, Strg+Umschalt+Q für Blöcke) und wird über die Dateiendung korrekt zugeordnet.</p>
             </div>
             <div class="feature-card">
                 <h3>Welche Zeichenkodierungen werden unterstützt?</h3>

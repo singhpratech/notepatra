@@ -309,7 +309,7 @@
   <div class="topbar-left">
     <img src="/icon-72.png" alt="Notepatra" width="192" height="192">
     <a href="/" class="brand">Notepatra</a>
-    <span class="tag">MCP · v0.1.141 · 136 tools</span>
+    <span class="tag">MCP · v0.1.142 · 136 tools</span>
   </div>
   <nav class="topbar-right">
     <a href="/">Home</a>
@@ -420,7 +420,7 @@
       <tr><td><code>curl_to_request</code></td><td>A curl command as method, URL, headers and body (the REST client's importer). Nothing is sent.</td></tr>
       <tr><td><code>request_to_curl</code></td><td>A request as a curl command line (Copy as cURL). Nothing is sent.</td></tr>
       <tr><td><code>hex_dump</code></td><td>Up to 64 KB of bytes from a tab's file or a file in the workspace folder, 16 bytes per line; credential files and paths outside the workspace refused.</td></tr>
-      <tr><td><code>generate_password</code></td><td>Passwords or passphrases from the Password Generator engine. The result goes to your MCP client and its model provider.</td></tr>
+      <tr><td><code>generate_password</code></td><td>Passwords or passphrases from the Password Generator engine. <code>quantum_safe: true</code> uses the shortest length or fewest words that reach 256 bits; the result reports <code>entropy_bits</code>, <code>quantum_bits</code> (what is left against a quantum computer) and <code>quantum_safe</code>. The result goes to your MCP client and its model provider.</td></tr>
     </tbody>
   </table></div>
 
@@ -671,7 +671,7 @@ async with MCPServerStdio(
   <p>Running <code>notepatra-mcp</code> without <code>--socket</code> still starts an in-memory demo editor, so any MCP client can exercise the protocol with nothing installed. As of v0.1.127 it <strong>says so on the wire</strong>: every result carries a <code>[MOCK DATA]</code> block and <code>_meta.mock</code>, and <code>initialize</code> reports <code>serverInfo.mock</code>. Before that, a config file that had lost its <code>--socket</code> served fabricated tabs an assistant could not tell from your real ones.</p>
 
   <h2 id="history" class="anchor-target">Release history</h2>
-  <p>MCP first shipped in v0.1.118. v0.1.120 made the Windows named-pipe transport work and added a prebuilt, cosign-signed Windows sidecar (<code>notepatra-mcp-windows-x64.zip</code>) and a one-click <code>notepatra-mcp.mcpb</code> Claude Desktop bundle as release assets. v0.1.125, v0.1.126 and v0.1.127 were MCP-only releases, driven by testing this server against a real editor rather than by new features: v0.1.125 fixed a credential leak in <code>search_project</code>, a <code>goto_line</code> that reported success from the wrong line, and a sidecar that hung on every mistyped argument, and a retest then found that the credential fix covered only one of four read paths (see v0.1.127 below). v0.1.133 added 70: tab, line, case, comment, encoding and view control, pure text tools, Git writes, Noter management, preferences, data and REST. v0.1.141 added 17 git tools that run through the Git engine, with an activity log and undo, for 136 tools in all (49 read, 22 act, 65 write). The rest of this page describes v0.1.141.</p>
+  <p>MCP first shipped in v0.1.118. v0.1.120 made the Windows named-pipe transport work and added a prebuilt, cosign-signed Windows sidecar (<code>notepatra-mcp-windows-x64.zip</code>) and a one-click <code>notepatra-mcp.mcpb</code> Claude Desktop bundle as release assets. v0.1.125, v0.1.126 and v0.1.127 were MCP-only releases, driven by testing this server against a real editor rather than by new features: v0.1.125 fixed a credential leak in <code>search_project</code>, a <code>goto_line</code> that reported success from the wrong line, and a sidecar that hung on every mistyped argument, and a retest then found that the credential fix covered only one of four read paths (see v0.1.127 below). v0.1.133 added 70: tab, line, case, comment, encoding and view control, pure text tools, Git writes, Noter management, preferences, data and REST. v0.1.141 added 17 git tools that run through the Git engine, with an activity log and undo, for 136 tools in all (49 read, 22 act, 65 write). v0.1.142 added <code>quantum_safe</code> to <code>generate_password</code>. The rest of this page describes v0.1.142.</p>
 
   <h2 id="v133" class="anchor-target">What changed in v0.1.133</h2>
   <p>The goal of this release: an MCP client can drive the editor itself, not only read it. Seventy tools are new, and nine contract defects found by an audit are fixed.</p>
@@ -741,7 +741,7 @@ async with MCPServerStdio(
 </main>
 
 <footer class="doc-footer">
-  <p>Notepatra is free software under GPL-3.0. The MCP features described on this page ship in v0.1.141.</p>
+  <p>Notepatra is free software under GPL-3.0. The MCP features described on this page ship in v0.1.142.</p>
   <p><a href="/">Home</a> · <a href="/docs.html">Docs</a> · <a href="/mcp.html" aria-current="page">MCP</a> · <a href="/enterprise.html">Enterprise</a> · <a href="https://github.com/singhpratech/notepatra">GitHub</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/SECURITY.md">Security</a> · <a href="https://github.com/singhpratech/notepatra/blob/main/LICENSE">License</a></p>
 </footer>
 
