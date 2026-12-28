@@ -173,7 +173,7 @@ nav {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
-.hero p { letter-spacing: -0.01em; }
+.hero p { letter-spacing: -0.01em; text-wrap: balance; }
 .hero p {
     font-size: 20px;
     color: var(--text-dim);
@@ -181,6 +181,13 @@ nav {
     margin: 0 auto 40px;
     line-height: 1.7;
 }
+.hero p.hero-new {
+    font-size: 15px;
+    margin: -24px auto 32px;
+    line-height: 1.6;
+}
+.hero p.hero-new span { font-weight: 600; color: var(--text); }
+.hero p.hero-new a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Install box */
 .install-box {

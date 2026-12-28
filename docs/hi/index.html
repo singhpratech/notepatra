@@ -15,7 +15,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Notepatra — AI युग का कोड एडिटर</title>
-    <meta name="description" content="AI युग के लिए नेटिव C++/Rust कोड एडिटर: ~18 MB, 238 फ़ाइल प्रकार, 82 भाषा लेक्सर, लोकल-फ़र्स्ट AI, डेटा विश्लेषक मोड। Linux, Windows और macOS पर मुफ़्त।">
+    <meta name="description" content="AI युग के लिए नेटिव C++/Rust कोड एडिटर: ~23 MB, 238 फ़ाइल प्रकार, 82 भाषा लेक्सर, लोकल-फ़र्स्ट AI, डेटा विश्लेषक मोड। Linux, Windows और macOS पर मुफ़्त।">
     <meta name="keywords" content="notepatra, कोड एडिटर, हिंदी कोड एडिटर, टेक्स्ट एडिटर, code editor, linux, windows, mac, macos, AI कोड एडिटर, ollama, llama.cpp, openrouter, azure openai, duckdb, डेटा विश्लेषक, JSON फ़ॉर्मेटर, HTML फ़िक्सर, rust, c++, qscintilla, नेटिव, हल्का">
     <meta name="author" content="Prateek Singh">
     <link rel="canonical" href="https://notepatra.org/hi/">
@@ -41,7 +41,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://notepatra.org/hi/">
     <meta property="og:title" content="Notepatra — AI युग का कोड एडिटर">
-    <meta property="og:description" content="छोटी-सी नेटिव C++/Rust बाइनरी (सिर्फ़ बाइनरी ~18 MB)। 238 फ़ाइल प्रकार · 82 भाषा लेक्सर। AI से चलने वाले JSON/HTML/SQL फ़िक्सर। 6 AI बैकएंड (Ollama · llama.cpp · OpenRouter · Ollama Cloud · OpenAI · Azure OpenAI) और कोई भी OpenAI-संगत सर्वर। Linux · Windows · macOS। हमेशा के लिए मुफ़्त।">
+    <meta property="og:description" content="छोटी-सी नेटिव C++/Rust बाइनरी (सिर्फ़ बाइनरी ~23 MB)। 238 फ़ाइल प्रकार · 82 भाषा लेक्सर। AI से चलने वाले JSON/HTML/SQL फ़िक्सर। 6 AI बैकएंड (Ollama · llama.cpp · OpenRouter · Ollama Cloud · OpenAI · Azure OpenAI) और कोई भी OpenAI-संगत सर्वर। Linux · Windows · macOS। हमेशा के लिए मुफ़्त।">
     <meta property="og:site_name" content="Notepatra">
     <meta property="og:locale" content="hi_IN">
     <meta property="og:locale:alternate" content="en_US">
@@ -57,14 +57,14 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:alt" content="Notepatra — AI युग का कोड एडिटर। C++ और Rust, ~18 MB नेटिव, Electron बिल्कुल नहीं, 136 टूल वाला MCP सर्वर।">
+    <meta property="og:image:alt" content="Notepatra — AI युग का कोड एडिटर। C++ और Rust, ~23 MB नेटिव, Electron बिल्कुल नहीं, 136 टूल वाला MCP सर्वर।">
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Notepatra — AI युग का कोड एडिटर">
-    <meta name="twitter:description" content="छोटी-सी नेटिव C++/Rust बाइनरी (सिर्फ़ बाइनरी ~18 MB)। 238 फ़ाइल प्रकार · 82 भाषा लेक्सर। AI से चलने वाले फ़ॉर्मेटर। Linux · Windows · macOS।">
+    <meta name="twitter:description" content="छोटी-सी नेटिव C++/Rust बाइनरी (सिर्फ़ बाइनरी ~23 MB)। 238 फ़ाइल प्रकार · 82 भाषा लेक्सर। AI से चलने वाले फ़ॉर्मेटर। Linux · Windows · macOS।">
     <meta name="twitter:image" content="https://notepatra.org/og-card.png">
-    <meta name="twitter:image:alt" content="Notepatra — AI युग का कोड एडिटर। C++ और Rust, ~18 MB नेटिव, Electron बिल्कुल नहीं, 136 टूल वाला MCP सर्वर।">
+    <meta name="twitter:image:alt" content="Notepatra — AI युग का कोड एडिटर। C++ और Rust, ~23 MB नेटिव, Electron बिल्कुल नहीं, 136 टूल वाला MCP सर्वर।">
 
 
     <!-- Security headers (via meta tag — GitHub Pages doesn't allow custom HTTP headers) -->
@@ -84,9 +84,9 @@
       "operatingSystem": ["Linux", "Windows", "macOS"],
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
-      "description": "Qt5 + QScintilla पर बना नेटिव कोड एडिटर, जिसका अपना मौलिक C++17/Rust कोर है, AI युग के लिए बनाया गया। सिर्फ़ एक्ज़िक्यूटेबल हर प्लेटफ़ॉर्म पर ~18 MB की है (Linux x64 पर 18.8 MB); Lite डाउनलोड 8.1 MB (Linux x64 tar.gz), 31.4 MB (Qt सहित macOS DMG) और 51.1 MB (Qt DLL सहित Windows MSI) के हैं। 238 फ़ाइल प्रकार। 82 भाषा लेक्सर। JSON / HTML / SQL फ़िक्सर। AI डॉक की ड्रॉपडाउन में छह बैकएंड आते हैं: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; llama.cpp वाली प्रविष्टि आपका दिया URL भी लेती है, इसलिए वह किसी भी OpenAI-संगत सर्वर तक पहुँच सकती है। हमेशा के लिए मुफ़्त। Linux, Windows, macOS।",
+      "description": "Qt5 + QScintilla पर बना नेटिव कोड एडिटर, जिसका अपना मौलिक C++17/Rust कोर है, AI युग के लिए बनाया गया। सिर्फ़ एक्ज़िक्यूटेबल ~23 MB की है (Linux x64 पर 23.2 MB, macOS पर 16.6 MB, Windows पर 16.0 MB); Lite डाउनलोड 9.8 MB (Linux x64 tar.gz), 33.0 MB (Qt सहित macOS DMG) और 55.1 MB (Qt DLL सहित Windows MSI) के हैं। 238 फ़ाइल प्रकार। 82 भाषा लेक्सर। JSON / HTML / SQL फ़िक्सर। AI डॉक की ड्रॉपडाउन में छह बैकएंड आते हैं: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; llama.cpp वाली प्रविष्टि आपका दिया URL भी लेती है, इसलिए वह किसी भी OpenAI-संगत सर्वर तक पहुँच सकती है। हमेशा के लिए मुफ़्त। Linux, Windows, macOS।",
       "softwareVersion": "0.1.141",
-      "fileSize": "18.8 MB",
+      "fileSize": "23.2 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
       "softwareRequirements": "Qt5; उपयोगकर्ता का चुना हुआ वैकल्पिक AI बैकएंड (लोकल रूप से Ollama या llama.cpp, या कोई भी OpenAI-संगत सर्वर, जिस तक llama.cpp ड्रॉपडाउन प्रविष्टि में उपयोगकर्ता के दिए URL से पहुँचा जा सके)",
@@ -149,7 +149,7 @@
           "name": "Notepatra क्या है?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra, Qt5 + QScintilla पर बना एक नेटिव कोड एडिटर है, जिसका अपना मौलिक C++17/Rust कोर है और जिसे AI युग के लिए बनाया गया है। यह Linux, macOS Apple Silicon और Windows पर चलता है, इसकी नेटिव एक्ज़िक्यूटेबल सिर्फ़ ~18 MB की है (Linux x64 पर ~18.8 MB), यह 82 भाषा लेक्सर के साथ 238 फ़ाइल प्रकार सपोर्ट करता है, और इसमें AI से चलने वाले फ़ॉर्मेटर हैं जो टूटे हुए JSON, HTML और ब्रैकेट ठीक करते हैं। AI पैनल की ड्रॉपडाउन में छह बैकएंड आते हैं — दो लोकल (Ollama, llama.cpp) और चार क्लाउड (Ollama Cloud, OpenRouter, OpenAI, Azure OpenAI) — और llama.cpp वाली प्रविष्टि किसी भी OpenAI-संगत सर्वर के लिए आपका दिया बेस URL भी लेती है।"
+            "text": "Notepatra, Qt5 + QScintilla पर बना एक नेटिव कोड एडिटर है, जिसका अपना मौलिक C++17/Rust कोर है और जिसे AI युग के लिए बनाया गया है। यह Linux, macOS Apple Silicon और Windows पर चलता है, इसकी नेटिव एक्ज़िक्यूटेबल सिर्फ़ ~23 MB की है (Linux x64 पर ~23.2 MB), यह 82 भाषा लेक्सर के साथ 238 फ़ाइल प्रकार सपोर्ट करता है, और इसमें AI से चलने वाले फ़ॉर्मेटर हैं जो टूटे हुए JSON, HTML और ब्रैकेट ठीक करते हैं। AI पैनल की ड्रॉपडाउन में छह बैकएंड आते हैं — दो लोकल (Ollama, llama.cpp) और चार क्लाउड (Ollama Cloud, OpenRouter, OpenAI, Azure OpenAI) — और llama.cpp वाली प्रविष्टि किसी भी OpenAI-संगत सर्वर के लिए आपका दिया बेस URL भी लेती है।"
           }
         },
         {
@@ -165,7 +165,7 @@
           "name": "Notepatra दूसरे कोड एडिटरों से अलग कैसे है?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra अपने आप में एक अलग एडिटर है — Qt5 + QScintilla पर बना नेटिव ऐप, जिसका अपना मौलिक C++17/Rust कोर है। एक ही कोडबेस से यह Linux x64 / ARM64, macOS Apple Silicon और Windows x64 पर नेटिव रूप से चलता है, और इसकी एक्ज़िक्यूटेबल सिर्फ़ ~18 MB की है (Linux x64 पर ~18.8 MB)। लोकल-फ़र्स्ट AI पहले से मौजूद है: Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI या Ollama Cloud में से चुनें। डेटा विश्लेषक मोड CSV फ़ाइलों और इन-मेमोरी SQLite इंजन पर तुरंत काम करता है; Full डाउनलोड में हर प्लेटफ़ॉर्म पर DuckDB v1.1.3 इंजन साथ आता है (Lite में सिर्फ़ CSV + SQLite है)। कोडिंग मोड के तीन हिस्से हैं: पूछें (सिर्फ़ पढ़ना), कंपोज़ (कई फ़ाइलों के बदलाव, जिन्हें आप लागू करने से पहले देखते हैं) और एजेंट (हर बदलाव आपकी मंज़ूरी का इंतज़ार करता है)। साथ में `@file` मेंशन, Ctrl+I से इनलाइन एडिट, AI से चलने वाले git टूल (केवल-पठन: status / diff / log / branch / show) और मल्टी-कर्सर एडिटिंग। न Electron रनटाइम, न टेलीमेट्री, न कोई ज़रूरी अकाउंट।"
+            "text": "Notepatra अपने आप में एक अलग एडिटर है — Qt5 + QScintilla पर बना नेटिव ऐप, जिसका अपना मौलिक C++17/Rust कोर है। एक ही कोडबेस से यह Linux x64 / ARM64, macOS Apple Silicon और Windows x64 पर नेटिव रूप से चलता है, और इसकी एक्ज़िक्यूटेबल सिर्फ़ ~23 MB की है (Linux x64 पर ~23.2 MB)। लोकल-फ़र्स्ट AI पहले से मौजूद है: Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI या Ollama Cloud में से चुनें। डेटा विश्लेषक मोड CSV फ़ाइलों और इन-मेमोरी SQLite इंजन पर तुरंत काम करता है; Full डाउनलोड में हर प्लेटफ़ॉर्म पर DuckDB v1.1.3 इंजन साथ आता है (Lite में सिर्फ़ CSV + SQLite है)। कोडिंग मोड के तीन हिस्से हैं: पूछें (सिर्फ़ पढ़ना), कंपोज़ (कई फ़ाइलों के बदलाव, जिन्हें आप लागू करने से पहले देखते हैं) और एजेंट (हर बदलाव आपकी मंज़ूरी का इंतज़ार करता है)। साथ में `@file` मेंशन, Ctrl+I से इनलाइन एडिट, AI से चलने वाले git टूल (केवल-पठन: status / diff / log / branch / show) और मल्टी-कर्सर एडिटिंग। न Electron रनटाइम, न टेलीमेट्री, न कोई ज़रूरी अकाउंट।"
           }
         },
         {
@@ -173,7 +173,7 @@
           "name": "Notepatra की बाइनरी कितनी बड़ी है?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra की सिर्फ़ एक्ज़िक्यूटेबल हर प्लेटफ़ॉर्म पर ~18 MB की है (Linux x64 पर 18.8 MB)। नवीनतम v0.1.141 के डाउनलोड साइज़: Linux x64 tar.gz 8.1 MB, Linux ARM64 tar.gz 7.7 MB, macOS DMG 31.4 MB (Qt सहित), Windows MSI 51.1 MB / NSIS 35.8 MB / पोर्टेबल zip 40.8 MB (Qt + QScintilla DLL सहित)। Windows पर इंस्टॉल के बाद डिस्क पर ~75-85 MB जगह लगती है, क्योंकि MSI संपीड़ित पैकेज से Qt5 DLL और QScintilla DLL बाहर निकालता है — किसी भी Qt ऐप के इंस्टॉलर के लिए यह सामान्य है। Linux पर इंस्टॉल बहुत छोटा रहता है (डिस्क पर / सिर्फ़ बाइनरी ~18.8 MB), क्योंकि Qt5 आपके डिस्ट्रो की रिपॉज़िटरी से आता है। प्लेटफ़ॉर्म के हिसाब से Notepatra इंस्टॉल होने पर ~18.8–85 MB लेता है।"
+            "text": "Notepatra की सिर्फ़ एक्ज़िक्यूटेबल ~23 MB की है (Linux x64 पर 23.2 MB, macOS पर 16.6 MB, Windows पर 16.0 MB)। नवीनतम v0.1.141 के डाउनलोड साइज़: Linux x64 tar.gz 9.8 MB, Linux ARM64 tar.gz 9.4 MB, macOS DMG 33.0 MB (Qt सहित), Windows MSI 55.1 MB / NSIS 37.0 MB / पोर्टेबल zip 42.2 MB (Qt + QScintilla DLL सहित)। Windows पर इंस्टॉल के बाद डिस्क पर ~75-85 MB जगह लगती है, क्योंकि MSI संपीड़ित पैकेज से Qt5 DLL और QScintilla DLL बाहर निकालता है — किसी भी Qt ऐप के इंस्टॉलर के लिए यह सामान्य है। Linux पर इंस्टॉल बहुत छोटा रहता है (डिस्क पर / सिर्फ़ बाइनरी ~23.2 MB), क्योंकि Qt5 आपके डिस्ट्रो की रिपॉज़िटरी से आता है। प्लेटफ़ॉर्म के हिसाब से Notepatra इंस्टॉल होने पर ~23.2–85 MB लेता है।"
           }
         },
         {
@@ -214,6 +214,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Notepatra की परिकल्पना Prateek Singh ने की और वही इसका रखरखाव करते हैं। यह एक ही मेंटेनर वाला ओपन-सोर्स प्रोजेक्ट है, GPL-3.0 के तहत हमेशा के लिए मुफ़्त।"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Mac पर प्रेफ़रेंसेज़ कहाँ हैं?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "macOS पर प्रेफ़रेंसेज़ Apple मेन्यू के बगल वाले Notepatra मेन्यू में हैं (Notepatra > Preferences...), या Cmd+कॉमा दबाएँ। macOS हर ऐप की प्रेफ़रेंसेज़ वहीं रखता है, इसलिए Mac पर ये सेटिंग्स मेन्यू में नहीं मिलतीं। About Notepatra और Quit Notepatra (Cmd+Q) भी इसी मेन्यू में हैं।"
           }
         }
       ]
@@ -278,7 +286,8 @@
     <div class="hero">
         <div class="hero-badge">v0.1.141 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>AI युग का कोड एडिटर</h1>
-        <p>C++ और Rust में बना नेटिव ऐप, ~18 MB, Electron नहीं। <strong>AI डिफ़ॉल्ट रूप से लोकल</strong>; क्लाउड LLM सिर्फ़ तब, जब आप चुनें। मुफ़्त, और कोई टेलीमेट्री नहीं।</p>
+        <p>C++ और Rust में बना नेटिव ऐप, ~23 MB, Electron नहीं। 238 फ़ाइल प्रकार, 82 भाषा लेक्सर। <strong>AI डिफ़ॉल्ट रूप से लोकल</strong>; क्लाउड LLM सिर्फ़ तब, जब आप चुनें। मुफ़्त, और कोई टेलीमेट्री नहीं।</p>
+        <p class="hero-new"><span>v0.1.141 में नया:</span> <a href="#versions">Tahni, एक Git™ क्लाइंट जिसे आप बिगाड़ नहीं सकते</a> · Word और Excel की तुलना</p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="ऑपरेटिंग सिस्टम के हिसाब से इंस्टॉल कमांड">
@@ -311,7 +320,7 @@
             <div>
                 <div class="section-label">10 भाषाएँ</div>
                 <h2 id="speaks-title">Notepatra अब आपकी भाषा बोलता है</h2>
-                <p>मेन्यू, डायलॉग, AI पैनल और प्रेफ़रेंसेज़ — अब अंग्रेज़ी के अलावा हिन्दी समेत नौ और भाषाओं में। अपनी भाषा <strong>सेटिंग्स › प्रेफ़रेंसेज़ › सामान्य › भाषा</strong> में चुनें; यह तुरंत लागू हो जाती है, दोबारा शुरू करने की ज़रूरत नहीं।</p>
+                <p>मेन्यू, डायलॉग, AI पैनल और प्रेफ़रेंसेज़ — अब अंग्रेज़ी के अलावा हिन्दी समेत नौ और भाषाओं में। अपनी भाषा <strong>सेटिंग्स › प्रेफ़रेंसेज़ › सामान्य › भाषा</strong> में चुनें; यह तुरंत लागू हो जाती है, दोबारा शुरू करने की ज़रूरत नहीं। Mac पर: <strong>Notepatra › Preferences…</strong> (या ⌘,), फिर सामान्य › भाषा।</p>
                 <div class="speaks-langs">
                     <a class="first" href="/hi/" hreflang="hi" lang="hi" aria-current="true">हिन्दी</a>
                     <a href="/ja/" hreflang="ja" lang="ja">日本語</a>
@@ -384,11 +393,11 @@
 
     <!-- Stats -->
     <div class="stats">
-        <div class="stat"><div class="stat-number">~<span>18</span> MB</div><div class="stat-label">सिर्फ़ बाइनरी</div></div>
+        <div class="stat"><div class="stat-number">~<span>23</span> MB</div><div class="stat-label">सिर्फ़ बाइनरी</div></div>
         <div class="stat"><div class="stat-number"><span>238</span></div><div class="stat-label">फ़ाइल प्रकार</div></div>
         <div class="stat"><div class="stat-number"><span>82</span></div><div class="stat-label">भाषा लेक्सर</div></div>
         <div class="stat"><div class="stat-number">~<span>1.86</span> GB</div><div class="stat-label">पूरी लोडिंग की सीमा</div></div>
-        <div class="stat"><div class="stat-number"><span>153</span></div><div class="stat-label">रिग्रेशन टेस्ट सुइट</div></div>
+        <div class="stat"><div class="stat-number"><span>176</span></div><div class="stat-label">रिग्रेशन टेस्ट सुइट</div></div>
         <div class="stat"><div class="stat-number"><span>0</span></div><div class="stat-label">Electron</div></div>
     </div>
 
@@ -521,26 +530,26 @@
             <a class="download-card" data-dl="linux-x64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux x64</h4>
-                <p>बाइनरी · 8.1 MB .tar.gz</p>
+                <p>बाइनरी · 9.8 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
             <a class="download-card" data-dl="linux-arm64" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🐧</div>
                 <h4>Linux ARM64</h4>
-                <p>aarch64 · Raspberry Pi 5 · 7.7 MB .tar.gz</p>
+                <p>aarch64 · Raspberry Pi 5 · 9.4 MB .tar.gz</p>
                 <span class="download-btn">.tar.gz</span>
             </a>
             <a class="download-card" data-dl="macos" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🍎</div>
                 <h4>macOS Apple Silicon</h4>
-                <p>M1 / M2 / M3 / M4 · 31.4 MB .dmg</p>
+                <p>M1 / M2 / M3 / M4 · 33.0 MB .dmg</p>
                 <p class="download-note">पहली बार चलाने के लिए: एक बार खोलें, फिर System Settings › Privacy &amp; Security › Open Anyway (macOS 15+); macOS 14 और पहले के वर्ज़न पर राइट-क्लिक › Open।</p>
                 <span class="download-btn">.dmg</span>
             </a>
             <a class="download-card" data-dl="windows" href="https://github.com/singhpratech/notepatra/releases/latest">
                 <div class="download-os">🪟</div>
                 <h4>Windows x64</h4>
-                <p>40.8 MB zip · 51.1 MB MSI · 35.8 MB setup.exe</p>
+                <p>42.2 MB zip · 55.1 MB MSI · 37.0 MB setup.exe</p>
                 <p class="download-note">अभी Authenticode से साइन नहीं किया गया है। अगर SmartScreen चेतावनी दे: More info › Run anyway।</p>
                 <span class="download-btn">.zip / .msi / .exe</span>
             </a>
@@ -658,6 +667,12 @@
         <div class="section-desc">QScintilla पर बना — Scintilla पर आधारित, बरसों से परखा हुआ एडिटर इंजन। सबसे ज़्यादा चलने वाले फ़ाइल I/O और खोज के हिस्से Rust में हैं, ताकि अविश्वसनीय इनपुट पर भी मेमोरी सुरक्षित रहे।</div>
 
         <div class="features-grid">
+            <!-- Tahni — the v0.1.141 headline, in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+                <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
+                <h3>Tahni — एक Git क्लाइंट जिसे आप बिगाड़ नहीं सकते <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">नया · v0.1.141</span></h3>
+                <p>टूलबार › Tahni किसी रिपॉज़िटरी को एक टैब में खोलता है। सरल मोड दिखाता है कि क्या बदला है और कमिट (संस्करण संचित करें) बटन देता है; पूर्ण मोड में ब्रांच, रिमोट, स्टैश, टैग, इतिहास और इतिहास को दोबारा लिखना भी है। 4 चरणों की गाइड नई रिपॉज़िटरी तैयार करती है। हर काम पूर्ववत हो सकता है, जिनमें मर्ज, पुल, स्टैश, इतिहास के बदलाव और ब्रांच बदलना भी शामिल हैं। जो कमिट सर्वर पर पहुँच चुके हैं, वे चुपचाप कभी वापस नहीं लिए जाते: पूर्ववत उनकी जगह रिवर्ट का सुझाव देता है। जो सामग्री आपकी फ़ाइलों में थी या स्टेज की गई थी, वह किसी भी काम के बाद वापस पाई जा सकती है। Tahni पुराने Git पैनल की जगह लेता है और इसके लिए git इंस्टॉल होना चाहिए।</p>
+            </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-teal"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="15" y1="9" x2="19" y2="9"/><line x1="15" y1="13" x2="19" y2="13"/></svg></div>
@@ -746,7 +761,7 @@
             <div class="feature-card">
                 <div class="feature-icon fi-purple">🔀</div>
                 <h3>शब्द-स्तर के diff के साथ तुलना</h3>
-                <p>साथ-साथ दिखने वाला Scintilla diff। जोड़ा गया हरा, हटाया गया लाल, बदला गया पीला-नारंगी — और LCS पर आधारित शब्द-स्तर की हाइलाइटिंग पंक्ति के अंदर तक, ताकि ठीक-ठीक दिखे कि कौन-से टोकन बदले। डार्क मोड के साथ भी सही। पिछला/अगला नेविगेशन। खाली जगह, बड़े/छोटे अक्षर और खाली पंक्तियों को अनदेखा करने के विकल्प।</p>
+                <p>साथ-साथ दिखने वाला Scintilla diff। जोड़ा गया हरा, हटाया गया लाल, बदला गया पीला-नारंगी — और LCS पर आधारित शब्द-स्तर की हाइलाइटिंग पंक्ति के अंदर तक, ताकि ठीक-ठीक दिखे कि कौन-से टोकन बदले। डार्क मोड के साथ भी सही। पिछला/अगला नेविगेशन। खाली जगह, बड़े/छोटे अक्षर और खाली पंक्तियों को अनदेखा करने के विकल्प। Tahni में बदली हुई .docx या .xlsx फ़ाइल दिखाती है कि उसकी सामग्री में क्या बदला: Word में पैराग्राफ़, शीर्षक, सूचियाँ, तालिकाएँ और टेक्स्ट बॉक्स; Excel में हर शीट के सेल के मान और फ़ॉर्मूले।</p>
             </div>
             <div class="feature-card">
                 <div class="feature-icon fi-orange">📁</div>
@@ -1035,7 +1050,11 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Notepatra क्या है?</h3>
-                <p>Notepatra, Qt5 + QScintilla पर बना एक नेटिव कोड एडिटर है, जिसके सबसे ज़्यादा चलने वाले हिस्सों (मेमोरी-मैप्ड I/O, Aho-Corasick खोज, Myers diff, फ़ॉर्मेटर) के लिए अपना मौलिक C++17/Rust कोर है। एक ही कोडबेस से Linux x64 / ARM64, macOS Apple Silicon और Windows x64 पर चलता है। सिर्फ़ एक्ज़िक्यूटेबल ~18 MB की, न Electron रनटाइम, न टेलीमेट्री, न कोई ज़रूरी अकाउंट। लोकल-फ़र्स्ट AI पहले से मौजूद है: Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI या Ollama Cloud में से चुनें। v0.1.141 के अनुसार: 238 फ़ाइल प्रकार · 82 भाषा लेक्सर, डेटा विश्लेषक मोड जो CSV फ़ाइलों और इन-मेमोरी SQLite इंजन पर तुरंत काम करता है (Full डाउनलोड में हर प्लेटफ़ॉर्म पर DuckDB v1.1.3 इंजन साथ आता है), read / list / search / write / apply_diff टूल वाला एजेंटिक कोडिंग मोड, पूछें / कंपोज़ / एजेंट हिस्से (कंपोज़ के बदलाव लागू होने से पहले आप देखते हैं) + Ctrl+I से इनलाइन एडिट, मल्टी-कर्सर, और AI से चलने वाले git टूल (केवल-पठन: status / diff / log / branch / show)।</p>
+                <p>Notepatra, Qt5 + QScintilla पर बना एक नेटिव कोड एडिटर है, जिसके सबसे ज़्यादा चलने वाले हिस्सों (मेमोरी-मैप्ड I/O, Aho-Corasick खोज, Myers diff, फ़ॉर्मेटर) के लिए अपना मौलिक C++17/Rust कोर है। एक ही कोडबेस से Linux x64 / ARM64, macOS Apple Silicon और Windows x64 पर चलता है। सिर्फ़ एक्ज़िक्यूटेबल ~23 MB की, न Electron रनटाइम, न टेलीमेट्री, न कोई ज़रूरी अकाउंट। लोकल-फ़र्स्ट AI पहले से मौजूद है: Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI या Ollama Cloud में से चुनें। v0.1.141 के अनुसार: 238 फ़ाइल प्रकार · 82 भाषा लेक्सर, डेटा विश्लेषक मोड जो CSV फ़ाइलों और इन-मेमोरी SQLite इंजन पर तुरंत काम करता है (Full डाउनलोड में हर प्लेटफ़ॉर्म पर DuckDB v1.1.3 इंजन साथ आता है), read / list / search / write / apply_diff टूल वाला एजेंटिक कोडिंग मोड, पूछें / कंपोज़ / एजेंट हिस्से (कंपोज़ के बदलाव लागू होने से पहले आप देखते हैं) + Ctrl+I से इनलाइन एडिट, मल्टी-कर्सर, और AI से चलने वाले git टूल (केवल-पठन: status / diff / log / branch / show)।</p>
+            </div>
+            <div class="feature-card" id="mac-preferences">
+                <h3>Mac पर प्रेफ़रेंसेज़ कहाँ हैं?</h3>
+                <p>Apple मेन्यू के ठीक बगल वाले <strong>Notepatra</strong> मेन्यू में: <strong>Notepatra › Preferences…</strong>, या ऐप में कहीं से भी <strong>⌘,</strong> दबाएँ। macOS हर ऐप की प्रेफ़रेंसेज़ वहीं रखता है, इसलिए Mac पर ये सेटिंग्स मेन्यू में नहीं मिलतीं। About Notepatra और Quit Notepatra (⌘Q) भी इसी मेन्यू में हैं।</p>
             </div>
             <div class="feature-card">
                 <h3>क्या यह सच में मुफ़्त है? इसमें पेंच क्या है?</h3>
@@ -1051,7 +1070,7 @@
             </div>
             <div class="feature-card">
                 <h3>बाइनरी कितनी बड़ी है?</h3>
-                <p>सिर्फ़ एक्ज़िक्यूटेबल हर प्लेटफ़ॉर्म पर <strong>~18 MB</strong> की है (Linux x64 पर 18.8 MB)। v0.1.141 के डाउनलोड साइज़: <strong>8.1 MB</strong> Linux x64 tar.gz · <strong>7.7 MB</strong> Linux ARM64 tar.gz · <strong>31.4 MB</strong> macOS DMG · <strong>51.1 MB</strong> Windows MSI / <strong>35.8 MB</strong> NSIS / <strong>40.8 MB</strong> पोर्टेबल zip। <strong>Windows पर इंस्टॉल होने के बाद</strong> डिस्क पर जगह ~75-85 MB तक बढ़ जाती है, क्योंकि MSI संपीड़ित पैकेज से Qt5 + QScintilla DLL बाहर निकालता है — Qt पर आधारित हर इंस्टॉलर में ऐसा ही होता है। Linux पर यह बहुत छोटा रहता है (डिस्क पर ~18 MB), क्योंकि Qt सिस्टम पैकेज है; macOS और Windows पर पोर्टेबिलिटी के लिए Qt + QScintilla DLL साथ आते हैं।</p>
+                <p>सिर्फ़ एक्ज़िक्यूटेबल <strong>~23 MB</strong> की है (Linux x64 पर 23.2 MB, macOS पर 16.6 MB, Windows पर 16.0 MB)। v0.1.141 के डाउनलोड साइज़: <strong>9.8 MB</strong> Linux x64 tar.gz · <strong>9.4 MB</strong> Linux ARM64 tar.gz · <strong>33.0 MB</strong> macOS DMG · <strong>55.1 MB</strong> Windows MSI / <strong>37.0 MB</strong> NSIS / <strong>42.2 MB</strong> पोर्टेबल zip। <strong>Windows पर इंस्टॉल होने के बाद</strong> डिस्क पर जगह ~75-85 MB तक बढ़ जाती है, क्योंकि MSI संपीड़ित पैकेज से Qt5 + QScintilla DLL बाहर निकालता है — Qt पर आधारित हर इंस्टॉलर में ऐसा ही होता है। Linux पर यह बहुत छोटा रहता है (डिस्क पर ~23 MB), क्योंकि Qt सिस्टम पैकेज है; macOS और Windows पर पोर्टेबिलिटी के लिए Qt + QScintilla DLL साथ आते हैं।</p>
             </div>
             <div class="feature-card">
                 <h3>क्या मेरा कोड क्लाउड पर जाता है?</h3>
@@ -1079,7 +1098,7 @@
             </div>
             <div class="feature-card">
                 <h3>इसे किसने और क्यों बनाया?</h3>
-                <p>इसे <a href="https://github.com/singhpratech" style="color:var(--green);">Prateek Singh</a> ने बनाया है। संक्षेप में कहें तो: Linux और macOS एक बेहतरीन नेटिव कोड एडिटर के हक़दार थे, और 2026 को ऐसा एडिटर चाहिए था जिसमें AI पहले से मौजूद हो — डिफ़ॉल्ट रूप से लोकल-फ़र्स्ट, एक ही कोडबेस से हर प्लेटफ़ॉर्म पर, और बाइनरी सिर्फ़ ~18 MB की।</p>
+                <p>इसे <a href="https://github.com/singhpratech" style="color:var(--green);">Prateek Singh</a> ने बनाया है। संक्षेप में कहें तो: Linux और macOS एक बेहतरीन नेटिव कोड एडिटर के हक़दार थे, और 2026 को ऐसा एडिटर चाहिए था जिसमें AI पहले से मौजूद हो — डिफ़ॉल्ट रूप से लोकल-फ़र्स्ट, एक ही कोडबेस से हर प्लेटफ़ॉर्म पर, और बाइनरी सिर्फ़ ~23 MB की।</p>
             </div>
         </div>
     </section>
@@ -1090,7 +1109,7 @@
         <p>मैं <strong>Prateek Singh</strong> हूँ। एक डेवलपर, जिसने बरसों Linux पर काम करते हुए एक छोटा, तेज़ और मुफ़्त नेटिव कोड एडिटर चाहा — और मिला क्या? या तो Wine के जुगाड़, या ऐसे भारी-भरकम Electron एडिटर जो एक टेक्स्ट फ़ाइल दिखाने के लिए 500 MB RAM खा जाते हैं।</p>
         <p>हर टेक्स्ट एडिटर ने मुझसे कहा कि तीन में से दो ही चुनो: <strong>तेज़</strong>, <strong>दमदार</strong>, <strong>नेटिव</strong>। टर्मिनल एडिटर तेज़ और नेटिव हैं, पर समझने में मुश्किल। आधुनिक Electron एडिटर दमदार हैं, पर भारी। और जो सच में छोटे नेटिव एडिटर हैं, उनमें या तो AI नहीं है, या वे हर प्लेटफ़ॉर्म पर नहीं चलते।</p>
         <p>इसलिए मैंने Notepatra बनाया। किसी और का पोर्ट नहीं। कोई रैपर नहीं। कुछ नया — सबके लिए। मैंने ख़ुद से पूछा: <em>अगर एक छोटा नेटिव कोड एडिटर आज, 2026 में बनाया जाए, जब AI हर डेवलपर के रोज़ के काम का हिस्सा है, और वह एक ही कोडबेस से Linux + macOS + Windows पर नेटिव रूप से चले, तो वह कैसा होगा?</em></p>
-        <p>जवाब: एक छोटी-सी नेटिव बाइनरी (सिर्फ़ बाइनरी ~18 MB), Rust से चलने वाला कोर, Scintilla का एडिटिंग इंजन, और लोकल-फ़र्स्ट AI (क्लाउड बैकएंड वैकल्पिक)। न टेलीमेट्री। न सब्सक्रिप्शन। न कोई ज़रूरी API कुंजी — Linux, macOS और Windows, तीनों पर।</p>
+        <p>जवाब: एक छोटी-सी नेटिव बाइनरी (सिर्फ़ बाइनरी ~23 MB), Rust से चलने वाला कोर, Scintilla का एडिटिंग इंजन, और लोकल-फ़र्स्ट AI (क्लाउड बैकएंड वैकल्पिक)। न टेलीमेट्री। न सब्सक्रिप्शन। न कोई ज़रूरी API कुंजी — Linux, macOS और Windows, तीनों पर।</p>
     </div>
 
     <!-- CTA -->

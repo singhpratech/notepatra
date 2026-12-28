@@ -69,8 +69,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/singhpratech/notepatra.git
-        tag: v0.1.140
-        commit: 5c23962d1b1dcd30116b23df68a0f160e4421cf2
+        tag: v0.1.141
+        commit: 8e6e85d565b6ec25db57e51a3b7590e98fac8e70
       - cargo-sources.json
       - type: file
         path: ../linux/org.notepatra.Notepatra.desktop

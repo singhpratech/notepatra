@@ -22,7 +22,7 @@ How the C++ and Rust halves fit together, how to build on Linux, macOS and Windo
 **Why this hybrid?**
 - **C++** because Qt and QScintilla are C++ — zero friction for UI
 - **Rust** because file I/O, text processing, and parsing must never crash — Rust's ownership system guarantees memory safety
-- **Result**: the speed of C++, the safety of Rust. The bare executable is **~18 MB** on every platform (~18.8 MB Linux x64, similar on macOS / Windows). Latest v0.1.141 download sizes: **8.1 MB** Linux x64 tar.gz · **7.7 MB** Linux ARM64 tar.gz · **31.4 MB** macOS DMG (with bundled Qt) · **51.1 MB** Windows MSI · **35.8 MB** Windows NSIS · **40.8 MB** Windows portable zip. _Installed footprint on Windows is ~75-85 MB after the MSI extracts bundled Qt + QScintilla DLLs — normal for any Qt-based installer._
+- **Result**: the speed of C++, the safety of Rust. The bare executable is **up to ~23 MB** (23.2 MB on Linux x64, 16.6 MB on macOS, 16.0 MB on Windows). Latest v0.1.141 download sizes: **9.8 MB** Linux x64 tar.gz · **9.4 MB** Linux ARM64 tar.gz · **33.0 MB** macOS DMG (with bundled Qt) · **55.1 MB** Windows MSI · **37.0 MB** Windows NSIS · **42.2 MB** Windows portable zip. _Installed footprint on Windows is ~75-85 MB after the MSI extracts bundled Qt + QScintilla DLLs — normal for any Qt-based installer._
 
 ## Build from source
 
@@ -104,7 +104,7 @@ copy $env:TEMP\qsci-install\bin\qscintilla2_qt5.dll notepatra-win\
 
 ## Tests
 
-Focused automated regression tests are wired through CMake + CTest and run in CI — **153 test suites** on the Full build (150 on Lite, which omits the two DuckDB suites and the WebEngine-gated Noter-export suite), each with many assertions. A representative sample:
+Focused automated regression tests are wired through CMake + CTest and run in CI — **176 test suites** on the Lite build (the Full build adds the DuckDB suites and the WebEngine-gated Noter-export suite), each with many assertions. A representative sample:
 
 - `test_lexers` — verifies every shipped QScintilla lexer produces real styling
 - `test_palette` — verifies the canonical 9-hue palette colors and bold/italic styles

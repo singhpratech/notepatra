@@ -836,6 +836,24 @@ else
     FAIL=$((FAIL + 1))
 fi
 
+echo "── hero New-in line and NEW pills name the current version (all languages) ──"
+# v0.1.141: the hero lost its "New in" line in a layout pass and the release's
+# headline features showed only far down the page. The line and the feature
+# card pill are translated, so the English "new in" check above cannot see
+# them; these two classes carry the version in every language.
+stale_hero=$(grep -hoE 'class="(hero-new|new-pill)"[^>]*>(<span>)?[^<]*v0\.1\.[0-9]+' docs/index.html docs/*/index.html 2>/dev/null \
+    | grep -oE '0\.1\.[0-9]+' | sort -u | grep -v "^$VERSION$" || true)
+hero_pages=$(grep -lE 'class="hero-new"' docs/index.html docs/*/index.html 2>/dev/null | wc -l)
+home_pages=$(ls docs/index.html docs/*/index.html 2>/dev/null | wc -l)
+if [[ -z "$stale_hero" && "$hero_pages" -eq "$home_pages" ]]; then
+    printf "  ✓ hero New-in line on all %s home pages names v%s\n" "$home_pages" "$VERSION"
+    PASS=$((PASS + 1))
+else
+    echo "  ✗ hero New-in line / NEW pill out of date (names:${stale_hero:- ok}; on $hero_pages of $home_pages home pages)"
+    echo "      update <p class=\"hero-new\"> and <span class=\"new-pill\"> on docs/index.html and docs/*/index.html"
+    FAIL=$((FAIL + 1))
+fi
+
 echo "── present-tense \"this IS the current version\" claims name the current version ──"
 # docs/mcp.html sat at v0.1.123 for three releases — through TWO releases that
 # were entirely about MCP — saying "the current release is v0.1.123" and

@@ -134,7 +134,7 @@ A first-class diagramming surface that **renders in the default binary on every 
 | **Markdown Converter** | Tools > Markdown Converter — convert selection to table, list, code block, bold, link, heading, or strip HTML to markdown |
 | **File Explorer** | `Ctrl+Shift+E` — tree view sidebar |
 | **Function List** | View > Function List — lists all functions/classes, double-click to navigate |
-| **Preferences** | Settings > Preferences — 7 tabs of configuration |
+| **Preferences** | Settings > Preferences (on a Mac: Notepatra > Preferences…, or ⌘,) — 7 tabs of configuration |
 | **Password Generator** | Tools > Password Generator — Passwords / Passphrases / SSH keys — random characters, a 2,048-word passphrase, or an OpenSSH key pair (Ed25519 / ECDSA / RSA); the bits readout is the exact number of values the settings can produce |
 
 ---
