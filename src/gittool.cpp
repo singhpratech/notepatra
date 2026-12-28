@@ -62,6 +62,7 @@
 #include <QToolButton>
 #include <QTreeView>
 #include <QTreeWidget>
+#include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
 #include <QtConcurrent/QtConcurrentRun>
 
@@ -2412,6 +2413,18 @@ void GitToolWidget::fillSidebar() {
         QTreeWidgetItem *s = m_sidebar->topLevelItem(i);
         collapsed.insert(s->data(0, RoleExtra).toInt(), !s->isExpanded());
     }
+    // Keep the user's place, as fillChanges does: every refresh (an action,
+    // or a change seen on disk, which macOS reports late) rebuilds the list,
+    // and Enter or the Menu key would then find no current row.
+    const auto rowKey = [](const QTreeWidgetItem *it) {
+        const int kind = it->data(0, RoleKind).toInt();
+        return QString::number(kind) + QLatin1Char('\n') +
+               it->data(0, kind == KindSection ? RoleExtra : RoleName).toString();
+    };
+    const QTreeWidgetItem *was = m_sidebar->currentItem();
+    const QString wasKey = was ? rowKey(was) : QString();
+    const bool wasSelected = was && was->isSelected();
+    const int scroll = m_sidebar->verticalScrollBar()->value();
     m_sidebar->clear();
     const GitUiPalette p = gitUiPalette();
     auto section = [&](int id, const QString &title) {
@@ -2495,6 +2508,15 @@ void GitToolWidget::fillSidebar() {
         it->setToolTip(0, tr("Right-click it, or press Enter, to Pop (bring back) or Drop (throw "
                                "away)."));
     }
+    if (!wasKey.isEmpty())
+        for (QTreeWidgetItemIterator i(m_sidebar); *i; ++i)
+            if (rowKey(*i) == wasKey) {
+                m_sidebar->setCurrentItem(*i, 0,
+                                          wasSelected ? QItemSelectionModel::ClearAndSelect
+                                                      : QItemSelectionModel::NoUpdate);
+                break;
+            }
+    m_sidebar->verticalScrollBar()->setValue(scroll);
 }
 
 void GitToolWidget::fillChanges() {
