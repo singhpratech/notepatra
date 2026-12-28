@@ -4440,7 +4440,7 @@ dash -&amp;gt; db&lt;/pre&gt;
         <translation>%1 px, %2 px</translation>
     </message>
     <message numerus="yes">
-        <location line="+522"/>
+        <location line="+529"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -5777,7 +5777,7 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+672"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+674"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -5785,7 +5785,7 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitConnectDialog</name>
     <message>
-        <location line="+58"/>
+        <location line="+425"/>
         <source>Clone a repository</source>
         <translation>Repository klonen</translation>
     </message>
@@ -5877,7 +5877,7 @@ Trotzdem öffnen?</translation>
         <translation>Die meisten Hosts verlangen statt Ihres Passworts ein Zugriffstoken. Git fragt beim ersten Fetch oder Push danach; Notepatra sieht oder speichert es nie.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+12"/>
         <source>Create a key with Key Gen</source>
         <translation>Schlüssel mit dem Passwortgenerator erstellen</translation>
     </message>
@@ -5897,12 +5897,12 @@ Trotzdem öffnen?</translation>
         <translation>Kopiert den öffentlichen Teil des Schlüssels zum Einfügen in die Einstellungen Ihres Hosts.</translation>
     </message>
     <message>
-        <location line="+19"/>
+        <location line="+20"/>
         <source>Public key copied. Paste it into your host&apos;s SSH key settings.</source>
         <translation>Öffentlicher Schlüssel kopiert. Fügen Sie ihn in die SSH-Schlüssel-Einstellungen Ihres Hosts ein.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Save in:</source>
         <translation>Speichern in:</translation>
     </message>
@@ -5933,18 +5933,18 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+154"/>
+        <location line="+145"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location line="-152"/>
-        <location line="+154"/>
+        <location line="-143"/>
+        <location line="+145"/>
         <source>Close without changing anything.</source>
         <translation>Schließen, ohne etwas zu ändern.</translation>
     </message>
     <message>
-        <location line="-153"/>
+        <location line="-144"/>
         <source>Clone</source>
         <translation>Klonen</translation>
     </message>
@@ -5974,7 +5974,7 @@ Trotzdem öffnen?</translation>
         <translation>Geben Sie dem Remote einen Namen, zum Beispiel origin.</translation>
     </message>
     <message>
-        <location line="+84"/>
+        <location line="+83"/>
         <source>Paste an https:// or git@ address.</source>
         <translation>Fügen Sie eine https://- oder git@-Adresse ein.</translation>
     </message>
@@ -5989,17 +5989,15 @@ Trotzdem öffnen?</translation>
         <translation>Host: %1 · Protokoll: %2</translation>
     </message>
     <message>
-        <location line="+15"/>
         <source>No SSH key found in %1. Create one with Key Gen, then add its public half to your account.</source>
-        <translation>Kein SSH-Schlüssel in %1 gefunden. Erstellen Sie einen mit dem Passwortgenerator und fügen Sie dann seinen öffentlichen Teil Ihrem Konto hinzu.</translation>
+        <translation type="vanished">Kein SSH-Schlüssel in %1 gefunden. Erstellen Sie einen mit dem Passwortgenerator und fügen Sie dann seinen öffentlichen Teil Ihrem Konto hinzu.</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Key in use: %1</source>
-        <translation>Verwendeter Schlüssel: %1</translation>
+        <translation type="vanished">Verwendeter Schlüssel: %1</translation>
     </message>
     <message>
-        <location line="+4"/>
+        <location line="+16"/>
         <source>Open %1&apos;s Add SSH key page</source>
         <translation>Seite „SSH-Schlüssel hinzufügen“ von %1 öffnen</translation>
     </message>
@@ -6017,7 +6015,7 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitEngine</name>
     <message>
-        <location filename="../src/git_engine.cpp" line="+153"/>
+        <location filename="../src/git_engine.cpp" line="+154"/>
         <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
         <translation>Die Adresse enthält ein Passwort, und Notepatra bewahrt keine Kopie von Passwörtern auf, daher lässt sich dies hier nicht rückgängig machen. Ändern Sie die Adresse bei Bedarf in den Servereinstellungen.</translation>
     </message>
@@ -6032,12 +6030,27 @@ Trotzdem öffnen?</translation>
         <translation>die von git genannte .lock-Datei</translation>
     </message>
     <message>
-        <location line="+11"/>
+        <location line="+10"/>
+        <source>ssh won&apos;t use the key %1: other people on this computer can read the file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
+        <translation>ssh verwendet den Schlüssel %1 nicht: Andere Personen auf diesem Computer können die Datei lesen. Wählen Sie den Schlüssel unter „SSH-Schlüssel“, klicken Sie auf „Privat machen“ (oder führen Sie chmod 600 dafür aus) und versuchen Sie es dann erneut.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>The passphrase for your SSH key wasn&apos;t given, so the server couldn&apos;t sign you in. Try again and type the key&apos;s passphrase.</source>
+        <translation>Die Passphrase für Ihren SSH-Schlüssel wurde nicht eingegeben, daher konnte der Server Sie nicht anmelden. Versuchen Sie es erneut und geben Sie die Passphrase des Schlüssels ein.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
         <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
         <translation>Dem SSH-Schlüssel des Servers wird auf diesem Computer noch nicht vertraut. Verbinden Sie sich einmal über das Terminal (ssh -T), um ihn zu akzeptieren, und versuchen Sie es dann erneut.</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
+        <source>The server didn&apos;t accept your SSH key. Add the key&apos;s public half to your account on the server (Copy public key), or choose the key that is there, then try again.</source>
+        <translation>Der Server hat Ihren SSH-Schlüssel nicht akzeptiert. Fügen Sie den öffentlichen Teil des Schlüssels Ihrem Konto auf dem Server hinzu („Öffentlichen Schlüssel kopieren“) oder wählen Sie den Schlüssel, der dort hinterlegt ist, und versuchen Sie es dann erneut.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>The server needs you to sign in. Set up an SSH key, or turn on &quot;Remember me&quot; so git&apos;s credential manager can ask you once, then try again.</source>
         <translation>Der Server verlangt eine Anmeldung. Richten Sie einen SSH-Schlüssel ein oder schalten Sie „Angemeldet bleiben“ ein, damit die git-Anmeldeverwaltung Sie einmal fragen kann, und versuchen Sie es dann erneut.</translation>
     </message>
@@ -6103,7 +6116,7 @@ Trotzdem öffnen?</translation>
         <translation>Git meldet: %1</translation>
     </message>
     <message>
-        <location line="+86"/>
+        <location line="+104"/>
         <source>git could not be started</source>
         <translation>git konnte nicht gestartet werden</translation>
     </message>
@@ -6118,7 +6131,7 @@ Trotzdem öffnen?</translation>
         <translation>(abgebrochen)</translation>
     </message>
     <message>
-        <location line="+153"/>
+        <location line="+158"/>
         <source>it stopped with status %1</source>
         <translation>es endete mit Status %1</translation>
     </message>
@@ -6168,7 +6181,7 @@ Trotzdem öffnen?</translation>
         <translation>%1 ist jetzt eine Datei (war ein Ordner). Verschieben Sie sie zuerst an einen anderen Ort; es wurde nichts geändert.</translation>
     </message>
     <message>
-        <location line="+186"/>
+        <location line="+246"/>
         <source>both deleted</source>
         <translation>beide gelöscht</translation>
     </message>
@@ -6209,7 +6222,7 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location filename="../src/mcp_bridge_git.cpp" line="+552"/>
+        <location filename="../src/mcp_bridge_git.cpp" line="+553"/>
         <source>Git isn&apos;t installed or isn&apos;t on the PATH.</source>
         <translation>Git ist nicht installiert oder nicht im PATH.</translation>
     </message>
@@ -6218,9 +6231,9 @@ Trotzdem öffnen?</translation>
         <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
-        <location line="+261"/>
+        <location line="+264"/>
         <location line="+90"/>
-        <location line="+2060"/>
+        <location line="+2072"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>Dieser Ordner ist kein git-Repository.</translation>
@@ -6230,7 +6243,7 @@ Trotzdem öffnen?</translation>
         <translation type="vanished">Der damit gestartete Vorgang (%1) läuft noch: Setzen Sie ihn fort oder brechen Sie ihn ab.</translation>
     </message>
     <message>
-        <location line="-2746"/>
+        <location line="-2761"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>Die git-Sperrdatei %1 ist noch vorhanden. Läuft kein git-Programm, löschen Sie sie und machen Sie dann weiter.</translation>
     </message>
@@ -6272,12 +6285,17 @@ Trotzdem öffnen?</translation>
         <translation>Dies wurde bereits rückgängig gemacht.</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+250"/>
+        <source>Test the connection</source>
+        <translation>Verbindung testen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>Enter a server address.</source>
         <translation>Geben Sie eine Serveradresse ein.</translation>
     </message>
     <message numerus="yes">
-        <location line="+12"/>
+        <location line="+14"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>Der Server hat nicht innerhalb von %n Sekunde geantwortet. Prüfen Sie die Adresse und Ihr Netzwerk und versuchen Sie es dann erneut.</numerusform>
@@ -6299,7 +6317,7 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+18"/>
-        <location line="+841"/>
+        <location line="+845"/>
         <location line="+535"/>
         <location line="+22"/>
         <location line="+121"/>
@@ -6309,7 +6327,7 @@ Trotzdem öffnen?</translation>
         <translation>Unbekannter Commit %1.</translation>
     </message>
     <message>
-        <location line="-1429"/>
+        <location line="-1433"/>
         <source>Choose a file inside the repository.</source>
         <translation>Wählen Sie eine Datei innerhalb des Repositorys.</translation>
     </message>
@@ -6532,13 +6550,13 @@ Trotzdem öffnen?</translation>
     <message>
         <location line="+4"/>
         <location line="+63"/>
-        <location line="+79"/>
+        <location line="+83"/>
         <location line="+857"/>
         <source>No files were chosen.</source>
         <translation>Es wurden keine Dateien ausgewählt.</translation>
     </message>
     <message>
-        <location line="-986"/>
+        <location line="-990"/>
         <location line="+28"/>
         <source>Staging</source>
         <translation>Bereitstellen</translation>
@@ -6589,13 +6607,13 @@ Trotzdem öffnen?</translation>
         </translation>
     </message>
     <message>
-        <location line="+24"/>
-        <location line="+38"/>
+        <location line="+26"/>
+        <location line="+40"/>
         <source>Unstaging</source>
         <translation>Bereitstellung wird aufgehoben</translation>
     </message>
     <message numerus="yes">
-        <location line="-35"/>
+        <location line="-37"/>
         <source>Took %n file(s) out of the next commit. The files keep your changes.</source>
         <translation>
             <numerusform>%n Datei aus dem nächsten Commit genommen. Die Datei behält Ihre Änderungen.</numerusform>
@@ -6604,12 +6622,12 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+36"/>
+        <location line="+38"/>
         <source>Stage them again.</source>
         <translation>Wieder bereitstellen.</translation>
     </message>
     <message>
-        <location line="-29"/>
+        <location line="-31"/>
         <source>Unstage everything</source>
         <translation>Gesamte Bereitstellung aufheben</translation>
     </message>
@@ -6619,7 +6637,7 @@ Trotzdem öffnen?</translation>
         <translation>Nichts ist bereitgestellt.</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+22"/>
         <source>Nothing is staged now. The files keep your changes.</source>
         <translation>Jetzt ist nichts bereitgestellt. Die Dateien behalten Ihre Änderungen.</translation>
     </message>
@@ -6874,7 +6892,12 @@ Trotzdem öffnen?</translation>
         <translation type="vanished">Version %1 wiederhergestellt</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="-3379"/>
+        <source>ssh won&apos;t use your SSH key: other people on this computer can read the key file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
+        <translation>ssh verwendet Ihren SSH-Schlüssel nicht: Andere Personen auf diesem Computer können die Schlüsseldatei lesen. Wählen Sie den Schlüssel unter „SSH-Schlüssel“, klicken Sie auf „Privat machen“ (oder führen Sie chmod 600 dafür aus) und versuchen Sie es dann erneut.</translation>
+    </message>
+    <message>
+        <location line="+3397"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>Ihre Dateien sind wieder so wie in %1, als neue Version gespeichert. Die Versionen dazwischen bleiben erhalten.</translation>
     </message>
@@ -7475,7 +7498,7 @@ Trotzdem öffnen?</translation>
         <translation>Branch %1 erneut bei %3 nach %2 hochladen.</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Clone %1</source>
         <translation>%1 klonen</translation>
     </message>
@@ -7485,7 +7508,7 @@ Trotzdem öffnen?</translation>
         <translation>Wählen Sie eine Repository-Adresse und einen leeren oder neuen Ordner.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+22"/>
         <source>Clone</source>
         <translation>Klonen</translation>
     </message>
@@ -7578,6 +7601,41 @@ Trotzdem öffnen?</translation>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
         <translation>Vorherige Anmeldeeinstellung wiederherstellen.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Let ssh choose the SSH key</source>
+        <translation>ssh den SSH-Schlüssel wählen lassen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use the SSH key %1</source>
+        <translation>SSH-Schlüssel %1 verwenden</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 isn&apos;t an SSH private key.</source>
+        <translation>%1 ist kein privater SSH-Schlüssel.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>Choosing the SSH key</source>
+        <translation>SSH-Schlüssel wird ausgewählt</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>ssh chooses the key again for this repository: ssh-agent, ~/.ssh/config, then the usual key files.</source>
+        <translation>ssh wählt den Schlüssel für dieses Repository wieder selbst: ssh-agent, ~/.ssh/config, dann die üblichen Schlüsseldateien.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This repository signs in to servers with the SSH key %1, in Notepatra and in your terminal. If the key has a passphrase, Notepatra asks for it when it connects.</source>
+        <translation>Dieses Repository meldet sich bei Servern mit dem SSH-Schlüssel %1 an, in Notepatra und in Ihrem Terminal. Hat der Schlüssel eine Passphrase, fragt Notepatra beim Verbinden danach.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Put back the previous SSH key setting.</source>
+        <translation>Vorherige SSH-Schlüssel-Einstellung wiederherstellen.</translation>
     </message>
     <message>
         <location filename="../src/git_engine_extra.cpp" line="-94"/>
@@ -8665,9 +8723,94 @@ Trotzdem öffnen?</translation>
     </message>
 </context>
 <context>
+    <name>GitPassphraseDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="-526"/>
+        <source>Unlock SSH key</source>
+        <translation>SSH-Schlüssel entsperren</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Your SSH key is locked with a passphrase. Type it so git can sign in to the server.</source>
+        <translation>Ihr SSH-Schlüssel ist mit einer Passphrase gesperrt. Geben Sie sie ein, damit git sich beim Server anmelden kann.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Your SSH key is locked with a passphrase. Type it so git can sign in to the server (%1).</source>
+        <translation>Ihr SSH-Schlüssel ist mit einer Passphrase gesperrt. Geben Sie sie ein, damit git sich beim Server anmelden kann (%1).</translation>
+    </message>
+    <message>
+        <location line="+16"/>
+        <source>Passphrase:</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Passphrase:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Passphrase</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Passphrase</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <translation>Anzeigen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the passphrase as you type it.</source>
+        <translation>Die Passphrase beim Eintippen anzeigen.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Remember it until I quit Notepatra (kept in memory only, never saved)</source>
+        <translation>Merken, bis ich Notepatra beende (nur im Arbeitsspeicher, nie gespeichert)</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Fetch, Pull and Push won&apos;t ask again until you quit. Quitting forgets it.</source>
+        <translation>Fetch, Pull und Push fragen nicht erneut, bis Sie Notepatra beenden. Beim Beenden wird sie vergessen.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>This key&apos;s older file format can&apos;t be checked here: if the passphrase is wrong, ssh asks again.</source>
+        <translation>Das ältere Dateiformat dieses Schlüssels kann hier nicht geprüft werden: Ist die Passphrase falsch, fragt ssh erneut.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t unlock the key: this connection fails.</source>
+        <translation>Den Schlüssel nicht entsperren: Diese Verbindung schlägt fehl.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Unlock</source>
+        <translation>Entsperren</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Check the passphrase and hand it to ssh for this connection.</source>
+        <translation>Die Passphrase prüfen und für diese Verbindung an ssh übergeben.</translation>
+    </message>
+    <message>
+        <location line="+35"/>
+        <source>Type the key&apos;s passphrase.</source>
+        <translation>Geben Sie die Passphrase des Schlüssels ein.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>That passphrase doesn&apos;t unlock this key. Check it (Caps Lock?) and try again.</source>
+        <translation>Diese Passphrase entsperrt diesen Schlüssel nicht. Prüfen Sie sie (Feststelltaste?) und versuchen Sie es erneut.</translation>
+    </message>
+</context>
+<context>
     <name>GitResetDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+452"/>
+        <location line="+867"/>
         <source>Reset to %1</source>
         <translation>Auf %1 zurücksetzen</translation>
     </message>
@@ -8896,9 +9039,136 @@ Trotzdem öffnen?</translation>
     </message>
 </context>
 <context>
+    <name>GitSshKeyDialog</name>
+    <message>
+        <location line="-829"/>
+        <source>SSH key for this repository</source>
+        <translation>SSH-Schlüssel für dieses Repository</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Fetch, Pull and Push over SSH sign in with this key, here and in your terminal (git&apos;s core.sshCommand). You can undo the change in History.</source>
+        <translation>Fetch, Pull und Push über SSH melden sich mit diesem Schlüssel an, hier und in Ihrem Terminal (core.sshCommand von git). Sie können die Änderung im Verlauf rückgängig machen.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Close without changing anything.</source>
+        <translation>Schließen, ohne etwas zu ändern.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Use this key</source>
+        <translation>Diesen Schlüssel verwenden</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Save the choice in this repository&apos;s git settings.</source>
+        <translation>Die Auswahl in den git-Einstellungen dieses Repositorys speichern.</translation>
+    </message>
+</context>
+<context>
+    <name>GitSshKeyPicker</name>
+    <message>
+        <location line="-336"/>
+        <source>SSH key:</source>
+        <translation>SSH-Schlüssel:</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>SSH key</source>
+        <translation>SSH-Schlüssel</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>The private key git signs in with. The list shows every key in %1; Browse picks one from anywhere else.</source>
+        <translation>Der private Schlüssel, mit dem sich git anmeldet. Die Liste zeigt jeden Schlüssel in %1; mit „Durchsuchen“ wählen Sie einen von einem beliebigen anderen Ort.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Browse...</source>
+        <translation>Durchsuchen...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Choose a private key file from anywhere on this computer.</source>
+        <translation>Eine private Schlüsseldatei von einem beliebigen Ort auf diesem Computer auswählen.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Make it private</source>
+        <translation>Privat machen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Lets only you read the key file (chmod 600). ssh refuses a key that other people on this computer can read.</source>
+        <translation>Erlaubt nur Ihnen, die Schlüsseldatei zu lesen (chmod 600). ssh lehnt einen Schlüssel ab, den andere Personen auf diesem Computer lesen können.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>This folder doesn&apos;t keep file permissions (a USB stick or a shared drive?). Copy the key into %1 or another folder of yours, then choose it there.</source>
+        <translation>Dieser Ordner speichert keine Dateiberechtigungen (ein USB-Stick oder ein freigegebenes Laufwerk?). Kopieren Sie den Schlüssel nach %1 oder in einen anderen eigenen Ordner und wählen Sie ihn dann dort.</translation>
+    </message>
+    <message>
+        <location line="+27"/>
+        <source>Let ssh choose (ssh-agent, ~/.ssh/config, the usual key files)</source>
+        <translation>ssh wählen lassen (ssh-agent, ~/.ssh/config, die üblichen Schlüsseldateien)</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <location line="+12"/>
+        <source>passphrase</source>
+        <translation>Passphrase</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Choose your SSH private key</source>
+        <translation>Ihren privaten SSH-Schlüssel auswählen</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>%1 is the public half. Choose the private key file next to it (the same name without .pub).</source>
+        <translation>%1 ist der öffentliche Teil. Wählen Sie die private Schlüsseldatei daneben (derselbe Name ohne .pub).</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>%1 isn&apos;t an SSH private key.</source>
+        <translation>%1 ist kein privater SSH-Schlüssel.</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>No usual key file (id_ed25519, id_rsa...) in %1. Choose your key above, or create one with Key Gen.</source>
+        <translation>Keine übliche Schlüsseldatei (id_ed25519, id_rsa...) in %1. Wählen Sie Ihren Schlüssel oben oder erstellen Sie einen mit dem Passwortgenerator.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>ssh tries the keys in ssh-agent, then %1.</source>
+        <translation>ssh probiert zuerst die Schlüssel in ssh-agent, dann %1.</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Locked with a passphrase: Notepatra asks for it when it connects.</source>
+        <translation>Mit einer Passphrase gesperrt: Notepatra fragt beim Verbinden danach.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>No passphrase.</source>
+        <translation>Keine Passphrase.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Other people on this computer can read this key file, so ssh won&apos;t use it. Make it private first.</source>
+        <translation>Andere Personen auf diesem Computer können diese Schlüsseldatei lesen, daher verwendet ssh sie nicht. Klicken Sie zuerst auf „Privat machen“.</translation>
+    </message>
+</context>
+<context>
     <name>GitTagDialog</name>
     <message>
-        <location line="+74"/>
+        <location line="+1056"/>
         <source>Tag %1</source>
         <translation>Tag für %1</translation>
     </message>
@@ -8937,7 +9207,7 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-921"/>
+        <location line="-1279"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -9070,26 +9340,26 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1194"/>
+        <location line="+1197"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1189"/>
+        <location line="-1192"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>Ihr aktueller Branch. ↑ noch nicht hochgeladene Commits, ↓ Commits auf dem Server, die Sie noch nicht haben.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3282"/>
+        <location line="+3308"/>
         <source>Fetch</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Fetch</translation>
     </message>
     <message>
-        <location line="-3281"/>
+        <location line="-3307"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>Auf dem Server nach neuen Commits suchen, ohne Ihre Dateien zu ändern (git fetch).</translation>
     </message>
@@ -9100,25 +9370,25 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1817"/>
+        <location line="+1826"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>Die neuen Commits des Servers herunterladen und in diesen Branch mergen (git pull).</translation>
     </message>
     <message>
-        <location line="-1814"/>
+        <location line="-1823"/>
         <location line="+204"/>
-        <location line="+1601"/>
+        <location line="+1610"/>
         <source>Push (Upload)</source>
         <translation>Push (Hochladen)</translation>
     </message>
     <message>
-        <location line="-1804"/>
-        <location line="+1807"/>
+        <location line="-1813"/>
+        <location line="+1816"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>Ihre gespeicherten Versionen (Commits) auf den Server hochladen (git push).</translation>
     </message>
     <message>
-        <location line="-1805"/>
+        <location line="-1814"/>
         <source>Merge...</source>
         <translation>Mergen...</translation>
     </message>
@@ -9134,12 +9404,12 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+934"/>
+        <location line="+937"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>Ein Repository von einem Server auf diesen Computer kopieren (git clone).</translation>
     </message>
     <message>
-        <location line="-929"/>
+        <location line="-932"/>
         <source>Simple</source>
         <translation>Einfach</translation>
     </message>
@@ -9181,18 +9451,18 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+394"/>
+        <location line="+397"/>
         <source>More</source>
         <translation>Mehr</translation>
     </message>
     <message>
-        <location line="-393"/>
-        <location line="+394"/>
+        <location line="-396"/>
+        <location line="+397"/>
         <source>The buttons that do not fit in this window</source>
         <translation>Die Schaltflächen, die nicht in dieses Fenster passen</translation>
     </message>
     <message>
-        <location line="-388"/>
+        <location line="-391"/>
         <source>Read the repository again</source>
         <translation>Repository neu einlesen</translation>
     </message>
@@ -9300,13 +9570,13 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+2301"/>
+        <location line="+2310"/>
         <location line="+55"/>
         <source>Turn on versions for this folder first.</source>
         <translation>Schalten Sie zuerst Versionen für diesen Ordner ein.</translation>
     </message>
     <message>
-        <location line="-2349"/>
+        <location line="-2358"/>
         <source>Upload it (push)</source>
         <translation>Hochladen (push)</translation>
     </message>
@@ -9329,26 +9599,26 @@ Trotzdem öffnen?</translation>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+1"/>
-        <location line="+1757"/>
+        <location line="+1766"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location line="-1790"/>
+        <location line="-1799"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>Anhalten und alles wieder in den vorherigen Zustand bringen.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1779"/>
+        <location line="+1788"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>Fortsetzen</translation>
     </message>
     <message>
-        <location line="-1787"/>
+        <location line="-1796"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>Abschließen, sobald alle Konflikte gelöst sind.</translation>
     </message>
@@ -9366,7 +9636,7 @@ Trotzdem öffnen?</translation>
         <translation>Anhalten und die Dateien wieder in den Zustand vor dem Start bringen?</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+41"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>Branches, Remotes, Tags und Stashes</translation>
     </message>
@@ -9420,34 +9690,34 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3032"/>
+        <location line="+3076"/>
         <source>Reword...</source>
         <translation>Umformulieren...</translation>
     </message>
     <message>
-        <location line="-3032"/>
+        <location line="-3076"/>
         <source>Change the message of the selected commits.</source>
         <translation>Die Nachricht der ausgewählten Commits ändern.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3031"/>
+        <location line="+3075"/>
         <source>Squash...</source>
         <translation>Zusammenfassen...</translation>
     </message>
     <message>
-        <location line="-3031"/>
+        <location line="-3075"/>
         <source>Join the selected commits into one.</source>
         <translation>Die ausgewählten Commits zu einem vereinen.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3030"/>
+        <location line="+3074"/>
         <source>Drop...</source>
         <translation>Verwerfen...</translation>
     </message>
     <message>
-        <location line="-3030"/>
+        <location line="-3074"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>Die ausgewählten Commits aus diesem Branch entfernen.</translation>
     </message>
@@ -9508,12 +9778,12 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2912"/>
+        <location line="+2956"/>
         <source>Discard</source>
         <translation>Verwerfen</translation>
     </message>
     <message>
-        <location line="-2901"/>
+        <location line="-2945"/>
         <source>Changed files</source>
         <translation>Geänderte Dateien</translation>
     </message>
@@ -9597,23 +9867,23 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2700"/>
+        <location line="+2744"/>
         <source>Revert</source>
         <translation>Reverten</translation>
     </message>
     <message>
-        <location line="-2699"/>
+        <location line="-2743"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>Einen neuen Commit hinzufügen, der diesen rückgängig macht. Sicher für Commits, die schon auf einem Server sind.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2702"/>
+        <location line="+2746"/>
         <source>Cherry-pick</source>
         <translation>Cherry-Pick</translation>
     </message>
     <message>
-        <location line="-2702"/>
+        <location line="-2746"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>Die Änderungen dieses Commits auf Ihren Branch kopieren.</translation>
     </message>
@@ -9649,13 +9919,13 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2472"/>
-        <location line="+136"/>
+        <location line="+2495"/>
+        <location line="+157"/>
         <source>Check out</source>
         <translation>Auschecken</translation>
     </message>
     <message>
-        <location line="-2568"/>
+        <location line="-2612"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -9702,12 +9972,12 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1954"/>
+        <location line="+1977"/>
         <source>Restore this version</source>
         <translation>Diese Version wiederherstellen</translation>
     </message>
     <message>
-        <location line="-1953"/>
+        <location line="-1976"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>Alle Dateien auf diese Version zurücksetzen. Ihr aktueller Stand wird vorher als Version gespeichert, daher geht nichts verloren.</translation>
     </message>
@@ -9787,14 +10057,14 @@ Trotzdem öffnen?</translation>
     <message>
         <location line="+8"/>
         <location line="+30"/>
-        <location line="+1966"/>
+        <location line="+1989"/>
         <location line="+136"/>
         <location line="+9"/>
         <source>Undo</source>
         <translation>Rückgängig</translation>
     </message>
     <message>
-        <location line="-2141"/>
+        <location line="-2164"/>
         <source>Put things back as they were before the selected action.</source>
         <translation>Alles wieder so herstellen, wie es vor der ausgewählten Aktion war.</translation>
     </message>
@@ -9902,7 +10172,7 @@ Trotzdem öffnen?</translation>
         <translation>Vergrößern Sie die Fensterhöhe, um die Schaltflächen dieses Schritts zu sehen.</translation>
     </message>
     <message>
-        <location line="+325"/>
+        <location line="+331"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
         <translation>Git konnte dieses Repository nicht lesen. Wurde der Ordner verschoben oder gelöscht?</translation>
     </message>
@@ -10248,19 +10518,19 @@ Trotzdem öffnen?</translation>
         <translation>Es gibt noch keinen anderen Branch zum Mergen.</translation>
     </message>
     <message>
-        <location line="+50"/>
-        <location line="+79"/>
+        <location line="+58"/>
+        <location line="+87"/>
         <source>Checking %1...</source>
         <translation>%1 wird geprüft...</translation>
     </message>
     <message>
-        <location line="-72"/>
-        <location line="+77"/>
+        <location line="-79"/>
+        <location line="+84"/>
         <source>Connected. The repository is there and you can read it.</source>
         <translation>Verbunden. Das Repository ist vorhanden und Sie können es lesen.</translation>
     </message>
     <message>
-        <location line="-75"/>
+        <location line="-82"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
         <translation>Der Server verlangt eine Anmeldung. Bei HTTPS fragt git beim ersten Mal nach Ihrem Token; bei SSH fügen Sie Ihren öffentlichen Schlüssel Ihrem Konto hinzu.</translation>
     </message>
@@ -10275,12 +10545,12 @@ Trotzdem öffnen?</translation>
         <translation>Der Server ist nicht erreichbar. Prüfen Sie Ihre Internetverbindung und die Adresse.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Adding %1...</source>
         <translation>%1 wird hinzugefügt...</translation>
     </message>
     <message>
-        <location line="+69"/>
+        <location line="+74"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
         <translation>Wählen Sie einen Ordner, der noch nicht existiert; die Kopie wird dort abgelegt.</translation>
     </message>
@@ -10295,7 +10565,7 @@ Trotzdem öffnen?</translation>
         <translation>Klonen</translation>
     </message>
     <message>
-        <location line="+31"/>
+        <location line="+32"/>
         <source>Turning on versions</source>
         <translation>Versionen werden eingeschaltet</translation>
     </message>
@@ -10452,29 +10722,29 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
     </message>
     <message>
         <location line="+8"/>
-        <location line="+101"/>
+        <location line="+122"/>
         <source>Merge into %1</source>
         <translation>In %1 mergen</translation>
     </message>
     <message>
-        <location line="-99"/>
-        <location line="+66"/>
+        <location line="-120"/>
+        <location line="+87"/>
         <source>Rename...</source>
         <translation>Umbenennen...</translation>
     </message>
     <message>
-        <location line="-65"/>
+        <location line="-86"/>
         <source>Rename branch</source>
         <translation>Branch umbenennen</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+66"/>
+        <location line="+87"/>
         <source>New name for %1:</source>
         <translation>Neuer Name für %1:</translation>
     </message>
     <message>
-        <location line="-55"/>
+        <location line="-76"/>
         <source>Delete...</source>
         <translation>Löschen...</translation>
     </message>
@@ -10501,12 +10771,12 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
     </message>
     <message>
         <location line="+10"/>
-        <location line="+70"/>
+        <location line="+91"/>
         <source>Push %1 here</source>
         <translation>%1 hierher pushen</translation>
     </message>
     <message>
-        <location line="-62"/>
+        <location line="-83"/>
         <source>Copy address</source>
         <translation>Adresse kopieren</translation>
     </message>
@@ -10517,6 +10787,11 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
     </message>
     <message>
         <location line="+9"/>
+        <source>SSH key...</source>
+        <translation>SSH-Schlüssel...</translation>
+    </message>
+    <message>
+        <location line="+21"/>
         <source>Change address...</source>
         <translation>Adresse ändern...</translation>
     </message>
@@ -10665,7 +10940,7 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+941"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+1299"/>
         <source>Undo: %1</source>
         <translation>Rückgängig: %1</translation>
     </message>
@@ -10909,7 +11184,7 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/mainwindow.cpp" line="+1013"/>
+        <location filename="../src/mainwindow.cpp" line="+1014"/>
         <source>&lt;h1&gt;Notepatra Help Guide&lt;/h1&gt;
 &lt;p&gt;Open this guide from the top &lt;b&gt;?&lt;/b&gt; menu whenever you need to understand what a built-in tool does or where a feature lives. The icon row exposes the major workflows quickly; the menus expose the rest of the editor.&lt;/p&gt;
 
@@ -11286,7 +11561,7 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
         <translation>Datei(en) öffnen</translation>
     </message>
     <message>
-        <location line="+2230"/>
+        <location line="+2243"/>
         <location line="+27"/>
         <source>Save failed</source>
         <translation>Speichern fehlgeschlagen</translation>
@@ -11301,12 +11576,12 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
 %1</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-1942"/>
+        <location filename="../src/mainwindow.cpp" line="-1955"/>
         <source>Restoring session...</source>
         <translation>Sitzung wird wiederhergestellt...</translation>
     </message>
     <message>
-        <location line="+1626"/>
+        <location line="+1639"/>
         <source>Could not open: %1 (not found or not a file)</source>
         <translation>Konnte nicht geöffnet werden: %1 (nicht gefunden oder keine Datei)</translation>
     </message>
@@ -12310,7 +12585,7 @@ Modelle: qwen3.5:9b (Standard), llama3.2:3b, codellama:7b,
 Die gesamte Verarbeitung ist LOKAL. Nichts verlässt Ihren Rechner.</translation>
     </message>
     <message>
-        <location line="-4327"/>
+        <location line="-4340"/>
         <source>&lt;h2&gt;Built-In Tool Row&lt;/h2&gt;
 &lt;h3&gt;AI Assistant&lt;/h3&gt;
 &lt;ul&gt;
@@ -12543,7 +12818,7 @@ Die gesamte Verarbeitung ist LOKAL. Nichts verlässt Ihren Rechner.</translation
 </translation>
     </message>
     <message>
-        <location line="+2684"/>
+        <location line="+2697"/>
         <source>Save as UTF-8</source>
         <translation>Als UTF-8 speichern</translation>
     </message>
@@ -13082,12 +13357,12 @@ Fortfahren?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2805"/>
+        <location line="+2782"/>
         <source>Compare</source>
         <translation>Vergleichen</translation>
     </message>
     <message>
-        <location line="-2805"/>
+        <location line="-2782"/>
         <source>Need at least 2 open tabs to compare.</source>
         <translation>Zum Vergleichen sind mindestens 2 offene Tabs nötig.</translation>
     </message>
@@ -13503,7 +13778,7 @@ GIT
         <translation>&lt;h2 style=&apos;margin:0 0 6px 0;&apos;&gt;%1 v%2&lt;/h2&gt;&lt;p style=&apos;color:#888; margin:0 0 14px 0;&apos;&gt;Der erste Editor für das KI-Zeitalter.&lt;/p&gt;&lt;p&gt;Ein blitzschneller nativer Code-Editor für Linux, macOS und Windows.&lt;br&gt;Natives C++ + Rust. Kein Electron.&lt;br&gt;%3 Dateiendungen · %4 Sprach-Lexer. Plugin-System. Dateien bis 2 GB.&lt;br&gt;6 KI-Backends – Ollama / llama.cpp / OpenRouter / Ollama Cloud / OpenAI / Azure OpenAI. Keine Telemetrie.&lt;/p&gt;&lt;p&gt;Website: &lt;a href=&apos;https://notepatra.org&apos;&gt;notepatra.org&lt;/a&gt;&lt;br&gt;Quellcode: &lt;a href=&apos;https://github.com/singhpratech/notepatra&apos;&gt;github.com/singhpratech/notepatra&lt;/a&gt;&lt;/p&gt;&lt;p style=&apos;color:#888; font-size:11px; margin-top:14px;&apos;&gt;Konzipiert von &lt;a href=&apos;https://theaivibe.org/about&apos;&gt;Prateek Singh&lt;/a&gt;. Entwickelt mit Claude.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location line="+2457"/>
+        <location line="+2434"/>
         <source>Typing: %1</source>
         <extracomment>Status bar while phonetic typing is on; %1 = the language in its own script.</extracomment>
         <translation>Eingabe: %1</translation>
@@ -13513,7 +13788,7 @@ GIT
         <translation type="vanished">Makro %1-mal wiedergegeben.</translation>
     </message>
     <message>
-        <location line="-2721"/>
+        <location line="-2698"/>
         <source>&amp;Save Current Macro...</source>
         <translation>Aktuelles Makro &amp;speichern...</translation>
     </message>
@@ -13881,17 +14156,15 @@ EINSETZEN
         <translation>Diagramm</translation>
     </message>
     <message>
-        <location line="+35"/>
         <source>No editor tab to insert into — open a file first.</source>
-        <translation>Kein Editor-Tab zum Einfügen – öffnen Sie zuerst eine Datei.</translation>
+        <translation type="vanished">Kein Editor-Tab zum Einfügen – öffnen Sie zuerst eine Datei.</translation>
     </message>
     <message>
-        <location line="+8"/>
         <source>Inserted into &quot;%1&quot;. It is an editor buffer now — it will be written to the session file if you leave it open.</source>
-        <translation>In „%1“ eingefügt. Es ist jetzt ein Editorpuffer – er wird in die Sitzungsdatei geschrieben, wenn Sie ihn geöffnet lassen.</translation>
+        <translation type="vanished">In „%1“ eingefügt. Es ist jetzt ein Editorpuffer – er wird in die Sitzungsdatei geschrieben, wenn Sie ihn geöffnet lassen.</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+29"/>
         <source>Opened as an editor tab. This is no longer covered by the generator&apos;s guarantees — an unsaved buffer is written to the session file and its contents reach the AI context.</source>
         <translation>Als Editor-Tab geöffnet. Die Garantien des Generators gelten hierfür nicht mehr – ein ungespeicherter Puffer wird in die Sitzungsdatei geschrieben, und sein Inhalt gelangt in den KI-Kontext.</translation>
     </message>
@@ -14311,12 +14584,12 @@ Notepatra v%1</translation>
         <translation>Später</translation>
     </message>
     <message>
-        <location line="-4205"/>
+        <location line="-4182"/>
         <source>Word wrap stays off for files over %1 MB: wrapping them would make the editor freeze.</source>
         <translation>Der Zeilenumbruch bleibt bei Dateien über %1 MB aus: Umbrechen würde den Editor einfrieren.</translation>
     </message>
     <message>
-        <location line="+2736"/>
+        <location line="+2713"/>
         <source>The unsaved text of tab &quot;%1&quot; could not be restored: its recovery file is missing.</source>
         <translation>Der ungespeicherte Text des Tabs „%1“ konnte nicht wiederhergestellt werden: seine Wiederherstellungsdatei fehlt.</translation>
     </message>
@@ -15660,7 +15933,7 @@ Bereitgestellte Dateien:
         <translation>Länge : %1   Zeilen : %2</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="-3152"/>
+        <location filename="../src/mainwindow.cpp" line="-3129"/>
         <location filename="../src/statusbar.cpp" line="+10"/>
         <source>Windows (CR LF)</source>
         <translation>Windows-Format (CR LF)</translation>
@@ -16002,7 +16275,12 @@ Bereitgestellte Dateien:
 <context>
     <name>PasswordGen</name>
     <message>
-        <location filename="../src/passwordgen_core.cpp" line="+198"/>
+        <location filename="../src/passwordgen_core.cpp" line="+199"/>
+        <source>Quantum-safe</source>
+        <translation>Quantensicher</translation>
+    </message>
+    <message>
+        <location line="+1"/>
         <source>Very weak</source>
         <translation>Sehr schwach</translation>
     </message>
@@ -16027,7 +16305,7 @@ Bereitgestellte Dateien:
         <translation>Ausgezeichnet</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+29"/>
         <source>Use at least %1 words.</source>
         <translation>Verwenden Sie mindestens %1 Wörter.</translation>
     </message>
@@ -16099,20 +16377,19 @@ Schreibgeschützt. Werte werden nie umbrochen: Bei einem umbrochenen Passwort is
         <translation>In die Zwischenablage kopieren. Sie wird nach 30 Sekunden wieder geleert, sofern Sie nicht vorher etwas anderes kopieren.</translation>
     </message>
     <message>
-        <location line="+27"/>
         <source>How many bits of entropy these settings produce — the base-2 logarithm of the number of distinct values they can generate.
 
 This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
 
 Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112+ excellent.</source>
-        <translation>Wie viele Bit Entropie diese Einstellungen erzeugen – der Logarithmus zur Basis 2 der Anzahl unterschiedlicher Werte, die sie erzeugen können.
+        <translation type="vanished">Wie viele Bit Entropie diese Einstellungen erzeugen – der Logarithmus zur Basis 2 der Anzahl unterschiedlicher Werte, die sie erzeugen können.
 
 Das ist eine Zählung, keine Bewertung. Es wird nicht das Passwort auf dem Bildschirm betrachtet und geschätzt, wie kompliziert es wirkt; gemessen wird die Größe des Raums, aus dem es gezogen wurde.
 
 Stufen: unter 40 sehr schwach · 40-59 schwach · 60-79 mittel · 80-111 stark · 112+ ausgezeichnet.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+52"/>
         <source>Generate this many independent passwords at once.</source>
         <translation>So viele unabhängige Passwörter auf einmal erzeugen.</translation>
     </message>
@@ -16136,37 +16413,68 @@ Changing any setting also regenerates automatically, so what is on screen always
 Jede Änderung einer Einstellung erzeugt ebenfalls automatisch neu, sodass die Anzeige immer zur Bit-Angabe oben passt.</translation>
     </message>
     <message>
-        <location line="+3"/>
-        <location line="+793"/>
         <source>Insert into editor</source>
-        <translation>In den Editor einfügen</translation>
+        <translation type="vanished">In den Editor einfügen</translation>
     </message>
     <message>
-        <location line="-792"/>
         <source>Insert at the caret of the editor tab you were last in.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation>An der Cursorposition des zuletzt verwendeten Editor-Tabs einfügen.
+        <translation type="vanished">An der Cursorposition des zuletzt verwendeten Editor-Tabs einfügen.
 
 Sobald es in einem Editorpuffer ist, gelten die Garantien dieses Bereichs nicht mehr – ein ungespeicherter Puffer wird in die Sitzungsdatei geschrieben, und sein Inhalt gelangt in den KI-Kontext.</translation>
     </message>
     <message>
-        <location line="+4"/>
-        <location line="+792"/>
         <source>Open in new tab</source>
-        <translation>In neuem Tab öffnen</translation>
+        <translation type="vanished">In neuem Tab öffnen</translation>
     </message>
     <message>
-        <location line="-791"/>
         <source>Open the whole batch as a new untitled editor tab.
 
 Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
-        <translation>Den ganzen Stapel als neuen unbenannten Editor-Tab öffnen.
+        <translation type="vanished">Den ganzen Stapel als neuen unbenannten Editor-Tab öffnen.
 
 Sobald es in einem Editorpuffer ist, gelten die Garantien dieses Bereichs nicht mehr – ein ungespeicherter Puffer wird in die Sitzungsdatei geschrieben, und sein Inhalt gelangt in den KI-Kontext.</translation>
     </message>
     <message>
-        <location line="+75"/>
+        <location line="-83"/>
+        <source>How many bits of entropy these settings produce — the base-2 logarithm of the number of distinct values they can generate.
+
+This is a count, not a score. It does not look at the password on screen and guess how complicated it seems; it measures the size of the space it was drawn from.
+
+Bands: under 40 very weak · 40-59 weak · 60-79 fair · 80-111 strong · 112-255 excellent · 256+ quantum-safe.</source>
+        <translation>Wie viele Bit Entropie diese Einstellungen erzeugen – der Logarithmus zur Basis 2 der Anzahl unterschiedlicher Werte, die sie erzeugen können.
+
+Das ist eine Zählung, keine Bewertung. Es wird nicht das Passwort auf dem Bildschirm betrachtet und geschätzt, wie kompliziert es wirkt; gemessen wird die Größe des Raums, aus dem es gezogen wurde.
+
+Stufen: unter 40 sehr schwach · 40-59 schwach · 60-79 mittel · 80-111 stark · 112-255 ausgezeichnet · 256+ quantensicher.</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>A quantum computer doesn&apos;t make a random password easy to guess. The best known attack (Grover&apos;s search) halves its strength in bits: 256 bits keeps 128, as much as a 128-bit key has today.
+
+It matters most for a password whose hash could be stolen and attacked offline. 256 bits or more is marked Quantum-safe.</source>
+        <translation>Ein Quantencomputer macht ein zufälliges Passwort nicht leicht zu erraten. Der beste bekannte Angriff (die Grover-Suche) halbiert seine Stärke in Bit: Von 256 Bit bleiben 128, so viel, wie ein 128-Bit-Schlüssel heute hat.
+
+Am wichtigsten ist das bei einem Passwort, dessen Hash gestohlen und offline angegriffen werden könnte. 256 Bit oder mehr werden als „Quantensicher“ markiert.</translation>
+    </message>
+    <message>
+        <location line="+71"/>
+        <location line="+817"/>
+        <source>Insert into a new tab</source>
+        <translation>In einen neuen Tab einfügen</translation>
+    </message>
+    <message>
+        <location line="-816"/>
+        <source>Opens the value (the whole batch) as a new untitled editor tab. It never goes into a file you have open.
+
+Once it is in an editor buffer it is no longer covered by this panel&apos;s guarantees — an unsaved buffer is written to the session file, and its contents reach the AI context.</source>
+        <translation>Öffnet den Wert (den ganzen Stapel) als neuen unbenannten Editor-Tab. Er gelangt nie in eine Datei, die Sie geöffnet haben.
+
+Sobald er in einem Editorpuffer ist, gelten die Garantien dieses Bereichs nicht mehr – ein ungespeicherter Puffer wird in die Sitzungsdatei geschrieben, und sein Inhalt gelangt in den KI-Kontext.</translation>
+    </message>
+    <message>
+        <location line="+71"/>
         <source>Password</source>
         <translation>Passwort</translation>
     </message>
@@ -16183,14 +16491,14 @@ Alt+1</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+179"/>
-        <location line="+463"/>
+        <location line="+186"/>
+        <location line="+489"/>
         <source>Passphrase</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Passphrase</translation>
     </message>
     <message>
-        <location line="-641"/>
+        <location line="-674"/>
         <source>Join whole words from a built-in word list.
 Lower entropy per character but far easier to type, read aloud and remember.
 
@@ -16202,12 +16510,12 @@ Alt+2</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+600"/>
+        <location line="+633"/>
         <source>SSH key</source>
         <translation>SSH-Schlüssel</translation>
     </message>
     <message>
-        <location line="-599"/>
+        <location line="-632"/>
         <source>Generate an OpenSSH key pair to put in authorized_keys.
 Nothing reaches the disk until you choose Save.
 
@@ -16242,7 +16550,18 @@ Length buys entropy faster than adding character sets does: one extra character 
 Länge bringt schneller Entropie als zusätzliche Zeichensätze: Ein zusätzliches Zeichen ist beim Standardalphabet etwa 6,5 Bit wert.</translation>
     </message>
     <message>
-        <location line="+24"/>
+        <location line="+21"/>
+        <location line="+91"/>
+        <source>Quantum-safe</source>
+        <translation>Quantensicher</translation>
+    </message>
+    <message>
+        <location line="-89"/>
+        <source>Sets the shortest length that reaches 256 bits with the character sets chosen: 128 bits are left even against a quantum computer.</source>
+        <translation>Setzt die kürzeste Länge, die mit den gewählten Zeichensätzen 256 Bit erreicht: Selbst gegen einen Quantencomputer bleiben 128 Bit übrig.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>a-z</source>
         <translation>a-z</translation>
     </message>
@@ -16350,6 +16669,11 @@ Jedes Wort ist genau %3 Bit wert, die Summe ist also einfach Wörter × %3.</tra
     </message>
     <message>
         <location line="+14"/>
+        <source>Sets the fewest words that reach 256 bits: 128 bits are left even against a quantum computer.</source>
+        <translation>Setzt die kleinste Wortanzahl, die 256 Bit erreicht: Selbst gegen einen Quantencomputer bleiben 128 Bit übrig.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
         <source>Separator</source>
         <translation>Trennzeichen</translation>
     </message>
@@ -16421,12 +16745,27 @@ Wert: log2(100) ≈ 6,6 Bit; erfüllt Websites, die auf einer Ziffer bestehen.</
         <translation>%1 Wörter in der integrierten Liste – %2 Bit pro Wort. Die Liste wird mit Notepatra ausgeliefert; zur Laufzeit wird keine Wörterbuchdatei gelesen.</translation>
     </message>
     <message>
-        <location line="+68"/>
+        <location line="+35"/>
+        <source>Even %1 words can&apos;t reach 256 bits with these settings.</source>
+        <translation>Selbst %1 Wörter erreichen mit diesen Einstellungen keine 256 Bit.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>These character sets can&apos;t reach 256 bits within %1 characters. Add another set.</source>
+        <translation>Diese Zeichensätze erreichen mit höchstens %1 Zeichen keine 256 Bit. Fügen Sie einen weiteren Satz hinzu.</translation>
+    </message>
+    <message>
+        <location line="+50"/>
         <source>%1 bits · %2</source>
         <translation>%1 Bit · %2</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+1"/>
+        <source>%1 bits against a quantum computer</source>
+        <translation>%1 Bit gegen einen Quantencomputer</translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>Drawing from %1 characters. This panel writes nothing to disk; a copied password is taken back off the clipboard after %2 seconds, though a clipboard-history tool may still keep its own copy.</source>
         <translation>Gezogen wird aus %1 Zeichen. Dieser Bereich schreibt nichts auf den Datenträger; ein kopiertes Passwort wird nach %2 Sekunden wieder aus der Zwischenablage entfernt, ein Zwischenablage-Verlauf kann jedoch eine eigene Kopie behalten.</translation>
     </message>
@@ -16436,7 +16775,7 @@ Wert: log2(100) ≈ 6,6 Bit; erfüllt Websites, die auf einer Ziffer bestehen.</
         <translation>Dieser Bereich schreibt nichts auf den Datenträger; eine kopierte Passphrase wird nach %1 Sekunden wieder aus der Zwischenablage entfernt, ein Zwischenablage-Verlauf kann jedoch eine eigene Kopie behalten.</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+32"/>
         <source>Could not generate with these settings.</source>
         <translation>Mit diesen Einstellungen konnte nichts erzeugt werden.</translation>
     </message>
@@ -16536,11 +16875,16 @@ Wert: log2(100) ≈ 6,6 Bit; erfüllt Websites, die auf einer Ziffer bestehen.</
         <translation>Die kleinste RSA-Größe, die sich noch lohnt, und nur für Hardware, die nichts Größeres akzeptiert. Mit etwa 112 Bit Stärke ist sie schwächer als die 128 Bit der anderen Optionen; wählen Sie sie nicht für einen Schlüssel, den Sie behalten werden.</translation>
     </message>
     <message>
+        <location line="+140"/>
+        <source>Opens the PUBLIC key as a new untitled editor tab, never into a file you have open. The private key is never handed to an editor buffer.</source>
+        <translation>Öffnet den ÖFFENTLICHEN Schlüssel als neuen unbenannten Editor-Tab, nie in eine Datei, die Sie geöffnet haben. Der private Schlüssel wird nie an einen Editorpuffer übergeben.</translation>
+    </message>
+    <message>
         <source>The smallest RSA size still worth issuing, and only for hardware that refuses anything bigger. Below 112-bit strength; do not pick it for a key you will keep.</source>
         <translation type="vanished">Die kleinste RSA-Größe, die sich noch lohnt, und nur für Hardware, die nichts Größeres akzeptiert. Unter 112 Bit Stärke; wählen Sie sie nicht für einen Schlüssel, den Sie behalten werden.</translation>
     </message>
     <message>
-        <location line="+36"/>
+        <location line="-104"/>
         <source>Settings for a new OpenSSH key pair: which algorithm, what comment to label it with, and whether the private key is encrypted with a passphrase.</source>
         <translation>Einstellungen für ein neues OpenSSH-Schlüsselpaar: welcher Algorithmus, mit welchem Kommentar es beschriftet wird und ob der private Schlüssel mit einer Passphrase verschlüsselt wird.</translation>
     </message>
@@ -16613,12 +16957,12 @@ Ohne Passphrase kann sich jeder, der die Datei lesen kann, als Sie anmelden.</tr
     </message>
     <message>
         <location line="+8"/>
-        <location line="+209"/>
+        <location line="+201"/>
         <source>Generate key</source>
         <translation>Schlüssel erzeugen</translation>
     </message>
     <message>
-        <location line="-206"/>
+        <location line="-198"/>
         <source>Generate a fresh key pair with the settings above.
 
 Unlike the password pages this never runs on its own: changing a setting clears the result instead, so a key you are still using cannot be replaced under you.</source>
@@ -16647,17 +16991,15 @@ Anders als auf den Passwortseiten geschieht dies nie von selbst: Das Ändern ein
         <translation>Die authorized_keys-Zeile kopieren. Sie wird nicht wieder aus der Zwischenablage entfernt – ein öffentlicher Schlüssel soll eingefügt werden.</translation>
     </message>
     <message>
-        <location line="+4"/>
         <source>Insert the PUBLIC key at the caret of the editor tab you were last in. The private key is never handed to an editor buffer.</source>
-        <translation>Den ÖFFENTLICHEN Schlüssel an der Cursorposition des zuletzt verwendeten Editor-Tabs einfügen. Der private Schlüssel wird nie an einen Editorpuffer übergeben.</translation>
+        <translation type="vanished">Den ÖFFENTLICHEN Schlüssel an der Cursorposition des zuletzt verwendeten Editor-Tabs einfügen. Der private Schlüssel wird nie an einen Editorpuffer übergeben.</translation>
     </message>
     <message>
-        <location line="+5"/>
         <source>Open the PUBLIC key as a new untitled editor tab. The private key is never handed to an editor buffer.</source>
-        <translation>Den ÖFFENTLICHEN Schlüssel als neuen unbenannten Editor-Tab öffnen. Der private Schlüssel wird nie an einen Editorpuffer übergeben.</translation>
+        <translation type="vanished">Den ÖFFENTLICHEN Schlüssel als neuen unbenannten Editor-Tab öffnen. Der private Schlüssel wird nie an einen Editorpuffer übergeben.</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+21"/>
         <source>Fingerprint</source>
         <translation>Fingerabdruck</translation>
     </message>
@@ -16716,7 +17058,7 @@ Eine vorhandene Datei wird nie überschrieben – wählen Sie stattdessen einen 
         <translation>Öffentlicher Schlüssel kopiert.</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+13"/>
         <source>Private key copied — clipboard clears in %1 seconds.</source>
         <translation>Privater Schlüssel kopiert – die Zwischenablage wird in %1 Sekunden geleert.</translation>
     </message>
@@ -18994,7 +19336,7 @@ Wird gesendet…</translation>
 <context>
     <name>TerminalWidget</name>
     <message>
-        <location filename="../src/terminal.cpp" line="+342"/>
+        <location filename="../src/terminal.cpp" line="+344"/>
         <source>Terminal</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Terminal</translation>
@@ -19825,7 +20167,7 @@ Der Download wurde gelöscht. Ihre aktuelle Installation bleibt unverändert.</t
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+582"/>
+        <location filename="../src/main.cpp" line="+591"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>Eine andere Notepatra-Instanz läuft, reagiert aber nicht – ein temporäres Fenster wurde geöffnet; Ihre gespeicherte Sitzung bleibt unberührt.</translation>
     </message>

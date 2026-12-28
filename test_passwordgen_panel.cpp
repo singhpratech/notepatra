@@ -26,6 +26,7 @@
 #include <QComboBox>
 #include <QPalette>
 #include <QLabel>
+#include <QRegularExpression>
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -433,6 +434,54 @@ int main(int argc, char **argv) {
         check("Insert into a new tab emits the current value with it",
               tabSpy.size() == 1 &&
                   tabSpy.at(0).at(0).toString() == panel.currentText());
+    }
+
+    // v0.1.142: the quantum line and the Quantum-safe buttons.
+    std::printf("\n— quantum-safe ───────────────────────────────────\n");
+    {
+        const QList<QPushButton *> rail =
+            panel.findChildren<QPushButton *>(QStringLiteral("pwRailItem"));
+        auto *line = panel.findChild<QLabel *>(QStringLiteral("quantumBits"));
+        auto *chars = panel.findChild<QPushButton *>(QStringLiteral("quantumSafeChars"));
+        auto *words = panel.findChild<QPushButton *>(QStringLiteral("quantumSafeWords"));
+        check("the quantum line and both Quantum-safe buttons exist", line && chars && words);
+        const auto lineBits = [&]() {
+            const QRegularExpressionMatch m =
+                QRegularExpression(QStringLiteral("\\d+")).match(line ? line->text() : QString());
+            return m.hasMatch() ? m.captured().toInt() : -1;
+        };
+        if (rail.size() == 3 && line && chars && words) {
+            rail.at(0)->click();
+            QCoreApplication::processEvents();
+            panel.regenerate();
+            const int before = lineBits();
+            check("default settings: the quantum line says about half of 129 bits",
+                  before >= 60 && before <= 66 &&
+                      line->text() == ui("%1 bits against a quantum computer").arg(before),
+                  line->text());
+            check("the buttons are explained", !chars->toolTip().isEmpty() &&
+                                                    !words->toolTip().isEmpty() &&
+                                                    !line->toolTip().isEmpty());
+            check("the Password page shows its own Quantum-safe button only",
+                  chars->isVisibleTo(&panel) && !words->isVisibleTo(&panel));
+            chars->click();
+            QCoreApplication::processEvents();
+            panel.regenerate();
+            check("Quantum-safe sets 40 characters, with 128 or more bits left",
+                  panel.currentText().size() == 40 && lineBits() >= 128,
+                  QString::number(panel.currentText().size()) + " / " + line->text());
+
+            rail.at(1)->click();
+            QCoreApplication::processEvents();
+            words->click();
+            QCoreApplication::processEvents();
+            panel.regenerate();
+            check("Quantum-safe on the Passphrase page sets 24 words",
+                  panel.currentText().split(QLatin1Char('-')).size() == 24 && lineBits() >= 128,
+                  panel.currentText() + " / " + line->text());
+            rail.at(0)->click();
+            QCoreApplication::processEvents();
+        }
     }
 
 

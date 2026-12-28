@@ -7,6 +7,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ---
 
+## [0.1.142] — 2026-12-28
+
+**Tahni signs in with the SSH key you choose, from any folder, and asks for its passphrase; quantum-safe passwords and passphrases; and Insert in the Password Generator always opens a new tab.**
+
+### Added
+- **Tahni: choose your SSH key.** Connect and Clone list every private key in `~/.ssh` (any name, with its type and whether it has a passphrase); **Browse…** picks one from any folder; "Let ssh choose" keeps the old behaviour. The choice is saved for the repository (`core.sshCommand`, used by your terminal too) as a History entry with Undo; a remote's menu has **SSH key…**.
+- **Tahni: SSH key passphrases.** **Unlock SSH key** asks when ssh needs one, checks it against the key file first, and hands it to ssh over a private one-time channel (never a file, a command line or the log). Optionally remembered in memory until you quit. The connection's time limit waits while you type.
+- **Quantum-safe passwords.** A second line under the bits figure gives the bits left against a quantum computer (Grover's search halves them); 256 bits or more reads **Quantum-safe**, and a **Quantum-safe** button sets the shortest length (40 characters) or fewest words (24) that gets there. MCP `generate_password` takes `quantum_safe` and reports `entropy_bits`, `quantum_bits` and `quantum_safe`.
+- `test_git_ssh_keys`: a real sshd on 127.0.0.1 with a locked key outside `~/.ssh`.
+
+### Changed
+- Password Generator: **Insert into a new tab** replaces Insert into editor and Open in new tab, on every page; a value never goes into a file you have open.
+
+### Fixed
+- Tahni couldn't use an SSH key other than ssh's default files, nor a key with a passphrase unless it was already in ssh-agent.
+- A key file other people can read (ssh refuses it) is flagged with **Make it private**, and the error names the file instead of saying the server refused the key.
+- A key the server doesn't know gets its own message instead of the generic sign-in one.
+
+---
+
 ## [0.1.141] — 2026-12-27
 
 **Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that can run your project's commands with your approval; the MCP server grows to 136 tools; and big files that stay fast.**

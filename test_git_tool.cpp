@@ -55,6 +55,7 @@
 #include <QScrollBar>
 #include <QSet>
 #include <QSettings>
+#include <QStandardPaths>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTextBrowser>
@@ -1059,6 +1060,130 @@ int main(int argc, char **argv) {
           o.message);
     check("my side was kept", get(repo, "a.txt") == "MAIN\ntwo\n");
     check("the banner is gone", waitFor([banner]() { return !banner->isVisible(); }, 5000));
+
+    // v0.1.142: the SSH key picker (any key name, any folder) and the
+    // Unlock SSH key dialog, as the user sees them.
+    std::printf("== SSH key picker and passphrase dialog ==\n");
+    if (QStandardPaths::findExecutable("ssh-keygen").isEmpty() ||
+        !QDir::cleanPath(GitSsh::defaultKeyDir()).startsWith(QDir::cleanPath(base))) {
+        // Never write keys into a real ~/.ssh (Windows can ignore $HOME).
+        std::printf("  SKIP: no ssh-keygen, or ~/.ssh isn't inside the test folder\n");
+    } else {
+        const QString sshDir = GitSsh::defaultKeyDir(), elsewhere = base + "/keys elsewhere";
+        QDir().mkpath(sshDir);
+        QDir().mkpath(elsewhere);
+        const auto keygen = [](const QString &path, const QString &pass) {
+            QProcess p;
+            p.start("ssh-keygen", {"-q", "-t", "ed25519", "-N", pass, "-C", "", "-f", path});
+            p.closeWriteChannel();
+            return p.waitForFinished(60000) && p.exitStatus() == QProcess::NormalExit &&
+                   p.exitCode() == 0;
+        };
+        const QByteArray secret = "Np-142-picker-pass";
+        const QString outside = elsewhere + "/gitlab key";
+        check("ssh-keygen made the keys",
+              keygen(sshDir + "/id_ed25519", "") && keygen(sshDir + "/work key", secret) &&
+                  keygen(outside, secret));
+        for (const char *name : {"known_hosts", "config", "authorized_keys"}) {
+            QFile f(sshDir + "/" + name);
+            f.open(QIODevice::WriteOnly);
+            f.write("# not a key, but long enough to look like one at a glance...........\n");
+        }
+
+        GitSshKeyPicker picker;
+        auto *choice = picker.findChild<QComboBox *>("sshKeyChoice");
+        QStringList items;
+        for (int i = 0; choice && i < choice->count(); ++i)
+            items << choice->itemText(i);
+        check("the picker lists every key in ~/.ssh by name, after Let ssh choose",
+              items.size() == 3 && choice->itemData(0).toString().isEmpty() &&
+                  items.at(1).startsWith("id_ed25519") && items.at(2).startsWith("work key") &&
+                  items.at(2).endsWith(QApplication::translate("GitSshKeyPicker", "passphrase")),
+              items.join(" | "));
+        check("by default ssh chooses, and Copy public key offers id_ed25519.pub",
+              picker.keyPath().isEmpty() &&
+                  picker.publicLine() == QString::fromUtf8(get(sshDir, "id_ed25519.pub").trimmed()),
+              picker.publicLine());
+        const QStringList bad = unexplainedButtons(&picker);
+        check("the picker's buttons have tooltips", bad.isEmpty(), bad.join(", "));
+#ifndef Q_OS_WIN
+        QFile::setPermissions(outside, QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                                           QFileDevice::ReadGroup | QFileDevice::ReadOther);
+#endif
+        picker.setKeyPath(outside);
+        check("a key from another folder is chosen and shown with its path",
+              picker.keyPath() == outside && choice->count() == 4 &&
+                  choice->currentText().startsWith(QDir::toNativeSeparators(outside)),
+              choice->currentText());
+#ifndef Q_OS_WIN
+        auto *fix = picker.findChild<QPushButton *>("sshKeyMakePrivate");
+        check("a key file others can read offers Make it private", fix && fix->isVisibleTo(&picker));
+        if (fix)
+            fix->click();
+        check("Make it private leaves it readable by me only",
+              QFile::permissions(outside) == (QFileDevice::ReadOwner | QFileDevice::WriteOwner |
+                                              QFileDevice::ReadUser | QFileDevice::WriteUser) &&
+                  fix && !fix->isVisibleTo(&picker),
+              QString::number(int(QFile::permissions(outside)), 16));
+#endif
+
+        // The dialog ssh's passphrase prompt opens.
+        struct Reply {
+            int calls = 0;
+            bool ok = false, remember = false;
+            QByteArray secret;
+        };
+        // shared_ptr: a dialog left open by a failed check outlives this block.
+        const auto openDialog = [&](const std::shared_ptr<Reply> &r) {
+            auto prompt = std::make_shared<GitAskpassPrompt>();
+            prompt->request.keyPath = outside;
+            prompt->request.purpose = "Fetch from origin";
+            prompt->m_reply = [r](bool ok, const QByteArray &s, bool remember) {
+                ++r->calls;
+                r->ok = ok;
+                r->secret = s;
+                r->remember = remember;
+            };
+            auto *d = new GitPassphraseDialog(&mw, prompt);
+            d->setAttribute(Qt::WA_DeleteOnClose);
+            d->open();
+            pump(50);
+            return QPointer<GitPassphraseDialog>(d);
+        };
+        const auto r1 = std::make_shared<Reply>();
+        QPointer<GitPassphraseDialog> d = openDialog(r1);
+        check("the dialog names the key", d && d->findChild<QLabel *>("passphraseKey")->text().contains(
+                                                    QDir::toNativeSeparators(outside)));
+        if (d) {
+            const QStringList badD = unexplainedButtons(d);
+            check("the dialog's buttons have tooltips", badD.isEmpty(), badD.join(", "));
+            check("Remember is offered and on", d->findChild<QCheckBox *>("passphraseRemember") &&
+                                                    d->findChild<QCheckBox *>("passphraseRemember")
+                                                        ->isChecked());
+            d->findChild<QLineEdit *>("passphraseValue")->setText("not the passphrase");
+            d->findChild<QPushButton *>("passphraseOk")->click();
+            pump(50);
+            check("a wrong passphrase is caught in the dialog and nothing reaches ssh",
+                  d && d->isVisible() && r1->calls == 0 &&
+                      !d->findChild<QLabel *>("passphraseError")->text().isEmpty());
+        }
+        if (d) {
+            d->findChild<QLineEdit *>("passphraseValue")->setText(QString::fromUtf8(secret));
+            d->findChild<QPushButton *>("passphraseOk")->click();
+            pump(50);
+        }
+        check("the right passphrase goes to ssh once, to remember, and the dialog closes",
+              r1->calls == 1 && r1->ok && r1->secret == secret && r1->remember &&
+                  (!d || !d->isVisible()),
+              QString("calls %1").arg(r1->calls));
+        const auto r2 = std::make_shared<Reply>();
+        d = openDialog(r2);
+        if (d)
+            d->findChild<QPushButton *>("passphraseCancel")->click();
+        pump(50);
+        check("Cancel refuses, so the connection fails at once",
+              r2->calls == 1 && !r2->ok && r2->secret.isEmpty());
+    }
 
     std::printf("== add a remote and publish ==\n");
     g_tool->showConnectDialog();

@@ -35,11 +35,14 @@ jobs:
             qtwebengine5-dev libqt5webenginewidgets5 \
             libqt5svg5-dev qt5-image-formats-plugins \
             qttools5-dev qttools5-dev-tools \
-            fonts-noto-core fonts-noto-cjk
+            fonts-noto-core fonts-noto-cjk \
+            openssh-server openssh-client
           # qttools5-dev(-tools): lrelease/lupdate + Qt5LinguistTools for the
           # UI translations (CMake fails without them). fonts-noto-core
           # (Noto Sans Devanagari) and fonts-noto-cjk: test_i18n_render checks
           # Hindi shaping and CJK glyphs and SKIPS without a font for the script.
+          # openssh-server: test_git_ssh_keys runs its own unprivileged sshd on
+          # 127.0.0.1 (NOTEPATRA_TEST_REQUIRE_SSHD below makes a skip a failure).
 
       - name: Check UI translations (i18n-check)
         run: bash scripts/i18n-check.sh
@@ -78,6 +81,8 @@ jobs:
             --target notepatra_all_tests
 
       - name: Run regression suite
+        env:
+          NOTEPATRA_TEST_REQUIRE_SSHD: "1"
         run: |
           ls -lh build/notepatra
           file build/notepatra
@@ -350,7 +355,9 @@ jobs:
             qtwebengine5-dev libqt5webenginewidgets5 \
             libqt5svg5-dev qt5-image-formats-plugins \
             qttools5-dev qttools5-dev-tools \
-            fonts-noto-core fonts-noto-cjk
+            fonts-noto-core fonts-noto-cjk \
+            openssh-server openssh-client
+          # openssh-server: test_git_ssh_keys' own sshd, as in the x64 job.
           # qttools5-dev(-tools): lrelease/lupdate + Qt5LinguistTools for the
           # UI translations (CMake fails without them). fonts-noto-core and
           # fonts-noto-cjk as in the x64 job: test_i18n_render and
@@ -384,6 +391,8 @@ jobs:
             --target notepatra_all_tests
 
       - name: Run regression suite
+        env:
+          NOTEPATRA_TEST_REQUIRE_SSHD: "1"
         run: |
           ls -lh build/notepatra
           file build/notepatra

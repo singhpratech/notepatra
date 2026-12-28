@@ -244,6 +244,38 @@ int main(int argc, char **argv) {
               strength(200).score == 4);
         check("default settings land in the top band",
               strength(entropyBits(Options())).score == 4);
+
+        // v0.1.142: quantum-safe means 256 bits, so 128 are left after
+        // Grover's search halves them.
+        check("256 bits is the Quantum-safe tier, just under it is Excellent",
+              strength(256.0).label == QLatin1String("Quantum-safe") &&
+                  strength(255.9).label == QLatin1String("Excellent"),
+              strength(256.0).label + " / " + strength(255.9).label);
+        check("a quantum computer halves the bits", nearly(quantumBits(256.0), 128.0) &&
+                                                        nearly(quantumBits(129.0), 64.5));
+        Options q;
+        const int qn = quantumSafeSize(q);
+        Options qAt = q, qBelow = q;
+        qAt.length = qn;
+        qBelow.length = qn - 1;
+        check("the shortest quantum-safe password with all four sets is 40 characters",
+              qn == 40 && entropyBits(qAt) >= 256.0 && entropyBits(qBelow) < 256.0,
+              QString::number(qn) + " / " + QString::number(entropyBits(qAt)));
+        Options qDigits = q;
+        qDigits.classes = Digits;
+        qDigits.requireEach = false;
+        check("digits only need 78 characters (log2 10 bits each)",
+              quantumSafeSize(qDigits) == 78, QString::number(quantumSafeSize(qDigits)));
+        Options qWords;
+        qWords.mode = Mode::Passphrase;
+        check("a quantum-safe passphrase is 24 words (11 bits each)",
+              quantumSafeSize(qWords) == 24, QString::number(quantumSafeSize(qWords)));
+        qWords.appendDigits = true;
+        check("the two appended digits count toward it: 23 words",
+              quantumSafeSize(qWords) == 23, QString::number(quantumSafeSize(qWords)));
+        Options qNone;
+        qNone.classes = 0;
+        check("settings that can't validate give 0, not a length", quantumSafeSize(qNone) == 0);
     }
 
     // ── validation ─────────────────────────────────────────────────

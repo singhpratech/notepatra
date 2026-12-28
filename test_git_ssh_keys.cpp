@@ -54,6 +54,16 @@ static void skip(const QString &what, const QString &why) {
     std::fflush(stdout);
 }
 
+// CI sets NOTEPATRA_TEST_REQUIRE_SSHD=1 on Linux, where it installs
+// openssh-server: there a server part that can't run is a failure, not a
+// quiet skip.
+static void serverSkip(const QString &why) {
+    if (qEnvironmentVariableIsSet("NOTEPATRA_TEST_REQUIRE_SSHD"))
+        check("the ssh server part ran (NOTEPATRA_TEST_REQUIRE_SSHD is set)", false, why);
+    else
+        skip("ssh server", why);
+}
+
 static bool waitFor(const std::function<bool()> &cond, int ms) {
     QElapsedTimer t;
     t.start();
@@ -460,7 +470,7 @@ static void testServer(const QString &root) {
     const QString sshd = findSshd();
     const QString ssh = QStandardPaths::findExecutable("ssh");
     if (sshd.isEmpty() || ssh.isEmpty() || QStandardPaths::findExecutable("ssh-keygen").isEmpty()) {
-        skip("ssh server", "sshd, ssh or ssh-keygen is not installed (NOTEPATRA_TEST_SSHD names "
+        serverSkip("sshd, ssh or ssh-keygen is not installed (NOTEPATRA_TEST_SSHD names "
                            "an sshd)");
         return;
     }
@@ -505,7 +515,7 @@ static void testServer(const QString &root) {
         },
         10000);
     if (!up) {
-        skip("ssh server", "sshd didn't start here: " +
+        serverSkip("sshd didn't start here: " +
                                QString::fromUtf8(server.readAll()).left(400));
         server.kill();
         server.waitForFinished(3000);

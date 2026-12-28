@@ -225,11 +225,14 @@ QString GitEngine::errorKindForOutput(const QString &text, QString *plain) {
     const QRegularExpressionMatch openKey = openKeyRe.match(text);
     if (openKey.hasMatch() || has("unprotected private key file")) {
         kind = QLatin1String(GitErrorKind::NeedsSignIn);
-        msg = tr("ssh won't use the key %1: other people on this computer can read the file. "
-                 "Choose the key under SSH key and press Make it private (or run chmod 600 "
-                 "on it), then try again.")
-                  .arg(openKey.hasMatch() ? QDir::toNativeSeparators(openKey.captured(1))
-                                          : tr("file"));
+        msg = openKey.hasMatch()
+                  ? tr("ssh won't use the key %1: other people on this computer can read the "
+                       "file. Choose the key under SSH key and press Make it private (or run "
+                       "chmod 600 on it), then try again.")
+                        .arg(QDir::toNativeSeparators(openKey.captured(1)))
+                  : tr("ssh won't use your SSH key: other people on this computer can read the "
+                       "key file. Choose the key under SSH key and press Make it private (or "
+                       "run chmod 600 on it), then try again.");
     } else if (has("notepatra: the ssh key was not unlocked")) {
         kind = QLatin1String(GitErrorKind::NeedsSignIn);
         msg = tr("The passphrase for your SSH key wasn't given, so the server couldn't sign "
