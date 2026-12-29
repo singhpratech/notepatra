@@ -22,6 +22,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ### Fixed
 - Tahni couldn't use an SSH key other than ssh's default files, nor a key with a passphrase unless it was already in ssh-agent.
+- Tahni's sidebar lost the current row and its scroll position on every refresh, so Enter or the Menu key could act on nothing (most often on macOS, where changes on disk are reported late).
 - A key file other people can read (ssh refuses it) is flagged with **Make it private**, and the error names the file instead of saying the server refused the key.
 - A key the server doesn't know gets its own message instead of the generic sign-in one.
 

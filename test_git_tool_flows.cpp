@@ -705,6 +705,13 @@ static void runFlows(const QString &theme, const QString &dir) {
         shot(&mw, "5-stash");
         check("the Menu key opens the stash's menu", opensMenu([]() { menuKey(); }));
         check("so does Shift+F10", opensMenu([]() { key(Qt::Key_F10, Qt::ShiftModifier); }));
+        // A refresh can land between two keys (an action's, or one for a
+        // change on disk, which macOS reports late): the row stays current.
+        g_tool->refreshAll();
+        settle();
+        check("a refresh keeps the stash as the current row",
+              sidebar->currentItem() && sidebar->currentItem()->text(0).contains("wip"),
+              sidebar->currentItem() ? sidebar->currentItem()->text(0) : QString("(none)"));
         Done d;
         auto picked = armMenu(QCoreApplication::translate("GitToolWidget", "Pop (bring back)"));
         key(Qt::Key_Return); // Enter on a stash: its menu
