@@ -614,6 +614,11 @@ QPushButton *makeButton(const QString &text, const QString &role = QString()) {
     if (!role.isEmpty())
         b->setProperty("role", role);
     b->setAutoDefault(false);
+    // Every button says what it does when hovered; Cancel always means this.
+    if (text == QCoreApplication::translate("GitDialogs", "Cancel") ||
+        text == GitConfirmDialog::tr("Cancel"))
+        b->setToolTip(QCoreApplication::translate("GitDialogs",
+                                                   "Close this without changing anything."));
     return b;
 }
 
@@ -821,6 +826,7 @@ GitTextDialog::GitTextDialog(QWidget *parent, const QString &title, const QStrin
     auto *cancel = makeButton(tr("Cancel"));
     auto *ok = makeButton(tr("OK"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("textOk"));
+    ok->setToolTip(tr("Use what you typed above."));
     ok->setDefault(true);
     buttons->addWidget(cancel);
     buttons->addWidget(ok);
@@ -1566,6 +1572,8 @@ GitMergeDialog::GitMergeDialog(QWidget *parent, const QString &current,
     auto *cancel = makeButton(tr("Cancel"));
     auto *ok = makeButton(tr("Merge"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("mergeOk"));
+    ok->setToolTip(tr("Bring the chosen branch's commits into yours. Undo in Activity takes the "
+                      "merge back."));
     buttons->addWidget(cancel);
     buttons->addWidget(ok);
     lay->addLayout(buttons);
@@ -1738,6 +1746,8 @@ GitRewriteDialog::GitRewriteDialog(QWidget *parent, const QVector<GitCommitInfo>
     auto *cancel = makeButton(tr("Cancel"));
     m_run = makeButton(tr("Rewrite history"), QStringLiteral("primary"));
     m_run->setObjectName(QStringLiteral("rewriteRun"));
+    m_run->setToolTip(tr("Rewrite the commits as shown above. Undo in Activity puts the old "
+                         "history back."));
     buttons->addWidget(cancel);
     buttons->addWidget(m_run);
     lay->addLayout(buttons);
@@ -2042,6 +2052,8 @@ GitResetDialog::GitResetDialog(QWidget *parent, const QString &shortOid, const Q
     auto *cancel = makeButton(tr("Cancel"));
     auto *ok = makeButton(tr("Reset"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("resetOk"));
+    ok->setToolTip(tr("Move your branch to this commit as chosen above. A copy of your files is "
+                      "kept, so Undo in Activity brings them back."));
     buttons->addWidget(cancel);
     buttons->addWidget(ok);
     lay->addLayout(buttons);
@@ -2101,6 +2113,7 @@ GitTagDialog::GitTagDialog(QWidget *parent, const QString &shortOid) : QDialog(p
     auto *cancel = makeButton(tr("Cancel"));
     auto *ok = makeButton(tr("Create tag"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("tagOk"));
+    ok->setToolTip(tr("Name this commit. Push the tag to share it."));
     buttons->addWidget(cancel);
     buttons->addWidget(ok);
     lay->addLayout(buttons);
@@ -2181,6 +2194,7 @@ GitUndoDialog::GitUndoDialog(QWidget *parent, const GitActivityEntry &entry)
     auto *cancel = makeButton(tr("Cancel"));
     m_ok = makeButton(tr("Undo"), QStringLiteral("primary"));
     m_ok->setObjectName(QStringLiteral("undoOk"));
+    m_ok->setToolTip(tr("Put things back as described above. Type the word first."));
     buttons->addWidget(cancel);
     buttons->addWidget(m_ok);
     lay->addLayout(buttons);
@@ -2239,7 +2253,8 @@ void GitUndoDialog::sync() {
     m_understood->setVisible(risky);
     const bool typed = m_type && m_type->text().trimmed().compare(m_word, Qt::CaseInsensitive) == 0;
     m_ok->setEnabled(typed && (m_options.isEmpty() || (i >= 0 && (!risky || m_understood->isChecked()))));
-    m_ok->setToolTip(typed ? QString() : tr("Type %1 above first.").arg(m_word));
+    m_ok->setToolTip(typed ? tr("Put things back as described above.")
+                           : tr("Type %1 above first.").arg(m_word));
     m_ok->setProperty("role", dangerous ? QStringLiteral("dangerSolid") : QStringLiteral("primary"));
     repolish(m_ok);
 }

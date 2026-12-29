@@ -458,7 +458,8 @@ void GitToolWidget::buildUi() {
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
-    root->addWidget(buildHeader());
+    m_header = buildHeader();
+    root->addWidget(m_header);
 
     // Busy strip: what is running, progress, Cancel.
     m_busyBar = new QFrame;
@@ -500,6 +501,18 @@ void GitToolWidget::buildUi() {
     close->setToolTip(tr("Hide this message"));
     close->setAccessibleName(tr("Hide message"));
     ml->addWidget(m_msgLabel, 1);
+    // The action just done can be undone from here, without going to
+    // Activity (Undo still asks for its word).
+    m_msgUndo = button(tr("Undo"),
+                       tr("Put things back as they were before this. You type the word undo "
+                          "to confirm."),
+                       QStringLiteral("messageUndo"));
+    m_msgUndo->hide();
+    connect(m_msgUndo, &QPushButton::clicked, this, [this]() {
+        if (!m_msgUndoId.isEmpty())
+            undoEntry(m_msgUndoId);
+    });
+    ml->addWidget(m_msgUndo);
     ml->addWidget(close);
     m_msgBar->hide();
     connect(close, &QToolButton::clicked, m_msgBar, &QWidget::hide);
@@ -544,6 +557,30 @@ void GitToolWidget::buildUi() {
     connect(m_centerSplit, &QSplitter::splitterMoved, this, [this]() { m_centerMoved = true; });
     connect(m_bottomSplit, &QSplitter::splitterMoved, this, [this]() { m_bottomMoved = true; });
     m_stack->setCurrentIndex(PageNotRepo);
+    // Full mode's repository page has Activity and Terminal as tasks; the
+    // other pages (no repository yet, a diff, Simple) keep them below.
+    connect(m_stack, &QStackedWidget::currentChanged, this, [this](int page) {
+        placeLogAndTerminal(page == PageFull);
+        scheduleFit();
+    });
+    // Focus: Ctrl+Alt+F in the tab, Esc leaves.
+    auto *focusKey = new QShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+F")), this);
+    focusKey->setContext(Qt::WidgetWithChildrenShortcut);
+    connect(focusKey, &QShortcut::activated, this, [this]() {
+        if (m_stack->currentIndex() == PageFull)
+            setFocusMode(!m_focus);
+    });
+    m_focusEsc = new QShortcut(QKeySequence(Qt::Key_Escape), this);
+    m_focusEsc->setContext(Qt::WidgetWithChildrenShortcut);
+    m_focusEsc->setEnabled(false);
+    connect(m_focusEsc, &QShortcut::activated, this, [this]() { setFocusMode(false); });
+    // The task chosen last time.
+    const QString was = QSettings().value(QStringLiteral("GitTool/task")).toString();
+    int start = TaskHistory;
+    for (int i = 0; i < m_taskBtns.size(); ++i)
+        if (was == m_taskBtns.at(i)->objectName())
+            start = i;
+    showTask(start);
 }
 
 QWidget *GitToolWidget::buildHeader() {
@@ -779,6 +816,7 @@ QWidget *GitToolWidget::buildGuide() {
             return;
         }
         setMode(Full);
+        showTask(TaskChanges);
         m_commitMsg->setFocus();
     });
     // 4. First push
@@ -855,18 +893,231 @@ QWidget *GitToolWidget::buildConflictBanner() {
 
 // ── Full mode ──────────────────────────────────────────────────────────
 
+// One task at a time, chosen in the row at the top: each gets the whole
+// width (a small screen had five panes at once, each too small to read).
 QWidget *GitToolWidget::buildFullPage() {
-    auto *split = new QSplitter(Qt::Horizontal);
-    split->setObjectName(QStringLiteral("gitFullSplit"));
-    split->setChildrenCollapsible(false);
-    split->addWidget(buildSidebar());
-    split->addWidget(buildCenter());
-    split->addWidget(buildDetails());
-    split->setStretchFactor(0, 0);
-    split->setStretchFactor(1, 3);
-    split->setStretchFactor(2, 1);
-    split->setSizes({230, 640, 320});
-    return split;
+    auto *page = new QWidget;
+    page->setObjectName(QStringLiteral("gitFullPage"));
+    auto *v = new QVBoxLayout(page);
+    v->setContentsMargins(0, 0, 0, 0);
+    v->setSpacing(0);
+    m_taskRow = new QFrame;
+    m_taskRow->setObjectName(QStringLiteral("gitTaskRow"));
+    auto *tl = new QHBoxLayout(m_taskRow);
+    tl->setContentsMargins(8, 4, 8, 4);
+    tl->setSpacing(4);
+    struct TaskDef {
+        const char *name;
+        QString text, tip;
+    };
+    const TaskDef tasks[TaskCount] = {
+        {"taskHistory", tr("History"),
+         tr("Every version saved, newest first, with its branches. Select one to see what it "
+            "changed.")},
+        {"taskChanges", tr("Changes"),
+         tr("The files you changed since the last version: tick them, say what you did, "
+            "Commit.")},
+        {"taskBranches", tr("Branches"),
+         tr("Branches, servers, tags and stashes. Right-click one for what you can do with "
+            "it.")},
+        {"taskConnect", tr("Connect"),
+         tr("Where this repository syncs: the server's address, your SSH key, cloning.")},
+        {"taskTerminal", tr("Terminal"), tr("Your own terminal, open in this repository.")},
+        {"taskActivity", tr("Activity"),
+         tr("What every button ran and what it did, with Undo for each.")},
+    };
+    for (int i = 0; i < TaskCount; ++i) {
+        auto *b = button(tasks[i].text, tasks[i].tip, QLatin1String(tasks[i].name),
+                         QStringLiteral("task"));
+        b->setCheckable(true);
+        connect(b, &QPushButton::clicked, this, [this, i]() { showTask(i); });
+        tl->addWidget(b);
+        m_taskBtns << b;
+    }
+    tl->addStretch();
+    m_focusBtn = button(tr("Focus"),
+                        tr("Give this task the whole tab: the bar above and the guide go "
+                           "(Ctrl+Alt+F; Esc brings them back)."),
+                        QStringLiteral("focusMode"));
+    m_focusBtn->setCheckable(true);
+    connect(m_focusBtn, &QPushButton::clicked, this, [this](bool on) { setFocusMode(on); });
+    tl->addWidget(m_focusBtn);
+    v->addWidget(m_taskRow);
+
+    m_taskStack = new QStackedWidget;
+    m_taskStack->setObjectName(QStringLiteral("gitTaskStack"));
+    // History, with the selected version's details beside it.
+    QWidget *center = buildCenter();
+    m_centerSplit->addWidget(buildDetails());
+    m_centerSplit->setStretchFactor(0, 3);
+    m_centerSplit->setStretchFactor(1, 1);
+    m_centerSplit->setSizes({640, 320});
+    m_taskStack->insertWidget(TaskHistory, center);
+    m_taskStack->insertWidget(TaskChanges, m_changesPane);
+    m_taskStack->insertWidget(TaskBranches, buildSidebar());
+    m_taskStack->insertWidget(TaskConnect, buildConnectPage());
+    auto holder = [](const char *name) {
+        auto *w = new QWidget;
+        w->setObjectName(QLatin1String(name));
+        auto *l = new QVBoxLayout(w);
+        l->setContentsMargins(0, 0, 0, 0);
+        return w;
+    };
+    m_taskTerminal = holder("taskTerminalPage");
+    m_taskActivity = holder("taskActivityPage");
+    m_taskStack->insertWidget(TaskTerminal, m_taskTerminal);
+    m_taskStack->insertWidget(TaskActivity, m_taskActivity);
+    v->addWidget(m_taskStack, 1);
+    return page;
+}
+
+void GitToolWidget::showTask(int task) {
+    if (!m_taskStack)
+        return;
+    task = qBound(0, task, TaskCount - 1);
+    m_taskStack->setCurrentIndex(task);
+    for (int i = 0; i < m_taskBtns.size(); ++i)
+        m_taskBtns.at(i)->setChecked(i == task);
+    QSettings().setValue(QStringLiteral("GitTool/task"), m_taskBtns.at(task)->objectName());
+    if (task == TaskConnect)
+        fillConnectPage();
+    if (m_logInTasks && m_termBtn && m_termBtn->isChecked() != (task == TaskTerminal)) {
+        const QSignalBlocker b(m_termBtn);
+        m_termBtn->setChecked(task == TaskTerminal);
+    }
+    scheduleFit();
+}
+
+int GitToolWidget::currentTask() const {
+    return m_taskStack ? m_taskStack->currentIndex() : int(TaskHistory);
+}
+
+void GitToolWidget::setFocusMode(bool on) {
+    if (on && m_stack->currentIndex() != PageFull)
+        on = false;
+    m_focus = on;
+    m_header->setVisible(!on);
+    if (on)
+        m_guideScroll->hide();
+    else
+        m_guideScroll->setVisible(!m_guide->isHidden());
+    m_focusBtn->setChecked(on);
+    m_focusBtn->setText(on ? tr("Leave focus") : tr("Focus"));
+    m_focusEsc->setEnabled(on);
+    scheduleFit();
+    scheduleTextFit();
+}
+
+void GitToolWidget::placeLogAndTerminal(bool inTasks) {
+    if (!m_actBox || !m_taskActivity || inTasks == m_logInTasks)
+        return;
+    m_logInTasks = inTasks;
+    if (inTasks) {
+        setBottomRolledUp(false);
+        m_taskActivity->layout()->addWidget(m_actBox);
+        m_taskTerminal->layout()->addWidget(m_termBox);
+        m_actBox->show();
+        m_termBox->show();
+        m_bottomSplit->hide();
+        const QSignalBlocker b(m_termBtn);
+        m_termBtn->setChecked(currentTask() == TaskTerminal);
+    } else {
+        if (m_focus)
+            setFocusMode(false);
+        m_bottomSplit->insertWidget(0, m_actBox);
+        m_bottomSplit->insertWidget(1, m_termBox);
+        m_actBox->show();
+        m_termBox->setVisible(m_termWanted);
+        m_bottomSplit->show();
+        m_bottomSplit->setSizes({620, 420});
+        const QSignalBlocker b(m_termBtn);
+        m_termBtn->setChecked(m_termWanted);
+    }
+}
+
+QWidget *GitToolWidget::buildConnectPage() {
+    auto *w = new QWidget;
+    w->setObjectName(QStringLiteral("gitPage"));
+    auto *v = new QVBoxLayout(w);
+    v->setContentsMargins(12, 10, 12, 10);
+    v->setSpacing(8);
+    v->addWidget(heading(tr("Where this repository syncs")));
+    m_connectRemotes = new QLabel;
+    m_connectRemotes->setObjectName(QStringLiteral("connectRemotes"));
+    m_connectRemotes->setWordWrap(true);
+    m_connectRemotes->setTextFormat(Qt::RichText);
+    m_connectRemotes->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    v->addWidget(m_connectRemotes);
+    auto *row = new QHBoxLayout;
+    auto *add = button(tr("Connect..."),
+                       tr("Add a server, or change one, and test that you can sign in."),
+                       QStringLiteral("connectAdd"), QStringLiteral("primary"));
+    auto *key = button(tr("SSH key..."),
+                       tr("Choose the SSH key this repository signs in with: any key file, in "
+                          "any folder."),
+                       QStringLiteral("connectSshKey"));
+    auto *clone = button(tr("Clone a repository..."),
+                         tr("Copy a repository from a server to a folder you choose."),
+                         QStringLiteral("connectClone"));
+    row->addWidget(add);
+    row->addWidget(key);
+    row->addWidget(clone);
+    row->addStretch();
+    v->addLayout(row);
+    auto *more = new QLabel(tr("More for each server (change its address, rename, remove, open "
+                               "it in the browser) is in Branches: right-click the server."));
+    more->setProperty("muted", true);
+    more->setWordWrap(true);
+    v->addWidget(more);
+    v->addStretch();
+    connect(add, &QPushButton::clicked, this, [this]() { showConnectDialog(QString()); });
+    connect(key, &QPushButton::clicked, this, &GitToolWidget::chooseSshKey);
+    connect(clone, &QPushButton::clicked, this, &GitToolWidget::showCloneDialog);
+    return w;
+}
+
+void GitToolWidget::fillConnectPage() {
+    if (!m_connectRemotes)
+        return;
+    if (m_remotes.isEmpty()) {
+        m_connectRemotes->setText(
+            tr("Not connected to a server yet. Connect... adds one, so you can upload (push) "
+               "and get the latest (pull)."));
+        return;
+    }
+    QString html;
+    for (const GitRemoteInfo &r : m_remotes) {
+        const QString url = r.pushUrl.isEmpty() || r.pushUrl == r.fetchUrl
+                                ? r.fetchUrl
+                                : tr("%1 to get, %2 to upload").arg(r.fetchUrl, r.pushUrl);
+        html += QStringLiteral("<b>%1</b>&nbsp;&nbsp;%2<br>")
+                    .arg(r.name.toHtmlEscaped(), url.toHtmlEscaped());
+    }
+    m_connectRemotes->setText(html);
+}
+
+void GitToolWidget::chooseSshKey() {
+    QPointer<GitEngine> e = m_engine;
+    if (!e) {
+        setMessage(tr("Turn on versions for this folder first."), QStringLiteral("warn"));
+        return;
+    }
+    QPointer<GitToolWidget> self(this);
+    e->sshKey([self, e](const QString &current, const QString &) {
+        if (!self)
+            return;
+        auto *dlg = new GitSshKeyDialog(self, current);
+        connect(dlg, &QDialog::accepted, self, [self, e, dlg, current]() {
+            const QString key = dlg->keyPath();
+            if (key == current || !self)
+                return;
+            self->run([e, key](bool, GitEngine::Done d) {
+                if (e)
+                    e->setSshKey(key, GitSource::Button, d);
+            });
+        });
+        dlg->open();
+    });
 }
 
 QWidget *GitToolWidget::buildSidebar() {
@@ -969,7 +1220,7 @@ QWidget *GitToolWidget::buildSidebar() {
 }
 
 QWidget *GitToolWidget::buildCenter() {
-    auto *split = new QSplitter(Qt::Vertical);
+    auto *split = new QSplitter(Qt::Horizontal);
     split->setObjectName(QStringLiteral("gitCenterSplit"));
     split->setChildrenCollapsible(false);
     m_centerSplit = split;
@@ -1221,6 +1472,12 @@ QWidget *GitToolWidget::buildCenter() {
                 m_commitBtn->click();
         });
     }
+    // What Commit will do, in words, before it is pressed.
+    m_willDo = new QLabel;
+    m_willDo->setObjectName(QStringLiteral("commitWillDo"));
+    m_willDo->setProperty("muted", true);
+    m_willDo->setWordWrap(true);
+    wv->addWidget(m_willDo);
     auto *mr = new QHBoxLayout;
     mr->setSpacing(6);
     mr->addWidget(m_commitMsg, 1);
@@ -1247,10 +1504,7 @@ QWidget *GitToolWidget::buildCenter() {
     wv->addLayout(mr);
     connect(m_commitBtn, &QPushButton::clicked, this, [this]() { commitNow(false); });
     connect(m_commitPushBtn, &QPushButton::clicked, this, [this]() { commitNow(true); });
-    split->addWidget(wc);
-    split->setStretchFactor(0, 3);
-    split->setStretchFactor(1, 2);
-    return split;
+    return split; // Changes (wc) is a task of its own
 }
 
 QWidget *GitToolWidget::buildDetails() {
@@ -1327,7 +1581,9 @@ QWidget *GitToolWidget::buildDetails() {
                          QStringLiteral("detailsReset"));
     for (QPushButton *b : {checkout, revert, pick, tag, reset})
         g->addWidget(b);
-    v->addWidget(m_detButtons);
+    // Below the scrolling part: on a short screen the list scrolls, the
+    // buttons stay in sight.
+    m_detButtons->setContentsMargins(8, 4, 8, 8);
     connect(checkout, &QPushButton::clicked, this, [this]() {
         QPointer<GitEngine> e = m_engine;
         const QString oid = m_detailsOid;
@@ -1391,7 +1647,15 @@ QWidget *GitToolWidget::buildDetails() {
     m_detFiles->hide();
     m_detButtons->hide();
     scroll->setWidget(w);
-    return scroll;
+    auto *box = new QWidget;
+    box->setObjectName(QStringLiteral("gitPage"));
+    box->setMinimumWidth(240);
+    auto *bv = new QVBoxLayout(box);
+    bv->setContentsMargins(0, 0, 0, 0);
+    bv->setSpacing(0);
+    bv->addWidget(scroll, 1);
+    bv->addWidget(m_detButtons);
+    return box;
 }
 
 // ── Simple mode ────────────────────────────────────────────────────────
@@ -1574,6 +1838,7 @@ QWidget *GitToolWidget::buildBottom() {
     m_bottomSplit->setChildrenCollapsible(false);
     // Activity: what the buttons (and terminal and MCP) ran, and Undo.
     auto *act = new QWidget;
+    m_actBox = act;
     act->setObjectName(QStringLiteral("gitPage"));
     auto *av = new QVBoxLayout(act);
     av->setContentsMargins(6, 6, 4, 4);
@@ -1875,7 +2140,7 @@ bool GitToolWidget::eventFilter(QObject *watched, QEvent *event) {
         scheduleFit();
     // The log or terminal needs another height (the terminal put its
     // buttons on a second row): share the room out again.
-    if (watched == m_bottomSplit && event->type() == QEvent::LayoutRequest &&
+    if (watched == m_bottomSplit && event->type() == QEvent::LayoutRequest && !m_logInTasks &&
         !m_bottomRolled && m_bottomSplit->minimumSizeHint().height() != m_bottomFullMin)
         scheduleFit();
     if (m_activity && watched == m_activity->viewport() && event->type() == QEvent::Resize)
@@ -1973,12 +2238,17 @@ void GitToolWidget::fitPanes() {
     const int histMust = qMax(histMin, histWant - 2 * histRow); // 3 commits
     const int filesWant = qMax(m_changesPane->minimumSizeHint().height(),
                                chrome(m_changesPane, m_changes) + 3 * fileRow);
+    // Full mode shows one task: the taller of History and Changes, under
+    // the task row, and nothing below it (Activity and Terminal are tasks).
     const int handle = m_centerSplit->handleWidth();
-    const int stackWant = histWant + handle + filesWant;
-    const int stackMust = histMust + handle + filesWant;
-    if (!m_bottomRolled)
+    const int rowH = m_logInTasks && !m_taskRow->isHidden() ? m_taskRow->sizeHint().height() : 0;
+    const int stackWant = m_logInTasks ? rowH + qMax(histWant, filesWant)
+                                       : histWant + handle + filesWant;
+    const int stackMust = m_logInTasks ? rowH + qMax(histMust, filesWant)
+                                       : histMust + handle + filesWant;
+    if (!m_bottomRolled && !m_logInTasks)
         m_bottomFullMin = m_bottomSplit->minimumSizeHint().height();
-    const int bottomMin = m_bottomFullMin;
+    const int bottomMin = m_logInTasks ? 0 : m_bottomFullMin;
 
     // The guide and the splitter share what the bars above leave.
     const bool guide = !m_guideScroll->isHidden();
@@ -2045,6 +2315,10 @@ void GitToolWidget::fitPanes() {
             m_guideScroll->setFixedHeight(guideH);
     }
     const int vh = avail - guideH - m_vsplit->handleWidth();
+    if (m_logInTasks) {
+        m_vsplit->setSizes({vh + m_vsplit->handleWidth(), 0});
+        return;
+    }
     if (!m_vsplitMoved) {
         // Too short for 3 commits and 3 files above the log: fold the log
         // and terminal to their headings (the button beside Undo opens them).
@@ -2061,13 +2335,6 @@ void GitToolWidget::fitPanes() {
         const int bottom =
             m_bottomRolled ? bottomFloor : qMax(bottomFloor, qMin(vh - stackWant, vh / 4));
         m_vsplit->setSizes({vh - bottom, bottom});
-    }
-    if (!m_centerMoved) {
-        const int sh = m_vsplit->sizes().value(0) - handle;
-        int files = qMax(filesWant, sh * 2 / 5);
-        if (sh - files < histWant)
-            files = qMax(filesWant, sh - histWant);
-        m_centerSplit->setSizes({sh - files, files});
     }
     // As at a fresh start, whatever languages came before.
     if (!m_bottomMoved)
@@ -2410,6 +2677,7 @@ void GitToolWidget::updateHeader() {
 }
 
 void GitToolWidget::fillSidebar() {
+    fillConnectPage(); // the same servers, listed on Connect
     // Remember which sections were collapsed.
     QHash<int, bool> collapsed;
     for (int i = 0; i < m_sidebar->topLevelItemCount(); ++i) {
@@ -2578,6 +2846,40 @@ void GitToolWidget::fillChanges() {
     m_changesTitle->setText(m_statusFailed ? tr("Changes: couldn't be read")
                             : n == 0       ? tr("Changes: none, everything is saved")
                                            : tr("Changes (%1)").arg(n));
+    if (m_taskBtns.size() > TaskChanges)
+        m_taskBtns.at(TaskChanges)->setText(n > 0 ? tr("Changes (%1)").arg(n) : tr("Changes"));
+    int ticked = 0;
+    for (const GitStatusEntry &s : m_status.entries)
+        ticked += s.staged() ? 1 : 0;
+    const QString onBranch =
+        m_status.branch.isEmpty() ? tr("this version (no branch is checked out)")
+                                  : m_status.branch;
+    QString will;
+    if (n > 0 && !m_statusFailed) {
+        if (ticked == 0 || ticked == n)
+            will = n == 1 ? tr("Commit will save the changed file as a new version on %1.")
+                                .arg(onBranch)
+                          : tr("Commit will save all %1 changed files as a new version on %2.")
+                                .arg(n)
+                                .arg(onBranch);
+        else
+            will = ticked == 1
+                       ? tr("Commit will save the ticked file as a new version on %1; the other "
+                            "changes stay as they are.")
+                             .arg(onBranch)
+                       : tr("Commit will save the %1 ticked files as a new version on %2; the "
+                            "other changes stay as they are.")
+                             .arg(ticked)
+                             .arg(onBranch);
+        const QString remote = currentRemote();
+        if (!remote.isEmpty())
+            will += QLatin1Char(' ') +
+                    tr("Commit and Push also uploads it to %1. Nothing is lost: Undo takes a "
+                       "commit back.")
+                        .arg(remote);
+    }
+    m_willDo->setText(will);
+    m_willDo->setVisible(!will.isEmpty());
     m_fillingChanges = false;
     m_commitBtn->setEnabled(n > 0 && m_status.state.isEmpty() && !m_saving);
     m_commitPushBtn->setEnabled(n > 0 && m_status.state.isEmpty() && !m_saving);
@@ -3088,6 +3390,10 @@ void GitToolWidget::handleOutcome(const GitOutcome &o) {
         if (text.isEmpty())
             text = o.entry.title.isEmpty() ? tr("Done.") : tr("%1: done.").arg(o.entry.title);
         setMessage(text, QStringLiteral("ok"));
+        if (o.entry.canUndo() && !o.entryId.isEmpty()) {
+            m_msgUndoId = o.entryId;
+            m_msgUndo->show();
+        }
         return;
     }
     if (o.errorKind == QLatin1String(GitErrorKind::NeedsConfirm))
@@ -3134,6 +3440,8 @@ void GitToolWidget::setMessage(const QString &text, const QString &kind) {
     m_msgLabel->setText(text);
     m_msgLabel->setProperty("kind", kind);
     m_msgBar->setVisible(!text.isEmpty());
+    m_msgUndo->hide(); // handleOutcome shows it for an action that can be undone
+    m_msgUndoId.clear();
 }
 
 void GitToolWidget::setBusyUi(bool busy, const QString &title) {
@@ -4032,26 +4340,7 @@ void GitToolWidget::onSidebarContextMenu(const QPoint &pos) {
                                });
         }
         if (hi.protocol == GitHost::Protocol::Ssh)
-            menu.addAction(tr("SSH key..."), this, [this, e]() {
-                if (!e)
-                    return;
-                QPointer<GitToolWidget> self(this);
-                e->sshKey([self, e](const QString &current, const QString &) {
-                    if (!self)
-                        return;
-                    auto *dlg = new GitSshKeyDialog(self, current);
-                    connect(dlg, &QDialog::accepted, self, [self, e, dlg, current]() {
-                        const QString key = dlg->keyPath();
-                        if (key == current)
-                            return;
-                        self->run([e, key](bool, GitEngine::Done d) {
-                            if (e)
-                                e->setSshKey(key, GitSource::Button, d);
-                        });
-                    });
-                    dlg->open();
-                });
-            });
+            menu.addAction(tr("SSH key..."), this, &GitToolWidget::chooseSshKey);
         menu.addSeparator();
         menu.addAction(tr("Change address..."), this, [this, e, info]() {
             auto *dlg = new GitTextDialog(this, tr("Change address"),
@@ -4261,6 +4550,8 @@ void GitToolWidget::setMode(Mode mode) {
         b->setVisible(mode == Full);
     if (m_engine && m_stack->currentIndex() != PageNotRepo)
         m_stack->setCurrentIndex(mode == Simple ? PageSimple : PageFull);
+    if (mode == Simple && m_focus)
+        setFocusMode(false);
 }
 
 void GitToolWidget::setGuideVisible(bool on) {
@@ -4276,6 +4567,15 @@ void GitToolWidget::setGuideVisible(bool on) {
 }
 
 void GitToolWidget::setTerminalVisible(bool on) {
+    if (m_logInTasks) {
+        // Full mode: Terminal is a task.
+        if (on)
+            showTask(TaskTerminal);
+        else if (currentTask() == TaskTerminal)
+            showTask(TaskHistory);
+        return;
+    }
+    m_termWanted = on;
     m_termBox->setVisible(on);
     if (m_termBtn->isChecked() != on) {
         const QSignalBlocker b(m_termBtn);

@@ -52,6 +52,8 @@
 #include <QPushButton>
 #include <QRadioButton>
 #include <QScrollArea>
+#include <QStackedWidget>
+#include <QTest>
 #include <QScrollBar>
 #include <QSet>
 #include <QSettings>
@@ -1956,6 +1958,7 @@ int main(int argc, char **argv) {
         const QString total = git(big, {"rev-list", "--count", "--all"}).out;
         tabs->setCurrentWidget(g_tool);
         g_tool->setMode(GitToolWidget::Full);
+        g_tool->showTask(GitToolWidget::TaskHistory); // the list being scrolled
         auto *view = child<QTreeView>("historyView");
         auto *model = view ? qobject_cast<GitHistoryModel *>(view->model()) : nullptr;
         auto *tl = child<QListView>("versionsTimeline");
@@ -2338,28 +2341,41 @@ int main(int argc, char **argv) {
                 mw.resize(sz);
                 pump(120);
                 guideWrong += guideFrame && guideFrame->isVisible() != guide;
+                // Full mode shows one task at a time: each is measured on
+                // its own page.
+                int hr = 0, cr = 0, ml = 0, ar = 0;
+                g_tool->showTask(GitToolWidget::TaskHistory);
+                pump(60);
+                const int hRow0 = qMax(1, hist->sizeHintForRow(0));
+                hr = hist->viewport()->height() / hRow0;
+                g_tool->showTask(GitToolWidget::TaskChanges);
+                pump(60);
+                cr = chg->viewport()->height() /
+                     qMax(1, chg->topLevelItemCount() > 0 ? chg->sizeHintForRow(0)
+                                                          : chg->fontMetrics().height() + 6);
+                ml = msg->viewport()->height() / qMax(1, msg->fontMetrics().lineSpacing());
+                g_tool->showTask(GitToolWidget::TaskActivity);
+                pump(60);
+                ar = act->isVisible() ? act->viewport()->height() / qMax(1, act->fontMetrics().height() + 6)
+                                      : -1;
+                g_tool->showTask(GitToolWidget::TaskHistory);
+                pump(30);
                 const int hRow = qMax(1, hist->sizeHintForRow(0));
                 const int cRow = qMax(1, chg->topLevelItemCount() > 0 ? chg->sizeHintForRow(0)
                                                                        : chg->fontMetrics().height() + 6);
                 const int aRow = qMax(1, act->fontMetrics().height() + 6);
-                const int hr = hist->viewport()->height() / hRow;
-                const int cr = chg->viewport()->height() / cRow;
-                const int ar = act->isVisible() ? act->viewport()->height() / aRow : -1;
-                const int ml = msg->viewport()->height() / qMax(1, msg->fontMetrics().lineSpacing());
+                Q_UNUSED(cRow);
+                Q_UNUSED(aRow);
                 std::printf("  %4dx%-4d guide %-3s: history %2d rows, changes %2d rows, message %d "
                             "lines, activity %2d rows (tool %d px high, guide %d, rows %d/%d px)\n",
                             sz.width(), sz.height(), guide ? "on" : "off", hr, cr, ml, ar,
                             g_tool->height(), guideFrame ? guideFrame->parentWidget()->height() : -1,
                             hRow, cRow);
-                // History and Changes come first: 5 commits from 1280x800 up,
-                // 3 below. The activity log gets what is left: below
-                // 1920x1080 a row at least, or folded to its heading with a
-                // button that opens it.
+                // Each task has the page to itself: History 5 commits from
+                // 1280x800 up (3 below), Changes 3 files and 2 lines of
+                // message, Activity 3 rows.
                 const bool small = sz.height() < 800;
-                const auto *showLog = child<QToolButton>("showActivity");
-                const bool logOk = sz.height() >= 1080
-                                       ? ar >= 2
-                                       : (ar >= 1 || (ar < 0 && showLog && showLog->isVisible()));
+                const bool logOk = ar >= 3;
                 if (hr < (small ? 3 : 5) || cr < 3 || ml < 2 || !logOk)
                     cramped << QString("%1x%2 guide %3: history %4, changes %5, message %6, "
                                        "activity %7")
@@ -2374,12 +2390,174 @@ int main(int argc, char **argv) {
         }
         check("the guide shows and hides as asked (the sizes below are measured with it)",
               guideFrame && guideWrong == 0, QString::number(guideWrong));
-        check("History shows 5+ commits (3+ at 1024x768), Changes 3+ files, the message 2+ lines, "
-              "and the activity log a row or a button to open it, at every size",
+        check("each task has room: History 5+ commits (3+ at 1024x768), Changes 3+ files and a "
+              "2-line message, Activity 3+ rows, at every size",
               cramped.isEmpty(), cramped.join("; "));
         g_tool->setGuideVisible(true);
         mw.resize(before);
         pump(80);
+    }
+    // ---- end section ----
+
+    // ---- section: tasks ----
+    std::printf("== Full mode: one task at a time, Focus, tooltips ==\n");
+    {
+        g_tool->setMode(GitToolWidget::Full);
+        g_tool->refreshAll();
+        settle();
+        auto *stack = child<QStackedWidget>("gitTaskStack");
+        const char *names[] = {"taskHistory", "taskChanges", "taskBranches",
+                               "taskConnect", "taskTerminal", "taskActivity"};
+        QStringList wrong;
+        for (int i = 0; i < GitToolWidget::TaskCount; ++i) {
+            auto *b = child<QPushButton>(names[i]);
+            if (!b) {
+                wrong << QString("no %1").arg(names[i]);
+                continue;
+            }
+            b->click();
+            pump(30);
+            int checked = 0;
+            for (const char *n : names)
+                if (auto *o = child<QPushButton>(n))
+                    checked += o->isChecked() ? 1 : 0;
+            if (!stack || stack->currentIndex() != i || g_tool->currentTask() != i || checked != 1)
+                wrong << QString("%1: page %2, %3 checked")
+                             .arg(names[i])
+                             .arg(stack ? stack->currentIndex() : -1)
+                             .arg(checked);
+        }
+        check("each task button shows its own page, and only it is lit", wrong.isEmpty(),
+              wrong.join("; "));
+        auto *actList = child<QTreeWidget>("activityList");
+        auto *term = child<QWidget>("gitTerminal");
+        g_tool->showTask(GitToolWidget::TaskActivity);
+        pump(40);
+        check("Activity is a task in Full mode", actList && actList->isVisible());
+        g_tool->showTask(GitToolWidget::TaskTerminal);
+        pump(40);
+        check("and Terminal too", term && term->isVisible() && !actList->isVisible());
+        g_tool->setMode(GitToolWidget::Simple);
+        pump(60);
+        auto *openLog = child<QToolButton>("showActivity");
+        check("Simple mode keeps the activity log at the bottom (or its open button, when short)",
+              actList && (actList->isVisible() || (openLog && openLog->isVisible())));
+        g_tool->setMode(GitToolWidget::Full);
+        g_tool->showTask(GitToolWidget::TaskHistory);
+        pump(60);
+        check("back in Full mode they are tasks again, out of the way",
+              actList && !actList->isVisible() && term && !term->isVisible());
+
+        // Focus: the header and the guide go; Esc brings them back.
+        auto *header = child<QFrame>("gitHeader");
+        auto *guide = child<QScrollArea>("guideScroll");
+        g_tool->setGuideVisible(true);
+        pump(40);
+        child<QPushButton>("focusMode")->click();
+        pump(60);
+        check("Focus hides the header and the guide",
+              g_tool->focusMode() && header && !header->isVisible() && guide &&
+                  !guide->isVisible());
+        check("... and the History list gets their room", child<QTreeView>("historyView")->isVisible());
+        // Shortcuts need the window to be the active one, as on a desktop.
+        QApplication::setActiveWindow(&mw);
+        child<QTreeView>("historyView")->setFocus();
+        pump(20);
+        QTest::keyClick(child<QTreeView>("historyView"), Qt::Key_Escape);
+        pump(60);
+        check("Esc leaves Focus, and the guide comes back as it was",
+              !g_tool->focusMode() && header->isVisible() && guide->isVisible(),
+              QString("focus %1, header %2, guide %3, active %4")
+                  .arg(g_tool->focusMode())
+                  .arg(header->isVisible())
+                  .arg(guide->isVisible())
+                  .arg(QApplication::activeWindow() == &mw));
+        QTest::keyClick(child<QTreeView>("historyView"), Qt::Key_F, Qt::ControlModifier | Qt::AltModifier);
+        pump(60);
+        check("Ctrl+Alt+F turns Focus on (from off)", g_tool->focusMode() && !header->isVisible());
+        g_tool->setMode(GitToolWidget::Simple);
+        pump(40);
+        check("Simple mode never stays in Focus (its header is needed to come back)",
+              !g_tool->focusMode() && header->isVisible());
+        g_tool->setMode(GitToolWidget::Full);
+        pump(40);
+
+        // Every button in the tool says what it does when hovered.
+        QStringList noTip;
+        for (QAbstractButton *b : g_tool->findChildren<QAbstractButton *>()) {
+            if (b->inherits("QCheckBox") || b->inherits("QRadioButton"))
+                continue; // the label beside it says it
+            if (b->toolTip().trimmed().isEmpty())
+                noTip << QString("%1 \"%2\"").arg(b->objectName(), b->text());
+        }
+        check("every button in Tahni has a tooltip", noTip.isEmpty(), noTip.join(", "));
+
+        // What Commit will do, said before it is pressed.
+        auto *will = child<QLabel>("commitWillDo");
+        g_tool->showTask(GitToolWidget::TaskChanges);
+        pump(40);
+        const bool anyChange = g_tool->status().entries.size() > 0;
+        check("the Changes task says what Commit will do",
+              !anyChange || (will && will->isVisible() && will->text().contains("Commit will save")),
+              will ? will->text() : QString());
+        auto *taskChg = child<QPushButton>("taskChanges");
+        check("the Changes task button counts the changed files",
+              taskChg && (anyChange ? taskChg->text().contains(
+                                          QString::number(g_tool->status().entries.size()))
+                                    : !taskChg->text().contains("(")),
+              taskChg ? taskChg->text() : QString());
+        g_tool->showTask(GitToolWidget::TaskHistory);
+        pump(20);
+    }
+    // ---- end section ----
+
+    // ---- section: shots ----
+    // NOTEPATRA_GIT_SHOTS=<folder>: pictures of every task, in each theme,
+    // at a small laptop's size, for a person to look at.
+    if (!qEnvironmentVariable("NOTEPATRA_GIT_SHOTS").isEmpty()) {
+        const QString dir = qEnvironmentVariable("NOTEPATRA_GIT_SHOTS");
+        QDir().mkpath(dir);
+        auto themeAct = [&mw](const QString &key) -> QAction * {
+            const QString label = key == "Monokai"
+                                      ? key
+                                      : QApplication::translate("MainWindow",
+                                                                key.toUtf8().constData(), "theme");
+            for (QAction *a : mw.findChildren<QAction *>())
+                if (a->isCheckable() && a->actionGroup() && a->text() == label)
+                    return a;
+            return nullptr;
+        };
+        const QSize before = mw.size();
+        g_tool->setMode(GitToolWidget::Full);
+        settle();
+        for (const QString &theme : {QStringLiteral("Light"), QStringLiteral("Dark"),
+                                     QStringLiteral("Monokai")}) {
+            if (QAction *a = themeAct(theme))
+                a->trigger();
+            for (const QSize sz : {QSize(1146, 719), QSize(1920, 1080)}) {
+                mw.resize(sz);
+                pump(150);
+                for (int t = 0; t < GitToolWidget::TaskCount; ++t) {
+                    g_tool->showTask(t);
+                    pump(120);
+                    mw.grab().save(QString("%1/%2-%3x%4-task%5.png")
+                                       .arg(dir, theme)
+                                       .arg(sz.width())
+                                       .arg(sz.height())
+                                       .arg(t));
+                }
+                g_tool->showTask(GitToolWidget::TaskHistory);
+                g_tool->setFocusMode(true);
+                pump(120);
+                mw.grab().save(QString("%1/%2-%3x%4-focus.png").arg(dir, theme).arg(sz.width()).arg(sz.height()));
+                g_tool->setFocusMode(false);
+            }
+        }
+        if (QAction *a = themeAct("Light"))
+            a->trigger();
+        mw.resize(before);
+        pump(80);
+        std::printf("  pictures in %s\n", qPrintable(dir));
     }
     // ---- end section ----
 
@@ -2825,6 +3003,11 @@ int main(int argc, char **argv) {
                 }
             auto checkDialog = [&](QDialog *d, const QString &where) {
                 QStringList bad = clippedTexts(d);
+                // Every button in a dialog says what it does when hovered.
+                for (QAbstractButton *b : d->findChildren<QAbstractButton *>())
+                    if (!b->inherits("QCheckBox") && !b->inherits("QRadioButton") &&
+                        b->isVisible() && b->toolTip().trimmed().isEmpty())
+                        bad << QString("%1 has no tooltip").arg(describe(b, b->text()));
                 // No gap: a wrapped label is as tall as its lines.
                 for (QLabel *l : d->findChildren<QLabel *>())
                     if (l->isVisible() && l->wordWrap() && !l->text().isEmpty() &&

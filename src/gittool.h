@@ -72,6 +72,18 @@ class GitToolWidget : public QWidget {
     void setGuideVisible(bool on);
     void setTerminalVisible(bool on);
 
+    // Full mode shows one task at a time, chosen in the row at its top.
+    enum Task { TaskHistory, TaskChanges, TaskBranches, TaskConnect, TaskTerminal, TaskActivity,
+                TaskCount };
+    void showTask(int task);
+    int currentTask() const;
+    // Focus: the header and the guide go, the task gets the whole tab
+    // (Ctrl+Alt+F, Esc leaves).
+    void setFocusMode(bool on);
+    bool focusMode() const {
+        return m_focus;
+    }
+
     // Hooks. Defaults: an in-app dialog, QDesktopServices::openUrl.
     void setConfirmHook(ConfirmFn fn) {
         m_confirm = std::move(fn);
@@ -154,6 +166,28 @@ class GitToolWidget : public QWidget {
     QWidget *buildGuide();
     QWidget *buildConflictBanner();
     QWidget *buildFullPage();
+    QWidget *buildConnectPage();
+    void fillConnectPage();
+    // The activity log and the terminal: task pages in Full mode, the
+    // bottom of the tab otherwise.
+    void placeLogAndTerminal(bool inTasks);
+    void chooseSshKey();
+    QWidget *m_header = nullptr;
+    QFrame *m_taskRow = nullptr;
+    QStackedWidget *m_taskStack = nullptr;
+    QList<QPushButton *> m_taskBtns;
+    QPushButton *m_focusBtn = nullptr;
+    class QShortcut *m_focusEsc = nullptr;
+    bool m_focus = false;
+    QWidget *m_actBox = nullptr;
+    QWidget *m_taskActivity = nullptr;
+    QWidget *m_taskTerminal = nullptr;
+    bool m_logInTasks = false;
+    bool m_termWanted = true; // Simple mode's terminal, shown or not
+    QLabel *m_connectRemotes = nullptr;
+    QLabel *m_willDo = nullptr;
+    QPushButton *m_msgUndo = nullptr;
+    QString m_msgUndoId;
     QWidget *buildSidebar();
     QWidget *buildCenter();
     QWidget *buildDetails();
