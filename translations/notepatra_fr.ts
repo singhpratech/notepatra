@@ -9467,26 +9467,26 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1429"/>
+        <location line="+1431"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1424"/>
+        <location line="-1426"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>La branche sur laquelle vous êtes. ↑ commits pas encore envoyés, ↓ commits du serveur que vous n&apos;avez pas encore.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3743"/>
+        <location line="+3745"/>
         <source>Fetch</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Fetch</translation>
     </message>
     <message>
-        <location line="-3742"/>
+        <location line="-3744"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>Vérifier si le serveur a de nouveaux commits sans modifier vos fichiers (git fetch).</translation>
     </message>
@@ -9497,25 +9497,25 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2064"/>
+        <location line="+2066"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>Télécharger les nouveaux commits du serveur et les fusionner dans cette branche (git pull).</translation>
     </message>
     <message>
-        <location line="-2061"/>
+        <location line="-2063"/>
         <location line="+205"/>
-        <location line="+1847"/>
+        <location line="+1849"/>
         <source>Push (Upload)</source>
         <translation>Push (envoyer)</translation>
     </message>
     <message>
-        <location line="-2051"/>
-        <location line="+2054"/>
+        <location line="-2053"/>
+        <location line="+2056"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>Envoyer vos versions enregistrées (commits) au serveur (git push).</translation>
     </message>
     <message>
-        <location line="-2052"/>
+        <location line="-2054"/>
         <source>Merge...</source>
         <translation>Fusionner...</translation>
     </message>
@@ -9531,12 +9531,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1168"/>
+        <location line="+1170"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>Copier un dépôt d&apos;un serveur sur cet ordinateur (git clone).</translation>
     </message>
     <message>
-        <location line="-1163"/>
+        <location line="-1165"/>
         <source>Simple</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Simple</translation>
@@ -9569,30 +9569,30 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+278"/>
+        <location line="+280"/>
         <source>Terminal</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Terminal</translation>
     </message>
     <message>
-        <location line="-277"/>
+        <location line="-279"/>
         <source>Show or hide your own terminal, open in this repository.</source>
         <translation>Afficher ou masquer votre propre terminal, ouvert dans ce dépôt.</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+612"/>
+        <location line="+614"/>
         <source>More</source>
         <translation>Plus</translation>
     </message>
     <message>
-        <location line="-611"/>
-        <location line="+612"/>
+        <location line="-613"/>
+        <location line="+614"/>
         <source>The buttons that do not fit in this window</source>
         <translation>Les boutons qui ne tiennent pas dans cette fenêtre</translation>
     </message>
     <message>
-        <location line="-606"/>
+        <location line="-608"/>
         <source>Read the repository again</source>
         <translation>Relire le dépôt</translation>
     </message>
@@ -9669,12 +9669,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+259"/>
+        <location line="+261"/>
         <source>Connect...</source>
         <translation>Connecter...</translation>
     </message>
     <message>
-        <location line="-259"/>
+        <location line="-261"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>Collez l&apos;adresse du nouveau dépôt.</translation>
     </message>
@@ -9700,14 +9700,14 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+287"/>
+        <location line="+289"/>
         <location line="+2392"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>Activez d&apos;abord les versions pour ce dossier.</translation>
     </message>
     <message>
-        <location line="-2748"/>
+        <location line="-2750"/>
         <source>Upload it (push)</source>
         <translation>L&apos;envoyer (push)</translation>
     </message>
@@ -9729,27 +9729,27 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="+21"/>
         <location line="+28"/>
-        <location line="+1"/>
+        <location line="+3"/>
         <location line="+2052"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>Interrompre</translation>
     </message>
     <message>
-        <location line="-2085"/>
+        <location line="-2087"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>Arrêter et tout remettre comme avant.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2074"/>
+        <location line="+2076"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location line="-2082"/>
+        <location line="-2084"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>Terminer une fois tous les conflits résolus.</translation>
     </message>
@@ -9762,12 +9762,11 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         </translation>
     </message>
     <message>
-        <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation>Arrêter et remettre les fichiers dans leur état d&apos;avant le début&#x202f;?</translation>
+        <translation type="vanished">Arrêter et remettre les fichiers dans leur état d&apos;avant le début&#x202f;?</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+272"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>Branches, dépôts distants, étiquettes et remises</translation>
     </message>
@@ -9822,34 +9821,34 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3277"/>
+        <location line="+3282"/>
         <source>Reword...</source>
         <translation>Reformuler...</translation>
     </message>
     <message>
-        <location line="-3277"/>
+        <location line="-3282"/>
         <source>Change the message of the selected commits.</source>
         <translation>Modifier le message des commits sélectionnés.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3276"/>
+        <location line="+3281"/>
         <source>Squash...</source>
         <translation>Combiner...</translation>
     </message>
     <message>
-        <location line="-3276"/>
+        <location line="-3281"/>
         <source>Join the selected commits into one.</source>
         <translation>Joindre les commits sélectionnés en un seul.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3275"/>
+        <location line="+3280"/>
         <source>Drop...</source>
         <translation>Supprimer...</translation>
     </message>
     <message>
-        <location line="-3275"/>
+        <location line="-3280"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>Retirer les commits sélectionnés de cette branche.</translation>
     </message>
@@ -9911,12 +9910,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3155"/>
+        <location line="+3160"/>
         <source>Discard</source>
         <translation>Abandonner</translation>
     </message>
     <message>
-        <location line="-3144"/>
+        <location line="-3149"/>
         <source>Changed files</source>
         <translation>Fichiers modifiés</translation>
     </message>
@@ -10000,24 +9999,24 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2939"/>
+        <location line="+2944"/>
         <source>Revert</source>
         <translation>Inverser</translation>
     </message>
     <message>
-        <location line="-2938"/>
+        <location line="-2943"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>Ajouter un nouveau commit qui annule celui-ci. Sans risque pour les commits déjà sur un serveur.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2941"/>
+        <location line="+2946"/>
         <source>Cherry-pick</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Cherry-pick</translation>
     </message>
     <message>
-        <location line="-2941"/>
+        <location line="-2946"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>Copier les modifications de ce commit sur votre branche.</translation>
     </message>
@@ -10190,8 +10189,8 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>ce que les boutons ont exécuté, et ce que cela a fait</translation>
     </message>
     <message>
-        <location line="-1349"/>
-        <location line="+1357"/>
+        <location line="-1351"/>
+        <location line="+1359"/>
         <location line="+30"/>
         <location line="+2175"/>
         <location line="+136"/>
@@ -10201,7 +10200,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location line="-4170"/>
+        <location line="-4172"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>Ce que vous pouvez faire avec cette ligne (le même menu que par un clic droit)</translation>
     </message>
@@ -10216,7 +10215,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Tout remettre comme avant cette action. Pour confirmer, il faudra taper le mot annuler.</translation>
     </message>
     <message>
-        <location line="+408"/>
+        <location line="+376"/>
+        <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
+        <translation>Arrêter et remettre les fichiers comme avant le début&#x202f;? La fusion ou le rebase ne pourra pas être repris ensuite.</translation>
+    </message>
+    <message>
+        <location line="+34"/>
         <source>Every version saved, newest first, with its branches. Select one to see what it changed.</source>
         <translation>Chaque version enregistrée, de la plus récente à la plus ancienne, avec ses branches. Sélectionnez-en une pour voir ce qu&apos;elle a changé.</translation>
     </message>
@@ -11053,11 +11057,12 @@ Basculer quand même&#x202f;? Notepatra garde d&apos;abord une copie de vos modi
     </message>
     <message>
         <location line="+1"/>
+        <location line="+128"/>
         <source>Delete</source>
         <translation>Supprimer</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-122"/>
         <source>Delete anyway</source>
         <translation>Supprimer quand même</translation>
     </message>
@@ -11078,12 +11083,22 @@ Basculer quand même&#x202f;? Notepatra garde d&apos;abord une copie de vos modi
         <translation>Ouvrir sur %1</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+95"/>
+        <source>Delete tag...</source>
+        <translation>Supprimer l&apos;étiquette...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag %1 on this computer? Undo brings it back.</source>
+        <translation>Supprimer l&apos;étiquette %1 sur cet ordinateur&#x202f;? Annuler la restaure.</translation>
+    </message>
+    <message>
+        <location line="+100"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy for at least 14 days, so Undo in Activity brings them back.</source>
         <translation>Jeter vos modifications de %1&#x202f;? Notepatra en garde une copie pendant au moins 14 jours&#xa0;: Annuler, dans Activité, les restaure.</translation>
     </message>
     <message>
-        <location line="-3499"/>
+        <location line="-3504"/>
         <location line="+3316"/>
         <source>SSH key...</source>
         <translation>Clé SSH...</translation>
@@ -11155,12 +11170,12 @@ Basculer quand même&#x202f;? Notepatra garde d&apos;abord une copie de vos modi
         <translation>Envoyer l&apos;étiquette vers %1</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Delete tag</source>
         <translation>Supprimer l&apos;étiquette</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Pop (bring back)</source>
         <translation>Pop (réappliquer)</translation>
     </message>

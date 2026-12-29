@@ -9367,25 +9367,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1429"/>
+        <location line="+1431"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1424"/>
+        <location line="-1426"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>現在のブランチです。↑ はまだアップロードしていないコミット、↓ はサーバーにあってまだ手元にないコミットです。</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3743"/>
+        <location line="+3745"/>
         <source>Fetch</source>
         <translation>フェッチ</translation>
     </message>
     <message>
-        <location line="-3742"/>
+        <location line="-3744"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>ファイルを変更せずに、サーバーに新しいコミットがあるか確認します (git fetch)。</translation>
     </message>
@@ -9396,25 +9396,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2064"/>
+        <location line="+2066"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>サーバーの新しいコミットをダウンロードし、このブランチにマージします (git pull)。</translation>
     </message>
     <message>
-        <location line="-2061"/>
+        <location line="-2063"/>
         <location line="+205"/>
-        <location line="+1847"/>
+        <location line="+1849"/>
         <source>Push (Upload)</source>
         <translation>プッシュ (アップロード)</translation>
     </message>
     <message>
-        <location line="-2051"/>
-        <location line="+2054"/>
+        <location line="-2053"/>
+        <location line="+2056"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>保存したバージョン (コミット) をサーバーにアップロードします (git push)。</translation>
     </message>
     <message>
-        <location line="-2052"/>
+        <location line="-2054"/>
         <source>Merge...</source>
         <translation>マージ...</translation>
     </message>
@@ -9430,12 +9430,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1168"/>
+        <location line="+1170"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>サーバーからこのコンピューターにリポジトリをコピーします (git clone)。</translation>
     </message>
     <message>
-        <location line="-1163"/>
+        <location line="-1165"/>
         <source>Simple</source>
         <translation>シンプル</translation>
     </message>
@@ -9466,29 +9466,29 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+278"/>
+        <location line="+280"/>
         <source>Terminal</source>
         <translation>ターミナル</translation>
     </message>
     <message>
-        <location line="-277"/>
+        <location line="-279"/>
         <source>Show or hide your own terminal, open in this repository.</source>
         <translation>このリポジトリで開いた自分用のターミナルを表示/非表示にします。</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+612"/>
+        <location line="+614"/>
         <source>More</source>
         <translation>その他</translation>
     </message>
     <message>
-        <location line="-611"/>
-        <location line="+612"/>
+        <location line="-613"/>
+        <location line="+614"/>
         <source>The buttons that do not fit in this window</source>
         <translation>このウィンドウに収まらないボタン</translation>
     </message>
     <message>
-        <location line="-606"/>
+        <location line="-608"/>
         <source>Read the repository again</source>
         <translation>リポジトリを再読み込み</translation>
     </message>
@@ -9566,12 +9566,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+259"/>
+        <location line="+261"/>
         <source>Connect...</source>
         <translation>接続...</translation>
     </message>
     <message>
-        <location line="-259"/>
+        <location line="-261"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>新しいリポジトリのアドレスを貼り付けてください。</translation>
     </message>
@@ -9597,14 +9597,14 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+287"/>
+        <location line="+289"/>
         <location line="+2392"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>先にこのフォルダーでバージョン管理をオンにしてください。</translation>
     </message>
     <message>
-        <location line="-2748"/>
+        <location line="-2750"/>
         <source>Upload it (push)</source>
         <translation>アップロード (プッシュ)</translation>
     </message>
@@ -9626,27 +9626,27 @@ Open it anyway?</source>
     <message>
         <location line="+21"/>
         <location line="+28"/>
-        <location line="+1"/>
+        <location line="+3"/>
         <location line="+2052"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-2085"/>
+        <location line="-2087"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>停止して、すべてを以前の状態に戻します。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2074"/>
+        <location line="+2076"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>続行</translation>
     </message>
     <message>
-        <location line="-2082"/>
+        <location line="-2084"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>すべての競合を解決したら完了します。</translation>
     </message>
@@ -9658,12 +9658,11 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation>停止して、ファイルを開始前の状態に戻しますか?</translation>
+        <translation type="vanished">停止して、ファイルを開始前の状態に戻しますか?</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+272"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>ブランチ、リモート、タグ、スタッシュ</translation>
     </message>
@@ -9718,34 +9717,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3277"/>
+        <location line="+3282"/>
         <source>Reword...</source>
         <translation>メッセージ変更...</translation>
     </message>
     <message>
-        <location line="-3277"/>
+        <location line="-3282"/>
         <source>Change the message of the selected commits.</source>
         <translation>選択したコミットのメッセージを変更します。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3276"/>
+        <location line="+3281"/>
         <source>Squash...</source>
         <translation>スカッシュ...</translation>
     </message>
     <message>
-        <location line="-3276"/>
+        <location line="-3281"/>
         <source>Join the selected commits into one.</source>
         <translation>選択したコミットを 1 つにまとめます。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3275"/>
+        <location line="+3280"/>
         <source>Drop...</source>
         <translation>削除...</translation>
     </message>
     <message>
-        <location line="-3275"/>
+        <location line="-3280"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>選択したコミットをこのブランチから削除します。</translation>
     </message>
@@ -9807,12 +9806,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3155"/>
+        <location line="+3160"/>
         <source>Discard</source>
         <translation>破棄</translation>
     </message>
     <message>
-        <location line="-3144"/>
+        <location line="-3149"/>
         <source>Changed files</source>
         <translation>変更されたファイル</translation>
     </message>
@@ -9895,23 +9894,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2939"/>
+        <location line="+2944"/>
         <source>Revert</source>
         <translation>リバート</translation>
     </message>
     <message>
-        <location line="-2938"/>
+        <location line="-2943"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>このコミットを打ち消す新しいコミットを追加します。すでにサーバーにあるコミットにも安全に使えます。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2941"/>
+        <location line="+2946"/>
         <source>Cherry-pick</source>
         <translation>チェリーピック</translation>
     </message>
     <message>
-        <location line="-2941"/>
+        <location line="-2946"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>このコミットの変更を自分のブランチにコピーします。</translation>
     </message>
@@ -10084,8 +10083,8 @@ Open it anyway?</source>
         <translation>ボタンが実行した内容とその結果</translation>
     </message>
     <message>
-        <location line="-1349"/>
-        <location line="+1357"/>
+        <location line="-1351"/>
+        <location line="+1359"/>
         <location line="+30"/>
         <location line="+2175"/>
         <location line="+136"/>
@@ -10095,7 +10094,7 @@ Open it anyway?</source>
         <translation>元に戻す</translation>
     </message>
     <message>
-        <location line="-4170"/>
+        <location line="-4172"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>この行でできること（右クリックと同じメニュー）</translation>
     </message>
@@ -10110,7 +10109,12 @@ Open it anyway?</source>
         <translation>この操作の前の状態に戻します。確認のために「元に戻す」と入力します。</translation>
     </message>
     <message>
-        <location line="+408"/>
+        <location line="+376"/>
+        <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
+        <translation>中止して、開始前の状態にファイルを戻しますか? マージまたはリベースは後から再開できません。</translation>
+    </message>
+    <message>
+        <location line="+34"/>
         <source>Every version saved, newest first, with its branches. Select one to see what it changed.</source>
         <translation>保存したすべてのバージョンを、新しい順にブランチと一緒に表示します。1 つ選ぶと、その変更内容を確認できます。</translation>
     </message>
@@ -10939,11 +10943,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+1"/>
+        <location line="+128"/>
         <source>Delete</source>
         <translation>削除</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-122"/>
         <source>Delete anyway</source>
         <translation>それでも削除</translation>
     </message>
@@ -10964,12 +10969,22 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>%1 で開く</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+95"/>
+        <source>Delete tag...</source>
+        <translation>タグを削除...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag %1 on this computer? Undo brings it back.</source>
+        <translation>このコンピューター上のタグ %1 を削除しますか? [元に戻す] で復元できます。</translation>
+    </message>
+    <message>
+        <location line="+100"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy for at least 14 days, so Undo in Activity brings them back.</source>
         <translation>%1 への変更を破棄しますか? Notepatra が少なくとも 14 日間コピーを保存するので、[アクティビティ] の [元に戻す] で復元できます。</translation>
     </message>
     <message>
-        <location line="-3499"/>
+        <location line="-3504"/>
         <location line="+3316"/>
         <source>SSH key...</source>
         <translation>SSH キー...</translation>
@@ -11041,12 +11056,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>タグを %1 にプッシュ</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Delete tag</source>
         <translation>タグを削除</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Pop (bring back)</source>
         <translation>ポップ (取り戻す)</translation>
     </message>

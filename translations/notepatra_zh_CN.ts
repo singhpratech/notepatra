@@ -9367,25 +9367,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1429"/>
+        <location line="+1431"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1424"/>
+        <location line="-1426"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>你所在的分支。↑ 表示尚未上传的提交，↓ 表示服务器上你还没有的提交。</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3743"/>
+        <location line="+3745"/>
         <source>Fetch</source>
         <translation>获取</translation>
     </message>
     <message>
-        <location line="-3742"/>
+        <location line="-3744"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>检查服务器上是否有新提交，不更改你的文件（git fetch）。</translation>
     </message>
@@ -9396,25 +9396,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2064"/>
+        <location line="+2066"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>下载服务器上的新提交并合并到此分支（git pull）。</translation>
     </message>
     <message>
-        <location line="-2061"/>
+        <location line="-2063"/>
         <location line="+205"/>
-        <location line="+1847"/>
+        <location line="+1849"/>
         <source>Push (Upload)</source>
         <translation>推送（上传）</translation>
     </message>
     <message>
-        <location line="-2051"/>
-        <location line="+2054"/>
+        <location line="-2053"/>
+        <location line="+2056"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>将你保存的版本（提交）上传到服务器（git push）。</translation>
     </message>
     <message>
-        <location line="-2052"/>
+        <location line="-2054"/>
         <source>Merge...</source>
         <translation>合并...</translation>
     </message>
@@ -9430,12 +9430,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1168"/>
+        <location line="+1170"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>将仓库从服务器复制到此计算机（git clone）。</translation>
     </message>
     <message>
-        <location line="-1163"/>
+        <location line="-1165"/>
         <source>Simple</source>
         <translation>简单</translation>
     </message>
@@ -9466,29 +9466,29 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+278"/>
+        <location line="+280"/>
         <source>Terminal</source>
         <translation>终端</translation>
     </message>
     <message>
-        <location line="-277"/>
+        <location line="-279"/>
         <source>Show or hide your own terminal, open in this repository.</source>
         <translation>显示或隐藏你自己的终端（在此仓库中打开）。</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+612"/>
+        <location line="+614"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
     <message>
-        <location line="-611"/>
-        <location line="+612"/>
+        <location line="-613"/>
+        <location line="+614"/>
         <source>The buttons that do not fit in this window</source>
         <translation>此窗口中放不下的按钮</translation>
     </message>
     <message>
-        <location line="-606"/>
+        <location line="-608"/>
         <source>Read the repository again</source>
         <translation>重新读取仓库</translation>
     </message>
@@ -9566,12 +9566,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+259"/>
+        <location line="+261"/>
         <source>Connect...</source>
         <translation>连接...</translation>
     </message>
     <message>
-        <location line="-259"/>
+        <location line="-261"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>请粘贴新仓库的地址。</translation>
     </message>
@@ -9597,14 +9597,14 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+287"/>
+        <location line="+289"/>
         <location line="+2392"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>请先为此文件夹开启版本管理。</translation>
     </message>
     <message>
-        <location line="-2748"/>
+        <location line="-2750"/>
         <source>Upload it (push)</source>
         <translation>上传（推送）</translation>
     </message>
@@ -9626,27 +9626,27 @@ Open it anyway?</source>
     <message>
         <location line="+21"/>
         <location line="+28"/>
-        <location line="+1"/>
+        <location line="+3"/>
         <location line="+2052"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-2085"/>
+        <location line="-2087"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>停止并将一切恢复为之前的样子。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2074"/>
+        <location line="+2076"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location line="-2082"/>
+        <location line="-2084"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>所有冲突解决后完成操作。</translation>
     </message>
@@ -9658,12 +9658,11 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation>停止并将文件恢复为开始前的样子吗？</translation>
+        <translation type="vanished">停止并将文件恢复为开始前的样子吗？</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+272"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>分支、远程仓库、标签和贮藏</translation>
     </message>
@@ -9718,34 +9717,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3277"/>
+        <location line="+3282"/>
         <source>Reword...</source>
         <translation>改写说明...</translation>
     </message>
     <message>
-        <location line="-3277"/>
+        <location line="-3282"/>
         <source>Change the message of the selected commits.</source>
         <translation>更改所选提交的说明。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3276"/>
+        <location line="+3281"/>
         <source>Squash...</source>
         <translation>压缩...</translation>
     </message>
     <message>
-        <location line="-3276"/>
+        <location line="-3281"/>
         <source>Join the selected commits into one.</source>
         <translation>将所选提交合并为一个。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3275"/>
+        <location line="+3280"/>
         <source>Drop...</source>
         <translation>丢弃...</translation>
     </message>
     <message>
-        <location line="-3275"/>
+        <location line="-3280"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>从此分支中移除所选提交。</translation>
     </message>
@@ -9807,12 +9806,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3155"/>
+        <location line="+3160"/>
         <source>Discard</source>
         <translation>放弃</translation>
     </message>
     <message>
-        <location line="-3144"/>
+        <location line="-3149"/>
         <source>Changed files</source>
         <translation>已更改的文件</translation>
     </message>
@@ -9895,23 +9894,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2939"/>
+        <location line="+2944"/>
         <source>Revert</source>
         <translation>还原</translation>
     </message>
     <message>
-        <location line="-2938"/>
+        <location line="-2943"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>添加一个撤销此提交的新提交。对已在服务器上的提交也是安全的。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2941"/>
+        <location line="+2946"/>
         <source>Cherry-pick</source>
         <translation>拣选</translation>
     </message>
     <message>
-        <location line="-2941"/>
+        <location line="-2946"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>将此提交的更改复制到你的分支。</translation>
     </message>
@@ -10084,8 +10083,8 @@ Open it anyway?</source>
         <translation>按钮运行了什么，以及产生了什么效果</translation>
     </message>
     <message>
-        <location line="-1349"/>
-        <location line="+1357"/>
+        <location line="-1351"/>
+        <location line="+1359"/>
         <location line="+30"/>
         <location line="+2175"/>
         <location line="+136"/>
@@ -10095,7 +10094,7 @@ Open it anyway?</source>
         <translation>撤销</translation>
     </message>
     <message>
-        <location line="-4170"/>
+        <location line="-4172"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>可对此行执行的操作（与右键菜单相同）</translation>
     </message>
@@ -10110,7 +10109,12 @@ Open it anyway?</source>
         <translation>将一切恢复到此操作之前的状态。需要输入“撤销”一词来确认。</translation>
     </message>
     <message>
-        <location line="+408"/>
+        <location line="+376"/>
+        <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
+        <translation>要停止并将文件恢复到开始之前的状态吗？之后无法再继续这次合并或变基。</translation>
+    </message>
+    <message>
+        <location line="+34"/>
         <source>Every version saved, newest first, with its branches. Select one to see what it changed.</source>
         <translation>所有已保存的版本，最新的在前，并显示其分支。选择一个即可查看它更改了什么。</translation>
     </message>
@@ -10939,11 +10943,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+1"/>
+        <location line="+128"/>
         <source>Delete</source>
         <translation>删除</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-122"/>
         <source>Delete anyway</source>
         <translation>仍然删除</translation>
     </message>
@@ -10964,12 +10969,22 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>在 %1 上打开</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+95"/>
+        <source>Delete tag...</source>
+        <translation>删除标签...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag %1 on this computer? Undo brings it back.</source>
+        <translation>要删除此计算机上的标签 %1 吗？撤销可以恢复它。</translation>
+    </message>
+    <message>
+        <location line="+100"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy for at least 14 days, so Undo in Activity brings them back.</source>
         <translation>要丢弃你对 %1 的更改吗？Notepatra 会保留一份副本至少 14 天，因此在“活动”中撤销即可找回。</translation>
     </message>
     <message>
-        <location line="-3499"/>
+        <location line="-3504"/>
         <location line="+3316"/>
         <source>SSH key...</source>
         <translation>SSH 密钥...</translation>
@@ -11041,12 +11056,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>将标签推送到 %1</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Delete tag</source>
         <translation>删除标签</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Pop (bring back)</source>
         <translation>弹出（找回）</translation>
     </message>

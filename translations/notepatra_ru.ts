@@ -9501,25 +9501,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1429"/>
+        <location line="+1431"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1424"/>
+        <location line="-1426"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>Ваша текущая ветка. ↑ — коммиты, ещё не отправленные на сервер, ↓ — коммиты на сервере, которых у вас ещё нет.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3743"/>
+        <location line="+3745"/>
         <source>Fetch</source>
         <translation>Получить</translation>
     </message>
     <message>
-        <location line="-3742"/>
+        <location line="-3744"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>Проверить, есть ли на сервере новые коммиты, не меняя ваши файлы (git fetch).</translation>
     </message>
@@ -9530,25 +9530,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2064"/>
+        <location line="+2066"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>Скачать новые коммиты с сервера и слить их с этой веткой (git pull).</translation>
     </message>
     <message>
-        <location line="-2061"/>
+        <location line="-2063"/>
         <location line="+205"/>
-        <location line="+1847"/>
+        <location line="+1849"/>
         <source>Push (Upload)</source>
         <translation>Отправить (на сервер)</translation>
     </message>
     <message>
-        <location line="-2051"/>
-        <location line="+2054"/>
+        <location line="-2053"/>
+        <location line="+2056"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>Отправить сохранённые версии (коммиты) на сервер (git push).</translation>
     </message>
     <message>
-        <location line="-2052"/>
+        <location line="-2054"/>
         <source>Merge...</source>
         <translation>Слить...</translation>
     </message>
@@ -9564,12 +9564,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1168"/>
+        <location line="+1170"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>Скопировать репозиторий с сервера на этот компьютер (git clone).</translation>
     </message>
     <message>
-        <location line="-1163"/>
+        <location line="-1165"/>
         <source>Simple</source>
         <translation>Простой</translation>
     </message>
@@ -9600,29 +9600,29 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+278"/>
+        <location line="+280"/>
         <source>Terminal</source>
         <translation>Терминал</translation>
     </message>
     <message>
-        <location line="-277"/>
+        <location line="-279"/>
         <source>Show or hide your own terminal, open in this repository.</source>
         <translation>Показать или скрыть собственный терминал, открытый в этом репозитории.</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+612"/>
+        <location line="+614"/>
         <source>More</source>
         <translation>Ещё</translation>
     </message>
     <message>
-        <location line="-611"/>
-        <location line="+612"/>
+        <location line="-613"/>
+        <location line="+614"/>
         <source>The buttons that do not fit in this window</source>
         <translation>Кнопки, которые не помещаются в этом окне</translation>
     </message>
     <message>
-        <location line="-606"/>
+        <location line="-608"/>
         <source>Read the repository again</source>
         <translation>Перечитать репозиторий</translation>
     </message>
@@ -9700,12 +9700,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+259"/>
+        <location line="+261"/>
         <source>Connect...</source>
         <translation>Подключить...</translation>
     </message>
     <message>
-        <location line="-259"/>
+        <location line="-261"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>Вставьте адрес нового репозитория.</translation>
     </message>
@@ -9731,14 +9731,14 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+287"/>
+        <location line="+289"/>
         <location line="+2392"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>Сначала включите версии для этой папки.</translation>
     </message>
     <message>
-        <location line="-2748"/>
+        <location line="-2750"/>
         <source>Upload it (push)</source>
         <translation>Отправить (push)</translation>
     </message>
@@ -9760,27 +9760,27 @@ Open it anyway?</source>
     <message>
         <location line="+21"/>
         <location line="+28"/>
-        <location line="+1"/>
+        <location line="+3"/>
         <location line="+2052"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>Прервать</translation>
     </message>
     <message>
-        <location line="-2085"/>
+        <location line="-2087"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>Остановить и вернуть всё как было.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2074"/>
+        <location line="+2076"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>Продолжить</translation>
     </message>
     <message>
-        <location line="-2082"/>
+        <location line="-2084"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>Завершить, когда все конфликты будут разрешены.</translation>
     </message>
@@ -9794,12 +9794,11 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation>Остановить и вернуть файлы в состояние до начала?</translation>
+        <translation type="vanished">Остановить и вернуть файлы в состояние до начала?</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+272"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>Ветки, серверы, теги и спрятанное</translation>
     </message>
@@ -9854,34 +9853,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3277"/>
+        <location line="+3282"/>
         <source>Reword...</source>
         <translation>Изменить сообщение...</translation>
     </message>
     <message>
-        <location line="-3277"/>
+        <location line="-3282"/>
         <source>Change the message of the selected commits.</source>
         <translation>Изменить сообщение выбранных коммитов.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3276"/>
+        <location line="+3281"/>
         <source>Squash...</source>
         <translation>Объединить...</translation>
     </message>
     <message>
-        <location line="-3276"/>
+        <location line="-3281"/>
         <source>Join the selected commits into one.</source>
         <translation>Объединить выбранные коммиты в один.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3275"/>
+        <location line="+3280"/>
         <source>Drop...</source>
         <translation>Удалить...</translation>
     </message>
     <message>
-        <location line="-3275"/>
+        <location line="-3280"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>Удалить выбранные коммиты из этой ветки.</translation>
     </message>
@@ -9943,12 +9942,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3155"/>
+        <location line="+3160"/>
         <source>Discard</source>
         <translation>Отбросить</translation>
     </message>
     <message>
-        <location line="-3144"/>
+        <location line="-3149"/>
         <source>Changed files</source>
         <translation>Изменённые файлы</translation>
     </message>
@@ -10031,23 +10030,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2939"/>
+        <location line="+2944"/>
         <source>Revert</source>
         <translation>Откатить</translation>
     </message>
     <message>
-        <location line="-2938"/>
+        <location line="-2943"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>Добавить новый коммит, отменяющий этот. Безопасно для коммитов, которые уже на сервере.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2941"/>
+        <location line="+2946"/>
         <source>Cherry-pick</source>
         <translation>Перенести</translation>
     </message>
     <message>
-        <location line="-2941"/>
+        <location line="-2946"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>Скопировать изменения этого коммита в вашу ветку.</translation>
     </message>
@@ -10220,8 +10219,8 @@ Open it anyway?</source>
         <translation>что запускали кнопки и к чему это привело</translation>
     </message>
     <message>
-        <location line="-1349"/>
-        <location line="+1357"/>
+        <location line="-1351"/>
+        <location line="+1359"/>
         <location line="+30"/>
         <location line="+2175"/>
         <location line="+136"/>
@@ -10231,7 +10230,7 @@ Open it anyway?</source>
         <translation>Отменить</translation>
     </message>
     <message>
-        <location line="-4170"/>
+        <location line="-4172"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>Что можно сделать с этой строкой (то же меню, что по правому щелчку)</translation>
     </message>
@@ -10246,7 +10245,12 @@ Open it anyway?</source>
         <translation>Вернуть всё как было до этого. Для подтверждения нужно ввести слово «отменить».</translation>
     </message>
     <message>
-        <location line="+408"/>
+        <location line="+376"/>
+        <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
+        <translation>Остановить и вернуть файлы в состояние до начала? Слияние или перебазирование потом не продолжить.</translation>
+    </message>
+    <message>
+        <location line="+34"/>
         <source>Every version saved, newest first, with its branches. Select one to see what it changed.</source>
         <translation>Все сохранённые версии, сначала новые, с их ветками. Выберите версию, чтобы увидеть её изменения.</translation>
     </message>
@@ -11088,11 +11092,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+1"/>
+        <location line="+128"/>
         <source>Delete</source>
         <translation>Удалить</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-122"/>
         <source>Delete anyway</source>
         <translation>Всё равно удалить</translation>
     </message>
@@ -11113,12 +11118,22 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>Открыть на %1</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+95"/>
+        <source>Delete tag...</source>
+        <translation>Удалить тег...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag %1 on this computer? Undo brings it back.</source>
+        <translation>Удалить тег %1 на этом компьютере? «Отменить» вернёт его.</translation>
+    </message>
+    <message>
+        <location line="+100"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy for at least 14 days, so Undo in Activity brings them back.</source>
         <translation>Отбросить ваши изменения в %1? Notepatra хранит копию не меньше 14 дней, поэтому «Отменить» в разделе «Действия» вернёт их.</translation>
     </message>
     <message>
-        <location line="-3499"/>
+        <location line="-3504"/>
         <location line="+3316"/>
         <source>SSH key...</source>
         <translation>SSH-ключ...</translation>
@@ -11190,12 +11205,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>Отправить тег на %1</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Delete tag</source>
         <translation>Удалить тег</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Pop (bring back)</source>
         <translation>Вернуть (pop)</translation>
     </message>

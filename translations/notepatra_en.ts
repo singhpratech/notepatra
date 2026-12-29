@@ -611,7 +611,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1247"/>
+        <location line="+1249"/>
         <source>%n commit(s) loaded, more as you scroll</source>
         <translation>
             <numerusform>%n commit loaded, more as you scroll</numerusform>

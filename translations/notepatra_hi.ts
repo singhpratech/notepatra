@@ -9435,25 +9435,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1429"/>
+        <location line="+1431"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1424"/>
+        <location line="-1426"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>आप जिस ब्रांच पर हैं। ↑ अभी तक अपलोड न हुए कमिट, ↓ सर्वर के वे कमिट जो अभी आपके पास नहीं हैं।</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3743"/>
+        <location line="+3745"/>
         <source>Fetch</source>
         <translation>फ़ेच करें</translation>
     </message>
     <message>
-        <location line="-3742"/>
+        <location line="-3744"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>अपनी फ़ाइलें बदले बिना सर्वर पर नए कमिट देखें (git fetch)।</translation>
     </message>
@@ -9464,25 +9464,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2064"/>
+        <location line="+2066"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>सर्वर के नए कमिट डाउनलोड करें और उन्हें इस ब्रांच में मर्ज करें (git pull)।</translation>
     </message>
     <message>
-        <location line="-2061"/>
+        <location line="-2063"/>
         <location line="+205"/>
-        <location line="+1847"/>
+        <location line="+1849"/>
         <source>Push (Upload)</source>
         <translation>पुश (अपलोड करें)</translation>
     </message>
     <message>
-        <location line="-2051"/>
-        <location line="+2054"/>
+        <location line="-2053"/>
+        <location line="+2056"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>अपने संचित संस्करण (कमिट) सर्वर पर अपलोड करें (git push)।</translation>
     </message>
     <message>
-        <location line="-2052"/>
+        <location line="-2054"/>
         <source>Merge...</source>
         <translation>मर्ज करें...</translation>
     </message>
@@ -9498,12 +9498,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1168"/>
+        <location line="+1170"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>किसी सर्वर से रिपॉज़िटरी इस कंप्यूटर पर कॉपी करें (git clone)।</translation>
     </message>
     <message>
-        <location line="-1163"/>
+        <location line="-1165"/>
         <source>Simple</source>
         <translation>सरल</translation>
     </message>
@@ -9534,29 +9534,29 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+278"/>
+        <location line="+280"/>
         <source>Terminal</source>
         <translation>टर्मिनल</translation>
     </message>
     <message>
-        <location line="-277"/>
+        <location line="-279"/>
         <source>Show or hide your own terminal, open in this repository.</source>
         <translation>इस रिपॉज़िटरी में खुला अपना टर्मिनल दिखाएँ या छिपाएँ।</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+612"/>
+        <location line="+614"/>
         <source>More</source>
         <translation>और</translation>
     </message>
     <message>
-        <location line="-611"/>
-        <location line="+612"/>
+        <location line="-613"/>
+        <location line="+614"/>
         <source>The buttons that do not fit in this window</source>
         <translation>वे बटन जो इस विंडो में नहीं समाते</translation>
     </message>
     <message>
-        <location line="-606"/>
+        <location line="-608"/>
         <source>Read the repository again</source>
         <translation>रिपॉज़िटरी फिर से पढ़ें</translation>
     </message>
@@ -9634,12 +9634,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+259"/>
+        <location line="+261"/>
         <source>Connect...</source>
         <translation>कनेक्ट करें...</translation>
     </message>
     <message>
-        <location line="-259"/>
+        <location line="-261"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>नई रिपॉज़िटरी का पता पेस्ट करें।</translation>
     </message>
@@ -9665,14 +9665,14 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+287"/>
+        <location line="+289"/>
         <location line="+2392"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>पहले इस फ़ोल्डर के लिए संस्करण चालू करें।</translation>
     </message>
     <message>
-        <location line="-2748"/>
+        <location line="-2750"/>
         <source>Upload it (push)</source>
         <translation>इसे अपलोड करें (push)</translation>
     </message>
@@ -9694,27 +9694,27 @@ Open it anyway?</source>
     <message>
         <location line="+21"/>
         <location line="+28"/>
-        <location line="+1"/>
+        <location line="+3"/>
         <location line="+2052"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>निरस्त करें</translation>
     </message>
     <message>
-        <location line="-2085"/>
+        <location line="-2087"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>रोकें और सब कुछ पहले जैसा कर दें।</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2074"/>
+        <location line="+2076"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>जारी रखें</translation>
     </message>
     <message>
-        <location line="-2082"/>
+        <location line="-2084"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>हर कॉन्फ़्लिक्ट हल होने के बाद पूरा करें।</translation>
     </message>
@@ -9727,12 +9727,11 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation>रोकें और फ़ाइलें वैसी कर दें जैसी इसके शुरू होने से पहले थीं?</translation>
+        <translation type="vanished">रोकें और फ़ाइलें वैसी कर दें जैसी इसके शुरू होने से पहले थीं?</translation>
     </message>
     <message>
-        <location line="+254"/>
+        <location line="+272"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>ब्रांच, रिमोट, टैग और स्टैश</translation>
     </message>
@@ -9787,34 +9786,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3277"/>
+        <location line="+3282"/>
         <source>Reword...</source>
         <translation>संदेश बदलें...</translation>
     </message>
     <message>
-        <location line="-3277"/>
+        <location line="-3282"/>
         <source>Change the message of the selected commits.</source>
         <translation>चुने गए कमिट का संदेश बदलें।</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3276"/>
+        <location line="+3281"/>
         <source>Squash...</source>
         <translation>मिलाएँ...</translation>
     </message>
     <message>
-        <location line="-3276"/>
+        <location line="-3281"/>
         <source>Join the selected commits into one.</source>
         <translation>चुने गए कमिट को एक में मिलाएँ।</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3275"/>
+        <location line="+3280"/>
         <source>Drop...</source>
         <translation>हटाएँ...</translation>
     </message>
     <message>
-        <location line="-3275"/>
+        <location line="-3280"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>चुने गए कमिट इस ब्रांच से हटाएँ।</translation>
     </message>
@@ -9876,12 +9875,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3155"/>
+        <location line="+3160"/>
         <source>Discard</source>
         <translation>मिटाएँ</translation>
     </message>
     <message>
-        <location line="-3144"/>
+        <location line="-3149"/>
         <source>Changed files</source>
         <translation>बदली हुई फ़ाइलें</translation>
     </message>
@@ -9964,23 +9963,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2939"/>
+        <location line="+2944"/>
         <source>Revert</source>
         <translation>रिवर्ट करें</translation>
     </message>
     <message>
-        <location line="-2938"/>
+        <location line="-2943"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>एक नया कमिट जोड़ें जो इसे पलट दे। सर्वर पर पहले से मौजूद कमिट के लिए सुरक्षित।</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2941"/>
+        <location line="+2946"/>
         <source>Cherry-pick</source>
         <translation>चेरी-पिक करें</translation>
     </message>
     <message>
-        <location line="-2941"/>
+        <location line="-2946"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>इस कमिट के बदलाव अपनी ब्रांच पर कॉपी करें।</translation>
     </message>
@@ -10153,8 +10152,8 @@ Open it anyway?</source>
         <translation>बटनों ने क्या चलाया, और उससे क्या हुआ</translation>
     </message>
     <message>
-        <location line="-1349"/>
-        <location line="+1357"/>
+        <location line="-1351"/>
+        <location line="+1359"/>
         <location line="+30"/>
         <location line="+2175"/>
         <location line="+136"/>
@@ -10164,7 +10163,7 @@ Open it anyway?</source>
         <translation>पूर्ववत करें</translation>
     </message>
     <message>
-        <location line="-4170"/>
+        <location line="-4172"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>इस पंक्ति के साथ आप क्या कर सकते हैं (राइट-क्लिक वाला ही मेनू)</translation>
     </message>
@@ -10179,7 +10178,12 @@ Open it anyway?</source>
         <translation>सब कुछ वैसा कर दें जैसा इससे पहले था। पुष्टि के लिए आप &quot;वापस&quot; शब्द टाइप करते हैं।</translation>
     </message>
     <message>
-        <location line="+408"/>
+        <location line="+376"/>
+        <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
+        <translation>रोकें और फ़ाइलें वैसी कर दें जैसी शुरू होने से पहले थीं? इसके बाद मर्ज या रीबेस फिर से जारी नहीं किया जा सकेगा।</translation>
+    </message>
+    <message>
+        <location line="+34"/>
         <source>Every version saved, newest first, with its branches. Select one to see what it changed.</source>
         <translation>हर संचित संस्करण, सबसे नया पहले, अपनी ब्रांच के साथ। कोई संस्करण चुनें और देखें कि उसमें क्या बदला।</translation>
     </message>
@@ -11014,11 +11018,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
     </message>
     <message>
         <location line="+1"/>
+        <location line="+128"/>
         <source>Delete</source>
         <translation>हटाएँ</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-122"/>
         <source>Delete anyway</source>
         <translation>फिर भी हटाएँ</translation>
     </message>
@@ -11039,12 +11044,22 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>%1 पर खोलें</translation>
     </message>
     <message>
-        <location line="+192"/>
+        <location line="+95"/>
+        <source>Delete tag...</source>
+        <translation>टैग हटाएँ...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag %1 on this computer? Undo brings it back.</source>
+        <translation>इस कंप्यूटर पर टैग %1 हटाएँ? &quot;पूर्ववत करें&quot; इसे वापस ले आता है।</translation>
+    </message>
+    <message>
+        <location line="+100"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy for at least 14 days, so Undo in Activity brings them back.</source>
         <translation>%1 में आपके बदलाव मिटा दें? Notepatra कम से कम 14 दिन तक एक कॉपी रखता है, इसलिए &quot;गतिविधि&quot; में &quot;पूर्ववत करें&quot; उन्हें वापस ले आता है।</translation>
     </message>
     <message>
-        <location line="-3499"/>
+        <location line="-3504"/>
         <location line="+3316"/>
         <source>SSH key...</source>
         <translation>SSH कुंजी...</translation>
@@ -11116,12 +11131,12 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>टैग %1 पर पुश करें</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Delete tag</source>
         <translation>टैग हटाएँ</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Pop (bring back)</source>
         <translation>पॉप करें (वापस लाएँ)</translation>
     </message>
