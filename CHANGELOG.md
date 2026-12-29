@@ -7,6 +7,27 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ---
 
+## [0.1.143] — 2026-12-30
+
+**Tahni redesigned for laptop screens: one task at a time, Focus, and a ⋯ menu on every row. "Trust this server?" when you connect to GitLab or any server for the first time. Defensive safety: type the word before anything is deleted or undone, see what Commit, Undo and Merge will do first, and discarded work kept for at least 14 days.**
+
+### Added
+- **Tahni: Trust this server?** When ssh doesn't know a server yet (Fetch, Pull, Push, Test connection, Clone), Tahni reads its key, shows the fingerprint, and on your yes records it in `known_hosts` and runs the action again. GitLab.com and GitHub.com keys are checked against their published fingerprints; a mismatch can't be trusted, and a server whose key changed is refused.
+- **Tahni Full: one task at a time.** A row at the top picks History, Changes, Branches, Connect, Terminal or Activity, each with the whole width; Simple mode keeps the log and terminal at the bottom. **Focus** (Ctrl+Alt+F, ⌘⌥⇧F on macOS; Esc) hides the bar and the guide. **Connect** gathers the servers, Connect…, SSH key… and Clone. A **⋯** button on the row under the mouse opens its right-click menu.
+- **Defensive safety.** Type **delete** before Discard, Discard all, Delete branch, Delete on server, Delete tag, Remove remote, Drop stash, Abort or Switch anyway, and **undo** before Undo (the English word always works). Undo always shows what it puts back, with Cancel as the default. Commit says what it will do, Merge lists the commits it brings in, and Undo appears next to the result of an action.
+- Every button in Tahni and its dialogs has a tooltip.
+
+### Changed
+- Discarded work and every Undo's safety copy are kept for at least 14 days; before, the oldest went once the activity log passed 1,000 entries.
+- Delete tag asks first.
+
+### Fixed
+- A server not yet in `known_hosts` stopped Tahni before the passphrase was asked for (GitLab users saw "isn't trusted on this computer yet").
+- A version's buttons (Checkout, Revert, Cherry-pick, Tag, Reset) went below the window on a small screen with the guide shown.
+- GitHub release pages showed a placeholder instead of the release notes since April 2026; a release without notes now stops instead.
+
+---
+
 ## [0.1.142] — 2026-12-28
 
 **Tahni signs in with the SSH key you choose, from any folder, and asks for its passphrase; quantum-safe passwords and passphrases; and Insert in the Password Generator always opens a new tab.**
