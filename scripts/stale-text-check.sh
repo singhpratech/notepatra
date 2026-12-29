@@ -795,22 +795,34 @@ echo "── test-suite count (Regression Suites stat) ──"
 # test-suite count drifted twice (25→22→actual 47) because nothing gated them.
 # Source of truth is the CTest-registered count (NOT `ls test_*.cpp` — some
 # tests are conditionally registered, so the file glob over-counts). That needs
-# a configured build/, so we derive it when build/ is present and skip
-# otherwise. release-check.sh always builds notepatra_all_tests first, so this
-# gate fires in the real release path. See feedback_release_factual_audit.md.
-if command -v ctest >/dev/null 2>&1 && [ -d build ]; then
-    suite_count="$(ctest --test-dir build -N 2>/dev/null | grep -cE '^[[:space:]]*Test[[:space:]]+#')"
+# a configured build tree. The advertised figure is the Lite build's (README:
+# "run in CI on the Lite build (Full adds the DuckDB and Noter-export
+# suites)"), so only a Lite tree counts: build-lite/ or a build/ whose cache
+# has WebEngine, DuckDB and Full off. A Full or WebEngine build/ registers 3
+# more suites (180 vs 177 at v0.1.143) and used to fail this gate falsely.
+# See feedback_release_factual_audit.md.
+suite_dir=""
+for d in build-lite build; do
+    [ -f "$d/CMakeCache.txt" ] || continue
+    if grep -qE '^NOTEPATRA_(WITH_WEBENGINE|FULL):BOOL=ON|^NOTEPATRA_USE_DUCKDB:[A-Z]*=ON' "$d/CMakeCache.txt"; then
+        continue
+    fi
+    suite_dir="$d"
+    break
+done
+if command -v ctest >/dev/null 2>&1 && [ -n "$suite_dir" ]; then
+    suite_count="$(ctest --test-dir "$suite_dir" -N 2>/dev/null | grep -cE '^[[:space:]]*Test[[:space:]]+#')"
     if [ "${suite_count:-0}" -gt 0 ]; then
-        echo "  ⓘ ctest reports $suite_count registered test suites"
+        echo "  ⓘ ctest reports $suite_count registered test suites in the Lite tree $suite_dir/"
         assert_contains "index.html: Regression Suites stat = $suite_count" \
             docs/index.html "<span>$suite_count</span></div><div class=\"stat-label\">Regression Suites"
         assert_contains "README: test-suite count = $suite_count" \
             README.md "**$suite_count test suites**"
     else
-        echo "  ⓘ ctest -N returned no tests (build not configured?) — skipping suite-count gate"
+        echo "  ⓘ ctest -N returned no tests in $suite_dir/ (not configured?) — skipping suite-count gate"
     fi
 else
-    echo "  ⓘ no build/ dir or ctest unavailable — skipping suite-count gate (release-check builds first)"
+    echo "  ⓘ no Lite build tree (build-lite/, or a build/ with WebEngine and DuckDB off) or no ctest — skipping suite-count gate"
 fi
 
 echo "── no stale \"new in vX\" freshness badges (X must be the current version) ──"

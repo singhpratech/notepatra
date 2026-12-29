@@ -69,7 +69,7 @@ Not a port. Not a wrapper. Something new — **for everyone**.
 
 I asked: **what would a small native code editor look like if it was built today, in 2026, when AI is part of every developer's workflow, and ran natively on Linux + macOS + Windows from one codebase?**
 
-The answer: a small native executable — up to ~23 MB bare (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.142 downloads: 10.0 MB Linux x64 (tarball, Qt from the system), 33.1 MB on macOS (DMG with bundled Qt), 37.1–55.5 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
+The answer: a small native executable — up to ~23 MB bare (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.143 downloads: 10.0 MB Linux x64 (tarball, Qt from the system), 33.1 MB on macOS (DMG with bundled Qt), 37.1–55.5 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
 
 Notepatra started on Linux — because that's where the gap was. But great tools shouldn't have borders. **Notepatra runs on Linux, Windows, and macOS.** Same codebase. Same features. No one gets left behind.
 
@@ -203,7 +203,7 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 | Sublime Text | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | $99 |
 | Kate | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓<sup>‡</sup> | Nightly | ✓ |
 
-> \* *Linux x64 download for v0.1.142 (Qt comes from the system). The macOS DMG (33.1 MB) and Windows MSI (55.5 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
+> \* *Linux x64 download for v0.1.143 (Qt comes from the system). The macOS DMG (33.1 MB) and Windows MSI (55.5 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
 
 ---
 
@@ -223,7 +223,7 @@ That's it. The script detects your OS, downloads the right build, **verifies its
 
 ### Or download manually — [Latest release: v0.1.143](https://github.com/singhpratech/notepatra/releases/latest)
 
-Latest v0.1.142 download sizes:
+Latest v0.1.143 download sizes:
 
 | Platform | Download | Size | What's inside |
 |---|---|---|---|
