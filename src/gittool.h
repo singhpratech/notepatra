@@ -10,6 +10,7 @@
 // (GitEngineRegistry), so MCP actions show up here live and Undo covers
 // them too. Nothing here blocks the GUI thread.
 
+#include "git_ssh.h"
 #include "git_engine.h"
 
 #include <QPointer>
@@ -74,6 +75,11 @@ class GitToolWidget : public QWidget {
     // Hooks. Defaults: an in-app dialog, QDesktopServices::openUrl.
     void setConfirmHook(ConfirmFn fn) {
         m_confirm = std::move(fn);
+    }
+    // "Trust this server?" (scan, done(trusted)). Default: the in-app dialog.
+    using TrustFn = std::function<void(const GitSsh::HostScan &, std::function<void(bool)>)>;
+    void setTrustHostHook(TrustFn fn) {
+        m_trustHook = std::move(fn);
     }
     void setOpenUrlHook(std::function<void(const QUrl &)> fn) {
         m_openUrl = std::move(fn);
@@ -198,6 +204,15 @@ class GitToolWidget : public QWidget {
     void onSidebarClicked(QTreeWidgetItem *item, int column);
     void onChangesContextMenu(const QPoint &pos);
     void onActivityClicked(QTreeWidgetItem *item, int column);
+    // ssh stopped at a server this computer hasn't met: reads its key, asks
+    // "Trust this server?", and on yes records it and calls `retry`;
+    // otherwise `giveUp`. False (nothing started) when `o` isn't that.
+    bool offerHostTrust(const GitOutcome &o, const QString &url, QWidget *over,
+                        std::function<void()> retry, std::function<void()> giveUp);
+    // The remote address an action talked to (from its commands), or the
+    // current remote's.
+    QString urlOfOutcome(const GitOutcome &o) const;
+    TrustFn m_trustHook;
     QVector<GitCommitInfo> rewriteRange(QString *error) const;
     QStringList selectedOids() const;
     QString currentRemote() const;

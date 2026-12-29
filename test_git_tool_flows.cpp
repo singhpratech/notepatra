@@ -380,12 +380,19 @@ static void answerDialogs() {
             if (auto *box = u->findChild<QCheckBox *>("undoUnderstood"))
                 if (box->isVisible() && !box->isChecked() && focusTo(box, "Undo: I understand"))
                     key(Qt::Key_Space);
+            // Undo runs only after its word is typed.
+            if (focusTo(u->findChild<QLineEdit *>("undoType"), "Undo dialog: the word box"))
+                type(u->requiredWord());
             if (focusTo(u->findChild<QPushButton *>("undoOk"), "Undo dialog: Undo"))
                 key(Qt::Key_Space);
             pump(100);
             continue;
         }
         if (auto *c = dialog<GitConfirmDialog>(300)) {
+            // A dangerous one asks for its word first.
+            if (auto *word = c->findChild<QLineEdit *>("confirmType"))
+                if (focusTo(word, "confirmation: the word box"))
+                    type(c->requiredWord());
             if (focusTo(c->findChild<QPushButton *>("confirmOk"), "confirmation: OK"))
                 key(Qt::Key_Space);
             pump(100);

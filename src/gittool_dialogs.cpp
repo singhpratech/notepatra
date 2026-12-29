@@ -36,6 +36,7 @@
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QVBoxLayout>
+#include <QFontDatabase>
 
 // ── Paths that keep their file name ────────────────────────────────────
 
@@ -711,6 +712,93 @@ GitConfirmDialog::GitConfirmDialog(QWidget *parent, const QString &title, const 
 void GitConfirmDialog::typeWord() {
     if (m_type)
         m_type->setText(m_word);
+}
+
+// ── Trust this server? ─────────────────────────────────────────────────
+
+GitTrustHostDialog::GitTrustHostDialog(QWidget *parent, const GitSsh::HostScan &scan)
+    : QDialog(parent) {
+    setObjectName(QStringLiteral("gitTrustHostDialog"));
+    prepare(this, tr("Trust this server?"));
+    setMinimumWidth(520);
+    auto *lay = new QVBoxLayout(this);
+    const QString where = scan.port == 22 ? scan.host
+                                          : QStringLiteral("%1 (port %2)").arg(scan.host).arg(scan.port);
+    auto *intro = new QLabel(
+        scan.keys.isEmpty()
+            ? tr("This computer hasn't connected to <b>%1</b> before, and its key couldn't "
+                 "be read.").arg(where.toHtmlEscaped())
+            : tr("This computer hasn't connected to <b>%1</b> before. ssh only signs in to a "
+                 "server you have said you trust. The server identifies itself with:")
+                  .arg(where.toHtmlEscaped()));
+    intro->setObjectName(QStringLiteral("trustIntro"));
+    intro->setTextFormat(Qt::RichText);
+    intro->setWordWrap(true);
+    lay->addWidget(intro);
+    QFont mono = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    for (const GitSsh::HostKey &k : scan.keys) {
+        QString type = k.type;
+        if (type == QLatin1String("ssh-ed25519"))
+            type = QStringLiteral("ED25519");
+        else if (type == QLatin1String("ssh-rsa"))
+            type = QStringLiteral("RSA");
+        else if (type.startsWith(QLatin1String("ecdsa-")))
+            type = QStringLiteral("ECDSA");
+        auto *fp = new QLabel(QStringLiteral("%1  %2").arg(type, k.fingerprint));
+        fp->setObjectName(QStringLiteral("trustFingerprint"));
+        fp->setFont(mono);
+        fp->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        fp->setToolTip(tr("The server key's fingerprint. Select it to copy."));
+        // Never cut: a fingerprint is compared character by character.
+        fp->setMinimumWidth(fp->sizeHint().width());
+        lay->addWidget(fp);
+    }
+    auto *verdict = new QLabel;
+    verdict->setObjectName(QStringLiteral("trustVerdict"));
+    verdict->setWordWrap(true);
+    if (!scan.error.isEmpty()) {
+        verdict->setText(scan.error + QLatin1Char(' ') +
+                         tr("You can also accept it from a terminal: ssh -T git@%1")
+                             .arg(scan.host));
+        verdict->setProperty("warn", true);
+    } else if (scan.contradictsPublished) {
+        verdict->setText(tr("This is NOT the key %1 publishes. Something between you and the "
+                            "server may be answering in its place. Don't go on from this "
+                            "network.")
+                             .arg(scan.host));
+        verdict->setProperty("warn", true);
+    } else if (!scan.publishedBy.isEmpty()) {
+        verdict->setText(tr("This matches the key %1 publishes.").arg(scan.publishedBy));
+        verdict->setProperty("ok", true);
+        m_canTrust = true;
+    } else {
+        verdict->setText(tr("Compare it with the fingerprint the server's owner publishes "
+                            "(hosts list theirs in their SSH help) before you trust it."));
+        verdict->setProperty("muted", true);
+        m_canTrust = true;
+    }
+    lay->addWidget(verdict);
+    if (m_canTrust)
+        lay->addWidget(mutedLabel(tr("Trusting it adds the server to this computer's list of "
+                                     "known servers (known_hosts). Then your key's passphrase "
+                                     "is asked for, if it has one.")));
+    auto *buttons = new QHBoxLayout;
+    buttons->addStretch();
+    auto *cancel = makeButton(tr("Cancel"));
+    cancel->setObjectName(QStringLiteral("trustCancel"));
+    cancel->setToolTip(tr("Don't connect. Nothing is changed."));
+    auto *ok = makeButton(tr("Trust and continue"), QStringLiteral("primary"));
+    ok->setObjectName(QStringLiteral("trustOk"));
+    ok->setEnabled(m_canTrust);
+    ok->setToolTip(m_canTrust ? tr("Remember this server and go on with what you started.")
+                              : tr("There is no key that can be trusted."));
+    buttons->addWidget(cancel);
+    buttons->addWidget(ok);
+    lay->addLayout(buttons);
+    connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
+    connect(ok, &QPushButton::clicked, this, &QDialog::accept);
+    cancel->setFocus();
+    enterPresses(this, cancel);
 }
 
 // ── One line of text ───────────────────────────────────────────────────

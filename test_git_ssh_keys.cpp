@@ -892,9 +892,152 @@ static void testServer(const QString &root) {
     check("nor in the activity entries handed to the UI and MCP",
           !log.isEmpty() && !log.contains(QString::fromLatin1(secret)));
 
+    // ── A server this computer hasn't met ──
+    std::printf("== first contact: Trust this server? ==\n");
+    const QByteArray trusted = slurp(srv + "/known_hosts");
+    put(srv + "/known_hosts", "");
+    g_user = FakeUser();
+    g_user.answer = secret;
+    o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
+    check("a server not met before stops the connection, and says it is the server's key",
+          !o.ok && o.data.value("host_key").toString() == "unknown", describe(o));
+    check("... before any passphrase was asked for", g_user.asked == 0,
+          QString::number(g_user.asked));
+    if (QStandardPaths::findExecutable("ssh-keyscan").isEmpty()) {
+        skip("reading the server's key", "ssh-keyscan is not installed");
+    } else {
+        GitSsh::HostScan scan;
+        bool scanned = false;
+        GitSsh::scanHost(url, &probe, [&](const GitSsh::HostScan &sc) {
+            scan = sc;
+            scanned = true;
+        });
+        check("the server's key is read", waitFor([&]() { return scanned; }, 20000) &&
+                                               !scan.keys.isEmpty(),
+              scan.error);
+        QString fp;
+        for (const GitSsh::HostKey &k : scan.keys)
+            if (k.type == "ssh-ed25519")
+                fp = k.fingerprint;
+        check("its fingerprint is the one ssh-keygen gives for the server's key",
+              !fp.isEmpty() && fp == fingerprintByKeygen(srv + "/hostkey.pub"),
+              fp + " vs " + fingerprintByKeygen(srv + "/hostkey.pub"));
+        check("the port and the known_hosts file ssh uses are found",
+              scan.port == port && scan.knownHostsFile == srv + "/known_hosts",
+              QString::number(scan.port) + " " + scan.knownHostsFile);
+        check("an unknown private server is neither matched nor contradicted",
+              scan.publishedBy.isEmpty() && !scan.contradictsPublished);
+        QString why;
+        check("Trust writes it to known_hosts", GitSsh::trustHost(scan, &why), why);
+        check("... under [host]:port",
+              slurp(srv + "/known_hosts").contains(QString("[127.0.0.1]:%1 ssh-ed25519 ").arg(port).toUtf8()),
+              QString::fromUtf8(slurp(srv + "/known_hosts")).left(200));
+        o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
+        check("then the same action asks for the passphrase and connects",
+              o.ok && g_user.asked >= 1, describe(o));
+    }
+    // A key that changed is never offered for trust.
+    put(srv + "/known_hosts",
+        QString("[127.0.0.1]:%1 ssh-ed25519 "
+                "AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl\n")
+            .arg(port)
+            .toUtf8());
+    o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, key); });
+    check("a server whose key changed is refused and named as changed",
+          !o.ok && o.data.value("host_key").toString() == "changed" &&
+              o.message.contains("not the one this computer trusted"),
+          describe(o));
+    put(srv + "/known_hosts", trusted);
+
     server.kill();
     server.waitForFinished(3000);
 #endif
+}
+
+static void testHostTrust(const QString &root) {
+    std::printf("== a new server: addresses, fingerprints, known_hosts ==\n");
+    QString h;
+    int p = 0;
+    check("git@host:path is an ssh address",
+          GitSsh::sshTarget("git@gitlab.com:team/app.git", &h, &p) && h == "gitlab.com" && p == 22,
+          h);
+    check("ssh://user@host:port/path gives the port",
+          GitSsh::sshTarget("ssh://git@git.example.com:2222/team/app.git", &h, &p) &&
+              h == "git.example.com" && p == 2222);
+    check("ssh://host/path with no user",
+          GitSsh::sshTarget("ssh://example.org/x.git", &h, &p) && h == "example.org" && p == 22);
+    check("an IPv6 host in brackets",
+          GitSsh::sshTarget("ssh://git@[::1]:2200/x.git", &h, &p) && h == "::1" && p == 2200, h);
+    for (const char *no : {"https://gitlab.com/team/app.git", "/home/me/repo.git", "../repo",
+                           "C:\\work\\repo", "file:///srv/repo.git", "", "-oProxyCommand=x:y"})
+        check(QString("not an ssh address: %1").arg(no), !GitSsh::sshTarget(no, &h, &p));
+
+    const QString dir = root + "/trust";
+    QDir().mkpath(dir);
+    keygen(dir + "/hostkey", {"-t", "ed25519", "-N", ""});
+    const QString pub = QString::fromUtf8(slurp(dir + "/hostkey.pub")).trimmed();
+    const QStringList w = pub.split(' ');
+    check("a host key was made", w.size() >= 2, pub);
+    if (w.size() >= 2) {
+        check("our fingerprint is ssh-keygen's",
+              GitSsh::hostKeyFingerprint(w.at(1)) == fingerprintByKeygen(dir + "/hostkey.pub"),
+              GitSsh::hostKeyFingerprint(w.at(1)));
+        const QList<GitSsh::HostKey> keys = GitSsh::parseKeyscan(
+            "# 127.0.0.1:22 SSH-2.0-OpenSSH_9.6\nexample.org " + w.at(0) + " " + w.at(1) +
+            "\nexample.org " + w.at(0) + " " + w.at(1) + "\ngarbage\nexample.org nope AAAA\n");
+        check("keyscan output: one key per type, noise skipped",
+              keys.size() == 1 && keys.first().type == "ssh-ed25519" &&
+                  keys.first().blob == w.at(1),
+              QString::number(keys.size()));
+        GitSsh::HostScan sc;
+        sc.host = "git.example.com";
+        sc.port = 2222;
+        sc.keys = keys;
+        sc.knownHostsFile = dir + "/new/known_hosts";
+        check("a port that isn't 22 is written as [host]:port",
+              GitSsh::knownHostsLine(sc, keys.first()) ==
+                  "[git.example.com]:2222 ssh-ed25519 " + w.at(1));
+        QString why;
+        check("trust makes the folder and the file", GitSsh::trustHost(sc, &why), why);
+        check("... private to the user",
+              (QFile::permissions(sc.knownHostsFile) &
+               (QFile::ReadGroup | QFile::ReadOther | QFile::WriteGroup | QFile::WriteOther)) == 0);
+        put(dir + "/kh", "old.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA");
+        sc.knownHostsFile = dir + "/kh";
+        sc.port = 22;
+        check("an existing file is added to", GitSsh::trustHost(sc, &why), why);
+        const QList<QByteArray> lines = slurp(dir + "/kh").split('\n');
+        check("... on a line of its own, the old entry intact",
+              lines.size() == 3 && lines.at(0).startsWith("old.example ") &&
+                  lines.at(1) == QByteArray("git.example.com ssh-ed25519 ") + w.at(1).toUtf8(),
+              QString::fromUtf8(slurp(dir + "/kh")));
+        // The published keys.
+        GitSsh::HostScan lab;
+        lab.host = "GitLab.com";
+        lab.keys = keys; // not GitLab's key
+        GitSsh::checkPublished(&lab);
+        check("a key that isn't the one GitLab.com publishes is flagged",
+              lab.contradictsPublished && lab.publishedBy.isEmpty());
+        check("... and can't be trusted", !GitSsh::trustHost(lab, &why));
+        lab.keys.first().fingerprint = "SHA256:eUXGGm1YGsMAS7vkcx6JOJdOGHPem5gQp4taiCfCLB8";
+        GitSsh::checkPublished(&lab);
+        check("GitLab.com's published Ed25519 fingerprint is recognised",
+              !lab.contradictsPublished && lab.publishedBy == "GitLab.com");
+        GitSsh::HostScan hub;
+        hub.host = "github.com";
+        hub.keys = keys;
+        hub.keys.first().fingerprint = "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU";
+        GitSsh::checkPublished(&hub);
+        check("GitHub.com's too", hub.publishedBy == "GitHub.com" && !hub.contradictsPublished);
+        hub.port = 2222;
+        GitSsh::checkPublished(&hub);
+        check("another port on that name is not vouched for", hub.publishedBy.isEmpty());
+    }
+    check("ssh -G output is read by option name",
+          GitSsh::sshConfigValue("user git\nhostname gitlab.example\nport 2200\n", "hostname") ==
+                  "gitlab.example" &&
+              GitSsh::sshConfigValue("hostname a\nport 2200\n", "Port") == "2200" &&
+              GitSsh::sshConfigValue("hostname a\n", "hostkeyalias").isEmpty());
 }
 
 int main(int argc, char **argv) {
@@ -923,6 +1066,7 @@ int main(int argc, char **argv) {
     }
     testKeyFiles(root);
     testCommands(root);
+    testHostTrust(root);
     testAskpass();
     testServer(root);
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);

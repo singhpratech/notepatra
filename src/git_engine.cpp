@@ -324,6 +324,19 @@ void GitEngineDetail::classify(const GitRunResult &r, const QString &what, GitOu
         o.errorKind = QLatin1String(GitErrorKind::InProgress);
         plain = lockMessage(r.heldLock);
     }
+    // ssh stopped at the server's own key, before any sign-in: the tool can
+    // offer "Trust this server?" for a new server, and never for one whose
+    // key changed.
+    const QString lower = text.toLower();
+    if (lower.contains(QLatin1String("remote host identification has changed"))) {
+        o.data[QStringLiteral("host_key")] = QStringLiteral("changed");
+        plain = GitEngine::tr("The server's SSH key is not the one this computer trusted "
+                              "before. That can mean someone is between you and the server. "
+                              "Don't go on: ask whoever runs the server whether its key "
+                              "changed.");
+    } else if (lower.contains(QLatin1String("host key verification failed"))) {
+        o.data[QStringLiteral("host_key")] = QStringLiteral("unknown");
+    }
     const QString gitSays = text.left(1500);
     o.message = plain.isEmpty() ? GitEngine::tr("%1 failed: %2").arg(what, gitSays)
                 : gitSays.isEmpty()

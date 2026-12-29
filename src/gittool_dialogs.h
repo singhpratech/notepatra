@@ -145,6 +145,20 @@ class GitConfirmDialog : public QDialog {
     QLineEdit *m_type = nullptr;
 };
 
+// "Trust this server?": a server this computer hasn't connected to. Shows
+// the fingerprints read from it; Cancel is the default.
+class GitTrustHostDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitTrustHostDialog(QWidget *parent, const GitSsh::HostScan &scan);
+    bool canTrust() const {
+        return m_canTrust;
+    }
+
+  private:
+    bool m_canTrust = false;
+};
+
 // One line of text (rename a branch, change a URL).
 class GitTextDialog : public QDialog {
     Q_OBJECT

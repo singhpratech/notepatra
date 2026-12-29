@@ -64,6 +64,8 @@
 #include <QTreeWidget>
 #include <QTreeWidgetItemIterator>
 #include <QVBoxLayout>
+
+#include <memory>
 #include <QtConcurrent/QtConcurrentRun>
 
 #include <algorithm>
@@ -2989,9 +2991,23 @@ void GitToolWidget::run(const Action &action, std::function<void(const GitOutcom
         self->refreshRefs();
         emit self->actionCompleted(o);
     };
-    action(false, [self, action, finish, confirmTitle, confirmOk](const GitOutcome &o) {
+    auto handle = std::make_shared<std::function<void(const GitOutcome &, bool)>>();
+    std::weak_ptr<std::function<void(const GitOutcome &, bool)>> weak = handle;
+    *handle = [self, action, finish, confirmTitle, confirmOk, weak](const GitOutcome &o,
+                                                                     bool mayTrust) {
         if (!self)
             return;
+        // A server this computer hasn't met: ask once, then run it again.
+        if (mayTrust) {
+            auto again = weak.lock();
+            if (again && self->offerHostTrust(
+                             o, self->urlOfOutcome(o), self.data(),
+                             [action, again]() {
+                                 action(false, [again](const GitOutcome &o2) { (*again)(o2, false); });
+                             },
+                             [finish, o]() { finish(o); }))
+                return;
+        }
         if (o.errorKind != QLatin1String(GitErrorKind::NeedsConfirm)) {
             finish(o);
             return;
@@ -3006,7 +3022,63 @@ void GitToolWidget::run(const Action &action, std::function<void(const GitOutcom
                           else
                               finish(o);
                       });
+    };
+    action(false, [handle](const GitOutcome &o) { (*handle)(o, true); });
+}
+
+QString GitToolWidget::urlOfOutcome(const GitOutcome &o) const {
+    auto urlOf = [this](const QString &name) {
+        for (const GitRemoteInfo &r : m_remotes)
+            if (r.name == name)
+                return r.pushUrl.isEmpty() ? r.fetchUrl : r.pushUrl;
+        return QString();
+    };
+    for (const GitCommandRecord &c : o.entry.commands)
+        for (const QString &a : c.args) {
+            if (GitSsh::sshTarget(a, nullptr, nullptr))
+                return a;
+            const QString u = urlOf(a);
+            if (!u.isEmpty())
+                return u;
+        }
+    return urlOf(currentRemote());
+}
+
+bool GitToolWidget::offerHostTrust(const GitOutcome &o, const QString &url, QWidget *over,
+                                   std::function<void()> retry, std::function<void()> giveUp) {
+    if (o.ok || o.data.value(QStringLiteral("host_key")).toString() != QLatin1String("unknown"))
+        return false;
+    if (!GitSsh::sshTarget(url, nullptr, nullptr))
+        return false;
+    QPointer<GitToolWidget> self(this);
+    QPointer<QWidget> parent(over ? over : this);
+    setBusyUi(true, tr("Reading the server's key..."));
+    GitSsh::scanHost(url, this, [self, parent, retry, giveUp](const GitSsh::HostScan &scan) {
+        if (!self)
+            return;
+        self->setBusyUi(false, QString());
+        auto answer = [self, scan, retry, giveUp](bool yes) {
+            if (!self)
+                return;
+            QString why;
+            if (yes && GitSsh::trustHost(scan, &why)) {
+                retry();
+                return;
+            }
+            if (yes && !why.isEmpty())
+                self->setMessage(why, QStringLiteral("error"));
+            giveUp();
+        };
+        if (self->m_trustHook) {
+            self->m_trustHook(scan, answer);
+            return;
+        }
+        auto *dlg = new GitTrustHostDialog(parent ? parent.data() : self.data(), scan);
+        connect(dlg, &QDialog::finished, self.data(),
+                [answer](int result) { answer(result == QDialog::Accepted); });
+        dlg->open();
     });
+    return true;
 }
 
 void GitToolWidget::handleOutcome(const GitOutcome &o) {
@@ -3183,15 +3255,23 @@ void GitToolWidget::showConnectDialog(const QString &url) {
             if (dp && !key.isEmpty())
                 dp->setSshKey(key);
         });
-    connect(dlg, &GitConnectDialog::testRequested, this, [e, dp](const QString &u) {
+    connect(dlg, &GitConnectDialog::testRequested, this, [this, e, dp](const QString &u) {
         if (!e || !dp)
             return;
         dp->setBusy(true, tr("Checking %1...").arg(u));
         const bool https = dp->isHttps();
-        e->testRemote(u, [dp, https](const GitOutcome &o) {
+        e->testRemote(u, [this, dp, https, u](const GitOutcome &o) {
             if (!dp)
                 return;
             dp->setBusy(false);
+            if (offerHostTrust(o, u, dp.data(), [dp, u]() {
+                    if (dp)
+                        emit dp->testRequested(u);
+                }, [dp, o]() {
+                    if (dp)
+                        dp->showResult(o.message, QStringLiteral("error"));
+                }))
+                return;
             QString text = o.message;
             if (o.ok && text.isEmpty())
                 text = tr("Connected. The repository is there and you can read it.");
@@ -3269,15 +3349,23 @@ void GitToolWidget::showCloneDialog() {
         if (self && self->m_helperEngine)
             self->m_helperEngine->cancelRunning();
     });
-    connect(dlg, &GitConnectDialog::testRequested, this, [helper, dp, parentDir](const QString &u) {
+    connect(dlg, &GitConnectDialog::testRequested, this, [self, helper, dp, parentDir](const QString &u) {
         GitEngine *e = helper(parentDir);
         if (!e || !dp)
             return;
         dp->setBusy(true, tr("Checking %1...").arg(u));
-        e->testRemote(u, [dp](const GitOutcome &o) {
+        e->testRemote(u, [self, dp, u](const GitOutcome &o) {
             if (!dp)
                 return;
             dp->setBusy(false);
+            if (self && self->offerHostTrust(o, u, dp.data(), [dp, u]() {
+                    if (dp)
+                        emit dp->testRequested(u);
+                }, [dp, o]() {
+                    if (dp)
+                        dp->showResult(o.message, QStringLiteral("error"));
+                }))
+                return;
             dp->showResult(o.ok ? tr("Connected. The repository is there and you can read it.")
                                 : o.message,
                            o.ok ? QStringLiteral("ok") : QStringLiteral("error"));
@@ -3305,6 +3393,17 @@ void GitToolWidget::showCloneDialog() {
             if (dp)
                 dp->setBusy(false);
             if (!o.ok) {
+                const QString u = dp ? dp->effectiveUrl() : QString();
+                if (dp && self->offerHostTrust(o, u, dp.data(), [dp]() {
+                        if (dp)
+                            emit dp->submitted();
+                    }, [self, dp, o]() {
+                        if (dp)
+                            dp->showResult(o.message, QStringLiteral("error"));
+                        if (self)
+                            self->handleOutcome(o);
+                    }))
+                    return;
                 if (dp)
                     dp->showResult(o.message, QStringLiteral("error"));
                 self->handleOutcome(o);

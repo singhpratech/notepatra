@@ -1325,6 +1325,16 @@ int main(int argc, char **argv) {
                   ud->findChild<QRadioButton *>("undoOption_revert") &&
                       ud->findChild<QRadioButton *>("undoOption_force_back"));
             auto *ok = ud->findChild<QPushButton *>("undoOk");
+            check("Undo is off until its word is typed", !ok->isEnabled());
+            auto *word = ud->findChild<QLineEdit *>("undoType");
+            check("the dialog has a box for the word", word != nullptr);
+            if (word) {
+                word->setText("und");
+                check("a part of the word isn't enough", !ok->isEnabled());
+                word->setText("  UNDO ");
+                check("the word in any case, spaces around it, is", ok->isEnabled());
+            }
+            ud->typeWord();
             ud->choose("force_back");
             check("moving the server back needs \"I understand\"", !ok->isEnabled());
             ud->setUnderstood(true);
@@ -1335,6 +1345,47 @@ int main(int argc, char **argv) {
             ud->reject();
             pump(30);
         }
+    }
+
+    std::printf("== Trust this server? ==\n");
+    {
+        GitSsh::HostScan sc;
+        sc.host = "gitlab.com";
+        sc.keys.append({"ssh-ed25519", "AAAA", "SHA256:eUXGGm1YGsMAS7vkcx6JOJdOGHPem5gQp4taiCfCLB8"});
+        GitSsh::checkPublished(&sc);
+        GitTrustHostDialog match(g_tool, sc);
+        auto *ok = match.findChild<QPushButton *>("trustOk");
+        auto *verdict = match.findChild<QLabel *>("trustVerdict");
+        check("a key that matches the published one can be trusted, and the dialog says so",
+              ok && ok->isEnabled() && verdict && verdict->text().contains("GitLab.com"),
+              verdict ? verdict->text() : QString());
+        auto *fp = match.findChild<QLabel *>("trustFingerprint");
+        check("the fingerprint is shown and can be selected",
+              fp && fp->text().contains("SHA256:eUXGGm1Y") &&
+                  (fp->textInteractionFlags() & Qt::TextSelectableByMouse));
+        check("every button in it has a tooltip",
+              ok && !ok->toolTip().isEmpty() &&
+                  !match.findChild<QPushButton *>("trustCancel")->toolTip().isEmpty());
+        sc.keys.first().fingerprint = "SHA256:somethingelse";
+        GitSsh::checkPublished(&sc);
+        GitTrustHostDialog wrong(g_tool, sc);
+        check("a key that is not the published one cannot be trusted",
+              !wrong.findChild<QPushButton *>("trustOk")->isEnabled() && !wrong.canTrust());
+        GitSsh::HostScan priv;
+        priv.host = "git.example.internal";
+        priv.port = 2222;
+        priv.keys.append({"ssh-ed25519", "AAAA", "SHA256:abc"});
+        GitSsh::checkPublished(&priv);
+        GitTrustHostDialog own(g_tool, priv);
+        check("a private server can be trusted after comparing, and its port is named",
+              own.canTrust() && own.findChild<QLabel *>("trustIntro")->text().contains("2222"));
+        GitSsh::HostScan none;
+        none.host = "gone.example";
+        none.error = "The server didn't answer with an SSH key.";
+        GitTrustHostDialog failed(g_tool, none);
+        check("no key read: nothing to trust, and the terminal way is given",
+              !failed.canTrust() &&
+                  failed.findChild<QLabel *>("trustVerdict")->text().contains("ssh -T"));
     }
 
     std::printf("== rewrite: squash and its Undo ==\n");
@@ -2739,6 +2790,13 @@ int main(int argc, char **argv) {
             pump(50);
         };
         auto dialogs = [&](const QString &lang) {
+            GitSsh::HostScan trustScan;
+            trustScan.host = "gitlab.com";
+            trustScan.keys.append({"ssh-ed25519", "AAAA",
+                                   "SHA256:eUXGGm1YGsMAS7vkcx6JOJdOGHPem5gQp4taiCfCLB8"});
+            trustScan.keys.append({"ssh-rsa", "AAAA",
+                                   "SHA256:ROQFvPThGrW4RuWLoL9tq9I9zJ42fK4XywyRtbOz/EQ"});
+            GitSsh::checkPublished(&trustScan);
             QList<QDialog *> ds;
             ds << new GitTagDialog(g_tool, "abc1234")
                << new GitMergeDialog(g_tool, "main", {"feature", "release/2027-spring"})
@@ -2749,6 +2807,7 @@ int main(int argc, char **argv) {
                                        "Delete the branch feature? Its commits stay in the "
                                        "activity log for a while.",
                                        QApplication::translate("GitToolWidget", "Go ahead"), true)
+               << new GitTrustHostDialog(g_tool, trustScan)
                << new GitConnectDialog(g_tool, GitConnectDialog::Remote, "origin", QString(), base)
                << new GitConnectDialog(g_tool, GitConnectDialog::Clone, QString(), QString(), base);
             auto *local = new GitConnectDialog(g_tool, GitConnectDialog::Clone, QString(), server, base);
