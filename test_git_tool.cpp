@@ -53,6 +53,7 @@
 #include <QRadioButton>
 #include <QScrollArea>
 #include <QStackedWidget>
+#include <QStatusBar>
 #include <QTest>
 #include <QScrollBar>
 #include <QSet>
@@ -2491,6 +2492,45 @@ int main(int argc, char **argv) {
                 noTip << QString("%1 \"%2\"").arg(b->objectName(), b->text());
         }
         check("every button in Tahni has a tooltip", noTip.isEmpty(), noTip.join(", "));
+
+        // A small laptop with the guide on: selecting a commit leaves its
+        // buttons (Checkout, Revert, ...) inside the window. They were
+        // pushed off the bottom when the guide took History's room.
+        {
+            const QSize was = mw.size();
+            g_tool->setGuideVisible(true);
+            g_tool->showTask(GitToolWidget::TaskHistory);
+            auto *hv = child<QTreeView>("historyView");
+            hv->clearSelection();
+            g_tool->refreshAll();
+            settle();
+            mw.resize(1146, 719);
+            pump(200);
+            if (hv->model()->rowCount() > 1)
+                hv->setCurrentIndex(hv->model()->index(1, GitHistoryModel::ColSubject));
+            pump(200);
+            QStringList outside;
+            for (const char *n : {"detailsCheckout", "detailsRevert", "detailsCherryPick",
+                                  "detailsTag", "detailsReset"}) {
+                auto *b = child<QPushButton>(n);
+                const QRect r = b ? QRect(b->mapTo(&mw, QPoint(0, 0)), b->size()) : QRect();
+                const QRect inside = mw.rect().adjusted(0, 0, 0, -mw.statusBar()->height());
+                if (!b || !b->isVisible() || !inside.contains(r))
+                    outside << QString("%1 at %2,%3 %4x%5").arg(n).arg(r.x()).arg(r.y()).arg(r.width()).arg(r.height());
+            }
+            check("at 1146x719 with the guide on, a commit's buttons are inside the window",
+                  outside.isEmpty(), outside.join("; "));
+            // A 719 px screen can't show a taller window: Tahni must fit in
+            // it, not grow the window past the screen's bottom.
+            check("the window with Tahni stays 1146x719 (it doesn't need more height)",
+                  mw.height() <= 719 && mw.minimumSizeHint().height() <= 719,
+                  QString("window %1x%2, needs %3 high")
+                      .arg(mw.width())
+                      .arg(mw.height())
+                      .arg(mw.minimumSizeHint().height()));
+            mw.resize(was);
+            pump(80);
+        }
 
         // What Commit will do, said before it is pressed.
         auto *will = child<QLabel>("commitWillDo");

@@ -183,6 +183,7 @@ class GitToolWidget : public QWidget {
     QWidget *m_taskActivity = nullptr;
     QWidget *m_taskTerminal = nullptr;
     bool m_logInTasks = false;
+    bool m_detButtonsFitted = false; // fitPanes ran with the details' buttons shown
     bool m_termWanted = true; // Simple mode's terminal, shown or not
     QLabel *m_connectRemotes = nullptr;
     QLabel *m_willDo = nullptr;

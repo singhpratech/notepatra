@@ -2242,9 +2242,13 @@ void GitToolWidget::fitPanes() {
     // the task row, and nothing below it (Activity and Terminal are tasks).
     const int handle = m_centerSplit->handleWidth();
     const int rowH = m_logInTasks && !m_taskRow->isHidden() ? m_taskRow->sizeHint().height() : 0;
-    const int stackWant = m_logInTasks ? rowH + qMax(histWant, filesWant)
+    // The task shown needs at least its own minimum (History's details
+    // keep their buttons below the list): the guide gets only what is left.
+    QWidget *taskPage = m_logInTasks ? m_taskStack->currentWidget() : nullptr;
+    const int pageMin = taskPage ? taskPage->minimumSizeHint().height() : 0;
+    const int stackWant = m_logInTasks ? rowH + qMax(pageMin, qMax(histWant, filesWant))
                                        : histWant + handle + filesWant;
-    const int stackMust = m_logInTasks ? rowH + qMax(histMust, filesWant)
+    const int stackMust = m_logInTasks ? rowH + qMax(pageMin, qMax(histMust, filesWant))
                                        : histMust + handle + filesWant;
     if (!m_bottomRolled && !m_logInTasks)
         m_bottomFullMin = m_bottomSplit->minimumSizeHint().height();
@@ -3095,6 +3099,12 @@ void GitToolWidget::showCommitDetails(const QString &oid) {
                        static_cast<QWidget *>(m_detBody), static_cast<QWidget *>(m_detFiles),
                        m_detButtons})
         w->setVisible(has);
+    // The buttons below the details came or went: History's minimum height
+    // changed, so the guide's share is worked out again.
+    if (m_detButtons->isVisibleTo(this) != m_detButtonsFitted) {
+        m_detButtonsFitted = m_detButtons->isVisibleTo(this);
+        scheduleFit();
+    }
     // Clear at once, so a click can't open a file of the commit shown before.
     m_detFiles->clear();
     if (!has)
