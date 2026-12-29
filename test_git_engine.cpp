@@ -1013,7 +1013,8 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 1300; ++i) {
             GitActivityEntry e;
             e.id = QString("id-%1").arg(i, 5, 10, QChar('0'));
-            e.time = QDateTime::currentDateTimeUtc();
+            // Older than the 14 days kept whatever the count.
+            e.time = QDateTime::currentDateTimeUtc().addDays(-30);
             e.title = "x";
             cap.append(e);
         }
@@ -1033,6 +1034,22 @@ int main(int argc, char **argv) {
                   .arg(capRe.entries().size())
                   .arg(capRe.entries().isEmpty() ? "" : capRe.entries().first().id));
         check("file is compacted (<= 1200 lines)", fileLines <= 1200, QString::number(fileLines));
+
+        // The last 14 days stay, past the 1000 cap: what Undo restores
+        // after a Discard is there at least that long.
+        GitActivityLog recent(base + "/cap/recent.jsonl");
+        for (int i = 0; i < 1100; ++i) {
+            GitActivityEntry e;
+            e.id = QString("r-%1").arg(i, 5, 10, QChar('0'));
+            e.time = QDateTime::currentDateTimeUtc().addDays(i < 50 ? -20 : -13);
+            e.title = "x";
+            recent.append(e);
+        }
+        const QStringList dropped = recent.takeDroppedIds();
+        check("past the cap, only entries older than 14 days are dropped",
+              recent.entries().size() == 1050 && recent.entries().first().id == "r-00050" &&
+                  dropped.size() == 50 && dropped.first() == "r-00000",
+              QString("%1 kept, %2 dropped").arg(recent.entries().size()).arg(dropped.size()));
     }
 
     std::printf("== init, restore a version, commit details, file at a revision, cancel ==\n");

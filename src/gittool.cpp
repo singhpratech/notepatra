@@ -1144,7 +1144,8 @@ QWidget *GitToolWidget::buildCenter() {
             return;
         confirm(tr("Discard all changes"),
                 tr("Throw away every change you have not committed, new files included? "
-                   "Notepatra keeps a copy first, so Undo in the activity log brings them back."),
+                   "Notepatra keeps a copy for at least 14 days, so Undo in Activity brings "
+                   "them back."),
                 tr("Discard"), true, [this, e](bool ok) {
                     if (ok && e)
                         run([e](bool, GitEngine::Done d) {
@@ -4233,8 +4234,8 @@ void GitToolWidget::onChangesContextMenu(const QPoint &pos) {
     menu.addSeparator();
     menu.addAction(tr("Discard changes..."), this, [this, e, path]() {
         confirm(tr("Discard changes"),
-                tr("Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings "
-                   "them back.")
+                tr("Throw away your changes to %1? Notepatra keeps a copy for at least 14 days, "
+                   "so Undo in Activity brings them back.")
                     .arg(path),
                 tr("Discard"), true, [this, e, path](bool ok) {
                     if (ok)
