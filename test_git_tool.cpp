@@ -1361,6 +1361,50 @@ int main(int argc, char **argv) {
         }
     }
 
+    std::printf("== a language switch measures the History headings again ==\n");
+    {
+        // The headings come from the model; the heading row keeps the height
+        // it measured until it is told they changed. After Korean, Hindi
+        // kept Korean's height and the guide fitted unlike a fresh start
+        // (test_i18n_live_switch on macOS). Two-line headings stand in for
+        // a taller script: the row must measure what a new one measures.
+        class TwoLineHeadings : public QTranslator {
+          public:
+            bool isEmpty() const override { return false; }
+            QString translate(const char *ctx, const char *source, const char *, int) const override {
+                if (qstrcmp(ctx, "GitHistoryModel") == 0 && qstrcmp(source, "Message") == 0)
+                    return QStringLiteral("Message\nsecond line");
+                return QString();
+            }
+        };
+        auto *hv = child<QTreeView>("historyView");
+        auto freshHeight = [hv]() { // a new heading row, styled as History's
+            auto *fresh = new QHeaderView(Qt::Horizontal, hv);
+            fresh->setModel(hv->model());
+            fresh->ensurePolished();
+            const int h = fresh->sizeHint().height();
+            delete fresh;
+            return h;
+        };
+        const int before = hv->header()->sizeHint().height();
+        check("History's heading row measures like a new one before the switch",
+              before == freshHeight(), QString("%1 vs %2").arg(before).arg(freshHeight()));
+        TwoLineHeadings two;
+        QCoreApplication::installTranslator(&two);
+        pump(60);
+        const int tall = freshHeight();
+        check("two-line headings are taller (the check below means something)", tall > before,
+              QString("%1 vs %2").arg(tall).arg(before));
+        check("after a language switch the heading row measures the new headings",
+              hv->header()->sizeHint().height() == tall,
+              QString("%1, a new row %2").arg(hv->header()->sizeHint().height()).arg(tall));
+        QCoreApplication::removeTranslator(&two);
+        pump(60);
+        check("switched back, the heading row is as tall as before",
+              hv->header()->sizeHint().height() == before,
+              QString("%1 vs %2").arg(hv->header()->sizeHint().height()).arg(before));
+    }
+
     std::printf("== a button waiting for its word looks off ==\n");
     {
         // Pressing a red Delete that ignores the click reads as broken: until

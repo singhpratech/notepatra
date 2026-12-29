@@ -2217,6 +2217,10 @@ void GitToolWidget::changeEvent(QEvent *e) {
         scheduleTextFit();
     if (e->type() != QEvent::LanguageChange || !m_historyModel)
         return;
+    // The History headings come from the model: tell the heading row, or
+    // it keeps the height it measured in the language before (Korean's in
+    // Hindi, and the guide then fitted unlike a fresh start).
+    emit m_historyModel->headerDataChanged(Qt::Horizontal, 0, m_historyModel->columnCount() - 1);
     // After the texts are swapped (the language switch walks the widgets
     // once this event is handled).
     scheduleTextFit();
