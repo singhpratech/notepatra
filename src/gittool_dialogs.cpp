@@ -669,6 +669,22 @@ GitConfirmDialog::GitConfirmDialog(QWidget *parent, const QString &title, const 
     msg->setMinimumWidth(360);
     row->addWidget(msg, 1);
     lay->addLayout(row);
+    if (dangerous) {
+        // Nothing dangerous happens on a stray click or Enter: the word
+        // has to be typed first.
+        m_word = tr("delete");
+        auto *ask = new QLabel(tr("Type %1 to go ahead:").arg(QStringLiteral("<b>%1</b>").arg(m_word)));
+        ask->setObjectName(QStringLiteral("confirmTypeLabel"));
+        ask->setTextFormat(Qt::RichText);
+        m_type = new QLineEdit;
+        m_type->setObjectName(QStringLiteral("confirmType"));
+        m_type->setAccessibleName(tr("Type %1 to go ahead").arg(m_word));
+        m_type->setToolTip(tr("This cannot be taken back with one click, so it asks for a "
+                              "word first."));
+        ask->setBuddy(m_type);
+        lay->addWidget(ask);
+        lay->addWidget(m_type);
+    }
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
     auto *cancel = makeButton(tr("Cancel"));
@@ -681,8 +697,20 @@ GitConfirmDialog::GitConfirmDialog(QWidget *parent, const QString &title, const 
     lay->addLayout(buttons);
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
     connect(ok, &QPushButton::clicked, this, &QDialog::accept);
+    if (m_type) {
+        ok->setEnabled(false);
+        ok->setToolTip(tr("Type %1 above first.").arg(m_word));
+        connect(m_type, &QLineEdit::textChanged, this, [this, ok](const QString &t) {
+            ok->setEnabled(t.trimmed().compare(m_word, Qt::CaseInsensitive) == 0);
+        });
+    }
     cancel->setFocus();
     enterPresses(this, dangerous ? cancel : ok);
+}
+
+void GitConfirmDialog::typeWord() {
+    if (m_type)
+        m_type->setText(m_word);
 }
 
 // ── One line of text ───────────────────────────────────────────────────
@@ -2007,7 +2035,23 @@ GitUndoDialog::GitUndoDialog(QWidget *parent, const GitActivityEntry &entry)
     prepare(this, tr("Undo: %1").arg(entry.title));
     setMinimumWidth(480);
     auto *lay = new QVBoxLayout(this);
-    lay->addWidget(new QLabel(tr("How should this be undone?")));
+    if (m_options.isEmpty()) {
+        // One way to undo: say what it does before it runs.
+        auto *what = new QLabel(tr("This puts things back as they were before:"));
+        what->setWordWrap(true);
+        lay->addWidget(what);
+        auto *which = new QLabel(entry.title);
+        which->setObjectName(QStringLiteral("undoWhat"));
+        which->setWordWrap(true);
+        QFont bf = which->font();
+        bf.setBold(true);
+        which->setFont(bf);
+        lay->addWidget(which);
+        if (!entry.explanation.isEmpty())
+            lay->addWidget(mutedLabel(entry.explanation));
+    } else {
+        lay->addWidget(new QLabel(tr("How should this be undone?")));
+    }
     m_group = new QButtonGroup(this);
     const GitUiPalette p = gitUiPalette();
     for (int i = 0; i < m_options.size(); ++i) {
@@ -2032,6 +2076,18 @@ GitUndoDialog::GitUndoDialog(QWidget *parent, const GitActivityEntry &entry)
     m_understood = new QCheckBox(tr("I understand, move the server back"));
     m_understood->setObjectName(QStringLiteral("undoUnderstood"));
     lay->addWidget(m_understood);
+    m_word = tr("undo");
+    auto *ask = new QLabel(tr("Type %1 to go ahead:").arg(QStringLiteral("<b>%1</b>").arg(m_word)));
+    ask->setObjectName(QStringLiteral("undoTypeLabel"));
+    ask->setTextFormat(Qt::RichText);
+    m_type = new QLineEdit;
+    m_type->setObjectName(QStringLiteral("undoType"));
+    m_type->setAccessibleName(tr("Type %1 to go ahead").arg(m_word));
+    m_type->setToolTip(tr("Undo changes your files or branches, so it asks for a word first."));
+    ask->setBuddy(m_type);
+    lay->addWidget(ask);
+    lay->addWidget(m_type);
+    connect(m_type, &QLineEdit::textChanged, this, [this]() { sync(); });
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
     auto *cancel = makeButton(tr("Cancel"));
@@ -2045,6 +2101,11 @@ GitUndoDialog::GitUndoDialog(QWidget *parent, const GitActivityEntry &entry)
             [this]() { sync(); });
     connect(m_understood, &QCheckBox::toggled, this, [this]() { sync(); });
     connect(m_ok, &QPushButton::clicked, this, [this]() {
+        if (m_options.isEmpty()) {
+            emit undoRequested(QString(), false);
+            accept();
+            return;
+        }
         const int i = m_group->checkedId();
         if (i < 0 || i >= m_options.size())
             return;
@@ -2061,7 +2122,12 @@ GitUndoDialog::GitUndoDialog(QWidget *parent, const GitActivityEntry &entry)
     if (auto *b = m_group->button(first))
         b->setChecked(true);
     sync();
-    enterPresses(this, m_ok);
+    // Enter never undoes by itself: the word is typed, then Undo is pressed.
+    enterPresses(this, cancel);
+}
+
+void GitUndoDialog::typeWord() {
+    m_type->setText(m_word);
 }
 
 void GitUndoDialog::choose(const QString &optionId) {
@@ -2083,7 +2149,9 @@ void GitUndoDialog::sync() {
     const bool dangerous = i >= 0 && i < m_options.size() && m_options[i].dangerous;
     m_warn->setVisible(dangerous);
     m_understood->setVisible(risky);
-    m_ok->setEnabled(i >= 0 && (!risky || m_understood->isChecked()));
+    const bool typed = m_type && m_type->text().trimmed().compare(m_word, Qt::CaseInsensitive) == 0;
+    m_ok->setEnabled(typed && (m_options.isEmpty() || (i >= 0 && (!risky || m_understood->isChecked()))));
+    m_ok->setToolTip(typed ? QString() : tr("Type %1 above first.").arg(m_word));
     m_ok->setProperty("role", dangerous ? QStringLiteral("dangerSolid") : QStringLiteral("primary"));
     repolish(m_ok);
 }

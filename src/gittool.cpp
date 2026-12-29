@@ -3770,11 +3770,28 @@ void GitToolWidget::undoEntry(const QString &entryId) {
         dlg->open();
         return;
     }
-    run([e, entryId](bool c, GitEngine::Done d) {
-        if (e)
-            e->undo(entryId, QString(), c, GitSource::Button, d);
-    },
-        {}, tr("Undo"), tr("Undo anyway"));
+    // One way to undo: the dialog still says what it puts back and asks
+    // for the word, so Undo never runs on a stray click. (With a confirm
+    // hook, the hook answers.)
+    auto go = [this, e, entryId]() {
+        run([e, entryId](bool c, GitEngine::Done d) {
+            if (e)
+                e->undo(entryId, QString(), c, GitSource::Button, d);
+        },
+            {}, tr("Undo"), tr("Undo anyway"));
+    };
+    if (m_confirm) {
+        m_confirm(tr("Undo: %1").arg(entry->title),
+                  tr("This puts things back as they were before: %1").arg(entry->title),
+                  tr("Undo"), false, [go](bool yes) {
+                      if (yes)
+                          go();
+                  });
+        return;
+    }
+    auto *dlg = new GitUndoDialog(this, *entry);
+    connect(dlg, &GitUndoDialog::undoRequested, this, [go](const QString &, bool) { go(); });
+    dlg->open();
 }
 
 // ── Terminal ───────────────────────────────────────────────────────────
