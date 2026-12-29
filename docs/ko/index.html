@@ -287,7 +287,7 @@
         <div class="hero-badge">v0.1.142 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>AI 시대를 위해 만든 코드 편집기</h1>
         <p>C++와 Rust로 만든 네이티브 앱, 약 23 MB, Electron 없음. 238가지 파일 형식, 82개 언어 렉서. <strong>기본은 로컬 AI</strong>이며 클라우드 LLM은 원할 때만 씁니다. 무료이고 원격 측정도 없습니다.</p>
-        <p class="hero-new"><span>v0.1.142 새 기능:</span> <a href="#versions">어느 폴더에 있든 내 SSH 키를, 암호 문구와 함께</a> · 양자 내성 비밀번호</p>
+        <p class="hero-new"><span>v0.1.142 새 기능:</span> <a href="#password-generator">양자 내성 비밀번호</a> · <a href="#versions">어느 폴더에 있든 내 SSH 키를, 암호 문구와 함께</a></p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="운영 체제별 설치 명령">
@@ -681,10 +681,10 @@
             </div>
             <!-- Password Generator — the v0.1.129 headline, now slot 2.
                  Only the current release carries a NEW pill — see stale-text-check. -->
-            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+            <div class="feature-card" id="password-generator" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-purple">🔒</div>
-                <h3>비밀번호 생성기 — 비밀번호, 암호 문구, SSH 키 </h3>
-                <p>탭 하나에 왼쪽 레일로 나뉜 세 페이지, <strong>비밀번호</strong>, <strong>암호 문구</strong>, <strong>SSH 키</strong>가 있습니다(<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>). 비밀번호는 셸에서 안전한 기호 집합에서 뽑고, 암호 문구는 바이너리에 내장된 2,048개 단어 목록에서 뽑습니다(단어당 11비트). <strong>SSH 키</strong>는 실제 OpenSSH 키 쌍을 만듭니다. <strong>Ed25519</strong>, ECDSA P-256 / P-384, RSA 3072 / 4096을 지원하며, 원하면 암호 문구를 지정해 <code>ssh-keygen</code>과 같은 방식으로 키를 암호화할 수 있고, 주석은 기본적으로 비워 두며(<code>user@host</code> 유출 없음), 개인 키는 요청할 때까지 숨겨 둡니다. <strong>저장</strong>은 쓰기 전에 <code>0600</code> 권한을 설정하고 기존 파일을 절대 덮어쓰지 않습니다. 비트 수 표시는 점수가 아니라 실제 계산값입니다. 모든 난수는 Rust 코어를 거쳐 OS의 난수 소스에서 가져오며, 아무것도 저장하거나 AI 백엔드로 보내지 않고 MCP에도 보이지 않습니다. Lite를 포함한 모든 빌드에서 오프라인으로 작동합니다.</p>
+                <h3>비밀번호 생성기 — 비밀번호, 암호 문구, SSH 키 <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">양자 내성 · v0.1.142</span></h3>
+                <p><strong>양자 내성:</strong> 비트 수 아래 두 번째 줄에 양자 컴퓨터에 대해 남는 비트 수가 표시되고(Grover 탐색은 이를 절반으로 줄입니다), <strong>양자 내성</strong> 버튼은 256비트에 도달하는 가장 짧은 비밀번호로 설정합니다: 네 가지 문자 집합을 모두 쓰면 40자, 또는 24단어. 탭 하나에 왼쪽 레일로 나뉜 세 페이지, <strong>비밀번호</strong>, <strong>암호 문구</strong>, <strong>SSH 키</strong>가 있습니다(<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>). 비밀번호는 셸에서 안전한 기호 집합에서 뽑고, 암호 문구는 바이너리에 내장된 2,048개 단어 목록에서 뽑습니다(단어당 11비트). <strong>SSH 키</strong>는 실제 OpenSSH 키 쌍을 만듭니다. <strong>Ed25519</strong>, ECDSA P-256 / P-384, RSA 3072 / 4096을 지원하며, 원하면 암호 문구를 지정해 <code>ssh-keygen</code>과 같은 방식으로 키를 암호화할 수 있고, 주석은 기본적으로 비워 두며(<code>user@host</code> 유출 없음), 개인 키는 요청할 때까지 숨겨 둡니다. <strong>저장</strong>은 쓰기 전에 <code>0600</code> 권한을 설정하고 기존 파일을 절대 덮어쓰지 않습니다. 비트 수 표시는 점수가 아니라 실제 계산값입니다. 모든 난수는 Rust 코어를 거쳐 OS의 난수 소스에서 가져오며, 아무것도 저장하거나 AI 백엔드로 보내지 않고 MCP에도 보이지 않습니다. Lite를 포함한 모든 빌드에서 오프라인으로 작동합니다.</p>
             </div>
             <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
                  grid leads with it. Same Clay-orange halo as the other

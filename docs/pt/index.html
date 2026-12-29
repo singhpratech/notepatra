@@ -287,7 +287,7 @@
         <div class="hero-badge">v0.1.142 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>O editor de código feito para a era da IA</h1>
         <p>Nativo, em C++ e Rust, ~23 MB, sem Electron. 238 tipos de arquivo, 82 analisadores léxicos. <strong>IA local por padrão</strong>; LLMs na nuvem só se você ativar. Gratuito e sem telemetria.</p>
-        <p class="hero-new"><span>Novidades da v0.1.142:</span> <a href="#versions">Sua chave SSH de qualquer pasta, com a frase secreta</a> · senhas pós-quânticas</p>
+        <p class="hero-new"><span>Novidades da v0.1.142:</span> <a href="#password-generator">Senhas pós-quânticas</a> · <a href="#versions">Sua chave SSH de qualquer pasta, com a frase secreta</a></p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Comando de instalação por sistema operacional">
@@ -681,10 +681,10 @@
             </div>
             <!-- Password Generator — the v0.1.129 headline, now slot 2.
                  Only the current release carries a NEW pill — see stale-text-check. -->
-            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+            <div class="feature-card" id="password-generator" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-purple">🔒</div>
-                <h3>Gerador de senhas — senhas, frases secretas, chaves SSH </h3>
-                <p>Uma aba, três páginas numa barra lateral à esquerda — <strong>Senha</strong>, <strong>Frase secreta</strong>, <strong>Chave SSH</strong> (<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>). As senhas usam um conjunto de símbolos seguro para o shell; as frases secretas, uma lista de 2.048 palavras compilada no binário (11 bits por palavra). <strong>Chave SSH</strong> gera um par OpenSSH de verdade — <strong>Ed25519</strong>, ECDSA P-256 / P-384, RSA 3072 / 4096 — com uma frase secreta opcional, criptografada do mesmo jeito que o <code>ssh-keygen</code> faz, comentário vazio por padrão (sem vazar <code>user@host</code>), a chave privada oculta até você pedir e o botão <strong>Salvar</strong>, que define <code>0600</code> antes de gravar e nunca sobrescreve. A contagem de bits é um cálculo real, não uma nota. Cada sorteio vem da fonte aleatória do sistema operacional, pelo núcleo em Rust; nada é armazenado, enviado a um back-end de IA ou visível para o MCP. Offline, em todas as versões, inclusive a Lite.</p>
+                <h3>Gerador de senhas — senhas, frases secretas, chaves SSH <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">PÓS-QUÂNTICA · v0.1.142</span></h3>
+                <p><strong>Pós-quântica:</strong> uma segunda linha abaixo do número de bits mostra quantos bits restam contra um computador quântico (a busca de Grover os corta pela metade), e o botão <strong>Pós-quântica</strong> define a senha mais curta que chega a 256 bits: 40 caracteres com os quatro conjuntos, ou 24 palavras. Uma aba, três páginas numa barra lateral à esquerda — <strong>Senha</strong>, <strong>Frase secreta</strong>, <strong>Chave SSH</strong> (<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>). As senhas usam um conjunto de símbolos seguro para o shell; as frases secretas, uma lista de 2.048 palavras compilada no binário (11 bits por palavra). <strong>Chave SSH</strong> gera um par OpenSSH de verdade — <strong>Ed25519</strong>, ECDSA P-256 / P-384, RSA 3072 / 4096 — com uma frase secreta opcional, criptografada do mesmo jeito que o <code>ssh-keygen</code> faz, comentário vazio por padrão (sem vazar <code>user@host</code>), a chave privada oculta até você pedir e o botão <strong>Salvar</strong>, que define <code>0600</code> antes de gravar e nunca sobrescreve. A contagem de bits é um cálculo real, não uma nota. Cada sorteio vem da fonte aleatória do sistema operacional, pelo núcleo em Rust; nada é armazenado, enviado a um back-end de IA ou visível para o MCP. Offline, em todas as versões, inclusive a Lite.</p>
             </div>
             <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
                  grid leads with it. Same Clay-orange halo as the other

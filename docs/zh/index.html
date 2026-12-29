@@ -287,7 +287,7 @@
         <div class="hero-badge">v0.1.142 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>为 AI 时代打造的代码编辑器</h1>
         <p>C++ 与 Rust 编写的原生程序，约 23 MB，不用 Electron。支持 238 种文件类型、82 种语言词法分析器。<strong>默认使用本地 AI</strong>，云端大模型只在你开启后使用。免费，无遥测。</p>
-        <p class="hero-new"><span>v0.1.142 新功能：</span> <a href="#versions">任意文件夹中的 SSH 密钥，连同其口令</a> · 抗量子密码</p>
+        <p class="hero-new"><span>v0.1.142 新功能：</span> <a href="#password-generator">抗量子密码</a> · <a href="#versions">任意文件夹中的 SSH 密钥，连同其口令</a></p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="按操作系统选择安装命令">
@@ -673,10 +673,10 @@
             </div>
             <!-- Password Generator — the v0.1.129 headline, now slot 2.
                  Only the current release carries a NEW pill — see stale-text-check. -->
-            <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
+            <div class="feature-card" id="password-generator" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-purple">🔒</div>
-                <h3>密码生成器——密码、口令、SSH 密钥 </h3>
-                <p>一个标签页，左侧导航栏上三个页面——<strong>密码</strong>、<strong>口令</strong>、<strong>SSH 密钥</strong>（<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>）。密码取自对 shell 安全的符号集；口令取自编译进程序的 2048 词词表（每个词 11 位）。<strong>SSH 密钥</strong>页面生成真正的 OpenSSH 密钥对——<strong>Ed25519</strong>、ECDSA P-256 / P-384、RSA 3072 / 4096——可选的口令按 <code>ssh-keygen</code> 的方式加密，注释默认为空（不会泄露 <code>user@host</code>），私钥在你要求查看之前保持隐藏，<strong>保存</strong>时先设置 <code>0600</code> 权限再写入，并且从不覆盖已有文件。显示的位数是真实的熵值计算，不是打分。所有随机数都通过 Rust 核心取自操作系统的随机源；不存储任何内容，不发送给 AI 后端，MCP 也看不到。离线运行，所有版本（包括 Lite）都有。</p>
+                <h3>密码生成器——密码、口令、SSH 密钥 <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">抗量子 · v0.1.142</span></h3>
+                <p><strong>抗量子：</strong>位数下方的第二行显示面对量子计算机还剩多少位（Grover 搜索会将其减半）；<strong>抗量子</strong>按钮会设置达到 256 位的最短密码：使用全部四种字符集时为 40 个字符，或 24 个词。一个标签页，左侧导航栏上三个页面——<strong>密码</strong>、<strong>口令</strong>、<strong>SSH 密钥</strong>（<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>）。密码取自对 shell 安全的符号集；口令取自编译进程序的 2048 词词表（每个词 11 位）。<strong>SSH 密钥</strong>页面生成真正的 OpenSSH 密钥对——<strong>Ed25519</strong>、ECDSA P-256 / P-384、RSA 3072 / 4096——可选的口令按 <code>ssh-keygen</code> 的方式加密，注释默认为空（不会泄露 <code>user@host</code>），私钥在你要求查看之前保持隐藏，<strong>保存</strong>时先设置 <code>0600</code> 权限再写入，并且从不覆盖已有文件。显示的位数是真实的熵值计算，不是打分。所有随机数都通过 Rust 核心取自操作系统的随机源；不存储任何内容，不发送给 AI 后端，MCP 也看不到。离线运行，所有版本（包括 Lite）都有。</p>
             </div>
             <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
                  grid leads with it. Same Clay-orange halo as the other

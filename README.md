@@ -150,7 +150,7 @@ Rust memory-mapped loading opens files up to **~1.86 GB** fully; anything larger
 
 ### A full toolbox, no plugins needed
 
-- **Password Generator and Key Gen:** passwords, passphrases from a built-in 2,048-word list, and real OpenSSH key pairs (Ed25519, ECDSA, RSA) from the operating system's random source. Nothing is kept unless you save it, and nothing reaches AI or MCP.
+- **Password Generator and Key Gen:** passwords, passphrases from a built-in 2,048-word list, and real OpenSSH key pairs (Ed25519, ECDSA, RSA) from the operating system's random source. **Quantum-safe** in one click: 256 bits (40 characters or 24 words), with the bits left against a quantum computer shown under the strength. Nothing is kept unless you save it, and nothing reaches AI or MCP.
 - **Fixers and formatters:** JSON Fix + Format, HTML and SQL formatters and the Bracket fixer, each listing every change with line and column.
 - **Encode, hash, convert:** Base64 and URL encode/decode; MD5, SHA-1, SHA-256 and SHA-512; case conversion; sort and de-duplicate lines; ISO 8601 timestamps.
 - **And more:** side-by-side Compare, a REST client for `.http` files, a Hex editor, Markdown tools and a crosshair pixel measure.
