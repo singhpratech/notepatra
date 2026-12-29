@@ -292,11 +292,19 @@ class GitMergeDialog : public QDialog {
     QListWidget *list() const {
         return m_list;
     }
+    // What the chosen branch brings in: its commits that yours lacks
+    // (newest first, at most a screenful; `more` when there are others).
+    void setPreview(const QString &branch, const QStringList &subjects, bool more,
+                    const QString &error = QString());
+    QString previewText() const;
   signals:
     void mergeRequested(const QString &ref);
+    void branchChosen(const QString &ref); // asks for its preview
 
   private:
     QListWidget *m_list = nullptr;
+    QLabel *m_preview = nullptr;
+    QString m_current;
 };
 
 // Rewrite history: reword, squash, drop, reorder, split, with a preview.

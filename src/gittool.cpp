@@ -45,6 +45,7 @@
 #include <QRegularExpression>
 #include <QResizeEvent>
 #include <QScrollArea>
+#include <QListWidget>
 #include <QScrollBar>
 #include <QSet>
 #include <QSettings>
@@ -125,6 +126,93 @@ protected:
 private:
     QAbstractItemView *m_view;
     std::function<void()> m_enter;
+};
+
+// A "⋯" button at the right end of the row under the mouse (or, with the
+// mouse elsewhere, the selected row): the same menu as a right-click, for
+// people who never right-click. One button per list, moved to the row.
+class GitRowMenuButton : public QObject {
+public:
+    explicit GitRowMenuButton(QAbstractItemView *view) : QObject(view), m_view(view) {
+        m_btn = new QToolButton(view->viewport());
+        m_btn->setObjectName(view->objectName() + QStringLiteral("RowMenu"));
+        m_btn->setText(QString(QChar(0x22EF)));
+        m_btn->setToolTip(QCoreApplication::translate(
+            "GitToolWidget", "What you can do with this row (the same menu as a right-click)"));
+        m_btn->setAccessibleName(QCoreApplication::translate("GitToolWidget", "Row menu"));
+        m_btn->setAutoRaise(true);
+        m_btn->setFocusPolicy(Qt::NoFocus); // keyboards have Shift+F10 and the Menu key
+        m_btn->hide();
+        view->viewport()->setMouseTracking(true);
+        view->viewport()->installEventFilter(this);
+        QObject::connect(view->verticalScrollBar(), &QScrollBar::valueChanged, this,
+                         [this]() { place(); });
+        if (view->selectionModel())
+            QObject::connect(view->selectionModel(), &QItemSelectionModel::currentChanged, this,
+                             [this]() { place(); });
+        QObject::connect(m_btn, &QToolButton::clicked, this, [this]() {
+            const QModelIndex row = shownRow();
+            if (!row.isValid())
+                return;
+            m_view->setCurrentIndex(row);
+            const QRect r = rowRect(row);
+            // A point on the row, at the button: the menu opens there.
+            emit m_view->customContextMenuRequested(QPoint(m_btn->x(), r.center().y()));
+        });
+    }
+
+protected:
+    bool eventFilter(QObject *, QEvent *ev) override {
+        switch (ev->type()) {
+        case QEvent::MouseMove: {
+            const QPoint p = static_cast<QMouseEvent *>(ev)->pos();
+            if (!m_btn->isVisible() || !m_btn->geometry().contains(p))
+                m_hover = QPersistentModelIndex(m_view->indexAt(p));
+            place();
+            break;
+        }
+        case QEvent::Leave:
+            if (!m_btn->underMouse())
+                m_hover = QPersistentModelIndex();
+            place();
+            break;
+        case QEvent::Resize:
+        case QEvent::Show:
+            place();
+            break;
+        default:
+            break;
+        }
+        return false;
+    }
+
+private:
+    QModelIndex shownRow() const {
+        const QModelIndex i = m_hover.isValid() ? QModelIndex(m_hover) : m_view->currentIndex();
+        return i.isValid() ? i.sibling(i.row(), 0) : QModelIndex();
+    }
+    QRect rowRect(const QModelIndex &row) const {
+        QRect r = m_view->visualRect(row);
+        r.setLeft(0);
+        r.setRight(m_view->viewport()->width() - 1);
+        return r;
+    }
+    void place() {
+        const QModelIndex row = shownRow();
+        const QRect r = row.isValid() ? rowRect(row) : QRect();
+        if (!r.isValid() || !m_view->viewport()->rect().intersects(r)) {
+            m_btn->hide();
+            return;
+        }
+        const int h = qMax(16, qMin(r.height() - 2, m_btn->sizeHint().height()));
+        const int w = qMax(h, m_btn->sizeHint().width());
+        m_btn->setGeometry(r.right() - w - 2, r.top() + (r.height() - h) / 2, w, h);
+        m_btn->show();
+        m_btn->raise();
+    }
+    QAbstractItemView *m_view;
+    QToolButton *m_btn = nullptr;
+    QPersistentModelIndex m_hover;
 };
 
 QPushButton *button(const QString &text, const QString &tip, const QString &name,
@@ -1166,6 +1254,7 @@ QWidget *GitToolWidget::buildSidebar() {
         else
             onSidebarContextMenu(m_sidebar->visualItemRect(it).center());
     });
+    new GitRowMenuButton(m_sidebar);
 
     auto *nbw = new QWidget;
     auto *nb = new GitFlowLayout(nbw);
@@ -1353,6 +1442,7 @@ QWidget *GitToolWidget::buildCenter() {
     connect(m_history, &QTreeView::customContextMenuRequested, this,
             &GitToolWidget::onHistoryContextMenu);
     new GitRowKeys(m_history, {}); // Shift+F10: the commit's menu
+    new GitRowMenuButton(m_history);
     split->addWidget(hist);
 
     // Working changes + commit
@@ -1454,6 +1544,7 @@ QWidget *GitToolWidget::buildCenter() {
             openWorkingFileDiff(it->data(0, RolePath).toString(), it->data(0, RoleStatus).toChar(),
                                 it->data(0, RoleUntracked).toBool());
     });
+    new GitRowMenuButton(m_changes);
     m_commitMsg = new QPlainTextEdit;
     m_commitMsg->setObjectName(QStringLiteral("commitMessage"));
     m_commitMsg->setPlaceholderText(tr("Describe what you changed"));
@@ -2861,20 +2952,13 @@ void GitToolWidget::fillChanges() {
     QString will;
     if (n > 0 && !m_statusFailed) {
         if (ticked == 0 || ticked == n)
-            will = n == 1 ? tr("Commit will save the changed file as a new version on %1.")
-                                .arg(onBranch)
-                          : tr("Commit will save all %1 changed files as a new version on %2.")
-                                .arg(n)
-                                .arg(onBranch);
+            will = tr("Commit will save %n changed file(s) as a new version on %1.", nullptr, n)
+                       .arg(onBranch);
         else
-            will = ticked == 1
-                       ? tr("Commit will save the ticked file as a new version on %1; the other "
-                            "changes stay as they are.")
-                             .arg(onBranch)
-                       : tr("Commit will save the %1 ticked files as a new version on %2; the "
-                            "other changes stay as they are.")
-                             .arg(ticked)
-                             .arg(onBranch);
+            will = tr("Commit will save %n ticked file(s) as a new version on %1; the other "
+                      "changes stay as they are.",
+                      nullptr, ticked)
+                       .arg(onBranch);
         const QString remote = currentRemote();
         if (!remote.isEmpty())
             will += QLatin1Char(' ') +
@@ -3524,6 +3608,28 @@ void GitToolWidget::showMergeDialog() {
     }
     auto *dlg = new GitMergeDialog(this, m_status.branch, names);
     connect(dlg, &GitMergeDialog::mergeRequested, this, &GitToolWidget::mergeBranch);
+    // The preview: the chosen branch's commits that yours doesn't have.
+    QPointer<GitMergeDialog> dp(dlg);
+    QPointer<GitEngine> e = m_engine;
+    auto preview = [dp, e](const QString &branch) {
+        if (!e || !dp)
+            return;
+        GitLogQuery q;
+        q.allRefs = false;
+        q.ref = QStringLiteral("HEAD..") + branch; // branch names can't hold ".."
+        q.limit = 8;
+        e->log(q, [dp, branch](const GitLogPage &page) {
+            if (!dp)
+                return;
+            QStringList subjects;
+            for (const GitCommitInfo &c : page.commits)
+                subjects << c.subject;
+            dp->setPreview(branch, subjects, page.hasMore, page.error);
+        });
+    };
+    connect(dlg, &GitMergeDialog::branchChosen, this, preview);
+    if (QListWidgetItem *it = dlg->list()->currentItem())
+        preview(it->text());
     dlg->open();
 }
 

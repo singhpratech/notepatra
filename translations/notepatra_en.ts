@@ -340,7 +340,7 @@
 <context>
     <name>GitEngine</name>
     <message numerus="yes">
-        <location filename="../src/git_engine.cpp" line="+2469"/>
+        <location filename="../src/git_engine.cpp" line="+2496"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>The server didn&apos;t answer within %n second. Check the address and your network, then try again.</numerusform>
@@ -485,6 +485,25 @@
     </message>
 </context>
 <context>
+    <name>GitMergeDialog</name>
+    <message numerus="yes">
+        <location filename="../src/gittool_dialogs.cpp" line="+1590"/>
+        <source>This brings in more than %n commit(s), the newest first:</source>
+        <translation>
+            <numerusform>This brings in more than %n commit, the newest first:</numerusform>
+            <numerusform>This brings in more than %n commits, the newest first:</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>This brings in %n commit(s):</source>
+        <translation>
+            <numerusform>This brings in %n commit:</numerusform>
+            <numerusform>This brings in %n commits:</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>GitOfficeDiff</name>
     <message numerus="yes">
         <source>renamed, %n cell(s) changed</source>
@@ -560,7 +579,7 @@
 <context>
     <name>GitToolWidget</name>
     <message numerus="yes">
-        <location filename="../src/gittool.cpp" line="+253"/>
+        <location filename="../src/gittool.cpp" line="+344"/>
         <source>%n minute(s) ago</source>
         <translation>
             <numerusform>%n minute ago</numerusform>
@@ -584,7 +603,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+568"/>
+        <location line="+606"/>
         <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
         <translation>
             <numerusform>%n file still has conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</numerusform>
@@ -592,7 +611,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1016"/>
+        <location line="+1247"/>
         <source>%n commit(s) loaded, more as you scroll</source>
         <translation>
             <numerusform>%n commit loaded, more as you scroll</numerusform>
@@ -608,7 +627,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+530"/>
+        <location line="+536"/>
         <source>%n file(s) changed since the last version.</source>
         <translation>
             <numerusform>%n file changed since the last version.</numerusform>
@@ -616,7 +635,23 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+315"/>
+        <location line="+217"/>
+        <source>Commit will save %n changed file(s) as a new version on %1.</source>
+        <translation>
+            <numerusform>Commit will save the %n changed file as a new version on %1.</numerusform>
+            <numerusform>Commit will save all %n changed files as a new version on %1.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Commit will save %n ticked file(s) as a new version on %1; the other changes stay as they are.</source>
+        <translation>
+            <numerusform>Commit will save the %n ticked file as a new version on %1; the other changes stay as they are.</numerusform>
+            <numerusform>Commit will save the %n ticked files as a new version on %1; the other changes stay as they are.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+144"/>
         <source>and %n more file(s)</source>
         <translation>
             <numerusform>and %n more file</numerusform>
@@ -624,7 +659,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+123"/>
+        <location line="+129"/>
         <source>%n file(s) in this version</source>
         <translation>
             <numerusform>%n file in this version</numerusform>

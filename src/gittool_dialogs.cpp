@@ -29,6 +29,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QRegularExpression>
 #include <QSplitter>
 #include <QSet>
 #include <QSignalBlocker>
@@ -609,16 +610,34 @@ void gitKeepFitted(QDialog *d) {
 
 namespace {
 
+// The confirmation word: the one shown (in the interface language), or the
+// English one, which every keyboard can type without an input method.
+// Spaces don't count: "실행 취소" and "실행취소" are the same word.
+bool typedWordMatches(const QString &typed, const QString &word, const QString &english) {
+    auto plain = [](const QString &x) {
+        QString out = x.normalized(QString::NormalizationForm_C);
+        out.remove(QRegularExpression(QStringLiteral("\\s+")));
+        return out;
+    };
+    const QString t = plain(typed);
+    return (!word.isEmpty() && t.compare(plain(word), Qt::CaseInsensitive) == 0) ||
+           t.compare(english, Qt::CaseInsensitive) == 0;
+}
+
 QPushButton *makeButton(const QString &text, const QString &role = QString()) {
     auto *b = new QPushButton(text);
     if (!role.isEmpty())
         b->setProperty("role", role);
     b->setAutoDefault(false);
-    // Every button says what it does when hovered; Cancel always means this.
-    if (text == QCoreApplication::translate("GitDialogs", "Cancel") ||
-        text == GitConfirmDialog::tr("Cancel"))
-        b->setToolTip(QCoreApplication::translate("GitDialogs",
-                                                   "Close this without changing anything."));
+    return b;
+}
+
+// Cancel: every button says what it does when hovered, and Cancel always
+// means this.
+QPushButton *makeCancel(const QString &text) {
+    QPushButton *b = makeButton(text);
+    b->setToolTip(QCoreApplication::translate("GitDialogs",
+                                               "Close this without changing anything."));
     return b;
 }
 
@@ -679,7 +698,7 @@ GitConfirmDialog::GitConfirmDialog(QWidget *parent, const QString &title, const 
         // Nothing dangerous happens on a stray click or Enter: the word
         // has to be typed first.
         m_word = tr("delete");
-        auto *ask = new QLabel(tr("Type %1 to go ahead:").arg(QStringLiteral("<b>%1</b>").arg(m_word)));
+        auto *ask = new QLabel(tr("Type %1 to go ahead:").arg(QStringLiteral("<b>%1</b>").arg(m_word.toHtmlEscaped())));
         ask->setObjectName(QStringLiteral("confirmTypeLabel"));
         ask->setTextFormat(Qt::RichText);
         m_type = new QLineEdit;
@@ -693,7 +712,7 @@ GitConfirmDialog::GitConfirmDialog(QWidget *parent, const QString &title, const 
     }
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     cancel->setObjectName(QStringLiteral("confirmCancel"));
     auto *ok = makeButton(okLabel, dangerous ? QStringLiteral("dangerSolid")
                                              : QStringLiteral("primary"));
@@ -707,7 +726,7 @@ GitConfirmDialog::GitConfirmDialog(QWidget *parent, const QString &title, const 
         ok->setEnabled(false);
         ok->setToolTip(tr("Type %1 above first.").arg(m_word));
         connect(m_type, &QLineEdit::textChanged, this, [this, ok](const QString &t) {
-            ok->setEnabled(t.trimmed().compare(m_word, Qt::CaseInsensitive) == 0);
+            ok->setEnabled(typedWordMatches(t, m_word, QStringLiteral("delete")));
         });
     }
     cancel->setFocus();
@@ -789,7 +808,7 @@ GitTrustHostDialog::GitTrustHostDialog(QWidget *parent, const GitSsh::HostScan &
                                      "is asked for, if it has one.")));
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     cancel->setObjectName(QStringLiteral("trustCancel"));
     cancel->setToolTip(tr("Don't connect. Nothing is changed."));
     auto *ok = makeButton(tr("Trust and continue"), QStringLiteral("primary"));
@@ -823,7 +842,7 @@ GitTextDialog::GitTextDialog(QWidget *parent, const QString &title, const QStrin
     lay->addWidget(m_edit);
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     auto *ok = makeButton(tr("OK"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("textOk"));
     ok->setToolTip(tr("Use what you typed above."));
@@ -1099,7 +1118,7 @@ GitPassphraseDialog::GitPassphraseDialog(QWidget *parent,
     lay->addWidget(m_error);
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     cancel->setObjectName(QStringLiteral("passphraseCancel"));
     cancel->setToolTip(tr("Don't unlock the key: this connection fails."));
     auto *ok = makeButton(tr("Unlock"), QStringLiteral("primary"));
@@ -1196,7 +1215,7 @@ GitSshKeyDialog::GitSshKeyDialog(QWidget *parent, const QString &current) : QDia
     lay->addWidget(m_picker);
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     cancel->setToolTip(tr("Close without changing anything."));
     auto *ok = makeButton(tr("Use this key"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("sshKeyOk"));
@@ -1381,7 +1400,7 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
                              "without changing anything."));
     buttons->addWidget(m_testBtn);
     buttons->addStretch();
-    m_cancelBtn = makeButton(tr("Cancel"));
+    m_cancelBtn = makeCancel(tr("Cancel"));
     m_cancelBtn->setObjectName(QStringLiteral("connectCancel"));
     m_cancelBtn->setToolTip(tr("Close without changing anything."));
     m_okBtn = makeButton(mode == Clone ? tr("Clone") : tr("Connect"), QStringLiteral("primary"));
@@ -1549,6 +1568,36 @@ void GitConnectDialog::setProgress(const QString &text, int percent) {
 
 // ── Merge ──────────────────────────────────────────────────────────────
 
+void GitMergeDialog::setPreview(const QString &branch, const QStringList &subjects, bool more,
+                                const QString &error) {
+    if (!m_list->currentItem() || m_list->currentItem()->text() != branch)
+        return; // an answer for a branch no longer chosen
+    if (!error.isEmpty()) {
+        m_preview->setText(tr("Couldn't see what %1 brings in: %2")
+                               .arg(branch.toHtmlEscaped(), error.toHtmlEscaped()));
+        return;
+    }
+    if (subjects.isEmpty()) {
+        m_preview->setText(tr("Nothing to bring in: %1 already has everything in %2.")
+                               .arg(QStringLiteral("<b>%1</b>").arg(m_current.toHtmlEscaped()),
+                                    branch.toHtmlEscaped()));
+        return;
+    }
+    QString list;
+    for (const QString &s : subjects)
+        list += QStringLiteral("<li>%1</li>").arg(s.toHtmlEscaped());
+    const QString head =
+        more ? tr("This brings in more than %n commit(s), the newest first:", nullptr,
+                  subjects.size())
+             : tr("This brings in %n commit(s):", nullptr, subjects.size());
+    m_preview->setText(head + QStringLiteral("<ul style=\"margin: 2px 0 0 0\">") + list +
+                       QStringLiteral("</ul>"));
+}
+
+QString GitMergeDialog::previewText() const {
+    return m_preview ? m_preview->text() : QString();
+}
+
 GitMergeDialog::GitMergeDialog(QWidget *parent, const QString &current,
                                const QStringList &branches)
     : QDialog(parent) {
@@ -1565,11 +1614,28 @@ GitMergeDialog::GitMergeDialog(QWidget *parent, const QString &current,
     if (m_list->count() > 0)
         m_list->setCurrentRow(0);
     lay->addWidget(m_list, 1);
+    // What comes in, before Merge is pressed.
+    m_current = current;
+    m_preview = new QLabel;
+    m_preview->setObjectName(QStringLiteral("mergePreview"));
+    m_preview->setWordWrap(true);
+    m_preview->setTextFormat(Qt::RichText);
+    m_preview->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    if (m_list->currentItem())
+        m_preview->setText(
+            tr("Looking at what %1 brings in...").arg(m_list->currentItem()->text().toHtmlEscaped()));
+    lay->addWidget(m_preview);
+    connect(m_list, &QListWidget::currentTextChanged, this, [this](const QString &b) {
+        if (b.isEmpty())
+            return;
+        m_preview->setText(tr("Looking at what %1 brings in...").arg(b.toHtmlEscaped()));
+        emit branchChosen(b);
+    });
     lay->addWidget(mutedLabel(tr("Git joins the two lines of work. If both changed the same "
                                  "lines you choose which to keep, and Undo puts things back.")));
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     auto *ok = makeButton(tr("Merge"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("mergeOk"));
     ok->setToolTip(tr("Bring the chosen branch's commits into yours. Undo in Activity takes the "
@@ -1743,7 +1809,7 @@ GitRewriteDialog::GitRewriteDialog(QWidget *parent, const QVector<GitCommitInfo>
     m_revert->hide();
     buttons->addWidget(m_revert);
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     m_run = makeButton(tr("Rewrite history"), QStringLiteral("primary"));
     m_run->setObjectName(QStringLiteral("rewriteRun"));
     m_run->setToolTip(tr("Rewrite the commits as shown above. Undo in Activity puts the old "
@@ -2049,7 +2115,7 @@ GitResetDialog::GitResetDialog(QWidget *parent, const QString &shortOid, const Q
     lay->addWidget(m_warn);
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     auto *ok = makeButton(tr("Reset"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("resetOk"));
     ok->setToolTip(tr("Move your branch to this commit as chosen above. A copy of your files is "
@@ -2110,7 +2176,7 @@ GitTagDialog::GitTagDialog(QWidget *parent, const QString &shortOid) : QDialog(p
                                  "number. Push the tag to share it.")));
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     auto *ok = makeButton(tr("Create tag"), QStringLiteral("primary"));
     ok->setObjectName(QStringLiteral("tagOk"));
     ok->setToolTip(tr("Name this commit. Push the tag to share it."));
@@ -2178,7 +2244,7 @@ GitUndoDialog::GitUndoDialog(QWidget *parent, const GitActivityEntry &entry)
     m_understood->setObjectName(QStringLiteral("undoUnderstood"));
     lay->addWidget(m_understood);
     m_word = tr("undo");
-    auto *ask = new QLabel(tr("Type %1 to go ahead:").arg(QStringLiteral("<b>%1</b>").arg(m_word)));
+    auto *ask = new QLabel(tr("Type %1 to go ahead:").arg(QStringLiteral("<b>%1</b>").arg(m_word.toHtmlEscaped())));
     ask->setObjectName(QStringLiteral("undoTypeLabel"));
     ask->setTextFormat(Qt::RichText);
     m_type = new QLineEdit;
@@ -2191,7 +2257,7 @@ GitUndoDialog::GitUndoDialog(QWidget *parent, const GitActivityEntry &entry)
     connect(m_type, &QLineEdit::textChanged, this, [this]() { sync(); });
     auto *buttons = new QHBoxLayout;
     buttons->addStretch();
-    auto *cancel = makeButton(tr("Cancel"));
+    auto *cancel = makeCancel(tr("Cancel"));
     m_ok = makeButton(tr("Undo"), QStringLiteral("primary"));
     m_ok->setObjectName(QStringLiteral("undoOk"));
     m_ok->setToolTip(tr("Put things back as described above. Type the word first."));
@@ -2251,7 +2317,7 @@ void GitUndoDialog::sync() {
     const bool dangerous = i >= 0 && i < m_options.size() && m_options[i].dangerous;
     m_warn->setVisible(dangerous);
     m_understood->setVisible(risky);
-    const bool typed = m_type && m_type->text().trimmed().compare(m_word, Qt::CaseInsensitive) == 0;
+    const bool typed = m_type && typedWordMatches(m_type->text(), m_word, QStringLiteral("undo"));
     m_ok->setEnabled(typed && (m_options.isEmpty() || (i >= 0 && (!risky || m_understood->isChecked()))));
     m_ok->setToolTip(typed ? tr("Put things back as described above.")
                            : tr("Type %1 above first.").arg(m_word));

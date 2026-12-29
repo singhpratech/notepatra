@@ -1036,6 +1036,15 @@ int main(int argc, char **argv) {
         const auto items = md->list()->findItems("feature", Qt::MatchExactly);
         if (!items.isEmpty())
             md->list()->setCurrentItem(items.first());
+        // Before Merge is pressed, the box lists what feature brings in.
+        const QString featureTip = git(repo, {"log", "-1", "--format=%s", "feature"}).out.trimmed();
+        waitFor([md]() { return md->previewText().contains("brings in") &&
+                                !md->previewText().contains("Looking"); },
+                10000);
+        check("the merge box lists the commits the branch brings in, before Merge",
+              md->previewText().contains("This brings in") &&
+                  md->previewText().contains(featureTip.toHtmlEscaped()),
+              md->previewText().left(300) + " / want " + featureTip);
         o = act([md]() { md->findChild<QPushButton *>("mergeOk")->click(); });
         check("the merge stops on a conflict", !o.ok && o.errorKind == "conflict",
               o.errorKind + ": " + o.message);
@@ -2530,6 +2539,32 @@ int main(int argc, char **argv) {
                       .arg(mw.minimumSizeHint().height()));
             mw.resize(was);
             pump(80);
+        }
+
+        // The ⋯ at the end of a row opens the same menu as a right-click.
+        {
+            g_tool->showTask(GitToolWidget::TaskHistory);
+            auto *hv = child<QTreeView>("historyView");
+            hv->setCurrentIndex(hv->model()->index(0, GitHistoryModel::ColSubject));
+            pump(60);
+            auto *rowBtn = child<QToolButton>("historyViewRowMenu");
+            check("the selected History row has a ⋯ button with a tooltip",
+                  rowBtn && rowBtn->isVisible() && !rowBtn->toolTip().isEmpty());
+            int menuItems = -1;
+            if (rowBtn) {
+                QTimer::singleShot(150, [&menuItems]() {
+                    if (auto *m = qobject_cast<QMenu *>(QApplication::activePopupWidget())) {
+                        menuItems = m->actions().size();
+                        m->close();
+                    }
+                });
+                rowBtn->click();
+                pump(250);
+            }
+            check("... and it opens the commit's menu", menuItems > 3, QString::number(menuItems));
+            for (const char *n : {"changesListRowMenu", "gitSidebarRowMenu"})
+                check(QString("%1 exists with a tooltip").arg(n),
+                      child<QToolButton>(n) && !child<QToolButton>(n)->toolTip().isEmpty());
         }
 
         // What Commit will do, said before it is pressed.
