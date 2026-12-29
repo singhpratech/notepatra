@@ -967,8 +967,10 @@ QWidget *GitToolWidget::buildConflictBanner() {
         if (!m_engine)
             return;
         QPointer<GitEngine> e = m_engine;
-        confirm(tr("Abort"), tr("Stop and put the files back as they were before it started?"),
-                tr("Abort"), false, [this, e](bool ok) {
+        confirm(tr("Abort"),
+                tr("Stop and put the files back as they were before it started? The merge "
+                   "or rebase can't be picked up again afterwards."),
+                tr("Abort"), true, [this, e](bool ok) {
                     if (ok && e)
                         run([e](bool, GitEngine::Done d) {
                             e->abortOperation(GitSource::Button, d);
@@ -4417,7 +4419,7 @@ void GitToolWidget::onSidebarContextMenu(const QPoint &pos) {
         QAction *del = menu.addAction(tr("Delete..."), this, [this, e, name]() {
             confirm(tr("Delete branch"),
                     tr("Delete the branch %1 on this computer? Undo brings it back.").arg(name),
-                    tr("Delete"), false, [this, e, name](bool ok) {
+                    tr("Delete"), true, [this, e, name](bool ok) {
                         if (ok)
                             run([e, name](bool force, GitEngine::Done d) {
                                 if (e)
@@ -4485,7 +4487,7 @@ void GitToolWidget::onSidebarContextMenu(const QPoint &pos) {
         menu.addAction(tr("Remove..."), this, [this, e, name]() {
             confirm(tr("Remove remote"),
                     tr("Forget the server %1? Nothing on the server is deleted.").arg(name),
-                    tr("Remove"), false, [this, e, name](bool ok) {
+                    tr("Remove"), true, [this, e, name](bool ok) {
                         if (ok)
                             run([e, name](bool, GitEngine::Done d) {
                                 if (e)
@@ -4542,11 +4544,16 @@ void GitToolWidget::onSidebarContextMenu(const QPoint &pos) {
                         e->tagPush(remote, name, GitSource::Button, d);
                 });
             });
-        menu.addAction(tr("Delete tag"), this, [this, e, name]() {
-            run([e, name](bool, GitEngine::Done d) {
-                if (e)
-                    e->tagDelete(name, GitSource::Button, d);
-            });
+        menu.addAction(tr("Delete tag..."), this, [this, e, name]() {
+            confirm(tr("Delete tag"),
+                    tr("Delete the tag %1 on this computer? Undo brings it back.").arg(name),
+                    tr("Delete"), true, [this, e, name](bool ok) {
+                        if (ok)
+                            run([e, name](bool, GitEngine::Done d) {
+                                if (e)
+                                    e->tagDelete(name, GitSource::Button, d);
+                            });
+                    });
         });
         Q_UNUSED(target)
     } else if (kind == KindStash) {
