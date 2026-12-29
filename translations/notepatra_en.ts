@@ -579,7 +579,7 @@
 <context>
     <name>GitToolWidget</name>
     <message numerus="yes">
-        <location filename="../src/gittool.cpp" line="+344"/>
+        <location filename="../src/gittool.cpp" line="+345"/>
         <source>%n minute(s) ago</source>
         <translation>
             <numerusform>%n minute ago</numerusform>
@@ -603,7 +603,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+606"/>
+        <location line="+607"/>
         <source>%n file(s) still have conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</source>
         <translation>
             <numerusform>%n file still has conflicts. Keep mine, keep theirs, or edit the file and press Mark resolved.</numerusform>
@@ -611,7 +611,7 @@
         </translation>
     </message>
     <message numerus="yes">
-        <location line="+1249"/>
+        <location line="+1251"/>
         <source>%n commit(s) loaded, more as you scroll</source>
         <translation>
             <numerusform>%n commit loaded, more as you scroll</numerusform>

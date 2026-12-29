@@ -7,6 +7,7 @@
 #include "git_office_diff.h"
 #include "gittool_dialogs.h"
 #include "rustbridge.h"
+#include "shortcut_hints.h"
 #include "terminal.h"
 #include "ui_retranslate.h"
 #include "unicode_text.h"
@@ -651,8 +652,9 @@ void GitToolWidget::buildUi() {
         placeLogAndTerminal(page == PageFull);
         scheduleFit();
     });
-    // Focus: Ctrl+Alt+F in the tab, Esc leaves.
-    auto *focusKey = new QShortcut(QKeySequence(QStringLiteral("Ctrl+Alt+F")), this);
+    // Focus: Ctrl+Alt+F in the tab (Cmd+Option+Shift+F on macOS), Esc leaves.
+    auto *focusKey = new QShortcut(Shortcuts::gitFocus(), this);
+    focusKey->setObjectName(QStringLiteral("focusKey"));
     focusKey->setContext(Qt::WidgetWithChildrenShortcut);
     connect(focusKey, &QShortcut::activated, this, [this]() {
         if (m_stack->currentIndex() == PageFull)
@@ -1026,8 +1028,10 @@ QWidget *GitToolWidget::buildFullPage() {
     }
     tl->addStretch();
     m_focusBtn = button(tr("Focus"),
+                        //: %1 is the Focus shortcut, e.g. Ctrl+Alt+F.
                         tr("Give this task the whole tab: the bar above and the guide go "
-                           "(Ctrl+Alt+F; Esc brings them back)."),
+                           "(%1; Esc brings them back).")
+                            .arg(Shortcuts::nativeText(Shortcuts::gitFocus())),
                         QStringLiteral("focusMode"));
     m_focusBtn->setCheckable(true);
     connect(m_focusBtn, &QPushButton::clicked, this, [this](bool on) { setFocusMode(on); });

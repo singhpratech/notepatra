@@ -74,6 +74,17 @@ inline QKeySequence gitTool() {
     return QKeySequence(QStringLiteral("Ctrl+Alt+G"));
 }
 
+// Tahni's Focus (the task gets the whole tab). On macOS Ctrl+Alt+F is
+// Replace (Cmd+Option+F), and Qt runs neither of two shortcuts that share a
+// key in one window, so the Mac adds Shift: Cmd+Option+Shift+F.
+inline QKeySequence gitFocus() {
+#ifdef Q_OS_MACOS
+    return QKeySequence(QStringLiteral("Ctrl+Alt+Shift+F"));
+#else
+    return QKeySequence(QStringLiteral("Ctrl+Alt+F"));
+#endif
+}
+
 // Phonetic typing on/off (Cmd+Shift+Space on macOS).
 inline QKeySequence phoneticTyping() {
     return QKeySequence(QStringLiteral("Ctrl+Shift+Space"));

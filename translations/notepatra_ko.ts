@@ -9250,7 +9250,7 @@ Open it anyway?</source>
 <context>
     <name>GitToolWidget</name>
     <message>
-        <location filename="../src/gittool.cpp" line="+342"/>
+        <location filename="../src/gittool.cpp" line="+343"/>
         <source>just now</source>
         <translation>방금</translation>
     </message>
@@ -9356,7 +9356,7 @@ Open it anyway?</source>
         <translation>메시지 숨기기</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+94"/>
         <source>Open another folder or repository</source>
         <translation>다른 폴더 또는 저장소 열기</translation>
     </message>
@@ -9367,25 +9367,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1431"/>
+        <location line="+1433"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1426"/>
+        <location line="-1428"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>현재 브랜치입니다. ↑는 아직 업로드하지 않은 커밋, ↓는 서버에 있지만 아직 받지 않은 커밋입니다.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3745"/>
+        <location line="+3747"/>
         <source>Fetch</source>
         <translation>페치</translation>
     </message>
     <message>
-        <location line="-3744"/>
+        <location line="-3746"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>파일을 변경하지 않고 서버에 새 커밋이 있는지 확인합니다(git fetch).</translation>
     </message>
@@ -9396,25 +9396,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2066"/>
+        <location line="+2068"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>서버의 새 커밋을 내려받아 이 브랜치에 병합합니다(git pull).</translation>
     </message>
     <message>
-        <location line="-2063"/>
+        <location line="-2065"/>
         <location line="+205"/>
-        <location line="+1849"/>
+        <location line="+1851"/>
         <source>Push (Upload)</source>
         <translation>푸시(업로드)</translation>
     </message>
     <message>
-        <location line="-2053"/>
-        <location line="+2056"/>
+        <location line="-2055"/>
+        <location line="+2058"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>저장한 버전(커밋)을 서버에 업로드합니다(git push).</translation>
     </message>
     <message>
-        <location line="-2054"/>
+        <location line="-2056"/>
         <source>Merge...</source>
         <translation>병합...</translation>
     </message>
@@ -9430,12 +9430,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1170"/>
+        <location line="+1172"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>서버에서 이 컴퓨터로 저장소를 복사합니다(git clone).</translation>
     </message>
     <message>
-        <location line="-1165"/>
+        <location line="-1167"/>
         <source>Simple</source>
         <translation>간단</translation>
     </message>
@@ -9477,18 +9477,18 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+614"/>
+        <location line="+616"/>
         <source>More</source>
         <translation>더 보기</translation>
     </message>
     <message>
-        <location line="-613"/>
-        <location line="+614"/>
+        <location line="-615"/>
+        <location line="+616"/>
         <source>The buttons that do not fit in this window</source>
         <translation>이 창에 다 들어가지 않는 버튼</translation>
     </message>
     <message>
-        <location line="-608"/>
+        <location line="-610"/>
         <source>Read the repository again</source>
         <translation>저장소 다시 읽기</translation>
     </message>
@@ -9566,12 +9566,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+261"/>
+        <location line="+263"/>
         <source>Connect...</source>
         <translation>연결...</translation>
     </message>
     <message>
-        <location line="-261"/>
+        <location line="-263"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>새 저장소의 주소를 붙여넣으세요.</translation>
     </message>
@@ -9597,14 +9597,14 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+289"/>
+        <location line="+291"/>
         <location line="+2392"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>먼저 이 폴더에서 버전 관리를 켜세요.</translation>
     </message>
     <message>
-        <location line="-2750"/>
+        <location line="-2752"/>
         <source>Upload it (push)</source>
         <translation>업로드(푸시)</translation>
     </message>
@@ -9627,26 +9627,26 @@ Open it anyway?</source>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+3"/>
-        <location line="+2052"/>
+        <location line="+2054"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>중단</translation>
     </message>
     <message>
-        <location line="-2087"/>
+        <location line="-2089"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>중지하고 모든 것을 이전 상태로 되돌립니다.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2076"/>
+        <location line="+2078"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>계속</translation>
     </message>
     <message>
-        <location line="-2084"/>
+        <location line="-2086"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>모든 충돌을 해결하면 마무리합니다.</translation>
     </message>
@@ -9662,7 +9662,7 @@ Open it anyway?</source>
         <translation type="vanished">중지하고 파일을 시작 전 상태로 되돌리시겠습니까?</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>브랜치, 원격, 태그, 스태시</translation>
     </message>
@@ -9709,8 +9709,8 @@ Open it anyway?</source>
         <translation>커밋하지 않은 변경 내용을 잠시 치워 두어 파일을 깨끗한 상태로 만듭니다. [팝]으로 되가져올 수 있습니다(git stash).</translation>
     </message>
     <message>
-        <location line="-286"/>
-        <location line="+324"/>
+        <location line="-288"/>
+        <location line="+326"/>
         <location line="+40"/>
         <source>History</source>
         <translation>기록</translation>
@@ -9759,8 +9759,8 @@ Open it anyway?</source>
         <translation>커밋을 위아래로 옮기거나 하나를 여러 개로 분할합니다. 변경하기 전에 새 기록을 보여 줍니다.</translation>
     </message>
     <message>
-        <location line="-339"/>
-        <location line="+451"/>
+        <location line="-341"/>
+        <location line="+453"/>
         <location line="+1489"/>
         <source>Changes</source>
         <translation>변경 사항</translation>
@@ -10083,8 +10083,8 @@ Open it anyway?</source>
         <translation>버튼이 실행한 명령과 그 결과</translation>
     </message>
     <message>
-        <location line="-1351"/>
-        <location line="+1359"/>
+        <location line="-1354"/>
+        <location line="+1362"/>
         <location line="+30"/>
         <location line="+2175"/>
         <location line="+136"/>
@@ -10094,7 +10094,7 @@ Open it anyway?</source>
         <translation>실행 취소</translation>
     </message>
     <message>
-        <location line="-4172"/>
+        <location line="-4175"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>이 행으로 할 수 있는 작업(마우스 오른쪽 클릭과 같은 메뉴)</translation>
     </message>
@@ -10109,7 +10109,7 @@ Open it anyway?</source>
         <translation>이 작업 이전 상태로 되돌립니다. 확인하려면 &apos;실행취소&apos;를 입력합니다.</translation>
     </message>
     <message>
-        <location line="+376"/>
+        <location line="+377"/>
         <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
         <translation>중지하고 파일을 시작하기 전 상태로 되돌리시겠습니까? 병합이나 리베이스는 나중에 다시 이어서 할 수 없습니다.</translation>
     </message>
@@ -10160,17 +10160,16 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+67"/>
+        <location line="+69"/>
         <source>Focus</source>
         <translation>집중 모드</translation>
     </message>
     <message>
-        <location line="-66"/>
         <source>Give this task the whole tab: the bar above and the guide go (Ctrl+Alt+F; Esc brings them back).</source>
-        <translation>이 작업에 탭 전체를 사용합니다. 위쪽 막대와 가이드가 숨겨집니다(Ctrl+Alt+F; Esc 키를 누르면 다시 표시됨).</translation>
+        <translation type="vanished">이 작업에 탭 전체를 사용합니다. 위쪽 막대와 가이드가 숨겨집니다(Ctrl+Alt+F; Esc 키를 누르면 다시 표시됨).</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+0"/>
         <source>Leave focus</source>
         <translation>집중 모드 종료</translation>
     </message>
@@ -10990,7 +10989,13 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>SSH 키...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-3433"/>
+        <source>Give this task the whole tab: the bar above and the guide go (%1; Esc brings them back).</source>
+        <extracomment>%1 is the Focus shortcut, e.g. Ctrl+Alt+F.</extracomment>
+        <translation>이 작업에 탭 전체를 사용합니다. 위쪽 막대와 가이드가 숨겨집니다(%1; Esc 키를 누르면 다시 표시됨).</translation>
+    </message>
+    <message>
+        <location line="+3435"/>
         <source>Change address...</source>
         <translation>주소 변경...</translation>
     </message>
@@ -19042,7 +19047,7 @@ Sending…</source>
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../src/shortcut_hints.h" line="+106"/>
+        <location filename="../src/shortcut_hints.h" line="+117"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
         <translation>%1 또는 %2</translation>

@@ -17,6 +17,7 @@
 #include "git_engine_registry.h"
 #include "git_history_model.h"
 #include "gittool.h"
+#include "shortcut_hints.h"
 #include "statusbar.h"
 #include "gittool_dialogs.h"
 #include "tabmanager.h"
@@ -2482,9 +2483,25 @@ int main(int argc, char **argv) {
                   .arg(header->isVisible())
                   .arg(guide->isVisible())
                   .arg(QApplication::activeWindow() == &mw));
-        QTest::keyClick(child<QTreeView>("historyView"), Qt::Key_F, Qt::ControlModifier | Qt::AltModifier);
+        // Focus's key is pressed as this platform has it (Cmd+Option+Shift+F
+        // on macOS, where Ctrl+Alt+F is Replace). No menu action may share
+        // it: Qt runs neither of two shortcuts with one key in a window.
+        {
+            QStringList clash;
+            for (QAction *a : mw.findChildren<QAction *>())
+                for (const QKeySequence &k : a->shortcuts())
+                    if (k == Shortcuts::gitFocus())
+                        clash << a->text();
+            check("No menu action shares Focus's key", clash.isEmpty(), clash.join(", "));
+        }
+        QTest::keySequence(child<QTreeView>("historyView"), Shortcuts::gitFocus());
         pump(60);
-        check("Ctrl+Alt+F turns Focus on (from off)", g_tool->focusMode() && !header->isVisible());
+        check("Focus's key turns Focus on (from off)", g_tool->focusMode() && !header->isVisible(),
+              Shortcuts::nativeText(Shortcuts::gitFocus()));
+        check("The Focus button's tooltip names the key as this platform shows it",
+              child<QPushButton>("focusMode")->toolTip().contains(
+                  Shortcuts::nativeText(Shortcuts::gitFocus())),
+              child<QPushButton>("focusMode")->toolTip());
         g_tool->setMode(GitToolWidget::Simple);
         pump(40);
         check("Simple mode never stays in Focus (its header is needed to come back)",

@@ -9250,7 +9250,7 @@ Open it anyway?</source>
 <context>
     <name>GitToolWidget</name>
     <message>
-        <location filename="../src/gittool.cpp" line="+342"/>
+        <location filename="../src/gittool.cpp" line="+343"/>
         <source>just now</source>
         <translation>刚刚</translation>
     </message>
@@ -9356,7 +9356,7 @@ Open it anyway?</source>
         <translation>隐藏消息</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+94"/>
         <source>Open another folder or repository</source>
         <translation>打开其他文件夹或仓库</translation>
     </message>
@@ -9367,25 +9367,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1431"/>
+        <location line="+1433"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1426"/>
+        <location line="-1428"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>你所在的分支。↑ 表示尚未上传的提交，↓ 表示服务器上你还没有的提交。</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3745"/>
+        <location line="+3747"/>
         <source>Fetch</source>
         <translation>获取</translation>
     </message>
     <message>
-        <location line="-3744"/>
+        <location line="-3746"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>检查服务器上是否有新提交，不更改你的文件（git fetch）。</translation>
     </message>
@@ -9396,25 +9396,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2066"/>
+        <location line="+2068"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>下载服务器上的新提交并合并到此分支（git pull）。</translation>
     </message>
     <message>
-        <location line="-2063"/>
+        <location line="-2065"/>
         <location line="+205"/>
-        <location line="+1849"/>
+        <location line="+1851"/>
         <source>Push (Upload)</source>
         <translation>推送（上传）</translation>
     </message>
     <message>
-        <location line="-2053"/>
-        <location line="+2056"/>
+        <location line="-2055"/>
+        <location line="+2058"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>将你保存的版本（提交）上传到服务器（git push）。</translation>
     </message>
     <message>
-        <location line="-2054"/>
+        <location line="-2056"/>
         <source>Merge...</source>
         <translation>合并...</translation>
     </message>
@@ -9430,12 +9430,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1170"/>
+        <location line="+1172"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>将仓库从服务器复制到此计算机（git clone）。</translation>
     </message>
     <message>
-        <location line="-1165"/>
+        <location line="-1167"/>
         <source>Simple</source>
         <translation>简单</translation>
     </message>
@@ -9477,18 +9477,18 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+614"/>
+        <location line="+616"/>
         <source>More</source>
         <translation>更多</translation>
     </message>
     <message>
-        <location line="-613"/>
-        <location line="+614"/>
+        <location line="-615"/>
+        <location line="+616"/>
         <source>The buttons that do not fit in this window</source>
         <translation>此窗口中放不下的按钮</translation>
     </message>
     <message>
-        <location line="-608"/>
+        <location line="-610"/>
         <source>Read the repository again</source>
         <translation>重新读取仓库</translation>
     </message>
@@ -9566,12 +9566,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+261"/>
+        <location line="+263"/>
         <source>Connect...</source>
         <translation>连接...</translation>
     </message>
     <message>
-        <location line="-261"/>
+        <location line="-263"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>请粘贴新仓库的地址。</translation>
     </message>
@@ -9597,14 +9597,14 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+289"/>
+        <location line="+291"/>
         <location line="+2392"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>请先为此文件夹开启版本管理。</translation>
     </message>
     <message>
-        <location line="-2750"/>
+        <location line="-2752"/>
         <source>Upload it (push)</source>
         <translation>上传（推送）</translation>
     </message>
@@ -9627,26 +9627,26 @@ Open it anyway?</source>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+3"/>
-        <location line="+2052"/>
+        <location line="+2054"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-2087"/>
+        <location line="-2089"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>停止并将一切恢复为之前的样子。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2076"/>
+        <location line="+2078"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>继续</translation>
     </message>
     <message>
-        <location line="-2084"/>
+        <location line="-2086"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>所有冲突解决后完成操作。</translation>
     </message>
@@ -9662,7 +9662,7 @@ Open it anyway?</source>
         <translation type="vanished">停止并将文件恢复为开始前的样子吗？</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>分支、远程仓库、标签和贮藏</translation>
     </message>
@@ -9709,8 +9709,8 @@ Open it anyway?</source>
         <translation>将未提交的更改暂时搁置，使文件保持干净；“弹出”可将其找回（git stash）。</translation>
     </message>
     <message>
-        <location line="-286"/>
-        <location line="+324"/>
+        <location line="-288"/>
+        <location line="+326"/>
         <location line="+40"/>
         <source>History</source>
         <translation>历史记录</translation>
@@ -9759,8 +9759,8 @@ Open it anyway?</source>
         <translation>上下移动提交，或将一个提交拆分为多个。在做出任何更改前显示新的历史。</translation>
     </message>
     <message>
-        <location line="-339"/>
-        <location line="+451"/>
+        <location line="-341"/>
+        <location line="+453"/>
         <location line="+1489"/>
         <source>Changes</source>
         <translation>更改</translation>
@@ -10083,8 +10083,8 @@ Open it anyway?</source>
         <translation>按钮运行了什么，以及产生了什么效果</translation>
     </message>
     <message>
-        <location line="-1351"/>
-        <location line="+1359"/>
+        <location line="-1354"/>
+        <location line="+1362"/>
         <location line="+30"/>
         <location line="+2175"/>
         <location line="+136"/>
@@ -10094,7 +10094,7 @@ Open it anyway?</source>
         <translation>撤销</translation>
     </message>
     <message>
-        <location line="-4172"/>
+        <location line="-4175"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>可对此行执行的操作（与右键菜单相同）</translation>
     </message>
@@ -10109,7 +10109,7 @@ Open it anyway?</source>
         <translation>将一切恢复到此操作之前的状态。需要输入“撤销”一词来确认。</translation>
     </message>
     <message>
-        <location line="+376"/>
+        <location line="+377"/>
         <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
         <translation>要停止并将文件恢复到开始之前的状态吗？之后无法再继续这次合并或变基。</translation>
     </message>
@@ -10160,17 +10160,16 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+67"/>
+        <location line="+69"/>
         <source>Focus</source>
         <translation>专注</translation>
     </message>
     <message>
-        <location line="-66"/>
         <source>Give this task the whole tab: the bar above and the guide go (Ctrl+Alt+F; Esc brings them back).</source>
-        <translation>让此任务占满整个标签页：上方的栏和向导会隐藏（Ctrl+Alt+F；按 Esc 可恢复）。</translation>
+        <translation type="vanished">让此任务占满整个标签页：上方的栏和向导会隐藏（Ctrl+Alt+F；按 Esc 可恢复）。</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+0"/>
         <source>Leave focus</source>
         <translation>退出专注</translation>
     </message>
@@ -10990,7 +10989,13 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>SSH 密钥...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-3433"/>
+        <source>Give this task the whole tab: the bar above and the guide go (%1; Esc brings them back).</source>
+        <extracomment>%1 is the Focus shortcut, e.g. Ctrl+Alt+F.</extracomment>
+        <translation>让此任务占满整个标签页：上方的栏和向导会隐藏（%1；按 Esc 可恢复）。</translation>
+    </message>
+    <message>
+        <location line="+3435"/>
         <source>Change address...</source>
         <translation>更改地址...</translation>
     </message>
@@ -19042,7 +19047,7 @@ Sending…</source>
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../src/shortcut_hints.h" line="+106"/>
+        <location filename="../src/shortcut_hints.h" line="+117"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
         <translation>%1 或 %2</translation>

@@ -9346,7 +9346,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitToolWidget</name>
     <message>
-        <location filename="../src/gittool.cpp" line="+342"/>
+        <location filename="../src/gittool.cpp" line="+343"/>
         <source>just now</source>
         <translation>à l&apos;instant</translation>
     </message>
@@ -9456,7 +9456,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Masquer le message</translation>
     </message>
     <message>
-        <location line="+93"/>
+        <location line="+94"/>
         <source>Open another folder or repository</source>
         <translation>Ouvrir un autre dossier ou dépôt</translation>
     </message>
@@ -9467,26 +9467,26 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1431"/>
+        <location line="+1433"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1426"/>
+        <location line="-1428"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>La branche sur laquelle vous êtes. ↑ commits pas encore envoyés, ↓ commits du serveur que vous n&apos;avez pas encore.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3745"/>
+        <location line="+3747"/>
         <source>Fetch</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Fetch</translation>
     </message>
     <message>
-        <location line="-3744"/>
+        <location line="-3746"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>Vérifier si le serveur a de nouveaux commits sans modifier vos fichiers (git fetch).</translation>
     </message>
@@ -9497,25 +9497,25 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2066"/>
+        <location line="+2068"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>Télécharger les nouveaux commits du serveur et les fusionner dans cette branche (git pull).</translation>
     </message>
     <message>
-        <location line="-2063"/>
+        <location line="-2065"/>
         <location line="+205"/>
-        <location line="+1849"/>
+        <location line="+1851"/>
         <source>Push (Upload)</source>
         <translation>Push (envoyer)</translation>
     </message>
     <message>
-        <location line="-2053"/>
-        <location line="+2056"/>
+        <location line="-2055"/>
+        <location line="+2058"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>Envoyer vos versions enregistrées (commits) au serveur (git push).</translation>
     </message>
     <message>
-        <location line="-2054"/>
+        <location line="-2056"/>
         <source>Merge...</source>
         <translation>Fusionner...</translation>
     </message>
@@ -9531,12 +9531,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1170"/>
+        <location line="+1172"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>Copier un dépôt d&apos;un serveur sur cet ordinateur (git clone).</translation>
     </message>
     <message>
-        <location line="-1165"/>
+        <location line="-1167"/>
         <source>Simple</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Simple</translation>
@@ -9581,18 +9581,18 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+614"/>
+        <location line="+616"/>
         <source>More</source>
         <translation>Plus</translation>
     </message>
     <message>
-        <location line="-613"/>
-        <location line="+614"/>
+        <location line="-615"/>
+        <location line="+616"/>
         <source>The buttons that do not fit in this window</source>
         <translation>Les boutons qui ne tiennent pas dans cette fenêtre</translation>
     </message>
     <message>
-        <location line="-608"/>
+        <location line="-610"/>
         <source>Read the repository again</source>
         <translation>Relire le dépôt</translation>
     </message>
@@ -9669,12 +9669,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+261"/>
+        <location line="+263"/>
         <source>Connect...</source>
         <translation>Connecter...</translation>
     </message>
     <message>
-        <location line="-261"/>
+        <location line="-263"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>Collez l&apos;adresse du nouveau dépôt.</translation>
     </message>
@@ -9700,14 +9700,14 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+289"/>
+        <location line="+291"/>
         <location line="+2392"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>Activez d&apos;abord les versions pour ce dossier.</translation>
     </message>
     <message>
-        <location line="-2750"/>
+        <location line="-2752"/>
         <source>Upload it (push)</source>
         <translation>L&apos;envoyer (push)</translation>
     </message>
@@ -9730,26 +9730,26 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+3"/>
-        <location line="+2052"/>
+        <location line="+2054"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>Interrompre</translation>
     </message>
     <message>
-        <location line="-2087"/>
+        <location line="-2089"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>Arrêter et tout remettre comme avant.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2076"/>
+        <location line="+2078"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location line="-2084"/>
+        <location line="-2086"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>Terminer une fois tous les conflits résolus.</translation>
     </message>
@@ -9766,7 +9766,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation type="vanished">Arrêter et remettre les fichiers dans leur état d&apos;avant le début&#x202f;?</translation>
     </message>
     <message>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>Branches, dépôts distants, étiquettes et remises</translation>
     </message>
@@ -9813,8 +9813,8 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Mettre de côté vos modifications non validées pour que les fichiers soient propres&#x202f;; Réappliquer les ramène (git stash).</translation>
     </message>
     <message>
-        <location line="-286"/>
-        <location line="+324"/>
+        <location line="-288"/>
+        <location line="+326"/>
         <location line="+40"/>
         <source>History</source>
         <translation>Historique</translation>
@@ -9863,8 +9863,8 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Monter ou descendre des commits, ou en scinder un en plusieurs. Affiche le nouvel historique avant tout changement.</translation>
     </message>
     <message>
-        <location line="-339"/>
-        <location line="+451"/>
+        <location line="-341"/>
+        <location line="+453"/>
         <location line="+1489"/>
         <source>Changes</source>
         <translation>Modifications</translation>
@@ -10189,8 +10189,8 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>ce que les boutons ont exécuté, et ce que cela a fait</translation>
     </message>
     <message>
-        <location line="-1351"/>
-        <location line="+1359"/>
+        <location line="-1354"/>
+        <location line="+1362"/>
         <location line="+30"/>
         <location line="+2175"/>
         <location line="+136"/>
@@ -10200,7 +10200,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location line="-4172"/>
+        <location line="-4175"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>Ce que vous pouvez faire avec cette ligne (le même menu que par un clic droit)</translation>
     </message>
@@ -10215,7 +10215,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Tout remettre comme avant cette action. Pour confirmer, il faudra taper le mot annuler.</translation>
     </message>
     <message>
-        <location line="+376"/>
+        <location line="+377"/>
         <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
         <translation>Arrêter et remettre les fichiers comme avant le début&#x202f;? La fusion ou le rebase ne pourra pas être repris ensuite.</translation>
     </message>
@@ -10267,18 +10267,17 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+11"/>
-        <location line="+67"/>
+        <location line="+69"/>
         <source>Focus</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Focus</translation>
     </message>
     <message>
-        <location line="-66"/>
         <source>Give this task the whole tab: the bar above and the guide go (Ctrl+Alt+F; Esc brings them back).</source>
-        <translation>Donner tout l&apos;onglet à cette tâche&#xa0;: la barre du haut et le guide disparaissent (Ctrl+Alt+F&#x202f;; Esc les fait revenir).</translation>
+        <translation type="vanished">Donner tout l&apos;onglet à cette tâche&#xa0;: la barre du haut et le guide disparaissent (Ctrl+Alt+F&#x202f;; Esc les fait revenir).</translation>
     </message>
     <message>
-        <location line="+66"/>
+        <location line="+0"/>
         <source>Leave focus</source>
         <translation>Quitter le focus</translation>
     </message>
@@ -11104,7 +11103,13 @@ Basculer quand même&#x202f;? Notepatra garde d&apos;abord une copie de vos modi
         <translation>Clé SSH...</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="-3433"/>
+        <source>Give this task the whole tab: the bar above and the guide go (%1; Esc brings them back).</source>
+        <extracomment>%1 is the Focus shortcut, e.g. Ctrl+Alt+F.</extracomment>
+        <translation>Donner tout l&apos;onglet à cette tâche&#xa0;: la barre du haut et le guide disparaissent (%1&#x202f;; Esc les fait revenir).</translation>
+    </message>
+    <message>
+        <location line="+3435"/>
         <source>Change address...</source>
         <translation>Modifier l&apos;adresse...</translation>
     </message>
@@ -19219,7 +19224,7 @@ Envoi…</translation>
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../src/shortcut_hints.h" line="+106"/>
+        <location filename="../src/shortcut_hints.h" line="+117"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
         <translation>%1 ou %2</translation>
