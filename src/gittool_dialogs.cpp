@@ -259,6 +259,8 @@ QPushButton[role="primary"]:hover { background: %PRIMARYHOVER%; }
 QPushButton[role="primary"]:disabled { background: %BTN%; color: %MUTED%; border-color: %BTNBORDER%; }
 QPushButton[role="danger"] { color: %DANGER%; border-color: %DANGER%; }
 QPushButton[role="dangerSolid"] { background: %DANGER%; color: %DANGERFG%; border-color: %DANGER%; font-weight: 600; }
+QPushButton[role="danger"]:disabled { color: %MUTED%; border-color: %BTNBORDER%; }
+QPushButton[role="dangerSolid"]:disabled { background: %BTN%; color: %MUTED%; border-color: %BTNBORDER%; }
 QPushButton[role="link"] { background: transparent; border: none; color: %PRIMARYTEXT%; padding: 2px 4px; text-align: left; }
 QPushButton[role="link"]:hover { text-decoration: underline; }
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QComboBox { background: %INPUT%; color: %TEXT%;

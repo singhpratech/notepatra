@@ -26,6 +26,7 @@
 #include "ui_language.h"
 
 #include <QAction>
+#include <QImage>
 #include <QAbstractItemView>
 #include <QTranslator>
 #include <QComboBox>
@@ -1358,6 +1359,36 @@ int main(int argc, char **argv) {
             ud->reject();
             pump(30);
         }
+    }
+
+    std::printf("== a button waiting for its word looks off ==\n");
+    {
+        // Pressing a red Delete that ignores the click reads as broken: until
+        // the word is typed it must look like a button that's off.
+        auto *cd = new GitConfirmDialog(g_tool, "Delete branch", "Delete the branch x?", "Delete",
+                                        true);
+        cd->show();
+        pump(40);
+        auto *ok = cd->findChild<QPushButton *>("confirmOk");
+        check("the confirmation has its Delete button", ok != nullptr);
+        if (!ok)
+            return 1;
+        auto fill = [ok]() {
+            const QImage im = ok->grab().toImage();
+            return QColor(im.pixel(qMin(6, im.width() - 1), im.height() / 2));
+        };
+        const QColor off = fill();
+        cd->typeWord();
+        pump(20);
+        const QColor on = fill();
+        const int apart = qAbs(off.red() - on.red()) + qAbs(off.green() - on.green()) +
+                          qAbs(off.blue() - on.blue());
+        check("Delete is off until the word is typed, and then on", ok && on.isValid() && ok->isEnabled());
+        check("... and looks off: its colour changes when it turns on", apart > 60,
+              QString("off %1, on %2").arg(off.name(), on.name()));
+        cd->reject();
+        cd->deleteLater();
+        pump(20);
     }
 
     std::printf("== Trust this server? ==\n");
