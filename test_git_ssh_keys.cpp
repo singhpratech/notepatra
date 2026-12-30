@@ -999,9 +999,15 @@ static void testHostTrust(const QString &root) {
                   "[git.example.com]:2222 ssh-ed25519 " + w.at(1));
         QString why;
         check("trust makes the folder and the file", GitSsh::trustHost(sc, &why), why);
+#ifndef Q_OS_WIN
         check("... private to the user",
               (QFile::permissions(sc.knownHostsFile) &
                (QFile::ReadGroup | QFile::ReadOther | QFile::WriteGroup | QFile::WriteOther)) == 0);
+#else
+        // Windows: the file takes its folder's access list (the user's
+        // profile), as ssh's own known_hosts does; trustHost sets no Unix
+        // permissions there, and Qt's permission bits don't describe NTFS.
+#endif
         put(dir + "/kh", "old.example ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIA");
         sc.knownHostsFile = dir + "/kh";
         sc.port = 22;
