@@ -14,6 +14,10 @@
 #include <QSplitter>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QMouseEvent>
+#include <QSplitterHandle>
+#include <QTabWidget>
+#include <QFile>
 
 #include <cstdio>
 
@@ -110,6 +114,70 @@ int main(int argc, char *argv[]) {
     Window w3 = launch();
     EXPECT_TRUE("3: closed pane stays closed", w3.pane && !w3.pane->isVisible() && !w3.act->isChecked());
     quit(w3);
+
+    // 4: wide tabs open behind the file (Diagram, the SQL formatter) don't
+    // hold the divider: every open tab's minimum width used to count, so
+    // Preview couldn't be widened for reading.
+    {
+        Window w = launch();
+        QTemporaryDir docs;
+        const QString md = docs.path() + "/notes.md";
+        {
+            QFile f(md);
+            if (f.open(QIODevice::WriteOnly)) f.write("# Notes\n\nSomething to read.\n");
+        }
+        w.mw->openFile(md);
+        QTest::qWait(80);
+        auto *tabs = qobject_cast<QTabWidget *>(w.split->widget(0));
+        Editor *file = nullptr;
+        for (int i = 0; tabs && i < tabs->count() && !file; ++i) file = qobject_cast<Editor *>(tabs->widget(i));
+        EXPECT_TRUE("4: the file is open in a tab", tabs && file);
+        if (!tabs || !file) return 1;
+        w.act->trigger();
+        QTest::qWait(80);
+        QWidget *wide = nullptr;
+        for (const char *id : {"Diagram", "SQLFormatter"}) {
+            for (QAction *a : w.mw->findChildren<QAction *>())
+                if (a->property("npFeatureAction").toString() == QLatin1String(id)) a->trigger();
+            QTest::qWait(80);
+            if (!wide) wide = tabs->currentWidget();
+        }
+        const int total = w.split->width();
+        EXPECT_TRUE("4: Diagram's tab needs more than half the width (the checks below mean something)",
+                    wide && wide != file && wide->minimumSizeHint().width() > total / 2);
+        tabs->setCurrentWidget(file);
+        QTest::qWait(60);
+        auto drag = [](QSplitterHandle *h, int dx) {
+            const QPoint a(h->width() / 2, h->height() / 2), b = a + QPoint(dx, 0);
+            QMouseEvent press(QEvent::MouseButtonPress, a, h->mapToGlobal(a), Qt::LeftButton,
+                              Qt::LeftButton, Qt::NoModifier);
+            QApplication::sendEvent(h, &press);
+            QMouseEvent move(QEvent::MouseMove, b, h->mapToGlobal(b), Qt::NoButton, Qt::LeftButton,
+                             Qt::NoModifier);
+            QApplication::sendEvent(h, &move);
+            QMouseEvent release(QEvent::MouseButtonRelease, b, h->mapToGlobal(b), Qt::LeftButton,
+                                Qt::NoButton, Qt::NoModifier);
+            QApplication::sendEvent(h, &release);
+            QTest::qWait(40);
+        };
+        drag(w.split->handle(1), total / 5 - w.split->sizes().value(0));
+        const QList<int> chosen = w.split->sizes();
+        std::printf("     #4 total=%d after the drag: editor %d, Preview %d\n", total, chosen.value(0),
+                    chosen.value(1));
+        EXPECT_TRUE("4: dragged left, the divider goes there: Preview gets three quarters",
+                    chosen.size() == 2 && chosen.at(0) <= total / 4);
+        tabs->setCurrentWidget(wide);
+        QTest::qWait(60);
+        EXPECT_TRUE("4: Diagram on show gets the room it needs (the divider moves right)",
+                    w.split->sizes().value(0) > chosen.value(0) + 100);
+        tabs->setCurrentWidget(file);
+        QTest::qWait(60);
+        const QList<int> back = w.split->sizes();
+        std::printf("     #4 back on the file: editor %d, Preview %d\n", back.value(0), back.value(1));
+        EXPECT_TRUE("4: back on the file, Preview is as wide as it was",
+                    back.size() == 2 && qAbs(back.at(1) - chosen.value(1)) <= 2);
+        quit(w);
+    }
 
     std::printf("\n=== %d passed, %d failed ===\n", g_passed, g_failed);
     return g_failed == 0 ? 0 : 1;
