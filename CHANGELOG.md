@@ -24,6 +24,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 ### Fixed
 - A server not yet in `known_hosts` stopped Tahni before the passphrase was asked for (GitLab users saw "isn't trusted on this computer yet").
 - A version's buttons (Checkout, Revert, Cherry-pick, Tag, Reset) went below the window on a small screen with the guide shown.
+- The Preview divider wouldn't move left while a wide tool (Diagram, a formatter, Tahni) was open in another tab: every open tab's minimum width counted. Only the tab on show counts now, and Preview keeps the width you chose when you come back to your file.
+- Line numbers from 100,000 up were cut off (the column was five digits wide in every file); it now grows with the file in the editor, Compare and the formatters. Line numbers switched off and on again in Preferences came back as an empty column.
 - GitHub release pages showed a placeholder instead of the release notes since April 2026; a release without notes now stops instead.
 
 ---
