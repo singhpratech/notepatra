@@ -34,6 +34,7 @@
 #include "src/editor.h"
 #include "src/preferences.h"
 
+#include <cstdint>
 #include <cstdio>
 
 static int passed = 0;
@@ -522,6 +523,78 @@ int main(int argc, char *argv[]) {
 
         // Sanity: struct is the public type the right-click menu reads.
         (void)CS{};
+    }
+
+    // ── 18. Line numbers fit the largest number ─────────────────────
+    // The margin was five digits wide whatever the file: from 100,000
+    // lines the left of each number was cut off, and switching numbers off
+    // and on again (Preferences) left the margin at width 0.
+    {
+        cfg.showLineNumbers = true;
+        cfg.fontSize = 11;
+        cfg.save();
+        auto textWidth = [](Editor &e, const QByteArray &digits) {
+            // uintptr_t: with unsigned long, MSVC (32-bit long) can't choose
+            // between the const char * and QColor overloads.
+            return int(e.SendScintilla(QsciScintilla::SCI_TEXTWIDTH,
+                                       uintptr_t(QsciScintilla::STYLE_LINENUMBER),
+                                       digits.constData()));
+        };
+        // Scintilla draws a number 3 px in from the margin's right edge.
+        auto lastNumberWhole = [&](Editor &e) {
+            return e.marginWidth(0) >= textWidth(e, QByteArray::number(e.lines())) + 3;
+        };
+        auto settle = []() {
+            for (int i = 0; i < 5; ++i) QCoreApplication::processEvents();
+        };
+        Editor small;
+        small.applyConfig();
+        small.setText("a\nb\nc\n");
+        settle();
+        CHECK("a short file keeps the five-digit margin",
+              small.marginWidth(0) == textWidth(small, "99999"));
+
+        QTemporaryDir tmp;
+        const QString big = tmp.path() + "/lines.txt";
+        {
+            QFile f(big);
+            QByteArray chunk;
+            for (int i = 0; i < 1000; ++i) chunk += "x\n";
+            bool wrote = f.open(QIODevice::WriteOnly);
+            for (int i = 0; wrote && i < 1200; ++i) wrote = f.write(chunk) == chunk.size();
+            CHECK("a 1,200,000-line file is written", wrote);
+        }
+        Editor ed;
+        ed.applyConfig();
+        const bool loaded = ed.loadFile(big);
+        settle();
+        CHECK("it opens with 1,200,000 lines (the checks below mean something)",
+              loaded && ed.lines() > 1200000);
+        CHECK("... and the five-digit margin would cut its numbers",
+              textWidth(ed, QByteArray::number(ed.lines())) + 3 > textWidth(ed, "99999"));
+        CHECK("its last line number is shown whole", lastNumberWhole(ed));
+
+        cfg.fontSize = 20;
+        cfg.save();
+        ed.applyConfig();
+        CHECK("in a larger font it is still whole", lastNumberWhole(ed));
+
+        cfg.showLineNumbers = false;
+        ed.applyConfig();
+        CHECK("numbers off: no margin", ed.marginWidth(0) == 0);
+        cfg.showLineNumbers = true;
+        ed.applyConfig();
+        CHECK("numbers on again: the margin is back, the last number whole",
+              ed.marginWidth(0) > 0 && lastNumberWhole(ed));
+
+        cfg.fontSize = 11;
+        cfg.save();
+        ed.applyConfig();
+        const long length = long(ed.SendScintilla(QsciScintilla::SCI_GETLENGTH));
+        ed.SendScintilla(QsciScintilla::SCI_DELETERANGE, 20UL, length - 20);
+        settle();
+        CHECK("cut to a few lines, the margin is five digits again",
+              ed.lines() < 20 && ed.marginWidth(0) == textWidth(ed, "99999"));
     }
 
     // ── Restore user's real config ───────────────────────────────────

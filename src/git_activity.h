@@ -114,6 +114,9 @@ struct GitActivityEntry {
 class GitActivityLog {
   public:
     static constexpr int kCap = 1000;
+    // Entries (and the safety copies behind their Undo) younger than this
+    // are kept even past kCap.
+    static constexpr int kKeepDays = 14;
 
     GitActivityLog() = default;
     explicit GitActivityLog(const QString &file) : m_file(file) {}
@@ -151,6 +154,11 @@ class GitActivityLog {
     bool markUndone(const QString &id, const QString &byId, QString *err = nullptr);
     // Ids dropped by the last compaction (their undo refs can go).
     QStringList takeDroppedIds();
+
+  private:
+    void trimToCap();
+
+  public:
 
   private:
     bool appendLine(const QJsonObject &o, QString *err);

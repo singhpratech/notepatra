@@ -272,11 +272,7 @@ void GitActivityLog::setEntries(const QVector<GitActivityEntry> &entries, int co
     m_entries = entries;
     m_corrupt = corrupt;
     m_lines = lines;
-    if (m_entries.size() > kCap) {
-        for (int i = 0; i < m_entries.size() - kCap; ++i)
-            m_dropped << m_entries.at(i).id;
-        m_entries.remove(0, m_entries.size() - kCap);
-    }
+    trimToCap();
 }
 
 bool GitActivityLog::load(QString *err) {
@@ -373,11 +369,7 @@ bool GitActivityLog::markUndone(const QString &id, const QString &byId, QString 
 }
 
 bool GitActivityLog::compact(QString *err) {
-    if (m_entries.size() > kCap) {
-        for (int i = 0; i < m_entries.size() - kCap; ++i)
-            m_dropped << m_entries.at(i).id;
-        m_entries.remove(0, m_entries.size() - kCap);
-    }
+    trimToCap();
     if (m_file.isEmpty())
         return true;
     QByteArray all;
@@ -394,6 +386,25 @@ bool GitActivityLog::compact(QString *err) {
     m_lines = m_entries.size();
     m_corrupt = 0;
     return true;
+}
+
+void GitActivityLog::trimToCap() {
+    // The oldest go first, past kCap entries, but never one from the last
+    // kKeepDays days: its safety copy (what Undo puts back after a
+    // Discard) is kept at least that long, however busy the log is.
+    if (m_entries.size() <= kCap)
+        return;
+    const QDateTime keepFrom = QDateTime::currentDateTimeUtc().addDays(-kKeepDays);
+    int drop = 0;
+    while (drop < m_entries.size() - kCap) {
+        const QDateTime t = m_entries.at(drop).time;
+        if (t.isValid() && t.toUTC() >= keepFrom)
+            break;
+        ++drop;
+    }
+    for (int i = 0; i < drop; ++i)
+        m_dropped << m_entries.at(i).id;
+    m_entries.remove(0, drop);
 }
 
 QStringList GitActivityLog::takeDroppedIds() {

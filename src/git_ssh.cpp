@@ -539,6 +539,263 @@ QString promptKey(const QString &prompt) {
     return m.hasMatch() ? m.captured(1) : QString();
 }
 
+// ── A server this computer hasn't met ──────────────────────────────────
+
+bool sshTarget(const QString &urlIn, QString *host, int *port) {
+    const QString url = urlIn.trimmed();
+    QString h;
+    int p = 22;
+    static const QRegularExpression schemeRe(
+        QStringLiteral("^(?:git\\+)?ssh://(?:[^@/]+@)?(\\[[^\\]]+\\]|[^:/]+)(?::(\\d+))?(?:/|$)"),
+        QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch m = schemeRe.match(url);
+    if (m.hasMatch()) {
+        h = m.captured(1);
+        if (!m.captured(2).isEmpty())
+            p = m.captured(2).toInt();
+    } else if (!url.contains(QLatin1String("://"))) {
+        // scp form "user@host:path". A drive ("C:\\x") or a path isn't one.
+        static const QRegularExpression scpRe(
+            QStringLiteral("^(?:[^@/\\\\:]+@)?(\\[[^\\]]+\\]|[^:/\\\\]{2,}):(?!\\\\)"));
+        const QRegularExpressionMatch s = scpRe.match(url);
+        if (!s.hasMatch())
+            return false;
+        h = s.captured(1);
+    } else {
+        return false;
+    }
+    if (h.startsWith(QLatin1Char('[')) && h.endsWith(QLatin1Char(']')))
+        h = h.mid(1, h.size() - 2);
+    if (h.isEmpty() || h.startsWith(QLatin1Char('-')) || p <= 0 || p > 65535)
+        return false;
+    if (host)
+        *host = h;
+    if (port)
+        *port = p;
+    return true;
+}
+
+QString hostKeyFingerprint(const QString &blobBase64) {
+    const QByteArray raw =
+        QByteArray::fromBase64(blobBase64.toLatin1(), QByteArray::AbortOnBase64DecodingErrors);
+    if (raw.isEmpty())
+        return QString();
+    QByteArray b64 = QCryptographicHash::hash(raw, QCryptographicHash::Sha256).toBase64();
+    while (b64.endsWith('='))
+        b64.chop(1);
+    return QStringLiteral("SHA256:") + QString::fromLatin1(b64);
+}
+
+QList<HostKey> parseKeyscan(const QString &output) {
+    QList<HostKey> keys;
+    QSet<QString> seen;
+    for (const QString &raw : output.split(QLatin1Char('\n'))) {
+        const QString line = raw.trimmed();
+        if (line.isEmpty() || line.startsWith(QLatin1Char('#')))
+            continue;
+        const QStringList w = line.split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        if (w.size() < 3)
+            continue;
+        HostKey k;
+        k.type = w.at(1);
+        k.blob = w.at(2);
+        if (!k.type.startsWith(QLatin1String("ssh-")) &&
+            !k.type.startsWith(QLatin1String("ecdsa-")) &&
+            !k.type.startsWith(QLatin1String("sk-")))
+            continue;
+        k.fingerprint = hostKeyFingerprint(k.blob);
+        if (k.fingerprint.isEmpty() || seen.contains(k.type))
+            continue;
+        seen.insert(k.type);
+        keys.append(k);
+    }
+    return keys;
+}
+
+QString sshConfigValue(const QString &out, const QString &option) {
+    const QString want = option.toLower() + QLatin1Char(' ');
+    for (const QString &raw : out.split(QLatin1Char('\n'))) {
+        const QString line = raw.trimmed();
+        if (line.startsWith(want, Qt::CaseInsensitive))
+            return line.mid(want.size()).trimmed();
+    }
+    return QString();
+}
+
+void checkPublished(HostScan *scan) {
+    // Ed25519 host keys as published by the hosts themselves (and read
+    // from them when this was written, 2026-12-29).
+    struct Published {
+        const char *host, *name, *ed25519;
+    };
+    static const Published table[] = {
+        {"gitlab.com", "GitLab.com", "SHA256:eUXGGm1YGsMAS7vkcx6JOJdOGHPem5gQp4taiCfCLB8"},
+        {"github.com", "GitHub.com", "SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU"},
+    };
+    scan->publishedBy.clear();
+    scan->contradictsPublished = false;
+    if (scan->port != 22)
+        return;
+    for (const Published &p : table) {
+        if (scan->host.compare(QLatin1String(p.host), Qt::CaseInsensitive) != 0)
+            continue;
+        for (const HostKey &k : scan->keys) {
+            if (k.type != QLatin1String("ssh-ed25519"))
+                continue;
+            if (k.fingerprint == QLatin1String(p.ed25519))
+                scan->publishedBy = QLatin1String(p.name);
+            else
+                scan->contradictsPublished = true;
+        }
+    }
+}
+
+QString knownHostsLine(const HostScan &scan, const HostKey &key) {
+    const QString name = scan.port == 22
+                             ? scan.host
+                             : QStringLiteral("[%1]:%2").arg(scan.host).arg(scan.port);
+    return name + QLatin1Char(' ') + key.type + QLatin1Char(' ') + key.blob;
+}
+
+bool trustHost(const HostScan &scan, QString *error) {
+    auto failWith = [error](const QString &why) {
+        if (error)
+            *error = why;
+        return false;
+    };
+    if (scan.keys.isEmpty() || scan.host.isEmpty() || scan.contradictsPublished)
+        return failWith(QCoreApplication::translate("GitSsh", "There is no server key to trust."));
+    const QString path = scan.knownHostsFile.isEmpty()
+                             ? defaultKeyDir() + QStringLiteral("/known_hosts")
+                             : scan.knownHostsFile;
+    const QFileInfo fi(path);
+    if (!QDir().mkpath(fi.absolutePath()))
+        return failWith(QCoreApplication::translate("GitSsh", "Couldn't create the folder %1.")
+                            .arg(QDir::toNativeSeparators(fi.absolutePath())));
+    const bool existed = fi.exists();
+    QByteArray add;
+    if (existed) {
+        // A last line with no newline would swallow ours.
+        QFile in(path);
+        if (in.open(QIODevice::ReadOnly) && in.size() > 0) {
+            in.seek(in.size() - 1);
+            if (in.read(1) != "\n")
+                add += '\n';
+        }
+    }
+    for (const HostKey &k : scan.keys)
+        add += knownHostsLine(scan, k).toUtf8() + '\n';
+    QFile out(path);
+    if (!out.open(QIODevice::WriteOnly | QIODevice::Append))
+        return failWith(QCoreApplication::translate("GitSsh", "Couldn't write %1: %2")
+                            .arg(QDir::toNativeSeparators(path), out.errorString()));
+    if (out.write(add) != add.size() || !out.flush())
+        return failWith(QCoreApplication::translate("GitSsh", "Couldn't write %1: %2")
+                            .arg(QDir::toNativeSeparators(path), out.errorString()));
+    out.close();
+#ifndef Q_OS_WIN
+    if (!existed) {
+        QFile::setPermissions(path, QFile::ReadOwner | QFile::WriteOwner);
+        QFile::setPermissions(fi.absolutePath(),
+                              QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner);
+    }
+#endif
+    return true;
+}
+
+void scanHost(const QString &url, QObject *context, std::function<void(const HostScan &)> done) {
+    auto scan = std::make_shared<HostScan>();
+    QPointer<QObject> ctx(context);
+    auto finish = [scan, ctx, done](const QString &error) {
+        if (!ctx)
+            return;
+        scan->error = scan->keys.isEmpty() ? error : QString();
+        checkPublished(scan.get());
+        done(*scan);
+    };
+    QString host;
+    int port = 22;
+    if (!sshTarget(url, &host, &port)) {
+        // Later, like every other answer.
+        QMetaObject::invokeMethod(
+            context,
+            [finish]() {
+                finish(QCoreApplication::translate("GitSsh", "That isn't an SSH address."));
+            },
+            Qt::QueuedConnection);
+        return;
+    }
+    scan->host = host;
+    scan->port = port;
+    // ~/.ssh/config first: an alias has its real name, port and known_hosts
+    // file there. Then the keys themselves.
+    auto *cfg = new QProcess(context);
+    cfg->setProcessChannelMode(QProcess::MergedChannels);
+    const bool portGiven = port != 22;
+    auto keyscan = [scan, ctx, finish, context]() {
+        if (!ctx)
+            return;
+        auto *ks = new QProcess(context);
+        QObject::connect(ks, &QProcess::errorOccurred, context, [ks, finish](QProcess::ProcessError e) {
+            if (e != QProcess::FailedToStart)
+                return;
+            ks->deleteLater();
+            finish(QCoreApplication::translate(
+                "GitSsh", "ssh-keyscan wasn't found, so the server's key couldn't be read."));
+        });
+        QObject::connect(ks, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), context,
+                         [ks, scan, finish](int, QProcess::ExitStatus) {
+                             scan->keys = parseKeyscan(QString::fromUtf8(ks->readAllStandardOutput()));
+                             ks->deleteLater();
+                             finish(QCoreApplication::translate(
+                                 "GitSsh", "The server didn't answer with an SSH key. Check the "
+                                           "address and your connection."));
+                         });
+        ks->start(QStringLiteral("ssh-keyscan"),
+                  {QStringLiteral("-T"), QStringLiteral("8"), QStringLiteral("-p"),
+                   QString::number(scan->port), QStringLiteral("-t"),
+                   QStringLiteral("ed25519,ecdsa,rsa"), QStringLiteral("--"),
+                   scan->scanAddress.isEmpty() ? scan->host : scan->scanAddress});
+        ks->closeWriteChannel();
+    };
+    auto afterCfg = [cfg, scan, portGiven, keyscan](bool ran) {
+        if (ran) {
+            const QString out = QString::fromUtf8(cfg->readAll());
+            const QString alias = sshConfigValue(out, QStringLiteral("hostkeyalias"));
+            const QString real = sshConfigValue(out, QStringLiteral("hostname"));
+            const QString lookFor = real.isEmpty() ? scan->host : real;
+            const int cfgPort = sshConfigValue(out, QStringLiteral("port")).toInt();
+            if (!portGiven && cfgPort > 0 && cfgPort <= 65535)
+                scan->port = cfgPort;
+            QString file = sshConfigValue(out, QStringLiteral("userknownhostsfile"))
+                               .section(QLatin1Char(' '), 0, 0);
+            if (file.startsWith(QLatin1String("~/")))
+                file = QDir::homePath() + file.mid(1);
+            if (!file.isEmpty() && file != QLatin1String("/dev/null"))
+                scan->knownHostsFile = file;
+            // Ask the real machine; record it under the alias when one is set.
+            scan->scanAddress = lookFor;
+            scan->host = alias.isEmpty() ? lookFor : alias;
+        }
+        cfg->deleteLater();
+        keyscan();
+    };
+    QObject::connect(cfg, &QProcess::errorOccurred, context, [afterCfg](QProcess::ProcessError e) {
+        if (e == QProcess::FailedToStart)
+            afterCfg(false);
+    });
+    QObject::connect(cfg, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), context,
+                     [afterCfg](int code, QProcess::ExitStatus st) {
+                         afterCfg(st == QProcess::NormalExit && code == 0);
+                     });
+    QStringList args{QStringLiteral("-G")};
+    if (portGiven)
+        args << QStringLiteral("-p") << QString::number(port);
+    args << QStringLiteral("--") << host;
+    cfg->start(QStringLiteral("ssh"), args);
+    cfg->closeWriteChannel();
+}
+
 } // namespace GitSsh
 
 // ── GitAskpass ─────────────────────────────────────────────────────────

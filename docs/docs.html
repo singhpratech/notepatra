@@ -447,7 +447,7 @@
   <div class="topbar-left">
     <img src="/icon-72.png" alt="Notepatra" width="192" height="192">
     <a href="/" class="brand">Notepatra</a>
-    <span class="tag">v0.1.142 docs</span>
+    <span class="tag">v0.1.143 docs</span>
   </div>
   <nav class="topbar-right">
     <a href="/">Home</a>
@@ -500,7 +500,7 @@
       <li><a href="#bracket-tools">Bracket Tools</a></li>
       <li><a href="#sql-formatter">SQL Formatter</a></li>
       <li><a href="#compare">Compare</a></li>
-      <li><a href="#git-panel">Git integration</a></li>
+      <li><a href="#git-panel">Tahni (Git™)</a></li>
       <li><a href="#terminal">Terminal</a></li>
       <li><a href="#rest-client">REST client</a></li>
       <li><a href="#hex-editor">Hex editor</a></li>
@@ -576,7 +576,7 @@
   <p><strong>The AI runs as an agent.</strong> Click <strong>Coding</strong> in the AI dock header (with a workspace open and a tool-capable model) and the model gets up to 13 native tools — file tools <code>read_file</code>, <code>list_dir</code>, <code>write_file</code>, <code>search</code>, <code>apply_diff</code>; data tools <code>query_sql</code>, <code>csv_query</code>, <code>generate_chart</code>; and read-only git tools <code>git_status</code>, <code>git_diff</code>, <code>git_log</code>, <code>git_branch_list</code>, <code>git_show</code> — plus three-layer path safety, a 25-call hard cap per turn, and persistent per-workspace chat history. See <a href="#ai-coding-mode">Coding Mode (agentic)</a> below for the full surface.</p>
 
   <div class="callout info">
-    <strong>What "0.1.x" means.</strong> Notepatra is built by a one-person team in the open and is not yet feature-complete relative to mature editors. Latest release is v0.1.142 (December 2026). This page describes what has shipped.
+    <strong>What "0.1.x" means.</strong> Notepatra is built by a one-person team in the open and is not yet feature-complete relative to mature editors. Latest release is v0.1.143 (December 2026). This page describes what has shipped.
   </div>
 
   <h2 id="install" class="anchor-target">Install</h2>
@@ -821,7 +821,7 @@ Remove-Item -Recurse -Force "$env:APPDATA\Notepatra"</code></pre>
         <td><code>pdf</code></td>
         <td>≈ 12 MB</td>
         <td>Rasterises PDFs to PNG pages so vision-capable AI models can read them. Powered by Poppler-Qt5.</td>
-        <td>Still queued (not shipped as of v0.1.142). Until then, dropping a PDF into the AI dock extracts its text via <code>pdftotext</code> (poppler-utils) when available and attaches that as context.</td>
+        <td>Still queued (not shipped as of v0.1.143). Until then, dropping a PDF into the AI dock extracts its text via <code>pdftotext</code> (poppler-utils) when available and attaches that as context.</td>
       </tr>
     </tbody>
   </table></div>
@@ -870,7 +870,7 @@ make -j$(nproc)
     <li><strong>Do I lose anything by staying on Lite?</strong> No — every editor / lexer / AI / Git / data / plugin feature works identically. The only difference is that <code>generate_chart</code> tool results paint as a "Chart rendering requires the Charts Pack" card instead of as an inline rendered chart. You can still see the spec via [View JSON instead] and copy it elsewhere.</li>
     <li><strong>Can I downgrade Full → Lite?</strong> Yes. Just download the Lite tarball and replace the binary. Your config / chat history / connections are preserved (they live in your config directory — <code>~/.config/notepatra</code> on Linux, <code>~/Library/Application Support/Notepatra</code> on macOS, <code>%APPDATA%\Notepatra</code> on Windows — not inside the binary).</li>
     <li><strong>Will the chart spec data be lost if I'm on Lite?</strong> No — the AI's tool result is preserved in your chat history just like any other tool result. If you upgrade to Full later, opening the same chat shows the rendered chart for those past results.</li>
-    <li><strong>When does the in-app installer ship?</strong> Still queued as of v0.1.142. The architectural pieces (plugin_loader, manifest schema, download path) are scaffolded in v0.1.66; what's left is the actual HTTP fetch + SHA-256 verify + <code>QPluginLoader::load</code> wiring, plus testing across macOS / Windows runners.</li>
+    <li><strong>When does the in-app installer ship?</strong> Still queued as of v0.1.143. The architectural pieces (plugin_loader, manifest schema, download path) are scaffolded in v0.1.66; what's left is the actual HTTP fetch + SHA-256 verify + <code>QPluginLoader::load</code> wiring, plus testing across macOS / Windows runners.</li>
   </ul>
 
   <h2 id="ui-overview" class="anchor-target">UI overview</h2>
@@ -947,7 +947,7 @@ make -j$(nproc)
   <p>The detected encoding label ("UTF-16 LE BOM", "UTF-32 BE BOM", …) travels with the tab, and on save the matching BOM bytes are written back in front of the encoded content. Opening a UTF-16 LE BOM file and pressing <span class="kbd">Ctrl+S</span> writes it back as UTF-16 LE with its BOM intact — the BOM is never silently dropped.</p>
 
   <h2 id="languages-lexers" class="anchor-target">Languages &amp; lexers</h2>
-  <p>Notepatra ships <strong>82 language lexers</strong> as of v0.1.142 (covering 238 file extensions). The Language menu is split into a narrow two-tier layout — <em>Common</em> + <em>SQL Dialects</em> at the top, <em>More Languages</em> as an alphabetical submenu of the rest. Extensions are auto-detected from the filename.</p>
+  <p>Notepatra ships <strong>82 language lexers</strong> as of v0.1.143 (covering 238 file extensions). The Language menu is split into a narrow two-tier layout — <em>Common</em> + <em>SQL Dialects</em> at the top, <em>More Languages</em> as an alphabetical submenu of the rest. Extensions are auto-detected from the filename.</p>
   <p><strong>Core (Qt-bundled):</strong> Python, JavaScript/TypeScript/JSX, CoffeeScript, C/C++, C#, D, Java/Kotlin, HTML/PHP, CSS/SCSS/LESS, XML, JSON, SQL (ANSI / T-SQL / PL/SQL / MySQL / PostgreSQL / SQLite), Bash, Batch, Ruby, Perl, Lua, TCL, Fortran, Matlab, Octave, IDL, NASM, MASM, Verilog, VHDL, TeX, PostScript, POV, Spice, AVS, Properties, PO, IntelHex, SRecord, Markdown, YAML, Diff, Pascal, CMake, Makefile.</p>
   <p><strong>v0.1.55 additions (32 dedicated lexers, keyword tables verified against official specs):</strong> Dart · Solidity · Zig · Vala · Hack · Julia · R · Protobuf · F# · HCL/Terraform · Thrift · GraphQL · GDScript · Nim · Cython · Mojo · Crystal · Elixir · Scala · Groovy · Apex · Jinja · Liquid · Twig · Dockerfile · Fish · Nushell · TOML · DotEnv · Gitignore · JSON5 · BibTeX. Each ships with comment / uncomment / block-comment syntax (Ctrl+/ for line, Ctrl+Shift+Q for block) and proper file-extension routing — <code>.dart</code>, <code>.zig</code>, <code>.jl</code>, <code>.toml</code>, <code>.ex</code>, <code>Cargo.toml</code>, <code>Dockerfile</code>, <code>.gitignore</code>, <code>.env</code>, <code>.fish</code>, <code>.json5</code>, <code>.tf</code>, etc. now point at their dedicated lexers instead of falling back to the closest-fit generic.</p>
 
@@ -1200,6 +1200,8 @@ ssh-copy-id -i ~/.ssh/id_ed25519.pub you@server
 
 <span class="cm"># 5. Check it worked.</span>
 ssh -T git@github.com
+<span class="cm">#    …or Test connection in Tahni's Connect…, which asks "Trust this server?"</span>
+<span class="cm">#    the first time and checks GitHub's or GitLab's published fingerprint.</span>
 ssh-keygen -lf ~/.ssh/id_ed25519.pub   <span class="cm"># same fingerprint the panel showed</span></code></pre>
   <p>Never paste the private key anywhere. The only thing that leaves your machine is the public line — the one the panel shows without asking.</p>
 
@@ -1305,15 +1307,56 @@ ssh-keygen -lf ~/.ssh/id_ed25519.pub   <span class="cm"># same fingerprint the p
   <h3>Scroll sync</h3>
   <p>Both vertical <em>and</em> horizontal scrollbars are mirrored. Drag either side's scrollbar and both panels move together. Qt's built-in <code>valueChanged</code> signal is naturally cycle-safe because <code>setValue(x)</code> is a no-op when <code>x == current</code>.</p>
 
-  <h2 id="git-panel" class="anchor-target">Git integration</h2>
-  <p>Opens as a tab. Shows:</p>
+  <h2 id="git-panel" class="anchor-target">Tahni, the Git™ client</h2>
+  <p>Open it from <strong>Tools › Tahni</strong> (<span class="kbd">Ctrl+Alt+G</span>) or the <strong>Tahni</strong> button on the toolbar. Tahni (टहनी, "twig") opens the current file's repository in a tab. It drives the <code>git</code> program through <code>QProcess</code>, so git must be installed; there is no libgit2 dependency.</p>
+
+  <h3>Simple and Full</h3>
   <ul>
-    <li>Current branch name with upstream tracking status</li>
-    <li><strong>Changed files</strong> list — added (green), modified (yellow), deleted (red), untracked</li>
-    <li><strong>Change margin</strong> in the editor — marks the lines you edited (orange until saved, then green); click a line that git sees as changed to stage or revert its hunk</li>
-    <li><strong>Commit / Push / Pull / Fetch</strong> buttons</li>
+    <li><strong>Simple</strong> saves versions and brings old ones back: <strong>Save a version</strong> with an optional note, a timeline of saved versions, <strong>See changes</strong> and <strong>Restore this version</strong>. The activity log and the terminal sit at the bottom.</li>
+    <li><strong>Full</strong> shows one task at a time, picked in a row at the top, and each task gets the whole width (since v0.1.143; before, Full showed five panels at once):
+      <ul>
+        <li><strong>History</strong> — every version, newest first, with its graph lines, branch labels and columns, and the selected version's details beside it. A version's buttons (Checkout, Revert, Cherry-pick, Tag, Reset) stay in sight on a short screen.</li>
+        <li><strong>Changes</strong>, with a count — tick the files, say what you did, <strong>Commit (Save version)</strong>. Before you press it, a line says what Commit will do, for example "Commit will save the 2 ticked files as a new version on main; the other changes stay as they are."</li>
+        <li><strong>Branches</strong> — branches, servers, tags and stashes. Right-click one for what you can do with it.</li>
+        <li><strong>Connect</strong> — the servers this repository syncs with, and <strong>Connect…</strong>, <strong>SSH key…</strong> and <strong>Clone a repository…</strong> in one place.</li>
+        <li><strong>Terminal</strong> — your own terminal, open in this repository.</li>
+        <li><strong>Activity</strong> — what every button ran and what it did, with Undo for each.</li>
+      </ul>
+    </li>
+    <li><strong>Focus</strong> hides the bar above the tasks and the guide, so the task gets the whole tab: the <strong>Focus</strong> button or <span class="kbd">Ctrl+Alt+F</span> (<span class="kbd">⌘⌥⇧F</span> on macOS); <span class="kbd">Esc</span> brings them back.</li>
+    <li><strong>⋯ on the row under the mouse</strong> in History, Changes and Branches opens the same menu as a right-click. From the keyboard, <span class="kbd">Shift+F10</span> and the Menu key open it.</li>
+    <li>A 4-step guide sets up a new repository: tell git who you are, connect a host, save your first version, upload it.</li>
+    <li>Every button, in Tahni and in its dialogs, has a tooltip saying what it does.</li>
   </ul>
-  <p>Shells out to <code>git</code> via <code>QProcess</code>. Non-invasive — no libgit2 dependency.</p>
+
+  <h3>Undo and defensive safety</h3>
+  <ul>
+    <li><strong>Undo for every action.</strong> The activity log lists each action, the git commands it ran and what changed, and <strong>Undo</strong> takes it back: a commit, merge, pull, stash, branch switch, reset or history rewrite. After an action that can be undone, Undo also sits next to its message, so you don't have to go to Activity. Commits already on the server are not taken back quietly: Undo refuses and suggests <strong>Revert</strong>, which undoes them with a new commit.</li>
+    <li><strong>Undo shows what it puts back</strong> before it does it, every time, and you type <strong>undo</strong> to go ahead. Cancel is the default: Enter no longer runs Undo straight away.</li>
+    <li><strong>Type the word.</strong> Before Tahni deletes or throws away anything, it asks you to type <strong>delete</strong>: Discard, Discard all, Delete branch, Delete on server, Delete tag, Remove remote, Drop stash, Abort and Switch anyway. In another interface language the word is translated, and the English word always works too; upper or lower case and spaces around it don't matter.</li>
+    <li><strong>Merge shows what comes in</strong>: the box lists the branch's commits that yours doesn't have, before you press Merge.</li>
+    <li><strong>Nothing is lost.</strong> Files and staged changes an action replaces are kept where git can find them, and survive git's own clean-up. Discarded work (Discard, Discard all, Switch anyway, a hard reset) and every Undo's safety copy are kept for at least 14 days, so Undo can bring them back however many actions come after. Before v0.1.143 the oldest copies went once the log passed 1,000 actions.</li>
+    <li><strong>Crash-safe.</strong> If Notepatra or git stops half-way, the next start says what was interrupted and lets you continue, abort or undo it. A lock file git left behind is explained, never deleted for you.</li>
+    <li><strong>Conflicts</strong> get a banner that names both sides: <strong>Keep mine</strong>, <strong>Keep theirs</strong>, <strong>Open in editor</strong>, <strong>Mark resolved</strong>, then <strong>Continue</strong> or <strong>Abort</strong>.</li>
+  </ul>
+
+  <h3>Servers, SSH keys and Trust this server?</h3>
+  <ul>
+    <li>Fetch, pull, push and clone use your SSH key or git's credential manager, and a password or token inside a server address is masked in the log. Connect and Clone list every private key in <code>~/.ssh</code>, <strong>Browse…</strong> picks one from any other folder, and a passphrase is asked for when ssh needs it (since v0.1.142).</li>
+    <li><strong>Trust this server?</strong> (since v0.1.143). When ssh doesn't know a server yet, Fetch, Pull, Push, Test connection and Clone notice it before any passphrase is asked for. Tahni reads the server's key, shows its fingerprint and asks <strong>Trust this server?</strong>, with Cancel as the default. For GitLab.com and GitHub.com the box says whether the key matches the fingerprint they publish; if it doesn't match, it can't be trusted from Notepatra. <strong>Trust and continue</strong> records the server in this computer's list of known servers (<code>known_hosts</code>, the same file your terminal uses) and runs your action again, which goes on to your key's passphrase.</li>
+    <li><strong>A changed key is refused.</strong> If a server's key is no longer the one this computer trusted before, Tahni says so plainly and never offers to trust it.</li>
+    <li>Servers on another port (<code>ssh://git@host:2222/…</code>) and IPv6 addresses work too, and Tahni follows <code>~/.ssh/config</code> for a server's real name, port and <code>known_hosts</code> file.</li>
+  </ul>
+
+  <h3>Also in Tahni</h3>
+  <ul>
+    <li><strong>History rewriting</strong> — reword, squash, drop, reorder or split commits. History loads as you scroll, so long histories open quickly.</li>
+    <li><strong>Word and Excel compare</strong> — a changed <code>.docx</code> or <code>.xlsx</code> shows what changed in its content: paragraphs, headings, lists, tables and text boxes for Word; cell values and formulas, sheet by sheet, for Excel.</li>
+    <li><strong>Your own terminal</strong> — commits, rebases and branch changes made in any other terminal show up within 2 seconds.</li>
+    <li><strong>Change margin</strong> in the editor — marks the lines you edited (orange until saved, then green); click a line that git sees as changed to stage or revert its hunk.</li>
+    <li><strong>Keyboard</strong> — every control is reachable with Tab; Enter on a branch switches to it; <span class="kbd">Ctrl+Enter</span> commits.</li>
+    <li><strong>MCP</strong> — every Tahni action is also an MCP <code>git_*</code> tool, behind the same Approve/Deny card; each change lands in the same activity log.</li>
+  </ul>
 
   <h2 id="terminal" class="anchor-target">Terminal</h2>
   <p>Built-in terminal panel (Linux/macOS/Windows). Uses <code>QProcess</code> to spawn the platform shell (<code>bash</code>/<code>zsh</code> on Linux/macOS, <code>pwsh</code>→<code>cmd.exe</code> on Windows) and feeds stdout/stderr to a monospace widget, rendering ANSI colour escapes. A <strong>Stop</strong> button ends the running command — polite terminate first, escalating to a hard kill if the process ignores it.</p>
@@ -2195,7 +2238,7 @@ textbox "Dashed hops are fire-and-forget."</code></pre>
 
   <h2 id="mcp" class="anchor-target">MCP server — your editor, readable by your AI (since v0.1.118)</h2>
   <div class="callout info">
-    <strong>Since v0.1.118; 136 tools as of v0.1.142 (tab, line, case, comment, encoding and view control, pure text tools, and git writes, Noter management, preferences, data and REST).</strong> Full details, per-client setup snippets, and the FAQ live on the dedicated <a href="/mcp.html">MCP page</a>.
+    <strong>Since v0.1.118; 136 tools as of v0.1.143 (tab, line, case, comment, encoding and view control, pure text tools, and git writes, Noter management, preferences, data and REST).</strong> Full details, per-client setup snippets, and the FAQ live on the dedicated <a href="/mcp.html">MCP page</a>.
   </div>
   <p>From v0.1.118, Notepatra ships <code>notepatra-mcp</code> — a standalone stdio JSON-RPC 2.0 <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server (protocol revision <code>2025-06-18</code>; <code>2025-03-26</code> and <code>2024-11-05</code> also accepted) that connects external AI assistants to the running editor over a dedicated per-user local connection (a Unix domain socket on Linux/macOS, or — added in v0.1.119 and working from v0.1.120, which fixed a deadlock that blocked every verb — a Windows named pipe). Pass <code>--socket</code> to target the live editor; without it the server runs against a built-in mock editor for protocol testing. It works with Claude Desktop, Claude Code, OpenAI Codex CLI, the OpenAI Agents SDK, and any spec-compliant stdio MCP client, including other editors and agent frameworks.</p>
   <p>The server exposes <strong>136 tools</strong> in three tiers:</p>

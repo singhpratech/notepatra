@@ -133,6 +133,30 @@ class GitConfirmDialog : public QDialog {
   public:
     GitConfirmDialog(QWidget *parent, const QString &title, const QString &text,
                      const QString &okLabel, bool dangerous);
+    // A dangerous action goes ahead only after this word is typed (empty:
+    // nothing to type). Compared without case or outer spaces.
+    QString requiredWord() const {
+        return m_word;
+    }
+    void typeWord(); // types it (tests)
+
+  private:
+    QString m_word;
+    QLineEdit *m_type = nullptr;
+};
+
+// "Trust this server?": a server this computer hasn't connected to. Shows
+// the fingerprints read from it; Cancel is the default.
+class GitTrustHostDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitTrustHostDialog(QWidget *parent, const GitSsh::HostScan &scan);
+    bool canTrust() const {
+        return m_canTrust;
+    }
+
+  private:
+    bool m_canTrust = false;
 };
 
 // One line of text (rename a branch, change a URL).
@@ -268,11 +292,19 @@ class GitMergeDialog : public QDialog {
     QListWidget *list() const {
         return m_list;
     }
+    // What the chosen branch brings in: its commits that yours lacks
+    // (newest first, at most a screenful; `more` when there are others).
+    void setPreview(const QString &branch, const QStringList &subjects, bool more,
+                    const QString &error = QString());
+    QString previewText() const;
   signals:
     void mergeRequested(const QString &ref);
+    void branchChosen(const QString &ref); // asks for its preview
 
   private:
     QListWidget *m_list = nullptr;
+    QLabel *m_preview = nullptr;
+    QString m_current;
 };
 
 // Rewrite history: reword, squash, drop, reorder, split, with a preview.
@@ -357,11 +389,18 @@ class GitUndoDialog : public QDialog {
     GitUndoDialog(QWidget *parent, const GitActivityEntry &entry);
     void choose(const QString &optionId);
     void setUnderstood(bool on);
+    // Undo goes ahead only after this word is typed.
+    QString requiredWord() const {
+        return m_word;
+    }
+    void typeWord(); // types it (tests)
   signals:
     void undoRequested(const QString &optionId, bool confirm);
 
   private:
     void sync();
+    QString m_word;
+    QLineEdit *m_type = nullptr;
     QVector<GitUndoOption> m_options;
     QButtonGroup *m_group = nullptr;
     QCheckBox *m_understood = nullptr;

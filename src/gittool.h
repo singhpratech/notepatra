@@ -10,6 +10,7 @@
 // (GitEngineRegistry), so MCP actions show up here live and Undo covers
 // them too. Nothing here blocks the GUI thread.
 
+#include "git_ssh.h"
 #include "git_engine.h"
 
 #include <QPointer>
@@ -71,9 +72,26 @@ class GitToolWidget : public QWidget {
     void setGuideVisible(bool on);
     void setTerminalVisible(bool on);
 
+    // Full mode shows one task at a time, chosen in the row at its top.
+    enum Task { TaskHistory, TaskChanges, TaskBranches, TaskConnect, TaskTerminal, TaskActivity,
+                TaskCount };
+    void showTask(int task);
+    int currentTask() const;
+    // Focus: the header and the guide go, the task gets the whole tab
+    // (Ctrl+Alt+F, Esc leaves).
+    void setFocusMode(bool on);
+    bool focusMode() const {
+        return m_focus;
+    }
+
     // Hooks. Defaults: an in-app dialog, QDesktopServices::openUrl.
     void setConfirmHook(ConfirmFn fn) {
         m_confirm = std::move(fn);
+    }
+    // "Trust this server?" (scan, done(trusted)). Default: the in-app dialog.
+    using TrustFn = std::function<void(const GitSsh::HostScan &, std::function<void(bool)>)>;
+    void setTrustHostHook(TrustFn fn) {
+        m_trustHook = std::move(fn);
     }
     void setOpenUrlHook(std::function<void(const QUrl &)> fn) {
         m_openUrl = std::move(fn);
@@ -148,6 +166,29 @@ class GitToolWidget : public QWidget {
     QWidget *buildGuide();
     QWidget *buildConflictBanner();
     QWidget *buildFullPage();
+    QWidget *buildConnectPage();
+    void fillConnectPage();
+    // The activity log and the terminal: task pages in Full mode, the
+    // bottom of the tab otherwise.
+    void placeLogAndTerminal(bool inTasks);
+    void chooseSshKey();
+    QWidget *m_header = nullptr;
+    QFrame *m_taskRow = nullptr;
+    QStackedWidget *m_taskStack = nullptr;
+    QList<QPushButton *> m_taskBtns;
+    QPushButton *m_focusBtn = nullptr;
+    class QShortcut *m_focusEsc = nullptr;
+    bool m_focus = false;
+    QWidget *m_actBox = nullptr;
+    QWidget *m_taskActivity = nullptr;
+    QWidget *m_taskTerminal = nullptr;
+    bool m_logInTasks = false;
+    bool m_detButtonsFitted = false; // fitPanes ran with the details' buttons shown
+    bool m_termWanted = true; // Simple mode's terminal, shown or not
+    QLabel *m_connectRemotes = nullptr;
+    QLabel *m_willDo = nullptr;
+    QPushButton *m_msgUndo = nullptr;
+    QString m_msgUndoId;
     QWidget *buildSidebar();
     QWidget *buildCenter();
     QWidget *buildDetails();
@@ -198,6 +239,15 @@ class GitToolWidget : public QWidget {
     void onSidebarClicked(QTreeWidgetItem *item, int column);
     void onChangesContextMenu(const QPoint &pos);
     void onActivityClicked(QTreeWidgetItem *item, int column);
+    // ssh stopped at a server this computer hasn't met: reads its key, asks
+    // "Trust this server?", and on yes records it and calls `retry`;
+    // otherwise `giveUp`. False (nothing started) when `o` isn't that.
+    bool offerHostTrust(const GitOutcome &o, const QString &url, QWidget *over,
+                        std::function<void()> retry, std::function<void()> giveUp);
+    // The remote address an action talked to (from its commands), or the
+    // current remote's.
+    QString urlOfOutcome(const GitOutcome &o) const;
+    TrustFn m_trustHook;
     QVector<GitCommitInfo> rewriteRange(QString *error) const;
     QStringList selectedOids() const;
     QString currentRemote() const;

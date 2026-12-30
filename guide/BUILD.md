@@ -22,7 +22,7 @@ How the C++ and Rust halves fit together, how to build on Linux, macOS and Windo
 **Why this hybrid?**
 - **C++** because Qt and QScintilla are C++ — zero friction for UI
 - **Rust** because file I/O, text processing, and parsing must never crash — Rust's ownership system guarantees memory safety
-- **Result**: the speed of C++, the safety of Rust. The bare executable is **up to ~23 MB** (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows). Latest v0.1.142 download sizes: **10.0 MB** Linux x64 tar.gz · **9.5 MB** Linux ARM64 tar.gz · **33.1 MB** macOS DMG (with bundled Qt) · **55.5 MB** Windows MSI · **37.1 MB** Windows NSIS · **42.3 MB** Windows portable zip. _Installed footprint on Windows is ~75-85 MB after the MSI extracts bundled Qt + QScintilla DLLs — normal for any Qt-based installer._
+- **Result**: the speed of C++, the safety of Rust. The bare executable is **up to ~23 MB** (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows). Latest v0.1.143 download sizes: **10.0 MB** Linux x64 tar.gz · **9.5 MB** Linux ARM64 tar.gz · **33.1 MB** macOS DMG (with bundled Qt) · **55.5 MB** Windows MSI · **37.1 MB** Windows NSIS · **42.3 MB** Windows portable zip. _Installed footprint on Windows is ~75-85 MB after the MSI extracts bundled Qt + QScintilla DLLs — normal for any Qt-based installer._
 
 ## Build from source
 

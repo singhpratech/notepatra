@@ -5777,15 +5777,40 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+674"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+715"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location line="-15"/>
+        <source>delete</source>
+        <translation>löschen</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Type %1 to go ahead:</source>
+        <translation>Geben Sie %1 ein, um fortzufahren:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Type %1 to go ahead</source>
+        <translation>Geben Sie %1 ein, um fortzufahren</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>This cannot be taken back with one click, so it asks for a word first.</source>
+        <translation>Dies lässt sich nicht mit einem Klick zurücknehmen, daher wird zuerst ein Wort abgefragt.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>Type %1 above first.</source>
+        <translation>Geben Sie zuerst oben %1 ein.</translation>
     </message>
 </context>
 <context>
     <name>GitConnectDialog</name>
     <message>
-        <location line="+425"/>
+        <location line="+515"/>
         <source>Clone a repository</source>
         <translation>Repository klonen</translation>
     </message>
@@ -6013,6 +6038,18 @@ Trotzdem öffnen?</translation>
     </message>
 </context>
 <context>
+    <name>GitDialogs</name>
+    <message>
+        <source>Cancel</source>
+        <translation type="obsolete">Abbrechen</translation>
+    </message>
+    <message>
+        <location line="-910"/>
+        <source>Close this without changing anything.</source>
+        <translation>Schließen, ohne etwas zu ändern.</translation>
+    </message>
+</context>
+<context>
     <name>GitEngine</name>
     <message>
         <location filename="../src/git_engine.cpp" line="+154"/>
@@ -6105,7 +6142,7 @@ Trotzdem öffnen?</translation>
         <translation>%1 hat zu lange gedauert und wurde gestoppt.</translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+28"/>
         <source>%1 failed: %2</source>
         <translation>%1 fehlgeschlagen: %2</translation>
     </message>
@@ -6116,7 +6153,7 @@ Trotzdem öffnen?</translation>
         <translation>Git meldet: %1</translation>
     </message>
     <message>
-        <location line="+104"/>
+        <location line="+112"/>
         <source>git could not be started</source>
         <translation>git konnte nicht gestartet werden</translation>
     </message>
@@ -6131,7 +6168,7 @@ Trotzdem öffnen?</translation>
         <translation>(abgebrochen)</translation>
     </message>
     <message>
-        <location line="+158"/>
+        <location line="+162"/>
         <source>it stopped with status %1</source>
         <translation>es endete mit Status %1</translation>
     </message>
@@ -6231,9 +6268,9 @@ Trotzdem öffnen?</translation>
         <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
-        <location line="+264"/>
+        <location line="+266"/>
         <location line="+90"/>
-        <location line="+2072"/>
+        <location line="+2075"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>Dieser Ordner ist kein git-Repository.</translation>
@@ -6243,7 +6280,7 @@ Trotzdem öffnen?</translation>
         <translation type="vanished">Der damit gestartete Vorgang (%1) läuft noch: Setzen Sie ihn fort oder brechen Sie ihn ab.</translation>
     </message>
     <message>
-        <location line="-2761"/>
+        <location line="-2766"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>Die git-Sperrdatei %1 ist noch vorhanden. Läuft kein git-Programm, löschen Sie sie und machen Sie dann weiter.</translation>
     </message>
@@ -6285,7 +6322,7 @@ Trotzdem öffnen?</translation>
         <translation>Dies wurde bereits rückgängig gemacht.</translation>
     </message>
     <message>
-        <location line="+250"/>
+        <location line="+251"/>
         <source>Test the connection</source>
         <translation>Verbindung testen</translation>
     </message>
@@ -6295,7 +6332,7 @@ Trotzdem öffnen?</translation>
         <translation>Geben Sie eine Serveradresse ein.</translation>
     </message>
     <message numerus="yes">
-        <location line="+14"/>
+        <location line="+15"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>Der Server hat nicht innerhalb von %n Sekunde geantwortet. Prüfen Sie die Adresse und Ihr Netzwerk und versuchen Sie es dann erneut.</numerusform>
@@ -6892,12 +6929,17 @@ Trotzdem öffnen?</translation>
         <translation type="vanished">Version %1 wiederhergestellt</translation>
     </message>
     <message>
-        <location line="-3379"/>
+        <location line="-3406"/>
         <source>ssh won&apos;t use your SSH key: other people on this computer can read the key file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
         <translation>ssh verwendet Ihren SSH-Schlüssel nicht: Andere Personen auf diesem Computer können die Schlüsseldatei lesen. Wählen Sie den Schlüssel unter „SSH-Schlüssel“, klicken Sie auf „Privat machen“ (oder führen Sie chmod 600 dafür aus) und versuchen Sie es dann erneut.</translation>
     </message>
     <message>
-        <location line="+3397"/>
+        <location line="+100"/>
+        <source>The server&apos;s SSH key is not the one this computer trusted before. That can mean someone is between you and the server. Don&apos;t go on: ask whoever runs the server whether its key changed.</source>
+        <translation>Der SSH-Schlüssel des Servers ist nicht der, dem dieser Computer bisher vertraut hat. Das kann bedeuten, dass sich jemand zwischen Ihnen und dem Server befindet. Machen Sie nicht weiter: Fragen Sie den Betreiber des Servers, ob sich sein Schlüssel geändert hat.</translation>
+    </message>
+    <message>
+        <location line="+3324"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>Ihre Dateien sind wieder so wie in %1, als neue Version gespeichert. Die Versionen dazwischen bleiben erhalten.</translation>
     </message>
@@ -7508,7 +7550,7 @@ Trotzdem öffnen?</translation>
         <translation>Wählen Sie eine Repository-Adresse und einen leeren oder neuen Ordner.</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+25"/>
         <source>Clone</source>
         <translation>Klonen</translation>
     </message>
@@ -7618,7 +7660,7 @@ Trotzdem öffnen?</translation>
         <translation>%1 ist kein privater SSH-Schlüssel.</translation>
     </message>
     <message>
-        <location line="+14"/>
+        <location line="+28"/>
         <source>Choosing the SSH key</source>
         <translation>SSH-Schlüssel wird ausgewählt</translation>
     </message>
@@ -8443,7 +8485,33 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitMergeDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+26"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <source>Couldn&apos;t see what %1 brings in: %2</source>
+        <translation>Konnte nicht ermitteln, was %1 mitbringt: %2</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Nothing to bring in: %1 already has everything in %2.</source>
+        <translation>Nichts zu übernehmen: %1 enthält bereits alles aus %2.</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+9"/>
+        <source>This brings in more than %n commit(s), the newest first:</source>
+        <translation>
+            <numerusform>Das übernimmt mehr als %n Commit, die neuesten zuerst:</numerusform>
+            <numerusform>Das übernimmt mehr als %n Commits, die neuesten zuerst:</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+2"/>
+        <source>This brings in %n commit(s):</source>
+        <translation>
+            <numerusform>Das übernimmt %n Commit:</numerusform>
+            <numerusform>Das übernimmt %n Commits:</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>Merge a branch</source>
         <translation>Branch mergen</translation>
     </message>
@@ -8458,7 +8526,13 @@ Trotzdem öffnen?</translation>
         <translation>Zu mergender Branch</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+15"/>
+        <location line="+5"/>
+        <source>Looking at what %1 brings in...</source>
+        <translation>Ermittle, was %1 mitbringt...</translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>Git joins the two lines of work. If both changed the same lines you choose which to keep, and Undo puts things back.</source>
         <translation>Git führt die beiden Arbeitsstränge zusammen. Haben beide dieselben Zeilen geändert, wählen Sie, was bleibt, und „Rückgängig“ stellt alles wieder her.</translation>
     </message>
@@ -8471,6 +8545,11 @@ Trotzdem öffnen?</translation>
         <location line="+1"/>
         <source>Merge</source>
         <translation>Mergen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Bring the chosen branch&apos;s commits into yours. Undo in Activity takes the merge back.</source>
+        <translation>Die Commits des gewählten Branches in Ihren übernehmen. „Rückgängig“ unter „Aktivität“ nimmt den Merge zurück.</translation>
     </message>
 </context>
 <context>
@@ -8725,7 +8804,7 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitPassphraseDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="-526"/>
+        <location filename="../src/gittool_dialogs.cpp" line="-577"/>
         <source>Unlock SSH key</source>
         <translation>SSH-Schlüssel entsperren</translation>
     </message>
@@ -8810,7 +8889,7 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitResetDialog</name>
     <message>
-        <location line="+867"/>
+        <location line="+920"/>
         <source>Reset to %1</source>
         <translation>Auf %1 zurücksetzen</translation>
     </message>
@@ -8849,11 +8928,16 @@ Trotzdem öffnen?</translation>
         <source>Reset</source>
         <translation>Zurücksetzen</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Move your branch to this commit as chosen above. A copy of your files is kept, so Undo in Activity brings them back.</source>
+        <translation>Ihren Branch wie oben gewählt auf diesen Commit setzen. Eine Kopie Ihrer Dateien bleibt erhalten, daher holt „Rückgängig“ unter „Aktivität“ sie zurück.</translation>
+    </message>
 </context>
 <context>
     <name>GitRewriteDialog</name>
     <message>
-        <location line="-453"/>
+        <location line="-457"/>
         <location line="+52"/>
         <source>Reword</source>
         <translation>Umformulieren</translation>
@@ -8885,12 +8969,12 @@ Trotzdem öffnen?</translation>
     <message>
         <location line="-33"/>
         <location line="+131"/>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>Rewrite history</source>
         <translation>Verlauf umschreiben</translation>
     </message>
     <message>
-        <location line="-393"/>
+        <location line="-395"/>
         <source>Change the most recent commits on this branch. Nothing happens until you press Rewrite history, and the whole rewrite can be undone from the activity log.</source>
         <translation>Ändern Sie die neuesten Commits dieses Branches. Es passiert nichts, bis Sie auf „Verlauf umschreiben“ klicken, und das gesamte Umschreiben lässt sich im Aktivitätsprotokoll rückgängig machen.</translation>
     </message>
@@ -8912,12 +8996,12 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+272"/>
+        <location line="+274"/>
         <source>Message</source>
         <translation>Nachricht</translation>
     </message>
     <message>
-        <location line="-270"/>
+        <location line="-272"/>
         <source>Commits to rewrite</source>
         <translation>Umzuschreibende Commits</translation>
     </message>
@@ -9003,7 +9087,12 @@ Trotzdem öffnen?</translation>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+3"/>
+        <source>Rewrite the commits as shown above. Undo in Activity puts the old history back.</source>
+        <translation>Die Commits wie oben gezeigt umschreiben. „Rückgängig“ unter „Aktivität“ stellt den alten Verlauf wieder her.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>These commits are on a server. Tick the box to rewrite anyway, or use Revert.</source>
         <translation>Diese Commits sind auf einem Server. Setzen Sie das Häkchen, um trotzdem umzuschreiben, oder verwenden Sie „Revert“.</translation>
     </message>
@@ -9039,9 +9128,43 @@ Trotzdem öffnen?</translation>
     </message>
 </context>
 <context>
+    <name>GitSsh</name>
+    <message>
+        <location filename="../src/git_ssh.cpp" line="+667"/>
+        <source>There is no server key to trust.</source>
+        <translation>Es gibt keinen Serverschlüssel, dem vertraut werden kann.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Couldn&apos;t create the folder %1.</source>
+        <translation>Der Ordner %1 konnte nicht erstellt werden.</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <location line="+3"/>
+        <source>Couldn&apos;t write %1: %2</source>
+        <translation>%1 konnte nicht geschrieben werden: %2</translation>
+    </message>
+    <message>
+        <location line="+30"/>
+        <source>That isn&apos;t an SSH address.</source>
+        <translation>Das ist keine SSH-Adresse.</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>ssh-keyscan wasn&apos;t found, so the server&apos;s key couldn&apos;t be read.</source>
+        <translation>ssh-keyscan wurde nicht gefunden, daher konnte der Schlüssel des Servers nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>The server didn&apos;t answer with an SSH key. Check the address and your connection.</source>
+        <translation>Der Server hat nicht mit einem SSH-Schlüssel geantwortet. Prüfen Sie die Adresse und Ihre Verbindung.</translation>
+    </message>
+</context>
+<context>
     <name>GitSshKeyDialog</name>
     <message>
-        <location line="-829"/>
+        <location filename="../src/gittool_dialogs.cpp" line="-880"/>
         <source>SSH key for this repository</source>
         <translation>SSH-Schlüssel für dieses Repository</translation>
     </message>
@@ -9074,7 +9197,7 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitSshKeyPicker</name>
     <message>
-        <location line="-336"/>
+        <location line="-338"/>
         <source>SSH key:</source>
         <translation>SSH-Schlüssel:</translation>
     </message>
@@ -9168,7 +9291,7 @@ Trotzdem öffnen?</translation>
 <context>
     <name>GitTagDialog</name>
     <message>
-        <location line="+1056"/>
+        <location line="+1111"/>
         <source>Tag %1</source>
         <translation>Tag für %1</translation>
     </message>
@@ -9203,11 +9326,16 @@ Trotzdem öffnen?</translation>
         <source>Create tag</source>
         <translation>Tag erstellen</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Name this commit. Push the tag to share it.</source>
+        <translation>Diesem Commit einen Namen geben. Pushen Sie das Tag, um es zu teilen.</translation>
+    </message>
 </context>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-1279"/>
+        <location line="-1337"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -9216,11 +9344,16 @@ Trotzdem öffnen?</translation>
         <source>OK</source>
         <translation>OK</translation>
     </message>
+    <message>
+        <location line="+2"/>
+        <source>Use what you typed above.</source>
+        <translation>Das oben Eingegebene verwenden.</translation>
+    </message>
 </context>
 <context>
     <name>GitToolWidget</name>
     <message>
-        <location filename="../src/gittool.cpp" line="+251"/>
+        <location filename="../src/gittool.cpp" line="+343"/>
         <source>just now</source>
         <translation>gerade eben</translation>
     </message>
@@ -9309,7 +9442,7 @@ Trotzdem öffnen?</translation>
         <translation>%1 von %2 · %3</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+61"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -9329,7 +9462,7 @@ Trotzdem öffnen?</translation>
         <translation>Meldung ausblenden</translation>
     </message>
     <message>
-        <location line="+57"/>
+        <location line="+94"/>
         <source>Open another folder or repository</source>
         <translation>Anderen Ordner oder anderes Repository öffnen</translation>
     </message>
@@ -9340,26 +9473,26 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+1197"/>
+        <location line="+1433"/>
         <location line="+4"/>
         <source>Tahni</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Tahni</translation>
     </message>
     <message>
-        <location line="-1192"/>
+        <location line="-1428"/>
         <source>The branch you&apos;re on. ↑ commits not uploaded yet, ↓ commits on the server you don&apos;t have yet.</source>
         <translation>Ihr aktueller Branch. ↑ noch nicht hochgeladene Commits, ↓ Commits auf dem Server, die Sie noch nicht haben.</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3308"/>
+        <location line="+3747"/>
         <source>Fetch</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Fetch</translation>
     </message>
     <message>
-        <location line="-3307"/>
+        <location line="-3746"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>Auf dem Server nach neuen Commits suchen, ohne Ihre Dateien zu ändern (git fetch).</translation>
     </message>
@@ -9370,25 +9503,25 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+1826"/>
+        <location line="+2068"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>Die neuen Commits des Servers herunterladen und in diesen Branch mergen (git pull).</translation>
     </message>
     <message>
-        <location line="-1823"/>
-        <location line="+204"/>
-        <location line="+1610"/>
+        <location line="-2065"/>
+        <location line="+205"/>
+        <location line="+1851"/>
         <source>Push (Upload)</source>
         <translation>Push (Hochladen)</translation>
     </message>
     <message>
-        <location line="-1813"/>
-        <location line="+1816"/>
+        <location line="-2055"/>
+        <location line="+2058"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>Ihre gespeicherten Versionen (Commits) auf den Server hochladen (git push).</translation>
     </message>
     <message>
-        <location line="-1814"/>
+        <location line="-2056"/>
         <source>Merge...</source>
         <translation>Mergen...</translation>
     </message>
@@ -9404,12 +9537,12 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+937"/>
+        <location line="+1172"/>
         <source>Copy a repository from a server onto this computer (git clone).</source>
         <translation>Ein Repository von einem Server auf diesen Computer kopieren (git clone).</translation>
     </message>
     <message>
-        <location line="-932"/>
+        <location line="-1167"/>
         <source>Simple</source>
         <translation>Einfach</translation>
     </message>
@@ -9440,29 +9573,30 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+3"/>
+        <location line="+280"/>
         <source>Terminal</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Terminal</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-279"/>
         <source>Show or hide your own terminal, open in this repository.</source>
         <translation>Ihr eigenes Terminal ein- oder ausblenden, geöffnet in diesem Repository.</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+397"/>
+        <location line="+616"/>
         <source>More</source>
         <translation>Mehr</translation>
     </message>
     <message>
-        <location line="-396"/>
-        <location line="+397"/>
+        <location line="-615"/>
+        <location line="+616"/>
         <source>The buttons that do not fit in this window</source>
         <translation>Die Schaltflächen, die nicht in dieses Fenster passen</translation>
     </message>
     <message>
-        <location line="-391"/>
+        <location line="-610"/>
         <source>Read the repository again</source>
         <translation>Repository neu einlesen</translation>
     </message>
@@ -9540,11 +9674,12 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+2"/>
+        <location line="+263"/>
         <source>Connect...</source>
         <translation>Verbinden...</translation>
     </message>
     <message>
-        <location line="+0"/>
+        <location line="-263"/>
         <source>Paste the new repository&apos;s address.</source>
         <translation>Fügen Sie die Adresse des neuen Repositorys ein.</translation>
     </message>
@@ -9570,13 +9705,14 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+7"/>
-        <location line="+2310"/>
-        <location line="+55"/>
+        <location line="+291"/>
+        <location line="+2392"/>
+        <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>Schalten Sie zuerst Versionen für diesen Ordner ein.</translation>
     </message>
     <message>
-        <location line="-2358"/>
+        <location line="-2752"/>
         <source>Upload it (push)</source>
         <translation>Hochladen (push)</translation>
     </message>
@@ -9598,27 +9734,27 @@ Trotzdem öffnen?</translation>
     <message>
         <location line="+21"/>
         <location line="+28"/>
-        <location line="+1"/>
-        <location line="+1766"/>
+        <location line="+3"/>
+        <location line="+2054"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>Abbrechen</translation>
     </message>
     <message>
-        <location line="-1799"/>
+        <location line="-2089"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>Anhalten und alles wieder in den vorherigen Zustand bringen.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1788"/>
+        <location line="+2078"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>Fortsetzen</translation>
     </message>
     <message>
-        <location line="-1796"/>
+        <location line="-2086"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>Abschließen, sobald alle Konflikte gelöst sind.</translation>
     </message>
@@ -9631,17 +9767,16 @@ Trotzdem öffnen?</translation>
         </translation>
     </message>
     <message>
-        <location line="+16"/>
         <source>Stop and put the files back as they were before it started?</source>
-        <translation>Anhalten und die Dateien wieder in den Zustand vor dem Start bringen?</translation>
+        <translation type="vanished">Anhalten und die Dateien wieder in den Zustand vor dem Start bringen?</translation>
     </message>
     <message>
-        <location line="+41"/>
+        <location line="+274"/>
         <source>Branches, remotes, tags and stashes</source>
         <translation>Branches, Remotes, Tags und Stashes</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="+39"/>
         <location line="+1"/>
         <source>New branch name</source>
         <translation>Name des neuen Branches</translation>
@@ -9683,41 +9818,42 @@ Trotzdem öffnen?</translation>
         <translation>Ihre nicht committeten Änderungen zurückstellen, damit die Dateien sauber sind; „Zurückholen“ holt sie wieder (git stash).</translation>
     </message>
     <message>
-        <location line="+38"/>
+        <location line="-288"/>
+        <location line="+326"/>
         <location line="+40"/>
         <source>History</source>
         <translation>Verlauf</translation>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3076"/>
+        <location line="+3282"/>
         <source>Reword...</source>
         <translation>Umformulieren...</translation>
     </message>
     <message>
-        <location line="-3076"/>
+        <location line="-3282"/>
         <source>Change the message of the selected commits.</source>
         <translation>Die Nachricht der ausgewählten Commits ändern.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3075"/>
+        <location line="+3281"/>
         <source>Squash...</source>
         <translation>Zusammenfassen...</translation>
     </message>
     <message>
-        <location line="-3075"/>
+        <location line="-3281"/>
         <source>Join the selected commits into one.</source>
         <translation>Die ausgewählten Commits zu einem vereinen.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3074"/>
+        <location line="+3280"/>
         <source>Drop...</source>
         <translation>Verwerfen...</translation>
     </message>
     <message>
-        <location line="-3074"/>
+        <location line="-3280"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>Die ausgewählten Commits aus diesem Branch entfernen.</translation>
     </message>
@@ -9732,12 +9868,14 @@ Trotzdem öffnen?</translation>
         <translation>Commits nach oben oder unten verschieben oder einen in mehrere aufteilen. Zeigt den neuen Verlauf, bevor sich etwas ändert.</translation>
     </message>
     <message>
-        <location line="+111"/>
+        <location line="-341"/>
+        <location line="+453"/>
+        <location line="+1489"/>
         <source>Changes</source>
         <translation>Änderungen</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-1486"/>
         <source>Tick all</source>
         <translation>Alle auswählen</translation>
     </message>
@@ -9772,30 +9910,29 @@ Trotzdem öffnen?</translation>
         <translation>Alle Änderungen verwerfen</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Throw away every change you have not committed, new files included? Notepatra keeps a copy first, so Undo in the activity log brings them back.</source>
-        <translation>Alle Änderungen verwerfen, die Sie nicht committet haben, auch neue Dateien? Notepatra behält vorher eine Kopie, daher holt „Rückgängig“ im Aktivitätsprotokoll sie zurück.</translation>
+        <translation type="vanished">Alle Änderungen verwerfen, die Sie nicht committet haben, auch neue Dateien? Notepatra behält vorher eine Kopie, daher holt „Rückgängig“ im Aktivitätsprotokoll sie zurück.</translation>
     </message>
     <message>
-        <location line="+2"/>
-        <location line="+2956"/>
+        <location line="+4"/>
+        <location line="+3160"/>
         <source>Discard</source>
         <translation>Verwerfen</translation>
     </message>
     <message>
-        <location line="-2945"/>
+        <location line="-3149"/>
         <source>Changed files</source>
         <translation>Geänderte Dateien</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+128"/>
-        <location line="+195"/>
+        <location line="+132"/>
+        <location line="+205"/>
         <source>File</source>
         <translation>Datei</translation>
     </message>
     <message>
-        <location line="-323"/>
+        <location line="-337"/>
         <source>Status</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Status</translation>
@@ -9806,7 +9943,7 @@ Trotzdem öffnen?</translation>
         <translation>Angehakte Dateien kommen in den nächsten Commit. Klicken Sie auf eine Datei, um die Änderungen zu sehen.</translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+41"/>
         <source>Describe what you changed</source>
         <translation>Beschreiben Sie, was Sie geändert haben</translation>
     </message>
@@ -9816,7 +9953,7 @@ Trotzdem öffnen?</translation>
         <translation>Commit-Nachricht</translation>
     </message>
     <message>
-        <location line="+20"/>
+        <location line="+26"/>
         <source>Commit &amp;&amp; Push</source>
         <translation>Committen &amp;&amp; Pushen</translation>
     </message>
@@ -9836,7 +9973,7 @@ Trotzdem öffnen?</translation>
         <translation>Committen (Version speichern)</translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+24"/>
         <source>Commit</source>
         <translation>Committen</translation>
     </message>
@@ -9867,23 +10004,23 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2744"/>
+        <location line="+2944"/>
         <source>Revert</source>
         <translation>Reverten</translation>
     </message>
     <message>
-        <location line="-2743"/>
+        <location line="-2943"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>Einen neuen Commit hinzufügen, der diesen rückgängig macht. Sicher für Commits, die schon auf einem Server sind.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2746"/>
+        <location line="+2946"/>
         <source>Cherry-pick</source>
         <translation>Cherry-Pick</translation>
     </message>
     <message>
-        <location line="-2746"/>
+        <location line="-2946"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>Die Änderungen dieses Commits auf Ihren Branch kopieren.</translation>
     </message>
@@ -9908,7 +10045,7 @@ Trotzdem öffnen?</translation>
         <translation>Ihren Branch auf diesen Commit zurücksetzen (soft, mixed oder hard).</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Check out %1</source>
         <translation>%1 auschecken</translation>
     </message>
@@ -9919,19 +10056,19 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2495"/>
-        <location line="+157"/>
+        <location line="+2707"/>
+        <location line="+138"/>
         <source>Check out</source>
         <translation>Auschecken</translation>
     </message>
     <message>
-        <location line="-2612"/>
+        <location line="-2805"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+43"/>
         <source>Save a version whenever you like. Compare any two, or bring an old one back. Word and Excel files show what changed inside them.</source>
         <translation>Speichern Sie jederzeit eine Version. Vergleichen Sie zwei beliebige oder holen Sie eine alte zurück. Bei Word- und Excel-Dateien sehen Sie, was sich darin geändert hat.</translation>
     </message>
@@ -9972,12 +10109,12 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+1977"/>
+        <location line="+2164"/>
         <source>Restore this version</source>
         <translation>Diese Version wiederherstellen</translation>
     </message>
     <message>
-        <location line="-1976"/>
+        <location line="-2163"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>Alle Dateien auf diese Version zurücksetzen. Ihr aktueller Stand wird vorher als Version gespeichert, daher geht nichts verloren.</translation>
     </message>
@@ -10013,7 +10150,8 @@ Trotzdem öffnen?</translation>
         <translation>Beginnt, Versionen dieses Ordners aufzubewahren (git init). Es wird nirgendwohin etwas hochgeladen.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-732"/>
+        <location line="+735"/>
         <source>Clone a repository...</source>
         <translation>Repository klonen...</translation>
     </message>
@@ -10043,7 +10181,7 @@ Trotzdem öffnen?</translation>
         <translation>Was sich geändert hat</translation>
     </message>
     <message>
-        <location line="+22"/>
+        <location line="+23"/>
         <location line="+40"/>
         <source>Git activity</source>
         <translation>Git-Aktivität</translation>
@@ -10055,16 +10193,139 @@ Trotzdem öffnen?</translation>
         <translation>was die Schaltflächen ausgeführt haben und was es bewirkt hat</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="-1354"/>
+        <location line="+1362"/>
         <location line="+30"/>
-        <location line="+1989"/>
+        <location line="+2175"/>
         <location line="+136"/>
-        <location line="+9"/>
+        <location line="+13"/>
+        <location line="+5"/>
         <source>Undo</source>
         <translation>Rückgängig</translation>
     </message>
     <message>
-        <location line="-2164"/>
+        <location line="-4175"/>
+        <source>What you can do with this row (the same menu as a right-click)</source>
+        <translation>Was Sie mit dieser Zeile tun können (dasselbe Menü wie ein Rechtsklick)</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Row menu</source>
+        <translation>Zeilenmenü</translation>
+    </message>
+    <message>
+        <location line="+453"/>
+        <source>Put things back as they were before this. You type the word undo to confirm.</source>
+        <translation>Alles wieder so herstellen, wie es vor dieser Aktion war. Zur Bestätigung geben Sie das Wort rückgängig ein.</translation>
+    </message>
+    <message>
+        <location line="+377"/>
+        <source>Stop and put the files back as they were before it started? The merge or rebase can&apos;t be picked up again afterwards.</source>
+        <translation>Anhalten und die Dateien so zurücksetzen, wie sie vor dem Start waren? Der Merge oder Rebase lässt sich danach nicht fortsetzen.</translation>
+    </message>
+    <message>
+        <location line="+34"/>
+        <source>Every version saved, newest first, with its branches. Select one to see what it changed.</source>
+        <translation>Jede gespeicherte Version, neueste zuerst, mit ihren Branches. Wählen Sie eine aus, um zu sehen, was sie geändert hat.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>The files you changed since the last version: tick them, say what you did, Commit.</source>
+        <translation>Die seit der letzten Version geänderten Dateien: Haken Sie sie an, schreiben Sie, was Sie getan haben, und klicken Sie auf „Committen“.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Branches</source>
+        <translatorcomment>same-as-source</translatorcomment>
+        <translation>Branches</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Branches, servers, tags and stashes. Right-click one for what you can do with it.</source>
+        <translation>Branches, Server, Tags und Stashes. Ein Rechtsklick auf einen Eintrag zeigt, was Sie damit tun können.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Connect</source>
+        <translation>Verbinden</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Where this repository syncs: the server&apos;s address, your SSH key, cloning.</source>
+        <translation>Womit sich dieses Repository synchronisiert: die Adresse des Servers, Ihr SSH-Schlüssel, Klonen.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Your own terminal, open in this repository.</source>
+        <translation>Ihr eigenes Terminal, geöffnet in diesem Repository.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Activity</source>
+        <translation>Aktivität</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>What every button ran and what it did, with Undo for each.</source>
+        <translation>Was jede Schaltfläche ausgeführt und bewirkt hat, jeweils mit „Rückgängig“.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <location line="+69"/>
+        <source>Focus</source>
+        <translation>Fokus</translation>
+    </message>
+    <message>
+        <source>Give this task the whole tab: the bar above and the guide go (Ctrl+Alt+F; Esc brings them back).</source>
+        <translation type="vanished">Dieser Aufgabe den ganzen Tab geben: Die Leiste oben und die Anleitung verschwinden (Ctrl+Alt+F; Esc holt sie zurück).</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Leave focus</source>
+        <translation>Fokus beenden</translation>
+    </message>
+    <message>
+        <location line="+39"/>
+        <source>Where this repository syncs</source>
+        <translation>Womit sich dieses Repository synchronisiert</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Add a server, or change one, and test that you can sign in.</source>
+        <translation>Einen Server hinzufügen oder ändern und testen, ob Sie sich anmelden können.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Choose the SSH key this repository signs in with: any key file, in any folder.</source>
+        <translation>Den SSH-Schlüssel wählen, mit dem sich dieses Repository anmeldet: jede Schlüsseldatei, in jedem Ordner.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Copy a repository from a server to a folder you choose.</source>
+        <translation>Ein Repository von einem Server in einen Ordner Ihrer Wahl kopieren.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>More for each server (change its address, rename, remove, open it in the browser) is in Branches: right-click the server.</source>
+        <translation>Weiteres zu jedem Server (Adresse ändern, umbenennen, entfernen, im Browser öffnen) finden Sie unter „Branches“: Rechtsklick auf den Server.</translation>
+    </message>
+    <message>
+        <location line="+17"/>
+        <source>Not connected to a server yet. Connect... adds one, so you can upload (push) and get the latest (pull).</source>
+        <translation>Noch mit keinem Server verbunden. „Verbinden...“ fügt einen hinzu, damit Sie hochladen (push) und Neues holen (pull) können.</translation>
+    </message>
+    <message>
+        <location line="+8"/>
+        <source>%1 to get, %2 to upload</source>
+        <translation>%1 zum Holen, %2 zum Hochladen</translation>
+    </message>
+    <message>
+        <location line="+307"/>
+        <source>Throw away every change you have not committed, new files included? Notepatra keeps a copy for at least 14 days, so Undo in Activity brings them back.</source>
+        <translation>Alle nicht committeten Änderungen verwerfen, auch neue Dateien? Notepatra bewahrt mindestens 14 Tage lang eine Kopie auf, daher holt „Rückgängig“ unter „Aktivität“ sie zurück.</translation>
+    </message>
+    <message>
+        <location line="+464"/>
         <source>Put things back as they were before the selected action.</source>
         <translation>Alles wieder so herstellen, wie es vor der ausgewählten Aktion war.</translation>
     </message>
@@ -10167,12 +10428,12 @@ Trotzdem öffnen?</translation>
         </translation>
     </message>
     <message>
-        <location line="+189"/>
+        <location line="+198"/>
         <source>Make the window taller to see this step&apos;s buttons.</source>
         <translation>Vergrößern Sie die Fensterhöhe, um die Schaltflächen dieses Schritts zu sehen.</translation>
     </message>
     <message>
-        <location line="+331"/>
+        <location line="+328"/>
         <source>Git couldn&apos;t read this repository. Was the folder moved or deleted?</source>
         <translation>Git konnte dieses Repository nicht lesen. Wurde der Ordner verschoben oder gelöscht?</translation>
     </message>
@@ -10230,7 +10491,7 @@ Trotzdem öffnen?</translation>
         <translation>Dieser Branch ist noch mit keinem Server-Branch verbunden. Veröffentlichen Sie ihn zuerst.</translation>
     </message>
     <message>
-        <location line="+28"/>
+        <location line="+41"/>
         <source>Local branches</source>
         <translation>Lokale Branches</translation>
     </message>
@@ -10288,13 +10549,13 @@ Trotzdem öffnen?</translation>
         <translation>Rechtsklicken Sie darauf oder drücken Sie die Eingabetaste, um ihn zurückzuholen (pop) oder zu verwerfen (drop).</translation>
     </message>
     <message>
-        <location line="+50"/>
-        <location line="+212"/>
+        <location line="+59"/>
+        <location line="+239"/>
         <source>Renamed from %1</source>
         <translation>Umbenannt von %1</translation>
     </message>
     <message>
-        <location line="-204"/>
+        <location line="-231"/>
         <source>Changes: couldn&apos;t be read</source>
         <translation>Änderungen: konnten nicht gelesen werden</translation>
     </message>
@@ -10305,11 +10566,38 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+1"/>
+        <location line="+2"/>
         <source>Changes (%1)</source>
         <translation>Änderungen (%1)</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+5"/>
+        <source>this version (no branch is checked out)</source>
+        <translation>dieser Version (Sie sind auf keinem Branch)</translation>
+    </message>
+    <message numerus="yes">
+        <location line="+5"/>
+        <source>Commit will save %n changed file(s) as a new version on %1.</source>
+        <translation>
+            <numerusform>„Committen“ speichert %n geänderte Datei als neue Version auf %1.</numerusform>
+            <numerusform>„Committen“ speichert %n geänderte Dateien als neue Version auf %1.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location line="+3"/>
+        <source>Commit will save %n ticked file(s) as a new version on %1; the other changes stay as they are.</source>
+        <translation>
+            <numerusform>„Committen“ speichert %n angehakte Datei als neue Version auf %1; die übrigen Änderungen bleiben, wie sie sind.</numerusform>
+            <numerusform>„Committen“ speichert %n angehakte Dateien als neue Version auf %1; die übrigen Änderungen bleiben, wie sie sind.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Commit and Push also uploads it to %1. Nothing is lost: Undo takes a commit back.</source>
+        <translation>„Committen und Pushen“ lädt sie außerdem nach %1 hoch. Nichts geht verloren: „Rückgängig“ nimmt einen Commit zurück.</translation>
+    </message>
+    <message>
+        <location line="+44"/>
         <source>Merging into %1</source>
         <translation>Merge in %1</translation>
     </message>
@@ -10432,7 +10720,7 @@ Trotzdem öffnen?</translation>
         <translation>Schritt %1 offen</translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+88"/>
         <source>%1 &lt;%2&gt;
 %3 · %4</source>
         <translation>%1 &lt;%2&gt;
@@ -10478,7 +10766,7 @@ Trotzdem öffnen?</translation>
         <translation>Wird verglichen...</translation>
     </message>
     <message>
-        <location line="+58"/>
+        <location line="+72"/>
         <source>Are you sure?</source>
         <translation>Sind Sie sicher?</translation>
     </message>
@@ -10488,7 +10776,12 @@ Trotzdem öffnen?</translation>
         <translation>Fortfahren</translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+39"/>
+        <source>Reading the server&apos;s key...</source>
+        <translation>Schlüssel des Servers wird gelesen...</translation>
+    </message>
+    <message>
+        <location line="+33"/>
         <source>Done.</source>
         <translation>Fertig.</translation>
     </message>
@@ -10498,7 +10791,7 @@ Trotzdem öffnen?</translation>
         <translation>%1: erledigt.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+10"/>
         <source>That didn&apos;t work.</source>
         <translation>Das hat nicht funktioniert.</translation>
     </message>
@@ -10508,7 +10801,7 @@ Trotzdem öffnen?</translation>
         <translation>Prüfen Sie Adresse und Anmeldung mit „Remote hinzufügen“ &gt; „Verbindung testen“.</translation>
     </message>
     <message>
-        <location line="+87"/>
+        <location line="+89"/>
         <source>Connect a server first: Add remote, then Push.</source>
         <translation>Verbinden Sie zuerst einen Server: „Remote hinzufügen“, dann „Push“.</translation>
     </message>
@@ -10518,19 +10811,19 @@ Trotzdem öffnen?</translation>
         <translation>Es gibt noch keinen anderen Branch zum Mergen.</translation>
     </message>
     <message>
-        <location line="+58"/>
-        <location line="+87"/>
+        <location line="+80"/>
+        <location line="+95"/>
         <source>Checking %1...</source>
         <translation>%1 wird geprüft...</translation>
     </message>
     <message>
         <location line="-79"/>
-        <location line="+84"/>
+        <location line="+92"/>
         <source>Connected. The repository is there and you can read it.</source>
         <translation>Verbunden. Das Repository ist vorhanden und Sie können es lesen.</translation>
     </message>
     <message>
-        <location line="-82"/>
+        <location line="-90"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
         <translation>Der Server verlangt eine Anmeldung. Bei HTTPS fragt git beim ersten Mal nach Ihrem Token; bei SSH fügen Sie Ihren öffentlichen Schlüssel Ihrem Konto hinzu.</translation>
     </message>
@@ -10550,7 +10843,7 @@ Trotzdem öffnen?</translation>
         <translation>%1 wird hinzugefügt...</translation>
     </message>
     <message>
-        <location line="+74"/>
+        <location line="+82"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
         <translation>Wählen Sie einen Ordner, der noch nicht existiert; die Kopie wird dort abgelegt.</translation>
     </message>
@@ -10565,7 +10858,7 @@ Trotzdem öffnen?</translation>
         <translation>Klonen</translation>
     </message>
     <message>
-        <location line="+32"/>
+        <location line="+43"/>
         <source>Turning on versions</source>
         <translation>Versionen werden eingeschaltet</translation>
     </message>
@@ -10692,12 +10985,22 @@ Trotzdem öffnen?</translation>
     </message>
     <message>
         <location line="+12"/>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Undo anyway</source>
         <translation>Trotzdem rückgängig machen</translation>
     </message>
     <message>
-        <location line="+46"/>
+        <location line="+3"/>
+        <source>Undo: %1</source>
+        <translation>Rückgängig: %1</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>This puts things back as they were before: %1</source>
+        <translation>Damit wird alles wieder so hergestellt, wie es vorher war: %1</translation>
+    </message>
+    <message>
+        <location line="+55"/>
         <source>Switch to %1</source>
         <translation>Zu %1 wechseln</translation>
     </message>
@@ -10722,29 +11025,29 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
     </message>
     <message>
         <location line="+8"/>
-        <location line="+122"/>
+        <location line="+103"/>
         <source>Merge into %1</source>
         <translation>In %1 mergen</translation>
     </message>
     <message>
-        <location line="-120"/>
-        <location line="+87"/>
+        <location line="-101"/>
+        <location line="+68"/>
         <source>Rename...</source>
         <translation>Umbenennen...</translation>
     </message>
     <message>
-        <location line="-86"/>
+        <location line="-67"/>
         <source>Rename branch</source>
         <translation>Branch umbenennen</translation>
     </message>
     <message>
         <location line="+0"/>
-        <location line="+87"/>
+        <location line="+68"/>
         <source>New name for %1:</source>
         <translation>Neuer Name für %1:</translation>
     </message>
     <message>
-        <location line="-76"/>
+        <location line="-57"/>
         <source>Delete...</source>
         <translation>Löschen...</translation>
     </message>
@@ -10761,22 +11064,23 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
     </message>
     <message>
         <location line="+1"/>
+        <location line="+128"/>
         <source>Delete</source>
         <translation>Löschen</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="-122"/>
         <source>Delete anyway</source>
         <translation>Trotzdem löschen</translation>
     </message>
     <message>
         <location line="+10"/>
-        <location line="+91"/>
+        <location line="+72"/>
         <source>Push %1 here</source>
         <translation>%1 hierher pushen</translation>
     </message>
     <message>
-        <location line="-83"/>
+        <location line="-64"/>
         <source>Copy address</source>
         <translation>Adresse kopieren</translation>
     </message>
@@ -10786,12 +11090,34 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
         <translation>Auf %1 öffnen</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+95"/>
+        <source>Delete tag...</source>
+        <translation>Tag löschen...</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Delete the tag %1 on this computer? Undo brings it back.</source>
+        <translation>Tag %1 auf diesem Computer löschen? „Rückgängig“ holt ihn zurück.</translation>
+    </message>
+    <message>
+        <location line="+100"/>
+        <source>Throw away your changes to %1? Notepatra keeps a copy for at least 14 days, so Undo in Activity brings them back.</source>
+        <translation>Ihre Änderungen an %1 verwerfen? Notepatra bewahrt mindestens 14 Tage lang eine Kopie auf, daher holt „Rückgängig“ unter „Aktivität“ sie zurück.</translation>
+    </message>
+    <message>
+        <location line="-3504"/>
+        <location line="+3316"/>
         <source>SSH key...</source>
         <translation>SSH-Schlüssel...</translation>
     </message>
     <message>
-        <location line="+21"/>
+        <location line="-3433"/>
+        <source>Give this task the whole tab: the bar above and the guide go (%1; Esc brings them back).</source>
+        <extracomment>%1 is the Focus shortcut, e.g. Ctrl+Alt+F.</extracomment>
+        <translation>Dieser Aufgabe den ganzen Tab geben: Die Leiste oben und die Anleitung verschwinden (%1; Esc holt sie zurück).</translation>
+    </message>
+    <message>
+        <location line="+3435"/>
         <source>Change address...</source>
         <translation>Adresse ändern...</translation>
     </message>
@@ -10857,12 +11183,12 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
         <translation>Tag nach %1 pushen</translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+8"/>
         <source>Delete tag</source>
         <translation>Tag löschen</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+13"/>
         <source>Pop (bring back)</source>
         <translation>Pop (zurückholen)</translation>
     </message>
@@ -10932,25 +11258,102 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
         <translation>Änderungen verwerfen</translation>
     </message>
     <message>
-        <location line="+1"/>
         <source>Throw away your changes to %1? Notepatra keeps a copy first, so Undo brings them back.</source>
-        <translation>Ihre Änderungen an %1 verwerfen? Notepatra behält vorher eine Kopie, daher holt „Rückgängig“ sie zurück.</translation>
+        <translation type="vanished">Ihre Änderungen an %1 verwerfen? Notepatra behält vorher eine Kopie, daher holt „Rückgängig“ sie zurück.</translation>
+    </message>
+</context>
+<context>
+    <name>GitTrustHostDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="-102"/>
+        <source>Trust this server?</source>
+        <translation>Diesem Server vertrauen?</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>This computer hasn&apos;t connected to &lt;b&gt;%1&lt;/b&gt; before, and its key couldn&apos;t be read.</source>
+        <translation>Dieser Computer war noch nie mit &lt;b&gt;%1&lt;/b&gt; verbunden, und sein Schlüssel konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This computer hasn&apos;t connected to &lt;b&gt;%1&lt;/b&gt; before. ssh only signs in to a server you have said you trust. The server identifies itself with:</source>
+        <translation>Dieser Computer war noch nie mit &lt;b&gt;%1&lt;/b&gt; verbunden. ssh meldet sich nur bei einem Server an, dem Sie ausdrücklich vertrauen. Der Server weist sich aus mit:</translation>
+    </message>
+    <message>
+        <location line="+20"/>
+        <source>The server key&apos;s fingerprint. Select it to copy.</source>
+        <translation>Der Fingerabdruck des Serverschlüssels. Markieren Sie ihn zum Kopieren.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>You can also accept it from a terminal: ssh -T git@%1</source>
+        <translation>Sie können ihn auch in einem Terminal akzeptieren: ssh -T git@%1</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>This is NOT the key %1 publishes. Something between you and the server may be answering in its place. Don&apos;t go on from this network.</source>
+        <translation>Das ist NICHT der Schlüssel, den %1 veröffentlicht. Möglicherweise antwortet etwas zwischen Ihnen und dem Server an seiner Stelle. Machen Sie in diesem Netzwerk nicht weiter.</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>This matches the key %1 publishes.</source>
+        <translation>Das stimmt mit dem Schlüssel überein, den %1 veröffentlicht.</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Compare it with the fingerprint the server&apos;s owner publishes (hosts list theirs in their SSH help) before you trust it.</source>
+        <translation>Vergleichen Sie ihn mit dem Fingerabdruck, den der Betreiber des Servers veröffentlicht (Hosts führen ihren in ihrer SSH-Hilfe auf), bevor Sie ihm vertrauen.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Trusting it adds the server to this computer&apos;s list of known servers (known_hosts). Then your key&apos;s passphrase is asked for, if it has one.</source>
+        <translation>Wenn Sie ihm vertrauen, kommt der Server auf die Liste der bekannten Server dieses Computers (known_hosts). Danach wird die Passphrase Ihres Schlüssels abgefragt, falls er eine hat.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t connect. Nothing is changed.</source>
+        <translation>Nicht verbinden. Es wird nichts geändert.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Trust and continue</source>
+        <translation>Vertrauen und fortfahren</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Remember this server and go on with what you started.</source>
+        <translation>Diesen Server merken und mit dem fortfahren, was Sie begonnen haben.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>There is no key that can be trusted.</source>
+        <translation>Es gibt keinen Schlüssel, dem vertraut werden kann.</translation>
     </message>
 </context>
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+1299"/>
+        <location line="+1384"/>
         <source>Undo: %1</source>
         <translation>Rückgängig: %1</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="+5"/>
+        <source>This puts things back as they were before:</source>
+        <translation>Damit wird alles wieder so hergestellt, wie es vorher war:</translation>
+    </message>
+    <message>
+        <location line="+13"/>
         <source>How should this be undone?</source>
         <translation>Wie soll dies rückgängig gemacht werden?</translation>
     </message>
     <message>
-        <location line="+17"/>
+        <location line="+18"/>
         <source>This rewrites the branch on the server. Anyone who already fetched it will have commits the server no longer has.</source>
         <translation>Dies schreibt den Branch auf dem Server um. Wer ihn bereits gefetcht hat, hat dann Commits, die der Server nicht mehr hat.</translation>
     </message>
@@ -10960,7 +11363,27 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
         <translation>Verstanden, Server zurücksetzen</translation>
     </message>
     <message>
+        <location line="+3"/>
+        <source>undo</source>
+        <translation>rückgängig</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Type %1 to go ahead:</source>
+        <translation>Geben Sie %1 ein, um fortzufahren:</translation>
+    </message>
+    <message>
         <location line="+5"/>
+        <source>Type %1 to go ahead</source>
+        <translation>Geben Sie %1 ein, um fortzufahren</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Undo changes your files or branches, so it asks for a word first.</source>
+        <translation>„Rückgängig“ ändert Ihre Dateien oder Branches, daher wird zuerst ein Wort abgefragt.</translation>
+    </message>
+    <message>
+        <location line="+7"/>
         <source>Cancel</source>
         <translation>Abbrechen</translation>
     </message>
@@ -10968,6 +11391,21 @@ Trotzdem wechseln? Notepatra behält vorher eine Kopie Ihrer Bearbeitungen, dahe
         <location line="+1"/>
         <source>Undo</source>
         <translation>Rückgängig</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Put things back as described above. Type the word first.</source>
+        <translation>Alles wie oben beschrieben wiederherstellen. Geben Sie zuerst das Wort ein.</translation>
+    </message>
+    <message>
+        <location line="+59"/>
+        <source>Put things back as described above.</source>
+        <translation>Alles wie oben beschrieben wiederherstellen.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Type %1 above first.</source>
+        <translation>Geben Sie zuerst oben %1 ein.</translation>
     </message>
 </context>
 <context>
@@ -18797,7 +19235,7 @@ Wird gesendet…</translation>
 <context>
     <name>Shortcuts</name>
     <message>
-        <location filename="../src/shortcut_hints.h" line="+106"/>
+        <location filename="../src/shortcut_hints.h" line="+117"/>
         <source>%1 or %2</source>
         <extracomment>Two keyboard shortcuts that do the same thing, e.g. &quot;Ctrl+Q or Ctrl+Shift+A&quot;.</extracomment>
         <translation>%1 oder %2</translation>
@@ -19342,12 +19780,12 @@ Wird gesendet…</translation>
         <translation>Terminal</translation>
     </message>
     <message>
-        <location line="+464"/>
+        <location line="+465"/>
         <source>Type a command and press Enter…</source>
         <translation>Befehl eingeben und Enter drücken…</translation>
     </message>
     <message>
-        <location line="-425"/>
+        <location line="-426"/>
         <source>Stop</source>
         <translation>Stoppen</translation>
     </message>
@@ -19360,6 +19798,11 @@ Wird gesendet…</translation>
         <location line="+2"/>
         <source>Copy Output</source>
         <translation>Ausgabe kopieren</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Copy everything this terminal has printed</source>
+        <translation>Alles kopieren, was dieses Terminal ausgegeben hat</translation>
     </message>
     <message>
         <location line="+42"/>

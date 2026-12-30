@@ -14,6 +14,8 @@
 #include <QPair>
 #include <QString>
 
+class QObject;
+
 #include <functional>
 #include <memory>
 
@@ -61,6 +63,48 @@ bool askpassCapable(const QString &sshCommand);
 // The key named in ssh's "Enter passphrase for key '…': " prompt, "" for
 // any other prompt (host keys, passwords, PINs).
 QString promptKey(const QString &prompt);
+
+// ── A server this computer hasn't met ("Trust this server?") ───────────
+// ssh stops at "Host key verification failed" before any passphrase. Tahni
+// reads the server's keys (ssh-keyscan), shows their fingerprints, and on
+// the user's yes writes them to known_hosts; the action then runs again.
+
+struct HostKey {
+    QString type;        // "ssh-ed25519", "ssh-rsa", "ecdsa-sha2-nistp256"
+    QString blob;        // base64, as in known_hosts
+    QString fingerprint; // "SHA256:…"
+};
+
+struct HostScan {
+    QString host;           // the name known_hosts gets (after ~/.ssh/config)
+    int port = 22;
+    QString scanAddress;    // the machine to ask (differs from host with HostKeyAlias)
+    QList<HostKey> keys;
+    QString knownHostsFile; // where a yes is written
+    QString publishedBy;    // "GitLab.com" / "GitHub.com" when a key matches theirs
+    bool contradictsPublished = false; // a key differs from the published one: never trust
+    QString error;          // why nothing could be read ("" when keys were read)
+};
+
+// Host and port in an ssh remote address ("git@host:path", "ssh://…");
+// false for https, file paths and anything else.
+bool sshTarget(const QString &url, QString *host, int *port);
+// "SHA256:…" of a base64 key blob ("" when it isn't base64).
+QString hostKeyFingerprint(const QString &blobBase64);
+// ssh-keyscan's output: "host type blob" lines; comments and noise skipped.
+QList<HostKey> parseKeyscan(const QString &output);
+// The line(s) ssh -G printed for one option ("hostname", "port", …).
+QString sshConfigValue(const QString &sshGOutput, const QString &option);
+// Sets publishedBy / contradictsPublished from the fingerprints GitLab.com
+// and GitHub.com publish (Ed25519).
+void checkPublished(HostScan *scan);
+// "host type blob" or "[host]:port type blob".
+QString knownHostsLine(const HostScan &scan, const HostKey &key);
+// Appends the keys to scan.knownHostsFile (made private if new).
+bool trustHost(const HostScan &scan, QString *error);
+// Reads the server's keys, off the GUI thread's time: `done` runs later on
+// `context`'s thread, or never if `context` is gone.
+void scanHost(const QString &url, QObject *context, std::function<void(const HostScan &)> done);
 
 } // namespace GitSsh
 

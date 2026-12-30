@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "Native Qt5 + QScintilla code editor with an original C++17/Rust core, built for the AI era. Bare executable is up to ~23 MB (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows); Lite downloads are 10.0 MB (Linux x64 tar.gz), 33.1 MB (macOS DMG with bundled Qt), 55.5 MB (Windows MSI with bundled Qt DLLs). 238 file types. 82 language lexers. JSON / HTML / SQL fixers. AI dock dropdown ships six backends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; the llama.cpp entry also accepts a user-configured URL so it can reach any OpenAI-compatible server. Free forever. Linux, Windows, macOS.",
-      "softwareVersion": "0.1.142",
+      "softwareVersion": "0.1.143",
       "fileSize": "23.6 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "How big is the Notepatra binary?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The bare Notepatra executable is up to ~23 MB (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows). Latest v0.1.142 download sizes: 10.0 MB Linux x64 tar.gz, 9.5 MB Linux ARM64 tar.gz, 33.1 MB macOS DMG (with bundled Qt), 55.5 MB Windows MSI / 37.1 MB NSIS / 42.3 MB portable zip (with bundled Qt + QScintilla DLLs). After Windows install the on-disk footprint is ~75-85 MB because the MSI extracts the bundled Qt5 DLLs and QScintilla DLL out of the compressed payload — that's normal for any Qt app installer. Linux installs stay tiny (~23.6 MB on disk / bare) because Qt5 comes from your distro repo. Notepatra installs at ~23.2–85 MB depending on platform."
+            "text": "The bare Notepatra executable is up to ~23 MB (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows). Latest v0.1.143 download sizes: 10.0 MB Linux x64 tar.gz, 9.5 MB Linux ARM64 tar.gz, 33.1 MB macOS DMG (with bundled Qt), 55.5 MB Windows MSI / 37.1 MB NSIS / 42.3 MB portable zip (with bundled Qt + QScintilla DLLs). After Windows install the on-disk footprint is ~75-85 MB because the MSI extracts the bundled Qt5 DLLs and QScintilla DLL out of the compressed payload — that's normal for any Qt app installer. Linux installs stay tiny (~23.6 MB on disk / bare) because Qt5 comes from your distro repo. Notepatra installs at ~23.2–85 MB depending on platform."
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "What languages and file types does Notepatra support?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra supports 238 file types with 82 language lexers as of v0.1.142: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, and many more."
+            "text": "Notepatra supports 238 file types with 82 language lexers as of v0.1.143: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, and many more."
           }
         },
         {
@@ -238,8 +238,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Download Notepatra v0.1.142">
-        Download v0.1.142 ↓
+    <a id="sticky-cta" href="#download" aria-label="Download Notepatra v0.1.143">
+        Download v0.1.143 ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -284,10 +284,10 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.142 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.143 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>The code editor built for the AI era</h1>
         <p>Native C++ and Rust, ~23 MB, no Electron. 238 file types, 82 language lexers. <strong>Local AI by default</strong>; cloud LLMs only when you opt in. Free, with no telemetry.</p>
-        <p class="hero-new"><span>New in v0.1.142:</span> <a href="#password-generator">Quantum-safe passwords</a> · <a href="#versions">Your SSH key from any folder, with its passphrase</a></p>
+        <p class="hero-new"><span>New in v0.1.143:</span> <a href="#versions">Tahni redesigned for laptop screens, with Focus</a> · <a href="#versions">Trust this server? for GitLab and new servers</a> · <a href="#versions">Type the word before anything is deleted</a></p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Install command by operating system">
@@ -402,7 +402,7 @@
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">Download v0.1.142</div>
+        <div class="section-label">Download v0.1.143</div>
         <div class="section-title">One-command install or direct download</div>
         <div class="section-desc">Auto-detecting installer scripts, or pick your platform from GitHub Releases. The app has no telemetry and no tracking. Just a binary.</div>
 
@@ -470,7 +470,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Get Notepatra v0.1.142 →
+                Get Notepatra v0.1.143 →
               </a>
             </div>
 
@@ -513,7 +513,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #7a4f99; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Get Notepatra Local AI v0.1.142 →
+                Get Notepatra Local AI v0.1.143 →
               </a>
             </div>
           </div>
@@ -665,11 +665,11 @@
         <div class="section-desc">Built on QScintilla — a battle-tested Scintilla-based editor engine. Hot-path file I/O and search use Rust for memory safety on untrusted input.</div>
 
         <div class="features-grid">
-            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142; task row, Focus, Trust this server? and typed confirmations since v0.1.143), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
-                <h3>Tahni — a Git™ client you can't break <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">NEW · v0.1.142</span></h3>
-                <p>Toolbar › Tahni opens a repository in a tab. Simple mode shows what changed and a Commit (Save version) button; Full mode adds branches, remotes, stashes, tags, history and history rewriting. A 4-step guide sets up a new repository. Every action has Undo, including merges, pulls, stashes, rewrites and branch switches. Commits already on the server are never taken back quietly: Undo suggests Revert instead. Content that was in your files or staged stays recoverable after any action. Tahni replaces the old Git panel and needs git installed. Since v0.1.142, Connect and Clone sign in with the SSH key you choose, from any folder, and ask for its passphrase.</p>
+                <h3>Tahni — a Git™ client you can't break <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">NEW · v0.1.143</span></h3>
+                <p>Toolbar › Tahni opens a repository in a tab. Simple mode shows what changed and a Commit (Save version) button. Full mode shows one task at a time from a row at the top: History, Changes, Branches, Connect, Terminal, Activity; Focus (Ctrl+Alt+F / macOS: ⌘⌥⇧F) gives the task the whole tab. A 4-step guide sets up a new repository. Every action has Undo, and Undo shows what it puts back first. Before anything is deleted or undone you type the word, and discarded work is kept for at least 14 days. Commits already on the server are never taken back quietly: Undo suggests Revert instead. Connect and Clone sign in with the SSH key you choose, and the first time you reach a server, Tahni asks Trust this server? Tahni needs git installed.</p>
             </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
@@ -681,7 +681,7 @@
                  Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" id="password-generator" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-purple">🔒</div>
-                <h3>Password Generator — passwords, passphrases, SSH keys <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">QUANTUM-SAFE · v0.1.142</span></h3>
+                <h3>Password Generator — passwords, passphrases, SSH keys <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">QUANTUM-SAFE</span></h3>
                 <p><strong>Quantum-safe:</strong> a second line under the bits figure shows the bits left against a quantum computer (Grover's search halves them), and the <strong>Quantum-safe</strong> button sets the shortest password that reaches 256 bits: 40 characters with all four sets, or 24 words. One tab, three pages on a left rail — <strong>Password</strong>, <strong>Passphrase</strong>, <strong>SSH key</strong> (<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>). Passwords draw from a shell-safe symbol set; passphrases from a 2,048-word list compiled into the binary (11 bits a word). <strong>SSH key</strong> makes a real OpenSSH pair — <strong>Ed25519</strong>, ECDSA P-256 / P-384, RSA 3072 / 4096 — with an optional passphrase encrypted the way <code>ssh-keygen</code> does it, an empty comment by default (no <code>user@host</code> leak), the private key hidden until you ask, and <strong>Save</strong> that sets <code>0600</code> before writing and never overwrites. The bits readout is a real count, not a score. Every draw comes from the OS random source through the Rust core; nothing is stored, sent to an AI backend, or visible to MCP. Offline, in every build including Lite.</p>
             </div>
             <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
@@ -689,7 +689,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — your editor, readable by your AI <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 TOOLS · v0.1.142</span></h3>
+                <h3>MCP — your editor, readable by your AI <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 TOOLS · v0.1.143</span></h3>
                 <p>A built-in <strong>Model Context Protocol server</strong> (<code>notepatra-mcp</code>) connects the assistants you already use — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong>, and any MCP client — to the running editor. <strong>136 tools in three tiers</strong>: read (tabs, search, Noter, Git, SQL, saved connections, pure text tools), act (open, navigate, tab and view control, diagrams, charts), and write (editing, saving, Noter, git commit and push, SQL changes, REST requests). <em>Every</em> write shows an <strong>Approve / Deny card inside the editor</strong> and does nothing until you click Approve. Local by default: the server opens no network connections of its own; tools that use a saved database connection talk to that database. <a href="/mcp.html" style="color: var(--c-accent);">Read the MCP docs →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -939,65 +939,73 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.142 <span class="latest-pill">LATEST</span></div>
+                    <div class="version-tag">v0.1.143 <span class="latest-pill">LATEST</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-30</span>
+                        <span>· <strong>Tahni redesigned for laptop screens: one task at a time, Focus, and a ⋯ menu on every row; Trust this server? for GitLab and any server met for the first time; type the word before anything is deleted or undone, and discarded work kept for at least 14 days.</strong></span>
+                        <span>· Lite (default, bare) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h4>New — Trust this server?</h4>
+                        <ul>
+                            <li>Fetch, Pull, Push, Test connection and Clone notice when ssh doesn't know a server yet. Tahni reads the server's key, shows its fingerprint and asks <strong>Trust this server?</strong>, with Cancel as the default.</li>
+                            <li>For GitLab.com and GitHub.com the box says whether the key matches the fingerprint they publish; a key that doesn't match can't be trusted from Notepatra.</li>
+                            <li><strong>Trust and continue</strong> adds the server to <code>known_hosts</code>, the same list your terminal uses, and runs your action again. A server whose key changed since it was trusted is refused and never offered.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>New — Tahni Full, one task at a time</h4>
+                        <ul>
+                            <li>A row at the top picks <strong>History</strong>, <strong>Changes</strong>, <strong>Branches</strong>, <strong>Connect</strong>, <strong>Terminal</strong> or <strong>Activity</strong>, each with the whole width. Simple mode keeps the log and terminal at the bottom.</li>
+                            <li><strong>Focus</strong> (Ctrl+Alt+F / macOS: ⌘⌥⇧F) hides the bar above and the guide; Esc brings them back. <strong>Connect</strong> gathers the servers, <strong>Connect…</strong>, <strong>SSH key…</strong> and <strong>Clone a repository…</strong>.</li>
+                            <li>A <strong>⋯</strong> button on the row under the mouse in History, Changes and Branches opens its right-click menu. Every button has a tooltip.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>New — defensive safety</h4>
+                        <ul>
+                            <li>Before Tahni deletes or throws anything away, you type <strong>delete</strong>: Discard, Delete branch, Delete tag, Remove remote, Drop stash and more. Undo asks for <strong>undo</strong>. In other languages the word is translated, and the English word always works.</li>
+                            <li>Undo shows what it puts back first, with Cancel as the default. Commit says what it will do, Merge lists the commits it brings in, and Undo sits next to the result of an action.</li>
+                            <li>Discarded work is kept for at least 14 days, however many actions come after.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Fixed</h4>
+                        <ul>
+                            <li>A server not yet in <code>known_hosts</code> stopped Tahni before the passphrase was asked for; the only way on was <code>ssh -T</code> in a terminal.</li>
+                            <li>A version's buttons (Checkout, Revert, Cherry-pick, Tag, Reset) went below the window on a small screen with the guide shown.</li>
+                            <li>Release pages on GitHub showed a placeholder instead of the release notes; the notes are back.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>What you may notice</h4>
+                        <ul>
+                            <li>Delete tag now asks first, and Enter no longer runs Undo straight away.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.143">Release page</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Full changelog</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.143">Commits</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.142</div>
                     <div class="version-meta">
                         <span>2026-12-28</span>
                         <span>· <strong>Tahni signs in with the SSH key you choose, from any folder, and asks for its passphrase; quantum-safe passwords and passphrases; and Insert in the Password Generator always opens a new tab.</strong></span>
                         <span>· Lite (default, bare) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h4>New — Tahni: your SSH key, your passphrase</h4>
-                        <ul>
-                            <li>Connect and Clone list every private key in <code>~/.ssh</code>, whatever its name, with its type and whether it has a passphrase. <strong>Browse…</strong> picks a key file from any other folder; <strong>Let ssh choose</strong> keeps the old behaviour.</li>
-                            <li>The key is saved in the repository's git settings, so Test, Clone, Fetch, Pull and Push use it, in Notepatra and in your own terminal. Saving it is an entry in History with Undo, and a remote's right-click menu has <strong>SSH key…</strong> to change it later.</li>
-                            <li>When ssh needs a key's passphrase, <strong>Unlock SSH key</strong> asks for it and checks it against the key file first, so a typo is caught there and then. It reaches ssh over a private one-time channel, never a file, a command line or the activity log. <strong>Remember it until I quit Notepatra</strong> keeps it in memory only.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>New — quantum-safe passwords and passphrases</h4>
-                        <ul>
-                            <li>Under the bits figure a second line says how many bits are left against a quantum computer. The best known attack on a random secret, Grover's search, halves its bits: 256 bits keeps 128.</li>
-                            <li>At 256 bits or more the strength reads <strong>Quantum-safe</strong>. The <strong>Quantum-safe</strong> button on the Password and Passphrase pages sets the shortest length (40 characters with all four sets) or the fewest words (24) that gets there.</li>
-                            <li>MCP: <code>generate_password</code> takes <code>quantum_safe: true</code> and reports the bits left against a quantum computer. Still 136 tools.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Fixed</h4>
-                        <ul>
-                            <li>Tahni signed in only with ssh's default key files, and a key with a passphrase failed unless it was already loaded into ssh-agent.</li>
-                            <li>A key file other people can read, which ssh refuses, is flagged in the picker with <strong>Make it private</strong>; if it happens anyway, the error names the file. A key the server doesn't know gets its own message.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>What you may notice</h4>
-                        <ul>
-                            <li>In the Password Generator, <strong>Insert into a new tab</strong> replaces Insert into editor and Open in new tab, on every page, the SSH key page included: a password never lands inside a file you have open.</li>
-                            <li>Host keys are unchanged: a server not yet trusted on this computer is still accepted once from the terminal (<code>ssh -T</code>).</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.142">Release page</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Full changelog</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.142">Commits</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.141</div>
-                    <div class="version-meta">
-                        <span>2026-12-27</span>
-                        <span>· <strong>Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that can run your project's commands with your approval; the MCP server grows to 136 tools; and big files that stay fast.</strong></span>
-                        <span>· Lite (default, bare) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.141">Release page</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Full changelog</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.141">Commits</a>
                 </div>
             </div>
             </div>
@@ -1037,7 +1045,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>What is Notepatra?</h3>
-                <p>Notepatra is a native Qt5 + QScintilla code editor with an original C++17/Rust core for hot paths (memory-mapped I/O, Aho-Corasick search, Myers diff, formatters). Runs on Linux x64 / ARM64, macOS Apple Silicon, and Windows x64 from a single codebase. ~23 MB bare executable, no Electron runtime, no telemetry, no mandatory account. Local-first AI is built in: pick from Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI, or Ollama Cloud. As of v0.1.142: 238 file types · 82 language lexers, a Data Analyst mode that works out of the box on CSV files and an in-memory SQLite engine (the Full download bundles the DuckDB v1.1.3 engine on every platform), agentic Coding Mode with read / list / search / write / apply_diff tools, Ask / Compose / Agent segments (Compose edits are reviewed in an Edit Plan) + Ctrl+I inline edit, multi-cursor, AI-driven git tools (read-only: status / diff / log / branch / show).</p>
+                <p>Notepatra is a native Qt5 + QScintilla code editor with an original C++17/Rust core for hot paths (memory-mapped I/O, Aho-Corasick search, Myers diff, formatters). Runs on Linux x64 / ARM64, macOS Apple Silicon, and Windows x64 from a single codebase. ~23 MB bare executable, no Electron runtime, no telemetry, no mandatory account. Local-first AI is built in: pick from Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI, or Ollama Cloud. As of v0.1.143: 238 file types · 82 language lexers, a Data Analyst mode that works out of the box on CSV files and an in-memory SQLite engine (the Full download bundles the DuckDB v1.1.3 engine on every platform), agentic Coding Mode with read / list / search / write / apply_diff tools, Ask / Compose / Agent segments (Compose edits are reviewed in an Edit Plan) + Ctrl+I inline edit, multi-cursor, AI-driven git tools (read-only: status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card" id="mac-preferences">
                 <h3>Where is Preferences on a Mac?</h3>
@@ -1057,7 +1065,7 @@
             </div>
             <div class="feature-card">
                 <h3>How big is the binary?</h3>
-                <p>The bare executable is up to <strong>~23 MB</strong> (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows). v0.1.142 download sizes: <strong>10.0 MB</strong> Linux x64 tar.gz · <strong>9.5 MB</strong> Linux ARM64 tar.gz · <strong>33.1 MB</strong> macOS DMG · <strong>55.5 MB</strong> Windows MSI / <strong>37.1 MB</strong> NSIS / <strong>42.3 MB</strong> portable zip. <strong>Installed on Windows</strong> the on-disk footprint grows to ~75-85 MB because the MSI extracts bundled Qt5 + QScintilla DLLs out of the compressed payload — normal for every Qt-based installer. Linux stays tiny (~23 MB on disk) because Qt is a system package; macOS and Windows bundle Qt + QScintilla DLLs for portability.</p>
+                <p>The bare executable is up to <strong>~23 MB</strong> (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows). v0.1.143 download sizes: <strong>10.0 MB</strong> Linux x64 tar.gz · <strong>9.5 MB</strong> Linux ARM64 tar.gz · <strong>33.1 MB</strong> macOS DMG · <strong>55.5 MB</strong> Windows MSI / <strong>37.1 MB</strong> NSIS / <strong>42.3 MB</strong> portable zip. <strong>Installed on Windows</strong> the on-disk footprint grows to ~75-85 MB because the MSI extracts bundled Qt5 + QScintilla DLLs out of the compressed payload — normal for every Qt-based installer. Linux stays tiny (~23 MB on disk) because Qt is a system package; macOS and Windows bundle Qt + QScintilla DLLs for portability.</p>
             </div>
             <div class="feature-card">
                 <h3>Does my code go to the cloud?</h3>
@@ -1065,7 +1073,7 @@
             </div>
             <div class="feature-card">
                 <h3>What languages does Notepatra highlight?</h3>
-                <p>238 file types via <strong>82 language lexers</strong> as of v0.1.142 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile, and more. Each lexer ships with comment / uncomment / block-comment syntax (Ctrl+/ for line, Ctrl+Shift+Q for block) and proper file-extension routing.</p>
+                <p>238 file types via <strong>82 language lexers</strong> as of v0.1.143 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile, and more. Each lexer ships with comment / uncomment / block-comment syntax (Ctrl+/ for line, Ctrl+Shift+Q for block) and proper file-extension routing.</p>
             </div>
             <div class="feature-card">
                 <h3>What file encodings are supported?</h3>

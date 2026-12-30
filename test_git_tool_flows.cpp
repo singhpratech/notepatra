@@ -58,6 +58,7 @@
 #include <QListWidget>
 #include <QMenu>
 #include <QMenuBar>
+#include <QStackedWidget>
 #include <QMessageBox>
 #include <QPixmap>
 #include <QPlainTextEdit>
@@ -217,7 +218,38 @@ static bool focused(QWidget *target) {
 }
 
 // Tab (forward, around the whole window) until `target` has the focus.
+// Full mode shows one task at a time. A target on another task's page is
+// reached as a keyboard user would: Tab to that task's button, Space.
+static void openTaskOf(QWidget *target) {
+    if (!target || target->isVisible())
+        return;
+    QWidget *root = target;
+    while (root && !qobject_cast<GitToolWidget *>(root))
+        root = root->parentWidget();
+    if (!root)
+        return;
+    auto *stack = root->findChild<QStackedWidget *>("gitTaskStack");
+    if (!stack || !stack->isVisible())
+        return;
+    static const char *const names[] = {"taskHistory", "taskChanges", "taskBranches",
+                                        "taskConnect", "taskTerminal", "taskActivity"};
+    for (int i = 0; i < stack->count() && i < 6; ++i) {
+        QWidget *page = stack->widget(i);
+        if (page == stack->currentWidget() || !page->isAncestorOf(target))
+            continue;
+        auto *b = root->findChild<QPushButton *>(names[i]);
+        if (!b || !b->isVisible())
+            return;
+        for (int k = 0; k < 250 && !focused(b); ++k)
+            key(Qt::Key_Tab);
+        if (focused(b))
+            key(Qt::Key_Space);
+        return;
+    }
+}
+
 static bool focusTo(QWidget *target, const QString &what) {
+    openTaskOf(target);
     if (!target || !target->isVisible() || !target->isEnabled()) {
         g_gaps << g_theme + ": " + what + (target ? " (hidden or disabled)" : " (missing)");
         check(what + " can be reached", false, target ? "hidden or disabled" : "missing");
@@ -380,12 +412,19 @@ static void answerDialogs() {
             if (auto *box = u->findChild<QCheckBox *>("undoUnderstood"))
                 if (box->isVisible() && !box->isChecked() && focusTo(box, "Undo: I understand"))
                     key(Qt::Key_Space);
+            // Undo runs only after its word is typed.
+            if (focusTo(u->findChild<QLineEdit *>("undoType"), "Undo dialog: the word box"))
+                type(u->requiredWord());
             if (focusTo(u->findChild<QPushButton *>("undoOk"), "Undo dialog: Undo"))
                 key(Qt::Key_Space);
             pump(100);
             continue;
         }
         if (auto *c = dialog<GitConfirmDialog>(300)) {
+            // A dangerous one asks for its word first.
+            if (auto *word = c->findChild<QLineEdit *>("confirmType"))
+                if (focusTo(word, "confirmation: the word box"))
+                    type(c->requiredWord());
             if (focusTo(c->findChild<QPushButton *>("confirmOk"), "confirmation: OK"))
                 key(Qt::Key_Space);
             pump(100);

@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "独自のC++17/Rustコアを持つ、Qt5 + QScintillaベースのネイティブコードエディター。AI時代のために作られています。実行ファイル本体は約23 MB（Linux x64では23.6 MB、macOSでは16.8 MB、Windowsでは16.3 MB）。Liteのダウンロードサイズは10.0 MB（Linux x64 tar.gz）、33.1 MB（Qt同梱のmacOS DMG）、55.5 MB（Qt DLL同梱のWindows MSI）。238種類のファイル形式、82言語のレキサー、JSON / HTML / SQLの修正機能。AIドックのドロップダウンには6つのバックエンドを搭載：Ollama、llama.cpp（GGUF）、OpenRouter、Ollama Cloud、OpenAI、Azure OpenAI。llama.cppの項目にはURLを自由に設定できるため、OpenAI互換サーバーならどれにでも接続できます。ずっと無料。Linux、Windows、macOS対応。",
-      "softwareVersion": "0.1.142",
+      "softwareVersion": "0.1.143",
       "fileSize": "23.6 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "Notepatraのバイナリのサイズはどのくらいですか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatraの実行ファイル本体は約23 MB（Linux x64では23.6 MB、macOSでは16.8 MB、Windowsでは16.3 MB）です。最新のv0.1.142のダウンロードサイズは、Linux x64 tar.gzが10.0 MB、Linux ARM64 tar.gzが9.5 MB、macOS DMG（Qt同梱）が33.1 MB、Windowsは（Qt + QScintillaのDLL同梱で）MSIが55.5 MB、NSISが37.1 MB、ポータブルzipが42.3 MB です。Windowsではインストール後のディスク使用量が約75-85 MB になります。これはMSIが圧縮されたペイロードから同梱のQt5 DLLとQScintilla DLLを展開するためで、Qtアプリのインストーラーではごく普通のことです。LinuxではQt5をディストリビューションのリポジトリから使うため、インストール後もとても小さいままです（ディスク上で約23.6 MB / 本体のみ）。Notepatraのインストールサイズは、プラットフォームによって約23.2–85 MB です。"
+            "text": "Notepatraの実行ファイル本体は約23 MB（Linux x64では23.6 MB、macOSでは16.8 MB、Windowsでは16.3 MB）です。最新のv0.1.143のダウンロードサイズは、Linux x64 tar.gzが10.0 MB、Linux ARM64 tar.gzが9.5 MB、macOS DMG（Qt同梱）が33.1 MB、Windowsは（Qt + QScintillaのDLL同梱で）MSIが55.5 MB、NSISが37.1 MB、ポータブルzipが42.3 MB です。Windowsではインストール後のディスク使用量が約75-85 MB になります。これはMSIが圧縮されたペイロードから同梱のQt5 DLLとQScintilla DLLを展開するためで、Qtアプリのインストーラーではごく普通のことです。LinuxではQt5をディストリビューションのリポジトリから使うため、インストール後もとても小さいままです（ディスク上で約23.6 MB / 本体のみ）。Notepatraのインストールサイズは、プラットフォームによって約23.2–85 MB です。"
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Notepatraはどの言語とファイル形式に対応していますか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "v0.1.142の時点で、Notepatraは238種類のファイル形式と82言語のレキサーに対応しています：Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignoreなど、ほかにも多数あります。"
+            "text": "v0.1.143の時点で、Notepatraは238種類のファイル形式と82言語のレキサーに対応しています：Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignoreなど、ほかにも多数あります。"
           }
         },
         {
@@ -238,8 +238,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Notepatra v0.1.142をダウンロード">
-        v0.1.142をダウンロード ↓
+    <a id="sticky-cta" href="#download" aria-label="Notepatra v0.1.143をダウンロード">
+        v0.1.143をダウンロード ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -284,10 +284,10 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.142 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.143 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>AI時代のためのコードエディター</h1>
         <p>C++とRust製、約23 MBのネイティブアプリ。Electronなし。238種類のファイル形式、82言語のレキサー。<strong>AIは既定でローカル</strong>、クラウドLLMは選んだときだけ。無料、テレメトリーなし。</p>
-        <p class="hero-new"><span>v0.1.142 の新機能：</span> <a href="#password-generator">耐量子パスワード</a> · <a href="#versions">どのフォルダーの SSH キーも、パスフレーズ付きで</a></p>
+        <p class="hero-new"><span>v0.1.143 の新機能：</span> <a href="#versions">ノートPCの画面向けに作り直した Tahni、集中モード付き</a> · <a href="#versions">GitLab や初めてのサーバーに「このサーバーを信頼しますか?」</a> · <a href="#versions">削除の前に単語を入力</a></p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="OS別のインストールコマンド">
@@ -403,7 +403,7 @@
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">v0.1.142をダウンロード</div>
+        <div class="section-label">v0.1.143をダウンロード</div>
         <div class="section-title">コマンドひとつでインストール、または直接ダウンロード</div>
         <div class="section-desc">環境を自動判別するインストールスクリプトを使うか、GitHub Releasesからお使いのプラットフォーム向けのものを選んでください。アプリにはテレメトリーもトラッキングもありません。あるのはバイナリだけです。</div>
 
@@ -469,7 +469,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Notepatra v0.1.142を入手 →
+                Notepatra v0.1.143を入手 →
               </a>
             </div>
 
@@ -511,7 +511,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #7a4f99; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Notepatra Local AI v0.1.142を入手 →
+                Notepatra Local AI v0.1.143を入手 →
               </a>
             </div>
           </div>
@@ -656,11 +656,11 @@
         <div class="section-desc">実績のあるScintillaベースのエディターエンジン、QScintillaの上に構築されています。処理の要となるファイル入出力と検索にはRustを使い、信頼できない入力に対してもメモリ安全性を確保しています。</div>
 
         <div class="features-grid">
-            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142; task row, Focus, Trust this server? and typed confirmations since v0.1.143), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
-                <h3>Tahni — 壊せない Git™ クライアント <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">新機能 · v0.1.142</span></h3>
-                <p>ツールバー › Tahni でリポジトリをタブに開きます。シンプルモードは変更点と「コミット (バージョンを保存)」ボタンを表示し、フルモードではブランチ、リモート、スタッシュ、タグ、履歴、履歴の書き換えが加わります。4 ステップのガイドで新しいリポジトリを準備できます。マージ、プル、スタッシュ、書き換え、ブランチの切り替えを含め、すべての操作を元に戻せます。すでにサーバーにあるコミットが黙って取り消されることはなく、元に戻す代わりにリバートを提案します。ファイルにあった内容やステージした内容は、どの操作のあとでも復元できます。Tahni は以前の Git パネルに代わるもので、git のインストールが必要です。v0.1.142 からは、接続とクローンで、どのフォルダーの SSH キーでも選んでサインインでき、必要ならパスフレーズを尋ねます。</p>
+                <h3>Tahni — 壊せない Git™ クライアント <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">新機能 · v0.1.143</span></h3>
+                <p>ツールバー › Tahni でリポジトリをタブに開きます。シンプルモードは変更点と「コミット (バージョンを保存)」ボタンを表示します。フルモードは上部の列で選んだ作業を一度に一つずつ表示します：履歴、変更、ブランチ、接続、ターミナル、アクティビティ。集中モード (Ctrl+Alt+F / macOS: ⌘⌥⇧F) でその作業がタブ全体を使えます。4 ステップのガイドで新しいリポジトリを準備できます。すべての操作を元に戻せ、元に戻す前に何が戻るかを表示します。何かを削除したり元に戻したりする前には単語を入力し、破棄した作業は少なくとも 14 日間保存されます。すでにサーバーにあるコミットが黙って取り消されることはなく、元に戻す代わりにリバートを提案します。接続とクローンは選んだ SSH キーでサインインし、初めて接続するサーバーでは Tahni が「このサーバーを信頼しますか?」と尋ねます。git のインストールが必要です。</p>
             </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
@@ -672,7 +672,7 @@
                  Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" id="password-generator" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-purple">🔒</div>
-                <h3>パスワード生成ツール — パスワード、パスフレーズ、SSHキー <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">耐量子 · v0.1.142</span></h3>
+                <h3>パスワード生成ツール — パスワード、パスフレーズ、SSHキー <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">耐量子</span></h3>
                 <p><strong>耐量子：</strong>ビット数の下の 2 行目に、量子コンピューターに対して残るビット数を表示します (Grover の探索で半分になります)。<strong>耐量子</strong>ボタンは 256 ビットに達する最短のパスワードに設定します: 4 種類の文字セットすべてで 40 文字、または 24 単語。ひとつのタブの左側のレールに3つのページがあります — <strong>パスワード</strong>、<strong>パスフレーズ</strong>、<strong>SSHキー</strong>（<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>）。パスワードはシェルで安全に使える記号セットから、パスフレーズはバイナリに組み込まれた2,048語の単語リスト（1語あたり11ビット）から生成します。<strong>SSHキー</strong>では本物のOpenSSHの鍵ペアを作成します — <strong>Ed25519</strong>、ECDSA P-256 / P-384、RSA 3072 / 4096。パスフレーズは任意で、<code>ssh-keygen</code>と同じ方式で暗号化されます。コメントは既定で空（<code>user@host</code>が漏れません）、秘密鍵は表示を求めるまで隠されたままで、<strong>保存</strong>は書き込み前に<code>0600</code>を設定し、既存のファイルを上書きしません。ビット数の表示は実際の値で、スコアではありません。乱数はすべてRustコアを通じてOSの乱数源から取得します。何も保存されず、AIバックエンドに送られることも、MCPから見えることもありません。オフラインで動作し、Liteを含むすべてのビルドで使えます。</p>
             </div>
             <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
@@ -680,7 +680,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — エディターをAIから読めるように <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136個のツール・v0.1.142</span></h3>
+                <h3>MCP — エディターをAIから読めるように <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136個のツール・v0.1.143</span></h3>
                 <p>組み込みの<strong>Model Context Protocolサーバー</strong>（<code>notepatra-mcp</code>）が、いつも使っているアシスタント — <strong>Claude Desktop、Claude Code、OpenAI Codex</strong>、その他あらゆるMCPクライアント — を、起動中のエディターにつなぎます。<strong>136個のツールは3段階</strong>に分かれています：読み取り（タブ、検索、Noter、Git、SQL、保存済みの接続、純粋なテキストツール）、操作（開く、移動、タブとビューの制御、ダイアグラム、グラフ）、書き込み（編集、保存、Noter、git commitとpush、SQLによる変更、RESTリクエスト）。<em>すべての</em>書き込みで<strong>エディター内に承認 / 拒否のカード</strong>が表示され、承認をクリックするまで何も実行されません。既定ではローカルで動作し、サーバー自身がネットワーク接続を開くことはありません。保存済みのデータベース接続を使うツールは、そのデータベースとだけ通信します。<a href="/mcp.html" style="color: var(--c-accent);">MCPのドキュメントを読む（英語） →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -929,65 +929,73 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.142 <span class="latest-pill">最新</span></div>
+                    <div class="version-tag">v0.1.143 <span class="latest-pill">最新</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-30</span>
+                        <span>・<strong>ノートPCの画面向けに作り直した Tahni：作業は一度に一つ、集中モード、すべての行に ⋯ メニュー。GitLab や初めて接続するサーバーに「このサーバーを信頼しますか?」。削除や元に戻す前には単語を入力し、破棄した作業は少なくとも 14 日間保存されます。</strong></span>
+                        <span>・Lite（標準、最小構成）+ Full・Linux・macOS（Apple Siliconを含む）・Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h4>新機能 — このサーバーを信頼しますか?</h4>
+                        <ul>
+                            <li>フェッチ、プル、プッシュ、接続をテスト、クローンは、ssh がまだ知らないサーバーに気づきます。Tahni はサーバーのキーを読み取り、フィンガープリントを表示して <strong>このサーバーを信頼しますか?</strong> と尋ねます。既定はキャンセルです。</li>
+                            <li>GitLab.com と GitHub.com では、キーが公開されているフィンガープリントと一致するかを表示します。一致しないキーは Notepatra から信頼できません。</li>
+                            <li><strong>信頼して続行</strong> はサーバーを <code>known_hosts</code>（ターミナルと同じ一覧）に追加し、操作をもう一度実行します。信頼したあとでキーが変わったサーバーは拒否され、信頼する選択肢は出ません。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>新機能 — Tahni フルモード、作業は一度に一つ</h4>
+                        <ul>
+                            <li>上部の列で <strong>履歴</strong>、<strong>変更</strong>、<strong>ブランチ</strong>、<strong>接続</strong>、<strong>ターミナル</strong>、<strong>アクティビティ</strong> を選ぶと、それぞれが幅いっぱいに表示されます。シンプルモードではログとターミナルは下のままです。</li>
+                            <li><strong>集中モード</strong> (Ctrl+Alt+F / macOS: ⌘⌥⇧F) は上のバーとガイドを隠し、Esc で元に戻ります。<strong>接続</strong> にはサーバー、<strong>接続...</strong>、<strong>SSH キー...</strong>、<strong>リポジトリをクローン...</strong> がまとまっています。</li>
+                            <li>履歴、変更、ブランチでマウスの下にある行の <strong>⋯</strong> ボタンは、右クリックと同じメニューを開きます。すべてのボタンにツールチップがあります。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>新機能 — 事前の安全策</h4>
+                        <ul>
+                            <li>Tahni が何かを削除・破棄する前に <strong>削除</strong> と入力します：破棄、ブランチを削除、タグを削除、リモートを削除、スタッシュを削除など。元に戻すには <strong>元に戻す</strong> と入力します。英語の単語もいつでも使えます。</li>
+                            <li>元に戻す操作は何が戻るかを先に表示し、既定はキャンセルです。コミットは何をするかを示し、マージは取り込むコミットを一覧にし、元に戻すボタンは操作結果のすぐ横に出ます。</li>
+                            <li>破棄した作業は、そのあと何回操作しても、少なくとも 14 日間保存されます。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>修正</h4>
+                        <ul>
+                            <li>まだ <code>known_hosts</code> にないサーバーでは、パスフレーズを尋ねる前に Tahni が止まり、先に進むにはターミナルで <code>ssh -T</code> を実行するしかありませんでした。</li>
+                            <li>ガイドを表示した小さな画面で、バージョンのボタン（チェックアウト、リバート、チェリーピック、タグ、ここにリセット）がウィンドウの下にはみ出していました。</li>
+                            <li>GitHub のリリースページにリリースノートではなく仮の文章が表示されていましたが、ノートが戻りました。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>気づくかもしれない変更点</h4>
+                        <ul>
+                            <li>「タグを削除」は事前に確認するようになり、Enter で元に戻すがすぐに実行されることはなくなりました。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.143">リリースページ</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">変更履歴の全文</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.143">コミット</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.142</div>
                     <div class="version-meta">
                         <span>2026-12-28</span>
                         <span>・<strong>選んだ SSH キーでどのフォルダーからでもサインインし、パスフレーズを尋ねる Tahni、耐量子のパスワードとパスフレーズ、そして常に新しいタブを開くパスワード生成ツールの挿入。</strong></span>
                         <span>・Lite（標準、最小構成）+ Full・Linux・macOS（Apple Siliconを含む）・Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h4>新機能 — Tahni: あなたの SSH キーとパスフレーズ</h4>
-                        <ul>
-                            <li>接続とクローンは、<code>~/.ssh</code> にある秘密鍵を名前に関係なくすべて一覧にし、種類とパスフレーズの有無を示します。「参照…」でほかのフォルダーのキーファイルを選べます。「ssh に任せる」を選べば以前と同じ動作です。</li>
-                            <li>キーはリポジトリの git 設定に保存されるので、テスト、クローン、フェッチ、プル、プッシュはそのキーを使います。Notepatra でも、ご自分のターミナルでも同じです。保存は履歴に記録されて元に戻せます。リモートの右クリックメニューの「SSH キー…」で後から変更できます。</li>
-                            <li>ssh がキーのパスフレーズを必要とすると、「SSH キーのロックを解除」が入力を求め、まずキーファイルで照合するので、打ち間違いはその場でわかります。パスフレーズは使い捨ての専用チャネルで ssh に渡され、ファイル、コマンドライン、アクティビティログを通ることはありません。「Notepatra を終了するまで記憶する」を選ぶと、メモリ内にだけ保持します。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>新機能 — 耐量子のパスワードとパスフレーズ</h4>
-                        <ul>
-                            <li>ビット数の下の新しい行に、量子コンピューターに対して残るビット数を表示します。ランダムな秘密に対する既知で最良の攻撃である Grover の探索は、ビット数を半分にします。256 ビットなら 128 ビットが残ります。</li>
-                            <li>256 ビット以上になると、強度は「耐量子」と表示されます。パスワードとパスフレーズのページにある「耐量子」ボタンは、そこに届く最短の長さ (すべての文字セットを使って 40 文字) または最少の単語数 (24 語) を設定します。</li>
-                            <li>MCP: <code>generate_password</code> が <code>quantum_safe: true</code> を受け付け、量子コンピューターに対して残るビット数を返します。ツールは引き続き 136 個です。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>修正</h4>
-                        <ul>
-                            <li>Tahni は ssh の既定のキーファイルでしかサインインできず、パスフレーズ付きのキーは ssh-agent に読み込まれていない限り失敗していました。</li>
-                            <li>ほかの人が読めるキーファイルは ssh が拒否するため、選択画面で「非公開にする」とともに示されます。それでも起きた場合は、エラーがそのファイルを名指しします。サーバーが知らないキーには専用のメッセージが出ます。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>気づくかもしれない変更点</h4>
-                        <ul>
-                            <li>パスワード生成ツールでは、「エディターに挿入」と「新しいタブで開く」が「新しいタブに挿入」にまとまりました。SSH キーのページを含むすべてのページで、パスワードが開いているファイルの中に入ることはありません。</li>
-                            <li>ホストキーの扱いは変わりません。このコンピューターがまだ信頼していないサーバーは、これまでどおりターミナルから一度承認します (<code>ssh -T</code>)。</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.142">リリースページ</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">変更履歴の全文</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.142">コミット</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.141</div>
-                    <div class="version-meta">
-                        <span>2026-12-27</span>
-                        <span>・<strong>Notepatra に組み込まれた Git™ クライアント Tahni（すべての操作を元に戻せます）、Word と Excel の比較、あなたの承認のもとでプロジェクトのコマンドを実行できる AI エージェント、136 ツールに増えた MCP サーバー、そして速さを保つ大きなファイル。</strong></span>
-                        <span>・Lite（標準、最小構成）+ Full・Linux・macOS（Apple Siliconを含む）・Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.141">リリースページ</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">変更履歴の全文</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.141">コミット</a>
                 </div>
             </div>
             </div>
@@ -1027,7 +1035,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Notepatraとは何ですか？</h3>
-                <p>Notepatraは、Qt5 + QScintillaベースのネイティブコードエディターです。処理の要となる部分（メモリマップによる入出力、Aho-Corasickによる検索、Myers差分、フォーマッター）は独自のC++17/Rustコアで動きます。単一のコードベースから、Linux x64 / ARM64、macOS（Apple Silicon）、Windows x64で動作します。実行ファイル本体は約23 MB で、Electronランタイムなし、テレメトリーなし、アカウント登録も不要です。ローカル優先のAIを内蔵しており、Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI、Ollama Cloudから選べます。v0.1.142の時点で、238種類のファイル形式・82言語のレキサー、CSVファイルとインメモリのSQLiteエンジンですぐに使えるデータ分析モード（FullのダウンロードにはすべてのプラットフォームでDuckDB v1.1.3エンジンを同梱）、read / list / search / write / apply_diffのツールを備えたエージェント型のコーディングモード、「質問」「コンポーズ」「エージェント」の3つのセグメント（コンポーズの編集は適用前に確認）+ Ctrl+Iによるインライン編集、マルチカーソル、AIが使うGitツール（読み取り専用：status / diff / log / branch / show）を備えています。</p>
+                <p>Notepatraは、Qt5 + QScintillaベースのネイティブコードエディターです。処理の要となる部分（メモリマップによる入出力、Aho-Corasickによる検索、Myers差分、フォーマッター）は独自のC++17/Rustコアで動きます。単一のコードベースから、Linux x64 / ARM64、macOS（Apple Silicon）、Windows x64で動作します。実行ファイル本体は約23 MB で、Electronランタイムなし、テレメトリーなし、アカウント登録も不要です。ローカル優先のAIを内蔵しており、Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI、Ollama Cloudから選べます。v0.1.143の時点で、238種類のファイル形式・82言語のレキサー、CSVファイルとインメモリのSQLiteエンジンですぐに使えるデータ分析モード（FullのダウンロードにはすべてのプラットフォームでDuckDB v1.1.3エンジンを同梱）、read / list / search / write / apply_diffのツールを備えたエージェント型のコーディングモード、「質問」「コンポーズ」「エージェント」の3つのセグメント（コンポーズの編集は適用前に確認）+ Ctrl+Iによるインライン編集、マルチカーソル、AIが使うGitツール（読み取り専用：status / diff / log / branch / show）を備えています。</p>
             </div>
             <div class="feature-card" id="mac-preferences">
                 <h3>Mac では環境設定はどこにありますか？</h3>
@@ -1047,7 +1055,7 @@
             </div>
             <div class="feature-card">
                 <h3>バイナリのサイズはどのくらいですか？</h3>
-                <p>実行ファイル本体は<strong>約23 MB</strong>（Linux x64では23.6 MB、macOSでは16.8 MB、Windowsでは16.3 MB）です。v0.1.142のダウンロードサイズ：Linux x64 tar.gzが<strong>10.0 MB</strong>・Linux ARM64 tar.gzが<strong>9.5 MB</strong>・macOS DMGが<strong>33.1 MB</strong>・WindowsはMSIが<strong>55.5 MB</strong> / NSISが<strong>37.1 MB</strong> / ポータブルzipが<strong>42.3 MB</strong>。<strong>Windowsにインストールすると</strong>、MSIが圧縮されたペイロードから同梱のQt5 + QScintilla DLLを展開するため、ディスク使用量は約75-85 MB に増えます。これはQtベースのインストーラーならどれでも普通のことです。LinuxではQtがシステムのパッケージなので、とても小さいままです（ディスク上で約23 MB）。macOSとWindowsでは、どこでも動くようにQt + QScintillaのDLLを同梱しています。</p>
+                <p>実行ファイル本体は<strong>約23 MB</strong>（Linux x64では23.6 MB、macOSでは16.8 MB、Windowsでは16.3 MB）です。v0.1.143のダウンロードサイズ：Linux x64 tar.gzが<strong>10.0 MB</strong>・Linux ARM64 tar.gzが<strong>9.5 MB</strong>・macOS DMGが<strong>33.1 MB</strong>・WindowsはMSIが<strong>55.5 MB</strong> / NSISが<strong>37.1 MB</strong> / ポータブルzipが<strong>42.3 MB</strong>。<strong>Windowsにインストールすると</strong>、MSIが圧縮されたペイロードから同梱のQt5 + QScintilla DLLを展開するため、ディスク使用量は約75-85 MB に増えます。これはQtベースのインストーラーならどれでも普通のことです。LinuxではQtがシステムのパッケージなので、とても小さいままです（ディスク上で約23 MB）。macOSとWindowsでは、どこでも動くようにQt + QScintillaのDLLを同梱しています。</p>
             </div>
             <div class="feature-card">
                 <h3>私のコードはクラウドに送られますか？</h3>
@@ -1055,7 +1063,7 @@
             </div>
             <div class="feature-card">
                 <h3>Notepatraはどの言語を色分け表示できますか？</h3>
-                <p>v0.1.142の時点で、<strong>82言語のレキサー</strong>により238種類のファイル形式に対応しています — Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore、Pascal、CMake、Makefileなど。どのレキサーにも、コメント化 / コメント解除 / ブロックコメントの構文（行はCtrl+/、ブロックはCtrl+Shift+Q）と、拡張子に応じた正しい振り分けが用意されています。</p>
+                <p>v0.1.143の時点で、<strong>82言語のレキサー</strong>により238種類のファイル形式に対応しています — Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore、Pascal、CMake、Makefileなど。どのレキサーにも、コメント化 / コメント解除 / ブロックコメントの構文（行はCtrl+/、ブロックはCtrl+Shift+Q）と、拡張子に応じた正しい振り分けが用意されています。</p>
             </div>
             <div class="feature-card">
                 <h3>どの文字エンコードに対応していますか？</h3>

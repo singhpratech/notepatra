@@ -44,16 +44,16 @@
 <!-- The "What's new" box always names the CURRENT release: scripts/stale-text-check.sh fails
      when its version differs from project(Notepatra VERSION ...) in CMakeLists.txt.
      Replace the bullets from release_notes/v<version>.md on every release. -->
-## What's new in v0.1.142
+## What's new in v0.1.143
 
-> **Tahni signs in with the SSH key you choose, from any folder, and asks for its passphrase; quantum-safe passwords and passphrases; Insert always opens a new tab.**
+> **Tahni redesigned for laptop screens: one task at a time, Focus, and a ⋯ menu on every row; Trust this server? for GitLab and any server met for the first time; type the word before anything is deleted or undone.**
 >
-> - **Your SSH key, any name, any folder.** Connect and Clone list every key in `~/.ssh`, and Browse picks one from anywhere else. The choice is saved for the repository, with Undo.
-> - **Passphrase-locked keys work.** Unlock SSH key asks when ssh needs it and checks it against the key first. It is kept in memory until you quit, and only if you ask.
-> - **Quantum-safe passwords.** A second line shows the bits left against a quantum computer. One button sets 256 bits: 40 characters or 24 words.
-> - **Insert into a new tab.** A generated password never lands inside a file you have open.
+> - **One task at a time.** Tahni's Full mode picks History, Changes, Branches, Connect, Terminal or Activity in a row at the top, each with the whole width. Focus (`Ctrl+Alt+F`, `⌘⌥⇧F` on macOS) gives the task the whole tab.
+> - **Trust this server?** When ssh doesn't know a server yet, Tahni shows its key's fingerprint and asks. GitLab.com and GitHub.com keys are checked against their published fingerprints, and a changed key is refused.
+> - **Type the word.** Discard, Delete branch, Delete tag and every other action that throws work away asks you to type `delete`; Undo asks for `undo` and shows what it puts back first.
+> - **See it first, keep it longer.** Commit says what it will do, Merge lists the commits it brings in, and discarded work is kept for at least 14 days.
 >
-> [Release notes for v0.1.142](release_notes/v0.1.142.md) · [CHANGELOG](CHANGELOG.md) · [Download](https://github.com/singhpratech/notepatra/releases/latest)
+> [Release notes for v0.1.143](release_notes/v0.1.143.md) · [CHANGELOG](CHANGELOG.md) · [Download](https://github.com/singhpratech/notepatra/releases/latest)
 
 ---
 
@@ -69,7 +69,7 @@ Not a port. Not a wrapper. Something new — **for everyone**.
 
 I asked: **what would a small native code editor look like if it was built today, in 2026, when AI is part of every developer's workflow, and ran natively on Linux + macOS + Windows from one codebase?**
 
-The answer: a small native executable — up to ~23 MB bare (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.142 downloads: 10.0 MB Linux x64 (tarball, Qt from the system), 33.1 MB on macOS (DMG with bundled Qt), 37.1–55.5 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
+The answer: a small native executable — up to ~23 MB bare (23.6 MB on Linux x64, 16.8 MB on macOS, 16.3 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.143 downloads: 10.0 MB Linux x64 (tarball, Qt from the system), 33.1 MB on macOS (DMG with bundled Qt), 37.1–55.5 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
 
 Notepatra started on Linux — because that's where the gap was. But great tools shouldn't have borders. **Notepatra runs on Linux, Windows, and macOS.** Same codebase. Same features. No one gets left behind.
 
@@ -173,7 +173,7 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 <tr><td><b>SQL formatter</b></td><td>UPPERCASE or lowercase keywords and your indent width, for T-SQL, PL/SQL, MySQL, PostgreSQL and SQLite. If formatting would change a word, you get your input back unchanged.</td></tr>
 <tr><td><b>Bracket fixer</b></td><td>Every unmatched <code>()</code> <code>[]</code> <code>{}</code> and shell <code>if</code>/<code>fi</code> pair, with line and column; Auto-Fix inserts the missing closer and never touches balanced code.</td></tr>
 <tr><td><b>Compare</b></td><td>Side-by-side diff of two tabs or a tab and a file, with word-level highlighting inside changed lines, an overview bar, ignore-whitespace/case options and per-hunk Stage / Revert. <a href="guide/FEATURES.md#compare--diff-inbuilt">More →</a></td></tr>
-<tr><td><b>Tahni (git)</b></td><td>Tahni, the Git™ client built into Notepatra: a 4-step guide for a new repository, a Simple mode that saves versions and brings old ones back, and a Full mode with branches, history rewriting, stash and conflict resolution. <b>Undo for every action</b> in the activity log, commits made in another terminal show up by themselves, and a change gutter marks edited lines. A changed Word or Excel file shows what changed in its paragraphs, tables, cells and formulas. <a href="guide/FEATURES.md#tahni-the-git-client">More →</a></td></tr>
+<tr><td><b>Tahni (git)</b></td><td>Tahni, the Git™ client built into Notepatra: a 4-step guide for a new repository, a Simple mode that saves versions and brings old ones back, and a Full mode that shows one task at a time, with branches, history rewriting, stash and conflict resolution. <b>Undo for every action</b> in the activity log, a typed word before anything is deleted, <b>Trust this server?</b> with the key's fingerprint for a server met the first time, commits made in another terminal show up by themselves, and a change gutter marks edited lines. A changed Word or Excel file shows what changed in its paragraphs, tables, cells and formulas. <a href="guide/FEATURES.md#tahni-the-git-client">More →</a></td></tr>
 <tr><td><b>Database connections</b></td><td>Saved connections with presets for SQL Server, Azure SQL, PostgreSQL, MySQL / MariaDB, SQLite and DuckDB (Full), a Test button and a schema browser. <a href="guide/DATA.md#database-connections">More →</a></td></tr>
 <tr><td><b>Noter</b> (<code>Ctrl+Alt+N</code>)</td><td>Meeting notes that turn into reminders: AI Extract pulls the summary, action items, decisions and risks, and due tasks pop up as desktop notifications while Notepatra runs. Plain local files, no account. <a href="guide/FEATURES.md#noter--meeting-notes-that-turn-into-reminders-ctrlaltn">More →</a></td></tr>
 <tr><td><b>REST client</b> (<code>Ctrl+Shift+R</code>)</td><td>Run <code>.http</code> / <code>.rest</code> files with <code>{{variables}}</code> and environments, import and copy cURL, pretty JSON responses, and a history that redacts secrets.</td></tr>
@@ -203,7 +203,7 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 | Sublime Text | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | $99 |
 | Kate | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓<sup>‡</sup> | Nightly | ✓ |
 
-> \* *Linux x64 download for v0.1.142 (Qt comes from the system). The macOS DMG (33.1 MB) and Windows MSI (55.5 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
+> \* *Linux x64 download for v0.1.143 (Qt comes from the system). The macOS DMG (33.1 MB) and Windows MSI (55.5 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
 
 ---
 
@@ -221,9 +221,9 @@ irm https://notepatra.org/install.ps1 | iex
 
 That's it. The script detects your OS, downloads the right build, **verifies its SHA-256 and refuses to install on a mismatch**, adds Notepatra to PATH and creates shortcuts.
 
-### Or download manually — [Latest release: v0.1.142](https://github.com/singhpratech/notepatra/releases/latest)
+### Or download manually — [Latest release: v0.1.143](https://github.com/singhpratech/notepatra/releases/latest)
 
-Latest v0.1.142 download sizes:
+Latest v0.1.143 download sizes:
 
 | Platform | Download | Size | What's inside |
 |---|---|---|---|
@@ -290,9 +290,9 @@ Notepatra follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
      guide/RELEASES.md, and keeps only the newest three rows in this table. -->
 | Version | Date | Highlights |
 |---|---|---|
+| [**v0.1.143**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.143) | 2026-12-30 | **Tahni redesigned for laptop screens: one task at a time, Focus, and a ⋯ menu on every row; Trust this server? for GitLab and any server met for the first time; type the word before anything is deleted or undone, and discarded work kept for at least 14 days.** |
 | [**v0.1.142**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.142) | 2026-12-28 | **Tahni signs in with the SSH key you choose, from any folder, and asks for its passphrase; quantum-safe passwords and passphrases; and Insert in the Password Generator always opens a new tab.** |
 | [**v0.1.141**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.141) | 2026-12-27 | **Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that can run your project's commands with your approval; the MCP server grows to 136 tools; and big files that stay fast.** |
-| [**v0.1.140**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.140) | 2026-12-23 | **Switch the interface language without a restart, Russian phonetic typing, an on-screen keyboard that reaches every field and dialog, and Hindi typing that turns on by itself with Hindi word suggestions.** |
 
 Every release since v0.1.0 is in **[guide/RELEASES.md](guide/RELEASES.md)**; every change is in the [CHANGELOG](CHANGELOG.md) and on the [version history at notepatra.org](https://notepatra.org#versions).
 

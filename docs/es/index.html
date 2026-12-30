@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "Editor de código nativo en Qt5 + QScintilla con un núcleo propio en C++17/Rust, creado para la era de la IA. El ejecutable por sí solo ocupa ~23 MB (23.6 MB en Linux x64, 16.8 MB en macOS, 16.3 MB en Windows); las descargas Lite ocupan 10.0 MB (tar.gz para Linux x64), 33.1 MB (DMG para macOS con Qt incluido) y 55.5 MB (MSI para Windows con las DLL de Qt incluidas). 238 tipos de archivo. 82 analizadores léxicos de lenguajes. Correctores de JSON / HTML / SQL. El desplegable del panel de IA ofrece seis backends: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI y Azure OpenAI; la entrada de llama.cpp también acepta una URL configurada por el usuario, así que puede conectarse a cualquier servidor compatible con OpenAI. Gratis para siempre. Linux, Windows, macOS.",
-      "softwareVersion": "0.1.142",
+      "softwareVersion": "0.1.143",
       "fileSize": "23.6 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "¿Cuánto ocupa el binario de Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "El ejecutable de Notepatra por sí solo ocupa ~23 MB (23.6 MB en Linux x64, 16.8 MB en macOS, 16.3 MB en Windows). Tamaños de descarga de la última versión, v0.1.142: 10.0 MB el tar.gz para Linux x64, 9.5 MB el tar.gz para Linux ARM64, 33.1 MB el DMG para macOS (con Qt incluido), 55.5 MB el MSI para Windows / 37.1 MB el NSIS / 42.3 MB el zip portátil (con las DLL de Qt + QScintilla incluidas). Tras instalarlo en Windows ocupa ~75-85 MB en disco, porque el MSI extrae las DLL de Qt5 y la DLL de QScintilla del paquete comprimido; es lo normal en cualquier instalador de una aplicación Qt. En Linux la instalación sigue siendo diminuta (~23.6 MB en disco, solo el ejecutable) porque Qt5 viene de los repositorios de tu distribución. Una vez instalado, Notepatra ocupa ~23.2–85 MB, según la plataforma."
+            "text": "El ejecutable de Notepatra por sí solo ocupa ~23 MB (23.6 MB en Linux x64, 16.8 MB en macOS, 16.3 MB en Windows). Tamaños de descarga de la última versión, v0.1.143: 10.0 MB el tar.gz para Linux x64, 9.5 MB el tar.gz para Linux ARM64, 33.1 MB el DMG para macOS (con Qt incluido), 55.5 MB el MSI para Windows / 37.1 MB el NSIS / 42.3 MB el zip portátil (con las DLL de Qt + QScintilla incluidas). Tras instalarlo en Windows ocupa ~75-85 MB en disco, porque el MSI extrae las DLL de Qt5 y la DLL de QScintilla del paquete comprimido; es lo normal en cualquier instalador de una aplicación Qt. En Linux la instalación sigue siendo diminuta (~23.6 MB en disco, solo el ejecutable) porque Qt5 viene de los repositorios de tu distribución. Una vez instalado, Notepatra ocupa ~23.2–85 MB, según la plataforma."
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "¿Qué lenguajes y tipos de archivo admite Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra admite 238 tipos de archivo con 82 analizadores léxicos de lenguajes en la v0.1.142: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore y muchos más."
+            "text": "Notepatra admite 238 tipos de archivo con 82 analizadores léxicos de lenguajes en la v0.1.143: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore y muchos más."
           }
         },
         {
@@ -238,8 +238,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Descargar Notepatra v0.1.142">
-        Descargar v0.1.142 ↓
+    <a id="sticky-cta" href="#download" aria-label="Descargar Notepatra v0.1.143">
+        Descargar v0.1.143 ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -284,10 +284,10 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.142 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.143 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>El editor de código creado para la era de la IA</h1>
         <p>Nativo, en C++ y Rust, ~23 MB, sin Electron. 238 tipos de archivo, 82 analizadores léxicos de lenguajes. <strong>IA local por defecto</strong>; los LLM en la nube, solo si los activas. Gratis y sin telemetría.</p>
-        <p class="hero-new"><span>Novedades de v0.1.142:</span> <a href="#password-generator">Contraseñas resistentes a la cuántica</a> · <a href="#versions">Tu clave SSH desde cualquier carpeta, con su frase de contraseña</a></p>
+        <p class="hero-new"><span>Novedades de v0.1.143:</span> <a href="#versions">Tahni rediseñado para pantallas de portátil, con Enfoque</a> · <a href="#versions">¿Confiar en este servidor? para GitLab y servidores nuevos</a> · <a href="#versions">Escribe la palabra antes de que se borre nada</a></p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Comando de instalación por sistema operativo">
@@ -403,7 +403,7 @@
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">Descargar v0.1.142</div>
+        <div class="section-label">Descargar v0.1.143</div>
         <div class="section-title">Instalación con un solo comando o descarga directa</div>
         <div class="section-desc">Scripts de instalación que detectan tu sistema, o elige tu plataforma en GitHub Releases. La aplicación no tiene telemetría ni rastreo. Solo un binario.</div>
 
@@ -471,7 +471,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Obtener Notepatra v0.1.142 →
+                Obtener Notepatra v0.1.143 →
               </a>
             </div>
 
@@ -515,7 +515,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #7a4f99; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Obtener Notepatra Local AI v0.1.142 →
+                Obtener Notepatra Local AI v0.1.143 →
               </a>
             </div>
           </div>
@@ -667,11 +667,11 @@
         <div class="section-desc">Construido sobre QScintilla, un motor de edición basado en Scintilla y probado a fondo. La E/S de archivos y la búsqueda, las partes más críticas para el rendimiento, usan Rust para garantizar la seguridad de memoria con entradas no confiables.</div>
 
         <div class="features-grid">
-            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142; task row, Focus, Trust this server? and typed confirmations since v0.1.143), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
-                <h3>Tahni — un cliente de Git™ que no puedes romper <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">NUEVO · v0.1.142</span></h3>
-                <p>Barra de herramientas › Tahni abre un repositorio en una pestaña. El modo Sencillo muestra qué cambió y un botón Confirmar (guardar versión); el modo Completo añade ramas, remotos, stashes, etiquetas, el historial y la reescritura del historial. Una guía de 4 pasos prepara un repositorio nuevo. Cada acción se puede deshacer, incluidos merges, pulls, stashes, reescrituras y cambios de rama. Los commits que ya están en el servidor nunca se retiran en silencio: Deshacer propone en su lugar un revert. El contenido que estaba en tus archivos o preparado sigue recuperable después de cualquier acción. Tahni sustituye al antiguo panel de Git y necesita git instalado. Desde v0.1.142, Conectar y Clonar inician sesión con la clave SSH que elijas, desde cualquier carpeta, y piden su frase de contraseña.</p>
+                <h3>Tahni — un cliente de Git™ que no puedes romper <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">NUEVO · v0.1.143</span></h3>
+                <p>Barra de herramientas › Tahni abre un repositorio en una pestaña. El modo Sencillo muestra qué cambió y un botón Confirmar (guardar versión). El modo Completo muestra una tarea a la vez, elegida en una fila de arriba: Historial, Cambios, Ramas, Conectar, Terminal, Actividad; Enfoque (Ctrl+Alt+F / macOS: ⌘⌥⇧F) le da a la tarea toda la pestaña. Una guía de 4 pasos prepara un repositorio nuevo. Cada acción se puede deshacer, y Deshacer muestra antes lo que va a recuperar. Antes de borrar o deshacer algo, escribes la palabra, y el trabajo descartado se guarda al menos 14 días. Los commits que ya están en el servidor nunca se retiran en silencio: Deshacer propone en su lugar un revert. Conectar y Clonar inician sesión con la clave SSH que elijas, y la primera vez que llegas a un servidor, Tahni pregunta ¿Confiar en este servidor? Tahni necesita git instalado.</p>
             </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
@@ -683,7 +683,7 @@
                  Only the current release carries a NEW pill — see stale-text-check. -->
             <div class="feature-card" id="password-generator" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-purple">🔒</div>
-                <h3>Generador de contraseñas: contraseñas, frases de contraseña y claves SSH <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">RESISTENTE A LA CUÁNTICA · v0.1.142</span></h3>
+                <h3>Generador de contraseñas: contraseñas, frases de contraseña y claves SSH <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">RESISTENTE A LA CUÁNTICA</span></h3>
                 <p><strong>Resistente a la cuántica:</strong> una segunda línea bajo la cifra de bits muestra cuántos bits quedan frente a la computación cuántica (la búsqueda de Grover los reduce a la mitad), y el botón <strong>Resistente a la cuántica</strong> fija la contraseña más corta que llega a 256 bits: 40 caracteres con los cuatro conjuntos, o 24 palabras. Una pestaña con tres páginas en una barra lateral izquierda: <strong>Contraseña</strong>, <strong>Frase de contraseña</strong> y <strong>Clave SSH</strong> (<code>Alt+1</code> / <code>Alt+2</code> / <code>Alt+3</code>). Las contraseñas usan un conjunto de símbolos seguro para la shell; las frases de contraseña, una lista de 2048 palabras compilada dentro del binario (11 bits por palabra). <strong>Clave SSH</strong> genera un par OpenSSH real (<strong>Ed25519</strong>, ECDSA P-256 / P-384, RSA 3072 / 4096) con una frase de contraseña opcional cifrada igual que lo hace <code>ssh-keygen</code>, un comentario vacío por defecto (sin filtrar <code>user@host</code>), la clave privada oculta hasta que la pidas y un botón <strong>Guardar</strong> que aplica <code>0600</code> antes de escribir y nunca sobrescribe. La cifra de bits es un recuento real, no una puntuación. Cada valor aleatorio sale de la fuente aleatoria del sistema operativo a través del núcleo de Rust; nada se almacena, se envía a un backend de IA ni es visible para MCP. Sin conexión, en todas las versiones, incluida Lite.</p>
             </div>
             <!-- MCP — the v0.1.118 headline (expanded to 48 tools in v0.1.120, 49 by v0.1.131, 119 in v0.1.133), promoted to slot 1 so the
@@ -691,7 +691,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP: tu IA puede leer tu editor <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 HERRAMIENTAS · v0.1.142</span></h3>
+                <h3>MCP: tu IA puede leer tu editor <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 HERRAMIENTAS · v0.1.143</span></h3>
                 <p>Un <strong>servidor Model Context Protocol</strong> integrado (<code>notepatra-mcp</code>) conecta los asistentes que ya usas (<strong>Claude Desktop, Claude Code, OpenAI Codex</strong> y cualquier cliente MCP) con el editor en ejecución. <strong>136 herramientas en tres niveles</strong>: lectura (pestañas, búsqueda, Noter, Git, SQL, conexiones guardadas, herramientas de texto puro), acción (abrir, navegar, controlar pestañas y vistas, diagramas, gráficos) y escritura (edición, guardado, Noter, git commit y push, cambios en SQL, peticiones REST). <em>Cada</em> escritura muestra una <strong>tarjeta Aprobar / Denegar dentro del editor</strong> y no hace nada hasta que pulsas Aprobar. Local por defecto: el servidor no abre ninguna conexión de red propia; las herramientas que usan una conexión de base de datos guardada se comunican con esa base de datos. <a href="/mcp.html" style="color: var(--c-accent);">Lee la documentación de MCP (en inglés) →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -940,65 +940,73 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.142 <span class="latest-pill">ÚLTIMA</span></div>
+                    <div class="version-tag">v0.1.143 <span class="latest-pill">ÚLTIMA</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-30</span>
+                        <span>· <strong>Tahni rediseñado para pantallas de portátil: una tarea a la vez, Enfoque y un menú ⋯ en cada fila; ¿Confiar en este servidor? para GitLab y cualquier servidor la primera vez; escribir la palabra antes de borrar o deshacer nada, y el trabajo descartado guardado al menos 14 días.</strong></span>
+                        <span>· Lite (predeterminada, básica) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h4>Novedad — ¿Confiar en este servidor?</h4>
+                        <ul>
+                            <li>Fetch, Pull, Push, Probar conexión y Clonar notan cuando ssh aún no conoce un servidor. Tahni lee la clave del servidor, muestra su huella y pregunta <strong>¿Confiar en este servidor?</strong>, con Cancelar como opción predeterminada.</li>
+                            <li>Para GitLab.com y GitHub.com, el cuadro dice si la clave coincide con la huella que publican; una clave que no coincide no se puede aceptar desde Notepatra.</li>
+                            <li><strong>Confiar y continuar</strong> añade el servidor a <code>known_hosts</code>, la misma lista que usa tu terminal, y vuelve a ejecutar tu acción. Un servidor cuya clave cambió desde que se confió en él se rechaza y nunca se ofrece.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Novedad — Tahni Completo, una tarea a la vez</h4>
+                        <ul>
+                            <li>Una fila de arriba elige <strong>Historial</strong>, <strong>Cambios</strong>, <strong>Ramas</strong>, <strong>Conectar</strong>, <strong>Terminal</strong> o <strong>Actividad</strong>, cada una con todo el ancho. El modo Sencillo mantiene el registro y la terminal abajo.</li>
+                            <li><strong>Enfoque</strong> (Ctrl+Alt+F / macOS: ⌘⌥⇧F) oculta la barra de arriba y la guía; Esc las devuelve. <strong>Conectar</strong> reúne los servidores, <strong>Conectar…</strong>, <strong>Clave SSH…</strong> y <strong>Clonar un repositorio…</strong>.</li>
+                            <li>Un botón <strong>⋯</strong> en la fila bajo el ratón en Historial, Cambios y Ramas abre su menú contextual. Cada botón tiene una descripción emergente.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Novedad — seguridad preventiva</h4>
+                        <ul>
+                            <li>Antes de que Tahni borre o descarte algo, escribes <strong>eliminar</strong>: Descartar, Eliminar rama, Eliminar etiqueta, Quitar remoto, Descartar el stash y más. Deshacer pide <strong>deshacer</strong>. La palabra en inglés también funciona siempre.</li>
+                            <li>Deshacer muestra primero lo que va a recuperar, con Cancelar como opción predeterminada. Confirmar dice lo que va a hacer, Fusionar enumera los commits que trae y Deshacer aparece junto al resultado de una acción.</li>
+                            <li>El trabajo descartado se guarda al menos 14 días, vengan las acciones que vengan después.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Correcciones</h4>
+                        <ul>
+                            <li>Un servidor que aún no estaba en <code>known_hosts</code> detenía Tahni antes de pedir la frase de contraseña; solo se podía seguir con <code>ssh -T</code> en una terminal.</li>
+                            <li>Los botones de una versión (Checkout, Revertir, Cherry-pick, Etiquetar, Restablecer aquí) quedaban por debajo de la ventana en una pantalla pequeña con la guía visible.</li>
+                            <li>Las páginas de versión en GitHub mostraban un texto provisional en lugar de las notas de la versión; las notas han vuelto.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Lo que quizá notes</h4>
+                        <ul>
+                            <li>Eliminar etiqueta ahora pregunta antes, e Intro ya no ejecuta Deshacer directamente.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.143">Página de la versión</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Registro de cambios completo</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.143">Commits</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.142</div>
                     <div class="version-meta">
                         <span>2026-12-28</span>
                         <span>· <strong>Tahni inicia sesión con la clave SSH que elijas, desde cualquier carpeta, y pide su frase de contraseña; contraseñas y frases de contraseña resistentes a la cuántica; e Insertar, en el Generador de contraseñas, siempre abre una pestaña nueva.</strong></span>
                         <span>· Lite (predeterminada, básica) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h4>Novedad — Tahni: tu clave SSH, tu frase de contraseña</h4>
-                        <ul>
-                            <li>Conectar y Clonar muestran todas las claves privadas de <code>~/.ssh</code>, se llamen como se llamen, con su tipo y si tienen frase de contraseña. <strong>Examinar…</strong> elige un archivo de clave de cualquier otra carpeta; <strong>Dejar que ssh elija</strong> mantiene el comportamiento de antes.</li>
-                            <li>La clave se guarda en la configuración de git del repositorio, así que Probar, Clonar, Fetch, Pull y Push la usan, en Notepatra y en tu propia terminal. Guardarla es una entrada del Historial que se puede deshacer, y el menú contextual de un remoto tiene <strong>Clave SSH…</strong> para cambiarla más tarde.</li>
-                            <li>Cuando ssh necesita la frase de contraseña de una clave, <strong>Desbloquear la clave SSH</strong> te la pide y primero la comprueba con el archivo de la clave, así que una errata se detecta en el acto. Llega a ssh por un canal privado de un solo uso, nunca por un archivo, una línea de comandos ni el registro de actividad. <strong>Recordarla hasta que salga de Notepatra</strong> la guarda solo en memoria.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Novedad — contraseñas y frases de contraseña resistentes a la cuántica</h4>
-                        <ul>
-                            <li>Bajo la cifra de bits, una segunda línea indica cuántos bits quedan frente a un ordenador cuántico. El mejor ataque conocido contra un secreto aleatorio, la búsqueda de Grover, reduce sus bits a la mitad: 256 bits se quedan en 128.</li>
-                            <li>Con 256 bits o más, la fortaleza indica <strong>Resistente a la cuántica</strong>. El botón <strong>Resistente a la cuántica</strong> de las páginas Contraseña y Frase de contraseña fija la longitud más corta (40 caracteres con los cuatro conjuntos) o el menor número de palabras (24) que lo consigue.</li>
-                            <li>MCP: <code>generate_password</code> acepta <code>quantum_safe: true</code> e indica los bits que quedan frente a un ordenador cuántico. Siguen siendo 136 herramientas.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Correcciones</h4>
-                        <ul>
-                            <li>Tahni solo iniciaba sesión con los archivos de clave predeterminados de ssh, y una clave con frase de contraseña fallaba si no estaba ya cargada en ssh-agent.</li>
-                            <li>Un archivo de clave que otras personas pueden leer, y que ssh rechaza, aparece marcado en el selector con <strong>Hacerla privada</strong>; si aun así ocurre, el error nombra el archivo. Una clave que el servidor no conoce tiene su propio mensaje.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Lo que quizá notes</h4>
-                        <ul>
-                            <li>En el Generador de contraseñas, <strong>Insertar en una pestaña nueva</strong> sustituye a Insertar en el editor y Abrir en una pestaña nueva, en todas las páginas, también en la de Clave SSH: una contraseña nunca acaba dentro de un archivo que tengas abierto.</li>
-                            <li>Las claves de host no cambian: un servidor en el que este equipo aún no confía se sigue aceptando una vez desde la terminal (<code>ssh -T</code>).</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.142">Página de la versión</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Registro de cambios completo</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.142">Commits</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.141</div>
-                    <div class="version-meta">
-                        <span>2026-12-27</span>
-                        <span>· <strong>Tahni, el cliente de Git™ integrado en Notepatra, con Deshacer para cada acción; comparación de Word y Excel; agentes de IA que pueden ejecutar los comandos de tu proyecto con tu aprobación; el servidor MCP crece a 136 herramientas; y archivos grandes que siguen rápidos.</strong></span>
-                        <span>· Lite (predeterminada, básica) + Full · Linux · macOS (incl. Apple Silicon) · Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.141">Página de la versión</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Registro de cambios completo</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.141">Commits</a>
                 </div>
             </div>
             </div>
@@ -1038,7 +1046,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>¿Qué es Notepatra?</h3>
-                <p>Notepatra es un editor de código nativo en Qt5 + QScintilla con un núcleo propio en C++17/Rust para las partes críticas para el rendimiento (E/S con mapeo en memoria, búsqueda Aho-Corasick, diff de Myers, formateadores). Funciona en Linux x64 / ARM64, macOS Apple Silicon y Windows x64 a partir de una única base de código. Ejecutable de ~23 MB por sí solo, sin runtime de Electron, sin telemetría y sin cuenta obligatoria. Incluye IA integrada con prioridad local: elige entre Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI u Ollama Cloud. En la v0.1.142: 238 tipos de archivo · 82 analizadores léxicos de lenguajes, un modo Analista de datos que funciona desde el primer momento con archivos CSV y un motor SQLite en memoria (la descarga Full incluye el motor DuckDB v1.1.3 en todas las plataformas), un modo Código con agente y herramientas de lectura / listado / búsqueda / escritura / apply_diff, los segmentos Preguntar / Redactar / Agente (los cambios de Redactar se revisan antes de aplicarse) + edición en línea con Ctrl+I, varios cursores y herramientas de git controladas por la IA (solo lectura: status / diff / log / branch / show).</p>
+                <p>Notepatra es un editor de código nativo en Qt5 + QScintilla con un núcleo propio en C++17/Rust para las partes críticas para el rendimiento (E/S con mapeo en memoria, búsqueda Aho-Corasick, diff de Myers, formateadores). Funciona en Linux x64 / ARM64, macOS Apple Silicon y Windows x64 a partir de una única base de código. Ejecutable de ~23 MB por sí solo, sin runtime de Electron, sin telemetría y sin cuenta obligatoria. Incluye IA integrada con prioridad local: elige entre Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI u Ollama Cloud. En la v0.1.143: 238 tipos de archivo · 82 analizadores léxicos de lenguajes, un modo Analista de datos que funciona desde el primer momento con archivos CSV y un motor SQLite en memoria (la descarga Full incluye el motor DuckDB v1.1.3 en todas las plataformas), un modo Código con agente y herramientas de lectura / listado / búsqueda / escritura / apply_diff, los segmentos Preguntar / Redactar / Agente (los cambios de Redactar se revisan antes de aplicarse) + edición en línea con Ctrl+I, varios cursores y herramientas de git controladas por la IA (solo lectura: status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card" id="mac-preferences">
                 <h3>¿Dónde están las Preferencias en Mac?</h3>
@@ -1058,7 +1066,7 @@
             </div>
             <div class="feature-card">
                 <h3>¿Cuánto ocupa el binario?</h3>
-                <p>El ejecutable por sí solo ocupa <strong>~23 MB</strong> (23.6 MB en Linux x64, 16.8 MB en macOS, 16.3 MB en Windows). Tamaños de descarga de la v0.1.142: <strong>10.0 MB</strong> tar.gz para Linux x64 · <strong>9.5 MB</strong> tar.gz para Linux ARM64 · <strong>33.1 MB</strong> DMG para macOS · <strong>55.5 MB</strong> MSI para Windows / <strong>37.1 MB</strong> NSIS / <strong>42.3 MB</strong> zip portátil. <strong>Una vez instalado en Windows</strong>, el espacio en disco crece hasta ~75-85 MB porque el MSI extrae las DLL de Qt5 + QScintilla incluidas en el paquete comprimido; es lo normal en cualquier instalador basado en Qt. En Linux sigue siendo diminuto (~23 MB en disco) porque Qt es un paquete del sistema; macOS y Windows incluyen las DLL de Qt + QScintilla para que sea portátil.</p>
+                <p>El ejecutable por sí solo ocupa <strong>~23 MB</strong> (23.6 MB en Linux x64, 16.8 MB en macOS, 16.3 MB en Windows). Tamaños de descarga de la v0.1.143: <strong>10.0 MB</strong> tar.gz para Linux x64 · <strong>9.5 MB</strong> tar.gz para Linux ARM64 · <strong>33.1 MB</strong> DMG para macOS · <strong>55.5 MB</strong> MSI para Windows / <strong>37.1 MB</strong> NSIS / <strong>42.3 MB</strong> zip portátil. <strong>Una vez instalado en Windows</strong>, el espacio en disco crece hasta ~75-85 MB porque el MSI extrae las DLL de Qt5 + QScintilla incluidas en el paquete comprimido; es lo normal en cualquier instalador basado en Qt. En Linux sigue siendo diminuto (~23 MB en disco) porque Qt es un paquete del sistema; macOS y Windows incluyen las DLL de Qt + QScintilla para que sea portátil.</p>
             </div>
             <div class="feature-card">
                 <h3>¿Mi código va a la nube?</h3>
@@ -1066,7 +1074,7 @@
             </div>
             <div class="feature-card">
                 <h3>¿Qué lenguajes resalta Notepatra?</h3>
-                <p>238 tipos de archivo mediante <strong>82 analizadores léxicos de lenguajes</strong> en la v0.1.142: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile y más. Cada analizador léxico incluye la sintaxis para comentar / descomentar / comentar en bloque (Ctrl+/ para una línea, Ctrl+Shift+Q para un bloque) y asocia correctamente las extensiones de archivo.</p>
+                <p>238 tipos de archivo mediante <strong>82 analizadores léxicos de lenguajes</strong> en la v0.1.143: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile y más. Cada analizador léxico incluye la sintaxis para comentar / descomentar / comentar en bloque (Ctrl+/ para una línea, Ctrl+Shift+Q para un bloque) y asocia correctamente las extensiones de archivo.</p>
             </div>
             <div class="feature-card">
                 <h3>¿Qué codificaciones de archivo se admiten?</h3>

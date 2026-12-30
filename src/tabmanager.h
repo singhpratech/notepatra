@@ -15,6 +15,10 @@ public:
     explicit TabManager(QWidget *parent = nullptr);
     Editor *currentEditor();
     Editor *editorAt(int index);
+    // Only the tab on show sets how narrow the tabs can be. A tab behind it
+    // (Diagram, the SQL formatter, Tahni) held the Preview divider and the
+    // side panes at its own minimum width.
+    QSize minimumSizeHint() const override;
 
 signals:
     void tabContextClose(int index);

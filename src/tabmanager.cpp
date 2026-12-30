@@ -4,6 +4,7 @@
 #include "editor.h"
 #include "tool_colors.h"
 #include "config.h"
+#include <QStackedWidget>
 #include <QEvent>
 #include <QMouseEvent>
 #include <QSet>
@@ -70,7 +71,36 @@ TabManager::TabManager(QWidget *parent) : QTabWidget(parent) {
     // color stays in sync with what each tab actually contains.
     // Only listen to currentChanged — tabBarClicked + currentChanged
     // can recurse via setTabTextColor → update → next-event → click loop.
-    connect(this, &QTabWidget::currentChanged, this, [this](int) { applyToolAccents(); });
+    connect(this, &QTabWidget::currentChanged, this, [this](int) {
+        applyToolAccents();
+        updateGeometry(); // another page, another minimum (minimumSizeHint)
+    });
+}
+
+QSize TabManager::minimumSizeHint() const {
+    const QSize all = QTabWidget::minimumSizeHint();
+    const auto *stack = findChild<QStackedWidget *>(QStringLiteral("qt_tabwidget_stackedwidget"),
+                                                     Qt::FindDirectChildrenOnly);
+    const QWidget *page = currentWidget();
+    if (!stack || !page || (tabPosition() != North && tabPosition() != South))
+        return all;
+    // Qt's own figure counts every page; take off what only pages behind
+    // the current one need. (A minimum set on the page wins over its hint,
+    // as in the layouts.)
+    const QSize set = page->minimumSize(), hint = page->minimumSizeHint();
+    const QSize stackMin = stack->minimumSizeHint();
+    const int pageW = qMin(stackMin.width(), set.width() > 0 ? set.width() : qMax(0, hint.width()));
+    const int pageH =
+        qMin(stackMin.height(), set.height() > 0 ? set.height() : qMax(0, hint.height()));
+    // The tab bar and its corner buttons sit above the page and need their
+    // own width.
+    int bar = tabBar()->isHidden() ? 0 : tabBar()->minimumSizeHint().width();
+    for (Qt::Corner c : {Qt::TopLeftCorner, Qt::TopRightCorner})
+        if (const QWidget *w = cornerWidget(c))
+            bar += w->minimumSizeHint().width();
+    const int lessW = qMax(stackMin.width(), bar) - qMax(pageW, bar);
+    const int lessH = stackMin.height() - pageH;
+    return QSize(all.width() - qMax(0, lessW), all.height() - qMax(0, lessH));
 }
 
 Editor *TabManager::currentEditor() {

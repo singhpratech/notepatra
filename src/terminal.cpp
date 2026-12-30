@@ -388,6 +388,7 @@ TerminalWidget::TerminalWidget(QWidget *parent) : QWidget(parent) {
     m_stopBtn->setToolTip(tr("Terminate the running command"));
     m_inputRow->addWidget(m_stopBtn);
     m_copyBtn = new QPushButton(tr("Copy Output"));
+    m_copyBtn->setToolTip(tr("Copy everything this terminal has printed"));
     m_inputRow->addWidget(m_copyBtn);
     inputBox->addLayout(m_inputRow);
     inputBox->addLayout(m_buttonRow);
