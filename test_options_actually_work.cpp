@@ -34,6 +34,7 @@
 #include "src/editor.h"
 #include "src/preferences.h"
 
+#include <cstdint>
 #include <cstdio>
 
 static int passed = 0;
@@ -533,8 +534,10 @@ int main(int argc, char *argv[]) {
         cfg.fontSize = 11;
         cfg.save();
         auto textWidth = [](Editor &e, const QByteArray &digits) {
+            // uintptr_t: with unsigned long, MSVC (32-bit long) can't choose
+            // between the const char * and QColor overloads.
             return int(e.SendScintilla(QsciScintilla::SCI_TEXTWIDTH,
-                                       (unsigned long)QsciScintilla::STYLE_LINENUMBER,
+                                       uintptr_t(QsciScintilla::STYLE_LINENUMBER),
                                        digits.constData()));
         };
         // Scintilla draws a number 3 px in from the margin's right edge.
