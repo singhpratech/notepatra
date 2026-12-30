@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "sqlfmtpanel.h"
+#include "line_number_margin.h"
 #include "scintilla_keys.h"
 #include "editor_symbols.h"
 #include "rustbridge.h"
@@ -117,8 +118,8 @@ SqlFmtPanel::SqlFmtPanel(QWidget *parent) : QWidget(parent) {
     // Editor::applySymbolSettings(); apply Show Symbol explicitly.
     EditorSymbols::applyFromConfig(m_output);
     m_output->setMarginType(0, QsciScintilla::NumberMargin);
-    m_output->setMarginWidth(0, "00000");
     m_output->setMarginLineNumbers(0, true);
+    NpLineNumbers::follow(m_output); // wider for 100,000 lines and more
     m_output->setFolding(QsciScintilla::BoxedTreeFoldStyle, 2);
     m_output->setCaretLineVisible(true);
 

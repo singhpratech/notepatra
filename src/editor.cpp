@@ -17,6 +17,7 @@
 #include <cstring>
 #include "unicode_text.h"
 #include "grapheme.h"
+#include "line_number_margin.h"
 #include "unicode_hex.h"
 #include "editor_symbols.h"
 #include "lexerutils.h"
@@ -620,9 +621,10 @@ void Editor::applyConfig() {
 
     // Line-number margin
     setMarginLineNumbers(0, cfg.showLineNumbers);
-    if (!cfg.showLineNumbers) setMarginWidth(0, 0);
-    // (the actual margin width is computed by setupMargins() based on
-    // line count; we just disable the lexer call when hidden)
+    // Shown: as wide as the largest number in this font (a new font size,
+    // or numbers switched back on, which left the margin at width 0).
+    if (cfg.showLineNumbers) NpLineNumbers::fit(this, lines());
+    else setMarginWidth(0, 0);
 
     // Fold style
     QsciScintilla::FoldStyle fs = QsciScintilla::BoxedTreeFoldStyle;
@@ -1143,8 +1145,8 @@ int Editor::verticalPixelOffset() const {
 void Editor::setupMargins() {
     // Line numbers
     setMarginType(0, QsciScintilla::NumberMargin);
-    setMarginWidth(0, "00000");
     setMarginLineNumbers(0, true);
+    NpLineNumbers::follow(this); // wider as the file grows past 99,999 lines
 
     // Fold margin
     setMarginType(2, QsciScintilla::SymbolMargin);

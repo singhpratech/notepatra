@@ -9,6 +9,7 @@
 // design language. The implementation here is a fresh Qt + Rust port.
 
 #include "compare.h"
+#include "line_number_margin.h"
 #include "scintilla_keys.h"
 #include "unicode_text.h"
 #include "grapheme.h"
@@ -1148,6 +1149,14 @@ void CompareWidget::recompare() {
     const QsciStyle blankLineNumberStyle(201, "compareBlankLineNumber",
                                          rowPal.marginFg, rowPal.marginBg, marginFont);
 
+    // The numbers are the files' own: as wide as the largest of them.
+    long largestLeft = 0, largestRight = 0;
+    for (const CompareDisplayRow &row : rows) {
+        if (row.kind != RowAdded) largestLeft = qMax<long>(largestLeft, row.leftLineNumber);
+        if (row.kind != RowDeleted) largestRight = qMax<long>(largestRight, row.rightLineNumber);
+    }
+    NpLineNumbers::fit(m_leftEditor, largestLeft);
+    NpLineNumbers::fit(m_rightEditor, largestRight);
     for (int rowIndex = 0; rowIndex < rows.size(); ++rowIndex) {
         const CompareDisplayRow &row = rows[rowIndex];
         switch (row.kind) {
