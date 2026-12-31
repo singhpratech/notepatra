@@ -447,7 +447,7 @@
   <div class="topbar-left">
     <img src="/icon-72.png" alt="Notepatra" width="192" height="192">
     <a href="/" class="brand">Notepatra</a>
-    <span class="tag">v0.1.143 docs</span>
+    <span class="tag">v0.1.144 docs</span>
   </div>
   <nav class="topbar-right">
     <a href="/">Home</a>
@@ -576,7 +576,7 @@
   <p><strong>The AI runs as an agent.</strong> Click <strong>Coding</strong> in the AI dock header (with a workspace open and a tool-capable model) and the model gets up to 13 native tools — file tools <code>read_file</code>, <code>list_dir</code>, <code>write_file</code>, <code>search</code>, <code>apply_diff</code>; data tools <code>query_sql</code>, <code>csv_query</code>, <code>generate_chart</code>; and read-only git tools <code>git_status</code>, <code>git_diff</code>, <code>git_log</code>, <code>git_branch_list</code>, <code>git_show</code> — plus three-layer path safety, a 25-call hard cap per turn, and persistent per-workspace chat history. See <a href="#ai-coding-mode">Coding Mode (agentic)</a> below for the full surface.</p>
 
   <div class="callout info">
-    <strong>What "0.1.x" means.</strong> Notepatra is built by a one-person team in the open and is not yet feature-complete relative to mature editors. Latest release is v0.1.143 (December 2026). This page describes what has shipped.
+    <strong>What "0.1.x" means.</strong> Notepatra is built by a one-person team in the open and is not yet feature-complete relative to mature editors. Latest release is v0.1.144 (December 2026). This page describes what has shipped.
   </div>
 
   <h2 id="install" class="anchor-target">Install</h2>
@@ -821,7 +821,7 @@ Remove-Item -Recurse -Force "$env:APPDATA\Notepatra"</code></pre>
         <td><code>pdf</code></td>
         <td>≈ 12 MB</td>
         <td>Rasterises PDFs to PNG pages so vision-capable AI models can read them. Powered by Poppler-Qt5.</td>
-        <td>Still queued (not shipped as of v0.1.143). Until then, dropping a PDF into the AI dock extracts its text via <code>pdftotext</code> (poppler-utils) when available and attaches that as context.</td>
+        <td>Still queued (not shipped as of v0.1.144). Until then, dropping a PDF into the AI dock extracts its text via <code>pdftotext</code> (poppler-utils) when available and attaches that as context.</td>
       </tr>
     </tbody>
   </table></div>
@@ -947,7 +947,7 @@ make -j$(nproc)
   <p>The detected encoding label ("UTF-16 LE BOM", "UTF-32 BE BOM", …) travels with the tab, and on save the matching BOM bytes are written back in front of the encoded content. Opening a UTF-16 LE BOM file and pressing <span class="kbd">Ctrl+S</span> writes it back as UTF-16 LE with its BOM intact — the BOM is never silently dropped.</p>
 
   <h2 id="languages-lexers" class="anchor-target">Languages &amp; lexers</h2>
-  <p>Notepatra ships <strong>82 language lexers</strong> as of v0.1.143 (covering 238 file extensions). The Language menu is split into a narrow two-tier layout — <em>Common</em> + <em>SQL Dialects</em> at the top, <em>More Languages</em> as an alphabetical submenu of the rest. Extensions are auto-detected from the filename.</p>
+  <p>Notepatra ships <strong>82 language lexers</strong> as of v0.1.144 (covering 238 file extensions). The Language menu is split into a narrow two-tier layout — <em>Common</em> + <em>SQL Dialects</em> at the top, <em>More Languages</em> as an alphabetical submenu of the rest. Extensions are auto-detected from the filename.</p>
   <p><strong>Core (Qt-bundled):</strong> Python, JavaScript/TypeScript/JSX, CoffeeScript, C/C++, C#, D, Java/Kotlin, HTML/PHP, CSS/SCSS/LESS, XML, JSON, SQL (ANSI / T-SQL / PL/SQL / MySQL / PostgreSQL / SQLite), Bash, Batch, Ruby, Perl, Lua, TCL, Fortran, Matlab, Octave, IDL, NASM, MASM, Verilog, VHDL, TeX, PostScript, POV, Spice, AVS, Properties, PO, IntelHex, SRecord, Markdown, YAML, Diff, Pascal, CMake, Makefile.</p>
   <p><strong>v0.1.55 additions (32 dedicated lexers, keyword tables verified against official specs):</strong> Dart · Solidity · Zig · Vala · Hack · Julia · R · Protobuf · F# · HCL/Terraform · Thrift · GraphQL · GDScript · Nim · Cython · Mojo · Crystal · Elixir · Scala · Groovy · Apex · Jinja · Liquid · Twig · Dockerfile · Fish · Nushell · TOML · DotEnv · Gitignore · JSON5 · BibTeX. Each ships with comment / uncomment / block-comment syntax (Ctrl+/ for line, Ctrl+Shift+Q for block) and proper file-extension routing — <code>.dart</code>, <code>.zig</code>, <code>.jl</code>, <code>.toml</code>, <code>.ex</code>, <code>Cargo.toml</code>, <code>Dockerfile</code>, <code>.gitignore</code>, <code>.env</code>, <code>.fish</code>, <code>.json5</code>, <code>.tf</code>, etc. now point at their dedicated lexers instead of falling back to the closest-fit generic.</p>
 
@@ -1343,7 +1343,8 @@ ssh-keygen -lf ~/.ssh/id_ed25519.pub   <span class="cm"># same fingerprint the p
   <h3>Servers, SSH keys and Trust this server?</h3>
   <ul>
     <li>Fetch, pull, push and clone use your SSH key or git's credential manager, and a password or token inside a server address is masked in the log. Connect and Clone list every private key in <code>~/.ssh</code>, <strong>Browse…</strong> picks one from any other folder, and a passphrase is asked for when ssh needs it (since v0.1.142).</li>
-    <li><strong>Trust this server?</strong> (since v0.1.143). When ssh doesn't know a server yet, Fetch, Pull, Push, Test connection and Clone notice it before any passphrase is asked for. Tahni reads the server's key, shows its fingerprint and asks <strong>Trust this server?</strong>, with Cancel as the default. For GitLab.com and GitHub.com the box says whether the key matches the fingerprint they publish; if it doesn't match, it can't be trusted from Notepatra. <strong>Trust and continue</strong> records the server in this computer's list of known servers (<code>known_hosts</code>, the same file your terminal uses) and runs your action again, which goes on to your key's passphrase.</li>
+    <li><strong>HTTPS Personal Access Tokens</strong> (since v0.1.144). Connect and Clone accept an optional masked <strong>Access token</strong> (with a Show toggle and a direct link to GitHub, GitLab, Bitbucket, Gitea/Forgejo, or Azure DevOps Access Tokens pages), and Fetch, Pull, Push, Test connection, and Clone open <strong>Sign in to Git server</strong> (<code>GIT_ASKPASS</code>) whenever an HTTPS server asks for credentials. Tokens travel over a private one-time channel (never written into remote URLs, <code>.git/config</code>, or logs), can be remembered for the session or saved to git's system credential helper, and are evicted automatically on HTTP 401/403 errors.</li>
+    <li><strong>Trust this server?</strong> (since v0.1.143; Windows Git for Windows <code>ssh</code>/<code>ssh-keyscan</code> and spaced install paths fixed in v0.1.144). When ssh doesn't know a server yet, Fetch, Pull, Push, Test connection and Clone notice it before any passphrase is asked for. Tahni reads the server's key, shows its fingerprint and asks <strong>Trust this server?</strong>, with Cancel as the default. For GitLab.com and GitHub.com the box says whether the key matches the fingerprint they publish; if it doesn't match, it can't be trusted from Notepatra. <strong>Trust and continue</strong> records the server in this computer's list of known servers (<code>known_hosts</code>, the same file your terminal uses) and runs your action again, which goes on to your key's passphrase.</li>
     <li><strong>A changed key is refused.</strong> If a server's key is no longer the one this computer trusted before, Tahni says so plainly and never offers to trust it.</li>
     <li>Servers on another port (<code>ssh://git@host:2222/…</code>) and IPv6 addresses work too, and Tahni follows <code>~/.ssh/config</code> for a server's real name, port and <code>known_hosts</code> file.</li>
   </ul>
@@ -2238,7 +2239,7 @@ textbox "Dashed hops are fire-and-forget."</code></pre>
 
   <h2 id="mcp" class="anchor-target">MCP server — your editor, readable by your AI (since v0.1.118)</h2>
   <div class="callout info">
-    <strong>Since v0.1.118; 136 tools as of v0.1.143 (tab, line, case, comment, encoding and view control, pure text tools, and git writes, Noter management, preferences, data and REST).</strong> Full details, per-client setup snippets, and the FAQ live on the dedicated <a href="/mcp.html">MCP page</a>.
+    <strong>Since v0.1.118; 136 tools as of v0.1.144 (tab, line, case, comment, encoding and view control, pure text tools, and git writes, Noter management, preferences, data and REST).</strong> Full details, per-client setup snippets, and the FAQ live on the dedicated <a href="/mcp.html">MCP page</a>.
   </div>
   <p>From v0.1.118, Notepatra ships <code>notepatra-mcp</code> — a standalone stdio JSON-RPC 2.0 <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server (protocol revision <code>2025-06-18</code>; <code>2025-03-26</code> and <code>2024-11-05</code> also accepted) that connects external AI assistants to the running editor over a dedicated per-user local connection (a Unix domain socket on Linux/macOS, or — added in v0.1.119 and working from v0.1.120, which fixed a deadlock that blocked every verb — a Windows named pipe). Pass <code>--socket</code> to target the live editor; without it the server runs against a built-in mock editor for protocol testing. It works with Claude Desktop, Claude Code, OpenAI Codex CLI, the OpenAI Agents SDK, and any spec-compliant stdio MCP client, including other editors and agent frameworks.</p>
   <p>The server exposes <strong>136 tools</strong> in three tiers:</p>

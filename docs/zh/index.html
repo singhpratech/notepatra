@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "基于 Qt5 + QScintilla 的原生代码编辑器，拥有原创的 C++17/Rust 核心，为 AI 时代打造。程序本体约 23 MB（Linux x64 上为 23.7 MB，macOS 上为 17.0 MB，Windows 上为 16.4 MB）；Lite 版下载大小为 10.0 MB（Linux x64 tar.gz）、33.9 MB（macOS DMG，内置 Qt）、55.6 MB（Windows MSI，内置 Qt DLL）。支持 238 种文件类型，82 种语言词法分析器。提供 JSON / HTML / SQL 修复工具。AI 面板下拉列表提供六种后端：Ollama、llama.cpp（GGUF）、OpenRouter、Ollama Cloud、OpenAI、Azure OpenAI；llama.cpp 选项还可填写自定义 URL，因此能连接任何兼容 OpenAI 的服务器。永久免费。支持 Linux、Windows、macOS。",
-      "softwareVersion": "0.1.143",
+      "softwareVersion": "0.1.144",
       "fileSize": "23.7 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "Notepatra 程序有多大？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Notepatra 程序本体约为 23 MB（Linux x64 上为 23.7 MB，macOS 上为 17.0 MB，Windows 上为 16.4 MB）。最新 v0.1.143 的下载大小：Linux x64 tar.gz 10.0 MB，Linux ARM64 tar.gz 9.6 MB，macOS DMG 33.9 MB（内置 Qt），Windows MSI 55.6 MB / NSIS 37.1 MB / 便携版 zip 42.4 MB（内置 Qt + QScintilla DLL）。在 Windows 上安装后占用磁盘约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 DLL 和 QScintilla DLL——任何 Qt 应用的安装程序都是如此。Linux 上的安装依然很小（磁盘占用 / 程序本体约 23.7 MB），因为 Qt5 来自发行版的软件仓库。根据平台不同，Notepatra 安装后占用约 23.2–85 MB。"
+            "text": "Notepatra 程序本体约为 23 MB（Linux x64 上为 23.7 MB，macOS 上为 17.0 MB，Windows 上为 16.4 MB）。最新 v0.1.144 的下载大小：Linux x64 tar.gz 10.0 MB，Linux ARM64 tar.gz 9.6 MB，macOS DMG 33.9 MB（内置 Qt），Windows MSI 55.6 MB / NSIS 37.1 MB / 便携版 zip 42.4 MB（内置 Qt + QScintilla DLL）。在 Windows 上安装后占用磁盘约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 DLL 和 QScintilla DLL——任何 Qt 应用的安装程序都是如此。Linux 上的安装依然很小（磁盘占用 / 程序本体约 23.7 MB），因为 Qt5 来自发行版的软件仓库。根据平台不同，Notepatra 安装后占用约 23.2–85 MB。"
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Notepatra 支持哪些语言和文件类型？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "截至 v0.1.143，Notepatra 支持 238 种文件类型和 82 种语言词法分析器：Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore 等等。"
+            "text": "截至 v0.1.144，Notepatra 支持 238 种文件类型和 82 种语言词法分析器：Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore 等等。"
           }
         },
         {
@@ -238,8 +238,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="下载 Notepatra v0.1.143">
-        下载 v0.1.143 ↓
+    <a id="sticky-cta" href="#download" aria-label="下载 Notepatra v0.1.144">
+        下载 v0.1.144 ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -284,10 +284,10 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.143 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.144 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>为 AI 时代打造的代码编辑器</h1>
         <p>C++ 与 Rust 编写的原生程序，约 23 MB，不用 Electron。支持 238 种文件类型、82 种语言词法分析器。<strong>默认使用本地 AI</strong>，云端大模型只在你开启后使用。免费，无遥测。</p>
-        <p class="hero-new"><span>v0.1.143 新功能：</span> <a href="#versions">为笔记本屏幕重新设计的 Tahni，带专注模式</a> · <a href="#versions">GitLab 和新服务器的“信任此服务器？”</a> · <a href="#versions">删除之前先输入确认词</a></p>
+        <p class="hero-new"><span>v0.1.144 新变化：</span> <a href="#versions">修复 Windows SSH 密钥口令与 GitLab 首次信任</a> · <a href="#versions">支持 GitHub、GitLab 及任意服务器的 HTTPS 访问令牌登录</a> · <a href="#versions">克隆与连接端到端认证测试</a></p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="按操作系统选择安装命令">
@@ -403,7 +403,7 @@
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">下载 v0.1.143</div>
+        <div class="section-label">下载 v0.1.144</div>
         <div class="section-title">一条命令安装，或直接下载</div>
         <div class="section-desc">使用自动识别平台的安装脚本，或在 GitHub Releases 中选择你的平台。应用没有遥测，也不做任何追踪。就是一个程序而已。</div>
 
@@ -469,7 +469,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                获取 Notepatra v0.1.143 →
+                获取 Notepatra v0.1.144 →
               </a>
             </div>
 
@@ -511,7 +511,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #7a4f99; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                获取 Notepatra Local AI v0.1.143 →
+                获取 Notepatra Local AI v0.1.144 →
               </a>
             </div>
           </div>
@@ -659,10 +659,10 @@
         <div class="section-desc">基于 QScintilla 构建——一款久经考验、以 Scintilla 为基础的编辑器引擎。文件读写和搜索等关键路径使用 Rust 编写，处理不可信输入时保证内存安全。</div>
 
         <div class="features-grid">
-            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142; task row, Focus, Trust this server? and typed confirmations since v0.1.143), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142; task row, Focus, Trust this server? and typed confirmations since v0.1.144), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
-                <h3>Tahni — 一个你弄不坏的 Git™ 客户端 <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">新功能 · v0.1.143</span></h3>
+                <h3>Tahni — 一个你弄不坏的 Git™ 客户端 <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">新功能 · v0.1.144</span></h3>
                 <p>工具栏 › Tahni 在标签页中打开仓库。简单模式显示改动和“提交（保存版本）”按钮。完整模式一次只显示一项任务，在顶部的一行里选择：历史记录、更改、分支、连接、终端、活动；专注（Ctrl+Alt+F / macOS: ⌘⌥⇧F）让该任务占满整个标签页。4 步向导帮你设置新仓库。每个操作都能撤销，撤销前会先显示要恢复的内容。删除或撤销任何东西之前，你需要输入确认词；放弃的工作至少保留 14 天。已经在服务器上的提交绝不会被悄悄撤回：撤销会改为建议还原。“连接”和“克隆”使用你选择的 SSH 密钥登录；第一次连接某个服务器时，Tahni 会问“信任此服务器？”。需要已安装 git。</p>
             </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
@@ -683,7 +683,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP——让你的 AI 读懂你的编辑器 <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 个工具 · v0.1.143</span></h3>
+                <h3>MCP——让你的 AI 读懂你的编辑器 <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 个工具 · v0.1.144</span></h3>
                 <p>内置的 <strong>Model Context Protocol 服务器</strong>（<code>notepatra-mcp</code>）把你已经在用的助手——<strong>Claude Desktop、Claude Code、OpenAI Codex</strong> 以及任何 MCP 客户端——连接到正在运行的编辑器。<strong>136 个工具分为三级</strong>：读取（标签页、搜索、Noter、Git、SQL、已保存的连接、纯文本工具）、操作（打开、跳转、标签页和视图控制、图示、图表）、写入（编辑、保存、Noter、git commit 和 push、SQL 更改、REST 请求）。<em>每一次</em>写入都会<strong>在编辑器内显示批准 / 拒绝卡片</strong>，在你点击“批准”之前什么也不会发生。默认仅限本地：服务器本身不建立任何网络连接；使用已保存数据库连接的工具只与该数据库通信。<a href="/mcp.html" style="color: var(--c-accent);">阅读 MCP 文档（英文）→</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -932,73 +932,51 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.143 <span class="latest-pill">最新</span></div>
+                    <div class="version-tag">v0.1.144 <span class="latest-pill">最新</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-31</span>
+                        <span>· <strong>Windows 版 Tahni：SSH 密钥口令与 GitLab 首次连接信任现已正常工作；个人访问令牌 HTTPS 登录现已支持 GitHub、GitLab、Bitbucket、Gitea/Forgejo、Azure DevOps 及任意 HTTPS Git 服务器。</strong></span>
+                        <span>· Lite（默认，仅程序本体）+ Full · Linux · macOS（含 Apple Silicon）· Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h4>新增 — HTTPS 个人访问令牌</h4>
+                        <ul>
+                            <li>“连接”和“克隆”现已提供掩码显示的 <strong>访问令牌</strong> 输入框、显示开关，以及直达托管平台令牌页面的链接（GitHub、GitLab + 自托管、Bitbucket、Gitea/Forgejo、Azure DevOps）。</li>
+                            <li>Fetch、Pull、Push、测试连接和克隆会弹出 <strong>登录 Git 服务器</strong>（<code>GIT_ASKPASS</code>），自动提供各平台默认用户名（GitLab 为 <code>oauth2</code>、GitHub 为 <code>x-access-token</code>），并支持会话内记住或保存到系统凭据管理器。</li>
+                            <li>令牌绝不会写入远程 URL、<code>.git/config</code> 或活动日志，使用后即从内存擦除，遇到 HTTP 401/403 错误时会自动清除失效的会话令牌。</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>修复 — Windows SSH 与 GitLab</h4>
+                        <ul>
+                            <li>主机密钥扫描（<strong>信任此服务器？</strong>）和 askpass 检测现会解析 Git for Windows 自带的 <code>ssh.exe</code> 和 <code>ssh-keyscan.exe</code>，不再因 <code>PATH</code> 缺失或不匹配的 <code>ssh</code> 而失败。</li>
+                            <li>含空格的安装路径（<code>C:\Program Files\Notepatra\</code>）会为 <code>SSH_ASKPASS</code>/<code>GIT_ASKPASS</code> 解析 Windows 8.3 短路径，命名管道完整刷新缓冲区，<code>known_hosts</code> 保留 Windows 用户目录空格并规范化 MSYS2 路径。</li>
+                            <li>克隆与连接的端到端认证测试已在 Linux、macOS 和 Windows 上针对真实带认证的 HTTP Git 服务器运行通过。</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.144">发布页面</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">完整更新日志</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.144">提交记录</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.143</div>
                     <div class="version-meta">
                         <span>2026-12-30</span>
                         <span>· <strong>为笔记本屏幕重新设计的 Tahni：一次一项任务、专注模式，每一行都有 ⋯ 菜单；GitLab 和首次连接的任何服务器都会询问“信任此服务器？”；删除或撤销任何东西之前先输入确认词，放弃的工作至少保留 14 天。</strong></span>
                         <span>· Lite（默认，仅程序本体）+ Full · Linux · macOS（含 Apple Silicon）· Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h4>新功能 — 信任此服务器？</h4>
-                        <ul>
-                            <li>获取、拉取、推送、测试连接和克隆会发现 ssh 还不认识的服务器。Tahni 读取服务器的密钥，显示其指纹，并询问<strong>信任此服务器？</strong>，默认按钮是取消。</li>
-                            <li>对于 GitLab.com 和 GitHub.com，对话框会说明密钥是否与它们公布的指纹一致；不一致的密钥无法在 Notepatra 中被信任。</li>
-                            <li><strong>信任并继续</strong>会把服务器加入 <code>known_hosts</code>（与终端使用的是同一个列表），然后重新执行你的操作。信任之后密钥发生变化的服务器会被拒绝，也不会提供信任选项。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>新功能 — Tahni 完整模式，一次一项任务</h4>
-                        <ul>
-                            <li>顶部的一行可以选择<strong>历史记录</strong>、<strong>更改</strong>、<strong>分支</strong>、<strong>连接</strong>、<strong>终端</strong>或<strong>活动</strong>，每项都占满整个宽度。简单模式仍把日志和终端放在底部。</li>
-                            <li><strong>专注</strong>（Ctrl+Alt+F / macOS: ⌘⌥⇧F）隐藏上方的栏和向导；按 Esc 恢复。<strong>连接</strong>把服务器、<strong>连接...</strong>、<strong>SSH 密钥...</strong>和<strong>克隆仓库...</strong>集中在一起。</li>
-                            <li>在历史记录、更改和分支中，鼠标所在行上的 <strong>⋯</strong> 按钮会打开与右键相同的菜单。每个按钮都有工具提示。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>新功能 — 预防式安全</h4>
-                        <ul>
-                            <li>Tahni 删除或丢弃任何东西之前，你要输入<strong>删除</strong>：放弃、删除分支、删除标签、移除远程仓库、删除贮藏等。撤销需要输入<strong>撤销</strong>。英文单词也始终有效。</li>
-                            <li>撤销会先显示要恢复的内容，默认按钮是取消。提交会说明它将做什么，合并会列出它要带入的提交，撤销按钮就出现在操作结果旁边。</li>
-                            <li>放弃的工作至少保留 14 天，之后无论再做多少操作。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>修复</h4>
-                        <ul>
-                            <li>尚未在 <code>known_hosts</code> 中的服务器会在询问口令之前就让 Tahni 停下；唯一的办法是在终端里运行 <code>ssh -T</code>。</li>
-                            <li>在显示向导的小屏幕上，版本的按钮（检出、还原、拣选、标签、重置到此处）会跑到窗口下方。</li>
-                            <li>GitHub 的发布页面显示的是占位文字而不是发布说明；现在发布说明回来了。</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>你可能会注意到的变化</h4>
-                        <ul>
-                            <li>删除标签现在会先询问，按 Enter 也不会再直接执行撤销。</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
                     <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.143">发布页面</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">完整更新日志</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.143">提交记录</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.142</div>
-                    <div class="version-meta">
-                        <span>2026-12-28</span>
-                        <span>· <strong>Tahni 使用你选择的 SSH 密钥登录（可来自任意文件夹），并询问其口令；抗量子的密码和口令；密码生成器中的“插入”总是打开新标签页。</strong></span>
-                        <span>· Lite（默认，仅程序本体）+ Full · Linux · macOS（含 Apple Silicon）· Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.142">发布页面</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">完整更新日志</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.142">提交记录</a>
                 </div>
             </div>
             </div>
@@ -1038,7 +1016,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Notepatra 是什么？</h3>
-                <p>Notepatra 是一款基于 Qt5 + QScintilla 的原生代码编辑器，关键路径（内存映射读写、Aho-Corasick 搜索、Myers diff、格式化工具）由原创的 C++17/Rust 核心实现。用同一套代码运行在 Linux x64 / ARM64、macOS Apple Silicon 和 Windows x64 上。程序本体约 23 MB，不用 Electron 运行时，没有遥测，无需注册账号。内置本地优先的 AI：可在 Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI 和 Ollama Cloud 中任选。截至 v0.1.143：238 种文件类型 · 82 种语言词法分析器；数据分析师模式开箱即用，支持 CSV 文件和内存中的 SQLite 引擎（Full 版在所有平台上都内置 DuckDB v1.1.3 引擎）；智能体式的编程模式，提供 read / list / search / write / apply_diff 工具；提问 / 撰写 / 智能体三段模式（撰写的修改在应用前由你审阅）+ Ctrl+I 行内编辑；多光标；AI 驱动的 git 工具（只读：status / diff / log / branch / show）。</p>
+                <p>Notepatra 是一款基于 Qt5 + QScintilla 的原生代码编辑器，关键路径（内存映射读写、Aho-Corasick 搜索、Myers diff、格式化工具）由原创的 C++17/Rust 核心实现。用同一套代码运行在 Linux x64 / ARM64、macOS Apple Silicon 和 Windows x64 上。程序本体约 23 MB，不用 Electron 运行时，没有遥测，无需注册账号。内置本地优先的 AI：可在 Ollama、llama.cpp、OpenRouter、OpenAI、Azure OpenAI 和 Ollama Cloud 中任选。截至 v0.1.144：238 种文件类型 · 82 种语言词法分析器；数据分析师模式开箱即用，支持 CSV 文件和内存中的 SQLite 引擎（Full 版在所有平台上都内置 DuckDB v1.1.3 引擎）；智能体式的编程模式，提供 read / list / search / write / apply_diff 工具；提问 / 撰写 / 智能体三段模式（撰写的修改在应用前由你审阅）+ Ctrl+I 行内编辑；多光标；AI 驱动的 git 工具（只读：status / diff / log / branch / show）。</p>
             </div>
             <div class="feature-card" id="mac-preferences">
                 <h3>在 Mac 上，首选项在哪里？</h3>
@@ -1058,7 +1036,7 @@
             </div>
             <div class="feature-card">
                 <h3>程序有多大？</h3>
-                <p>程序本体为 <strong>~23 MB</strong>（Linux x64 上为 23.7 MB，macOS 上为 17.0 MB，Windows 上为 16.4 MB）。v0.1.143 的下载大小：Linux x64 tar.gz <strong>10.0 MB</strong> · Linux ARM64 tar.gz <strong>9.6 MB</strong> · macOS DMG <strong>33.9 MB</strong> · Windows MSI <strong>55.6 MB</strong> / NSIS <strong>37.1 MB</strong> / 便携版 zip <strong>42.4 MB</strong>。<strong>在 Windows 上安装后</strong>，磁盘占用会增至约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 + QScintilla DLL——所有基于 Qt 的安装程序都是如此。Linux 上依然很小（磁盘占用约 23 MB），因为 Qt 是系统软件包；macOS 和 Windows 为了便于移植，内置了 Qt + QScintilla DLL。</p>
+                <p>程序本体为 <strong>~23 MB</strong>（Linux x64 上为 23.7 MB，macOS 上为 17.0 MB，Windows 上为 16.4 MB）。v0.1.144 的下载大小：Linux x64 tar.gz <strong>10.0 MB</strong> · Linux ARM64 tar.gz <strong>9.6 MB</strong> · macOS DMG <strong>33.9 MB</strong> · Windows MSI <strong>55.6 MB</strong> / NSIS <strong>37.1 MB</strong> / 便携版 zip <strong>42.4 MB</strong>。<strong>在 Windows 上安装后</strong>，磁盘占用会增至约 75-85 MB，因为 MSI 会从压缩包中解出内置的 Qt5 + QScintilla DLL——所有基于 Qt 的安装程序都是如此。Linux 上依然很小（磁盘占用约 23 MB），因为 Qt 是系统软件包；macOS 和 Windows 为了便于移植，内置了 Qt + QScintilla DLL。</p>
             </div>
             <div class="feature-card">
                 <h3>我的代码会上传到云端吗？</h3>
@@ -1066,7 +1044,7 @@
             </div>
             <div class="feature-card">
                 <h3>Notepatra 能高亮哪些语言？</h3>
-                <p>截至 v0.1.143，通过 <strong>82 种语言词法分析器</strong>支持 238 种文件类型——Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore、Pascal、CMake、Makefile 等等。每种词法分析器都带有注释 / 取消注释 / 块注释语法（Ctrl+/ 行注释，Ctrl+Shift+Q 块注释），并能按文件扩展名正确匹配。</p>
+                <p>截至 v0.1.144，通过 <strong>82 种语言词法分析器</strong>支持 238 种文件类型——Python、JavaScript、TypeScript、C、C++、C#、Java、Kotlin、Rust、Go、Dart、Solidity、Zig、Vala、Hack、Julia、R、Protobuf、F#、HCL/Terraform、Thrift、GraphQL、GDScript、Nim、Cython、Mojo、Crystal、Elixir、Scala、Groovy、Apex、HTML、CSS、SQL、JSON、JSON5、YAML、TOML、Markdown、Bash、Fish、Nushell、Ruby、Perl、Lua、Fortran、Verilog、VHDL、MATLAB、LaTeX、BibTeX、Jinja、Liquid、Twig、Dockerfile、DotEnv、Gitignore、Pascal、CMake、Makefile 等等。每种词法分析器都带有注释 / 取消注释 / 块注释语法（Ctrl+/ 行注释，Ctrl+Shift+Q 块注释），并能按文件扩展名正确匹配。</p>
             </div>
             <div class="feature-card">
                 <h3>支持哪些文件编码？</h3>

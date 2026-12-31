@@ -2266,8 +2266,19 @@ void GitToolWidget::fitTexts() {
             continue;
         keepHintWhole(e);
     }
-    for (QTreeView *v : findChildren<QTreeView *>())
+    for (QTreeView *v : findChildren<QTreeView *>()) {
+        if (QHeaderView *h = v->header())
+            h->updateGeometry();
         fitHeadings(v);
+    }
+    for (QWidget *box :
+         {m_historyPane, m_changesPane, static_cast<QWidget *>(m_taskRow), m_actHead, m_termHead}) {
+        if (!box)
+            continue;
+        if (QLayout *l = box->layout())
+            l->invalidate();
+        box->updateGeometry();
+    }
     fitActivityColumns();
     for (GitOverflowRow *r : qAsConst(m_rows))
         r->refit();
@@ -2361,7 +2372,12 @@ void GitToolWidget::fitPanes() {
     int guideH = 0;
     if (guide) {
         QWidget *g = m_guideScroll->widget();
-        const int w = m_guideScroll->viewport()->width();
+        // Use the scroll area's inner width rather than viewport()->width(): a
+        // transient vertical scrollbar left over from a previous language or
+        // initial height narrows the viewport by ~15 px and can wrap the guide
+        // into slim mode on one start but not another.
+        const int innerW = m_guideScroll->width() - 2 * m_guideScroll->frameWidth();
+        const int w = innerW > 0 ? innerW : m_guideScroll->viewport()->width();
         auto natural = [g, w]() {
             // Fresh: the notes were just shown or hidden, and the layouts
             // keep their children's sizes until told.

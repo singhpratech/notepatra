@@ -85,7 +85,7 @@
       "applicationCategory": "DeveloperApplication",
       "applicationSubCategory": "TextEditor",
       "description": "Нативный редактор кода на Qt5 + QScintilla с собственным ядром на C++17/Rust, созданный для эпохи ИИ. Сам исполняемый файл занимает ~23 MB (23.7 MB на Linux x64, 17.0 MB на macOS, 16.4 MB на Windows); загрузки Lite: 10.0 MB (Linux x64 tar.gz), 33.9 MB (macOS DMG со встроенным Qt), 55.6 MB (Windows MSI со встроенными DLL Qt). 238 типов файлов. 82 лексера языков. Исправление JSON / HTML / SQL. В выпадающем списке панели ИИ шесть бэкендов: Ollama, llama.cpp (GGUF), OpenRouter, Ollama Cloud, OpenAI, Azure OpenAI; для пункта llama.cpp можно указать свой URL, чтобы подключиться к любому OpenAI-совместимому серверу. Бесплатно навсегда. Linux, Windows, macOS.",
-      "softwareVersion": "0.1.143",
+      "softwareVersion": "0.1.144",
       "fileSize": "23.7 MB",
       "downloadUrl": "https://github.com/singhpratech/notepatra/releases/latest",
       "installUrl": "https://notepatra.org/#install",
@@ -173,7 +173,7 @@
           "name": "Сколько весит исполняемый файл Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Сам исполняемый файл Notepatra занимает ~23 MB (23.7 MB на Linux x64, 17.0 MB на macOS, 16.4 MB на Windows). Размеры загрузок последней версии v0.1.143: 10.0 MB — Linux x64 tar.gz, 9.6 MB — Linux ARM64 tar.gz, 33.9 MB — macOS DMG (со встроенным Qt), 55.6 MB — Windows MSI / 37.1 MB — NSIS / 42.4 MB — портативный zip (со встроенными DLL Qt и QScintilla). После установки в Windows на диске занято ~75-85 MB, потому что MSI распаковывает встроенные DLL Qt5 и QScintilla из сжатого архива — это обычно для любого установщика Qt-приложения. В Linux установка остаётся крошечной (~23.7 MB на диске — сам исполняемый файл), потому что Qt5 берётся из репозитория вашего дистрибутива. В зависимости от платформы Notepatra занимает после установки ~23.2–85 MB."
+            "text": "Сам исполняемый файл Notepatra занимает ~23 MB (23.7 MB на Linux x64, 17.0 MB на macOS, 16.4 MB на Windows). Размеры загрузок последней версии v0.1.144: 10.0 MB — Linux x64 tar.gz, 9.6 MB — Linux ARM64 tar.gz, 33.9 MB — macOS DMG (со встроенным Qt), 55.6 MB — Windows MSI / 37.1 MB — NSIS / 42.4 MB — портативный zip (со встроенными DLL Qt и QScintilla). После установки в Windows на диске занято ~75-85 MB, потому что MSI распаковывает встроенные DLL Qt5 и QScintilla из сжатого архива — это обычно для любого установщика Qt-приложения. В Linux установка остаётся крошечной (~23.7 MB на диске — сам исполняемый файл), потому что Qt5 берётся из репозитория вашего дистрибутива. В зависимости от платформы Notepatra занимает после установки ~23.2–85 MB."
           }
         },
         {
@@ -189,7 +189,7 @@
           "name": "Какие языки и типы файлов поддерживает Notepatra?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "В версии v0.1.143 Notepatra поддерживает 238 типов файлов с 82 лексерами языков: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore и многие другие."
+            "text": "В версии v0.1.144 Notepatra поддерживает 238 типов файлов с 82 лексерами языков: Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore и многие другие."
           }
         },
         {
@@ -238,8 +238,8 @@
     <div id="scroll-progress" aria-hidden="true"></div>
 
     <!-- Sticky download CTA — appears after the hero scrolls away. -->
-    <a id="sticky-cta" href="#download" aria-label="Скачать Notepatra v0.1.143">
-        Скачать v0.1.143 ↓
+    <a id="sticky-cta" href="#download" aria-label="Скачать Notepatra v0.1.144">
+        Скачать v0.1.144 ↓
     </a>
 
     <div class="bg-glow"></div>
@@ -284,10 +284,10 @@
     <main id="main">
     <!-- Hero -->
     <div class="hero">
-        <div class="hero-badge">v0.1.143 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
+        <div class="hero-badge">v0.1.144 · Now Available · MCP server for AI assistants · Linux · Windows · macOS</div>
         <h1>Редактор кода, созданный для эпохи ИИ</h1>
         <p>C++ и Rust, ~23 MB, без Electron. 238 типов файлов, 82 лексера языков. <strong>ИИ по умолчанию локальный</strong>, облачные LLM — по вашему выбору. Бесплатно, без телеметрии.</p>
-        <p class="hero-new"><span>Новое в v0.1.143:</span> <a href="#versions">Tahni переделан для экранов ноутбуков, с режимом «Фокус»</a> · <a href="#versions">«Доверять этому серверу?» для GitLab и новых серверов</a> · <a href="#versions">Введите слово, прежде чем что-то удалится</a></p>
+        <p class="hero-new"><span>Новое в v0.1.144:</span> <a href="#versions">Исправлены парольные фразы SSH и доверие GitLab в Windows</a> · <a href="#versions">Вход по HTTPS-токену доступа для GitHub, GitLab и любого сервера</a> · <a href="#versions">Сквозные тесты авторизации клонирования и подключения</a></p>
 
         <div class="install-box">
             <div class="install-tabs" role="tablist" aria-label="Команда установки для вашей операционной системы">
@@ -403,7 +403,7 @@
 
     <!-- Download -->
     <section id="download">
-        <div class="section-label">Скачать v0.1.143</div>
+        <div class="section-label">Скачать v0.1.144</div>
         <div class="section-title">Установка одной командой или прямая загрузка</div>
         <div class="section-desc">Скрипты установки сами определяют вашу систему — или выберите платформу на странице GitHub Releases. В приложении нет ни телеметрии, ни отслеживания. Только исполняемый файл.</div>
 
@@ -471,7 +471,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: var(--green); color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Скачать Notepatra v0.1.143 →
+                Скачать Notepatra v0.1.144 →
               </a>
             </div>
 
@@ -515,7 +515,7 @@
                         margin-top: 18px; padding: 9px 16px; border-radius: 8px;
                         background: #7a4f99; color: white; text-decoration: none;
                         font-weight: 600; font-size: 13.5px;">
-                Скачать Notepatra Local AI v0.1.143 →
+                Скачать Notepatra Local AI v0.1.144 →
               </a>
             </div>
           </div>
@@ -667,10 +667,10 @@
         <div class="section-desc">В основе — QScintilla, проверенный временем движок редактора на базе Scintilla. Критичные по скорости файловый ввод-вывод и поиск написаны на Rust ради безопасной работы с памятью при обработке недоверенных данных.</div>
 
         <div class="features-grid">
-            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142; task row, Focus, Trust this server? and typed confirmations since v0.1.143), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
+            <!-- Tahni — the v0.1.141 headline (SSH key and passphrase since v0.1.142; task row, Focus, Trust this server? and typed confirmations since v0.1.144), in slot 1. The pill names the current release; stale-text-check fails when it is older. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M6 7v10"/><path d="M18 9v1a5 5 0 0 1-5 5H8"/></svg></div>
-                <h3>Tahni — клиент Git™, который нельзя сломать <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">НОВОЕ · v0.1.143</span></h3>
+                <h3>Tahni — клиент Git™, который нельзя сломать <span class="new-pill" style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">НОВОЕ · v0.1.144</span></h3>
                 <p>Панель инструментов › Tahni открывает репозиторий во вкладке. Простой режим показывает, что изменилось, и кнопку «Коммит (сохранить версию)». Полный режим показывает одну задачу за раз, выбранную в ряду кнопок сверху: «История», «Изменения», «Ветки», «Подключение», «Терминал», «Действия»; «Фокус» (Ctrl+Alt+F / macOS: ⌘⌥⇧F) отдаёт задаче всю вкладку. Руководство из 4 шагов подготовит новый репозиторий. Любое действие можно отменить, и «Отменить» сначала показывает, что вернёт. Прежде чем что-то удалить или отменить, вы вводите слово, а отброшенная работа хранится не меньше 14 дней. Коммиты, которые уже на сервере, никогда не отзываются тихо: вместо отмены предлагается revert. «Подключить» и «Клонировать» входят с выбранным вами SSH-ключом, а при первом подключении к серверу Tahni спрашивает «Доверять этому серверу?». Нужен установленный git.</p>
             </div>
             <!-- Preview pane — the v0.1.131 headline, in slot 1. Only the current release carries a NEW pill — see stale-text-check. -->
@@ -691,7 +691,7 @@
                  star features. -->
             <div class="feature-card" style="border-color: rgba(204,120,92,0.45); box-shadow: 0 12px 36px rgba(204,120,92,0.14);">
                 <div class="feature-icon fi-orange">🔌</div>
-                <h3>MCP — ваш ИИ видит ваш редактор <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 ИНСТРУМЕНТОВ · v0.1.143</span></h3>
+                <h3>MCP — ваш ИИ видит ваш редактор <span style="font-size: 10px; background: var(--c-accent); color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: 0.04em;">136 ИНСТРУМЕНТОВ · v0.1.144</span></h3>
                 <p>Встроенный <strong>сервер Model Context Protocol</strong> (<code>notepatra-mcp</code>) подключает к запущенному редактору помощников, которыми вы уже пользуетесь, — <strong>Claude Desktop, Claude Code, OpenAI Codex</strong> и любой MCP-клиент. <strong>136 инструментов трёх уровней</strong>: чтение (вкладки, поиск, Noter, Git, SQL, сохранённые подключения, чисто текстовые инструменты), действия (открытие, навигация, управление вкладками и видом, диаграммы, графики) и запись (правка, сохранение, Noter, git commit и push, изменения через SQL, REST-запросы). Для <em>каждой</em> записи <strong>прямо в редакторе появляется карточка «Одобрить / Отклонить»</strong>, и ничего не происходит, пока вы не нажмёте «Одобрить». По умолчанию всё локально: сам сервер не открывает сетевых подключений; инструменты, использующие сохранённое подключение к базе данных, обращаются только к этой базе. <a href="/mcp.html" style="color: var(--c-accent);">Документация MCP (на английском) →</a></p>
             </div>
             <!-- AI Assistant at slot 2 — highlighted with a Clay-orange
@@ -940,73 +940,51 @@
         <div class="version-list">
             <div class="version-card latest">
                 <div class="version-header">
-                    <div class="version-tag">v0.1.143 <span class="latest-pill">ПОСЛЕДНЯЯ</span></div>
+                    <div class="version-tag">v0.1.144 <span class="latest-pill">ПОСЛЕДНЯЯ</span></div>
+                    <div class="version-meta">
+                        <span>2026-12-31</span>
+                        <span>· <strong>Tahni в Windows: парольные фразы SSH-ключей и первичное доверие GitLab теперь работают; вход по HTTPS с персональными токенами доступа работает для GitHub, GitLab, Bitbucket, Gitea/Forgejo, Azure DevOps и любого HTTPS-сервера Git.</strong></span>
+                        <span>· Lite (по умолчанию, минимальная) + Full · Linux · macOS (включая Apple Silicon) · Windows</span>
+                    </div>
+                </div>
+                <div class="version-changes">
+                    <div class="version-section">
+                        <h4>Новое — Персональные токены доступа HTTPS</h4>
+                        <ul>
+                            <li>В диалогах подключения и клонирования появились скрытое поле <strong>Токен доступа</strong>, переключатель «Показать» и прямая ссылка на страницу токенов сервиса (GitHub, GitLab + self-hosted, Bitbucket, Gitea/Forgejo, Azure DevOps).</li>
+                            <li>Fetch, Pull, Push, проверка подключения и клонирование открывают <strong>Вход на сервер Git</strong> (<code>GIT_ASKPASS</code>) с именами по умолчанию для хоста (<code>oauth2</code> в GitLab, <code>x-access-token</code> в GitHub) и выбором запоминания на сессию или сохранения в системном хранилище.</li>
+                            <li>Токены никогда не попадают в URL удалённых репозиториев, <code>.git/config</code> или журнал действий, очищаются из памяти после использования и автоматически сбрасываются при ошибках HTTP 401/403.</li>
+                        </ul>
+                    </div>
+                    <div class="version-section">
+                        <h4>Исправлено — SSH в Windows и GitLab</h4>
+                        <ul>
+                            <li>Проверка ключа хоста (<strong>Доверять этому серверу?</strong>) и определение askpass теперь используют <code>ssh.exe</code> и <code>ssh-keyscan.exe</code> из Git for Windows вместо сбоя из-за отсутствующего или другого <code>ssh</code> в <code>PATH</code>.</li>
+                            <li>Пути установки с пробелами (<code>C:\Program Files\Notepatra\</code>) используют короткие пути Windows 8.3 для <code>SSH_ASKPASS</code>/<code>GIT_ASKPASS</code>, именованные каналы корректно сбрасывают буфер, а <code>known_hosts</code> сохраняет пробелы в папках Windows и нормализует пути MSYS2.</li>
+                            <li>Сквозные тесты авторизации для клонирования и подключения выполняются против реального HTTP-сервера Git с авторизацией в Linux, macOS и Windows.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="version-actions">
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.144">Страница релиза</a>
+                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Полный список изменений</a>
+                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.144">Коммиты</a>
+                </div>
+            </div>
+
+            <div class="version-card">
+                <div class="version-header">
+                    <div class="version-tag">v0.1.143</div>
                     <div class="version-meta">
                         <span>2026-12-30</span>
                         <span>· <strong>Tahni переделан для экранов ноутбуков: одна задача за раз, «Фокус» и меню ⋯ в каждой строке; «Доверять этому серверу?» для GitLab и любого сервера при первом подключении; слово, которое нужно ввести, прежде чем что-то удалится или отменится, и отброшенная работа хранится не меньше 14 дней.</strong></span>
                         <span>· Lite (по умолчанию, минимальная) + Full · Linux · macOS (включая Apple Silicon) · Windows</span>
                     </div>
                 </div>
-                <div class="version-changes">
-                    <div class="version-section">
-                        <h4>Новое — «Доверять этому серверу?»</h4>
-                        <ul>
-                            <li>Fetch, Pull, Push, «Проверить подключение» и клонирование замечают, когда ssh ещё не знает сервер. Tahni читает ключ сервера, показывает его отпечаток и спрашивает <strong>Доверять этому серверу?</strong>; по умолчанию выбрана «Отмена».</li>
-                            <li>Для GitLab.com и GitHub.com окно говорит, совпадает ли ключ с отпечатком, который они публикуют; ключу, который не совпадает, нельзя доверять из Notepatra.</li>
-                            <li><strong>Доверять и продолжить</strong> добавляет сервер в <code>known_hosts</code> — тот же список, что использует ваш терминал, — и снова запускает ваше действие. Сервер, чей ключ изменился с тех пор, как ему доверились, отклоняется, и доверять ему не предлагается.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Новое — полный режим Tahni, одна задача за раз</h4>
-                        <ul>
-                            <li>Ряд кнопок сверху выбирает <strong>История</strong>, <strong>Изменения</strong>, <strong>Ветки</strong>, <strong>Подключение</strong>, <strong>Терминал</strong> или <strong>Действия</strong>, и каждая задача получает всю ширину. Простой режим оставляет журнал и терминал внизу.</li>
-                            <li><strong>Фокус</strong> (Ctrl+Alt+F / macOS: ⌘⌥⇧F) скрывает панель сверху и руководство; Esc возвращает их. <strong>Подключение</strong> собирает серверы, <strong>Подключить…</strong>, <strong>SSH-ключ…</strong> и <strong>Клонировать репозиторий…</strong>.</li>
-                            <li>Кнопка <strong>⋯</strong> в строке под мышью в «Истории», «Изменениях» и «Ветках» открывает её контекстное меню. У каждой кнопки есть подсказка.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Новое — защита заранее</h4>
-                        <ul>
-                            <li>Прежде чем Tahni что-то удалит или отбросит, вы вводите <strong>удалить</strong>: «Отбросить», «Удалить ветку», «Удалить тег», «Убрать сервер», «Удалить спрятанное» и другие. «Отменить» просит ввести <strong>отменить</strong>. Английское слово тоже всегда подходит.</li>
-                            <li>«Отменить» сначала показывает, что вернёт, а по умолчанию выбрана «Отмена». Коммит говорит, что сделает, слияние перечисляет коммиты, которые принесёт, а «Отменить» стоит рядом с результатом действия.</li>
-                            <li>Отброшенная работа хранится не меньше 14 дней, сколько бы действий ни было потом.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Исправлено</h4>
-                        <ul>
-                            <li>Сервер, которого ещё не было в <code>known_hosts</code>, останавливал Tahni до запроса парольной фразы; продолжить можно было только через <code>ssh -T</code> в терминале.</li>
-                            <li>Кнопки версии («Перейти», «Откатить», «Перенести», «Тег…», «Сбросить сюда…») уходили за нижний край окна на маленьком экране с открытым руководством.</li>
-                            <li>Страницы выпусков на GitHub показывали заглушку вместо примечаний к выпуску; примечания вернулись.</li>
-                        </ul>
-                    </div>
-                    <div class="version-section">
-                        <h4>Что вы можете заметить</h4>
-                        <ul>
-                            <li>«Удалить тег» теперь сначала спрашивает, а Enter больше не запускает «Отменить» сразу.</li>
-                        </ul>
-                    </div>
-                </div>
                 <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.143">Страница выпуска</a>
+                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.143">Страница релиза</a>
                     <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Полный список изменений</a>
                     <a href="https://github.com/singhpratech/notepatra/commits/v0.1.143">Коммиты</a>
-                </div>
-            </div>
-
-            <div class="version-card">
-                <div class="version-header">
-                    <div class="version-tag">v0.1.142</div>
-                    <div class="version-meta">
-                        <span>2026-12-28</span>
-                        <span>· <strong>Tahni входит с выбранным вами SSH-ключом из любой папки и спрашивает его парольную фразу; квантово-стойкие пароли и парольные фразы; а «Вставить» в генераторе паролей всегда открывает новую вкладку.</strong></span>
-                        <span>· Lite (по умолчанию, минимальная) + Full · Linux · macOS (включая Apple Silicon) · Windows</span>
-                    </div>
-                </div>
-                <div class="version-actions">
-                    <a href="https://github.com/singhpratech/notepatra/releases/tag/v0.1.142">Страница выпуска</a>
-                    <a href="https://github.com/singhpratech/notepatra/blob/main/CHANGELOG.md">Полный список изменений</a>
-                    <a href="https://github.com/singhpratech/notepatra/commits/v0.1.142">Коммиты</a>
                 </div>
             </div>
             </div>
@@ -1046,7 +1024,7 @@
         <div class="features-grid">
             <div class="feature-card">
                 <h3>Что такое Notepatra?</h3>
-                <p>Notepatra — нативный редактор кода на Qt5 + QScintilla с собственным ядром на C++17/Rust для критичных по скорости задач (ввод-вывод через отображение в память, поиск Ахо — Корасик, сравнение Майерса, форматирование). Работает в Linux x64 / ARM64, macOS на Apple Silicon и Windows x64 из единой кодовой базы. Сам исполняемый файл — ~23 MB, без среды Electron, без телеметрии, без обязательной учётной записи. ИИ встроен и работает прежде всего локально: выбирайте Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI или Ollama Cloud. В версии v0.1.143: 238 типов файлов · 82 лексера языков, режим «Аналитик данных», который сразу работает с CSV-файлами и встроенным движком SQLite в памяти (сборка Full включает движок DuckDB v1.1.3 на всех платформах), агентный режим «Код» с инструментами read / list / search / write / apply_diff, сегменты «Вопрос» / «Правки» / «Агент» (изменения из «Правок» просматриваются перед применением) + правка на месте по Ctrl+I, несколько курсоров, инструменты Git для ИИ (только чтение: status / diff / log / branch / show).</p>
+                <p>Notepatra — нативный редактор кода на Qt5 + QScintilla с собственным ядром на C++17/Rust для критичных по скорости задач (ввод-вывод через отображение в память, поиск Ахо — Корасик, сравнение Майерса, форматирование). Работает в Linux x64 / ARM64, macOS на Apple Silicon и Windows x64 из единой кодовой базы. Сам исполняемый файл — ~23 MB, без среды Electron, без телеметрии, без обязательной учётной записи. ИИ встроен и работает прежде всего локально: выбирайте Ollama, llama.cpp, OpenRouter, OpenAI, Azure OpenAI или Ollama Cloud. В версии v0.1.144: 238 типов файлов · 82 лексера языков, режим «Аналитик данных», который сразу работает с CSV-файлами и встроенным движком SQLite в памяти (сборка Full включает движок DuckDB v1.1.3 на всех платформах), агентный режим «Код» с инструментами read / list / search / write / apply_diff, сегменты «Вопрос» / «Правки» / «Агент» (изменения из «Правок» просматриваются перед применением) + правка на месте по Ctrl+I, несколько курсоров, инструменты Git для ИИ (только чтение: status / diff / log / branch / show).</p>
             </div>
             <div class="feature-card" id="mac-preferences">
                 <h3>Где параметры на Mac?</h3>
@@ -1066,7 +1044,7 @@
             </div>
             <div class="feature-card">
                 <h3>Сколько весит исполняемый файл?</h3>
-                <p>Сам исполняемый файл занимает <strong>~23 MB</strong> (23.7 MB на Linux x64, 17.0 MB на macOS, 16.4 MB на Windows). Размеры загрузок v0.1.143: <strong>10.0 MB</strong> — Linux x64 tar.gz · <strong>9.6 MB</strong> — Linux ARM64 tar.gz · <strong>33.9 MB</strong> — macOS DMG · <strong>55.6 MB</strong> — Windows MSI / <strong>37.1 MB</strong> — NSIS / <strong>42.4 MB</strong> — портативный zip. <strong>После установки в Windows</strong> на диске занято ~75-85 MB, потому что MSI распаковывает встроенные DLL Qt5 и QScintilla из сжатого архива — это обычно для любого установщика на Qt. В Linux всё остаётся крошечным (~23 MB на диске), потому что Qt — системный пакет; для macOS и Windows DLL Qt и QScintilla поставляются вместе с программой ради переносимости.</p>
+                <p>Сам исполняемый файл занимает <strong>~23 MB</strong> (23.7 MB на Linux x64, 17.0 MB на macOS, 16.4 MB на Windows). Размеры загрузок v0.1.144: <strong>10.0 MB</strong> — Linux x64 tar.gz · <strong>9.6 MB</strong> — Linux ARM64 tar.gz · <strong>33.9 MB</strong> — macOS DMG · <strong>55.6 MB</strong> — Windows MSI / <strong>37.1 MB</strong> — NSIS / <strong>42.4 MB</strong> — портативный zip. <strong>После установки в Windows</strong> на диске занято ~75-85 MB, потому что MSI распаковывает встроенные DLL Qt5 и QScintilla из сжатого архива — это обычно для любого установщика на Qt. В Linux всё остаётся крошечным (~23 MB на диске), потому что Qt — системный пакет; для macOS и Windows DLL Qt и QScintilla поставляются вместе с программой ради переносимости.</p>
             </div>
             <div class="feature-card">
                 <h3>Уходит ли мой код в облако?</h3>
@@ -1074,7 +1052,7 @@
             </div>
             <div class="feature-card">
                 <h3>Какие языки подсвечивает Notepatra?</h3>
-                <p>238 типов файлов с помощью <strong>82 лексеров языков</strong> в версии v0.1.143 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile и другие. Каждый лексер знает синтаксис комментариев — закомментировать, раскомментировать, блочный комментарий (Ctrl+/ для строки, Ctrl+Shift+Q для блока) — и правильно сопоставляется с расширениями файлов.</p>
+                <p>238 типов файлов с помощью <strong>82 лексеров языков</strong> в версии v0.1.144 — Python, JavaScript, TypeScript, C, C++, C#, Java, Kotlin, Rust, Go, Dart, Solidity, Zig, Vala, Hack, Julia, R, Protobuf, F#, HCL/Terraform, Thrift, GraphQL, GDScript, Nim, Cython, Mojo, Crystal, Elixir, Scala, Groovy, Apex, HTML, CSS, SQL, JSON, JSON5, YAML, TOML, Markdown, Bash, Fish, Nushell, Ruby, Perl, Lua, Fortran, Verilog, VHDL, MATLAB, LaTeX, BibTeX, Jinja, Liquid, Twig, Dockerfile, DotEnv, Gitignore, Pascal, CMake, Makefile и другие. Каждый лексер знает синтаксис комментариев — закомментировать, раскомментировать, блочный комментарий (Ctrl+/ для строки, Ctrl+Shift+Q для блока) — и правильно сопоставляется с расширениями файлов.</p>
             </div>
             <div class="feature-card">
                 <h3>Какие кодировки файлов поддерживаются?</h3>

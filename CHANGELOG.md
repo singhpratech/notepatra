@@ -7,6 +7,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ---
 
+## [0.1.144] — 2026-12-31
+
+**Tahni on Windows: SSH key passphrases and GitLab first-contact trust now work; HTTPS Personal Access Token sign-in works for GitHub, GitLab, Bitbucket, Gitea/Forgejo, Azure DevOps, and any HTTPS Git server.**
+
+### Added
+- **Tahni: HTTPS Personal Access Token sign-in (`GIT_ASKPASS`).** When git asks for HTTPS credentials during Test connection, Clone, Connect, Fetch, Pull, or Push, Tahni opens **Sign in to Git server** with a masked access-token field, Show toggle, host-specific link to the provider's Access Tokens page, host-aware default username (`oauth2` on GitLab, `x-access-token` on GitHub, `x-token-auth` on Bitbucket, `pat` on Azure DevOps), optional session memory, and optional save to git's system credential helper (`git credential approve`). Tokens are never written into remote URLs, `.git/config`, activity logs, or outcomes, and are wiped from memory after use.
+- **Connect & Clone dialogs:** HTTPS card now includes a masked **Access token** field, **Show** toggle, and **Open \<Host\>'s Access Tokens page** link used directly by Test connection, Connect, and Clone.
+- **End-to-end auth test suites:** `test_git_ssh_keys` and `test_git_tool` now run real authenticated `git-http-backend` server tests (Test connection, Clone, Connect, Fetch, Push, wrong-token eviction, Cancel, zero-leak scans) and spaced-path Windows askpass checks.
+
+### Fixed
+- **Windows SSH passphrase & GitLab host trust:** `scanHost()` and `askpassCapable()` now resolve Git for Windows' `usr/bin/ssh.exe` and `usr/bin/ssh-keyscan.exe`; `GitAskpass` resolves 8.3 short paths (`GetShortPathNameW`) when Notepatra is installed under `C:\Program Files\Notepatra\`, uses a bare named-pipe name with explicit buffer flush, sets `DISPLAY=none` on Windows, preserves spaces in Windows `known_hosts` paths, normalizes `~/` and MSYS2 `/c/...` paths, and keeps askpass active when `GIT_SSH`/`GIT_SSH_COMMAND` is inherited.
+- **Tahni guide sizing on live language switch (macOS):** invalidated header/pane layouts after retranslation and measured the guide against the scroll area's inner width so a transient scrollbar no longer causes compact-mode mismatch on live switch to Hindi.
+
+---
+
 ## [0.1.143] — 2026-12-30
 
 **Tahni redesigned for laptop screens: one task at a time, Focus, and a ⋯ menu on every row. "Trust this server?" when you connect to GitLab or any server for the first time. Defensive safety: type the word before anything is deleted or undone, see what Commit, Undo and Merge will do first, and discarded work kept for at least 14 days.**
