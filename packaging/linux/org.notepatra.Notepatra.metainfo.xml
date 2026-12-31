@@ -52,8 +52,8 @@
   </supports>
 
   <releases>
-    <release version="0.1.142" date="2026-12-29">
-      <url type="details">https://github.com/singhpratech/notepatra/releases/tag/v0.1.142</url>
+    <release version="0.1.143" date="2026-12-31">
+      <url type="details">https://github.com/singhpratech/notepatra/releases/tag/v0.1.143</url>
     </release>
   </releases>
 </component>
