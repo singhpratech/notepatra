@@ -332,9 +332,10 @@ int main(int argc, char *argv[]) {
     // answer may come with the event loop; it never waits here.
     NpA11y::setMode(NpA11y::modeFromSetting(Config::instance().screenReaderSupport));
     NpA11yWatch::start();
-    // Tahni: ssh asks this app for SSH key passphrases.
+    // Tahni: ssh/git asks this app for SSH key passphrases and HTTPS access tokens.
     GitAskpass::enable(QCoreApplication::applicationFilePath());
     GitPassphraseDialog::install();
+    GitHttpAuthDialog::install();
 #ifdef Q_OS_UNIX
     installQuitSignalHandlers(&app);
 #endif

@@ -30,6 +30,14 @@ QUrl newRepoPage(const Info &info);
 QUrl newRepoPage(Kind k);
 // The host's "add an SSH key" page; empty when the host has no known one.
 QUrl sshKeyPage(const Info &info);
+// The host's "personal access tokens" page; empty when the host has no known one.
+QUrl tokenPage(const Info &info);
+// The username a host accepts with a personal access token when the user
+// leaves User name blank ("oauth2" on GitLab, "x-access-token" on GitHub, ...).
+QString defaultTokenUser(const Info &info);
+// Normalized "scheme://host[:port]" for keying HTTP credentials in memory;
+// empty when url isn't http(s).
+QString httpScope(const QString &url);
 // git@host:owner/repo.git <-> https://host/owner/repo.git (unchanged when
 // it can't be converted).
 QString toSsh(const QString &url);

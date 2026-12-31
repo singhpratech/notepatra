@@ -190,6 +190,63 @@ QUrl sshKeyPage(const Info &i) {
     }
 }
 
+QUrl tokenPage(const Info &i) {
+    QString h = i.host.toLower();
+    if (h.startsWith(QLatin1String("ssh.")))
+        h = h.mid(4);
+    switch (i.kind) {
+    case Kind::GitHub:
+        return QUrl(QStringLiteral("https://%1/settings/tokens")
+                        .arg(h.isEmpty() ? QStringLiteral("github.com") : h));
+    case Kind::GitLab:
+        return QUrl(QStringLiteral("https://%1/-/user_settings/personal_access_tokens")
+                        .arg(h.isEmpty() ? QStringLiteral("gitlab.com") : h));
+    case Kind::Bitbucket:
+        return QUrl(QStringLiteral("https://bitbucket.org/account/settings/app-passwords/"));
+    case Kind::Gitea:
+        return QUrl(QStringLiteral("https://%1/user/settings/applications")
+                        .arg(h.isEmpty() ? QStringLiteral("codeberg.org") : h));
+    case Kind::Azure: {
+        const QString org = azureOrg(i);
+        return QUrl(org.isEmpty() ? QStringLiteral("https://dev.azure.com/")
+                                  : QStringLiteral("https://dev.azure.com/%1/_usersSettings/tokens")
+                                        .arg(org));
+    }
+    default:
+        return QUrl();
+    }
+}
+
+QString defaultTokenUser(const Info &i) {
+    switch (i.kind) {
+    case Kind::GitLab:
+        return QStringLiteral("oauth2");
+    case Kind::GitHub:
+        return QStringLiteral("x-access-token");
+    case Kind::Bitbucket:
+        return QStringLiteral("x-token-auth");
+    case Kind::Azure:
+        return QStringLiteral("pat");
+    default:
+        return QStringLiteral("git");
+    }
+}
+
+QString httpScope(const QString &urlIn) {
+    const QUrl u(urlIn.trimmed());
+    const QString scheme = u.scheme().toLower();
+    if (!u.isValid() || (scheme != QLatin1String("https") && scheme != QLatin1String("http")) ||
+        u.host().isEmpty())
+        return QString();
+    const QString host = u.host().toLower();
+    const int port = u.port();
+    const bool defaultPort = (scheme == QLatin1String("https") && port == 443) ||
+                             (scheme == QLatin1String("http") && port == 80);
+    if (port > 0 && !defaultPort)
+        return QStringLiteral("%1://%2:%3").arg(scheme, host).arg(port);
+    return QStringLiteral("%1://%2").arg(scheme, host);
+}
+
 QString toSsh(const QString &url) {
     const Info i = detect(url);
     if ((i.protocol != Protocol::Https && i.protocol != Protocol::Http) || i.host.isEmpty())

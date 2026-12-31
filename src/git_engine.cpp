@@ -18,6 +18,7 @@
 #include <QSet>
 #include <QStandardPaths>
 #include <QThreadPool>
+#include <QUrl>
 
 using namespace GitEngineDetail;
 
@@ -237,6 +238,9 @@ QString GitEngine::errorKindForOutput(const QString &text, QString *plain) {
         kind = QLatin1String(GitErrorKind::NeedsSignIn);
         msg = tr("The passphrase for your SSH key wasn't given, so the server couldn't sign "
                  "you in. Try again and type the key's passphrase.");
+    } else if (has("notepatra: sign-in was cancelled")) {
+        kind = QLatin1String(GitErrorKind::NeedsSignIn);
+        msg = tr("Sign-in was cancelled. Try again and enter your user name and access token.");
     } else if (has("terminal prompts disabled") || has("could not read username") ||
         has("could not read password") || has("authentication failed") ||
         has("permission denied (publickey") || has("invalid username or password") ||
@@ -404,34 +408,71 @@ QProcessEnvironment GitJobContext::baseEnv(const GitRunOptions &o) {
     env.remove(QStringLiteral("GIT_SEQUENCE_EDITOR"));
     if (o.literal)
         env.insert(QStringLiteral("GIT_LITERAL_PATHSPECS"), QStringLiteral("1"));
-    if (o.network && !env.contains(QStringLiteral("GIT_SSH_COMMAND")) &&
-        !env.contains(QStringLiteral("GIT_SSH"))) {
-        // A key's passphrase comes from Notepatra's own dialog (GitAskpass),
-        // which answers nothing else: a host key prompt fails as in batch
-        // mode, and password / keyboard-interactive sign-in stays off (an
-        // empty answer would be sent as a password, and old servers' prompts
-        // are raw text). ssh before 8.4 ignores SSH_ASKPASS_REQUIRE and
-        // would ask on a terminal: batch mode there, as when the dialog
-        // isn't available (a locked key that isn't in ssh-agent fails).
-        QString ssh = o.sshCommand.isEmpty() ? configGet(QStringLiteral("core.sshCommand"))
-                                             : o.sshCommand;
-        if (ssh.isEmpty())
-            ssh = QStringLiteral("ssh");
+    if (o.network) {
         if (GitAskpass::enabled() && m_askToken.isEmpty())
             m_askToken = GitAskpass::openTicket(m_title);
-        if (!m_askToken.isEmpty())
-            GitAskpass::setTicketKey(m_askToken, GitSsh::keyFromCommand(ssh));
-        QList<QPair<QString, QString>> ask = GitAskpass::env(m_askToken);
-        if (!ask.isEmpty() && !GitSsh::askpassCapable(ssh))
-            ask.clear();
-        if (ask.isEmpty())
-            ssh += QStringLiteral(" -o BatchMode=yes");
-        else
-            ssh += QStringLiteral(" -o PasswordAuthentication=no"
-                                  " -o KbdInteractiveAuthentication=no");
-        for (const auto &kv : ask)
-            env.insert(kv.first, kv.second);
-        env.insert(QStringLiteral("GIT_SSH_COMMAND"), ssh);
+        // HTTPS sign-in (Personal Access Token / password) comes from
+        // Notepatra's own dialog or the Clone/Connect token field via
+        // GIT_ASKPASS, never hanging on a hidden console.
+        if (!m_askToken.isEmpty()) {
+            if (!o.httpAuth.isEmpty() && !o.httpUrl.isEmpty())
+                GitAskpass::setTicketHttpAuth(m_askToken, o.httpUrl, o.httpAuth.user,
+                                              o.httpAuth.secret, o.httpAuth.rememberSession,
+                                              o.httpAuth.saveKeychain);
+            const QList<QPair<QString, QString>> httpAsk = GitAskpass::httpEnv(m_askToken);
+            for (const auto &kv : httpAsk)
+                env.insert(kv.first, kv.second);
+        }
+        const bool hasEnvSsh = env.contains(QStringLiteral("GIT_SSH_COMMAND")) ||
+                               env.contains(QStringLiteral("GIT_SSH"));
+        if (!o.sshCommand.isEmpty() || !hasEnvSsh) {
+            // A key's passphrase comes from Notepatra's own dialog (GitAskpass),
+            // which answers nothing else: a host key prompt fails as in batch
+            // mode, and password / keyboard-interactive sign-in stays off (an
+            // empty answer would be sent as a password, and old servers' prompts
+            // are raw text). ssh before 8.4 ignores SSH_ASKPASS_REQUIRE and
+            // would ask on a terminal: batch mode there, as when the dialog
+            // isn't available (a locked key that isn't in ssh-agent fails).
+            QString ssh = o.sshCommand.isEmpty() ? configGet(QStringLiteral("core.sshCommand"))
+                                                 : o.sshCommand;
+            if (ssh.isEmpty())
+                ssh = QStringLiteral("ssh");
+            if (!m_askToken.isEmpty())
+                GitAskpass::setTicketKey(m_askToken, GitSsh::keyFromCommand(ssh));
+            QList<QPair<QString, QString>> ask = GitAskpass::env(m_askToken);
+            if (!ask.isEmpty() && !GitSsh::askpassCapable(ssh))
+                ask.clear();
+            if (ask.isEmpty())
+                ssh += QStringLiteral(" -o BatchMode=yes");
+            else
+                ssh += QStringLiteral(" -o PasswordAuthentication=no"
+                                      " -o KbdInteractiveAuthentication=no");
+            for (const auto &kv : ask)
+                env.insert(kv.first, kv.second);
+#ifdef Q_OS_WIN
+            if (!ask.isEmpty() && !env.contains(QStringLiteral("DISPLAY")))
+                env.insert(QStringLiteral("DISPLAY"), QStringLiteral("none"));
+#endif
+            if (!o.sshCommand.isEmpty())
+                env.remove(QStringLiteral("GIT_SSH"));
+            env.insert(QStringLiteral("GIT_SSH_COMMAND"), ssh);
+        } else if (!m_askToken.isEmpty()) {
+            // The user's environment sets GIT_SSH_COMMAND or GIT_SSH: still
+            // wire SSH_ASKPASS when that ssh supports SSH_ASKPASS_REQUIRE, so
+            // locked keys keep working instead of failing silently.
+            const QString inherited = env.contains(QStringLiteral("GIT_SSH_COMMAND"))
+                                          ? env.value(QStringLiteral("GIT_SSH_COMMAND"))
+                                          : env.value(QStringLiteral("GIT_SSH"));
+            GitAskpass::setTicketKey(m_askToken, GitSsh::keyFromCommand(inherited));
+            if (GitSsh::askpassCapable(inherited)) {
+                for (const auto &kv : GitAskpass::env(m_askToken))
+                    env.insert(kv.first, kv.second);
+#ifdef Q_OS_WIN
+                if (!env.contains(QStringLiteral("DISPLAY")))
+                    env.insert(QStringLiteral("DISPLAY"), QStringLiteral("none"));
+#endif
+            }
+        }
     }
     for (const auto &kv : o.env)
         env.insert(kv.first, kv.second);
@@ -546,16 +587,82 @@ GitRunResult GitJobContext::git(const QStringList &args, const GitRunOptions &o)
     }
     r.exitCode = p.exitCode();
     r.ok = !r.timedOut && !r.cancelled && p.exitStatus() == QProcess::NormalExit && r.exitCode == 0;
-    // Only when the server then refused the key: a cancelled prompt for one
-    // key says nothing about a later failure after another key worked.
-    if (!r.ok && o.network && !m_askToken.isEmpty() && GitAskpass::declined(m_askToken) &&
-        QString::fromUtf8(r.err).contains(QLatin1String("permission denied (publickey"),
-                                          Qt::CaseInsensitive))
-        r.err += "\nnotepatra: the ssh key was not unlocked\n";
+    // Only when the server then refused the key or HTTPS sign-in: a cancelled
+    // prompt says nothing about a later failure after another credential worked.
+    if (r.ok && o.network && !m_askToken.isEmpty()) {
+        QString saveUrl, saveUser;
+        QByteArray saveSecret;
+        if (GitAskpass::takeTicketSaveKeychain(m_askToken, &saveUrl, &saveUser, &saveSecret)) {
+            approveCredential(saveUrl, saveUser, saveSecret);
+            saveSecret.fill('\0');
+            saveSecret.clear();
+        }
+    }
+    if (!r.ok && o.network && !m_askToken.isEmpty()) {
+        const QString errStr = QString::fromUtf8(r.err);
+        if (GitAskpass::declined(m_askToken)) {
+            if (errStr.contains(QLatin1String("permission denied (publickey"),
+                                Qt::CaseInsensitive)) {
+                r.err += "\nnotepatra: the ssh key was not unlocked\n";
+            } else if (errStr.contains(QLatin1String("could not read username"),
+                                       Qt::CaseInsensitive) ||
+                       errStr.contains(QLatin1String("could not read password"),
+                                       Qt::CaseInsensitive) ||
+                       errStr.contains(QLatin1String("authentication failed"),
+                                       Qt::CaseInsensitive) ||
+                       errStr.contains(QLatin1String("terminal prompts disabled"),
+                                       Qt::CaseInsensitive) ||
+                       errStr.contains(QLatin1String("returned error: 401"),
+                                       Qt::CaseInsensitive) ||
+                       errStr.contains(QLatin1String("returned error: 403"),
+                                       Qt::CaseInsensitive)) {
+                r.err += "\nnotepatra: sign-in was cancelled\n";
+            }
+        } else if (errStr.contains(QLatin1String("authentication failed"), Qt::CaseInsensitive) ||
+                   errStr.contains(QLatin1String("invalid username or password"),
+                                   Qt::CaseInsensitive) ||
+                   errStr.contains(QLatin1String("returned error: 401"), Qt::CaseInsensitive) ||
+                   errStr.contains(QLatin1String("returned error: 403"), Qt::CaseInsensitive)) {
+            GitAskpass::forgetTicketHttp(m_askToken);
+            if (!o.httpUrl.isEmpty())
+                GitAskpass::forgetHttp(o.httpUrl);
+        }
+    }
     if (!r.ok && !m_core->gitDir.isEmpty())
         r.heldLock = heldLock();
     record();
     return r;
+}
+
+bool GitJobContext::approveCredential(const QString &urlIn, const QString &username,
+                                      const QByteArray &secret) {
+    const QUrl u(urlIn.trimmed());
+    const QString scheme = u.scheme().toLower();
+    if (!u.isValid() || (scheme != QLatin1String("https") && scheme != QLatin1String("http")) ||
+        u.host().isEmpty() || secret.isEmpty())
+        return false;
+    if (configGet(QStringLiteral("credential.helper"), true).isEmpty()) {
+        GitRunOptions cfg;
+        cfg.record = false;
+        git({QStringLiteral("config"), QStringLiteral("--global"), QStringLiteral("--replace-all"),
+             QStringLiteral("credential.helper"), GitEngine::platformCredentialHelper()},
+            cfg);
+    }
+    QString host = u.host();
+    if (u.port() > 0 && !((scheme == QLatin1String("https") && u.port() == 443) ||
+                          (scheme == QLatin1String("http") && u.port() == 80)))
+        host += QLatin1Char(':') + QString::number(u.port());
+    QByteArray payload = "protocol=" + scheme.toUtf8() + "\nhost=" + host.toUtf8() +
+                         "\nusername=" + username.toUtf8() + "\npassword=" + secret + "\n\n";
+    GitRunOptions opt;
+    opt.record = false;
+    opt.network = false;
+    opt.timeoutMs = 15000;
+    opt.input = payload;
+    payload.fill('\0');
+    const GitRunResult res = git({QStringLiteral("credential"), QStringLiteral("approve")}, opt);
+    opt.input.fill('\0');
+    return res.ok;
 }
 
 GitRunResult GitJobContext::act(const QStringList &args, GitRunOptions o) {
@@ -2472,13 +2579,15 @@ void GitEngine::snapshotRefs(std::function<void(const GitRefSnapshot &)> done) {
 }
 
 void GitEngine::testRemote(const QString &urlOrRemote, Done done, const QString &sshKey,
-                           bool forClone) {
+                           bool forClone, const GitHttpAuth &httpAuth) {
+    auto auth = std::make_shared<GitHttpAuth>(httpAuth);
     runQuery<GitOutcome>(
-        [urlOrRemote, sshKey, forClone](GitJobContext &ctx) {
+        [urlOrRemote, sshKey, forClone, auth](GitJobContext &ctx) {
             GitOutcome o;
             ctx.setTitle(tr("Test the connection"));
             if (!safeArg(urlOrRemote)) {
                 fail(o, QLatin1String(GitErrorKind::Refused), tr("Enter a server address."));
+                auth->secret.fill('\0');
                 return o;
             }
             // A probe: a hard limit on the whole call, not on silence.
@@ -2486,11 +2595,15 @@ void GitEngine::testRemote(const QString &urlOrRemote, Done done, const QString 
             GitRunOptions opt;
             opt.network = true;
             opt.timeoutMs = kProbeMs;
+            opt.httpUrl = urlOrRemote;
+            opt.httpAuth = *auth;
             if (!sshKey.isEmpty())
                 opt.sshCommand = GitSsh::commandWithKey(
                     ctx.configGet(QStringLiteral("core.sshCommand"), forClone), sshKey);
             const GitRunResult r =
                 ctx.git({QStringLiteral("ls-remote"), QStringLiteral("--heads"), urlOrRemote}, opt);
+            opt.httpAuth.secret.fill('\0');
+            auth->secret.fill('\0');
             if (r.timedOut) {
                 fail(o, QLatin1String(GitErrorKind::Timeout),
                      tr("The server didn't answer within %n second(s). Check the address and "
@@ -4555,10 +4668,11 @@ void GitEngine::deleteRemoteBranch(const QString &remote, const QString &branch,
 }
 
 void GitEngine::clone(const QString &url, const QString &targetDir, GitSource src, Done done,
-                      const QString &sshKey) {
+                      const QString &sshKey, const GitHttpAuth &httpAuth) {
+    auto auth = std::make_shared<GitHttpAuth>(httpAuth);
     runAction(
         QStringLiteral("clone"), tr("Clone %1").arg(url), src,
-        [url, targetDir, sshKey](GitJobContext &ctx, GitOutcome &o) {
+        [url, targetDir, sshKey, auth](GitJobContext &ctx, GitOutcome &o) {
             const QFileInfo fi(targetDir);
             if (!safeArg(url) || targetDir.isEmpty() ||
                 (fi.exists() &&
@@ -4566,6 +4680,7 @@ void GitEngine::clone(const QString &url, const QString &targetDir, GitSource sr
                                                           QDir::Hidden)))) {
                 fail(o, QLatin1String(GitErrorKind::Refused),
                      tr("Choose a repository address and an empty or new folder."));
+                auth->secret.fill('\0');
                 return;
             }
             const QString parent = fi.absolutePath();
@@ -4575,6 +4690,8 @@ void GitEngine::clone(const QString &url, const QString &targetDir, GitSource sr
             net.progress = true;
             net.timeoutMs = kNetIdleMs;
             net.cwd = parent;
+            net.httpUrl = url;
+            net.httpAuth = *auth;
             QStringList args{QStringLiteral("clone")};
             if (!sshKey.isEmpty()) {
                 // For this clone, and kept in the new repository's config.
@@ -4589,6 +4706,8 @@ void GitEngine::clone(const QString &url, const QString &targetDir, GitSource sr
                  << fi.absoluteFilePath();
             const bool existed = fi.exists();
             const GitRunResult r = ctx.act(args, net);
+            net.httpAuth.secret.fill('\0');
+            auth->secret.fill('\0');
             if (!r.ok) {
                 classify(r, tr("Clone"), o);
                 // git cleans up after itself, but not when it is stopped
@@ -4753,6 +4872,28 @@ void GitEngine::setupCredentialHelper(GitSource src, Done done) {
             undo[QStringLiteral("describe")] = tr("Put back the previous sign-in setting.");
             o.entry.undoKind = QStringLiteral("config_restore");
             o.entry.undoData = undo;
+        },
+        done, false);
+}
+
+void GitEngine::saveHttpCredential(const QString &url, const QString &username,
+                                   const QByteArray &secret, GitSource src, Done done) {
+    auto sec = std::make_shared<QByteArray>(secret);
+    runAction(
+        QStringLiteral("credential_save"), tr("Save sign-in in keychain"), src,
+        [url, username, sec](GitJobContext &ctx, GitOutcome &o) {
+            const bool ok = ctx.approveCredential(url, username, *sec);
+            sec->fill('\0');
+            if (!ok) {
+                fail(o, QLatin1String(GitErrorKind::Failed),
+                     tr("Couldn't save your sign-in to this computer's keychain. Your token is "
+                        "still remembered in memory until you quit Notepatra."));
+                return;
+            }
+            o.entry.explanation =
+                tr("Git saved your sign-in for %1 in this computer's keychain. Notepatra never "
+                   "stores passwords or tokens itself.")
+                    .arg(QUrl(url).host());
         },
         done, false);
 }
