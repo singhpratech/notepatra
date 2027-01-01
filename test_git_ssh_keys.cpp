@@ -1044,10 +1044,403 @@ static void testHostTrust(const QString &root) {
                   "gitlab.example" &&
               GitSsh::sshConfigValue("hostname a\nport 2200\n", "Port") == "2200" &&
               GitSsh::sshConfigValue("hostname a\n", "hostkeyalias").isEmpty());
+    check("firstKnownHostsFile expands ~ and keeps the first entry",
+          GitSsh::firstKnownHostsFile("~/.ssh/known_hosts ~/.ssh/known_hosts2") ==
+              QDir::homePath() + "/.ssh/known_hosts",
+          GitSsh::firstKnownHostsFile("~/.ssh/known_hosts ~/.ssh/known_hosts2"));
+    check("firstKnownHostsFile preserves spaces inside a Windows user folder",
+          GitSsh::firstKnownHostsFile(
+              "C:/Users/First Last/.ssh/known_hosts C:/Users/First Last/.ssh/known_hosts2") ==
+              "C:/Users/First Last/.ssh/known_hosts",
+          GitSsh::firstKnownHostsFile(
+              "C:/Users/First Last/.ssh/known_hosts C:/Users/First Last/.ssh/known_hosts2"));
+    check("firstKnownHostsFile handles quoted paths and ignores /dev/null",
+          GitSsh::firstKnownHostsFile("\"/srv/my dir/known_hosts\" ~/.ssh/known_hosts2") ==
+                  "/srv/my dir/known_hosts" &&
+              GitSsh::firstKnownHostsFile("/dev/null").isEmpty() &&
+              GitSsh::firstKnownHostsFile("none").isEmpty());
+    check("promptKey accepts quoted and (again) variants, rejects password prompts",
+          GitSsh::promptKey("Enter passphrase for key '/a/b': ") == "/a/b" &&
+              GitSsh::promptKey("Enter passphrase for key \"/a/b\": ") == "/a/b" &&
+              GitSsh::promptKey("Enter passphrase for '/a/b': ") == "/a/b" &&
+              GitSsh::promptKey("Enter passphrase for key '/a/b' (again): ") == "/a/b" &&
+              GitSsh::promptKey("git@gitlab.com's password: ").isEmpty());
+    bool isPass = false;
+    QString httpUrl;
+    check("httpPrompt recognizes git Username and Password prompts only",
+          GitSsh::httpPrompt("Username for 'https://gitlab.com': ", &isPass, &httpUrl) &&
+              !isPass && httpUrl == "https://gitlab.com" &&
+              GitSsh::httpPrompt("Password for 'https://oauth2@gitlab.com': ", &isPass, &httpUrl) &&
+              isPass && httpUrl == "https://oauth2@gitlab.com" &&
+              !GitSsh::httpPrompt("Enter passphrase for key '/a/b': ", &isPass, &httpUrl));
+}
+
+// ── HTTPS token auth (GIT_ASKPASS) ─────────────────────────────────────
+
+struct FakeHttpUser {
+    int asked = 0;
+    QList<GitHttpAuthRequest> requests;
+    QString user;
+    QByteArray secret; // empty = Cancel
+    bool remember = true;
+    bool saveKeychain = false;
+};
+
+static FakeHttpUser g_httpUser;
+
+static void installFakeHttpUser() {
+    GitAskpass::setHttpProvider([](std::shared_ptr<GitHttpAuthPrompt> p) {
+        ++g_httpUser.asked;
+        g_httpUser.requests << p->request;
+        if (g_httpUser.secret.isEmpty())
+            p->refuse();
+        else
+            p->answer(g_httpUser.user, g_httpUser.secret, g_httpUser.remember,
+                      g_httpUser.saveKeychain);
+    });
+}
+
+static Sh askHttpAs(const QString &token, const QString &prompt,
+                    const QString &program = QString()) {
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    for (const auto &kv : GitAskpass::httpEnv(token))
+        env.insert(kv.first, kv.second);
+    QProcess p;
+    p.setProcessEnvironment(env);
+    p.start(program.isEmpty() ? QCoreApplication::applicationFilePath() : program, {prompt});
+    Sh s;
+    if (!p.waitForStarted(10000))
+        return s;
+    waitFor([&p] { return p.state() == QProcess::NotRunning; }, 60000);
+    s.out = QString::fromUtf8(p.readAllStandardOutput());
+    s.code = p.exitCode();
+    s.ok = p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0;
+    return s;
+}
+
+static void testHttpAskpass() {
+    std::printf("== askpass: HTTPS access tokens (GIT_ASKPASS) ==\n");
+    GitAskpass::forgetAll();
+    check("askpass server is enabled", GitAskpass::enable(QCoreApplication::applicationFilePath()));
+    installFakeHttpUser();
+
+    const QString t1 = GitAskpass::openTicket("Clone from GitLab");
+    const auto henv = GitAskpass::httpEnv(t1);
+    QStringList hnames;
+    for (const auto &kv : henv)
+        hnames << kv.first;
+    check("httpEnv names GIT_ASKPASS, server and ticket",
+          hnames == QStringList({"GIT_ASKPASS", "NOTEPATRA_ASKPASS_SERVER",
+                                 "NOTEPATRA_ASKPASS_TOKEN"}),
+          hnames.join(","));
+
+    // Pre-supplied token with blank username: GitLab -> oauth2, GitHub -> x-access-token.
+    const QByteArray tok = "nptok-gitlab-secret-99887766";
+    GitAskpass::setTicketHttpAuth(t1, "https://gitlab.com/team/repo.git", QString(), tok, true,
+                                  true);
+    g_httpUser = FakeHttpUser();
+    Sh u = askHttpAs(t1, "Username for 'https://gitlab.com': ");
+    Sh pw = askHttpAs(t1, "Password for 'https://oauth2@gitlab.com': ");
+    check("GitLab token with blank username answers oauth2 + token without a popup",
+          u.ok && u.out == "oauth2\n" && pw.ok && pw.out == QString::fromLatin1(tok) + "\n" &&
+              g_httpUser.asked == 0,
+          QString("u=%1 pw=%2 asked=%3").arg(u.out.trimmed(), pw.out.trimmed()).arg(g_httpUser.asked));
+    QString saveUrl, saveUser;
+    QByteArray saveSec;
+    check("saveKeychain records the credential once and wipes on take",
+          GitAskpass::takeTicketSaveKeychain(t1, &saveUrl, &saveUser, &saveSec) &&
+              saveUrl == "https://gitlab.com" && saveUser == "oauth2" && saveSec == tok &&
+              !GitAskpass::takeTicketSaveKeychain(t1, &saveUrl, &saveUser, &saveSec));
+    check("the GitLab token is remembered in memory for this session",
+          GitAskpass::hasRememberedHttp("https://gitlab.com/team/other.git"));
+    GitAskpass::closeTicket(t1);
+
+    const QString tGh = GitAskpass::openTicket("Clone from GitHub");
+    GitAskpass::setTicketHttpAuth(tGh, "https://github.com/org/app.git", QString(),
+                                  "nptok-gh-112233", false, false);
+    u = askHttpAs(tGh, "Username for 'https://github.com': ");
+    pw = askHttpAs(tGh, "Password for 'https://x-access-token@github.com': ");
+    check("GitHub token with blank username answers x-access-token + token",
+          u.ok && u.out == "x-access-token\n" && pw.ok && pw.out == "nptok-gh-112233\n");
+    GitAskpass::closeTicket(tGh);
+
+    // Interactive single-dialog flow: Username asks ONCE, follow-up Password reuses it.
+    GitAskpass::forgetAll();
+    const QString t2 = GitAskpass::openTicket("Push to origin");
+    g_httpUser = FakeHttpUser();
+    g_httpUser.user = "devuser";
+    g_httpUser.secret = "nptok-interactive-5544";
+    g_httpUser.remember = true;
+    u = askHttpAs(t2, "Username for 'https://git.example.com': ");
+    pw = askHttpAs(t2, "Password for 'https://devuser@git.example.com': ");
+    check("interactive sign-in opens ONE dialog for both Username and Password",
+          u.ok && u.out == "devuser\n" && pw.ok && pw.out == "nptok-interactive-5544\n" &&
+              g_httpUser.asked == 1 &&
+              g_httpUser.requests.value(0).host == "git.example.com" &&
+              g_httpUser.requests.value(0).purpose == "Push to origin",
+          QString("asked=%1 u=%2 pw=%3").arg(g_httpUser.asked).arg(u.out.trimmed(), pw.out.trimmed()));
+    // Next job reuses the remembered credential without opening a dialog.
+    const QString t3 = GitAskpass::openTicket("Fetch");
+    u = askHttpAs(t3, "Username for 'https://git.example.com': ");
+    pw = askHttpAs(t3, "Password for 'https://devuser@git.example.com': ");
+    check("next job reuses remembered HTTP token without prompting",
+          u.ok && u.out == "devuser\n" && pw.ok && pw.out == "nptok-interactive-5544\n" &&
+              g_httpUser.asked == 1);
+    GitAskpass::forgetTicketHttp(t3);
+    check("forgetTicketHttp evicts a rejected token from memory",
+          !GitAskpass::hasRememberedHttp("https://git.example.com"));
+    GitAskpass::closeTicket(t3);
+    GitAskpass::closeTicket(t2);
+
+    // Cancel in the HTTP dialog marks the ticket declined.
+    const QString t4 = GitAskpass::openTicket("Fetch");
+    g_httpUser = FakeHttpUser(); // empty secret = Cancel
+    u = askHttpAs(t4, "Username for 'https://gitlab.com': ");
+    check("Cancel in HTTP sign-in refuses and marks ticket declined",
+          !u.ok && u.out.isEmpty() && GitAskpass::declined(t4));
+    GitAskpass::closeTicket(t4);
+    GitAskpass::forgetAll();
+}
+
+// Local git-http-backend server requiring Basic Auth (runs on Linux, macOS, Windows).
+static const char kHttpTokenServer[] = R"PY(
+import base64, http.server, os, subprocess, sys
+
+root, portfile, user, token, backend = sys.argv[1:6]
+want = 'Basic ' + base64.b64encode((user + ':' + token).encode()).decode()
+
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    def log_message(self, *a):
+        pass
+    def body(self):
+        if self.headers.get('Transfer-Encoding', '').lower() == 'chunked':
+            out = b''
+            while True:
+                n = int(self.rfile.readline().strip().split(b';')[0], 16)
+                if n == 0:
+                    while self.rfile.readline() not in (b'\r\n', b'\n', b''):
+                        pass
+                    return out
+                out += self.rfile.read(n)
+                self.rfile.readline()
+        n = int(self.headers.get('Content-Length') or 0)
+        return self.rfile.read(n) if n else b''
+    def reply(self, code, headers=(), data=b''):
+        self.send_response(code)
+        for k, v in headers:
+            self.send_header(k, v)
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+    def go(self):
+        path, _, query = self.path.partition('?')
+        data = self.body()
+        if not path.startswith('/locked/'):
+            return self.reply(404)
+        if self.headers.get('Authorization', '') != want:
+            return self.reply(401, [('WWW-Authenticate', 'Basic realm="token-test"')])
+        path = path[len('/locked'):]
+        env = dict(os.environ)
+        env.update({'GIT_PROJECT_ROOT': root, 'GIT_HTTP_EXPORT_ALL': '1', 'PATH_INFO': path,
+                    'QUERY_STRING': query, 'REQUEST_METHOD': self.command,
+                    'CONTENT_TYPE': self.headers.get('Content-Type', ''),
+                    'CONTENT_LENGTH': str(len(data)), 'REMOTE_USER': user,
+                    'REMOTE_ADDR': '127.0.0.1'})
+        if self.headers.get('Git-Protocol'):
+            env['GIT_PROTOCOL'] = self.headers['Git-Protocol']
+        if self.headers.get('Content-Encoding'):
+            env['HTTP_CONTENT_ENCODING'] = self.headers['Content-Encoding']
+        p = subprocess.run([backend], input=data, env=env, stdout=subprocess.PIPE,
+                           stderr=subprocess.DEVNULL)
+        out = p.stdout
+        sep, skip = out.find(b'\r\n\r\n'), 4
+        if sep < 0:
+            sep, skip = out.find(b'\n\n'), 2
+        head, rest = out[:sep], out[sep + skip:]
+        code, headers = 200, []
+        for line in head.decode('latin-1').splitlines():
+            k, _, v = line.partition(':')
+            if k.lower() == 'status':
+                code = int(v.strip().split()[0])
+            elif k and k.lower() != 'content-length':
+                headers.append((k, v.strip()))
+        self.reply(code, headers, rest)
+    do_GET = do_POST = go
+
+class S(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+s = S(('127.0.0.1', 0), H)
+with open(portfile + '.tmp', 'w') as f:
+    f.write(str(s.server_address[1]))
+os.replace(portfile + '.tmp', portfile)
+s.serve_forever()
+)PY";
+
+static void testHttpTokenServer(const QString &root) {
+    std::printf("== real HTTP token server: Test, Clone, Connect, Push, Fetch ==\n");
+    QString python = QStandardPaths::findExecutable("python3");
+    if (python.isEmpty())
+        python = QStandardPaths::findExecutable("python");
+    const QString execPath = git(root, {"--exec-path"}).out.trimmed();
+    QString backend = execPath + "/git-http-backend";
+#ifdef Q_OS_WIN
+    backend += ".exe";
+#endif
+    if (python.isEmpty() || !QFileInfo(backend).isFile()) {
+        skip("http token server", "python3 or git-http-backend unavailable");
+        return;
+    }
+    const QString srvDir = root + "/http_srv";
+    const QString seedDir = root + "/http_seed";
+    QDir().mkpath(srvDir);
+    QDir().mkpath(seedDir);
+    git(seedDir, {"init", "-q"});
+    put(seedDir + "/README.md", "hello over https token\n");
+    git(seedDir, {"add", "README.md"});
+    git(seedDir, {"-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "-m",
+                  "seed"});
+    git(root, {"clone", "-q", "--bare", seedDir, srvDir + "/project.git"});
+
+    const QByteArray token = "NpToken-RealServer-88332211";
+    const QString script = root + "/http_token_srv.py";
+    const QString portFile = root + "/http_token_port";
+    put(script, kHttpTokenServer);
+    QProcess server;
+    server.setProcessChannelMode(QProcess::ForwardedErrorChannel);
+    server.start(python, {"-I", script, srvDir, portFile, "oauth2", QString::fromLatin1(token),
+                          backend});
+    const bool up = waitFor([&] { return QFileInfo::exists(portFile); }, 20000);
+    check("local HTTP token server started", up);
+    if (!up) {
+        server.kill();
+        server.waitForFinished(3000);
+        return;
+    }
+    const QString url =
+        "http://127.0.0.1:" + QString::fromUtf8(slurp(portFile)).trimmed() + "/locked/project.git";
+
+    // Also test askpass from a folder containing spaces (like C:\Program Files\Notepatra)
+    // to verify Git for Windows / POSIX GIT_ASKPASS handles spaced binary paths.
+    const QString spacedDir = root + "/Program Files Like";
+    QDir().mkpath(spacedDir);
+    const QString selfBin = QCoreApplication::applicationFilePath();
+    const QString spacedBin = spacedDir + "/" + QFileInfo(selfBin).fileName();
+    QFile::remove(spacedBin);
+    const bool copied = QFile::copy(selfBin, spacedBin);
+    if (copied) {
+        QFile::setPermissions(spacedBin, QFile::permissions(selfBin));
+        GitAskpass::enable(spacedBin);
+    } else {
+        GitAskpass::enable(selfBin);
+    }
+    GitAskpass::forgetAll();
+    installFakeHttpUser();
+
+    GitEngine probe(root);
+    // 1. Test connection with pre-supplied token succeeds with zero popup.
+    GitHttpAuth goodAuth;
+    goodAuth.user = "oauth2";
+    goodAuth.secret = token;
+    goodAuth.rememberSession = false;
+    g_httpUser = FakeHttpUser();
+    GitOutcome o = runAndWait(
+        [&](GitEngine::Done d) { probe.testRemote(url, d, QString(), true, goodAuth); });
+    check("Test connection over HTTP with access token succeeds (from spaced exe path)",
+          o.ok && g_httpUser.asked == 0, describe(o));
+
+    // 2. Test connection with wrong token fails and does not cache bad token.
+    GitHttpAuth badAuth;
+    badAuth.user = "oauth2";
+    badAuth.secret = "wrong-token-value";
+    badAuth.rememberSession = true;
+    g_httpUser = FakeHttpUser(); // Cancel if asked again
+    o = runAndWait([&](GitEngine::Done d) { probe.testRemote(url, d, QString(), true, badAuth); });
+    check("Test connection with wrong token fails and evicts cached token",
+          !o.ok && o.errorKind == GitErrorKind::NeedsSignIn &&
+              !GitAskpass::hasRememberedHttp(url),
+          describe(o));
+
+    // 3. Clone with pre-supplied token succeeds and never writes token to .git/config.
+    const QString cloned = root + "/http_work/cloned_repo";
+    QDir().mkpath(root + "/http_work");
+    GitEngine cloner(root + "/http_work");
+    goodAuth.rememberSession = true;
+    o = runAndWait([&](GitEngine::Done d) {
+        cloner.clone(url, cloned, GitSource::Button, d, QString(), goodAuth);
+    });
+    check("Clone with HTTPS access token succeeds",
+          o.ok && QFileInfo::exists(cloned + "/README.md"), describe(o));
+    const QString remoteCfg = git(cloned, {"remote", "get-url", "origin"}).out.trimmed();
+    check("Clone writes clean remote URL with NO token in .git/config",
+          remoteCfg == url && !remoteCfg.contains(QString::fromLatin1(token)), remoteCfg);
+
+    // 4. Connect (remoteAdd) + Push + Fetch via interactive sign-in dialog (ONE prompt).
+    GitAskpass::forgetAll();
+    const QString connected = root + "/http_work/connected_repo";
+    QDir().mkpath(connected);
+    git(connected, {"init", "-q"});
+    GitEngine connEng(connected);
+    openEngine(connEng);
+    o = runAndWait(
+        [&](GitEngine::Done d) { connEng.remoteAdd("origin", url, GitSource::Button, d); });
+    check("Connect (remoteAdd) adds the clean HTTPS URL", o.ok, describe(o));
+    g_httpUser = FakeHttpUser();
+    g_httpUser.user = "oauth2";
+    g_httpUser.secret = token;
+    g_httpUser.remember = true;
+    o = runAndWait([&](GitEngine::Done d) { connEng.fetchAll(GitSource::Button, d); });
+    check("Fetch after Connect prompts interactively ONCE and succeeds",
+          o.ok && g_httpUser.asked == 1, QString("asked=%1 %2").arg(g_httpUser.asked).arg(describe(o)));
+    o = runAndWait([&](GitEngine::Done d) { connEng.fetchAll(GitSource::Button, d); });
+    check("Next Fetch reuses the session token without prompting again",
+          o.ok && g_httpUser.asked == 1, QString("asked=%1").arg(g_httpUser.asked));
+
+    // Push a commit from the cloned repo using the remembered token.
+    GitEngine cloneEng(cloned);
+    openEngine(cloneEng);
+    put(cloned + "/pushed.txt", "pushed with token\n");
+    git(cloned, {"add", "pushed.txt"});
+    git(cloned, {"-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "-m",
+                 "push with token"});
+    o = runAndWait(
+        [&](GitEngine::Done d) { cloneEng.push("origin", "main", true, GitSource::Button, d); });
+    check("Push with token succeeds", o.ok, describe(o));
+    check("Server received the commit pushed with token",
+          git(srvDir + "/project.git", {"log", "-1", "--format=%s", "main"}).out.trimmed() ==
+              "push with token");
+
+    // 5. Cancel in interactive dialog fails cleanly with plain message.
+    GitAskpass::forgetAll();
+    g_httpUser = FakeHttpUser(); // Cancel
+    o = runAndWait([&](GitEngine::Done d) { cloneEng.fetchAll(GitSource::Button, d); });
+    check("Cancel in HTTP sign-in fails with NeedsSignIn and plain message",
+          !o.ok && o.errorKind == GitErrorKind::NeedsSignIn &&
+              o.message.contains("cancelled", Qt::CaseInsensitive),
+          describe(o));
+
+    // 6. Zero token leaks anywhere in repo, .git/config, home, or activity log.
+    const QStringList leaks = filesHolding(cloned, token) + filesHolding(connected, token) +
+                              filesHolding(root + "/home", token);
+    check("HTTP access token is in NO file on disk (.git/config, activity log, home)",
+          leaks.isEmpty(), leaks.join("\n"));
+    QString log;
+    for (const GitActivityEntry &en : cloneEng.activity().entries())
+        log += QString::fromUtf8(QJsonDocument(en.toJson()).toJson());
+    for (const GitActivityEntry &en : connEng.activity().entries())
+        log += QString::fromUtf8(QJsonDocument(en.toJson()).toJson());
+    check("HTTP access token is never in activity entries",
+          !log.contains(QString::fromLatin1(token)));
+
+    GitAskpass::enable(selfBin);
+    GitAskpass::forgetAll();
+    server.kill();
+    server.waitForFinished(3000);
 }
 
 int main(int argc, char **argv) {
-    // ssh runs this binary as its askpass program, like Notepatra's own.
+    // ssh/git runs this binary as its askpass program, like Notepatra's own.
     if (GitAskpass::isClientInvocation(argc, argv))
         return GitAskpass::runClient(argc, argv);
     QCoreApplication app(argc, argv);
@@ -1074,6 +1467,8 @@ int main(int argc, char **argv) {
     testCommands(root);
     testHostTrust(root);
     testAskpass();
+    testHttpAskpass();
+    testHttpTokenServer(root);
     testServer(root);
     std::printf("\n%d passed, %d failed\n", g_pass, g_fail);
     return g_fail == 0 ? 0 : 1;

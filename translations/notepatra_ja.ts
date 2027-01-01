@@ -2988,7 +2988,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareDialog</name>
     <message>
-        <location filename="../src/compare.cpp" line="+1546"/>
+        <location filename="../src/compare.cpp" line="+1555"/>
         <source>Compare — %1 ↔ %2</source>
         <translation>比較 — %1 ↔ %2</translation>
     </message>
@@ -2996,7 +2996,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareWidget</name>
     <message>
-        <location line="-864"/>
+        <location line="-872"/>
         <source>Lock Editing</source>
         <translation>編集をロック</translation>
     </message>
@@ -3082,7 +3082,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>これらのファイルは違いが大きすぎるため、行ごとにすばやく比較できません。表示されている変更は最小の組み合わせではない可能性があります。</translation>
     </message>
     <message>
-        <location line="+258"/>
+        <location line="+266"/>
         <source>✓ Files are identical — %1 lines</source>
         <translation>✓ ファイルは同一です — %1 行</translation>
     </message>
@@ -4396,13 +4396,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+337"/>
+        <location filename="../src/editor.cpp" line="+338"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1 px、%2 px</translation>
     </message>
     <message numerus="yes">
-        <location line="+529"/>
+        <location line="+530"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -5478,7 +5478,7 @@ Open it anyway?</source>
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+148"/>
+        <location filename="../src/fmtpanel.cpp" line="+149"/>
         <source>Show Diff</source>
         <translation>差分を表示</translation>
     </message>
@@ -5715,7 +5715,7 @@ Open it anyway?</source>
 <context>
     <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+715"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+718"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
@@ -5748,7 +5748,7 @@ Open it anyway?</source>
 <context>
     <name>GitConnectDialog</name>
     <message>
-        <location line="+515"/>
+        <location line="+670"/>
         <source>Clone a repository</source>
         <translation>リポジトリをクローン</translation>
     </message>
@@ -5814,13 +5814,49 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+15"/>
+        <location line="+299"/>
         <source>optional</source>
         <translation>省略可</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-298"/>
+        <source>Your account user name, or leave blank when using a personal access token (GitLab uses oauth2, GitHub uses x-access-token).</source>
+        <translation>アカウントのユーザー名。個人用アクセストークンを使う場合は空欄でも可（GitLab は oauth2、GitHub は x-access-token）。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>User name:</source>
         <translation>ユーザー名:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Access token</source>
+        <translation>アクセストークン</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>optional (access token)</source>
+        <translation>任意（アクセストークン）</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Personal access token for private GitLab, GitHub or other HTTPS repositories. Never written to the remote URL or git config.</source>
+        <translation>プライベートな GitLab、GitHub などの HTTPS リポジトリ用アクセストークン。リモート URL や git 設定には一切書き込まれません。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the access token as you type it.</source>
+        <translation>入力中のアクセストークンを表示します。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Access token:</source>
+        <translation>アクセストークン:</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5829,13 +5865,21 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
-        <translation>システムの git 資格情報マネージャーをオンにします。初回の使用後は、資格情報マネージャーがパスワードまたはトークンを保持します。Notepatra が保存することはありません。</translation>
+        <source>Saves your sign-in to your system&apos;s git credential manager after it succeeds. Notepatra never stores tokens on disk itself.</source>
+        <translation>サインイン成功後にシステムの git 資格情報マネージャーへ保存します。Notepatra 自身がトークンをディスクに保存することはありません。</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+16"/>
+        <source>Paste a personal access token above for private repositories, or leave it blank and Notepatra will ask when needed. Tokens are kept in memory only unless Remember me is ticked.</source>
+        <translation>プライベートリポジトリには上にアクセストークンを貼り付けるか、空欄のままにしておくと必要時に Notepatra が尋ねます。「記憶する」にチェックしない限りメモリ内のみに保持されます。</translation>
+    </message>
+    <message>
+        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
+        <translation type="vanished">システムの git 資格情報マネージャーをオンにします。初回の使用後は、資格情報マネージャーがパスワードまたはトークンを保持します。Notepatra が保存することはありません。</translation>
+    </message>
+    <message>
         <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
-        <translation>ほとんどのホストでは、パスワードの代わりにアクセストークンが必要です。初めてフェッチまたはプッシュするときに Git が尋ねます。Notepatra がそれを見たり保存したりすることはありません。</translation>
+        <translation type="vanished">ほとんどのホストでは、パスワードの代わりにアクセストークンが必要です。初めてフェッチまたはプッシュするときに Git が尋ねます。Notepatra がそれを見たり保存したりすることはありません。</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -5894,18 +5938,18 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+145"/>
+        <location line="+189"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
     <message>
-        <location line="-143"/>
-        <location line="+145"/>
+        <location line="-187"/>
+        <location line="+189"/>
         <source>Close without changing anything.</source>
         <translation>何も変更せずに閉じます。</translation>
     </message>
     <message>
-        <location line="-144"/>
+        <location line="-188"/>
         <source>Clone</source>
         <translation>クローン</translation>
     </message>
@@ -5935,7 +5979,7 @@ Open it anyway?</source>
         <translation>リモートに名前を付けてください (例: origin)。</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+117"/>
         <source>Paste an https:// or git@ address.</source>
         <translation>https:// または git@ で始まるアドレスを貼り付けてください。</translation>
     </message>
@@ -5963,6 +6007,16 @@ Open it anyway?</source>
         <translation>%1 の SSH キー追加ページを開く</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Open %1&apos;s Access Tokens page</source>
+        <translation>%1 のアクセストークンページを開く</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>optional (%1)</source>
+        <translation>任意（%1）</translation>
+    </message>
+    <message>
         <location line="+19"/>
         <source>Stop</source>
         <translation>停止</translation>
@@ -5980,7 +6034,7 @@ Open it anyway?</source>
         <translation type="obsolete">キャンセル</translation>
     </message>
     <message>
-        <location line="-910"/>
+        <location line="-1138"/>
         <source>Close this without changing anything.</source>
         <translation>何も変更せずに閉じます。</translation>
     </message>
@@ -5988,7 +6042,7 @@ Open it anyway?</source>
 <context>
     <name>GitEngine</name>
     <message>
-        <location filename="../src/git_engine.cpp" line="+154"/>
+        <location filename="../src/git_engine.cpp" line="+155"/>
         <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
         <translation>アドレスにパスワードが含まれており、Notepatra はパスワードの控えを保持しないため、ここでは元に戻せません。必要に応じて、サーバーの設定でアドレスを変更してください。</translation>
     </message>
@@ -6013,7 +6067,7 @@ Open it anyway?</source>
         <translation>SSH キーのパスフレーズが入力されなかったため、サーバーにサインインできませんでした。もう一度実行して、キーのパスフレーズを入力してください。</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
         <translation>サーバーの SSH キーは、このコンピューターではまだ信頼されていません。ターミナルから一度接続して (ssh -T) キーを受け入れてから、もう一度お試しください。</translation>
     </message>
@@ -6089,7 +6143,7 @@ Open it anyway?</source>
         <translation>Git のメッセージ: %1</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+149"/>
         <source>git could not be started</source>
         <translation>git を起動できませんでした</translation>
     </message>
@@ -6104,7 +6158,7 @@ Open it anyway?</source>
         <translation>(キャンセル済み)</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+228"/>
         <source>it stopped with status %1</source>
         <translation>状態 %1 で終了しました</translation>
     </message>
@@ -6204,9 +6258,9 @@ Open it anyway?</source>
         <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
-        <location line="+266"/>
+        <location line="+272"/>
         <location line="+90"/>
-        <location line="+2075"/>
+        <location line="+2081"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>このフォルダーは git リポジトリではありません。</translation>
@@ -6216,7 +6270,7 @@ Open it anyway?</source>
         <translation type="vanished">それが開始した %1 はまだ進行中です。[続行] または [中止] を選んでください。</translation>
     </message>
     <message>
-        <location line="-2766"/>
+        <location line="-2778"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git のロックファイル %1 がまだ残っています。git プログラムが何も実行されていない場合は、それを削除してから続けてください。</translation>
     </message>
@@ -6258,7 +6312,7 @@ Open it anyway?</source>
         <translation>これはすでに元に戻されています。</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+252"/>
         <source>Test the connection</source>
         <translation>接続をテスト</translation>
     </message>
@@ -6268,7 +6322,7 @@ Open it anyway?</source>
         <translation>サーバーのアドレスを入力してください。</translation>
     </message>
     <message numerus="yes">
-        <location line="+15"/>
+        <location line="+20"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>サーバーから %n 秒以内に応答がありませんでした。アドレスとネットワークを確認してから、もう一度お試しください。</numerusform>
@@ -6813,7 +6867,7 @@ Open it anyway?</source>
     <message>
         <location line="+41"/>
         <location filename="../src/git_engine_undo.cpp" line="+514"/>
-        <location filename="../src/sqlfmtpanel.cpp" line="+303"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+304"/>
         <location line="+41"/>
         <source>Nothing was changed.</source>
         <translation>何も変更されませんでした。</translation>
@@ -6855,17 +6909,22 @@ Open it anyway?</source>
         <translation type="vanished">バージョン %1 を復元しました</translation>
     </message>
     <message>
-        <location line="-3406"/>
+        <location line="-3518"/>
         <source>ssh won&apos;t use your SSH key: other people on this computer can read the key file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
         <translation>ssh は SSH キーを使用しません: このコンピューターのほかのユーザーがキーファイルを読み取れるためです。[SSH キー] でそのキーを選んで [非公開にする] を押して (または chmod 600 を実行して) から、もう一度お試しください。</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+9"/>
+        <source>Sign-in was cancelled. Try again and enter your user name and access token.</source>
+        <translation>サインインがキャンセルされました。もう一度試してユーザー名とアクセストークンを入力してください。</translation>
+    </message>
+    <message>
+        <location line="+94"/>
         <source>The server&apos;s SSH key is not the one this computer trusted before. That can mean someone is between you and the server. Don&apos;t go on: ask whoever runs the server whether its key changed.</source>
         <translation>サーバーの SSH キーが、このコンピューターが以前に信頼したキーと異なります。あなたとサーバーの間に誰かが入り込んでいる可能性があります。続行しないでください。サーバーの管理者に、キーが変更されたかどうかを確認してください。</translation>
     </message>
     <message>
-        <location line="+3324"/>
+        <location line="+3433"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>ファイルを %1 の状態に戻し、新しいバージョンとして保存しました。その間のバージョンも残っています。</translation>
     </message>
@@ -7457,7 +7516,7 @@ Open it anyway?</source>
         <translation>ブランチ %1 を %3 の位置で %2 に再アップロードします。</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Clone %1</source>
         <translation>%1 をクローン</translation>
     </message>
@@ -7467,7 +7526,7 @@ Open it anyway?</source>
         <translation>リポジトリのアドレスと、空のフォルダーまたは新しいフォルダーを選んでください。</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+30"/>
         <source>Clone</source>
         <translation>クローン</translation>
     </message>
@@ -7560,6 +7619,21 @@ Open it anyway?</source>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
         <translation>以前のサインイン設定に戻します。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Save sign-in in keychain</source>
+        <translation>キーチェーンにサインインを保存</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Couldn&apos;t save your sign-in to this computer&apos;s keychain. Your token is still remembered in memory until you quit Notepatra.</source>
+        <translation>このコンピューターのキーチェーンにサインインを保存できませんでした。Notepatra を終了するまでメモリ内に記憶されます。</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Git saved your sign-in for %1 in this computer&apos;s keychain. Notepatra never stores passwords or tokens itself.</source>
+        <translation>Git が %1 のサインインをこのコンピューターのキーチェーンに保存しました。Notepatra 自身がパスワードやトークンを保存することはありません。</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -8393,9 +8467,122 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
+    <name>GitHttpAuthDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+577"/>
+        <source>Sign in to %1</source>
+        <translation>%1 にサインイン</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Git server</source>
+        <translation>Git サーバー</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter your user name and personal access token (or password) for %1.</source>
+        <translation>%1 のユーザー名と個人用アクセストークン（またはパスワード）を入力してください。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Enter your user name and personal access token (or password) for %1 (%2).</source>
+        <translation>%1（%2）のユーザー名と個人用アクセストークン（またはパスワード）を入力してください。</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>User name</source>
+        <translation>ユーザー名</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>optional (%1)</source>
+        <translation>任意（%1）</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>User name:</source>
+        <translation>ユーザー名:</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Access token or password</source>
+        <translation>アクセストークンまたはパスワード</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Personal access token or password</source>
+        <translation>個人用アクセストークンまたはパスワード</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show</source>
+        <translation>表示</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the token as you type it.</source>
+        <translation>入力中のトークンを表示します。</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Access token:</source>
+        <translation>アクセストークン:</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open %1&apos;s Access Tokens page</source>
+        <translation>%1 のアクセストークンページを開く</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Remember it until I quit Notepatra (kept in memory only, never saved)</source>
+        <translation>Notepatra を終了するまで記憶する（メモリのみ、保存されません）</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Fetch, Pull and Push won&apos;t ask again until you quit. Quitting forgets it.</source>
+        <translation>終了するまで Fetch・Pull・Push で再度尋ねません。終了すると忘れます。</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Save in this computer&apos;s keychain (git credential manager)</source>
+        <translation>このコンピューターのキーチェーンに保存する（git 資格情報マネージャー）</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Hands the token to your system&apos;s git credential manager after sign-in succeeds. Notepatra never writes tokens to disk itself.</source>
+        <translation>サインイン成功後にトークンをシステムの git 資格情報マネージャーに渡します。Notepatra 自身がディスクに書き込むことはありません。</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t sign in: this connection fails.</source>
+        <translation>サインインしない：この接続は失敗します。</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sign in</source>
+        <translation>サインイン</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hand this user name and token to git for this connection.</source>
+        <translation>この接続のためにユーザー名とトークンを git に渡します。</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Paste your personal access token (or type your password).</source>
+        <translation>個人用アクセストークンを貼り付けるか、パスワードを入力してください。</translation>
+    </message>
+</context>
+<context>
     <name>GitMergeDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <location line="+474"/>
         <source>Couldn&apos;t see what %1 brings in: %2</source>
         <translation>%1 で取り込まれる内容を確認できませんでした: %2</translation>
     </message>
@@ -8705,7 +8892,7 @@ Open it anyway?</source>
 <context>
     <name>GitPassphraseDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="-577"/>
+        <location filename="../src/gittool_dialogs.cpp" line="-805"/>
         <source>Unlock SSH key</source>
         <translation>SSH キーのロックを解除</translation>
     </message>
@@ -8788,7 +8975,7 @@ Open it anyway?</source>
 <context>
     <name>GitResetDialog</name>
     <message>
-        <location line="+920"/>
+        <location line="+1148"/>
         <source>Reset to %1</source>
         <translation>%1 にリセット</translation>
     </message>
@@ -9028,7 +9215,7 @@ Open it anyway?</source>
 <context>
     <name>GitSsh</name>
     <message>
-        <location filename="../src/git_ssh.cpp" line="+667"/>
+        <location filename="../src/git_ssh.cpp" line="+737"/>
         <source>There is no server key to trust.</source>
         <translation>信頼するサーバーのキーがありません。</translation>
     </message>
@@ -9062,7 +9249,7 @@ Open it anyway?</source>
 <context>
     <name>GitSshKeyDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="-880"/>
+        <location filename="../src/gittool_dialogs.cpp" line="-953"/>
         <source>SSH key for this repository</source>
         <translation>このリポジトリの SSH キー</translation>
     </message>
@@ -9095,7 +9282,7 @@ Open it anyway?</source>
 <context>
     <name>GitSshKeyPicker</name>
     <message>
-        <location line="-338"/>
+        <location line="-493"/>
         <source>SSH key:</source>
         <translation>SSH キー:</translation>
     </message>
@@ -9189,7 +9376,7 @@ Open it anyway?</source>
 <context>
     <name>GitTagDialog</name>
     <message>
-        <location line="+1111"/>
+        <location line="+1339"/>
         <source>Tag %1</source>
         <translation>%1 にタグを付ける</translation>
     </message>
@@ -9232,7 +9419,7 @@ Open it anyway?</source>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-1337"/>
+        <location line="-1565"/>
         <source>Cancel</source>
         <translation>キャンセル</translation>
     </message>
@@ -9380,12 +9567,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3747"/>
+        <location line="+3779"/>
         <source>Fetch</source>
         <translation>フェッチ</translation>
     </message>
     <message>
-        <location line="-3746"/>
+        <location line="-3778"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>ファイルを変更せずに、サーバーに新しいコミットがあるか確認します (git fetch)。</translation>
     </message>
@@ -9396,25 +9583,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2068"/>
+        <location line="+2072"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>サーバーの新しいコミットをダウンロードし、このブランチにマージします (git pull)。</translation>
     </message>
     <message>
-        <location line="-2065"/>
+        <location line="-2069"/>
         <location line="+205"/>
-        <location line="+1851"/>
+        <location line="+1855"/>
         <source>Push (Upload)</source>
         <translation>プッシュ (アップロード)</translation>
     </message>
     <message>
-        <location line="-2055"/>
-        <location line="+2058"/>
+        <location line="-2059"/>
+        <location line="+2062"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>保存したバージョン (コミット) をサーバーにアップロードします (git push)。</translation>
     </message>
     <message>
-        <location line="-2056"/>
+        <location line="-2060"/>
         <source>Merge...</source>
         <translation>マージ...</translation>
     </message>
@@ -9598,13 +9785,13 @@ Open it anyway?</source>
     <message>
         <location line="+7"/>
         <location line="+291"/>
-        <location line="+2392"/>
+        <location line="+2396"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>先にこのフォルダーでバージョン管理をオンにしてください。</translation>
     </message>
     <message>
-        <location line="-2752"/>
+        <location line="-2756"/>
         <source>Upload it (push)</source>
         <translation>アップロード (プッシュ)</translation>
     </message>
@@ -9627,26 +9814,26 @@ Open it anyway?</source>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+3"/>
-        <location line="+2054"/>
+        <location line="+2058"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>中止</translation>
     </message>
     <message>
-        <location line="-2089"/>
+        <location line="-2093"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>停止して、すべてを以前の状態に戻します。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2078"/>
+        <location line="+2082"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>続行</translation>
     </message>
     <message>
-        <location line="-2086"/>
+        <location line="-2090"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>すべての競合を解決したら完了します。</translation>
     </message>
@@ -9717,34 +9904,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3282"/>
+        <location line="+3314"/>
         <source>Reword...</source>
         <translation>メッセージ変更...</translation>
     </message>
     <message>
-        <location line="-3282"/>
+        <location line="-3314"/>
         <source>Change the message of the selected commits.</source>
         <translation>選択したコミットのメッセージを変更します。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3281"/>
+        <location line="+3313"/>
         <source>Squash...</source>
         <translation>スカッシュ...</translation>
     </message>
     <message>
-        <location line="-3281"/>
+        <location line="-3313"/>
         <source>Join the selected commits into one.</source>
         <translation>選択したコミットを 1 つにまとめます。</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3280"/>
+        <location line="+3312"/>
         <source>Drop...</source>
         <translation>削除...</translation>
     </message>
     <message>
-        <location line="-3280"/>
+        <location line="-3312"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>選択したコミットをこのブランチから削除します。</translation>
     </message>
@@ -9761,12 +9948,12 @@ Open it anyway?</source>
     <message>
         <location line="-341"/>
         <location line="+453"/>
-        <location line="+1489"/>
+        <location line="+1493"/>
         <source>Changes</source>
         <translation>変更</translation>
     </message>
     <message>
-        <location line="-1486"/>
+        <location line="-1490"/>
         <source>Tick all</source>
         <translation>すべてチェック</translation>
     </message>
@@ -9806,12 +9993,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3160"/>
+        <location line="+3192"/>
         <source>Discard</source>
         <translation>破棄</translation>
     </message>
     <message>
-        <location line="-3149"/>
+        <location line="-3181"/>
         <source>Changed files</source>
         <translation>変更されたファイル</translation>
     </message>
@@ -9894,23 +10081,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2944"/>
+        <location line="+2976"/>
         <source>Revert</source>
         <translation>リバート</translation>
     </message>
     <message>
-        <location line="-2943"/>
+        <location line="-2975"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>このコミットを打ち消す新しいコミットを追加します。すでにサーバーにあるコミットにも安全に使えます。</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2946"/>
+        <location line="+2978"/>
         <source>Cherry-pick</source>
         <translation>チェリーピック</translation>
     </message>
     <message>
-        <location line="-2946"/>
+        <location line="-2978"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>このコミットの変更を自分のブランチにコピーします。</translation>
     </message>
@@ -9946,13 +10133,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2707"/>
+        <location line="+2739"/>
         <location line="+138"/>
         <source>Check out</source>
         <translation>チェックアウト</translation>
     </message>
     <message>
-        <location line="-2805"/>
+        <location line="-2837"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -9999,12 +10186,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2164"/>
+        <location line="+2196"/>
         <source>Restore this version</source>
         <translation>このバージョンを復元</translation>
     </message>
     <message>
-        <location line="-2163"/>
+        <location line="-2195"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>すべてのファイルをこのバージョンに戻します。現在の状態は先にバージョンとして保存されるので、何も失われません。</translation>
     </message>
@@ -10086,7 +10273,7 @@ Open it anyway?</source>
         <location line="-1354"/>
         <location line="+1362"/>
         <location line="+30"/>
-        <location line="+2175"/>
+        <location line="+2207"/>
         <location line="+136"/>
         <location line="+13"/>
         <location line="+5"/>
@@ -10094,7 +10281,7 @@ Open it anyway?</source>
         <translation>元に戻す</translation>
     </message>
     <message>
-        <location line="-4175"/>
+        <location line="-4207"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>この行でできること（右クリックと同じメニュー）</translation>
     </message>
@@ -10315,7 +10502,7 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+198"/>
+        <location line="+202"/>
         <source>Make the window taller to see this step&apos;s buttons.</source>
         <translation>この手順のボタンを表示するには、ウィンドウの高さを広げてください。</translation>
     </message>
@@ -10691,23 +10878,22 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+80"/>
-        <location line="+95"/>
+        <location line="+117"/>
         <source>Checking %1...</source>
         <translation>%1 を確認しています...</translation>
     </message>
     <message>
-        <location line="-79"/>
-        <location line="+92"/>
+        <location line="-100"/>
+        <location line="+115"/>
         <source>Connected. The repository is there and you can read it.</source>
         <translation>接続しました。リポジトリが存在し、読み取ることができます。</translation>
     </message>
     <message>
-        <location line="-90"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
-        <translation>サーバーへのサインインが必要です。HTTPS の場合は初回に git がトークンを尋ねます。SSH の場合は、公開鍵をアカウントに追加してください。</translation>
+        <translation type="vanished">サーバーへのサインインが必要です。HTTPS の場合は初回に git がトークンを尋ねます。SSH の場合は、公開鍵をアカウントに追加してください。</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-110"/>
         <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
         <translation>そのアドレスには何も見つかりませんでした。アドレスを確認し、リポジトリが存在してアクセス権があることを確かめてください。</translation>
     </message>
@@ -10717,12 +10903,12 @@ Open it anyway?</source>
         <translation>サーバーに接続できませんでした。インターネット接続とアドレスを確認してください。</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Adding %1...</source>
         <translation>%1 を追加しています...</translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+103"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
         <translation>まだ存在しないフォルダーを選んでください。そこにコピーが作成されます。</translation>
     </message>
@@ -10737,7 +10923,7 @@ Open it anyway?</source>
         <translation>クローン</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+46"/>
         <source>Turning on versions</source>
         <translation>バージョン管理をオンにしています</translation>
     </message>
@@ -10983,19 +11169,24 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>%1 への変更を破棄しますか? Notepatra が少なくとも 14 日間コピーを保存するので、[アクティビティ] の [元に戻す] で復元できます。</translation>
     </message>
     <message>
-        <location line="-3504"/>
-        <location line="+3316"/>
+        <location line="-3536"/>
+        <location line="+3348"/>
         <source>SSH key...</source>
         <translation>SSH キー...</translation>
     </message>
     <message>
-        <location line="-3433"/>
+        <location line="-3465"/>
         <source>Give this task the whole tab: the bar above and the guide go (%1; Esc brings them back).</source>
         <extracomment>%1 is the Focus shortcut, e.g. Ctrl+Alt+F.</extracomment>
         <translation>この作業にタブ全体を使います。上のバーとガイドが隠れます (%1。Esc キーで再び表示されます)。</translation>
     </message>
     <message>
-        <location line="+3435"/>
+        <location line="+2683"/>
+        <source>The server wants you to sign in. Paste an access token above and try again, or switch to SSH and add your public key.</source>
+        <translation>サーバーがサインインを求めています。上にアクセストークンを貼り付けて再試行するか、SSH に切り替えて公開鍵を追加してください。</translation>
+    </message>
+    <message>
+        <location line="+784"/>
         <source>Change address...</source>
         <translation>アドレスを変更...</translation>
     </message>
@@ -11216,7 +11407,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location line="+1384"/>
+        <location line="+1612"/>
         <source>Undo: %1</source>
         <translation>元に戻す: %1</translation>
     </message>
@@ -19445,7 +19636,7 @@ Sending…</source>
 <context>
     <name>TabManager</name>
     <message>
-        <location filename="../src/tabmanager.cpp" line="+117"/>
+        <location filename="../src/tabmanager.cpp" line="+147"/>
         <source>Close</source>
         <translation>閉じる</translation>
     </message>
@@ -20414,7 +20605,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+591"/>
+        <location filename="../src/main.cpp" line="+592"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>別の Notepatra が実行中ですが応答していません — 一時的なウィンドウを開きました。保存済みのセッションは変更されていません。</translation>
     </message>

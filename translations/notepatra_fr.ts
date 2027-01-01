@@ -3007,7 +3007,7 @@ Contexte&#xa0;: %3 jetons · Tarif&#xa0;: %4</translation>
 <context>
     <name>CompareDialog</name>
     <message>
-        <location filename="../src/compare.cpp" line="+1546"/>
+        <location filename="../src/compare.cpp" line="+1555"/>
         <source>Compare — %1 ↔ %2</source>
         <translation>Comparer — %1 ↔ %2</translation>
     </message>
@@ -3015,7 +3015,7 @@ Contexte&#xa0;: %3 jetons · Tarif&#xa0;: %4</translation>
 <context>
     <name>CompareWidget</name>
     <message>
-        <location line="-864"/>
+        <location line="-872"/>
         <source>Lock Editing</source>
         <translation>Verrouiller la modification</translation>
     </message>
@@ -3101,7 +3101,7 @@ Contexte&#xa0;: %3 jetons · Tarif&#xa0;: %4</translation>
         <translation>Ces fichiers diffèrent trop pour être comparés rapidement ligne par ligne&#xa0;; les modifications affichées ne sont peut-être pas l’ensemble le plus petit.</translation>
     </message>
     <message>
-        <location line="+258"/>
+        <location line="+266"/>
         <source>✓ Files are identical — %1 lines</source>
         <translation>✓ Les fichiers sont identiques — %1 lignes</translation>
     </message>
@@ -4431,13 +4431,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+337"/>
+        <location filename="../src/editor.cpp" line="+338"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1&#xa0;px, %2&#xa0;px</translation>
     </message>
     <message numerus="yes">
-        <location line="+529"/>
+        <location line="+530"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -5529,7 +5529,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+148"/>
+        <location filename="../src/fmtpanel.cpp" line="+149"/>
         <source>Show Diff</source>
         <translation>Afficher les différences</translation>
     </message>
@@ -5773,7 +5773,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+715"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+718"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
@@ -5806,7 +5806,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitConnectDialog</name>
     <message>
-        <location line="+515"/>
+        <location line="+670"/>
         <source>Clone a repository</source>
         <translation>Cloner un dépôt</translation>
     </message>
@@ -5872,13 +5872,49 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+15"/>
+        <location line="+299"/>
         <source>optional</source>
         <translation>facultatif</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-298"/>
+        <source>Your account user name, or leave blank when using a personal access token (GitLab uses oauth2, GitHub uses x-access-token).</source>
+        <translation>Votre nom d&apos;utilisateur, ou laissez vide avec un jeton d&apos;accès personnel (GitLab utilise oauth2, GitHub utilise x-access-token).</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>User name:</source>
         <translation>Nom d&apos;utilisateur&#xa0;:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Access token</source>
+        <translation>Jeton d&apos;accès</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>optional (access token)</source>
+        <translation>facultatif (jeton d&apos;accès)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Personal access token for private GitLab, GitHub or other HTTPS repositories. Never written to the remote URL or git config.</source>
+        <translation>Jeton d&apos;accès personnel pour les dépôts HTTPS privés GitLab, GitHub ou autres. Jamais écrit dans l&apos;URL distante ni dans la configuration git.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <translation>Afficher</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the access token as you type it.</source>
+        <translation>Afficher le jeton d&apos;accès pendant la saisie.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Access token:</source>
+        <translation>Jeton d&apos;accès :</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5887,13 +5923,21 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
-        <translation>Active le gestionnaire d&apos;identifiants git de votre système, qui conserve le mot de passe ou le jeton après la première utilisation. Notepatra ne le stocke jamais.</translation>
+        <source>Saves your sign-in to your system&apos;s git credential manager after it succeeds. Notepatra never stores tokens on disk itself.</source>
+        <translation>Enregistre votre connexion dans le gestionnaire d&apos;identifiants git du système après réussite. Notepatra n&apos;enregistre jamais de jetons sur le disque.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+16"/>
+        <source>Paste a personal access token above for private repositories, or leave it blank and Notepatra will ask when needed. Tokens are kept in memory only unless Remember me is ticked.</source>
+        <translation>Collez un jeton d&apos;accès personnel ci-dessus pour les dépôts privés, ou laissez vide et Notepatra le demandera au besoin. Les jetons restent en mémoire uniquement sauf si Se souvenir de moi est coché.</translation>
+    </message>
+    <message>
+        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
+        <translation type="vanished">Active le gestionnaire d&apos;identifiants git de votre système, qui conserve le mot de passe ou le jeton après la première utilisation. Notepatra ne le stocke jamais.</translation>
+    </message>
+    <message>
         <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
-        <translation>La plupart des hébergeurs demandent un jeton d&apos;accès au lieu de votre mot de passe. Git le demande au premier fetch ou push&#x202f;; Notepatra ne le voit ni ne le stocke jamais.</translation>
+        <translation type="vanished">La plupart des hébergeurs demandent un jeton d&apos;accès au lieu de votre mot de passe. Git le demande au premier fetch ou push&#x202f;; Notepatra ne le voit ni ne le stocke jamais.</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -5952,18 +5996,18 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+145"/>
+        <location line="+189"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location line="-143"/>
-        <location line="+145"/>
+        <location line="-187"/>
+        <location line="+189"/>
         <source>Close without changing anything.</source>
         <translation>Fermer sans rien modifier.</translation>
     </message>
     <message>
-        <location line="-144"/>
+        <location line="-188"/>
         <source>Clone</source>
         <translation>Cloner</translation>
     </message>
@@ -5993,7 +6037,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Donnez un nom au dépôt distant, par exemple origin.</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+117"/>
         <source>Paste an https:// or git@ address.</source>
         <translation>Collez une adresse https:// ou git@.</translation>
     </message>
@@ -6021,6 +6065,16 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Ouvrir la page d&apos;ajout de clé SSH de %1</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Open %1&apos;s Access Tokens page</source>
+        <translation>Ouvrir la page des jetons d&apos;accès de %1</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>optional (%1)</source>
+        <translation>facultatif (%1)</translation>
+    </message>
+    <message>
         <location line="+19"/>
         <source>Stop</source>
         <translation>Arrêter</translation>
@@ -6038,7 +6092,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation type="obsolete">Annuler</translation>
     </message>
     <message>
-        <location line="-910"/>
+        <location line="-1138"/>
         <source>Close this without changing anything.</source>
         <translation>Fermer sans rien modifier.</translation>
     </message>
@@ -6046,7 +6100,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitEngine</name>
     <message>
-        <location filename="../src/git_engine.cpp" line="+154"/>
+        <location filename="../src/git_engine.cpp" line="+155"/>
         <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
         <translation>L&apos;adresse contient un mot de passe, et Notepatra ne garde aucune copie des mots de passe&#xa0;: cette action ne peut donc pas être annulée ici. Modifiez l&apos;adresse dans les paramètres du serveur si nécessaire.</translation>
     </message>
@@ -6071,7 +6125,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>La phrase de passe de votre clé SSH n&apos;a pas été fournie, donc le serveur n&apos;a pas pu vous connecter. Réessayez et saisissez la phrase de passe de la clé.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
         <translation>La clé SSH du serveur n&apos;est pas encore approuvée sur cet ordinateur. Connectez-vous une fois depuis le terminal (ssh -T) pour l&apos;accepter, puis réessayez.</translation>
     </message>
@@ -6147,7 +6201,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Git indique&#xa0;: %1</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+149"/>
         <source>git could not be started</source>
         <translation>impossible de démarrer git</translation>
     </message>
@@ -6162,7 +6216,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>(annulé)</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+228"/>
         <source>it stopped with status %1</source>
         <translation>il s&apos;est arrêté avec le statut %1</translation>
     </message>
@@ -6262,9 +6316,9 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
-        <location line="+266"/>
+        <location line="+272"/>
         <location line="+90"/>
-        <location line="+2075"/>
+        <location line="+2081"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>Ce dossier n&apos;est pas un dépôt git.</translation>
@@ -6274,7 +6328,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation type="vanished">L&apos;opération lancée (%1) est toujours en cours&#xa0;: continuez-la ou interrompez-la.</translation>
     </message>
     <message>
-        <location line="-2766"/>
+        <location line="-2778"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>Le fichier de verrou de git %1 est toujours là. Si aucun programme git ne tourne, supprimez-le, puis continuez.</translation>
     </message>
@@ -6316,7 +6370,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Cela a déjà été annulé.</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+252"/>
         <source>Test the connection</source>
         <translation>Tester la connexion</translation>
     </message>
@@ -6326,7 +6380,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Saisissez une adresse de serveur.</translation>
     </message>
     <message numerus="yes">
-        <location line="+15"/>
+        <location line="+20"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>Le serveur n&apos;a pas répondu en %n seconde. Vérifiez l&apos;adresse et votre réseau, puis réessayez.</numerusform>
@@ -6881,7 +6935,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="+41"/>
         <location filename="../src/git_engine_undo.cpp" line="+514"/>
-        <location filename="../src/sqlfmtpanel.cpp" line="+303"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+304"/>
         <location line="+41"/>
         <source>Nothing was changed.</source>
         <translation>Rien n&apos;a été modifié.</translation>
@@ -6923,17 +6977,22 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation type="vanished">Version %1 restaurée</translation>
     </message>
     <message>
-        <location line="-3406"/>
+        <location line="-3518"/>
         <source>ssh won&apos;t use your SSH key: other people on this computer can read the key file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
         <translation>ssh refuse d&apos;utiliser votre clé SSH&#xa0;: d&apos;autres personnes sur cet ordinateur peuvent lire le fichier de clé. Choisissez la clé sous Clé SSH et appuyez sur Rendre privée (ou exécutez chmod 600 dessus), puis réessayez.</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+9"/>
+        <source>Sign-in was cancelled. Try again and enter your user name and access token.</source>
+        <translation>La connexion a été annulée. Réessayez en saisissant votre nom d&apos;utilisateur et votre jeton d&apos;accès.</translation>
+    </message>
+    <message>
+        <location line="+94"/>
         <source>The server&apos;s SSH key is not the one this computer trusted before. That can mean someone is between you and the server. Don&apos;t go on: ask whoever runs the server whether its key changed.</source>
         <translation>La clé SSH du serveur n&apos;est pas celle à laquelle cet ordinateur faisait confiance jusqu&apos;ici. Cela peut signifier que quelqu&apos;un s&apos;est placé entre vous et le serveur. Ne continuez pas&#xa0;: demandez à la personne qui gère le serveur si sa clé a changé.</translation>
     </message>
     <message>
-        <location line="+3324"/>
+        <location line="+3433"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>Vos fichiers ont retrouvé leur état de %1, enregistré comme nouvelle version. Les versions intermédiaires sont conservées.</translation>
     </message>
@@ -7532,7 +7591,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Renvoyer la branche %1 vers %2 sur %3.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Clone %1</source>
         <translation>Cloner %1</translation>
     </message>
@@ -7542,7 +7601,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Choisissez une adresse de dépôt et un dossier vide ou nouveau.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+30"/>
         <source>Clone</source>
         <translation>Clonage</translation>
     </message>
@@ -7635,6 +7694,21 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
         <translation>Rétablir le réglage de connexion précédent.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Save sign-in in keychain</source>
+        <translation>Enregistrer la connexion dans le trousseau</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Couldn&apos;t save your sign-in to this computer&apos;s keychain. Your token is still remembered in memory until you quit Notepatra.</source>
+        <translation>Impossible d&apos;enregistrer votre connexion dans le trousseau de cet ordinateur. Votre jeton reste mémorisé en mémoire jusqu&apos;à la fermeture de Notepatra.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Git saved your sign-in for %1 in this computer&apos;s keychain. Notepatra never stores passwords or tokens itself.</source>
+        <translation>Git a enregistré votre connexion pour %1 dans le trousseau de cet ordinateur. Notepatra ne stocke jamais de mots de passe ni de jetons.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -8477,9 +8551,122 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
 </context>
 <context>
+    <name>GitHttpAuthDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+577"/>
+        <source>Sign in to %1</source>
+        <translation>Se connecter à %1</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Git server</source>
+        <translation>Serveur Git</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter your user name and personal access token (or password) for %1.</source>
+        <translation>Saisissez votre nom d&apos;utilisateur et votre jeton d&apos;accès personnel (ou mot de passe) pour %1.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Enter your user name and personal access token (or password) for %1 (%2).</source>
+        <translation>Saisissez votre nom d&apos;utilisateur et votre jeton d&apos;accès personnel (ou mot de passe) pour %1 (%2).</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>User name</source>
+        <translation>Nom d&apos;utilisateur</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>optional (%1)</source>
+        <translation>facultatif (%1)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>User name:</source>
+        <translation>Nom d&apos;utilisateur :</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Access token or password</source>
+        <translation>Jeton d&apos;accès ou mot de passe</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Personal access token or password</source>
+        <translation>Jeton d&apos;accès personnel ou mot de passe</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show</source>
+        <translation>Afficher</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the token as you type it.</source>
+        <translation>Afficher le jeton pendant la saisie.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Access token:</source>
+        <translation>Jeton d&apos;accès :</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open %1&apos;s Access Tokens page</source>
+        <translation>Ouvrir la page des jetons d&apos;accès de %1</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Remember it until I quit Notepatra (kept in memory only, never saved)</source>
+        <translation>Mémoriser jusqu&apos;à la fermeture de Notepatra (en mémoire uniquement, jamais enregistré)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Fetch, Pull and Push won&apos;t ask again until you quit. Quitting forgets it.</source>
+        <translation>Fetch, Pull et Push ne le redemanderont pas jusqu&apos;à la fermeture. Quitter l&apos;efface.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Save in this computer&apos;s keychain (git credential manager)</source>
+        <translation>Enregistrer dans le trousseau de cet ordinateur (gestionnaire d&apos;identifiants git)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Hands the token to your system&apos;s git credential manager after sign-in succeeds. Notepatra never writes tokens to disk itself.</source>
+        <translation>Transmet le jeton au gestionnaire d&apos;identifiants git de votre système après connexion. Notepatra n&apos;écrit jamais de jetons sur le disque.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Cancel</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t sign in: this connection fails.</source>
+        <translation>Ne pas se connecter : cette connexion échoue.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sign in</source>
+        <translation>Se connecter</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hand this user name and token to git for this connection.</source>
+        <translation>Transmettre ce nom d&apos;utilisateur et ce jeton à git pour cette connexion.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Paste your personal access token (or type your password).</source>
+        <translation>Collez votre jeton d&apos;accès personnel (ou tapez votre mot de passe).</translation>
+    </message>
+</context>
+<context>
     <name>GitMergeDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <location line="+474"/>
         <source>Couldn&apos;t see what %1 brings in: %2</source>
         <translation>Impossible de voir ce que %1 apporte&#xa0;: %2</translation>
     </message>
@@ -8798,7 +8985,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitPassphraseDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="-577"/>
+        <location filename="../src/gittool_dialogs.cpp" line="-805"/>
         <source>Unlock SSH key</source>
         <translation>Déverrouiller la clé SSH</translation>
     </message>
@@ -8881,7 +9068,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitResetDialog</name>
     <message>
-        <location line="+920"/>
+        <location line="+1148"/>
         <source>Reset to %1</source>
         <translation>Réinitialiser sur %1</translation>
     </message>
@@ -9124,7 +9311,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitSsh</name>
     <message>
-        <location filename="../src/git_ssh.cpp" line="+667"/>
+        <location filename="../src/git_ssh.cpp" line="+737"/>
         <source>There is no server key to trust.</source>
         <translation>Il n&apos;y a aucune clé de serveur à laquelle faire confiance.</translation>
     </message>
@@ -9158,7 +9345,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitSshKeyDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="-880"/>
+        <location filename="../src/gittool_dialogs.cpp" line="-953"/>
         <source>SSH key for this repository</source>
         <translation>Clé SSH pour ce dépôt</translation>
     </message>
@@ -9191,7 +9378,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitSshKeyPicker</name>
     <message>
-        <location line="-338"/>
+        <location line="-493"/>
         <source>SSH key:</source>
         <translation>Clé SSH&#xa0;:</translation>
     </message>
@@ -9285,7 +9472,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitTagDialog</name>
     <message>
-        <location line="+1111"/>
+        <location line="+1339"/>
         <source>Tag %1</source>
         <translation>Étiqueter %1</translation>
     </message>
@@ -9328,7 +9515,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-1337"/>
+        <location line="-1565"/>
         <source>Cancel</source>
         <translation>Annuler</translation>
     </message>
@@ -9480,13 +9667,13 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3747"/>
+        <location line="+3779"/>
         <source>Fetch</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Fetch</translation>
     </message>
     <message>
-        <location line="-3746"/>
+        <location line="-3778"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>Vérifier si le serveur a de nouveaux commits sans modifier vos fichiers (git fetch).</translation>
     </message>
@@ -9497,25 +9684,25 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2068"/>
+        <location line="+2072"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>Télécharger les nouveaux commits du serveur et les fusionner dans cette branche (git pull).</translation>
     </message>
     <message>
-        <location line="-2065"/>
+        <location line="-2069"/>
         <location line="+205"/>
-        <location line="+1851"/>
+        <location line="+1855"/>
         <source>Push (Upload)</source>
         <translation>Push (envoyer)</translation>
     </message>
     <message>
-        <location line="-2055"/>
-        <location line="+2058"/>
+        <location line="-2059"/>
+        <location line="+2062"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>Envoyer vos versions enregistrées (commits) au serveur (git push).</translation>
     </message>
     <message>
-        <location line="-2056"/>
+        <location line="-2060"/>
         <source>Merge...</source>
         <translation>Fusionner...</translation>
     </message>
@@ -9701,13 +9888,13 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="+7"/>
         <location line="+291"/>
-        <location line="+2392"/>
+        <location line="+2396"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>Activez d&apos;abord les versions pour ce dossier.</translation>
     </message>
     <message>
-        <location line="-2752"/>
+        <location line="-2756"/>
         <source>Upload it (push)</source>
         <translation>L&apos;envoyer (push)</translation>
     </message>
@@ -9730,26 +9917,26 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+3"/>
-        <location line="+2054"/>
+        <location line="+2058"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>Interrompre</translation>
     </message>
     <message>
-        <location line="-2089"/>
+        <location line="-2093"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>Arrêter et tout remettre comme avant.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2078"/>
+        <location line="+2082"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>Continuer</translation>
     </message>
     <message>
-        <location line="-2086"/>
+        <location line="-2090"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>Terminer une fois tous les conflits résolus.</translation>
     </message>
@@ -9821,34 +10008,34 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3282"/>
+        <location line="+3314"/>
         <source>Reword...</source>
         <translation>Reformuler...</translation>
     </message>
     <message>
-        <location line="-3282"/>
+        <location line="-3314"/>
         <source>Change the message of the selected commits.</source>
         <translation>Modifier le message des commits sélectionnés.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3281"/>
+        <location line="+3313"/>
         <source>Squash...</source>
         <translation>Combiner...</translation>
     </message>
     <message>
-        <location line="-3281"/>
+        <location line="-3313"/>
         <source>Join the selected commits into one.</source>
         <translation>Joindre les commits sélectionnés en un seul.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3280"/>
+        <location line="+3312"/>
         <source>Drop...</source>
         <translation>Supprimer...</translation>
     </message>
     <message>
-        <location line="-3280"/>
+        <location line="-3312"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>Retirer les commits sélectionnés de cette branche.</translation>
     </message>
@@ -9865,12 +10052,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     <message>
         <location line="-341"/>
         <location line="+453"/>
-        <location line="+1489"/>
+        <location line="+1493"/>
         <source>Changes</source>
         <translation>Modifications</translation>
     </message>
     <message>
-        <location line="-1486"/>
+        <location line="-1490"/>
         <source>Tick all</source>
         <translation>Tout cocher</translation>
     </message>
@@ -9910,12 +10097,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3160"/>
+        <location line="+3192"/>
         <source>Discard</source>
         <translation>Abandonner</translation>
     </message>
     <message>
-        <location line="-3149"/>
+        <location line="-3181"/>
         <source>Changed files</source>
         <translation>Fichiers modifiés</translation>
     </message>
@@ -9999,24 +10186,24 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2944"/>
+        <location line="+2976"/>
         <source>Revert</source>
         <translation>Inverser</translation>
     </message>
     <message>
-        <location line="-2943"/>
+        <location line="-2975"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>Ajouter un nouveau commit qui annule celui-ci. Sans risque pour les commits déjà sur un serveur.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2946"/>
+        <location line="+2978"/>
         <source>Cherry-pick</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>Cherry-pick</translation>
     </message>
     <message>
-        <location line="-2946"/>
+        <location line="-2978"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>Copier les modifications de ce commit sur votre branche.</translation>
     </message>
@@ -10052,13 +10239,13 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2707"/>
+        <location line="+2739"/>
         <location line="+138"/>
         <source>Check out</source>
         <translation>Checkout</translation>
     </message>
     <message>
-        <location line="-2805"/>
+        <location line="-2837"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -10105,12 +10292,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2164"/>
+        <location line="+2196"/>
         <source>Restore this version</source>
         <translation>Restaurer cette version</translation>
     </message>
     <message>
-        <location line="-2163"/>
+        <location line="-2195"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>Ramener chaque fichier à cette version. Votre état actuel est d&apos;abord enregistré comme version&#xa0;: rien n&apos;est perdu.</translation>
     </message>
@@ -10192,7 +10379,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <location line="-1354"/>
         <location line="+1362"/>
         <location line="+30"/>
-        <location line="+2175"/>
+        <location line="+2207"/>
         <location line="+136"/>
         <location line="+13"/>
         <location line="+5"/>
@@ -10200,7 +10387,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location line="-4175"/>
+        <location line="-4207"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>Ce que vous pouvez faire avec cette ligne (le même menu que par un clic droit)</translation>
     </message>
@@ -10425,7 +10612,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         </translation>
     </message>
     <message>
-        <location line="+198"/>
+        <location line="+202"/>
         <source>Make the window taller to see this step&apos;s buttons.</source>
         <translation>Agrandissez la fenêtre en hauteur pour voir les boutons de cette étape.</translation>
     </message>
@@ -10805,23 +10992,22 @@ L&apos;ouvrir quand même&#x202f;?</translation>
     </message>
     <message>
         <location line="+80"/>
-        <location line="+95"/>
+        <location line="+117"/>
         <source>Checking %1...</source>
         <translation>Vérification de %1...</translation>
     </message>
     <message>
-        <location line="-79"/>
-        <location line="+92"/>
+        <location line="-100"/>
+        <location line="+115"/>
         <source>Connected. The repository is there and you can read it.</source>
         <translation>Connecté. Le dépôt existe et vous pouvez le lire.</translation>
     </message>
     <message>
-        <location line="-90"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
-        <translation>Le serveur vous demande de vous connecter. En HTTPS, git demande votre jeton la première fois&#x202f;; en SSH, ajoutez votre clé publique à votre compte.</translation>
+        <translation type="vanished">Le serveur vous demande de vous connecter. En HTTPS, git demande votre jeton la première fois&#x202f;; en SSH, ajoutez votre clé publique à votre compte.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-110"/>
         <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
         <translation>Rien trouvé à cette adresse. Vérifiez-la, ainsi que l&apos;existence du dépôt et vos droits d&apos;accès.</translation>
     </message>
@@ -10831,12 +11017,12 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Impossible de joindre le serveur. Vérifiez votre connexion Internet et l&apos;adresse.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Adding %1...</source>
         <translation>Ajout de %1...</translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+103"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
         <translation>Choisissez un dossier qui n&apos;existe pas encore&#x202f;; la copie y sera placée.</translation>
     </message>
@@ -10851,7 +11037,7 @@ L&apos;ouvrir quand même&#x202f;?</translation>
         <translation>Cloner</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+46"/>
         <source>Turning on versions</source>
         <translation>Activation des versions</translation>
     </message>
@@ -11097,19 +11283,24 @@ Basculer quand même&#x202f;? Notepatra garde d&apos;abord une copie de vos modi
         <translation>Jeter vos modifications de %1&#x202f;? Notepatra en garde une copie pendant au moins 14 jours&#xa0;: Annuler, dans Activité, les restaure.</translation>
     </message>
     <message>
-        <location line="-3504"/>
-        <location line="+3316"/>
+        <location line="-3536"/>
+        <location line="+3348"/>
         <source>SSH key...</source>
         <translation>Clé SSH...</translation>
     </message>
     <message>
-        <location line="-3433"/>
+        <location line="-3465"/>
         <source>Give this task the whole tab: the bar above and the guide go (%1; Esc brings them back).</source>
         <extracomment>%1 is the Focus shortcut, e.g. Ctrl+Alt+F.</extracomment>
         <translation>Donner tout l&apos;onglet à cette tâche&#xa0;: la barre du haut et le guide disparaissent (%1&#x202f;; Esc les fait revenir).</translation>
     </message>
     <message>
-        <location line="+3435"/>
+        <location line="+2683"/>
+        <source>The server wants you to sign in. Paste an access token above and try again, or switch to SSH and add your public key.</source>
+        <translation>Le serveur demande une connexion. Collez un jeton d&apos;accès ci-dessus et réessayez, ou passez à SSH et ajoutez votre clé publique.</translation>
+    </message>
+    <message>
+        <location line="+784"/>
         <source>Change address...</source>
         <translation>Modifier l&apos;adresse...</translation>
     </message>
@@ -11330,7 +11521,7 @@ Basculer quand même&#x202f;? Notepatra garde d&apos;abord une copie de vos modi
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location line="+1384"/>
+        <location line="+1612"/>
         <source>Undo: %1</source>
         <translation>Annuler&#xa0;: %1</translation>
     </message>
@@ -19628,7 +19819,7 @@ Envoi…</translation>
 <context>
     <name>TabManager</name>
     <message>
-        <location filename="../src/tabmanager.cpp" line="+117"/>
+        <location filename="../src/tabmanager.cpp" line="+147"/>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -20598,7 +20789,7 @@ Le téléchargement a été supprimé. Votre installation actuelle n&apos;est pa
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+591"/>
+        <location filename="../src/main.cpp" line="+592"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>Une autre instance de Notepatra est en cours d&apos;exécution mais ne répond pas — une fenêtre temporaire a été ouverte&#x202f;; votre session enregistrée n&apos;est pas modifiée.</translation>
     </message>

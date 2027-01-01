@@ -14,6 +14,7 @@
 #include <QCheckBox>
 #include <QClipboard>
 #include <QComboBox>
+#include <QDesktopServices>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFile>
@@ -1204,6 +1205,161 @@ void GitPassphraseDialog::install() {
     });
 }
 
+// ── HTTPS sign-in (Personal Access Token / password) ──────────────────
+
+GitHttpAuthDialog::GitHttpAuthDialog(QWidget *parent, std::shared_ptr<GitHttpAuthPrompt> prompt)
+    : QDialog(parent), m_prompt(std::move(prompt)) {
+    setObjectName(QStringLiteral("gitHttpAuthDialog"));
+    const GitHttpAuthRequest &req = m_prompt->request;
+    const GitHost::Info hostInfo = GitHost::detect(req.url);
+    const QString hostLabel = hostInfo.kind != GitHost::Kind::Server &&
+                                      hostInfo.kind != GitHost::Kind::None
+                                  ? GitHost::kindName(hostInfo.kind)
+                                  : req.host;
+    prepare(this, tr("Sign in to %1").arg(hostLabel.isEmpty() ? tr("Git server") : hostLabel));
+    auto *lay = new QVBoxLayout(this);
+    auto *intro = new QLabel(
+        req.purpose.isEmpty()
+            ? tr("Enter your user name and personal access token (or password) for %1.")
+                  .arg(req.host)
+            : tr("Enter your user name and personal access token (or password) for %1 (%2).")
+                  .arg(req.host, req.purpose));
+    intro->setTextFormat(Qt::PlainText);
+    intro->setWordWrap(true);
+    intro->setMinimumWidth(420);
+    lay->addWidget(intro);
+
+    auto *form = new QFormLayout;
+    form->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_user = new QLineEdit(req.userHint);
+    m_user->setObjectName(QStringLiteral("httpAuthUser"));
+    m_user->setAccessibleName(tr("User name"));
+    const QString defUser = GitHost::defaultTokenUser(hostInfo);
+    m_user->setPlaceholderText(tr("optional (%1)").arg(defUser));
+    form->addRow(tr("User name:"), m_user);
+
+    auto *tokRow = new QHBoxLayout;
+    m_token = new QLineEdit;
+    m_token->setObjectName(QStringLiteral("httpAuthToken"));
+    m_token->setEchoMode(QLineEdit::Password);
+    m_token->setAccessibleName(tr("Access token or password"));
+    m_token->setPlaceholderText(tr("Personal access token or password"));
+    tokRow->addWidget(m_token, 1);
+    auto *show = new QCheckBox(tr("Show"));
+    show->setObjectName(QStringLiteral("httpAuthShow"));
+    show->setToolTip(tr("Show the token as you type it."));
+    tokRow->addWidget(show);
+    form->addRow(tr("Access token:"), tokRow);
+    lay->addLayout(form);
+
+    const QUrl tokenPage = GitHost::tokenPage(hostInfo);
+    if (tokenPage.isValid()) {
+        auto *linkRow = new QHBoxLayout;
+        auto *btn = makeButton(
+            tr("Open %1's Access Tokens page").arg(GitHost::kindName(hostInfo.kind)));
+        btn->setObjectName(QStringLiteral("httpAuthTokenPage"));
+        btn->setToolTip(tokenPage.toString());
+        connect(btn, &QPushButton::clicked, this, [tokenPage]() {
+            QDesktopServices::openUrl(tokenPage);
+        });
+        linkRow->addWidget(btn);
+        linkRow->addStretch();
+        lay->addLayout(linkRow);
+    }
+
+    m_rememberSession = new QCheckBox(
+        tr("Remember it until I quit Notepatra (kept in memory only, never saved)"));
+    m_rememberSession->setObjectName(QStringLiteral("httpAuthRemember"));
+    m_rememberSession->setChecked(true);
+    m_rememberSession->setToolTip(
+        tr("Fetch, Pull and Push won't ask again until you quit. Quitting forgets it."));
+    lay->addWidget(m_rememberSession);
+
+    m_saveKeychain = new QCheckBox(tr("Save in this computer's keychain (git credential manager)"));
+    m_saveKeychain->setObjectName(QStringLiteral("httpAuthSaveKeychain"));
+    m_saveKeychain->setChecked(false);
+    m_saveKeychain->setToolTip(
+        tr("Hands the token to your system's git credential manager after sign-in succeeds. "
+           "Notepatra never writes tokens to disk itself."));
+    lay->addWidget(m_saveKeychain);
+
+    m_error = new QLabel;
+    m_error->setObjectName(QStringLiteral("httpAuthError"));
+    m_error->setWordWrap(true);
+    m_error->setStyleSheet(QStringLiteral("color: %1;").arg(gitUiPalette().error));
+    m_error->hide();
+    lay->addWidget(m_error);
+
+    auto *buttons = new QHBoxLayout;
+    buttons->addStretch();
+    auto *cancel = makeCancel(tr("Cancel"));
+    cancel->setObjectName(QStringLiteral("httpAuthCancel"));
+    cancel->setToolTip(tr("Don't sign in: this connection fails."));
+    auto *ok = makeButton(tr("Sign in"), QStringLiteral("primary"));
+    ok->setObjectName(QStringLiteral("httpAuthOk"));
+    ok->setToolTip(tr("Hand this user name and token to git for this connection."));
+    buttons->addWidget(cancel);
+    buttons->addWidget(ok);
+    lay->addLayout(buttons);
+
+    connect(show, &QCheckBox::toggled, this, [this](bool on) {
+        m_token->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password);
+    });
+    connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
+    connect(ok, &QPushButton::clicked, this, &GitHttpAuthDialog::signIn);
+    connect(this, &QDialog::rejected, this, [this]() { m_prompt->refuse(); });
+    QPointer<GitHttpAuthDialog> self(this);
+    m_prompt->onClosed = [self]() {
+        if (self)
+            self->reject();
+    };
+    if (m_user->text().isEmpty())
+        m_user->setFocus();
+    else
+        m_token->setFocus();
+    enterPresses(this, ok);
+}
+
+GitHttpAuthDialog::~GitHttpAuthDialog() {
+    m_prompt->onClosed = nullptr;
+    m_prompt->refuse();
+    if (m_token)
+        m_token->clear();
+}
+
+void GitHttpAuthDialog::signIn() {
+    QByteArray secret = m_token->text().toUtf8();
+    if (secret.isEmpty()) {
+        m_error->setText(tr("Paste your personal access token (or type your password)."));
+        m_error->show();
+        m_token->setFocus();
+        return;
+    }
+    m_prompt->answer(m_user->text().trimmed(), secret, m_rememberSession->isChecked(),
+                     m_saveKeychain->isChecked());
+    secret.fill('\0');
+    m_token->clear();
+    accept();
+}
+
+void GitHttpAuthDialog::install() {
+    GitAskpass::setHttpProvider([](std::shared_ptr<GitHttpAuthPrompt> prompt) {
+        QWidget *parent = QApplication::activeModalWidget();
+        if (!parent)
+            parent = QApplication::activeWindow();
+        if (!parent)
+            for (QWidget *w : QApplication::topLevelWidgets())
+                if (w->isVisible() && w->inherits("QMainWindow")) {
+                    parent = w;
+                    break;
+                }
+        auto *d = new GitHttpAuthDialog(parent, std::move(prompt));
+        d->open();
+        d->raise();
+        d->activateWindow();
+    });
+}
+
 GitSshKeyDialog::GitSshKeyDialog(QWidget *parent, const QString &current) : QDialog(parent) {
     setObjectName(QStringLiteral("gitSshKeyDialog"));
     prepare(this, tr("SSH key for this repository"));
@@ -1302,18 +1458,47 @@ GitConnectDialog::GitConnectDialog(QWidget *parent, Mode mode, const QString &su
     m_user = new QLineEdit;
     m_user->setObjectName(QStringLiteral("httpsUser"));
     m_user->setPlaceholderText(tr("optional"));
+    m_user->setToolTip(tr("Your account user name, or leave blank when using a personal access "
+                          "token (GitLab uses oauth2, GitHub uses x-access-token)."));
     hl->addRow(tr("User name:"), m_user);
+    auto *tokRow = new QHBoxLayout;
+    m_token = new QLineEdit;
+    m_token->setObjectName(QStringLiteral("httpsToken"));
+    m_token->setEchoMode(QLineEdit::Password);
+    m_token->setAccessibleName(tr("Access token"));
+    m_token->setPlaceholderText(tr("optional (access token)"));
+    m_token->setToolTip(tr("Personal access token for private GitLab, GitHub or other HTTPS "
+                           "repositories. Never written to the remote URL or git config."));
+    tokRow->addWidget(m_token, 1);
+    auto *showToken = new QCheckBox(tr("Show"));
+    showToken->setObjectName(QStringLiteral("httpsTokenShow"));
+    showToken->setToolTip(tr("Show the access token as you type it."));
+    tokRow->addWidget(showToken);
+    connect(showToken, &QCheckBox::toggled, this, [this](bool on) {
+        m_token->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password);
+    });
+    hl->addRow(tr("Access token:"), tokRow);
     m_remember = new QCheckBox(tr("Remember me on this computer"));
     m_remember->setObjectName(QStringLiteral("rememberMe"));
-    m_remember->setToolTip(tr("Turns on your system's git credential manager, which keeps the "
-                              "password or token after the first use. Notepatra never stores "
-                              "it."));
+    m_remember->setToolTip(tr("Saves your sign-in to your system's git credential manager after "
+                              "it succeeds. Notepatra never stores tokens on disk itself."));
     hl->addRow(QString(), m_remember);
+    auto *tokPageRow = new QHBoxLayout;
+    m_tokenPageBtn = makeButton(QString());
+    m_tokenPageBtn->setObjectName(QStringLiteral("openTokenPage"));
+    connect(m_tokenPageBtn, &QPushButton::clicked, this, [this]() {
+        const QUrl page = GitHost::tokenPage(GitHost::detect(m_url->text()));
+        if (page.isValid())
+            emit openUrlRequested(page);
+    });
+    tokPageRow->addWidget(m_tokenPageBtn);
+    tokPageRow->addStretch();
+    hcol->addLayout(tokPageRow);
     // Under the form, not in a row: a form row's wrapped text can be laid
     // out taller than its lines (seen in Japanese).
-    hcol->addWidget(mutedLabel(tr("Most hosts want an access token instead of your "
-                                  "password. Git asks for it the first time you fetch or "
-                                  "push; Notepatra never sees or stores it.")));
+    hcol->addWidget(mutedLabel(tr("Paste a personal access token above for private repositories, "
+                                  "or leave it blank and Notepatra will ask when needed. "
+                                  "Tokens are kept in memory only unless Remember me is ticked.")));
     lay->addWidget(m_httpsBox);
 
     // SSH details
@@ -1455,6 +1640,11 @@ QString GitConnectDialog::remoteName() const {
     return m_name ? m_name->text().trimmed() : QString();
 }
 
+GitConnectDialog::~GitConnectDialog() {
+    if (m_token)
+        m_token->clear();
+}
+
 QString GitConnectDialog::url() const {
     return m_url->text().trimmed();
 }
@@ -1472,6 +1662,35 @@ bool GitConnectDialog::isHttps() const {
 
 bool GitConnectDialog::rememberMe() const {
     return isHttps() && m_remember->isChecked();
+}
+
+QString GitConnectDialog::httpUser() const {
+    return m_user ? m_user->text().trimmed() : QString();
+}
+
+QByteArray GitConnectDialog::accessToken() const {
+    return m_token ? m_token->text().toUtf8() : QByteArray();
+}
+
+GitHttpAuth GitConnectDialog::httpAuth() const {
+    GitHttpAuth auth;
+    if (!isHttps())
+        return auth;
+    auth.user = httpUser();
+    auth.secret = accessToken();
+    auth.rememberSession = true;
+    auth.saveKeychain = rememberMe();
+    return auth;
+}
+
+void GitConnectDialog::setHttpUser(const QString &user) {
+    if (m_user)
+        m_user->setText(user);
+}
+
+void GitConnectDialog::setAccessToken(const QString &token) {
+    if (m_token)
+        m_token->setText(token);
 }
 
 QString GitConnectDialog::cloneTarget() const {
@@ -1530,6 +1749,16 @@ void GitConnectDialog::updateDetection() {
     m_keyPageBtn->setVisible(page.isValid());
     m_keyPageBtn->setText(tr("Open %1's Add SSH key page").arg(GitHost::kindName(i.kind)));
     m_keyPageBtn->setToolTip(page.toString());
+    const QUrl tokPage = GitHost::tokenPage(i);
+    m_tokenPageBtn->setVisible(tokPage.isValid());
+    m_tokenPageBtn->setText(tr("Open %1's Access Tokens page").arg(GitHost::kindName(i.kind)));
+    m_tokenPageBtn->setToolTip(tokPage.toString());
+    if (m_user) {
+        const QString defUser = GitHost::defaultTokenUser(i);
+        m_user->setPlaceholderText(i.kind == GitHost::Kind::None || local
+                                       ? tr("optional")
+                                       : tr("optional (%1)").arg(defUser));
+    }
 }
 
 void GitConnectDialog::showResult(const QString &text, const QString &kind) {

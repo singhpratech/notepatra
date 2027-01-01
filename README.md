@@ -44,16 +44,16 @@
 <!-- The "What's new" box always names the CURRENT release: scripts/stale-text-check.sh fails
      when its version differs from project(Notepatra VERSION ...) in CMakeLists.txt.
      Replace the bullets from release_notes/v<version>.md on every release. -->
-## What's new in v0.1.143
+## What's new in v0.1.144
 
-> **Tahni redesigned for laptop screens: one task at a time, Focus, and a ⋯ menu on every row; Trust this server? for GitLab and any server met for the first time; type the word before anything is deleted or undone.**
+> **Tahni on Windows: SSH key passphrases and GitLab first-contact trust now work; HTTPS Personal Access Token sign-in works for GitHub, GitLab, Bitbucket, Gitea/Forgejo, Azure DevOps, and any HTTPS Git server.**
 >
-> - **One task at a time.** Tahni's Full mode picks History, Changes, Branches, Connect, Terminal or Activity in a row at the top, each with the whole width. Focus (`Ctrl+Alt+F`, `⌘⌥⇧F` on macOS) gives the task the whole tab.
-> - **Trust this server?** When ssh doesn't know a server yet, Tahni shows its key's fingerprint and asks. GitLab.com and GitHub.com keys are checked against their published fingerprints, and a changed key is refused.
-> - **Type the word.** Discard, Delete branch, Delete tag and every other action that throws work away asks you to type `delete`; Undo asks for `undo` and shows what it puts back first.
-> - **See it first, keep it longer.** Commit says what it will do, Merge lists the commits it brings in, and discarded work is kept for at least 14 days.
+> - **Windows SSH & GitLab fixed.** Host-key scanning (`Trust this server?`) and askpass now resolve Git for Windows' `usr/bin/ssh.exe` and `usr/bin/ssh-keyscan.exe`, handle `C:\Program Files\Notepatra\` via Windows 8.3 short paths, preserve spaces in Windows `known_hosts` paths, and flush the named pipe cleanly.
+> - **HTTPS Personal Access Token sign-in.** Connect and Clone now include a masked **Access token** box (with Show toggle and a direct link to the host's Access Tokens page), and Fetch, Pull, Push, Test connection, and Clone open **Sign in to Git server** (`GIT_ASKPASS`) whenever an HTTPS server asks for credentials.
+> - **Zero token leaks.** Tokens travel over a private one-time channel (never stored in remote URLs, `.git/config`, or activity logs), wipe from memory after use, optionally save to git's system credential helper, and evict automatically on HTTP 401/403 errors.
+> - **End-to-end Clone & Connect tests.** Real local authenticated `git-http-backend` server tests cover Test connection, Clone, Connect, Fetch, Push, wrong-token eviction, Cancel, and spaced Windows paths.
 >
-> [Release notes for v0.1.143](release_notes/v0.1.143.md) · [CHANGELOG](CHANGELOG.md) · [Download](https://github.com/singhpratech/notepatra/releases/latest)
+> [Release notes for v0.1.144](release_notes/v0.1.144.md) · [CHANGELOG](CHANGELOG.md) · [Download](https://github.com/singhpratech/notepatra/releases/latest)
 
 ---
 
@@ -69,7 +69,7 @@ Not a port. Not a wrapper. Something new — **for everyone**.
 
 I asked: **what would a small native code editor look like if it was built today, in 2026, when AI is part of every developer's workflow, and ran natively on Linux + macOS + Windows from one codebase?**
 
-The answer: a small native executable — up to ~23 MB bare (23.7 MB on Linux x64, 17.0 MB on macOS, 16.4 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.143 downloads: 10.0 MB Linux x64 (tarball, Qt from the system), 33.9 MB on macOS (DMG with bundled Qt), 37.1–55.6 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
+The answer: a small native executable — up to ~23 MB bare (23.7 MB on Linux x64, 17.0 MB on macOS, 16.4 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.144 downloads: 10.0 MB Linux x64 (tarball, Qt from the system), 33.9 MB on macOS (DMG with bundled Qt), 37.1–55.6 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
 
 Notepatra started on Linux — because that's where the gap was. But great tools shouldn't have borders. **Notepatra runs on Linux, Windows, and macOS.** Same codebase. Same features. No one gets left behind.
 
@@ -203,7 +203,7 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 | Sublime Text | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | $99 |
 | Kate | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓<sup>‡</sup> | Nightly | ✓ |
 
-> \* *Linux x64 download for v0.1.143 (Qt comes from the system). The macOS DMG (33.9 MB) and Windows MSI (55.6 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
+> \* *Linux x64 download for v0.1.144 (Qt comes from the system). The macOS DMG (33.9 MB) and Windows MSI (55.6 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
 
 ---
 
@@ -221,9 +221,9 @@ irm https://notepatra.org/install.ps1 | iex
 
 That's it. The script detects your OS, downloads the right build, **verifies its SHA-256 and refuses to install on a mismatch**, adds Notepatra to PATH and creates shortcuts.
 
-### Or download manually — [Latest release: v0.1.143](https://github.com/singhpratech/notepatra/releases/latest)
+### Or download manually — [Latest release: v0.1.144](https://github.com/singhpratech/notepatra/releases/latest)
 
-Latest v0.1.143 download sizes:
+Latest v0.1.144 download sizes:
 
 | Platform | Download | Size | What's inside |
 |---|---|---|---|
@@ -290,9 +290,9 @@ Notepatra follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic 
      guide/RELEASES.md, and keeps only the newest three rows in this table. -->
 | Version | Date | Highlights |
 |---|---|---|
+| [**v0.1.144**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.144) | 2026-12-31 | **Tahni on Windows: SSH key passphrases and GitLab first-contact trust now work; HTTPS Personal Access Token sign-in works for GitHub, GitLab, Bitbucket, Gitea/Forgejo, Azure DevOps, and any HTTPS Git server, with built-in Connect/Clone token fields and end-to-end Clone/Connect auth tests.** |
 | [**v0.1.143**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.143) | 2026-12-30 | **Tahni redesigned for laptop screens: one task at a time, Focus, and a ⋯ menu on every row; Trust this server? for GitLab and any server met for the first time; type the word before anything is deleted or undone, and discarded work kept for at least 14 days.** |
 | [**v0.1.142**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.142) | 2026-12-28 | **Tahni signs in with the SSH key you choose, from any folder, and asks for its passphrase; quantum-safe passwords and passphrases; and Insert in the Password Generator always opens a new tab.** |
-| [**v0.1.141**](https://github.com/singhpratech/notepatra/releases/tag/v0.1.141) | 2026-12-27 | **Tahni, the Git™ client built into Notepatra, with Undo for every action; Word and Excel compare; AI agents that can run your project's commands with your approval; the MCP server grows to 136 tools; and big files that stay fast.** |
 
 Every release since v0.1.0 is in **[guide/RELEASES.md](guide/RELEASES.md)**; every change is in the [CHANGELOG](CHANGELOG.md) and on the [version history at notepatra.org](https://notepatra.org#versions).
 

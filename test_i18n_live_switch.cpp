@@ -320,7 +320,11 @@ struct Surfaces {
 
 Surfaces open(MainWindow &mw) {
     Surfaces s;
-    mw.resize(1280, 860);
+    // Large enough that Tahni with AI dock + Function List + Search Results
+    // + On-Screen Keyboard all open stays away from fitPanes()'s narrow-screen
+    // slim-guide cliff across language splitter-width differences (e.g. Hindi
+    // vs English on macOS).
+    mw.resize(1440, 960);
     mw.show();
     mw.runStartupNow();
     pump();

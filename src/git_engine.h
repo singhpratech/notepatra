@@ -188,6 +188,18 @@ struct GitIdentity {
     QJsonObject toJson() const;
 };
 
+// Optional HTTPS sign-in supplied by the user in Clone / Connect (memory only,
+// never written to remote URLs, .git/config, or the activity log).
+struct GitHttpAuth {
+    QString user;
+    QByteArray secret; // Personal Access Token or password
+    bool rememberSession = true;
+    bool saveKeychain = false;
+    bool isEmpty() const {
+        return user.isEmpty() && secret.isEmpty();
+    }
+};
+
 // One commit of a history rewrite, in the new order (oldest first).
 struct GitRewriteStep {
     enum Op { Pick, Reword, Squash, Drop, Split };
@@ -248,7 +260,7 @@ class GitEngine : public QObject {
     // forClone: for a new repository, so the global ssh settings apply (as
     // clone() uses them), not those of the repository this engine has open.
     void testRemote(const QString &urlOrRemote, Done done, const QString &sshKey = QString(),
-                    bool forClone = false);
+                    bool forClone = false, const GitHttpAuth &httpAuth = GitHttpAuth());
     // The SSH key core.sshCommand names (its -i file, "" when ssh picks),
     // and the command itself.
     void sshKey(std::function<void(const QString &keyPath, const QString &command)> done);
@@ -327,7 +339,7 @@ class GitEngine : public QObject {
     // The outcome's data.root names the new repository. sshKey: sign in
     // with this private key file, and keep using it in the new repository.
     void clone(const QString &url, const QString &targetDir, GitSource src, Done done,
-               const QString &sshKey = QString());
+               const QString &sshKey = QString(), const GitHttpAuth &httpAuth = GitHttpAuth());
     // `git init` in dir (no repository needed). data.root/git_dir name the
     // new repository; the entry goes into its activity log.
     void init(const QString &dir, GitSource src, Done done);
@@ -337,6 +349,10 @@ class GitEngine : public QObject {
                      Done done);
     // "Remember me": credential.helper = the platform's keychain helper.
     void setupCredentialHelper(GitSource src, Done done);
+    // Saves an HTTPS username + access token via `git credential approve`
+    // (system keychain / git credential helper; never logged or stored by Notepatra).
+    void saveHttpCredential(const QString &url, const QString &username, const QByteArray &secret,
+                            GitSource src, Done done);
     // This repository signs in over SSH with keyPath (core.sshCommand
     // "ssh -i <key> -o IdentitiesOnly=yes"); "" = let ssh pick again.
     void setSshKey(const QString &keyPath, GitSource src, Done done);

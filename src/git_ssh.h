@@ -63,6 +63,14 @@ bool askpassCapable(const QString &sshCommand);
 // The key named in ssh's "Enter passphrase for key '…': " prompt, "" for
 // any other prompt (host keys, passwords, PINs).
 QString promptKey(const QString &prompt);
+// git's GIT_ASKPASS prompt: "Username for 'https://…':" or
+// "Password for 'https://…':". Returns false for anything else.
+bool httpPrompt(const QString &prompt, bool *isPassword, QString *url);
+// First usable path from ssh -G's userknownhostsfile value, preserving
+// spaces inside a Windows user folder and expanding ~/ and MSYS2 /c/ paths.
+QString firstKnownHostsFile(const QString &sshConfigValue);
+// Expands ~/ and (on Windows) MSYS2 /c/... paths to native Qt form.
+QString normalizeKeyPath(const QString &path);
 
 // ── A server this computer hasn't met ("Trust this server?") ───────────
 // ssh stops at "Host key verification failed" before any passphrase. Tahni
@@ -130,9 +138,33 @@ class GitAskpassPrompt {
     bool m_open = true;
 };
 
+struct GitHttpAuthRequest {
+    QString url;      // scrubbed http(s) URL (no user/pass)
+    QString host;     // host name ("gitlab.com", "github.com", ...)
+    QString userHint; // username already in URL or remembered, if any
+    QString purpose;  // the action that needs it ("Clone ...", "Push to origin")
+};
+
+// One HTTPS sign-in question from git (GIT_ASKPASS), answered once with both
+// username and access token / password so git's Username + Password prompts
+// show a single dialog.
+class GitHttpAuthPrompt {
+  public:
+    GitHttpAuthRequest request;
+    void answer(const QString &username, const QByteArray &secret, bool rememberSession,
+                bool saveKeychain);
+    void refuse();
+    bool isOpen() const;
+    std::function<void()> onClosed;
+
+    std::function<void(bool, const QString &, const QByteArray &, bool, bool)> m_reply;
+    bool m_open = true;
+};
+
 class GitAskpass {
   public:
     using Provider = std::function<void(std::shared_ptr<GitAskpassPrompt>)>;
+    using HttpProvider = std::function<void(std::shared_ptr<GitHttpAuthPrompt>)>;
     // GUI thread. program: a binary whose main() calls runClient() when
     // isClientInvocation() (Notepatra's main.cpp, or a test's). Until this
     // is called, or when the local server can't start, ssh runs in batch
@@ -141,6 +173,8 @@ class GitAskpass {
     // Who asks the user (Tahni's passphrase dialog). Without one, every
     // prompt is refused.
     static void setProvider(Provider provider);
+    // Who asks the user for HTTPS username + access token (Tahni's sign-in dialog).
+    static void setHttpProvider(HttpProvider provider);
     static void disable();
     static bool enabled();
 
@@ -152,11 +186,28 @@ class GitAskpass {
     // The key the job's ssh command names (-i): ssh cuts the path in its
     // prompt at 100 bytes, so a cut-off prompt is matched back to this.
     static void setTicketKey(const QString &token, const QString &keyPath);
+    // Pre-supplied HTTPS credentials (e.g. typed into the Clone / Connect
+    // dialog) for this job's scope. Kept in memory only; wiped on closeTicket.
+    static void setTicketHttpAuth(const QString &token, const QString &url,
+                                  const QString &username, const QByteArray &secret,
+                                  bool rememberSession, bool saveKeychain);
+    // If the user asked to save the HTTPS credential to the system keychain
+    // during this job, extracts it (once) so the caller can pass it to
+    // `git credential approve` after the network command succeeds.
+    static bool takeTicketSaveKeychain(const QString &token, QString *url, QString *username,
+                                       QByteArray *secret);
     static QList<QPair<QString, QString>> env(const QString &token);
+    static QList<QPair<QString, QString>> httpEnv(const QString &token);
     static bool waiting(const QString &token);
     static bool declined(const QString &token);
 
     static bool hasRemembered(const QString &keyPath);
+    static void rememberHttp(const QString &url, const QString &username,
+                             const QByteArray &secret);
+    static bool hasRememberedHttp(const QString &url);
+    static void forgetHttp(const QString &url);
+    // Evicts any remembered HTTP credential used by this ticket (e.g. after 401/403).
+    static void forgetTicketHttp(const QString &token);
     static void forgetAll();
 
     // Client mode: main() runs this before anything else.

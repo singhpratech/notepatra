@@ -19,6 +19,7 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
+#include <QUrl>
 #include <QtEndian>
 
 #include <cstdio>
@@ -460,31 +461,40 @@ bool honoursAskpassRequire(const QString &versionText) {
 }
 
 #ifdef Q_OS_WIN
-// Git for Windows' own ssh, which a bare "ssh" in its shell runs:
-// <root>/usr/bin/ssh.exe, <root> from `git --exec-path`
+// Git for Windows' own OpenSSH tools (ssh.exe, ssh-keyscan.exe), which live
+// in <root>/usr/bin/ — NOT on Windows PATH. Derived from `git --exec-path`
 // (<root>/mingw64/libexec/git-core; scoop and choco shims included).
-static QString gitForWindowsSsh() {
+static QString gitForWindowsTool(const QString &toolName) {
     static QMutex mu;
-    static QString found;
+    static QString usrBin;
     static bool looked = false;
     QMutexLocker lock(&mu);
-    if (looked)
-        return found;
-    QProcess p;
-    p.start(QStringLiteral("git"), {QStringLiteral("--exec-path")});
-    p.closeWriteChannel();
-    if (p.waitForStarted(5000) && p.waitForFinished(5000) &&
-        p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0) {
-        looked = true;
-        const QString exec = QString::fromLocal8Bit(p.readAllStandardOutput()).trimmed();
-        const QString ssh = QDir::cleanPath(exec + QStringLiteral("/../../../usr/bin/ssh.exe"));
-        if (!exec.isEmpty() && QFileInfo(ssh).isExecutable())
-            found = ssh;
-    } else if (p.state() != QProcess::NotRunning) {
-        p.kill();
-        p.waitForFinished(1000);
+    if (!looked) {
+        QProcess p;
+        p.start(QStringLiteral("git"), {QStringLiteral("--exec-path")});
+        p.closeWriteChannel();
+        if (p.waitForStarted(5000) && p.waitForFinished(5000) &&
+            p.exitStatus() == QProcess::NormalExit && p.exitCode() == 0) {
+            looked = true;
+            const QString exec = QString::fromLocal8Bit(p.readAllStandardOutput()).trimmed();
+            if (!exec.isEmpty()) {
+                for (const char *rel : {"/../../../usr/bin", "/../../usr/bin"}) {
+                    const QString cand = QDir::cleanPath(exec + QLatin1String(rel));
+                    if (QFileInfo(cand + QLatin1String("/ssh.exe")).isExecutable()) {
+                        usrBin = cand;
+                        break;
+                    }
+                }
+            }
+        } else if (p.state() != QProcess::NotRunning) {
+            p.kill();
+            p.waitForFinished(1000);
+        }
     }
-    return found;
+    if (usrBin.isEmpty())
+        return QString();
+    const QString path = usrBin + QLatin1Char('/') + toolName;
+    return QFileInfo(path).isExecutable() ? path : QString();
 }
 #endif
 
@@ -499,7 +509,7 @@ bool askpassCapable(const QString &sshCommand) {
 #ifdef Q_OS_WIN
     if (exe.compare(QLatin1String("ssh"), Qt::CaseInsensitive) == 0 ||
         exe.compare(QLatin1String("ssh.exe"), Qt::CaseInsensitive) == 0) {
-        const QString own = gitForWindowsSsh();
+        const QString own = gitForWindowsTool(QStringLiteral("ssh.exe"));
         if (!own.isEmpty())
             exe = own;
     }
@@ -532,11 +542,71 @@ bool askpassCapable(const QString &sshCommand) {
     return ok;
 }
 
+QString normalizeKeyPath(const QString &pathIn) {
+    QString p = pathIn.trimmed();
+    if (p.isEmpty())
+        return p;
+#ifdef Q_OS_WIN
+    // Git for Windows' MSYS2 ssh names a key /c/Users/...
+    static const QRegularExpression drive(QStringLiteral("^/([A-Za-z])/"));
+    const QRegularExpressionMatch dm = drive.match(p);
+    if (dm.hasMatch())
+        p = dm.captured(1).toUpper() + QStringLiteral(":/") + p.mid(3);
+    p = QDir::fromNativeSeparators(p);
+#endif
+    if (p.startsWith(QLatin1String("~/")) || p.startsWith(QLatin1String("~\\")))
+        p = QDir::homePath() + QLatin1Char('/') + p.mid(2);
+    return p;
+}
+
+QString firstKnownHostsFile(const QString &val) {
+    const QString s = val.trimmed();
+    if (s.isEmpty())
+        return QString();
+    QString first;
+    if (s.startsWith(QLatin1Char('"'))) {
+        const int end = s.indexOf(QLatin1Char('"'), 1);
+        first = end > 1 ? s.mid(1, end - 1) : s.mid(1);
+    } else {
+        // ssh -G separates multiple UserKnownHostsFile entries with spaces,
+        // e.g. "~/.ssh/known_hosts ~/.ssh/known_hosts2" or
+        // "C:\Users\First Last\.ssh\known_hosts C:\Users\First Last\.ssh\known_hosts2".
+        // Split only at whitespace that starts a new path root so spaces inside
+        // a Windows user folder survive intact.
+        static const QRegularExpression nextEntry(
+            QStringLiteral("\\s+(?=\"|~/|/|~\\\\|[A-Za-z]:[/\\\\])"));
+        const QRegularExpressionMatch m = nextEntry.match(s);
+        first = m.hasMatch() ? s.left(m.capturedStart()).trimmed() : s;
+    }
+    first = normalizeKeyPath(first);
+    if (first == QLatin1String("/dev/null") ||
+        first.compare(QLatin1String("none"), Qt::CaseInsensitive) == 0)
+        return QString();
+    return first;
+}
+
 QString promptKey(const QString &prompt) {
+    // OpenSSH sends "Enter passphrase for key '<path>': " (or older/quoted
+    // variants, optionally with "(again)"). Never match host-key prompts or
+    // server password prompts ("user@host's password:").
     static const QRegularExpression re(
-        QStringLiteral("^Enter passphrase for key '(.+)':\\s*$"));
+        QStringLiteral("^Enter passphrase for (?:key )?['\"](.+)['\"](?:\\s*\\(again\\))?:\\s*$"));
     const QRegularExpressionMatch m = re.match(prompt.trimmed() + QLatin1Char(' '));
     return m.hasMatch() ? m.captured(1) : QString();
+}
+
+bool httpPrompt(const QString &prompt, bool *isPassword, QString *url) {
+    static const QRegularExpression re(
+        QStringLiteral("^(Username|Password) for '(https?://[^']+)':\\s*$"),
+        QRegularExpression::CaseInsensitiveOption);
+    const QRegularExpressionMatch m = re.match(prompt.trimmed() + QLatin1Char(' '));
+    if (!m.hasMatch())
+        return false;
+    if (isPassword)
+        *isPassword = m.captured(1).compare(QLatin1String("Password"), Qt::CaseInsensitive) == 0;
+    if (url)
+        *url = m.captured(2);
+    return true;
 }
 
 // ── A server this computer hasn't met ──────────────────────────────────
@@ -751,7 +821,13 @@ void scanHost(const QString &url, QObject *context, std::function<void(const Hos
                                  "GitSsh", "The server didn't answer with an SSH key. Check the "
                                            "address and your connection."));
                          });
-        ks->start(QStringLiteral("ssh-keyscan"),
+        QString keyscanExe = QStringLiteral("ssh-keyscan");
+#ifdef Q_OS_WIN
+        const QString gfwKs = gitForWindowsTool(QStringLiteral("ssh-keyscan.exe"));
+        if (!gfwKs.isEmpty())
+            keyscanExe = gfwKs;
+#endif
+        ks->start(keyscanExe,
                   {QStringLiteral("-T"), QStringLiteral("8"), QStringLiteral("-p"),
                    QString::number(scan->port), QStringLiteral("-t"),
                    QStringLiteral("ed25519,ecdsa,rsa"), QStringLiteral("--"),
@@ -767,11 +843,9 @@ void scanHost(const QString &url, QObject *context, std::function<void(const Hos
             const int cfgPort = sshConfigValue(out, QStringLiteral("port")).toInt();
             if (!portGiven && cfgPort > 0 && cfgPort <= 65535)
                 scan->port = cfgPort;
-            QString file = sshConfigValue(out, QStringLiteral("userknownhostsfile"))
-                               .section(QLatin1Char(' '), 0, 0);
-            if (file.startsWith(QLatin1String("~/")))
-                file = QDir::homePath() + file.mid(1);
-            if (!file.isEmpty() && file != QLatin1String("/dev/null"))
+            const QString file =
+                firstKnownHostsFile(sshConfigValue(out, QStringLiteral("userknownhostsfile")));
+            if (!file.isEmpty())
                 scan->knownHostsFile = file;
             // Ask the real machine; record it under the alias when one is set.
             scan->scanAddress = lookFor;
@@ -792,7 +866,13 @@ void scanHost(const QString &url, QObject *context, std::function<void(const Hos
     if (portGiven)
         args << QStringLiteral("-p") << QString::number(port);
     args << QStringLiteral("--") << host;
-    cfg->start(QStringLiteral("ssh"), args);
+    QString sshExe = QStringLiteral("ssh");
+#ifdef Q_OS_WIN
+    const QString gfwSsh = gitForWindowsTool(QStringLiteral("ssh.exe"));
+    if (!gfwSsh.isEmpty())
+        sshExe = gfwSsh;
+#endif
+    cfg->start(sshExe, args);
     cfg->closeWriteChannel();
 }
 
@@ -801,6 +881,44 @@ void scanHost(const QString &url, QObject *context, std::function<void(const Hos
 // ── GitAskpass ─────────────────────────────────────────────────────────
 
 namespace {
+
+void wipe(QByteArray &b) {
+    b.fill('\0');
+    b.clear();
+}
+
+QString httpScopeOf(const QString &urlIn) {
+    const QUrl u(urlIn.trimmed());
+    const QString scheme = u.scheme().toLower();
+    if (!u.isValid() || (scheme != QLatin1String("https") && scheme != QLatin1String("http")) ||
+        u.host().isEmpty())
+        return QString();
+    const QString host = u.host().toLower();
+    const int port = u.port();
+    const bool defaultPort = (scheme == QLatin1String("https") && port == 443) ||
+                             (scheme == QLatin1String("http") && port == 80);
+    if (port > 0 && !defaultPort)
+        return QStringLiteral("%1://%2:%3").arg(scheme, host).arg(port);
+    return QStringLiteral("%1://%2").arg(scheme, host);
+}
+
+QString defaultHttpTokenUser(const QString &urlIn) {
+    const QString h = QUrl(urlIn.trimmed()).host().toLower();
+    if (h.contains(QLatin1String("gitlab")))
+        return QStringLiteral("oauth2");
+    if (h.contains(QLatin1String("github")))
+        return QStringLiteral("x-access-token");
+    if (h.contains(QLatin1String("bitbucket")))
+        return QStringLiteral("x-token-auth");
+    if (h.contains(QLatin1String("dev.azure.com")) || h.endsWith(QLatin1String("visualstudio.com")))
+        return QStringLiteral("pat");
+    return QStringLiteral("git");
+}
+
+struct RememberedHttp {
+    QString user;
+    QByteArray secret;
+};
 
 struct Ticket {
     QString purpose;
@@ -812,6 +930,32 @@ struct Ticket {
     // stale) gets the dialog.
     QSet<QString> asked;
     QList<std::weak_ptr<GitAskpassPrompt>> prompts; // dialogs open for it
+
+    // HTTPS credentials (GIT_ASKPASS) for this job.
+    QString httpScope;
+    QString httpUser;
+    QByteArray httpSecret;
+    bool httpRemember = false;
+    bool httpSaveKeychain = false;
+    // Pending password paired with the Username answer from the same git PID.
+    QHash<QString, QByteArray> httpPendingPass; // (asker + \n + scope) -> secret
+    QSet<QString> httpPassAsked;                // (asker + \n + scope) already tried
+    QSet<QString> httpScopesUsed;               // scopes answered during this job
+    // Credential to pass to `git credential approve` once this job succeeds.
+    bool savePending = false;
+    QString saveUrl;
+    QString saveUser;
+    QByteArray saveSecret;
+    QList<std::weak_ptr<GitHttpAuthPrompt>> httpPrompts;
+
+    void wipeSecrets() {
+        wipe(httpSecret);
+        wipe(saveSecret);
+        for (QByteArray &b : httpPendingPass)
+            wipe(b);
+        httpPendingPass.clear();
+        savePending = false;
+    }
 };
 
 // macOS hands a path to another program decomposed (Qt's QFile::encodeName
@@ -840,8 +984,10 @@ struct AskState {
     QString program;
     QString serverName;
     GitAskpass::Provider provider;
+    GitAskpass::HttpProvider httpProvider;
     QHash<QString, Ticket> tickets;
     QHash<QString, QByteArray> remembered;
+    QHash<QString, RememberedHttp> rememberedHttp;
 };
 
 AskState &ask() {
@@ -850,11 +996,6 @@ AskState &ask() {
 }
 
 QLocalServer *g_server = nullptr; // GUI thread only
-
-void wipe(QByteArray &b) {
-    b.fill('\0');
-    b.clear();
-}
 
 void sendReply(QLocalSocket *s, bool ok, QByteArray secret) {
     QPointer<QLocalSocket> sp(s);
@@ -897,17 +1038,201 @@ bool expectedKey(const QString &key, const QString &hint) {
            GitSsh::defaultKeyNames().contains(fi.fileName());
 }
 
+void handleHttpRequest(QLocalSocket *s, const QString &token, const QString &asker,
+                       bool isPassword, const QString &rawUrl) {
+    const QString scope = httpScopeOf(rawUrl);
+    if (scope.isEmpty()) {
+        sendReply(s, false, QByteArray());
+        return;
+    }
+    const QUrl parsed(rawUrl);
+    const QString urlUser = parsed.userName();
+    const QString pair = asker + QLatin1Char('\n') + scope;
+    GitAskpass::HttpProvider provider;
+    QString purpose;
+    QString userHint = urlUser;
+    auto prompt_ = std::make_shared<GitHttpAuthPrompt>();
+    {
+        QMutexLocker lock(&ask().mu);
+        auto it = ask().tickets.find(token);
+        if (token.isEmpty() || it == ask().tickets.end()) {
+            sendReply(s, false, QByteArray());
+            return;
+        }
+        it->httpScopesUsed.insert(scope);
+        if (isPassword) {
+            // 1. Immediate follow-up to our Username reply from the same git process.
+            auto pend = it->httpPendingPass.find(pair);
+            if (pend != it->httpPendingPass.end()) {
+                QByteArray sec = *pend;
+                wipe(*pend);
+                it->httpPendingPass.erase(pend);
+                it->httpPassAsked.insert(pair);
+                sendReply(s, true, sec);
+                wipe(sec);
+                return;
+            }
+            const bool again = it->httpPassAsked.contains(pair);
+            it->httpPassAsked.insert(pair);
+            if (again) {
+                // Previous credential was rejected by the server: drop any cached copy.
+                auto rm = ask().rememberedHttp.find(scope);
+                if (rm != ask().rememberedHttp.end()) {
+                    wipe(rm->secret);
+                    ask().rememberedHttp.erase(rm);
+                }
+            } else {
+                // 2. Pre-supplied token from Clone / Connect dialog (URL carried username).
+                if (!it->httpSecret.isEmpty() && it->httpScope == scope) {
+                    const QString effectiveUser =
+                        !urlUser.isEmpty()
+                            ? urlUser
+                            : (it->httpUser.isEmpty() ? defaultHttpTokenUser(rawUrl)
+                                                      : it->httpUser);
+                    if (it->httpRemember) {
+                        auto &slot = ask().rememberedHttp[scope];
+                        wipe(slot.secret);
+                        slot.user = effectiveUser;
+                        slot.secret = it->httpSecret;
+                    }
+                    if (it->httpSaveKeychain) {
+                        it->savePending = true;
+                        it->saveUrl = scope;
+                        it->saveUser = effectiveUser;
+                        wipe(it->saveSecret);
+                        it->saveSecret = it->httpSecret;
+                    }
+                    sendReply(s, true, it->httpSecret);
+                    return;
+                }
+                // 3. Session-remembered credential for this host.
+                const auto mem = ask().rememberedHttp.constFind(scope);
+                if (mem != ask().rememberedHttp.constEnd() && !mem->secret.isEmpty() &&
+                    (urlUser.isEmpty() || mem->user.isEmpty() || mem->user == urlUser)) {
+                    sendReply(s, true, mem->secret);
+                    return;
+                }
+            }
+        } else {
+            // Username prompt.
+            const bool again = it->httpPassAsked.contains(pair);
+            if (again) {
+                auto rm = ask().rememberedHttp.find(scope);
+                if (rm != ask().rememberedHttp.end()) {
+                    wipe(rm->secret);
+                    ask().rememberedHttp.erase(rm);
+                }
+            } else {
+                // 1. Pre-supplied dialog credentials.
+                if ((!it->httpUser.isEmpty() || !it->httpSecret.isEmpty()) &&
+                    it->httpScope == scope) {
+                    const QString user =
+                        it->httpUser.isEmpty() ? defaultHttpTokenUser(rawUrl) : it->httpUser;
+                    if (!it->httpSecret.isEmpty()) {
+                        QByteArray &pend = it->httpPendingPass[pair];
+                        wipe(pend);
+                        pend = it->httpSecret;
+                        if (it->httpRemember) {
+                            auto &slot = ask().rememberedHttp[scope];
+                            wipe(slot.secret);
+                            slot.user = user;
+                            slot.secret = it->httpSecret;
+                        }
+                        if (it->httpSaveKeychain) {
+                            it->savePending = true;
+                            it->saveUrl = scope;
+                            it->saveUser = user;
+                            wipe(it->saveSecret);
+                            it->saveSecret = it->httpSecret;
+                        }
+                    }
+                    sendReply(s, true, user.toUtf8());
+                    return;
+                }
+                // 2. Session-remembered credential for this host.
+                const auto mem = ask().rememberedHttp.constFind(scope);
+                if (mem != ask().rememberedHttp.constEnd() && !mem->secret.isEmpty()) {
+                    const QString user =
+                        mem->user.isEmpty() ? defaultHttpTokenUser(rawUrl) : mem->user;
+                    QByteArray &pend = it->httpPendingPass[pair];
+                    wipe(pend);
+                    pend = mem->secret;
+                    sendReply(s, true, user.toUtf8());
+                    return;
+                }
+            }
+        }
+        if (!ask().httpProvider) {
+            sendReply(s, false, QByteArray());
+            return;
+        }
+        if (userHint.isEmpty() && !it->httpUser.isEmpty() && it->httpScope == scope)
+            userHint = it->httpUser;
+        provider = ask().httpProvider;
+        purpose = it->purpose;
+        it->waiting++;
+        it->httpPrompts << prompt_;
+    }
+    prompt_->request = {scope, parsed.host(), userHint, purpose};
+    QPointer<QLocalSocket> sp(s);
+    prompt_->m_reply = [sp, token, scope, pair, isPassword, rawUrl](
+                           bool ok, const QString &userIn, const QByteArray &secret,
+                           bool rememberSession, bool saveKeychain) {
+        const QString user =
+            userIn.trimmed().isEmpty() ? defaultHttpTokenUser(rawUrl) : userIn.trimmed();
+        bool live = false;
+        {
+            QMutexLocker lock(&ask().mu);
+            auto it = ask().tickets.find(token);
+            live = it != ask().tickets.end();
+            if (ok && live) {
+                if (!isPassword) {
+                    QByteArray &pend = it->httpPendingPass[pair];
+                    wipe(pend);
+                    pend = secret;
+                }
+                if (rememberSession && !secret.isEmpty()) {
+                    auto &slot = ask().rememberedHttp[scope];
+                    wipe(slot.secret);
+                    slot.user = user;
+                    slot.secret = secret;
+                }
+                if (saveKeychain && !secret.isEmpty()) {
+                    it->savePending = true;
+                    it->saveUrl = scope;
+                    it->saveUser = user;
+                    wipe(it->saveSecret);
+                    it->saveSecret = secret;
+                }
+            }
+        }
+        changeWaiting(token, -1, !ok);
+        if (sp) {
+            QByteArray reply = isPassword ? secret : user.toUtf8();
+            sendReply(sp, ok && live, live ? reply : QByteArray());
+            wipe(reply);
+        }
+    };
+    QObject::connect(s, &QLocalSocket::disconnected, s, [prompt_, token]() {
+        if (!prompt_->m_open)
+            return;
+        prompt_->m_open = false;
+        changeWaiting(token, -1);
+        if (prompt_->onClosed)
+            prompt_->onClosed();
+    });
+    provider(prompt_);
+}
+
 void handleRequest(QLocalSocket *s, const QString &token, const QString &prompt,
                    const QString &asker) {
-    QString key = GitSsh::promptKey(prompt);
-#ifdef Q_OS_WIN
-    // Git for Windows' ssh names a key /c/Users/...
-    static const QRegularExpression drive(QStringLiteral("^/([A-Za-z])/"));
-    const QRegularExpressionMatch dm = drive.match(key);
-    if (dm.hasMatch())
-        key = dm.captured(1).toUpper() + QStringLiteral(":/") + key.mid(3);
-    key = QDir::fromNativeSeparators(key);
-#endif
+    bool isHttpPass = false;
+    QString httpUrl;
+    if (GitSsh::httpPrompt(prompt, &isHttpPass, &httpUrl)) {
+        handleHttpRequest(s, token, asker, isHttpPass, httpUrl);
+        return;
+    }
+    QString key = GitSsh::normalizeKeyPath(GitSsh::promptKey(prompt));
     const QString raw = key; // the form ssh had, for the 100-byte cut
     key = pathForm(key);
     GitAskpass::Provider provider;
@@ -1011,15 +1336,62 @@ bool GitAskpassPrompt::isOpen() const {
     return m_open;
 }
 
+void GitHttpAuthPrompt::answer(const QString &username, const QByteArray &secret,
+                               bool rememberSession, bool saveKeychain) {
+    if (!m_open)
+        return;
+    m_open = false;
+    if (m_reply)
+        m_reply(true, username, secret, rememberSession, saveKeychain);
+}
+
+void GitHttpAuthPrompt::refuse() {
+    if (!m_open)
+        return;
+    m_open = false;
+    if (m_reply)
+        m_reply(false, QString(), QByteArray(), false, false);
+}
+
+bool GitHttpAuthPrompt::isOpen() const {
+    return m_open;
+}
+
 void GitAskpass::setProvider(Provider provider) {
     QMutexLocker lock(&ask().mu);
     ask().provider = std::move(provider);
 }
 
+void GitAskpass::setHttpProvider(HttpProvider provider) {
+    QMutexLocker lock(&ask().mu);
+    ask().httpProvider = std::move(provider);
+}
+
 bool GitAskpass::enable(const QString &program) {
+    QString prog = program;
+#ifdef Q_OS_WIN
+    // Win32-OpenSSH (C:\Windows\System32\OpenSSH\ssh.exe) invokes SSH_ASKPASS
+    // through CreateProcess without quoting spaces, which fails for
+    // "C:\Program Files\Notepatra\notepatra.exe" with error 193. Using the
+    // 8.3 short path when available removes spaces for both Win32-OpenSSH
+    // and Git for Windows' MSYS2 ssh.exe / git.exe.
+    if (prog.contains(QLatin1Char(' '))) {
+        const std::wstring native = QDir::toNativeSeparators(prog).toStdWString();
+        const DWORD need = GetShortPathNameW(native.c_str(), nullptr, 0);
+        if (need > 0) {
+            std::wstring buf(need, L'\0');
+            const DWORD got = GetShortPathNameW(native.c_str(), buf.data(), need);
+            if (got > 0 && got < need) {
+                buf.resize(got);
+                prog = QDir::fromNativeSeparators(QString::fromStdWString(buf));
+            }
+        }
+    }
+    prog = QDir::fromNativeSeparators(prog);
+#endif
     {
         QMutexLocker lock(&ask().mu);
-        ask().program = program;
+        ask().program = prog;
     }
     if (g_server && g_server->isListening())
         return true;
@@ -1063,7 +1435,14 @@ bool GitAskpass::enable(const QString &program) {
                                       QLatin1Char('0'));
         if (g_server->listen(name)) {
             QMutexLocker lock(&ask().mu);
+#ifdef Q_OS_WIN
+            // Keep the bare pipe name (no \\.\pipe\ prefix) so Git for Windows'
+            // MSYS2 sh.exe/ssh.exe never mangles backslashes in the env var;
+            // QLocalSocket::connectToServer() prepends \\.\pipe\ natively.
+            ask().serverName = name;
+#else
             ask().serverName = g_server->fullServerName();
+#endif
             return true;
         }
     }
@@ -1077,6 +1456,7 @@ void GitAskpass::disable() {
     ask().serverName.clear();
     ask().program.clear();
     ask().provider = nullptr;
+    ask().httpProvider = nullptr;
 }
 
 bool GitAskpass::enabled() {
@@ -1091,7 +1471,9 @@ QString GitAskpass::openTicket(const QString &purpose) {
     for (quint32 v : r)
         token += QStringLiteral("%1").arg(v, 8, 16, QLatin1Char('0'));
     QMutexLocker lock(&ask().mu);
-    ask().tickets.insert(token, Ticket{purpose, 0, false});
+    Ticket t;
+    t.purpose = purpose;
+    ask().tickets.insert(token, std::move(t));
     return token;
 }
 
@@ -1099,29 +1481,76 @@ void GitAskpass::setTicketKey(const QString &token, const QString &keyPath) {
     QMutexLocker lock(&ask().mu);
     auto it = ask().tickets.find(token);
     if (it != ask().tickets.end())
-        it->keyHint = pathForm(keyPath);
+        it->keyHint = pathForm(GitSsh::normalizeKeyPath(keyPath));
+}
+
+void GitAskpass::setTicketHttpAuth(const QString &token, const QString &url,
+                                   const QString &username, const QByteArray &secret,
+                                   bool rememberSession, bool saveKeychain) {
+    const QString scope = httpScopeOf(url);
+    if (scope.isEmpty())
+        return;
+    QMutexLocker lock(&ask().mu);
+    auto it = ask().tickets.find(token);
+    if (it == ask().tickets.end())
+        return;
+    it->httpScope = scope;
+    it->httpUser = username.trimmed();
+    wipe(it->httpSecret);
+    it->httpSecret = secret;
+    it->httpRemember = rememberSession;
+    it->httpSaveKeychain = saveKeychain;
+}
+
+bool GitAskpass::takeTicketSaveKeychain(const QString &token, QString *url, QString *username,
+                                        QByteArray *secret) {
+    QMutexLocker lock(&ask().mu);
+    auto it = ask().tickets.find(token);
+    if (it == ask().tickets.end() || !it->savePending || it->saveSecret.isEmpty())
+        return false;
+    if (url)
+        *url = it->saveUrl;
+    if (username)
+        *username = it->saveUser;
+    if (secret)
+        *secret = it->saveSecret;
+    wipe(it->saveSecret);
+    it->savePending = false;
+    return true;
 }
 
 void GitAskpass::closeTicket(const QString &token) {
     QList<std::shared_ptr<GitAskpassPrompt>> open;
+    QList<std::shared_ptr<GitHttpAuthPrompt>> openHttp;
     {
         QMutexLocker lock(&ask().mu);
-        const auto it = ask().tickets.constFind(token);
-        if (it == ask().tickets.constEnd())
+        auto it = ask().tickets.find(token);
+        if (it == ask().tickets.end())
             return;
         for (const std::weak_ptr<GitAskpassPrompt> &w : it->prompts)
             if (auto p = w.lock())
                 open << p;
-        ask().tickets.remove(token);
+        for (const std::weak_ptr<GitHttpAuthPrompt> &w : it->httpPrompts)
+            if (auto p = w.lock())
+                openHttp << p;
+        it->wipeSecrets();
+        ask().tickets.erase(it);
     }
-    if (open.isEmpty() || !g_server)
+    if ((open.isEmpty() && openHttp.isEmpty()) || !g_server)
         return;
-    // The job is over (done, cancelled, timed out): ssh gets no answer and
+    // The job is over (done, cancelled, timed out): ssh/git gets no answer and
     // its dialog closes. On the GUI thread, where the dialogs live.
     QMetaObject::invokeMethod(
         g_server,
-        [open]() {
+        [open, openHttp]() {
             for (const auto &p : open) {
+                if (!p->isOpen())
+                    continue;
+                p->refuse();
+                if (p->onClosed)
+                    p->onClosed();
+            }
+            for (const auto &p : openHttp) {
                 if (!p->isOpen())
                     continue;
                 p->refuse();
@@ -1143,6 +1572,16 @@ QList<QPair<QString, QString>> GitAskpass::env(const QString &token) {
             {QStringLiteral("NOTEPATRA_ASKPASS_TOKEN"), token}};
 }
 
+QList<QPair<QString, QString>> GitAskpass::httpEnv(const QString &token) {
+    QMutexLocker lock(&ask().mu);
+    if (token.isEmpty() || ask().serverName.isEmpty() || ask().program.isEmpty() ||
+        !ask().tickets.contains(token))
+        return {};
+    return {{QStringLiteral("GIT_ASKPASS"), ask().program},
+            {QStringLiteral("NOTEPATRA_ASKPASS_SERVER"), ask().serverName},
+            {QStringLiteral("NOTEPATRA_ASKPASS_TOKEN"), token}};
+}
+
 bool GitAskpass::waiting(const QString &token) {
     QMutexLocker lock(&ask().mu);
     const auto it = ask().tickets.constFind(token);
@@ -1157,7 +1596,56 @@ bool GitAskpass::declined(const QString &token) {
 
 bool GitAskpass::hasRemembered(const QString &keyPath) {
     QMutexLocker lock(&ask().mu);
-    return ask().remembered.contains(pathForm(keyPath));
+    return ask().remembered.contains(pathForm(GitSsh::normalizeKeyPath(keyPath)));
+}
+
+void GitAskpass::rememberHttp(const QString &url, const QString &username,
+                              const QByteArray &secret) {
+    const QString scope = httpScopeOf(url);
+    if (scope.isEmpty() || secret.isEmpty())
+        return;
+    QMutexLocker lock(&ask().mu);
+    auto &slot = ask().rememberedHttp[scope];
+    wipe(slot.secret);
+    slot.user = username.trimmed().isEmpty() ? defaultHttpTokenUser(url) : username.trimmed();
+    slot.secret = secret;
+}
+
+bool GitAskpass::hasRememberedHttp(const QString &url) {
+    const QString scope = httpScopeOf(url);
+    if (scope.isEmpty())
+        return false;
+    QMutexLocker lock(&ask().mu);
+    const auto it = ask().rememberedHttp.constFind(scope);
+    return it != ask().rememberedHttp.constEnd() && !it->secret.isEmpty();
+}
+
+void GitAskpass::forgetHttp(const QString &url) {
+    const QString scope = httpScopeOf(url);
+    if (scope.isEmpty())
+        return;
+    QMutexLocker lock(&ask().mu);
+    auto it = ask().rememberedHttp.find(scope);
+    if (it != ask().rememberedHttp.end()) {
+        wipe(it->secret);
+        ask().rememberedHttp.erase(it);
+    }
+}
+
+void GitAskpass::forgetTicketHttp(const QString &token) {
+    QMutexLocker lock(&ask().mu);
+    auto it = ask().tickets.find(token);
+    if (it == ask().tickets.end())
+        return;
+    for (const QString &scope : qAsConst(it->httpScopesUsed)) {
+        auto rm = ask().rememberedHttp.find(scope);
+        if (rm != ask().rememberedHttp.end()) {
+            wipe(rm->secret);
+            ask().rememberedHttp.erase(rm);
+        }
+    }
+    wipe(it->saveSecret);
+    it->savePending = false;
 }
 
 void GitAskpass::forgetAll() {
@@ -1165,11 +1653,14 @@ void GitAskpass::forgetAll() {
     for (QByteArray &b : ask().remembered)
         wipe(b);
     ask().remembered.clear();
+    for (RememberedHttp &h : ask().rememberedHttp)
+        wipe(h.secret);
+    ask().rememberedHttp.clear();
 }
 
 bool GitAskpass::isClientInvocation(int argc, char **argv) {
     Q_UNUSED(argv);
-    return argc == 2 && !qgetenv("NOTEPATRA_ASKPASS_TOKEN").isEmpty() &&
+    return argc >= 2 && !qgetenv("NOTEPATRA_ASKPASS_TOKEN").isEmpty() &&
            !qgetenv("NOTEPATRA_ASKPASS_SERVER").isEmpty();
 }
 
@@ -1187,9 +1678,9 @@ int GitAskpass::runClient(int argc, char **argv) {
     s.connectToServer(qEnvironmentVariable("NOTEPATRA_ASKPASS_SERVER"));
     if (!s.waitForConnected(5000))
         return 1;
-    // pp: the ssh process asking (this one's parent), so the app can tell
-    // ssh asking again from another connection of the same job. Not a
-    // security check: anyone can write any number here.
+    // pp: the ssh/git process asking (this one's parent), so the app can tell
+    // asking again from another connection of the same job. Not a security
+    // check: anyone can write any number here.
     qint64 parent = 0;
 #ifdef Q_OS_WIN
     const HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
@@ -1232,7 +1723,7 @@ int GitAskpass::runClient(int argc, char **argv) {
             QByteArray secret = in.mid(3, end - 3);
             secret += '\n';
 #ifdef Q_OS_WIN
-            // A GUI-subsystem binary: write to the pipe ssh gave us directly.
+            // A GUI-subsystem binary: write to the pipe ssh/git gave us directly.
             const HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
             DWORD written = 0;
             rc = h && h != INVALID_HANDLE_VALUE &&
@@ -1241,6 +1732,8 @@ int GitAskpass::runClient(int argc, char **argv) {
                          written == DWORD(secret.size())
                      ? 0
                      : 1;
+            if (rc == 0)
+                FlushFileBuffers(h);
 #else
             rc = std::fwrite(secret.constData(), 1, size_t(secret.size()), stdout) ==
                              size_t(secret.size()) &&

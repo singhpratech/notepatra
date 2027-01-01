@@ -2266,8 +2266,19 @@ void GitToolWidget::fitTexts() {
             continue;
         keepHintWhole(e);
     }
-    for (QTreeView *v : findChildren<QTreeView *>())
+    for (QTreeView *v : findChildren<QTreeView *>()) {
+        if (QHeaderView *h = v->header())
+            h->updateGeometry();
         fitHeadings(v);
+    }
+    for (QWidget *box :
+         {m_historyPane, m_changesPane, static_cast<QWidget *>(m_taskRow), m_actHead, m_termHead}) {
+        if (!box)
+            continue;
+        if (QLayout *l = box->layout())
+            l->invalidate();
+        box->updateGeometry();
+    }
     fitActivityColumns();
     for (GitOverflowRow *r : qAsConst(m_rows))
         r->refit();
@@ -2361,7 +2372,12 @@ void GitToolWidget::fitPanes() {
     int guideH = 0;
     if (guide) {
         QWidget *g = m_guideScroll->widget();
-        const int w = m_guideScroll->viewport()->width();
+        // Use the scroll area's inner width rather than viewport()->width(): a
+        // transient vertical scrollbar left over from a previous language or
+        // initial height narrows the viewport by ~15 px and can wrap the guide
+        // into slim mode on one start but not another.
+        const int innerW = m_guideScroll->width() - 2 * m_guideScroll->frameWidth();
+        const int w = innerW > 0 ? innerW : m_guideScroll->viewport()->width();
         auto natural = [g, w]() {
             // Fresh: the notes were just shown or hidden, and the layouts
             // keep their children's sizes until told.
@@ -3695,6 +3711,7 @@ void GitToolWidget::showConnectDialog(const QString &url) {
             return;
         dp->setBusy(true, tr("Checking %1...").arg(u));
         const bool https = dp->isHttps();
+        GitHttpAuth auth = https ? dp->httpAuth() : GitHttpAuth();
         e->testRemote(u, [this, dp, https, u](const GitOutcome &o) {
             if (!dp)
                 return;
@@ -3711,8 +3728,8 @@ void GitToolWidget::showConnectDialog(const QString &url) {
             if (o.ok && text.isEmpty())
                 text = tr("Connected. The repository is there and you can read it.");
             else if (o.errorKind == QLatin1String(GitErrorKind::NeedsSignIn) && https)
-                text = tr("The server wants you to sign in. For HTTPS, git asks for your token "
-                          "the first time; for SSH, add your public key to your account.");
+                text = tr("The server wants you to sign in. Paste an access token above and "
+                          "try again, or switch to SSH and add your public key.");
             else if (o.errorKind == QLatin1String(GitErrorKind::NotFound))
                 text = tr("Nothing found at that address. Check it, and that the repository "
                           "exists and you have access.");
@@ -3720,33 +3737,53 @@ void GitToolWidget::showConnectDialog(const QString &url) {
                 text = tr("Couldn't reach the server. Check your internet connection and the "
                           "address.");
             dp->showResult(text, o.ok ? QStringLiteral("ok") : QStringLiteral("error"));
-        }, https ? QString() : dp->sshKey());
+        }, https ? QString() : dp->sshKey(), false, auth);
+        auth.secret.fill('\0');
     });
     connect(dlg, &GitConnectDialog::submitted, this, [this, e, dp, keyBefore]() {
         if (!e || !dp)
             return;
         const QString name = dp->remoteName(), u = dp->effectiveUrl();
+        const bool https = dp->isHttps();
         const bool remember = dp->rememberMe();
-        const bool newKey = !dp->isHttps() && dp->sshKey() != *keyBefore;
+        GitHttpAuth auth = https ? dp->httpAuth() : GitHttpAuth();
+        const bool newKey = !https && dp->sshKey() != *keyBefore;
         const QString key = dp->sshKey();
         dp->setBusy(true, tr("Adding %1...").arg(name));
         run([e, name, u](bool, GitEngine::Done d) {
             if (e)
                 e->remoteAdd(name, u, GitSource::Button, d);
         },
-            [this, e, dp, remember, newKey, key](const GitOutcome &o) {
-                if (!dp)
+            [this, e, dp, u, https, remember, auth, newKey, key](const GitOutcome &o) mutable {
+                if (!dp) {
+                    auth.secret.fill('\0');
                     return;
+                }
                 dp->setBusy(false);
                 if (!o.ok) {
+                    auth.secret.fill('\0');
                     dp->showResult(o.message, QStringLiteral("error"));
                     return;
                 }
-                if (remember && e)
+                if (https && !auth.secret.isEmpty()) {
+                    const QString usr = auth.user.isEmpty()
+                                            ? GitHost::defaultTokenUser(GitHost::detect(u))
+                                            : auth.user;
+                    GitAskpass::rememberHttp(u, usr, auth.secret);
+                    if (remember && e) {
+                        const QByteArray sec = auth.secret;
+                        run([e, u, usr, sec](bool, GitEngine::Done d) {
+                            if (e)
+                                e->saveHttpCredential(u, usr, sec, GitSource::Button, d);
+                        });
+                    }
+                } else if (remember && e) {
                     run([e](bool, GitEngine::Done d) {
                         if (e)
                             e->setupCredentialHelper(GitSource::Button, d);
                     });
+                }
+                auth.secret.fill('\0');
                 if (newKey && e)
                     run([e, key](bool, GitEngine::Done d) {
                         if (e)
@@ -3754,6 +3791,7 @@ void GitToolWidget::showConnectDialog(const QString &url) {
                     });
                 dp->accept();
             });
+        auth.secret.fill('\0');
     });
     dlg->open();
 }
@@ -3789,6 +3827,8 @@ void GitToolWidget::showCloneDialog() {
         if (!e || !dp)
             return;
         dp->setBusy(true, tr("Checking %1...").arg(u));
+        const bool https = dp->isHttps();
+        GitHttpAuth auth = https ? dp->httpAuth() : GitHttpAuth();
         e->testRemote(u, [self, dp, u](const GitOutcome &o) {
             if (!dp)
                 return;
@@ -3804,7 +3844,8 @@ void GitToolWidget::showCloneDialog() {
             dp->showResult(o.ok ? tr("Connected. The repository is there and you can read it.")
                                 : o.message,
                            o.ok ? QStringLiteral("ok") : QStringLiteral("error"));
-        }, dp->isHttps() ? QString() : dp->sshKey(), true);
+        }, https ? QString() : dp->sshKey(), true, auth);
+        auth.secret.fill('\0');
     });
     connect(dlg, &GitConnectDialog::submitted, this, [self, helper, dp]() {
         if (!dp || !self)
@@ -3820,7 +3861,9 @@ void GitToolWidget::showCloneDialog() {
             return;
         dp->setBusy(true, tr("Cloning..."));
         self->setBusyUi(true, tr("Clone"));
-        const QString key = dp->isHttps() ? QString() : dp->sshKey();
+        const bool https = dp->isHttps();
+        const QString key = https ? QString() : dp->sshKey();
+        GitHttpAuth auth = https ? dp->httpAuth() : GitHttpAuth();
         e->clone(dp->effectiveUrl(), target, GitSource::Button, [self, dp, target](const GitOutcome &o) {
             if (!self)
                 return;
@@ -3849,7 +3892,8 @@ void GitToolWidget::showCloneDialog() {
             self->handleOutcome(o);
             self->openFolder(target);
             emit self->actionCompleted(o);
-        }, key);
+        }, key, auth);
+        auth.secret.fill('\0');
     });
     dlg->open();
 }

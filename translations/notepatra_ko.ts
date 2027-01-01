@@ -2988,7 +2988,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareDialog</name>
     <message>
-        <location filename="../src/compare.cpp" line="+1546"/>
+        <location filename="../src/compare.cpp" line="+1555"/>
         <source>Compare — %1 ↔ %2</source>
         <translation>비교 — %1 ↔ %2</translation>
     </message>
@@ -2996,7 +2996,7 @@ Context: %3 tokens · Pricing: %4</source>
 <context>
     <name>CompareWidget</name>
     <message>
-        <location line="-864"/>
+        <location line="-872"/>
         <source>Lock Editing</source>
         <translation>편집 잠금</translation>
     </message>
@@ -3082,7 +3082,7 @@ Context: %3 tokens · Pricing: %4</source>
         <translation>이 파일들은 차이가 너무 커서 줄 단위로 빠르게 비교할 수 없습니다. 표시된 변경 사항이 가장 작은 집합이 아닐 수 있습니다.</translation>
     </message>
     <message>
-        <location line="+258"/>
+        <location line="+266"/>
         <source>✓ Files are identical — %1 lines</source>
         <translation>✓ 파일이 동일합니다 — %1줄</translation>
     </message>
@@ -4396,13 +4396,13 @@ dash -&amp;gt; db&lt;/pre&gt;
 <context>
     <name>Editor</name>
     <message>
-        <location filename="../src/editor.cpp" line="+337"/>
+        <location filename="../src/editor.cpp" line="+338"/>
         <source>%1 px, %2 px</source>
         <extracomment>Crosshair readout: %1 = x, %2 = y position in pixels</extracomment>
         <translation>%1px, %2px</translation>
     </message>
     <message numerus="yes">
-        <location line="+529"/>
+        <location line="+530"/>
         <source>%1 cannot store %n character(s) in this document, starting on line %2: %3. Saving in %1 would replace them with &apos;?&apos;. Keep the file in UTF-8 instead (Encoding &gt; Convert to &gt; UTF-8).</source>
         <extracomment>%1 = encoding name, %2 = line number, %3 = the characters with their code points.</extracomment>
         <translation>
@@ -5478,7 +5478,7 @@ Open it anyway?</source>
 <context>
     <name>FormatterPanel</name>
     <message>
-        <location filename="../src/fmtpanel.cpp" line="+148"/>
+        <location filename="../src/fmtpanel.cpp" line="+149"/>
         <source>Show Diff</source>
         <translation>차이 보기</translation>
     </message>
@@ -5715,7 +5715,7 @@ Open it anyway?</source>
 <context>
     <name>GitConfirmDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+715"/>
+        <location filename="../src/gittool_dialogs.cpp" line="+718"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
@@ -5748,7 +5748,7 @@ Open it anyway?</source>
 <context>
     <name>GitConnectDialog</name>
     <message>
-        <location line="+515"/>
+        <location line="+670"/>
         <source>Clone a repository</source>
         <translation>저장소 복제</translation>
     </message>
@@ -5814,13 +5814,49 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+15"/>
+        <location line="+299"/>
         <source>optional</source>
         <translation>선택 사항</translation>
     </message>
     <message>
-        <location line="+1"/>
+        <location line="-298"/>
+        <source>Your account user name, or leave blank when using a personal access token (GitLab uses oauth2, GitHub uses x-access-token).</source>
+        <translation>계정 사용자 이름이며, 개인 액세스 토큰을 사용할 때는 비워 두어도 됩니다(GitLab은 oauth2, GitHub는 x-access-token).</translation>
+    </message>
+    <message>
+        <location line="+2"/>
         <source>User name:</source>
         <translation>사용자 이름:</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Access token</source>
+        <translation>액세스 토큰</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>optional (access token)</source>
+        <translation>선택 사항 (액세스 토큰)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Personal access token for private GitLab, GitHub or other HTTPS repositories. Never written to the remote URL or git config.</source>
+        <translation>비공개 GitLab, GitHub 및 기타 HTTPS 저장소용 개인 액세스 토큰입니다. 원격 URL이나 git 설정에는 절대 기록되지 않습니다.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Show</source>
+        <translation>표시</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the access token as you type it.</source>
+        <translation>입력하는 동안 액세스 토큰을 표시합니다.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Access token:</source>
+        <translation>액세스 토큰:</translation>
     </message>
     <message>
         <location line="+1"/>
@@ -5829,13 +5865,21 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
-        <translation>시스템의 git 자격 증명 관리자를 켭니다. 처음 사용한 뒤에는 관리자가 비밀번호나 토큰을 보관합니다. Notepatra는 이를 저장하지 않습니다.</translation>
+        <source>Saves your sign-in to your system&apos;s git credential manager after it succeeds. Notepatra never stores tokens on disk itself.</source>
+        <translation>로그인 성공 후 시스템의 git 자격 증명 관리자에 저장합니다. Notepatra는 토큰을 디스크에 직접 저장하지 않습니다.</translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+16"/>
+        <source>Paste a personal access token above for private repositories, or leave it blank and Notepatra will ask when needed. Tokens are kept in memory only unless Remember me is ticked.</source>
+        <translation>비공개 저장소라면 위에 개인 액세스 토큰을 붙여넣고, 비워 두면 필요할 때 Notepatra가 물어봅니다. 로그인 유지에 체크하지 않으면 토큰은 메모리에만 보관됩니다.</translation>
+    </message>
+    <message>
+        <source>Turns on your system&apos;s git credential manager, which keeps the password or token after the first use. Notepatra never stores it.</source>
+        <translation type="vanished">시스템의 git 자격 증명 관리자를 켭니다. 처음 사용한 뒤에는 관리자가 비밀번호나 토큰을 보관합니다. Notepatra는 이를 저장하지 않습니다.</translation>
+    </message>
+    <message>
         <source>Most hosts want an access token instead of your password. Git asks for it the first time you fetch or push; Notepatra never sees or stores it.</source>
-        <translation>대부분의 호스트는 비밀번호 대신 액세스 토큰을 요구합니다. 처음 페치하거나 푸시할 때 Git이 묻습니다. Notepatra는 이를 보거나 저장하지 않습니다.</translation>
+        <translation type="vanished">대부분의 호스트는 비밀번호 대신 액세스 토큰을 요구합니다. 처음 페치하거나 푸시할 때 Git이 묻습니다. Notepatra는 이를 보거나 저장하지 않습니다.</translation>
     </message>
     <message>
         <location line="+12"/>
@@ -5894,18 +5938,18 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+145"/>
+        <location line="+189"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
     <message>
-        <location line="-143"/>
-        <location line="+145"/>
+        <location line="-187"/>
+        <location line="+189"/>
         <source>Close without changing anything.</source>
         <translation>아무것도 변경하지 않고 닫습니다.</translation>
     </message>
     <message>
-        <location line="-144"/>
+        <location line="-188"/>
         <source>Clone</source>
         <translation>복제</translation>
     </message>
@@ -5935,7 +5979,7 @@ Open it anyway?</source>
         <translation>원격의 이름을 지정하세요(예: origin).</translation>
     </message>
     <message>
-        <location line="+83"/>
+        <location line="+117"/>
         <source>Paste an https:// or git@ address.</source>
         <translation>https:// 또는 git@ 주소를 붙여넣으세요.</translation>
     </message>
@@ -5963,6 +6007,16 @@ Open it anyway?</source>
         <translation>%1의 SSH 키 추가 페이지 열기</translation>
     </message>
     <message>
+        <location line="+4"/>
+        <source>Open %1&apos;s Access Tokens page</source>
+        <translation>%1의 액세스 토큰 페이지 열기</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>optional (%1)</source>
+        <translation>선택 사항 (%1)</translation>
+    </message>
+    <message>
         <location line="+19"/>
         <source>Stop</source>
         <translation>중지</translation>
@@ -5980,7 +6034,7 @@ Open it anyway?</source>
         <translation type="obsolete">취소</translation>
     </message>
     <message>
-        <location line="-910"/>
+        <location line="-1138"/>
         <source>Close this without changing anything.</source>
         <translation>아무것도 변경하지 않고 닫습니다.</translation>
     </message>
@@ -5988,7 +6042,7 @@ Open it anyway?</source>
 <context>
     <name>GitEngine</name>
     <message>
-        <location filename="../src/git_engine.cpp" line="+154"/>
+        <location filename="../src/git_engine.cpp" line="+155"/>
         <source>The address has a password in it, and Notepatra keeps no copy of passwords, so this can&apos;t be undone here. Change the address in the server settings if you need to.</source>
         <translation>주소에 비밀번호가 들어 있고 Notepatra는 비밀번호 사본을 보관하지 않으므로 여기서는 실행 취소할 수 없습니다. 필요하면 서버 설정에서 주소를 변경하세요.</translation>
     </message>
@@ -6013,7 +6067,7 @@ Open it anyway?</source>
         <translation>SSH 키의 암호 문구가 입력되지 않아 서버에 로그인할 수 없었습니다. 다시 시도하고 키의 암호 문구를 입력하세요.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+13"/>
         <source>The server&apos;s SSH key isn&apos;t trusted on this computer yet. Connect once from the terminal (ssh -T) to accept it, then try again.</source>
         <translation>서버의 SSH 키를 이 컴퓨터에서 아직 신뢰하지 않습니다. 터미널에서 한 번 연결하여(ssh -T) 키를 수락한 다음 다시 시도하세요.</translation>
     </message>
@@ -6089,7 +6143,7 @@ Open it anyway?</source>
         <translation>Git 메시지: %1</translation>
     </message>
     <message>
-        <location line="+112"/>
+        <location line="+149"/>
         <source>git could not be started</source>
         <translation>git을 시작할 수 없음</translation>
     </message>
@@ -6104,7 +6158,7 @@ Open it anyway?</source>
         <translation>(취소됨)</translation>
     </message>
     <message>
-        <location line="+162"/>
+        <location line="+228"/>
         <source>it stopped with status %1</source>
         <translation>상태 %1(으)로 종료됨</translation>
     </message>
@@ -6204,9 +6258,9 @@ Open it anyway?</source>
         <location line="+150"/>
         <location line="+221"/>
         <location line="+13"/>
-        <location line="+266"/>
+        <location line="+272"/>
         <location line="+90"/>
-        <location line="+2075"/>
+        <location line="+2081"/>
         <location filename="../src/git_engine_extra.cpp" line="+171"/>
         <source>This folder isn&apos;t a git repository.</source>
         <translation>이 폴더는 git 저장소가 아닙니다.</translation>
@@ -6216,7 +6270,7 @@ Open it anyway?</source>
         <translation type="vanished">이 작업이 시작한 %1이(가) 아직 진행 중입니다. [계속]하거나 [중단]하세요.</translation>
     </message>
     <message>
-        <location line="-2766"/>
+        <location line="-2778"/>
         <source>git&apos;s lock file %1 is still there. If no git program is running, delete it, then go on.</source>
         <translation>git 잠금 파일 %1이(가) 아직 남아 있습니다. 실행 중인 git 프로그램이 없다면 삭제한 다음 계속하세요.</translation>
     </message>
@@ -6258,7 +6312,7 @@ Open it anyway?</source>
         <translation>이미 실행 취소되었습니다.</translation>
     </message>
     <message>
-        <location line="+251"/>
+        <location line="+252"/>
         <source>Test the connection</source>
         <translation>연결 테스트</translation>
     </message>
@@ -6268,7 +6322,7 @@ Open it anyway?</source>
         <translation>서버 주소를 입력하세요.</translation>
     </message>
     <message numerus="yes">
-        <location line="+15"/>
+        <location line="+20"/>
         <source>The server didn&apos;t answer within %n second(s). Check the address and your network, then try again.</source>
         <translation>
             <numerusform>서버가 %n초 안에 응답하지 않았습니다. 주소와 네트워크를 확인한 다음 다시 시도하세요.</numerusform>
@@ -6813,7 +6867,7 @@ Open it anyway?</source>
     <message>
         <location line="+41"/>
         <location filename="../src/git_engine_undo.cpp" line="+514"/>
-        <location filename="../src/sqlfmtpanel.cpp" line="+303"/>
+        <location filename="../src/sqlfmtpanel.cpp" line="+304"/>
         <location line="+41"/>
         <source>Nothing was changed.</source>
         <translation>아무것도 변경되지 않았습니다.</translation>
@@ -6855,17 +6909,22 @@ Open it anyway?</source>
         <translation type="vanished">버전 %1을(를) 복원함</translation>
     </message>
     <message>
-        <location line="-3406"/>
+        <location line="-3518"/>
         <source>ssh won&apos;t use your SSH key: other people on this computer can read the key file. Choose the key under SSH key and press Make it private (or run chmod 600 on it), then try again.</source>
         <translation>ssh가 SSH 키를 사용하지 않습니다: 이 컴퓨터의 다른 사용자가 키 파일을 읽을 수 있습니다. [SSH 키]에서 키를 선택하고 [비공개로 설정]을 누른(또는 chmod 600을 실행한) 다음 다시 시도하세요.</translation>
     </message>
     <message>
-        <location line="+100"/>
+        <location line="+9"/>
+        <source>Sign-in was cancelled. Try again and enter your user name and access token.</source>
+        <translation>로그인이 취소되었습니다. 다시 시도하여 사용자 이름과 액세스 토큰을 입력하세요.</translation>
+    </message>
+    <message>
+        <location line="+94"/>
         <source>The server&apos;s SSH key is not the one this computer trusted before. That can mean someone is between you and the server. Don&apos;t go on: ask whoever runs the server whether its key changed.</source>
         <translation>서버의 SSH 키가 이 컴퓨터가 이전에 신뢰한 키와 다릅니다. 누군가 사용자와 서버 사이에 끼어들었을 수 있습니다. 계속하지 말고, 서버를 운영하는 사람에게 키가 바뀌었는지 물어보세요.</translation>
     </message>
     <message>
-        <location line="+3324"/>
+        <location line="+3433"/>
         <source>Your files are back as they were in %1, saved as a new version. The versions in between are kept.</source>
         <translation>파일을 %1 당시 상태로 되돌려 새 버전으로 저장했습니다. 그 사이의 버전은 그대로 보관됩니다.</translation>
     </message>
@@ -7457,7 +7516,7 @@ Open it anyway?</source>
         <translation>%1 브랜치를 %3 위치로 %2에 다시 업로드합니다.</translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+9"/>
         <source>Clone %1</source>
         <translation>%1 복제</translation>
     </message>
@@ -7467,7 +7526,7 @@ Open it anyway?</source>
         <translation>저장소 주소와 비어 있거나 새로운 폴더를 선택하세요.</translation>
     </message>
     <message>
-        <location line="+25"/>
+        <location line="+30"/>
         <source>Clone</source>
         <translation>복제</translation>
     </message>
@@ -7560,6 +7619,21 @@ Open it anyway?</source>
         <location line="+3"/>
         <source>Put back the previous sign-in setting.</source>
         <translation>이전 로그인 설정으로 되돌립니다.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>Save sign-in in keychain</source>
+        <translation>키체인에 로그인 저장</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Couldn&apos;t save your sign-in to this computer&apos;s keychain. Your token is still remembered in memory until you quit Notepatra.</source>
+        <translation>이 컴퓨터의 키체인에 로그인을 저장하지 못했습니다. Notepatra를 종료할 때까지 토큰은 메모리에 유지됩니다.</translation>
+    </message>
+    <message>
+        <location line="+5"/>
+        <source>Git saved your sign-in for %1 in this computer&apos;s keychain. Notepatra never stores passwords or tokens itself.</source>
+        <translation>Git이 %1의 로그인을 이 컴퓨터의 키체인에 저장했습니다. Notepatra는 비밀번호나 토큰을 직접 저장하지 않습니다.</translation>
     </message>
     <message>
         <location line="+9"/>
@@ -8393,9 +8467,122 @@ Open it anyway?</source>
     </message>
 </context>
 <context>
+    <name>GitHttpAuthDialog</name>
+    <message>
+        <location filename="../src/gittool_dialogs.cpp" line="+577"/>
+        <source>Sign in to %1</source>
+        <translation>%1에 로그인</translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>Git server</source>
+        <translation>Git 서버</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Enter your user name and personal access token (or password) for %1.</source>
+        <translation>%1의 사용자 이름과 개인 액세스 토큰(또는 비밀번호)을 입력하세요.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Enter your user name and personal access token (or password) for %1 (%2).</source>
+        <translation>%1(%2)의 사용자 이름과 개인 액세스 토큰(또는 비밀번호)을 입력하세요.</translation>
+    </message>
+    <message>
+        <location line="+11"/>
+        <source>User name</source>
+        <translation>사용자 이름</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>optional (%1)</source>
+        <translation>선택 사항 (%1)</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>User name:</source>
+        <translation>사용자 이름:</translation>
+    </message>
+    <message>
+        <location line="+6"/>
+        <source>Access token or password</source>
+        <translation>액세스 토큰 또는 비밀번호</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Personal access token or password</source>
+        <translation>개인 액세스 토큰 또는 비밀번호</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show</source>
+        <translation>표시</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Show the token as you type it.</source>
+        <translation>입력하는 동안 토큰을 표시합니다.</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Access token:</source>
+        <translation>액세스 토큰:</translation>
+    </message>
+    <message>
+        <location line="+7"/>
+        <source>Open %1&apos;s Access Tokens page</source>
+        <translation>%1의 액세스 토큰 페이지 열기</translation>
+    </message>
+    <message>
+        <location line="+12"/>
+        <source>Remember it until I quit Notepatra (kept in memory only, never saved)</source>
+        <translation>Notepatra를 종료할 때까지 기억 (메모리에만 유지, 저장 안 함)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Fetch, Pull and Push won&apos;t ask again until you quit. Quitting forgets it.</source>
+        <translation>종료할 때까지 Fetch, Pull, Push에서 다시 묻지 않습니다. 종료하면 잊혀집니다.</translation>
+    </message>
+    <message>
+        <location line="+3"/>
+        <source>Save in this computer&apos;s keychain (git credential manager)</source>
+        <translation>이 컴퓨터의 키체인에 저장 (git 자격 증명 관리자)</translation>
+    </message>
+    <message>
+        <location line="+4"/>
+        <source>Hands the token to your system&apos;s git credential manager after sign-in succeeds. Notepatra never writes tokens to disk itself.</source>
+        <translation>로그인 성공 후 시스템의 git 자격 증명 관리자에 토큰을 전달합니다. Notepatra는 토큰을 디스크에 직접 쓰지 않습니다.</translation>
+    </message>
+    <message>
+        <location line="+13"/>
+        <source>Cancel</source>
+        <translation>취소</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t sign in: this connection fails.</source>
+        <translation>로그인하지 않음: 이 연결은 실패합니다.</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Sign in</source>
+        <translation>로그인</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Hand this user name and token to git for this connection.</source>
+        <translation>이 연결을 위해 사용자 이름과 토큰을 git에 전달합니다.</translation>
+    </message>
+    <message>
+        <location line="+33"/>
+        <source>Paste your personal access token (or type your password).</source>
+        <translation>개인 액세스 토큰을 붙여넣거나 비밀번호를 입력하세요.</translation>
+    </message>
+</context>
+<context>
     <name>GitMergeDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="+937"/>
+        <location line="+474"/>
         <source>Couldn&apos;t see what %1 brings in: %2</source>
         <translation>%1에서 가져올 내용을 확인할 수 없습니다: %2</translation>
     </message>
@@ -8705,7 +8892,7 @@ Open it anyway?</source>
 <context>
     <name>GitPassphraseDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="-577"/>
+        <location filename="../src/gittool_dialogs.cpp" line="-805"/>
         <source>Unlock SSH key</source>
         <translation>SSH 키 잠금 해제</translation>
     </message>
@@ -8788,7 +8975,7 @@ Open it anyway?</source>
 <context>
     <name>GitResetDialog</name>
     <message>
-        <location line="+920"/>
+        <location line="+1148"/>
         <source>Reset to %1</source>
         <translation>%1(으)로 리셋</translation>
     </message>
@@ -9028,7 +9215,7 @@ Open it anyway?</source>
 <context>
     <name>GitSsh</name>
     <message>
-        <location filename="../src/git_ssh.cpp" line="+667"/>
+        <location filename="../src/git_ssh.cpp" line="+737"/>
         <source>There is no server key to trust.</source>
         <translation>신뢰할 서버 키가 없습니다.</translation>
     </message>
@@ -9062,7 +9249,7 @@ Open it anyway?</source>
 <context>
     <name>GitSshKeyDialog</name>
     <message>
-        <location filename="../src/gittool_dialogs.cpp" line="-880"/>
+        <location filename="../src/gittool_dialogs.cpp" line="-953"/>
         <source>SSH key for this repository</source>
         <translation>이 저장소의 SSH 키</translation>
     </message>
@@ -9095,7 +9282,7 @@ Open it anyway?</source>
 <context>
     <name>GitSshKeyPicker</name>
     <message>
-        <location line="-338"/>
+        <location line="-493"/>
         <source>SSH key:</source>
         <translation>SSH 키:</translation>
     </message>
@@ -9189,7 +9376,7 @@ Open it anyway?</source>
 <context>
     <name>GitTagDialog</name>
     <message>
-        <location line="+1111"/>
+        <location line="+1339"/>
         <source>Tag %1</source>
         <translation>%1에 태그 지정</translation>
     </message>
@@ -9232,7 +9419,7 @@ Open it anyway?</source>
 <context>
     <name>GitTextDialog</name>
     <message>
-        <location line="-1337"/>
+        <location line="-1565"/>
         <source>Cancel</source>
         <translation>취소</translation>
     </message>
@@ -9380,12 +9567,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3747"/>
+        <location line="+3779"/>
         <source>Fetch</source>
         <translation>페치</translation>
     </message>
     <message>
-        <location line="-3746"/>
+        <location line="-3778"/>
         <source>Check the server for new commits without changing your files (git fetch).</source>
         <translation>파일을 변경하지 않고 서버에 새 커밋이 있는지 확인합니다(git fetch).</translation>
     </message>
@@ -9396,25 +9583,25 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+1"/>
-        <location line="+2068"/>
+        <location line="+2072"/>
         <source>Download the server&apos;s new commits and merge them into this branch (git pull).</source>
         <translation>서버의 새 커밋을 내려받아 이 브랜치에 병합합니다(git pull).</translation>
     </message>
     <message>
-        <location line="-2065"/>
+        <location line="-2069"/>
         <location line="+205"/>
-        <location line="+1851"/>
+        <location line="+1855"/>
         <source>Push (Upload)</source>
         <translation>푸시(업로드)</translation>
     </message>
     <message>
-        <location line="-2055"/>
-        <location line="+2058"/>
+        <location line="-2059"/>
+        <location line="+2062"/>
         <source>Upload your saved versions (commits) to the server (git push).</source>
         <translation>저장한 버전(커밋)을 서버에 업로드합니다(git push).</translation>
     </message>
     <message>
-        <location line="-2056"/>
+        <location line="-2060"/>
         <source>Merge...</source>
         <translation>병합...</translation>
     </message>
@@ -9598,13 +9785,13 @@ Open it anyway?</source>
     <message>
         <location line="+7"/>
         <location line="+291"/>
-        <location line="+2392"/>
+        <location line="+2396"/>
         <location line="+77"/>
         <source>Turn on versions for this folder first.</source>
         <translation>먼저 이 폴더에서 버전 관리를 켜세요.</translation>
     </message>
     <message>
-        <location line="-2752"/>
+        <location line="-2756"/>
         <source>Upload it (push)</source>
         <translation>업로드(푸시)</translation>
     </message>
@@ -9627,26 +9814,26 @@ Open it anyway?</source>
         <location line="+21"/>
         <location line="+28"/>
         <location line="+3"/>
-        <location line="+2054"/>
+        <location line="+2058"/>
         <location line="+4"/>
         <source>Abort</source>
         <translation>중단</translation>
     </message>
     <message>
-        <location line="-2089"/>
+        <location line="-2093"/>
         <source>Stop and put everything back as it was before.</source>
         <translation>중지하고 모든 것을 이전 상태로 되돌립니다.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2078"/>
+        <location line="+2082"/>
         <location line="+4"/>
         <location line="+4"/>
         <source>Continue</source>
         <translation>계속</translation>
     </message>
     <message>
-        <location line="-2086"/>
+        <location line="-2090"/>
         <source>Finish once every conflict is resolved.</source>
         <translation>모든 충돌을 해결하면 마무리합니다.</translation>
     </message>
@@ -9717,34 +9904,34 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="-29"/>
-        <location line="+3282"/>
+        <location line="+3314"/>
         <source>Reword...</source>
         <translation>메시지 수정...</translation>
     </message>
     <message>
-        <location line="-3282"/>
+        <location line="-3314"/>
         <source>Change the message of the selected commits.</source>
         <translation>선택한 커밋의 메시지를 변경합니다.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3281"/>
+        <location line="+3313"/>
         <source>Squash...</source>
         <translation>스쿼시...</translation>
     </message>
     <message>
-        <location line="-3281"/>
+        <location line="-3313"/>
         <source>Join the selected commits into one.</source>
         <translation>선택한 커밋을 하나로 합칩니다.</translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+3280"/>
+        <location line="+3312"/>
         <source>Drop...</source>
         <translation>삭제...</translation>
     </message>
     <message>
-        <location line="-3280"/>
+        <location line="-3312"/>
         <source>Remove the selected commits from this branch.</source>
         <translation>선택한 커밋을 이 브랜치에서 제거합니다.</translation>
     </message>
@@ -9761,12 +9948,12 @@ Open it anyway?</source>
     <message>
         <location line="-341"/>
         <location line="+453"/>
-        <location line="+1489"/>
+        <location line="+1493"/>
         <source>Changes</source>
         <translation>변경 사항</translation>
     </message>
     <message>
-        <location line="-1486"/>
+        <location line="-1490"/>
         <source>Tick all</source>
         <translation>모두 선택</translation>
     </message>
@@ -9806,12 +9993,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+4"/>
-        <location line="+3160"/>
+        <location line="+3192"/>
         <source>Discard</source>
         <translation>버리기</translation>
     </message>
     <message>
-        <location line="-3149"/>
+        <location line="-3181"/>
         <source>Changed files</source>
         <translation>변경된 파일</translation>
     </message>
@@ -9894,23 +10081,23 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2944"/>
+        <location line="+2976"/>
         <source>Revert</source>
         <translation>되돌리기</translation>
     </message>
     <message>
-        <location line="-2943"/>
+        <location line="-2975"/>
         <source>Add a new commit that undoes this one. Safe for commits already on a server.</source>
         <translation>이 커밋을 취소하는 새 커밋을 추가합니다. 이미 서버에 있는 커밋에도 안전합니다.</translation>
     </message>
     <message>
         <location line="+3"/>
-        <location line="+2946"/>
+        <location line="+2978"/>
         <source>Cherry-pick</source>
         <translation>체리픽</translation>
     </message>
     <message>
-        <location line="-2946"/>
+        <location line="-2978"/>
         <source>Copy this commit&apos;s changes onto your branch.</source>
         <translation>이 커밋의 변경 내용을 내 브랜치로 복사합니다.</translation>
     </message>
@@ -9946,13 +10133,13 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2707"/>
+        <location line="+2739"/>
         <location line="+138"/>
         <source>Check out</source>
         <translation>체크아웃</translation>
     </message>
     <message>
-        <location line="-2805"/>
+        <location line="-2837"/>
         <source>HEAD</source>
         <translatorcomment>same-as-source</translatorcomment>
         <translation>HEAD</translation>
@@ -9999,12 +10186,12 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+2164"/>
+        <location line="+2196"/>
         <source>Restore this version</source>
         <translation>이 버전 복원</translation>
     </message>
     <message>
-        <location line="-2163"/>
+        <location line="-2195"/>
         <source>Bring every file back to this version. Your current state is saved as a version first, so nothing is lost.</source>
         <translation>모든 파일을 이 버전으로 되돌립니다. 현재 상태가 먼저 버전으로 저장되므로 잃는 것은 없습니다.</translation>
     </message>
@@ -10086,7 +10273,7 @@ Open it anyway?</source>
         <location line="-1354"/>
         <location line="+1362"/>
         <location line="+30"/>
-        <location line="+2175"/>
+        <location line="+2207"/>
         <location line="+136"/>
         <location line="+13"/>
         <location line="+5"/>
@@ -10094,7 +10281,7 @@ Open it anyway?</source>
         <translation>실행 취소</translation>
     </message>
     <message>
-        <location line="-4175"/>
+        <location line="-4207"/>
         <source>What you can do with this row (the same menu as a right-click)</source>
         <translation>이 행으로 할 수 있는 작업(마우스 오른쪽 클릭과 같은 메뉴)</translation>
     </message>
@@ -10315,7 +10502,7 @@ Open it anyway?</source>
         </translation>
     </message>
     <message>
-        <location line="+198"/>
+        <location line="+202"/>
         <source>Make the window taller to see this step&apos;s buttons.</source>
         <translation>이 단계의 버튼을 보려면 창을 더 길게 늘리세요.</translation>
     </message>
@@ -10691,23 +10878,22 @@ Open it anyway?</source>
     </message>
     <message>
         <location line="+80"/>
-        <location line="+95"/>
+        <location line="+117"/>
         <source>Checking %1...</source>
         <translation>%1 확인하는 중...</translation>
     </message>
     <message>
-        <location line="-79"/>
-        <location line="+92"/>
+        <location line="-100"/>
+        <location line="+115"/>
         <source>Connected. The repository is there and you can read it.</source>
         <translation>연결되었습니다. 저장소가 있으며 읽을 수 있습니다.</translation>
     </message>
     <message>
-        <location line="-90"/>
         <source>The server wants you to sign in. For HTTPS, git asks for your token the first time; for SSH, add your public key to your account.</source>
-        <translation>서버에 로그인해야 합니다. HTTPS는 처음에 git이 토큰을 묻고, SSH는 공개 키를 계정에 추가해야 합니다.</translation>
+        <translation type="vanished">서버에 로그인해야 합니다. HTTPS는 처음에 git이 토큰을 묻고, SSH는 공개 키를 계정에 추가해야 합니다.</translation>
     </message>
     <message>
-        <location line="+3"/>
+        <location line="-110"/>
         <source>Nothing found at that address. Check it, and that the repository exists and you have access.</source>
         <translation>해당 주소에서 아무것도 찾을 수 없습니다. 주소를 확인하고 저장소가 있는지, 접근 권한이 있는지 확인하세요.</translation>
     </message>
@@ -10717,12 +10903,12 @@ Open it anyway?</source>
         <translation>서버에 연결할 수 없습니다. 인터넷 연결과 주소를 확인하세요.</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+15"/>
         <source>Adding %1...</source>
         <translation>%1 추가하는 중...</translation>
     </message>
     <message>
-        <location line="+82"/>
+        <location line="+103"/>
         <source>Choose a folder that doesn&apos;t exist yet; the copy goes there.</source>
         <translation>아직 없는 폴더를 선택하세요. 사본이 그곳에 만들어집니다.</translation>
     </message>
@@ -10737,7 +10923,7 @@ Open it anyway?</source>
         <translation>복제</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+46"/>
         <source>Turning on versions</source>
         <translation>버전 관리를 켜는 중</translation>
     </message>
@@ -10983,19 +11169,24 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
         <translation>%1의 변경 내용을 버리시겠습니까? Notepatra가 사본을 최소 14일 동안 보관하므로 [활동]의 [실행 취소]로 되살릴 수 있습니다.</translation>
     </message>
     <message>
-        <location line="-3504"/>
-        <location line="+3316"/>
+        <location line="-3536"/>
+        <location line="+3348"/>
         <source>SSH key...</source>
         <translation>SSH 키...</translation>
     </message>
     <message>
-        <location line="-3433"/>
+        <location line="-3465"/>
         <source>Give this task the whole tab: the bar above and the guide go (%1; Esc brings them back).</source>
         <extracomment>%1 is the Focus shortcut, e.g. Ctrl+Alt+F.</extracomment>
         <translation>이 작업에 탭 전체를 사용합니다. 위쪽 막대와 가이드가 숨겨집니다(%1; Esc 키를 누르면 다시 표시됨).</translation>
     </message>
     <message>
-        <location line="+3435"/>
+        <location line="+2683"/>
+        <source>The server wants you to sign in. Paste an access token above and try again, or switch to SSH and add your public key.</source>
+        <translation>서버에서 로그인을 요구합니다. 위에 액세스 토큰을 붙여넣고 다시 시도하거나, SSH로 전환하여 공개 키를 추가하세요.</translation>
+    </message>
+    <message>
+        <location line="+784"/>
         <source>Change address...</source>
         <translation>주소 변경...</translation>
     </message>
@@ -11216,7 +11407,7 @@ Switch anyway? Notepatra keeps a copy of your edits first, so Undo brings them b
 <context>
     <name>GitUndoDialog</name>
     <message>
-        <location line="+1384"/>
+        <location line="+1612"/>
         <source>Undo: %1</source>
         <translation>실행 취소: %1</translation>
     </message>
@@ -19445,7 +19636,7 @@ Sending…</source>
 <context>
     <name>TabManager</name>
     <message>
-        <location filename="../src/tabmanager.cpp" line="+117"/>
+        <location filename="../src/tabmanager.cpp" line="+147"/>
         <source>Close</source>
         <translation>닫기</translation>
     </message>
@@ -20414,7 +20605,7 @@ The download has been deleted. Your current installation is untouched.</source>
 <context>
     <name>main</name>
     <message>
-        <location filename="../src/main.cpp" line="+591"/>
+        <location filename="../src/main.cpp" line="+592"/>
         <source>Another Notepatra is running but not responding — opened a temporary window; your saved session is untouched.</source>
         <translation>다른 Notepatra가 실행 중이지만 응답하지 않습니다 — 임시 창을 열었습니다. 저장된 세션은 변경되지 않았습니다.</translation>
     </message>

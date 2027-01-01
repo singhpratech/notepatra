@@ -215,6 +215,25 @@ class GitPassphraseDialog : public QDialog {
     bool m_checkable = false; // OpenSSH format: the passphrase can be checked here
 };
 
+// git asks for an HTTPS username + personal access token / password (GIT_ASKPASS).
+class GitHttpAuthDialog : public QDialog {
+    Q_OBJECT
+  public:
+    GitHttpAuthDialog(QWidget *parent, std::shared_ptr<GitHttpAuthPrompt> prompt);
+    ~GitHttpAuthDialog() override;
+    // Makes this dialog GitAskpass's HTTP provider, over the active window.
+    static void install();
+
+  private:
+    void signIn();
+    std::shared_ptr<GitHttpAuthPrompt> m_prompt;
+    QLineEdit *m_user = nullptr;
+    QLineEdit *m_token = nullptr;
+    QCheckBox *m_rememberSession = nullptr;
+    QCheckBox *m_saveKeychain = nullptr;
+    QLabel *m_error = nullptr;
+};
+
 // The SSH key this repository signs in with (a remote's menu).
 class GitSshKeyDialog : public QDialog {
     Q_OBJECT
@@ -233,14 +252,20 @@ class GitConnectDialog : public QDialog {
     enum Mode { Remote, Clone };
     GitConnectDialog(QWidget *parent, Mode mode, const QString &suggestedName,
                      const QString &initialUrl, const QString &cloneParent);
+    ~GitConnectDialog() override;
     Mode mode() const {
         return m_mode;
     }
     QString remoteName() const;
     QString url() const;          // as typed
-    QString effectiveUrl() const; // HTTPS with the username, if given
+    QString effectiveUrl() const; // HTTPS with the username, if given (never a token)
     bool isHttps() const;
     bool rememberMe() const;
+    QString httpUser() const;
+    QByteArray accessToken() const;
+    GitHttpAuth httpAuth() const;
+    void setHttpUser(const QString &user);
+    void setAccessToken(const QString &token);
     QString cloneTarget() const;
     // The SSH key chosen ("" = ssh chooses); for SSH addresses only.
     QString sshKey() const;
@@ -272,6 +297,8 @@ class GitConnectDialog : public QDialog {
     QPushButton *m_keyPageBtn = nullptr;
     QPushButton *m_copyKeyBtn = nullptr;
     QLineEdit *m_user = nullptr;
+    QLineEdit *m_token = nullptr;
+    QPushButton *m_tokenPageBtn = nullptr;
     QCheckBox *m_remember = nullptr;
     QLineEdit *m_target = nullptr;
     QLabel *m_result = nullptr;

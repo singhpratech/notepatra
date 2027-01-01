@@ -782,6 +782,8 @@ class PseudoLong : public QTranslator {
 };
 
 int main(int argc, char **argv) {
+    if (GitAskpass::isClientInvocation(argc, argv))
+        return GitAskpass::runClient(argc, argv);
     QTemporaryDir tmp;
     if (!tmp.isValid())
         return 2;
@@ -1199,6 +1201,231 @@ int main(int argc, char **argv) {
               r2->calls == 1 && !r2->ok && r2->secret.isEmpty());
     }
 
+    std::printf("== HTTPS sign-in dialog (GitHttpAuthDialog) ==\n");
+    {
+        struct HttpReply {
+            int calls = 0;
+            bool ok = false, remember = false, keychain = false;
+            QString user;
+            QByteArray secret;
+        };
+        const auto openHttp = [&](const std::shared_ptr<HttpReply> &r, const QString &url,
+                                  const QString &host) {
+            auto prompt = std::make_shared<GitHttpAuthPrompt>();
+            prompt->request.url = url;
+            prompt->request.host = host;
+            prompt->request.purpose = "Clone from GitLab";
+            prompt->m_reply = [r](bool ok, const QString &u, const QByteArray &s, bool rem,
+                                  bool kc) {
+                ++r->calls;
+                r->ok = ok;
+                r->user = u;
+                r->secret = s;
+                r->remember = rem;
+                r->keychain = kc;
+            };
+            auto *d = new GitHttpAuthDialog(&mw, prompt);
+            d->setAttribute(Qt::WA_DeleteOnClose);
+            d->open();
+            pump(50);
+            return QPointer<GitHttpAuthDialog>(d);
+        };
+        const auto r1 = std::make_shared<HttpReply>();
+        QPointer<GitHttpAuthDialog> hd = openHttp(r1, "https://gitlab.com", "gitlab.com");
+        check("GitHttpAuthDialog opens with host title",
+              hd && hd->windowTitle().contains("GitLab"), hd ? hd->windowTitle() : QString());
+        if (hd) {
+            const QStringList badH = unexplainedButtons(hd);
+            check("GitHttpAuthDialog buttons all have tooltips", badH.isEmpty(), badH.join(", "));
+            auto *tokPage = hd->findChild<QPushButton *>("httpAuthTokenPage");
+            check("GitHttpAuthDialog offers GitLab Access Tokens page link",
+                  tokPage && tokPage->toolTip().contains("gitlab.com/-/user_settings/personal_access_tokens"));
+            hd->findChild<QPushButton *>("httpAuthOk")->click();
+            pump(50);
+            check("empty token shows an error and does not send",
+                  hd && hd->isVisible() && r1->calls == 0 &&
+                      !hd->findChild<QLabel *>("httpAuthError")->text().isEmpty());
+            hd->findChild<QLineEdit *>("httpAuthUser")->setText("oauth2");
+            hd->findChild<QLineEdit *>("httpAuthToken")->setText("nptok-ui-test-4242");
+            hd->findChild<QCheckBox *>("httpAuthSaveKeychain")->setChecked(true);
+            hd->findChild<QPushButton *>("httpAuthOk")->click();
+            pump(50);
+        }
+        check("Sign in sends user, token, remember and keychain flags and closes",
+              r1->calls == 1 && r1->ok && r1->user == "oauth2" &&
+                  r1->secret == "nptok-ui-test-4242" && r1->remember && r1->keychain &&
+                  (!hd || !hd->isVisible()));
+        const auto r2 = std::make_shared<HttpReply>();
+        hd = openHttp(r2, "https://github.com", "github.com");
+        if (hd) {
+            auto *tokPage = hd->findChild<QPushButton *>("httpAuthTokenPage");
+            check("GitHttpAuthDialog offers GitHub Access Tokens page link",
+                  tokPage && tokPage->toolTip().contains("github.com/settings/tokens"));
+            hd->findChild<QPushButton *>("httpAuthCancel")->click();
+        }
+        pump(50);
+        check("Cancel in GitHttpAuthDialog refuses", r2->calls == 1 && !r2->ok && r2->secret.isEmpty());
+    }
+
+    std::printf("== end-to-end Clone & Connect dialogs with HTTPS access token ==\n");
+    {
+        QString python = QStandardPaths::findExecutable("python3");
+        if (python.isEmpty())
+            python = QStandardPaths::findExecutable("python");
+        const QString execPath = git(repo, {"--exec-path"}).out;
+        QString backend = execPath + "/git-http-backend";
+#ifdef Q_OS_WIN
+        backend += ".exe";
+#endif
+        if (!python.isEmpty() && QFileInfo(backend).isFile()) {
+            const QString srvDir = base + "/http_ui_srv";
+            QDir().mkpath(srvDir);
+            git(base, {"clone", "-q", "--bare", server, srvDir + "/demo.git"});
+            const QString token = "NpUiToken-77441199";
+            const QString pyPath = base + "/http_ui_srv.py";
+            {
+                QFile pf(pyPath);
+                pf.open(QIODevice::WriteOnly | QIODevice::Truncate);
+                pf.write(
+                    "import base64, http.server, os, subprocess, sys\n"
+                    "root, portfile, user, tok, backend = sys.argv[1:6]\n"
+                    "want = 'Basic ' + base64.b64encode((user + ':' + tok).encode()).decode()\n"
+                    "class H(http.server.BaseHTTPRequestHandler):\n"
+                    "    protocol_version = 'HTTP/1.1'\n"
+                    "    def log_message(self, *a): pass\n"
+                    "    def body(self):\n"
+                    "        if self.headers.get('Transfer-Encoding','').lower()=='chunked':\n"
+                    "            out=b''\n"
+                    "            while True:\n"
+                    "                n=int(self.rfile.readline().strip().split(b';')[0],16)\n"
+                    "                if n==0:\n"
+                    "                    while self.rfile.readline() not in (b'\\r\\n',b'\\n',b''): pass\n"
+                    "                    return out\n"
+                    "                out+=self.rfile.read(n); self.rfile.readline()\n"
+                    "        n=int(self.headers.get('Content-Length') or 0)\n"
+                    "        return self.rfile.read(n) if n else b''\n"
+                    "    def reply(self, code, headers=(), data=b''):\n"
+                    "        self.send_response(code)\n"
+                    "        for k,v in headers: self.send_header(k,v)\n"
+                    "        self.send_header('Content-Length', str(len(data)))\n"
+                    "        self.end_headers(); self.wfile.write(data)\n"
+                    "    def go(self):\n"
+                    "        path, _, query = self.path.partition('?')\n"
+                    "        data = self.body()\n"
+                    "        if not path.startswith('/locked/'): return self.reply(404)\n"
+                    "        if self.headers.get('Authorization','') != want:\n"
+                    "            return self.reply(401, [('WWW-Authenticate','Basic realm=\"ui\"')])\n"
+                    "        path = path[len('/locked'):]\n"
+                    "        env = dict(os.environ)\n"
+                    "        env.update({'GIT_PROJECT_ROOT':root,'GIT_HTTP_EXPORT_ALL':'1','PATH_INFO':path,\n"
+                    "                    'QUERY_STRING':query,'REQUEST_METHOD':self.command,\n"
+                    "                    'CONTENT_TYPE':self.headers.get('Content-Type',''),\n"
+                    "                    'CONTENT_LENGTH':str(len(data)),'REMOTE_USER':user,'REMOTE_ADDR':'127.0.0.1'})\n"
+                    "        p = subprocess.run([backend], input=data, env=env, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)\n"
+                    "        out = p.stdout\n"
+                    "        sep, skip = out.find(b'\\r\\n\\r\\n'), 4\n"
+                    "        if sep < 0: sep, skip = out.find(b'\\n\\n'), 2\n"
+                    "        head, rest = out[:sep], out[sep+skip:]\n"
+                    "        code, hdrs = 200, []\n"
+                    "        for line in head.decode('latin-1').splitlines():\n"
+                    "            k, _, v = line.partition(':')\n"
+                    "            if k.lower()=='status': code = int(v.strip().split()[0])\n"
+                    "            elif k and k.lower()!='content-length': hdrs.append((k, v.strip()))\n"
+                    "        self.reply(code, hdrs, rest)\n"
+                    "    do_GET = do_POST = go\n"
+                    "class S(http.server.ThreadingHTTPServer): daemon_threads = True\n"
+                    "s = S(('127.0.0.1', 0), H)\n"
+                    "with open(portfile + '.tmp', 'w') as f: f.write(str(s.server_address[1]))\n"
+                    "os.replace(portfile + '.tmp', portfile)\n"
+                    "s.serve_forever()\n");
+            }
+            const QString portFile = base + "/http_ui_port";
+            QProcess srv;
+            srv.start(python, {"-I", pyPath, srvDir, portFile, "oauth2", token, backend});
+            const bool up = waitFor([&]() { return QFileInfo::exists(portFile); }, 20000);
+            check("UI auth HTTP server starts", up);
+            if (up) {
+                QFile pf(portFile);
+                pf.open(QIODevice::ReadOnly);
+                const QString httpUrl = "http://127.0.0.1:" + QString::fromUtf8(pf.readAll()).trimmed() +
+                                        "/locked/demo.git";
+                GitAskpass::enable(QCoreApplication::applicationFilePath());
+                GitHttpAuthDialog::install();
+                GitAskpass::forgetAll();
+
+                // 1. Clone dialog: Test connection + Clone with access token.
+                const QString cloneDest = base + "/ui_token_clone";
+                g_tool->showCloneDialog();
+                pump(50);
+                auto *cl = g_tool->findChild<GitConnectDialog *>("gitCloneDialog");
+                check("Clone dialog opens for HTTPS token test", cl != nullptr);
+                if (cl) {
+                    cl->findChild<QLineEdit *>("remoteUrl")->setText(httpUrl);
+                    cl->setHttpUser("oauth2");
+                    cl->setAccessToken(token);
+                    cl->findChild<QLineEdit *>("cloneTarget")->setText(cloneDest);
+                    cl->findChild<QPushButton *>("testConnection")->click();
+                    const bool tested = waitFor(
+                        [cl]() {
+                            auto *res = cl->findChild<QLabel *>("connectResult");
+                            return res && res->isVisible() && res->text().contains("Connected");
+                        },
+                        15000);
+                    check("Clone dialog Test connection succeeds with access token", tested,
+                          cl->findChild<QLabel *>("connectResult")->text());
+                    GitOutcome co = act([cl]() { cl->findChild<QPushButton *>("connectOk")->click(); });
+                    check("Clone dialog clones private HTTP repo with access token",
+                          co.ok && QFileInfo::exists(cloneDest + "/.git"), co.message);
+                    const QString cfgUrl = git(cloneDest, {"remote", "get-url", "origin"}).out;
+                    check("Cloned remote URL never contains the access token",
+                          !cfgUrl.contains(token) && cfgUrl.contains("/locked/demo.git"), cfgUrl);
+                }
+                // Switch Tahni back to the original test repo.
+                g_tool->openFolder(repo);
+                waitFor([&]() {
+                    return g_tool->engine() &&
+                           QDir::cleanPath(g_tool->engine()->root()) == QDir::cleanPath(repo);
+                }, 10000);
+                settle();
+
+                // 2. Connect dialog: Test connection + Add remote with token, then Fetch.
+                GitAskpass::forgetAll();
+                g_tool->showConnectDialog();
+                pump(50);
+                auto *cn = g_tool->findChild<GitConnectDialog *>("gitConnectDialog");
+                check("Connect dialog opens for HTTPS token test", cn != nullptr);
+                if (cn) {
+                    cn->findChild<QLineEdit *>("remoteName")->setText("tokremote");
+                    cn->findChild<QLineEdit *>("remoteUrl")->setText(httpUrl);
+                    cn->setHttpUser("oauth2");
+                    cn->setAccessToken(token);
+                    cn->findChild<QPushButton *>("testConnection")->click();
+                    const bool tested = waitFor(
+                        [cn]() {
+                            auto *res = cn->findChild<QLabel *>("connectResult");
+                            return res && res->isVisible() && res->text().contains("Connected");
+                        },
+                        15000);
+                    check("Connect dialog Test connection succeeds with access token", tested,
+                          cn->findChild<QLabel *>("connectResult")->text());
+                    GitOutcome ao = act([cn]() { cn->findChild<QPushButton *>("connectOk")->click(); });
+                    check("Connect dialog adds remote with clean URL (no token)",
+                          ao.ok && !git(repo, {"remote", "get-url", "tokremote"}).out.contains(token),
+                          ao.message);
+                    // Clean up the extra remote so later test_git_tool sections stay untouched.
+                    GitOutcome ro = act([]() { g_tool->engine()->remoteRemove("tokremote", GitSource::Button, [](const GitOutcome &) {}); });
+                    Q_UNUSED(ro);
+                    waitFor([]() { return git(g_tool->engine()->root(), {"remote"}).out.isEmpty(); }, 5000);
+                    settle();
+                }
+                GitAskpass::forgetAll();
+                GitAskpass::disable();
+                srv.kill();
+                srv.waitForFinished(3000);
+            }
+        }
+    }
+
     std::printf("== add a remote and publish ==\n");
     g_tool->showConnectDialog();
     pump(50);
@@ -1212,6 +1439,21 @@ int main(int argc, char **argv) {
               cd->findChild<QLabel *>("hostDetected")->text().contains("GitLab"));
         check("the SSH key page button is for that host",
               cd->findChild<QPushButton *>("openSshKeyPage")->toolTip().contains("gitlab.com"));
+        check("the Access Tokens page button is for GitLab",
+              cd->findChild<QPushButton *>("openTokenPage") &&
+                  cd->findChild<QPushButton *>("openTokenPage")
+                      ->toolTip()
+                      .contains("gitlab.com/-/user_settings/personal_access_tokens"));
+        cd->findChild<QLineEdit *>("remoteUrl")->setText("https://github.com/me/demo.git");
+        check("the Access Tokens page button switches to GitHub",
+              cd->findChild<QPushButton *>("openTokenPage")
+                  ->toolTip()
+                  .contains("github.com/settings/tokens"));
+        cd->setAccessToken("nptok-should-never-enter-url");
+        check("access token never enters effectiveUrl()",
+              !cd->effectiveUrl().contains("nptok-should-never-enter-url") &&
+                  cd->httpAuth().secret == "nptok-should-never-enter-url");
+        cd->setAccessToken(QString());
         cd->findChild<QLineEdit *>("remoteUrl")->setText(server);
         check("a local folder needs no sign-in",
               !cd->findChild<QWidget *>("protoHttps")->isEnabled());
@@ -3142,6 +3384,8 @@ int main(int argc, char **argv) {
             trustScan.keys.append({"ssh-rsa", "AAAA",
                                    "SHA256:ROQFvPThGrW4RuWLoL9tq9I9zJ42fK4XywyRtbOz/EQ"});
             GitSsh::checkPublished(&trustScan);
+            auto httpPrompt = std::make_shared<GitHttpAuthPrompt>();
+            httpPrompt->request = {"https://gitlab.com", "gitlab.com", QString(), "Clone"};
             QList<QDialog *> ds;
             ds << new GitTagDialog(g_tool, "abc1234")
                << new GitMergeDialog(g_tool, "main", {"feature", "release/2027-spring"})
@@ -3153,6 +3397,7 @@ int main(int argc, char **argv) {
                                        "activity log for a while.",
                                        QApplication::translate("GitToolWidget", "Go ahead"), true)
                << new GitTrustHostDialog(g_tool, trustScan)
+               << new GitHttpAuthDialog(g_tool, httpPrompt)
                << new GitConnectDialog(g_tool, GitConnectDialog::Remote, "origin", QString(), base)
                << new GitConnectDialog(g_tool, GitConnectDialog::Clone, QString(), QString(), base);
             auto *local = new GitConnectDialog(g_tool, GitConnectDialog::Clone, QString(), server, base);

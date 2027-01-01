@@ -33,6 +33,8 @@ struct GitRunOptions {
     QString cwd;         // default: the repository root
     QStringList preArgs; // before the subcommand ("-c", "x=y"), not in the record
     QString sshCommand;  // network: this ssh command, not core.sshCommand
+    QString httpUrl;     // network: HTTPS URL for GIT_ASKPASS scope matching
+    GitHttpAuth httpAuth; // network: optional pre-supplied HTTPS token/user
 };
 
 struct GitRunResult {
@@ -167,6 +169,9 @@ class GitJobContext {
     void setTitle(const QString &title) {
         m_title = title;
     }
+    // Stores an HTTPS username + access token in git's configured credential
+    // helper (never recorded in activity logs). Ensures a helper is set first.
+    bool approveCredential(const QString &url, const QString &username, const QByteArray &secret);
 
     QVector<GitCommandRecord> commands;
     // What a post-checkout hook said when it failed after its command had
