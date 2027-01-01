@@ -11,7 +11,7 @@
 # packaging/README.md before submitting.
 
 PackageIdentifier: Notepatra.Notepatra.Full
-PackageVersion: 0.1.143
+PackageVersion: 0.1.144
 Platform:
 - Windows.Desktop
 MinimumOSVersion: 10.0.0.0
@@ -24,14 +24,14 @@ UpgradeBehavior: install
 Commands:
 - notepatra
 ProductCode: Notepatra
-ReleaseDate: 2026-12-31
+ReleaseDate: 2027-01-01
 AppsAndFeaturesEntries:
 - DisplayName: Notepatra
   Publisher: Prateek Singh
   ProductCode: Notepatra
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/singhpratech/notepatra/releases/download/v0.1.143/notepatra-setup-0.1.143-full.exe
-  InstallerSha256: 3844F3320C013A8496CDBB11683A32F75DDFAC562FF4923A8CC47DA41BCCEC3C
+  InstallerUrl: https://github.com/singhpratech/notepatra/releases/download/v0.1.144/notepatra-setup-0.1.144-full.exe
+  InstallerSha256: 0E5F5CA649709C0E9EE3EBE074E94A445466E195A7108F1904612E55F1D1222E
 ManifestType: installer
 ManifestVersion: 1.28.0

@@ -69,7 +69,7 @@ Not a port. Not a wrapper. Something new — **for everyone**.
 
 I asked: **what would a small native code editor look like if it was built today, in 2026, when AI is part of every developer's workflow, and ran natively on Linux + macOS + Windows from one codebase?**
 
-The answer: a small native executable — up to ~23 MB bare (23.7 MB on Linux x64, 17.0 MB on macOS, 16.4 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.144 downloads: 10.0 MB Linux x64 (tarball, Qt from the system), 33.9 MB on macOS (DMG with bundled Qt), 37.1–55.6 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
+The answer: a small native executable — up to ~23 MB bare (23.9 MB on Linux x64, 17.0 MB on macOS, 16.5 MB on Windows) — with a Rust-powered core, Scintilla editing engine, and local-first AI integration (cloud backends optional). v0.1.144 downloads: 10.1 MB Linux x64 (tarball, Qt from the system), 34.6 MB on macOS (DMG with bundled Qt), 37.2–55.8 MB on Windows (MSI/zip/setup.exe with bundled Qt DLLs). An editor that can fix your broken JSON with regex in milliseconds — and when regex isn't enough, it asks your AI to figure it out — local by default, four cloud backends one click away when you want a frontier model. No telemetry. No subscription. No mandatory API key.
 
 Notepatra started on Linux — because that's where the gap was. But great tools shouldn't have borders. **Notepatra runs on Linux, Windows, and macOS.** Same codebase. Same features. No one gets left behind.
 
@@ -196,14 +196,14 @@ Every release ships SHA-256 checksums, **cosign (Sigstore) signatures** and **SL
 
 | Editor | Download size | Native | Local AI | Built-in JSON fixer | 2 GB files | On-screen keyboard + phonetic typing | Linux | Win | Mac | Free |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **Notepatra** | **10.0 MB**\* | **✓ C++/Rust** | **✓ Ollama** | **✓ regex + AI** | **✓ Rust mmap** | **✓ built in** | **✓** | **✓** | **✓** | **✓ GPL-3** |
+| **Notepatra** | **10.1 MB**\* | **✓ C++/Rust** | **✓ Ollama** | **✓ regex + AI** | **✓ Rust mmap** | **✓ built in** | **✓** | **✓** | **✓** | **✓ GPL-3** |
 | Notepad++ | ~4 MB | ✓ | ✗ | plugin only | ✗ | ✗ | ✗ | ✓ | ✗ | ✓ |
 | VS Code | ~300 MB | ✗ Electron | extension | extension | ✗ | ✗ | ✓ | ✓ | ✓ | ✓ |
 | Vim / Neovim | ~3 MB | ✓ | ✗ | ✗ | ✓ | Keymaps only | ✓ | ✓ | ✓ | ✓ |
 | Sublime Text | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | ✓ | $99 |
 | Kate | ~30 MB | ✓ | ✗ | ✗ | ✓ | ✗ | ✓ | ✓<sup>‡</sup> | Nightly | ✓ |
 
-> \* *Linux x64 download for v0.1.144 (Qt comes from the system). The macOS DMG (33.9 MB) and Windows MSI (55.6 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
+> \* *Linux x64 download for v0.1.144 (Qt comes from the system). The macOS DMG (34.6 MB) and Windows MSI (55.8 MB) bundle Qt. The bare `notepatra` executable is 16–23 MB, depending on the platform.* <sup>‡</sup> *Kate on Windows: from the Microsoft Store.*
 
 ---
 
@@ -227,11 +227,11 @@ Latest v0.1.144 download sizes:
 
 | Platform | Download | Size | What's inside |
 |---|---|---|---|
-| **Linux x64** | [`.tar.gz`](https://github.com/singhpratech/notepatra/releases/latest) | **10.0 MB** | The bare `notepatra` binary; Qt5 comes from your distro. Also `.deb`, `.rpm` and AppImage. |
-| **Linux ARM64** | [`.tar.gz`](https://github.com/singhpratech/notepatra/releases/latest) | **9.6 MB** | The same for `aarch64`. Also `.deb` and `.rpm`. |
-| **macOS Apple Silicon** | [`.dmg`](https://github.com/singhpratech/notepatra/releases/latest) | **33.9 MB** | `Notepatra.app` with Qt bundled. Drag to Applications. |
-| **Windows x64 (MSI)** | [`.msi`](https://github.com/singhpratech/notepatra/releases/latest) | **55.6 MB** | Per-machine install with file associations and PATH. Best for SCCM and fleet deploys. |
-| **Windows x64 (installer)** | [`.exe`](https://github.com/singhpratech/notepatra/releases/latest) | **37.1 MB** | Per-user setup, listed in Settings → Apps. |
+| **Linux x64** | [`.tar.gz`](https://github.com/singhpratech/notepatra/releases/latest) | **10.1 MB** | The bare `notepatra` binary; Qt5 comes from your distro. Also `.deb`, `.rpm` and AppImage. |
+| **Linux ARM64** | [`.tar.gz`](https://github.com/singhpratech/notepatra/releases/latest) | **9.7 MB** | The same for `aarch64`. Also `.deb` and `.rpm`. |
+| **macOS Apple Silicon** | [`.dmg`](https://github.com/singhpratech/notepatra/releases/latest) | **34.6 MB** | `Notepatra.app` with Qt bundled. Drag to Applications. |
+| **Windows x64 (MSI)** | [`.msi`](https://github.com/singhpratech/notepatra/releases/latest) | **55.8 MB** | Per-machine install with file associations and PATH. Best for SCCM and fleet deploys. |
+| **Windows x64 (installer)** | [`.exe`](https://github.com/singhpratech/notepatra/releases/latest) | **37.2 MB** | Per-user setup, listed in Settings → Apps. |
 | **Windows x64 (portable)** | [`.zip`](https://github.com/singhpratech/notepatra/releases/latest) | **42.4 MB** | Unzip and run anywhere; no installer, no registry. |
 
 **Lite, Full and Local AI.** These are the default **Lite** builds. Each release also ships a **Full** variant (`-full`) that bundles the DuckDB engine on every platform, plus inline Vega-Lite charts on Linux and Windows (macOS Full is DuckDB-only); on Windows it also comes as `notepatra-full-<version>.msi`. The cloud-free **Local AI** build (`notepatra-local-ai`, `.deb` and `.msi`) physically refuses public AI endpoints while local and LAN models keep working.

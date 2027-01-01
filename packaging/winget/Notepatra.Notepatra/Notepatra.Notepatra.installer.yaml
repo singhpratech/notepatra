@@ -8,7 +8,7 @@
 # See packaging/README.md, "winget".
 
 PackageIdentifier: Notepatra.Notepatra
-PackageVersion: 0.1.143
+PackageVersion: 0.1.144
 Platform:
 - Windows.Desktop
 MinimumOSVersion: 10.0.0.0
@@ -49,15 +49,15 @@ FileExtensions:
 - xml
 - yaml
 - yml
-ProductCode: '{67833EFA-263B-40BB-B1EE-B5C9BEC094FD}'
-ReleaseDate: 2026-12-31
+ProductCode: '{261655D4-D1EE-4969-A7BD-C6586450065D}'
+ReleaseDate: 2027-01-01
 AppsAndFeaturesEntries:
 - DisplayName: Notepatra
   Publisher: Prateek Singh
-  ProductCode: '{67833EFA-263B-40BB-B1EE-B5C9BEC094FD}'
+  ProductCode: '{261655D4-D1EE-4969-A7BD-C6586450065D}'
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/singhpratech/notepatra/releases/download/v0.1.143/notepatra-0.1.143.msi
-  InstallerSha256: 44E4804DA467C02C50BBA87792E420534749B0C9CD5F655BC5CF7AF906E83710
+  InstallerUrl: https://github.com/singhpratech/notepatra/releases/download/v0.1.144/notepatra-0.1.144.msi
+  InstallerSha256: 553D3A996C064B93EDD330F6AFF33696ECBBD306D085445ACB0E611A4D000814
 ManifestType: installer
 ManifestVersion: 1.28.0
